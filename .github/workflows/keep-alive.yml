@@ -1,0 +1,28 @@
+# Mantiene activo el proyecto gratuito de Supabase llamando a la función
+# keep-alive cada 3 días (Supabase pausa los proyectos gratuitos tras
+# 1 semana sin actividad).
+#
+# Requiere el secreto del repositorio SUPABASE_ANON_KEY
+# (Settings → Secrets and variables → Actions). Es la clave pública "anon".
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: "17 12 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a la función keep-alive
+        env:
+          SUPABASE_URL: https://vpsalqovbrxzeubajsid.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Falta el secreto SUPABASE_ANON_KEY en el repositorio." >&2
+            exit 1
+          fi
+          curl --fail-with-body -sS -X POST "$SUPABASE_URL/functions/v1/keep-alive" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
