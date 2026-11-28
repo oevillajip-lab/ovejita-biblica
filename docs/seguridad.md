@@ -4,7 +4,7 @@
 
 | Clave | Dónde va | Para qué |
 | --- | --- | --- |
-| **Publicable** (`SUPABASE_PUBLISHABLE_KEY`) | En la app, pasada al compilar con `--dart-define` | Identifica al proyecto. Es pública por diseño: cualquiera podría verla dentro de la app, por eso **no da permisos por sí sola** |
+| **Publicable** (`SUPABASE_PUBLISHABLE_KEY`) | En la app (`app/lib/core/config/env.dart`) | Identifica al proyecto. Es pública por diseño: cualquiera podría verla dentro de la app, por eso **no da permisos por sí sola** |
 | **Secreta** (`service_role`) | **Solo** en el servidor (`supabase secrets set`) | Saltea todas las reglas. Si se filtra, hay que rotarla de inmediato |
 
 La protección real la dan las **reglas RLS (Row Level Security)**: cada tabla dice quién puede leer o escribir cada fila. Todas las tablas tienen RLS activado desde la primera migración.

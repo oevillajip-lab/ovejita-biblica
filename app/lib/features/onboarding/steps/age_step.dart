@@ -1,0 +1,89 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/profile/age_group.dart';
+import '../../../core/theme/app_colors.dart';
+
+/// Paso 1: elegir el rango de edad. Define juegos, contenido y estilo.
+class AgeStep extends StatelessWidget {
+  const AgeStep({super.key, required this.selected, required this.onSelected});
+
+  final AgeGroup? selected;
+  final ValueChanged<AgeGroup> onSelected;
+
+  static const _hints = {
+    AgeGroup.kids3to6: 'Juegos con imágenes y voz',
+    AgeGroup.kids7to11: 'Historias, minijuegos y trivias simples',
+    AgeGroup.teens12to17: 'Trivias, duelos y desafíos',
+    AgeGroup.adults: 'Trivias profundas, duelos y lectura',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text('¿Quién va a jugar?', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Text('Así elegimos los juegos y las historias.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+        const SizedBox(height: 24),
+        for (final group in AgeGroup.values) ...[
+          _AgeOption(
+            label: group.label,
+            hint: _hints[group]!,
+            selected: group == selected,
+            onTap: () => onSelected(group),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (selected?.isKid ?? false)
+          Text(
+            'Un adulto debe acompañar a los más chicos al crear la cuenta.',
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
+      ],
+    );
+  }
+}
+
+class _AgeOption extends StatelessWidget {
+  const _AgeOption({required this.label, required this.hint, required this.selected, required this.onTap});
+
+  final String label;
+  final String hint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.goldSoft : AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.gold, width: selected ? 2 : 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(hint, style: const TextStyle(color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: AppColors.gold),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

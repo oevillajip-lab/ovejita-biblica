@@ -46,17 +46,23 @@ ovejita-biblica/
 
 ## Cómo correr la app
 
-Requisitos: Flutter (canal stable) y un proyecto de Supabase.
+Requisitos: Flutter (canal stable).
 
 ```bash
 cd app
 flutter pub get
-flutter run \
-  --dart-define=SUPABASE_URL=https://TU-PROYECTO.supabase.co \
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICA
+flutter run
 ```
 
-Los valores salen del panel de Supabase (Project Settings → API). La clave pública está pensada para ir en la app; la protección real la dan las reglas de seguridad (RLS) de la base de datos.
+La app ya apunta al proyecto de Supabase `ovejita-biblica`. Para usar otro proyecto (por ejemplo, uno de pruebas):
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://OTRO-PROYECTO.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+La clave publicable está pensada para ir en la app; la protección real la dan las reglas de seguridad (RLS) de la base de datos. Para activar el acceso con Google, ver [docs/configurar-acceso.md](docs/configurar-acceso.md).
 
 ## Documentación
 
@@ -66,3 +72,4 @@ Los valores salen del panel de Supabase (Project Settings → API). La clave pú
 - [Convenciones de carpetas, nombres y commits](docs/convenciones.md)
 - [Cómo agregar un minijuego](docs/como-agregar-un-juego.md)
 - [Cómo agregar o cambiar un personaje](docs/como-agregar-un-personaje.md)
+- [Configurar el acceso con correo y Google](docs/configurar-acceso.md)

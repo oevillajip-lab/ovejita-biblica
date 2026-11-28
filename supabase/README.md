@@ -9,7 +9,7 @@
 | URL de la API | `https://vpsalqovbrxzeubajsid.supabase.co` |
 | Plan | Free |
 
-La clave pública (`sb_publishable_...`) está en el panel: Project Settings → API Keys. Se pasa a la app con `--dart-define`; no se guarda en este repositorio.
+La URL y la clave publicable (`sb_publishable_...`) vienen cargadas por defecto en `app/lib/core/config/env.dart`. Son públicas por diseño (la seguridad la dan las reglas RLS) y se pueden cambiar al compilar con `--dart-define`. La clave secreta (`service_role`) nunca va en la app ni en este repositorio.
 
 ## Migraciones aplicadas
 

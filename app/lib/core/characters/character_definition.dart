@@ -11,6 +11,7 @@ class CharacterDefinition {
     required this.moods,
     required this.tintableParts,
     required this.accessorySlots,
+    required this.skinTones,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class CharacterDefinition {
   /// Espacios para accesorios: cabeza, ojos, cuello, cuerpo, patas, mano.
   final List<String> accessorySlots;
 
+  /// Tonos de piel disponibles: id -> color en hexadecimal (#RRGGBB).
+  final Map<String, String> skinTones;
+
   String get folder => 'assets/characters/$id';
 
   factory CharacterDefinition.fromJson(Map<String, dynamic> json) {
@@ -40,6 +44,8 @@ class CharacterDefinition {
       moods: list('moods'),
       tintableParts: list('tintable_parts'),
       accessorySlots: list('accessory_slots'),
+      skinTones: (json['skin_tones'] as Map<String, dynamic>? ?? const {})
+          .map((k, v) => MapEntry(k, v as String)),
     );
   }
 }

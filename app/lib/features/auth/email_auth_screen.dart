@@ -1,0 +1,143 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/theme/app_colors.dart';
+
+enum EmailAuthMode { signUp, signIn }
+
+/// Crear cuenta o iniciar sesión con correo y contraseña.
+class EmailAuthScreen extends StatefulWidget {
+  const EmailAuthScreen({super.key, required this.state, required this.mode});
+
+  final AppState state;
+  final EmailAuthMode mode;
+
+  @override
+  State<EmailAuthScreen> createState() => _EmailAuthScreenState();
+}
+
+class _EmailAuthScreenState extends State<EmailAuthScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  bool _hidePassword = true;
+  String? _message;
+
+  bool get _isSignUp => widget.mode == EmailAuthMode.signUp;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final auth = widget.state.auth;
+    try {
+      if (_isSignUp) {
+        final result = await auth.signUpWithEmail(email: _email.text, password: _password.text);
+        if (result == SignUpResult.confirmationEmailSent) {
+          setState(() => _message =
+              'Te enviamos un correo a ${_email.text.trim()}. Ábrelo desde este teléfono para confirmar tu cuenta.');
+          return;
+        }
+      } else {
+        await auth.signInWithEmail(email: _email.text, password: _password.text);
+      }
+      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (e) {
+      setState(() => _message = friendlyAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _email.text.trim();
+    if (!email.contains('@')) {
+      setState(() => _message = 'Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".');
+      return;
+    }
+    try {
+      await widget.state.auth.sendPasswordReset(email);
+      setState(() => _message = 'Te enviamos un correo para cambiar tu contraseña.');
+    } catch (e) {
+      setState(() => _message = friendlyAuthError(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(_isSignUp ? 'Crear cuenta' : 'Iniciar sesión')),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: _decoration('Correo electrónico'),
+                validator: (v) =>
+                    (v == null || !v.contains('@') || !v.contains('.')) ? 'Escribe un correo válido' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _password,
+                obscureText: _hidePassword,
+                autofillHints: [_isSignUp ? AutofillHints.newPassword : AutofillHints.password],
+                decoration: _decoration('Contraseña').copyWith(
+                  helperText: _isSignUp ? 'Al menos 8 caracteres' : null,
+                  suffixIcon: IconButton(
+                    icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                  ),
+                ),
+                validator: (v) => (v == null || v.length < 8) ? 'Usa al menos 8 caracteres' : null,
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(_isSignUp ? 'Crear cuenta' : 'Entrar'),
+              ),
+              if (!_isSignUp)
+                TextButton(onPressed: _busy ? null : _forgotPassword, child: const Text('Olvidé mi contraseña')),
+              if (_message != null) ...[
+                const SizedBox(height: 16),
+                Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String label) => InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.goldSoft),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+        ),
+      );
+}

@@ -4,6 +4,7 @@ Aquí van las operaciones que **no puede decidir el teléfono**, porque usan la 
 
 | Función | Qué hará | Estado |
 | --- | --- | --- |
+| `delete-account` | Borra la cuenta propia y todos sus datos (exigido por el App Store) | Activa |
 | `keep-alive` | Consulta mínima para que el proyecto gratuito no se pause. La llama GitHub Actions cada 3 días | Activa |
 | `grant-steps` | Sumar Pasos al terminar un reto o minijuego, con límites diarios para evitar trampas | Pendiente |
 | `feed-mascot` | Alimentar a la mascota (descuenta comida, baja el hambre) | Pendiente |

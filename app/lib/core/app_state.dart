@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'auth/auth_service.dart';
+import 'characters/character_definition.dart';
+import 'characters/character_repository.dart';
+import 'config/remote_config.dart';
+import 'mascot/mascot.dart';
+import 'mascot/mascot_repository.dart';
+import 'profile/age_group.dart';
+import 'profile/player_profile.dart';
+import 'profile/profile_repository.dart';
+
+/// En qué punto está el jugador. Decide qué pantalla se muestra.
+enum AppStage {
+  /// Cargando configuración o datos del jugador.
+  loading,
+
+  /// Sin sesión: bienvenida, crear cuenta o iniciar sesión.
+  signedOut,
+
+  /// Con sesión pero sin perfil u ovejita: pasos de creación.
+  onboarding,
+
+  /// Todo listo: pantalla principal.
+  ready,
+}
+
+/// Estado central de la app: configuración remota, sesión, perfil y mascota.
+/// Las pantallas lo escuchan y se redibujan cuando cambia.
+class AppState extends ChangeNotifier {
+  AppState({
+    required SupabaseClient client,
+    required this.config,
+    CharacterRepository characterRepository = const CharacterRepository(),
+  })  : auth = AuthService(client),
+        _profiles = ProfileRepository(client),
+        _mascots = MascotRepository(client),
+        _characters = characterRepository;
+
+  final AuthService auth;
+  final RemoteConfig config;
+  final ProfileRepository _profiles;
+  final MascotRepository _mascots;
+  final CharacterRepository _characters;
+
+  StreamSubscription<AuthState>? _authSubscription;
+
+  AppStage _stage = AppStage.loading;
+  AppStage get stage => _stage;
+
+  PlayerProfile? _profile;
+  PlayerProfile? get profile => _profile;
+
+  Mascot? _mascot;
+  Mascot? get mascot => _mascot;
+
+  CharacterDefinition? _mainCharacter;
+
+  /// Personaje principal elegido desde el servidor (hoy, la ovejita).
+  CharacterDefinition? get mainCharacter => _mainCharacter;
+
+  String? _error;
+  String? get error => _error;
+
+  /// Rango de edad activo. Antes de tener perfil se usa el infantil, que es
+  /// el más amigable para la bienvenida.
+  AgeGroup get ageGroup => _profile?.ageGroup ?? AgeGroup.kids7to11;
+
+  Future<void> start() async {
+    _mainCharacter = await _characters.load(config.mainCharacterId);
+    _authSubscription = auth.onAuthStateChange.listen((state) {
+      if (state.event == AuthChangeEvent.signedIn ||
+          state.event == AuthChangeEvent.signedOut ||
+          state.event == AuthChangeEvent.initialSession) {
+        _refresh();
+      }
+    });
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final user = auth.currentUser;
+    if (user == null) {
+      _profile = null;
+      _mascot = null;
+      _setStage(AppStage.signedOut);
+      return;
+    }
+
+    try {
+      _profile = await _profiles.fetch(user.id);
+      _mascot = await _mascots.fetch(user.id);
+      _error = null;
+      _setStage(_profile != null && _mascot != null
+          ? AppStage.ready
+          : AppStage.onboarding);
+    } catch (_) {
+      _error = 'No pudimos cargar tus datos. Revisa tu conexión.';
+      _setStage(AppStage.onboarding);
+    }
+  }
+
+  /// Guarda el perfil y crea la mascota al terminar los pasos de creación.
+  Future<void> completeOnboarding({
+    required AgeGroup ageGroup,
+    required String mascotName,
+    required String skinTone,
+    Map<String, String> accessories = const {},
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+
+    _profile = await _profiles.save(
+      PlayerProfile(userId: user.id, ageGroup: ageGroup),
+    );
+    _mascot = await _mascots.fetch(user.id) ??
+        await _mascots.create(Mascot(
+          userId: user.id,
+          characterId: config.mainCharacterId,
+          name: mascotName.trim(),
+          skinTone: skinTone,
+          equippedAccessories: accessories,
+        ));
+    _setStage(AppStage.ready);
+  }
+
+  void _setStage(AppStage stage) {
+    _stage = stage;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+}
