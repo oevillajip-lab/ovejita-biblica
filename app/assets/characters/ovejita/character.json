@@ -1,0 +1,30 @@
+{
+  "id": "ovejita",
+  "name": "Ovejita",
+  "animation_file": "ovejita.riv",
+  "moods": [
+    "idle",
+    "happy",
+    "celebrating",
+    "sad",
+    "hungry",
+    "eating",
+    "thinking",
+    "studying",
+    "playing",
+    "sleeping",
+    "wrong_answer",
+    "greeting"
+  ],
+  "tintable_parts": ["face", "ear_left", "ear_right", "arm_left", "arm_right", "leg_left", "leg_right"],
+  "accessory_slots": ["head", "eyes", "neck", "body", "feet", "hand"],
+  "skin_tones": {
+    "tono_1": "#F6D5C8",
+    "tono_2": "#E8C1A0",
+    "tono_3": "#C99A6E",
+    "tono_4": "#9C6B45",
+    "tono_5": "#6B4429",
+    "tono_6": "#3E2A1E",
+    "tono_7": "#1F1A17"
+  }
+}

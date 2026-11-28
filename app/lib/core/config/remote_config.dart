@@ -1,0 +1,112 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../currency/currency_definition.dart';
+import '../profile/age_group.dart';
+
+/// Estado de un minijuego según el servidor (tabla `games`).
+class RemoteGameEntry {
+  const RemoteGameEntry({
+    required this.id,
+    required this.enabled,
+    required this.ageGroups,
+    required this.sortOrder,
+    this.config = const {},
+  });
+
+  final String id;
+  final bool enabled;
+  final Set<AgeGroup> ageGroups;
+  final int sortOrder;
+  final Map<String, dynamic> config;
+
+  factory RemoteGameEntry.fromRow(Map<String, dynamic> row) {
+    return RemoteGameEntry(
+      id: row['id'] as String,
+      enabled: row['enabled'] as bool? ?? false,
+      ageGroups: (row['age_groups'] as List<dynamic>? ?? const [])
+          .map((v) => AgeGroup.fromDb(v as String))
+          .toSet(),
+      sortOrder: row['sort_order'] as int? ?? 100,
+      config: (row['config'] as Map<String, dynamic>?) ?? const {},
+    );
+  }
+}
+
+/// Configuración que llega del servidor. Controla qué personaje, qué moneda y
+/// qué juegos ve el jugador, sin publicar otra versión de la app.
+class RemoteConfig {
+  const RemoteConfig({
+    required this.mainCharacterId,
+    required this.currency,
+    required this.features,
+    required this.games,
+  });
+
+  final String mainCharacterId;
+  final CurrencyDefinition currency;
+  final Map<String, bool> features;
+  final Map<String, RemoteGameEntry> games;
+
+  bool isFeatureOn(String key) => features[key] ?? false;
+
+  /// Valores usados si no hay conexión o el servidor no responde.
+  static const defaults = RemoteConfig(
+    mainCharacterId: 'ovejita',
+    currency: CurrencyDefinition.pasos,
+    features: {
+      'story_map': true,
+      'daily_challenge': true,
+      'duels': false,
+      'videos': false,
+    },
+    games: {
+      'memoria': RemoteGameEntry(
+        id: 'memoria',
+        enabled: true,
+        ageGroups: {AgeGroup.kids3to6, AgeGroup.kids7to11},
+        sortOrder: 10,
+      ),
+    },
+  );
+}
+
+/// Lee la configuración desde Supabase. Si algo falla, devuelve los valores
+/// por defecto para que la app siempre funcione.
+class RemoteConfigService {
+  RemoteConfigService(this._client);
+
+  final SupabaseClient? _client;
+
+  Future<RemoteConfig> load() async {
+    final client = _client;
+    if (client == null) return RemoteConfig.defaults;
+
+    try {
+      final configRows = await client.from('app_config').select('key, value');
+      final gameRows = await client.from('games').select();
+
+      final values = {
+        for (final row in configRows) row['key'] as String: row['value'],
+      };
+
+      final features = (values['features'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v == true)) ??
+          RemoteConfig.defaults.features;
+
+      return RemoteConfig(
+        mainCharacterId:
+            values['main_character'] as String? ?? RemoteConfig.defaults.mainCharacterId,
+        currency: values['currency'] is Map<String, dynamic>
+            ? CurrencyDefinition.fromJson(values['currency'] as Map<String, dynamic>)
+            : RemoteConfig.defaults.currency,
+        features: features,
+        games: {
+          for (final row in gameRows)
+            row['id'] as String: RemoteGameEntry.fromRow(row),
+        },
+      );
+    } catch (_) {
+      return RemoteConfig.defaults;
+    }
+  }
+}

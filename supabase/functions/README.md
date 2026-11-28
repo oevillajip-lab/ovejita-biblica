@@ -1,0 +1,14 @@
+# Funciones del servidor (Edge Functions)
+
+Aquí van las operaciones que **no puede decidir el teléfono**, porque usan la clave secreta o entregan premios.
+
+| Función | Qué hará | Estado |
+| --- | --- | --- |
+| `grant-steps` | Sumar Pasos al terminar un reto o minijuego, con límites diarios para evitar trampas | Pendiente |
+| `feed-mascot` | Alimentar a la mascota (descuenta comida, baja el hambre) | Pendiente |
+| `submit-duel-answer` | Validar la respuesta de un duelo y pasar el turno | Pendiente |
+| `send-turn-notification` | Avisar por push al rival que le toca | Pendiente |
+
+Cada función va en su propia carpeta: `functions/grant-steps/index.ts`.
+
+Los secretos se cargan con `supabase secrets set NOMBRE=valor`, nunca en el código.

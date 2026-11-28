@@ -1,0 +1,68 @@
+# Ovejita Bíblica (nombre provisional)
+
+Juego móvil para Android e iOS donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
+
+El documento de diseño completo vive en Claude Docs. En `docs/` hay un resumen técnico de las decisiones que afectan al código.
+
+## Tecnología
+
+| Parte | Herramienta |
+| --- | --- |
+| App (Android e iOS) | Flutter |
+| Animación de personajes | Rive (o Spine) |
+| Cuentas, datos y configuración remota | Supabase |
+| Notificaciones push | Firebase Cloud Messaging |
+| Código | GitHub (este repositorio) |
+
+## Estructura de carpetas
+
+```
+ovejita-biblica/
+├── app/                      App Flutter
+│   ├── assets/
+│   │   ├── characters/       Un subcarpeta por personaje (ovejita/, jesus/, noe/...)
+│   │   ├── icons/            Íconos de la interfaz, uno por archivo
+│   │   ├── fonts/            Roboto (general) y Fredoka (perfil niños)
+│   │   └── stories/          Ilustraciones y audios de cada historia
+│   └── lib/
+│       ├── core/             Configuración, tema, módulos, servicios compartidos
+│       ├── features/         Pantallas: inicio, mapa, pasaporte, perfil...
+│       └── games/            Un subcarpeta por minijuego, independiente del resto
+├── design/                   Guía visual: colores, tipografías, tokens
+├── docs/                     Arquitectura, estilo, seguridad y convenciones
+└── supabase/
+    ├── migrations/           Cambios de base de datos, en orden
+    ├── functions/            Funciones del servidor (validar respuestas, dar Pasos)
+    └── seed.sql              Datos iniciales (juegos, personaje, moneda)
+```
+
+## Reglas del proyecto
+
+1. **Todo modular.** Cada minijuego vive en su propia carpeta dentro de `app/lib/games/`. Cada personaje en su carpeta dentro de `app/assets/characters/`.
+2. **Todo configurable desde el servidor.** El personaje principal, el nombre de la moneda y qué juegos aparecen se controlan desde las tablas `app_config` y `games` de Supabase, sin publicar otra versión de la app.
+3. **Seguridad primero.** Ninguna clave secreta va dentro de la app ni dentro de este repositorio. Ver [docs/seguridad.md](docs/seguridad.md).
+4. **Estilo consistente.** Fondo claro, íconos minimalistas con línea dorada fina, Roboto para adultos y Fredoka para niños. Ver [docs/guia-de-estilo.md](docs/guia-de-estilo.md).
+5. **Nada en un solo archivo.** Un archivo por pantalla, por modelo y por servicio.
+
+## Cómo correr la app
+
+Requisitos: Flutter (canal stable) y un proyecto de Supabase.
+
+```bash
+cd app
+flutter pub get
+flutter run \
+  --dart-define=SUPABASE_URL=https://TU-PROYECTO.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICA
+```
+
+Los valores salen del panel de Supabase (Project Settings → API). La clave pública está pensada para ir en la app; la protección real la dan las reglas de seguridad (RLS) de la base de datos.
+
+## Documentación
+
+- [Arquitectura](docs/arquitectura.md)
+- [Guía de estilo](docs/guia-de-estilo.md)
+- [Seguridad](docs/seguridad.md)
+- [Convenciones de carpetas, nombres y commits](docs/convenciones.md)
+- [Cómo agregar un minijuego](docs/como-agregar-un-juego.md)
+- [Cómo agregar o cambiar un personaje](docs/como-agregar-un-personaje.md)
