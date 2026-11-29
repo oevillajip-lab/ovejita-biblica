@@ -148,14 +148,33 @@ Reglas: fondo blanco puro y liso, cada sello separado con mucho espacio, nada se
 
 ## Mapa general (vista de todas las zonas)
 
-Mapa amplio con la geografía real, horizontal. En la app se mueve con el dedo y se hace zoom. La app dibuja encima los nombres (texto real), los círculos de cada zona y la línea del recorrido.
-Adjuntar solo `estilo-para-gemini.jpg` (no adjuntar mapas comerciales como referencia).
+Mapa mudo (sin ningún texto), vertical y con la geografía real. La app pone encima los nombres con texto real, los círculos de cada zona y la línea del recorrido.
+Adjuntar solo `estilo-para-gemini.jpg`.
 
 ```
-Usando EXACTAMENTE el mismo estilo de dibujo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso y parejo, colores suaves con sombreado suave), dibuja un MAPA GEOGRÁFICO AMPLIO Y REALISTA de las tierras de la Biblia, como un mapa ilustrado para niños de los que se cuelgan en la pared. Formato horizontal 16:9, máxima resolución, vista desde arriba, norte arriba, ocupando toda la imagen sin marco.
-Geografía real y proporciones correctas, de oeste a este: a la izquierda el sur de Italia y Grecia con sus islas, el mar Egeo, Creta; arriba la península de Asia Menor (Turquía) y una franja del mar Negro en el borde superior; en el centro el mar Mediterráneo oriental con la isla de Chipre; la costa de Canaán con el mar de Galilea, el río Jordán y el mar Muerto; abajo a la izquierda Egipto con el río Nilo y su delta en forma de abanico; la península del Sinaí entre el golfo de Suez y el golfo de Aqaba, y el mar Rojo bajando hacia abajo; abajo al centro y a la derecha el gran desierto de Arabia; a la derecha los ríos Tigris y Éufrates cruzando Mesopotamia hasta el golfo Pérsico en la esquina de abajo a la derecha; arriba a la derecha las montañas de Ararat con nieve y una parte del mar Caspio en el borde.
-Tierras pintadas por regiones con colores pastel suaves y distintos (verdes, amarillos, naranjas, rosados), con relieve dibujado: montañas, colinas, bosques, dunas, palmeras y oasis. Mares celestes y azules con olitas, peces y barquitos de vela.
-Dibujitos pequeños como hitos, en su lugar real: un jardín con un árbol grande entre el Tigris y el Éufrates; el arca de Noé sobre los montes de Ararat; tiendas de tela y camellos en Ur, cerca del golfo Pérsico, y otra caravana camino a Canaán; pirámides y una esfinge junto al Nilo; el monte Sinaí con una nube y luz; un oasis con palmeras en el desierto del Sinaí; Jericó con murallas caídas junto al Jordán; Jerusalén con murallas y un templo dorado; Belén con un establo y una estrella, un poco al sur de Jerusalén; barcas de pescadores en el mar de Galilea; barcos de vela grandes en el Mediterráneo y columnas de ciudades griegas en Grecia y Asia Menor; ovejas, camellos y árboles aquí y allá.
-Deja espacio libre alrededor de cada hito para poner encima círculos y nombres.
-SIN textos, SIN letras, SIN números, SIN nombres de países, SIN fronteras modernas, SIN rosa de los vientos con letras, SIN caminos ni líneas de recorrido, SIN personas, SIN la oveja.
+IMPORTANTE: es un MAPA MUDO. No escribas ninguna palabra, letra ni número en ninguna parte de la imagen: los nombres se agregan después en el juego.
+
+Usando el mismo estilo de dibujo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso y parejo, colores suaves con sombreado suave), dibuja un mapa geográfico ilustrado de las tierras de la Biblia para un juego de niños.
+Formato VERTICAL 9:16 (más alto que ancho), máxima resolución, vista desde arriba, norte arriba, ocupando toda la imagen sin marco.
+Geografía real, con costas y ríos en su lugar correcto:
+- Arriba: la costa sur del mar Negro y la península de Asia Menor; arriba a la derecha los montes de Ararat con nieve y un borde del mar Caspio.
+- Centro izquierda: el mar Mediterráneo oriental con la isla de Chipre; en el borde izquierdo la punta de Grecia y la isla de Creta.
+- Centro: la costa de Canaán; el mar de Galilea (lago pequeño) arriba, el río Jordán bajando derecho hacia el sur y el mar Muerto (lago alargado) abajo.
+- Centro derecha: los ríos Tigris y Éufrates bajando en diagonal desde las montañas hasta el golfo Pérsico, abajo a la derecha.
+- Abajo izquierda: Egipto con el río Nilo, que desemboca en el Mediterráneo formando un delta en abanico.
+- Abajo centro: la península del Sinaí en forma de triángulo entre dos brazos de mar (golfo de Suez y golfo de Aqaba), y el mar Rojo largo bajando hasta el borde de abajo.
+- Abajo derecha: el gran desierto de Arabia con dunas.
+Tierras por regiones con colores pastel suaves y distintos, con montañas, colinas, bosques, dunas, palmeras y oasis dibujados. Mares celestes con olitas, peces y barquitos de vela.
+Dibujitos pequeños como hitos en su lugar real: un jardín con un árbol grande entre el Tigris y el Éufrates; el arca de Noé sobre los montes de Ararat; tiendas y camellos en Ur, junto al golfo Pérsico; una caravana de camellos entre Mesopotamia y Canaán; pirámides y una esfinge junto al Nilo; el monte Sinaí con una nube y luz en el sur de la península; un oasis con palmeras en el desierto del Sinaí; Jericó con murallas caídas al norte del mar Muerto; Jerusalén con murallas y un templo antiguo rectangular con columnas y detalles dorados (sin cúpulas), al oeste del mar Muerto; Belén con un establo y una estrella, apenas al sur de Jerusalén; barcas de pescadores en el mar de Galilea; barcos de vela grandes en el Mediterráneo; columnas griegas en Asia Menor.
+Deja espacio libre alrededor de cada hito.
+
+Repito: SIN textos, SIN letras, SIN números, SIN nombres de lugares, mares ni ríos, SIN fronteras modernas, SIN rosa de los vientos, SIN caminos ni líneas de recorrido, SIN personas, SIN la oveja.
+```
+
+### Si igual sale con letras
+
+Adjuntar la imagen que salió (sin la de referencia) y pedir:
+
+```
+Edita esta imagen: borra TODOS los textos, letras y números y rellena esos lugares con el mismo fondo de alrededor (agua, tierra o montaña), sin cambiar nada más del mapa.
 ```
