@@ -5,7 +5,8 @@
 #
 # Secretos: SUPABASE_ACCESS_TOKEN (token de la cuenta de Supabase),
 # SMTP_USER y SMTP_PASS (correo y clave de aplicación). Opcionales:
-# SMTP_HOST (por defecto smtp.gmail.com) y SMTP_PORT (por defecto 465).
+# SMTP_HOST (por defecto smtp.gmail.com), SMTP_PORT (por defecto 465) y
+# SMTP_SENDER (remitente; por defecto oviaventurabiblica@gmail.com).
 name: Correo de las cuentas
 
 on:
@@ -43,6 +44,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
         run: |
           set -euo pipefail
           if [ -z "${TOKEN}" ]; then
@@ -66,9 +68,10 @@ jobs:
             --arg host "${SMTP_HOST:-smtp.gmail.com}" \
             --arg port "${SMTP_PORT:-465}" \
             --arg user "$SMTP_USER" --arg pass "$SMTP_PASS" \
+            --arg from "${SMTP_SENDER:-oviaventurabiblica@gmail.com}" \
             '{
               smtp_host: $host, smtp_port: $port, smtp_user: $user, smtp_pass: $pass,
-              smtp_admin_email: $user, smtp_sender_name: "Ovi: aventura bíblica"
+              smtp_admin_email: $from, smtp_sender_name: "Ovi: aventura bíblica"
             }' > smtp.json
             jq -s '.[0] * .[1]' config.json smtp.json > todo.json
             mv todo.json config.json
