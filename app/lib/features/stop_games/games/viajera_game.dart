@@ -64,21 +64,21 @@ const _ground = 0.8;
 /// (brotes, juncos), para que los pies apoyen sobre el pasto.
 const _baseTop = {'selva': 0.34, 'desierto': 0.3, 'aldea': 0.26, 'rio': 0.42};
 const _baseAspect = {
-  'selva': 1290 / 166,
-  'desierto': 1290 / 146,
-  'aldea': 1290 / 144,
-  'rio': 1290 / 183,
+  'selva': 658 / 166,
+  'desierto': 658 / 146,
+  'aldea': 660 / 144,
+  'rio': 1004 / 183,
 };
 const _fondoAspect = {
-  'selva': 1290 / 245,
-  'desierto': 1290 / 155,
-  'aldea': 1290 / 149,
-  'rio': 1290 / 152,
+  'selva': 656 / 245,
+  'desierto': 746 / 155,
+  'aldea': 1306 / 149,
+  'rio': 682 / 162,
 };
 const _cieloAspect = {
-  'dia': 1290 / 250,
-  'nublado': 1290 / 236,
-  'noche': 1290 / 245,
+  'dia': 1096 / 250,
+  'nublado': 1316 / 236,
+  'noche': 1328 / 245,
 };
 const _skyTop = {
   'dia': Color(0xFF52B2E4),

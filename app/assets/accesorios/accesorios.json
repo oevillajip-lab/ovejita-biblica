@@ -27,30 +27,6 @@
  ],
  "accesorios": [
   {
-   "id": "gorro-ovi",
-   "nombre": "Gorrito OVI",
-   "lugar": "cabeza",
-   "imagen": "assets/accesorios/cabeza/gorro-ovi.png",
-   "ancho": 541,
-   "alto": 498,
-   "x": 450,
-   "y": 120,
-   "w": 500,
-   "zona": 0
-  },
-  {
-   "id": "gorro-lana",
-   "nombre": "Gorro de lana",
-   "lugar": "cabeza",
-   "imagen": "assets/accesorios/cabeza/gorro-lana.png",
-   "ancho": 529,
-   "alto": 549,
-   "x": 450,
-   "y": 150,
-   "w": 540,
-   "zona": 9
-  },
-  {
    "id": "sombrero-explorador",
    "nombre": "Sombrero de explorador",
    "lugar": "cabeza",
@@ -73,18 +49,6 @@
    "y": 215,
    "w": 740,
    "zona": 2
-  },
-  {
-   "id": "gorra",
-   "nombre": "Gorra",
-   "lugar": "cabeza",
-   "imagen": "assets/accesorios/cabeza/gorra.png",
-   "ancho": 574,
-   "alto": 393,
-   "x": 470,
-   "y": 195,
-   "w": 600,
-   "zona": 10
   },
   {
    "id": "corona",
@@ -121,18 +85,6 @@
    "y": 165,
    "w": 580,
    "zona": 1
-  },
-  {
-   "id": "panuelo-pastor",
-   "nombre": "Pañuelo de pastor",
-   "lugar": "cabeza",
-   "imagen": "assets/accesorios/cabeza/panuelo-pastor.png",
-   "ancho": 635,
-   "alto": 592,
-   "x": 450,
-   "y": 420,
-   "w": 820,
-   "zona": 3
   },
   {
    "id": "gafas-sol",
@@ -207,18 +159,6 @@
    "zona": 11
   },
   {
-   "id": "bufanda-rayas",
-   "nombre": "Bufanda a rayas",
-   "lugar": "cuello",
-   "imagen": "assets/accesorios/cuello/bufanda-rayas.png",
-   "ancho": 564,
-   "alto": 559,
-   "x": 455,
-   "y": 790,
-   "w": 360,
-   "zona": 0
-  },
-  {
    "id": "bufanda-verde",
    "nombre": "Bufanda de lana",
    "lugar": "cuello",
@@ -240,18 +180,6 @@
    "x": 455,
    "y": 735,
    "w": 300,
-   "zona": 11
-  },
-  {
-   "id": "chaqueta",
-   "nombre": "Chaqueta",
-   "lugar": "cuerpo",
-   "imagen": "assets/accesorios/cuerpo/chaqueta.png",
-   "ancho": 524,
-   "alto": 487,
-   "x": 462,
-   "y": 850,
-   "w": 540,
    "zona": 11
   },
   {
@@ -337,18 +265,6 @@
    "y": 900,
    "w": 230,
    "zona": 5
-  },
-  {
-   "id": "cantimplora",
-   "nombre": "Cantimplora",
-   "lugar": "mano",
-   "imagen": "assets/accesorios/mano/cantimplora.png",
-   "ancho": 579,
-   "alto": 440,
-   "x": 820,
-   "y": 900,
-   "w": 190,
-   "zona": 6
   },
   {
    "id": "pergamino",
