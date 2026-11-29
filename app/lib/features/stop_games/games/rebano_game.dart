@@ -7,6 +7,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import 'side_sheep.dart';
 
 /// Junta tu rebaño (Lucas 15:4-6). Tocas el campo y tu ovejita corre hasta
 /// ahí. Aparecen ovejas por un ratito: tócalas a tiempo y tu ovejita va a
@@ -79,7 +80,8 @@ class _RebanoGameState extends State<RebanoGame>
   final List<_Wolf> _wolves = [];
   double _spawnIn = 0.8, _wolfIn = 6;
   Offset? _corral;
-  bool _toCorral = false, _closed = false;
+  bool _toCorral = false, _closed = false, _entering = false;
+  double _enterT = 0;
 
   double get _diff => difficulty(widget.ageLevel, widget.startLevel);
   int get _following => _sheep.where((s) => s.following).length;
@@ -157,7 +159,7 @@ class _RebanoGameState extends State<RebanoGame>
     _clock += dt;
     _bannerT = math.max(0, _bannerT - dt);
     _timeLeft -= dt;
-    if (_timeLeft <= 0) return _end(false);
+    if (_timeLeft <= 0 && !_entering) return _end(false);
 
     // La ovejita corre hacia el destino.
     final d = _target - _ovi;
@@ -189,9 +191,31 @@ class _RebanoGameState extends State<RebanoGame>
     if (_toCorral &&
         _corral != null &&
         (_ovi - _corral!).distance < 0.06 &&
-        !_closed) {
-      _closed = true;
-      _end(true);
+        !_entering) {
+      _entering = true;
+      _enterT = 0;
+      _banner = '¡Adentro, ovejitas!';
+      _bannerT = 1.2;
+    }
+    if (_entering) {
+      // Todas entran caminando al corral y se cierra la puerta.
+      _enterT += dt;
+      final c = _corral!;
+      var i = 0;
+      for (final s in _sheep.where((s) => s.following)) {
+        final goal =
+            c + Offset(-0.07 + (i % 3) * 0.07, -0.03 + (i ~/ 3) * 0.035);
+        final m = goal - s.pos;
+        if (m.dx.abs() > 0.001) s.face = m.dx > 0 ? 1 : -1;
+        s.pos += m * math.min(1, dt * 3);
+        i++;
+      }
+      _ovi += (c + const Offset(0, 0.07) - _ovi) * math.min(1, dt * 3);
+      if (_enterT > 1.8 && !_closed) {
+        _closed = true;
+        _end(true);
+      }
+      setState(() {});
       return;
     }
 
@@ -377,7 +401,6 @@ class _RebanoGameState extends State<RebanoGame>
       builder: (context, box) {
         _size = Size(box.maxWidth, box.maxHeight);
         final w = _size.width;
-        final frame = (_clock * 8).floor() % 2 == 0;
         final moving = (_target - _ovi).distance > 0.01;
         final items = <(double, Widget)>[];
         for (final s in _sheep) {
@@ -434,12 +457,11 @@ class _RebanoGameState extends State<RebanoGame>
           _at(
             _ovi,
             w * 0.2,
-            _flip(
-              _face,
-              Image.asset(
-                'assets/juegos/carrera/$c/${moving ? (frame ? 'correr-1' : 'correr-2') : 'correr-1'}.png',
-                gaplessPlayback: true,
-              ),
+            SideSheep(
+              characterId: c,
+              t: _clock,
+              pose: moving ? SidePose.run : SidePose.idle,
+              faceRight: _face >= 0,
             ),
           ),
         ));

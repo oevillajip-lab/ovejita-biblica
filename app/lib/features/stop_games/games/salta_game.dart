@@ -7,6 +7,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import 'side_sheep.dart';
 
 /// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20). La ovejita rebota sola
 /// en las nubes y piedras; con el dedo la mueves a los costados. Las nubes
@@ -29,9 +30,18 @@ class SaltaGame extends StatefulWidget {
   State<SaltaGame> createState() => _SaltaGameState();
 }
 
+class _Rock {
+  _Rock(this.x, this.y);
+  double x, y;
+  double spin = 0;
+}
+
 class _P {
-  _P(this.x, this.y, this.kind);
-  final double x, y; // x: 0..1 del ancho; y: alturas de pantalla (arriba = más)
+  _P(this.x, this.y, this.kind, {this.move = 0});
+  double x;
+  final double y;
+  final double move; // velocidad lateral (nubes que se mueven)
+  double dir = 1; // x: 0..1 del ancho; y: alturas de pantalla (arriba = más)
   final String kind; // nube, piedra, gris, resorte
   bool broken = false;
   double breakT = 0;
@@ -61,6 +71,8 @@ class _SaltaGameState extends State<SaltaGame>
   double _cam = 0, _hurt = 0;
   final List<_P> _plats = [];
   final List<_Item> _items = [];
+  final List<_Rock> _rocks = [];
+  double _rockIn = 3;
   late double _goal;
 
   double get _diff => difficulty(widget.ageLevel, widget.startLevel);
@@ -80,7 +92,11 @@ class _SaltaGameState extends State<SaltaGame>
           ? 'gris'
           : (r < grayChance + 0.06 ? 'resorte' : (r < 0.6 ? 'nube' : 'piedra'));
       final x = 0.12 + _rnd.nextDouble() * 0.76;
-      _plats.add(_P(x, y, kind));
+      final moving =
+          widget.startLevel >= 3 && kind == 'nube' && _rnd.nextDouble() < 0.35;
+      _plats.add(
+        _P(x, y, kind, move: moving ? 0.12 + _rnd.nextDouble() * 0.1 : 0),
+      );
       if (kind != 'gris' && _rnd.nextDouble() < 0.35) {
         _items.add(
           _Item(_rnd.nextDouble() < 0.12 ? 'talento' : 'datiles', x, y + 0.09),
@@ -137,7 +153,32 @@ class _SaltaGameState extends State<SaltaGame>
     }
     for (final p in _plats) {
       if (p.broken) p.breakT += dt;
+      if (p.move > 0) {
+        p.x += p.dir * p.move * dt;
+        if (p.x < 0.15 || p.x > 0.85) p.dir = -p.dir;
+      }
     }
+    // Piedras que caen del monte (desde el nivel 2).
+    if (widget.startLevel >= 2) {
+      _rockIn -= dt;
+      if (_rockIn <= 0) {
+        _rocks.add(_Rock(0.1 + _rnd.nextDouble() * 0.8, _cam + 1.15));
+        _rockIn = (4.5 / _diff).clamp(1.6, 5);
+      }
+    }
+    for (final r in _rocks) {
+      r.y -= 0.55 * dt;
+      r.spin += dt * 4;
+      if (_hurt <= 0 &&
+          (r.x - _x).abs() < 0.07 &&
+          (r.y - _y - 0.06).abs() < 0.07) {
+        r.y = -99;
+        _hearts--;
+        _hurt = 1.2;
+        if (_hearts <= 0) return _end(false);
+      }
+    }
+    _rocks.removeWhere((r) => r.y < _cam - 0.3);
     for (final it in _items) {
       if (!it.got &&
           (it.x - _x).abs() < 0.08 &&
@@ -297,6 +338,14 @@ class _SaltaGameState extends State<SaltaGame>
                       height: w * 0.1,
                       child: spr(it.kind),
                     ),
+                for (final r in _rocks)
+                  Positioned(
+                    left: r.x * w - w * 0.06,
+                    top: sy(r.y) - w * 0.12,
+                    width: w * 0.12,
+                    height: w * 0.12,
+                    child: Transform.rotate(angle: r.spin, child: spr('roca2')),
+                  ),
                 // Altar de la cima (meta).
                 if (sy(_goal) > -100)
                   Positioned(
@@ -315,12 +364,11 @@ class _SaltaGameState extends State<SaltaGame>
                     opacity: _hurt > 0 && (_hurt * 10).floor().isEven
                         ? 0.35
                         : 1,
-                    child: Transform.flip(
-                      flipX: _face < 0,
-                      child: Image.asset(
-                        'assets/juegos/carrera/$c/${_vy > 0 ? 'saltar' : 'correr-2'}.png',
-                        gaplessPlayback: true,
-                      ),
+                    child: SideSheep(
+                      characterId: c,
+                      t: _clock,
+                      pose: SidePose.jump,
+                      faceRight: _face >= 0,
                     ),
                   ),
                 ),

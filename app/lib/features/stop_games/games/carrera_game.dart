@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
+import 'side_sheep.dart';
 
 /// Niños: la ovejita corre sola; con un toque da un salto largo y suave.
 /// Junta premios y esquiva los obstáculos (chocar hace tropezar y pierde un
@@ -295,11 +296,22 @@ class _CarreraGameState extends State<CarreraGame>
                         ),
                       Positioned(
                         left: 0.22 * w - sheep / 2,
-                        top: ground - sheep * 0.8 - _jumpY * jumpPx,
+                        top: ground - sheep * 0.72 - _jumpY * jumpPx,
                         width: sheep,
-                        child: GameImage(
-                          gameAsset('carrera/${widget.characterId}/$pose'),
-                        ),
+                        height: sheep * 0.7,
+                        child: pose == 'tropezar'
+                            ? GameImage(
+                                gameAsset(
+                                  'carrera/${widget.characterId}/$pose',
+                                ),
+                              )
+                            : SideSheep(
+                                characterId: widget.characterId,
+                                t: _elapsed,
+                                pose: pose == 'saltar'
+                                    ? SidePose.jump
+                                    : SidePose.run,
+                              ),
                       ),
                       if (_elapsed < 2.5)
                         const Positioned(

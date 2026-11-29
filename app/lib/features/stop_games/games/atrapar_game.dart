@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
+import 'side_sheep.dart';
 
 /// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
 /// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
@@ -303,14 +304,6 @@ class _AtraparGameState extends State<AtraparGame>
     return Color(int.parse('FF$hex', radix: 16));
   }
 
-  String get _sheepFrame {
-    final c = widget.characterId;
-    if (!_running) return 'carrera/$c/correr-1';
-    return (_runClock * 8).floor().isEven
-        ? 'carrera/$c/correr-1'
-        : 'carrera/$c/correr-2';
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!_started) return _intro();
@@ -434,9 +427,12 @@ class _AtraparGameState extends State<AtraparGame>
                         left: _player * (w - 24) - sheep / 2,
                         top: h * 0.76 - sheep * 0.4,
                         width: sheep,
-                        child: Transform.flip(
-                          flipX: _facingLeft,
-                          child: GameImage(gameAsset(_sheepFrame)),
+                        height: sheep * 0.7,
+                        child: SideSheep(
+                          characterId: widget.characterId,
+                          t: _runClock,
+                          pose: _running ? SidePose.run : SidePose.idle,
+                          faceRight: !_facingLeft,
                         ),
                       ),
                     ],

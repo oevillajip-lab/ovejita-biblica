@@ -121,7 +121,6 @@ class _StopGameScreenState extends State<StopGameScreen> {
         _Kind.elegir,
         _Kind.memoria,
         little ? _Kind.historia : _Kind.oveja,
-        _Kind.tocar,
         if (!little) _Kind.honda,
         if (!little) _Kind.historia,
       ];
@@ -154,7 +153,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
         _Kind.memoria,
         _Kind.honda,
         _Kind.rompecabezas,
-        _Kind.tocar,
+        _Kind.escena,
       ][widget.globalIndex % 6],
     ];
   }

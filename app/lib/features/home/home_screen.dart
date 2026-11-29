@@ -518,9 +518,14 @@ class _MiniGameTile extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   if (cover != null)
-                    Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Image.asset('assets/juegos/$cover'),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.asset(
+                        'assets/juegos/$cover',
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      ),
                     )
                   else
                     picture,

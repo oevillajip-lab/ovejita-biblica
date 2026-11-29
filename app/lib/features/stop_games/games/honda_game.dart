@@ -115,9 +115,11 @@ class _HondaGameState extends State<HondaGame>
   double _ovi = 0.5, _oviTarget = 0.5, _oviVel = 0, _walk = 0, _flash = 0;
 
   // Piedra.
-  bool _held = true;
-  Offset _stone = Offset.zero, _stoneVel = Offset.zero;
-  double _pull = 0;
+  final List<Offset> _stones = [];
+  double _cool = 0, _pull = 0;
+  double _entry = 0; // animación de entrada (saluda, gira, saca la honda)
+  bool _warned = false;
+  static const _entryLen = 2.4;
 
   // Muralla y efectos.
   final List<_Brick> _bricks = [];
@@ -164,7 +166,6 @@ class _HondaGameState extends State<HondaGame>
   double get _oviH => _h * 0.22;
   double get _oviTop => _h - _oviH - 6;
   double get _slingY => _oviTop + _oviH * 0.27;
-  double get _slingW => _oviH * 0.62;
   Rect get _goliatRect {
     final gw = _gH * 0.7;
     return Rect.fromLTWH(_gx * _w - gw / 2, _platY - _gH + _gy, gw, _gH);
@@ -228,7 +229,8 @@ class _HondaGameState extends State<HondaGame>
     _g = _GAction.walk;
     _gFace = 'goliat-cara-enojado';
     _gNext = 2.5;
-    _held = true;
+    _stones.clear();
+    _warned = false;
   }
 
   void _start() {
@@ -245,12 +247,13 @@ class _HondaGameState extends State<HondaGame>
   }
 
   void _shoot() {
-    if (!_held || _over || _intro) return;
-    _held = false;
+    // Una piedra a la vez: hay que alinearse y apuntar.
+    if (_over || _intro || _entry < _entryLen || _cool > 0) return;
+    if (_stones.isNotEmpty) return;
+    if (_g == _GAction.fall) return;
+    _cool = (0.42 - widget.stoneTier * 0.04).clamp(0.22, 0.42);
     _pull = 1;
-    final aim = (_oviVel * 0.15).clamp(-0.5, 0.5);
-    final sp = _h * 0.95 * _speedK;
-    _stoneVel = Offset(sp * (aim + (_rnd.nextDouble() - 0.5) * 0.25), -sp);
+    _stones.add(Offset(_ovi * _w, _slingY - 10));
   }
 
   void _tick(Duration now) {
@@ -260,7 +263,13 @@ class _HondaGameState extends State<HondaGame>
     _clock += dt;
     _bannerT = math.max(0, _bannerT - dt);
     _flash = math.max(0, _flash - dt * 2);
-    _pull = math.max(0, _pull - dt * 4);
+    _pull = math.max(0, _pull - dt * 5);
+    _cool = math.max(0, _cool - dt);
+    if (_entry < _entryLen) {
+      _entry += dt;
+      setState(() {});
+      return;
+    }
 
     // La ovejita sigue al dedo con suavidad.
     final prev = _ovi;
@@ -275,61 +284,46 @@ class _HondaGameState extends State<HondaGame>
   }
 
   void _tickStone(double dt) {
-    final sx = _ovi * _w;
-    if (_held) {
-      _stone = Offset(sx, _slingY - 6);
-      return;
-    }
     final r = _w * 0.022 * _stoneK;
-    var p = _stone + _stoneVel * dt;
-    var v = _stoneVel;
-    if (p.dx < r || p.dx > _w - r) {
-      v = Offset(-v.dx, v.dy);
-      p = Offset(p.dx.clamp(r, _w - r), p.dy);
-    }
-    if (p.dy < r) v = Offset(v.dx, v.dy.abs());
-
+    final sp = _h * 1.25;
     final gr = _goliatRect;
-    if (_g != _GAction.fall && gr.inflate(r).contains(p) && v.dy < 0) {
-      v = Offset(v.dx, v.dy.abs());
-      if (_g == _GAction.shield) {
-        _puff(p, 0.6);
-      } else {
-        _hitGoliat(p);
+    final next = <Offset>[];
+    for (final st in _stones) {
+      final p = st + Offset(0, -sp * dt);
+      var used = false;
+      for (final b in _bricks) {
+        if (b.rect.inflate(r).contains(p)) {
+          b.hits -= _damage;
+          if (b.hits <= 0) _breakBrick(b);
+          _puff(p, 0.4);
+          used = true;
+          break;
+        }
       }
+      _bricks.removeWhere((b) => b.hits <= 0);
+      if (!used && _g != _GAction.fall && gr.inflate(r).contains(p)) {
+        used = true;
+        if (_bricks.isNotEmpty || _g == _GAction.shield) {
+          _puff(p, 0.6);
+          if (!_warned && _bricks.isNotEmpty) {
+            _warned = true;
+            _banner = '¡Primero rompe toda la muralla!';
+            _bannerT = 1.4;
+          }
+        } else {
+          _hitGoliat(p);
+        }
+      }
+      if (!used && p.dy > -20) next.add(p);
     }
-
-    for (final b in _bricks) {
-      if (!b.rect.inflate(r).contains(p)) continue;
-      final fromSide = _stone.dx < b.rect.left || _stone.dx > b.rect.right;
-      v = fromSide ? Offset(-v.dx, v.dy) : Offset(v.dx, -v.dy);
-      b.hits -= _damage;
-      if (b.hits <= 0) _breakBrick(b);
-      break;
+    _stones
+      ..clear()
+      ..addAll(next);
+    if (_bricks.isEmpty && !_warned && _g != _GAction.fall) {
+      _warned = true;
+      _banner = '¡Muralla rota! Ahora, ¡a Goliat!';
+      _bannerT = 1.4;
     }
-    _bricks.removeWhere((b) => b.hits <= 0);
-
-    final slingRect = Rect.fromCenter(
-      center: Offset(sx, _slingY),
-      width: _slingW,
-      height: 26,
-    );
-    if (v.dy > 0 && slingRect.inflate(r).contains(p)) {
-      final off = ((p.dx - sx) / (_slingW / 2)).clamp(-1.0, 1.0);
-      final sp = v.distance * 1.02;
-      v = Offset(math.sin(off) * sp, -math.cos(off) * sp);
-      _pull = 0.7;
-    }
-
-    if (p.dy > _h + r) {
-      _held = true;
-      _loseHeart();
-      return;
-    }
-    final maxSp = _h * 1.5 * _speedK;
-    if (v.distance > maxSp) v = v / v.distance * maxSp;
-    _stone = p;
-    _stoneVel = v;
   }
 
   void _breakBrick(_Brick b) {
@@ -412,7 +406,8 @@ class _HondaGameState extends State<HondaGame>
     if (_gHp <= 0) {
       _g = _GAction.fall;
       _gFace = 'goliat-cara-mareado';
-      _gVy = -_h * 0.4;
+      _banner = '¡Goliat quedó mareado!';
+      _bannerT = 1.6;
       return;
     }
     _g = _GAction.hurt;
@@ -482,10 +477,13 @@ class _HondaGameState extends State<HondaGame>
         if (_gT > 0.35) _gFace = 'goliat-cara-dolor';
         if (_gT > 0.8) _backToWalk();
       case _GAction.fall:
-        _gVy += _h * 1.4 * dt;
-        _gy += _gVy * dt;
-        _gRot += dt * 1.8;
-        if (_gy > _h * 1.2) _levelDone();
+        // Mareado: se tambalea en su lugar con estrellitas.
+        _gRot = math.sin(_gT * 5) * 0.18;
+        _gy = 0;
+        if (_gT > 2) {
+          _gRot = 0;
+          _levelDone();
+        }
     }
 
     final oviRect = Rect.fromLTWH(
@@ -633,6 +631,36 @@ class _HondaGameState extends State<HondaGame>
   }
 
   Widget _oviBack(RigLibrary lib) {
+    // Entrada: saluda de frente, gira y saca la honda de entre su lana.
+    if (_entry < 1.25) {
+      final turn = _entry < 1.0 ? 1.0 : 1 - (_entry - 1.0) / 0.25;
+      final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
+      return Positioned(
+        left: _ovi * _w - _oviH * 0.5,
+        top: _oviTop - _oviH * 0.05,
+        width: _oviH,
+        height: _oviH,
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.diagonal3Values(turn.clamp(0.02, 1.0), 1, 1),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              MascotAvatar(characterId: c, mood: MascotMood.happy, size: _oviH),
+              // La honda en la mano, quieta, para que se entienda el juego.
+              Positioned(
+                right: _oviH * 0.1,
+                top: _oviH * 0.45,
+                height: _oviH * 0.5,
+                child: _img('ovi-honda-colgando', h: _oviH * 0.5),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final appear = ((_entry - 1.25) / 0.25).clamp(0.02, 1.0);
+    final raise = (1 - ((_entry - 1.5) / 0.8).clamp(0.0, 1.0));
     final moving = _oviVel.abs() > 0.05;
     final step = moving ? math.sin(_walk) * 0.3 : 0.0;
     return Positioned(
@@ -642,19 +670,28 @@ class _HondaGameState extends State<HondaGame>
       height: _oviH,
       child: Opacity(
         opacity: _flash > 0 && (_flash * 10).floor().isEven ? 0.4 : 1,
-        child: RigPuppet(
-          library: lib,
-          rig: 'ovi',
-          height: _oviH,
-          poses: {
-            'pierna-izq': RigPose(rot: step),
-            'pierna-der': RigPose(rot: -step),
-            'cola': RigPose(rot: math.sin(_clock * 6) * 0.2),
-            // Al tirar, la honda se estira hacia abajo y vuelve.
-            'honda': RigPose(dy: _pull * 60),
-            'brazo-izq': RigPose(dy: _pull * 40),
-            'brazo-der': RigPose(dy: _pull * 40),
-          },
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.diagonal3Values(appear, 1, 1),
+          child: RigPuppet(
+            library: lib,
+            rig: 'ovi',
+            height: _oviH,
+            poses: {
+              'pierna-izq': RigPose(rot: step),
+              'pierna-der': RigPose(rot: -step),
+              'cola': RigPose(rot: math.sin(_clock * 6) * 0.2),
+              // De espalda no se ven las manos: solo la honda girando
+              // arriba de la cabeza; al tirar da un tirón hacia arriba.
+              'honda': RigPose(
+                rot: math.sin(_clock * 12) * 0.35,
+                dy: raise * 120 - _pull * 60,
+                hide: raise > 0.95,
+              ),
+              'brazo-izq': const RigPose(hide: true),
+              'brazo-der': const RigPose(hide: true),
+            },
+          ),
         ),
       ),
     );
@@ -668,9 +705,9 @@ class _HondaGameState extends State<HondaGame>
     return Column(
       children: [
         GamePrompt(
-          _held
-              ? 'Arrastra para moverte · toca para tirar'
-              : '¡Derriba a Goliat!',
+          _bricks.isNotEmpty
+              ? 'Toca para moverte · botón para tirar'
+              : '¡Alinéate con Goliat y tira!',
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -704,10 +741,10 @@ class _HondaGameState extends State<HondaGame>
               }
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                // Tocar o arrastrar mueve a la ovejita hasta ese lugar.
+                onTapDown: (d) => _drag(d.localPosition.dx),
                 onPanDown: (d) => _drag(d.localPosition.dx),
                 onPanUpdate: (d) => _drag(d.localPosition.dx),
-                onTapUp: (_) => _shoot(),
-                onPanEnd: (_) => _shoot(),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Stack(
@@ -748,13 +785,46 @@ class _HondaGameState extends State<HondaGame>
                           ),
                         ),
                       _oviBack(lib),
+                      for (final st in _stones)
+                        Positioned(
+                          left: st.dx - _w * 0.03 * _stoneK,
+                          top: st.dy - _w * 0.03 * _stoneK,
+                          width: _w * 0.06 * _stoneK,
+                          height: _w * 0.06 * _stoneK,
+                          child: Transform.rotate(
+                            angle: -math.pi / 2,
+                            child: _img('ovi-piedra-movimiento'),
+                          ),
+                        ),
                       Positioned(
-                        left: _stone.dx - _w * 0.03 * _stoneK,
-                        top: _stone.dy - _w * 0.03 * _stoneK,
-                        width: _w * 0.06 * _stoneK,
-                        height: _w * 0.06 * _stoneK,
-                        child: _img(
-                          _held ? 'ovi-piedra' : 'ovi-piedra-movimiento',
+                        right: 12,
+                        bottom: 12,
+                        child: GestureDetector(
+                          onTapDown: (_) => _shoot(),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 120),
+                            opacity: _stones.isEmpty ? 1 : 0.45,
+                            child: Container(
+                              width: _w * 0.22,
+                              height: _w * 0.22,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0xFFF9A825),
+                                border: Border.all(
+                                  color: const Color(0xFF5D4037),
+                                  width: 4,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x55000000),
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              padding: EdgeInsets.all(_w * 0.045),
+                              child: _img('ovi-piedra'),
+                            ),
+                          ),
                         ),
                       ),
                       if (_bannerT > 0 && _banner != null)
@@ -881,15 +951,15 @@ class _HondaGameState extends State<HondaGame>
                   children: [
                     _Tip(
                       Icons.swipe_rounded,
-                      'Arrastra el dedo para mover a tu ovejita.',
+                      'Toca o arrastra donde quieras ir y tu ovejita va hasta ahí.',
                     ),
                     _Tip(
                       Icons.touch_app_rounded,
-                      'Toca para tirar la piedra con la honda.',
+                      'Alinéate y toca el botón de la piedra para tirar (una a la vez).',
                     ),
                     _Tip(
                       Icons.shield_rounded,
-                      'Si Goliat se cubre con el escudo, la piedra rebota.',
+                      'Rompe toda la muralla y después apúntale a Goliat.',
                     ),
                     _Tip(
                       Icons.warning_amber_rounded,

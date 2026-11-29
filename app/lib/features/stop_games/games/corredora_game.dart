@@ -62,7 +62,7 @@ class _CorredoraGameState extends State<CorredoraGame>
   bool _intro = true;
   bool _over = false;
   double _clock = 0;
-  double _dist = 0;
+  double _dist = 0, _travel = 0;
   int _hearts = 3;
   int _espigas = 0, _talentos = 0, _lamps = 0;
   late int _level = widget.startLevel;
@@ -147,6 +147,7 @@ class _CorredoraGameState extends State<CorredoraGame>
     }
     final adv = _speed * dt;
     _dist += adv;
+    _travel += adv * 2.2;
     if (_dist > 6) {
       _dist = 0;
       _level++;
@@ -326,7 +327,7 @@ class _CorredoraGameState extends State<CorredoraGame>
     final k = (y - _y0) / (1 - _y0);
     final w = _size.width;
     final base = switch (o.kind) {
-      _K.side => 0.36,
+      _K.side => 0.62,
       _K.solid => 0.34,
       _K.low => 0.34,
       _K.caja => 0.24,
@@ -399,7 +400,7 @@ class _CorredoraGameState extends State<CorredoraGame>
         final playerH = h * 0.24;
         final px = (0.5 + _lane * (_yOf(_playerT) - _y0)) * w;
         final jump = _jumpT >= 0 ? math.sin(_jumpT * math.pi) * h * 0.12 : 0.0;
-        final step = math.sin(_clock * 16) * 0.35;
+        final step = math.sin(_clock * 14);
         final objs = [..._objs]..sort((a, b) => a.t.compareTo(b.t));
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -424,9 +425,9 @@ class _CorredoraGameState extends State<CorredoraGame>
                     ),
                   ),
                 ),
-                // Marcas del camino que pasan (sensación de velocidad).
+                // Camino que avanza: tierra, pasto y piedritas que pasan.
                 Positioned.fill(
-                  child: CustomPaint(painter: _RoadMarks(_clock * _speed * 6)),
+                  child: CustomPaint(painter: _Road(_travel, night)),
                 ),
                 for (final o in objs.where((o) => o.t < _playerT)) _obj(o),
                 // Piedra lanzada.
@@ -460,14 +461,21 @@ class _CorredoraGameState extends State<CorredoraGame>
                       rig: 'ovi',
                       height: playerH,
                       poses: {
-                        'pierna-izq': RigPose(rot: _jumpT >= 0 ? 0.4 : step),
-                        'pierna-der': RigPose(rot: _jumpT >= 0 ? -0.4 : -step),
-                        'cola': RigPose(rot: math.sin(_clock * 12) * 0.3),
-                        'brazo-izq': RigPose(rot: step * 0.4),
-                        'brazo-der': RigPose(rot: -step * 0.4),
-                        'honda': RigPose(
-                          dy: _shootT >= 0 && _shootT < 0.15 ? 50 : 0,
+                        'pierna-izq': RigPose(
+                          dy: _jumpT >= 0 ? -60 : math.max(0, step) * -110,
                         ),
+                        'pierna-der': RigPose(
+                          dy: _jumpT >= 0 ? -60 : math.max(0, -step) * -110,
+                        ),
+                        'cuerpo': RigPose(dy: step.abs() * -25),
+                        'cabeza': RigPose(dy: step.abs() * -25),
+                        'cola': RigPose(
+                          rot: math.sin(_clock * 12) * 0.3,
+                          dy: step.abs() * -25,
+                        ),
+                        'brazo-izq': const RigPose(hide: true),
+                        'brazo-der': const RigPose(hide: true),
+                        'honda': const RigPose(hide: true),
                       },
                     ),
                   ),
@@ -518,32 +526,105 @@ class _CorredoraGameState extends State<CorredoraGame>
   }
 }
 
-/// Rayitas de polvo en los bordes del camino que bajan con la velocidad.
-class _RoadMarks extends CustomPainter {
-  _RoadMarks(this.phase);
-  final double phase;
+/// Camino en perspectiva que avanza: tierra, bordes de pasto y dos hileras
+/// de piedritas que vienen hacia la pantalla.
+class _Road extends CustomPainter {
+  _Road(this.travel, this.night);
+  final double travel, night;
 
   @override
   void paint(Canvas c, Size s) {
-    final p = Paint()
-      ..color = const Color(0x55FFFFFF)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 8; i++) {
-      final t = ((i / 8) + phase) % 1.0;
+    double yOf(double t) => (_y0 + (1 - _y0) * t * t) * s.height;
+    double xOf(double lane, double t) {
       final y = _y0 + (1 - _y0) * t * t;
-      final k = (y - _y0);
-      for (final lane in [-0.5, 0.5]) {
-        final x = (0.5 + lane * k) * s.width;
-        c.drawLine(
-          Offset(x, y * s.height),
-          Offset(x, y * s.height + 6 + 20 * k),
-          p,
+      return (0.5 + lane * (y - _y0)) * s.width;
+    }
+
+    final dark = Color.lerp(
+      Colors.transparent,
+      const Color(0xFF1B2A55),
+      night,
+    )!.withValues(alpha: night * 0.6);
+    // Pasto a los costados y tierra del camino.
+    final grass = Path()
+      ..moveTo(xOf(-2.2, 0), yOf(0))
+      ..lineTo(xOf(2.2, 0), yOf(0))
+      ..lineTo(xOf(2.2, 1.05), yOf(1.05))
+      ..lineTo(xOf(-2.2, 1.05), yOf(1.05))
+      ..close();
+    c.drawPath(grass, Paint()..color = const Color(0xFF8CC063));
+    final road = Path()
+      ..moveTo(xOf(-1.55, 0), yOf(0))
+      ..lineTo(xOf(1.55, 0), yOf(0))
+      ..lineTo(xOf(1.55, 1.05), yOf(1.05))
+      ..lineTo(xOf(-1.55, 1.05), yOf(1.05))
+      ..close();
+    c.drawPath(
+      road,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE3C08F), Color(0xFFC9925E)],
+        ).createShader(Offset.zero & s),
+    );
+    final edge = Paint()
+      ..color = const Color(0xFF6E4B2E)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    c.drawLine(
+      Offset(xOf(-1.55, 0), yOf(0)),
+      Offset(xOf(-1.55, 1.05), yOf(1.05)),
+      edge,
+    );
+    c.drawLine(
+      Offset(xOf(1.55, 0), yOf(0)),
+      Offset(xOf(1.55, 1.05), yOf(1.05)),
+      edge,
+    );
+    // Marcas de tierra y piedritas que vienen hacia nosotros.
+    final stone = Paint()..color = const Color(0xFF9E9488);
+    final rim = Paint()
+      ..color = const Color(0xFF5D4037)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final mark = Paint()..color = const Color(0x33814F2A);
+    const n = 14;
+    for (var i = 0; i < n; i++) {
+      final t = ((i / n) + travel) % 1.0;
+      final y = yOf(t);
+      final k = (y / s.height - _y0) / (1 - _y0);
+      for (final lane in const [-0.5, 0.5]) {
+        final r = Rect.fromCenter(
+          center: Offset(xOf(lane, t), y),
+          width: 4 + 26 * k,
+          height: 2 + 14 * k,
+        );
+        c.drawOval(r, stone);
+        c.drawOval(r, rim);
+      }
+      for (final lane in const [-1.0, 0.0, 1.0]) {
+        c.drawOval(
+          Rect.fromCenter(
+            center: Offset(
+              xOf(lane + 0.2, (t + 0.5 / n) % 1.0),
+              yOf((t + 0.5 / n) % 1.0),
+            ),
+            width: 6 + 40 * k,
+            height: 2 + 8 * k,
+          ),
+          mark,
         );
       }
+      // Matas de pasto en los bordes.
+      for (final lane in const [-1.85, 1.85]) {
+        final g = Offset(xOf(lane, t), y);
+        c.drawCircle(g, 2 + 10 * k, Paint()..color = const Color(0xFF6FA84A));
+      }
     }
+    if (night > 0) c.drawRect(Offset.zero & s, Paint()..color = dark);
   }
 
   @override
-  bool shouldRepaint(covariant _RoadMarks old) => true;
+  bool shouldRepaint(covariant _Road old) => true;
 }

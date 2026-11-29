@@ -6,26 +6,6 @@
   ],
   "parts": [
    {
-    "id": "brazo-izq",
-    "img": "goliat-brazo-izq",
-    "x": 70,
-    "y": 470,
-    "w": 328,
-    "h": 551,
-    "px": 0.75,
-    "py": 0.06
-   },
-   {
-    "id": "brazo-der",
-    "img": "goliat-brazo-der",
-    "x": 790,
-    "y": 430,
-    "w": 212,
-    "h": 553,
-    "px": 0.3,
-    "py": 0.06
-   },
-   {
     "id": "pierna-izq",
     "img": "goliat-pierna-izq",
     "x": 320,
@@ -38,7 +18,7 @@
    {
     "id": "pierna-der",
     "img": "goliat-pierna-der",
-    "x": 520,
+    "x": 500,
     "y": 960,
     "w": 281,
     "h": 577,
@@ -49,19 +29,29 @@
     "id": "falda",
     "img": "goliat-falda",
     "x": 304,
-    "y": 810,
+    "y": 800,
     "w": 492,
     "h": 323,
     "px": 0.5,
     "py": 0.0
    },
    {
+    "id": "lanza",
+    "img": "goliat-lanza",
+    "x": 930,
+    "y": 250,
+    "w": 131,
+    "h": 1070,
+    "px": 0.5,
+    "py": 0.5
+   },
+   {
     "id": "torso",
-    "img": "goliat-torso",
-    "x": 164,
+    "img": "goliat-torso-completo",
+    "x": 90,
     "y": 380,
-    "w": 772,
-    "h": 488,
+    "w": 920,
+    "h": 552,
     "px": 0.5,
     "py": 0.5
    },
@@ -78,20 +68,10 @@
    {
     "id": "escudo",
     "img": "goliat-escudo",
-    "x": 0,
-    "y": 760,
-    "w": 391,
-    "h": 392,
-    "px": 0.5,
-    "py": 0.5
-   },
-   {
-    "id": "lanza",
-    "img": "goliat-lanza",
-    "x": 900,
-    "y": 230,
-    "w": 131,
-    "h": 1070,
+    "x": 20,
+    "y": 720,
+    "w": 360,
+    "h": 362,
     "px": 0.5,
     "py": 0.5
    }
@@ -100,14 +80,14 @@
  "ovi": {
   "size": [
    920,
-   1300
+   1420
   ],
   "parts": [
    {
     "id": "pierna-izq",
     "img": "ovi-espalda-pierna-izq",
     "x": 320,
-    "y": 960,
+    "y": 1080,
     "w": 150,
     "h": 330,
     "px": 0.5,
@@ -117,7 +97,7 @@
     "id": "pierna-der",
     "img": "ovi-espalda-pierna-der",
     "x": 450,
-    "y": 960,
+    "y": 1080,
     "w": 150,
     "h": 330,
     "px": 0.5,
@@ -127,7 +107,7 @@
     "id": "cuerpo",
     "img": "ovi-espalda-cuerpo",
     "x": 189,
-    "y": 520,
+    "y": 640,
     "w": 542,
     "h": 506,
     "px": 0.5,
@@ -137,7 +117,7 @@
     "id": "cola",
     "img": "ovi-espalda-cola",
     "x": 360,
-    "y": 860,
+    "y": 980,
     "w": 200,
     "h": 193,
     "px": 0.5,
@@ -147,7 +127,7 @@
     "id": "cabeza",
     "img": "ovi-espalda-cabeza",
     "x": 6,
-    "y": 60,
+    "y": 180,
     "w": 907,
     "h": 623,
     "px": 0.5,
@@ -156,8 +136,8 @@
    {
     "id": "brazo-izq",
     "img": "ovi-espalda-brazo-izq",
-    "x": 20,
-    "y": 356,
+    "x": -10,
+    "y": 250,
     "w": 256,
     "h": 315,
     "px": 0.9,
@@ -167,8 +147,8 @@
    {
     "id": "brazo-der",
     "img": "ovi-espalda-brazo-der",
-    "x": 644,
-    "y": 356,
+    "x": 674,
+    "y": 250,
     "w": 256,
     "h": 315,
     "px": 0.1,
@@ -178,10 +158,10 @@
    {
     "id": "honda",
     "img": "ovi-honda-tensa",
-    "x": 0,
-    "y": 330,
-    "w": 920,
-    "h": 118,
+    "x": 40,
+    "y": 40,
+    "w": 840,
+    "h": 130,
     "px": 0.5,
     "py": 0.5
    }

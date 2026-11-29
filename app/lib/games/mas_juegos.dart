@@ -13,7 +13,6 @@ import '../features/stop_games/games/honda_game.dart';
 import '../features/stop_games/games/laberinto_game.dart';
 import '../features/stop_games/games/rebano_game.dart';
 import '../features/stop_games/games/salta_game.dart';
-import '../features/stop_games/games/toca_game.dart';
 import '../features/stop_games/games/viajera_game.dart';
 import 'minigame_shell.dart';
 
@@ -164,9 +163,9 @@ final masJuegos = <GameModule>[
   LevelGameModule(
     id: 'honda',
     displayName: 'La honda de David',
+    cover: 'iconos/honda.png',
     description:
         'Derriba a Goliat con tu honda. Mejora tu piedra con Talentos.',
-    cover: 'honda/goliat-ref.png',
     shop: true,
     build: (a, run) => HondaGame(
       level: a,
@@ -178,41 +177,41 @@ final masJuegos = <GameModule>[
   ),
   LevelGameModule(
     id: 'corredora',
+    cover: 'iconos/corredora.png',
     displayName: 'La ovejita corredora',
     description: 'Corre por el camino, esquiva y junta dátiles y talentos.',
-    cover: 'mundo/caja.png',
     build: (a, run) =>
         CorredoraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'rebano',
+    cover: 'iconos/rebano.png',
     displayName: 'Junta tu rebaño',
     description: 'Busca a las ovejas perdidas y llévalas al corral.',
-    cover: 'mundo/oveja-3.png',
     build: (a, run) =>
         RebanoGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'viajera',
+    cover: 'iconos/viajera.png',
     displayName: 'La ovejita viajera',
     description: 'Salta pozos, tunas y zorritos hasta la carpa del pastor.',
-    cover: 'mundo/zorro-1.png',
     build: (a, run) =>
         ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'salta',
+    cover: 'iconos/salta.png',
     displayName: '¡Salta!',
     description: 'Sube de nube en nube hasta la cima del monte.',
-    cover: 'mundo/nube.png',
     build: (a, run) =>
         SaltaGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'bloques',
+    cover: 'iconos/bloques.png',
     displayName: 'Bloques del templo',
     description: 'Acomoda las piedras y levanta el muro de Nehemías.',
-    cover: 'mundo/lab-pared.png',
     build: (a, run) => BloquesGame(
       level: a,
       startLevel: run.level,
@@ -223,47 +222,18 @@ final masJuegos = <GameModule>[
   ),
   LevelGameModule(
     id: 'encuentra',
+    cover: 'iconos/encuentra.png',
     displayName: '¿Dónde está la ovejita?',
     description: 'Busca a tu ovejita escondida en cada escena.',
-    cover: 'mundo/canasta.png',
     build: (a, run) =>
         EncuentraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'laberinto',
+    cover: 'iconos/laberinto.png',
     displayName: 'El laberinto',
     description: 'Sal de Egipto antes de que te alcance el carro.',
-    cover: 'mundo/lab-salida.png',
     build: (a, run) =>
         LaberintoGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
-  // Juego simple de siempre (sin niveles todavía).
-  _Toca(),
 ];
-
-class _Toca extends GameModule {
-  const _Toca();
-  @override
-  String get id => 'zorritos';
-  @override
-  String get displayName => 'Toca rápido';
-  @override
-  String get iconAsset => 'icono-memoria.svg';
-  @override
-  Set<AgeGroup> get supportedAgeGroups => AgeGroup.values.toSet();
-  @override
-  Widget buildScreen(
-    BuildContext context, {
-    Map<String, dynamic> config = const {},
-  }) {
-    final level = gameLevel(AppScope.of(context).ageGroup);
-    return MinigameShell(
-      title: displayName,
-      description:
-          '«Atrapen a las zorras pequeñas que echan a perder las viñas» '
-          '(Cantares 2:15). Toca los zorritos, pero no a las ovejas.',
-      builder: (context, onFinish) =>
-          TocaGame(level: level, onFinish: onFinish),
-    );
-  }
-}

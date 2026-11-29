@@ -7,6 +7,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import 'side_sheep.dart';
 
 /// La ovejita viajera (de costado, tipo Mario). Corre sola hacia la derecha;
 /// tocar es saltar (y un segundo toque, doble salto). Hay pozos, tunas,
@@ -222,7 +223,7 @@ class _ViajeraGameState extends State<ViajeraGame>
             }
           }
         default:
-          if (dx < 0.07 && dy > -0.09) _hit();
+          if (dx < 0.07 && dy > (t.kind == 'tuna' ? -0.15 : -0.1)) _hit();
       }
     }
     _things.removeWhere((t) => t.gone);
@@ -369,16 +370,22 @@ class _ViajeraGameState extends State<ViajeraGame>
                     ),
                 Positioned(
                   left: sx(_px) - h * 0.09,
-                  top: _py * h - h * 0.16,
+                  top:
+                      _py * h -
+                      h * 0.16 -
+                      (_onGround
+                          ? (math.sin(_clock * 18)).abs() * h * 0.012
+                          : 0),
                   width: h * 0.18,
                   height: h * 0.16,
                   child: Opacity(
                     opacity: _hurt > 0 && (_hurt * 10).floor().isEven
                         ? 0.35
                         : 1,
-                    child: Image.asset(
-                      'assets/juegos/carrera/$c/$img.png',
-                      gaplessPlayback: true,
+                    child: SideSheep(
+                      characterId: c,
+                      t: _clock,
+                      pose: img == 'saltar' ? SidePose.jump : SidePose.run,
                     ),
                   ),
                 ),

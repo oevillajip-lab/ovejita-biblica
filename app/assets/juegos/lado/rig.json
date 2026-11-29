@@ -1,0 +1,158 @@
+{
+ "ovejita": {
+  "size": [
+   1000,
+   700
+  ],
+  "parts": [
+   {
+    "id": "pata-tras-lejos",
+    "img": "pata-lejos",
+    "x": 250,
+    "y": 470,
+    "w": 110,
+    "h": 200,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "pata-del-lejos",
+    "img": "pata-lejos",
+    "x": 560,
+    "y": 470,
+    "w": 110,
+    "h": 200,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "cuerpo",
+    "img": "ovejita-cuerpo",
+    "x": 150,
+    "y": 160,
+    "w": 560,
+    "h": 420,
+    "px": 0.5,
+    "py": 0.5
+   },
+   {
+    "id": "cola",
+    "img": "ovejita-cola",
+    "x": 95,
+    "y": 270,
+    "w": 130,
+    "h": 130,
+    "px": 0.8,
+    "py": 0.5
+   },
+   {
+    "id": "pata-tras",
+    "img": "pata",
+    "x": 310,
+    "y": 480,
+    "w": 115,
+    "h": 205,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "pata-del",
+    "img": "pata",
+    "x": 620,
+    "y": 480,
+    "w": 115,
+    "h": 205,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "cabeza",
+    "img": "ovejita-cabeza",
+    "x": 560,
+    "y": 0,
+    "w": 400,
+    "h": 410,
+    "px": 0.35,
+    "py": 0.85
+   }
+  ]
+ },
+ "carnerito": {
+  "size": [
+   1000,
+   700
+  ],
+  "parts": [
+   {
+    "id": "pata-tras-lejos",
+    "img": "pata-lejos",
+    "x": 250,
+    "y": 470,
+    "w": 110,
+    "h": 200,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "pata-del-lejos",
+    "img": "pata-lejos",
+    "x": 560,
+    "y": 470,
+    "w": 110,
+    "h": 200,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "cuerpo",
+    "img": "carnerito-cuerpo",
+    "x": 150,
+    "y": 160,
+    "w": 560,
+    "h": 420,
+    "px": 0.5,
+    "py": 0.5
+   },
+   {
+    "id": "cola",
+    "img": "carnerito-cola",
+    "x": 95,
+    "y": 270,
+    "w": 130,
+    "h": 130,
+    "px": 0.8,
+    "py": 0.5
+   },
+   {
+    "id": "pata-tras",
+    "img": "pata",
+    "x": 310,
+    "y": 480,
+    "w": 115,
+    "h": 205,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "pata-del",
+    "img": "pata",
+    "x": 620,
+    "y": 480,
+    "w": 115,
+    "h": 205,
+    "px": 0.5,
+    "py": 0.08
+   },
+   {
+    "id": "cabeza",
+    "img": "carnerito-cabeza",
+    "x": 560,
+    "y": 0,
+    "w": 400,
+    "h": 410,
+    "px": 0.35,
+    "py": 0.85
+   }
+  ]
+ }
+}

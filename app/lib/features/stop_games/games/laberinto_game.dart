@@ -8,6 +8,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import 'side_sheep.dart';
 
 /// El laberinto: el pueblo sale de Egipto (Éxodo 14). Tocas un lugar del
 /// laberinto y tu ovejita corre hasta ahí por los caminos. Desde el nivel 2
@@ -63,14 +64,40 @@ class _LaberintoGameState extends State<LaberintoGame>
 
   // Posiciones en celdas (con decimales mientras se mueven).
   Offset _ovi = const Offset(1, 1);
-  List<_C> _path = [];
-  double _face = 1;
-  Offset _cart = const Offset(1, 1);
-  List<_C> _cartPath = [];
-  double _cartFace = 1, _cartWait = 4, _cartRepath = 0, _hurt = 0;
+  _C _dir = (0, 0);
+  _C? _next;
+  double _face = 1, _hurt = 0;
+  // El camino se va cerrando desde la entrada: hay que apurarse.
+  late final Map<_C, int> _dist = _distances();
+  double _closeD = -4;
 
-  double get _diff => difficulty(widget.ageLevel, widget.startLevel);
-  bool get _chaser => widget.startLevel >= 2;
+  double get _closeSpeed =>
+      (0.9 + widget.startLevel * 0.08) * (widget.ageLevel == 0 ? 0.7 : 1.0);
+
+  Map<_C, int> _distances() {
+    final d = <_C, int>{(1, 1): 0};
+    final q = Queue<_C>()..add((1, 1));
+    while (q.isNotEmpty) {
+      final c = q.removeFirst();
+      for (final m in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+        final n = (c.$1 + m.$1, c.$2 + m.$2);
+        if (n.$1 < 0 || n.$2 < 0 || n.$1 >= _gw || n.$2 >= _gh) continue;
+        if (_wall[n.$2][n.$1] || d.containsKey(n)) continue;
+        d[n] = d[c]! + 1;
+        q.add(n);
+      }
+    }
+    return d;
+  }
+
+  bool _closed(_C c) => (_dist[c] ?? 999) < _closeD;
+  bool _free(_C c) =>
+      c.$1 >= 0 &&
+      c.$2 >= 0 &&
+      c.$1 < _gw &&
+      c.$2 < _gh &&
+      !_wall[c.$2][c.$1] &&
+      !_closed(c);
 
   @override
   void initState() {
@@ -138,97 +165,33 @@ class _LaberintoGameState extends State<LaberintoGame>
   void _start() {
     setState(() {
       _intro = false;
-      _banner = _chaser
-          ? '¡Sal antes que el carro te alcance!'
-          : '¡Busca la salida!';
+      _banner = '¡Busca la salida! El camino se cierra detrás de ti.';
       _bannerT = 1.6;
     });
     _ticker.start();
   }
 
-  List<_C> _bfs(_C from, _C to) {
-    final prev = <_C, _C>{};
-    final q = Queue<_C>()..add(from);
-    final seen = <_C>{from};
-    while (q.isNotEmpty) {
-      final c = q.removeFirst();
-      if (c == to) break;
-      for (final d in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
-        final n = (c.$1 + d.$1, c.$2 + d.$2);
-        if (n.$1 < 0 || n.$2 < 0 || n.$1 >= _gw || n.$2 >= _gh) continue;
-        if (_wall[n.$2][n.$1] || seen.contains(n)) continue;
-        seen.add(n);
-        prev[n] = c;
-        q.add(n);
-      }
-    }
-    if (!seen.contains(to)) return [];
-    final path = <_C>[];
-    var c = to;
-    while (c != from) {
-      path.add(c);
-      c = prev[c]!;
-    }
-    return path.reversed.toList();
-  }
-
   _C _cell(Offset p) => (p.dx.round(), p.dy.round());
 
+  /// Toca hacia un lado de la ovejita: camina en esa dirección hasta que el
+  /// camino se termina (no dobla sola).
   void _tapAt(Offset local, double tile) {
     if (_over || _intro) return;
-    var t = (local.dx ~/ tile, local.dy ~/ tile);
-    if (t.$1 < 0 || t.$2 < 0 || t.$1 >= _gw || t.$2 >= _gh) return;
-    if (_wall[t.$2][t.$1]) {
-      // Busca el camino libre más cercano al toque.
-      _C? best;
-      var bd = 99.0;
-      for (
-        var y = math.max(0, t.$2 - 2);
-        y <= math.min(_gh - 1, t.$2 + 2);
-        y++
-      ) {
-        for (
-          var x = math.max(0, t.$1 - 2);
-          x <= math.min(_gw - 1, t.$1 + 2);
-          x++
-        ) {
-          if (_wall[y][x]) continue;
-          final d = math.sqrt(math.pow(x - t.$1, 2) + math.pow(y - t.$2, 2));
-          if (d < bd) {
-            bd = d;
-            best = (x, y);
-          }
-        }
-      }
-      if (best == null) return;
-      t = best;
-    }
-    _path = _bfs(_cell(_ovi), t);
+    final d = Offset(local.dx / tile, local.dy / tile) - _ovi;
+    if (d.distance < 0.4) return;
+    _setDir(
+      d.dx.abs() > d.dy.abs() ? (d.dx > 0 ? 1 : -1, 0) : (0, d.dy > 0 ? 1 : -1),
+    );
   }
 
-  Offset _walk(
-    Offset pos,
-    List<_C> path,
-    double speed,
-    double dt,
-    void Function(double) face,
-  ) {
-    var p = pos;
-    var left = speed * dt;
-    while (left > 0 && path.isNotEmpty) {
-      final target = Offset(path.first.$1.toDouble(), path.first.$2.toDouble());
-      final d = target - p;
-      if (d.dx.abs() > 0.01) face(d.dx > 0 ? 1 : -1);
-      if (d.distance <= left) {
-        p = target;
-        left -= d.distance;
-        path.removeAt(0);
-      } else {
-        p += d / d.distance * left;
-        left = 0;
-      }
+  void _setDir(_C d) {
+    _dir = d;
+    if (d.$1 != 0) _face = d.$1.toDouble();
+    if (_next == null) {
+      final here = _cell(_ovi);
+      final n = (here.$1 + d.$1, here.$2 + d.$2);
+      if (_free(n)) _next = n;
     }
-    return p;
   }
 
   void _tick(Duration now) {
@@ -239,32 +202,34 @@ class _LaberintoGameState extends State<LaberintoGame>
     _bannerT = math.max(0, _bannerT - dt);
     _hurt = math.max(0, _hurt - dt);
 
-    _ovi = _walk(_ovi, _path, 4.2, dt, (f) => _face = f);
+    // Avanza celda por celda en la dirección elegida.
+    var left = 4.5 * dt;
+    while (left > 0 && _next != null) {
+      final t = Offset(_next!.$1.toDouble(), _next!.$2.toDouble());
+      final m = t - _ovi;
+      if (m.distance <= left) {
+        _ovi = t;
+        left -= m.distance;
+        final n = (_next!.$1 + _dir.$1, _next!.$2 + _dir.$2);
+        _next = _free(n) ? n : null;
+      } else {
+        _ovi += m / m.distance * left;
+        left = 0;
+      }
+    }
     final here = _cell(_ovi);
     final it = _items.remove(here);
     if (it != null) _espigas += it == 'lab-jarra' ? 2 : 1;
     if (here == _exit) return _end(true);
 
-    if (_chaser) {
-      _cartWait -= dt;
-      if (_cartWait <= 0) {
-        _cartRepath -= dt;
-        if (_cartRepath <= 0 || _cartPath.isEmpty) {
-          _cartPath = _bfs(_cell(_cart), here);
-          _cartRepath = 0.6;
-        }
-        _cart = _walk(_cart, _cartPath, 2.2 * _diff, dt, (f) => _cartFace = f);
-        if ((_cart - _ovi).distance < 0.6 && _hurt <= 0) {
-          _hearts--;
-          _hurt = 1.5;
-          _cart = const Offset(1, 1);
-          _cartPath = [];
-          _cartWait = 3;
-          _banner = '¡Te alcanzó! El carro vuelve atrás.';
-          _bannerT = 1.2;
-          if (_hearts <= 0) return _end(false);
-        }
-      }
+    _closeD += _closeSpeed * dt;
+    if (_closed(here) && _hurt <= 0) {
+      _hearts--;
+      _hurt = 1.5;
+      _closeD = (_dist[here] ?? 0) - 5.0;
+      _banner = '¡Apúrate! El camino se cierra.';
+      _bannerT = 1.2;
+      if (_hearts <= 0) return _end(false);
     }
     setState(() {});
   }
@@ -305,7 +270,6 @@ class _LaberintoGameState extends State<LaberintoGame>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             MascotAvatar(characterId: c, mood: MascotMood.thinking, size: 120),
-            spr('lab-carro', h: 70),
           ],
         ),
         tips: const [
@@ -347,12 +311,19 @@ class _LaberintoGameState extends State<LaberintoGame>
               final tile = math
                   .min(box.maxWidth / _gw, box.maxHeight / _gh)
                   .floorToDouble();
-              final frame = (_clock * 9).floor().isEven;
-              final moving = _path.isNotEmpty;
+              final moving = _next != null;
               return Center(
                 child: GestureDetector(
                   onTapDown: (d) => _tapAt(d.localPosition, tile),
-                  onPanUpdate: (d) => _tapAt(d.localPosition, tile),
+                  onPanEnd: (d) {
+                    final v = d.velocity.pixelsPerSecond;
+                    if (v.distance < 100) return;
+                    _setDir(
+                      v.dx.abs() > v.dy.abs()
+                          ? (v.dx > 0 ? 1 : -1, 0)
+                          : (0, v.dy > 0 ? 1 : -1),
+                    );
+                  },
                   child: SizedBox(
                     width: tile * _gw,
                     height: tile * _gh,
@@ -389,20 +360,6 @@ class _LaberintoGameState extends State<LaberintoGame>
                             height: tile * 0.7,
                             child: spr(e.value),
                           ),
-                        if (_chaser)
-                          Positioned(
-                            left: _cart.dx * tile - tile * 0.4,
-                            top: _cart.dy * tile - tile * 0.2,
-                            width: tile * 1.8,
-                            height: tile * 1.2,
-                            child: Opacity(
-                              opacity: _cartWait > 0 ? 0.5 : 1,
-                              child: Transform.flip(
-                                flipX: _cartFace > 0,
-                                child: spr('lab-carro'),
-                              ),
-                            ),
-                          ),
                         Positioned(
                           left: _ovi.dx * tile - tile * 0.35,
                           top: _ovi.dy * tile - tile * 0.45,
@@ -412,12 +369,11 @@ class _LaberintoGameState extends State<LaberintoGame>
                             opacity: _hurt > 0 && (_hurt * 10).floor().isEven
                                 ? 0.35
                                 : 1,
-                            child: Transform.flip(
-                              flipX: _face < 0,
-                              child: Image.asset(
-                                'assets/juegos/carrera/$c/${moving && frame ? 'correr-2' : 'correr-1'}.png',
-                                gaplessPlayback: true,
-                              ),
+                            child: SideSheep(
+                              characterId: c,
+                              t: _clock,
+                              pose: moving ? SidePose.run : SidePose.idle,
+                              faceRight: _face >= 0,
                             ),
                           ),
                         ),

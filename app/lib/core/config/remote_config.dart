@@ -172,17 +172,6 @@ class RemoteConfig {
         },
         sortOrder: 44,
       ),
-      'zorritos': RemoteGameEntry(
-        id: 'zorritos',
-        enabled: true,
-        ageGroups: {
-          AgeGroup.kids3to6,
-          AgeGroup.kids7to11,
-          AgeGroup.teens12to17,
-          AgeGroup.adults,
-        },
-        sortOrder: 46,
-      ),
       'trivia': RemoteGameEntry(
         id: 'trivia',
         enabled: true,
