@@ -4,75 +4,92 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'game_common.dart';
+import 'game_kit.dart';
 
-/// Bloques del templo (tipo Tetris): acomodar las piedras para completar
-/// filas. Cada fila completa cuenta; cada vez caen más rápido. Termina al
-/// llegar a la meta, al llenarse el templo o al acabarse el tiempo.
+/// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
+/// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
+/// abajo para soltar y toca (o el botón) para girar. Cada fila completa sube
+/// el muro. Niveles sin fin: más rápido y con más filas por completar.
 class BloquesGame extends StatefulWidget {
-  const BloquesGame({super.key, required this.level, required this.onFinish});
+  const BloquesGame({
+    super.key,
+    required this.level,
+    required this.onFinish,
+    this.startLevel = 1,
+    this.onRun,
+    this.showIntro = false,
+  });
 
   /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
   final int level;
   final GameFinished onFinish;
+  final int startLevel;
+  final RunFinished? onRun;
+  final bool showIntro;
 
   @override
   State<BloquesGame> createState() => _BloquesGameState();
 }
 
-const _colors = [
-  Color(0xFFE57373),
-  Color(0xFFFFB74D),
-  Color(0xFFFFD54F),
-  Color(0xFF81C784),
-  Color(0xFF4FC3F7),
-  Color(0xFF7986CB),
-  Color(0xFFBA68C8),
+/// Piedra de cada forma: imagen y tinte.
+const _looks = <(String, Color?)>[
+  ('lab-pared', null),
+  ('plat-piedra', null),
+  ('lab-jeroglifico', null),
+  ('lab-pared', Color(0xFFB0BEC5)),
+  ('lab-piso2', null),
+  ('lab-pared', Color(0xFFFFCC80)),
+  ('plat-piedra', Color(0xFFD7CCC8)),
 ];
 
-/// Formas (celdas relativas), una por color.
 const _shapes = <List<(int, int)>>[
-  [(0, 0), (1, 0), (2, 0), (3, 0)], // I
-  [(0, 0), (1, 0), (0, 1), (1, 1)], // O
-  [(0, 0), (1, 0), (2, 0), (1, 1)], // T
-  [(0, 0), (0, 1), (1, 1), (2, 1)], // J
-  [(2, 0), (0, 1), (1, 1), (2, 1)], // L
-  [(1, 0), (2, 0), (0, 1), (1, 1)], // S
-  [(0, 0), (1, 0), (1, 1), (2, 1)], // Z
+  [(0, 0), (1, 0), (2, 0), (3, 0)],
+  [(0, 0), (1, 0), (0, 1), (1, 1)],
+  [(0, 0), (1, 0), (2, 0), (1, 1)],
+  [(0, 0), (0, 1), (1, 1), (2, 1)],
+  [(2, 0), (0, 1), (1, 1), (2, 1)],
+  [(1, 0), (2, 0), (0, 1), (1, 1)],
+  [(0, 0), (1, 0), (1, 1), (2, 1)],
 ];
 
 class _BloquesGameState extends State<BloquesGame> {
   late final int cols = widget.level == 0 ? 8 : 10;
-  late final int rows = widget.level == 0 ? 12 : 16;
+  late final int rows = widget.level == 0 ? 13 : 16;
   late final List<List<int>> _grid = List.generate(
     rows,
     (_) => List.filled(cols, -1),
   );
-  late final int _goal = const [3, 6, 10, 14][widget.level];
-  late final int _seconds = const [90, 100, 120, 120][widget.level];
+  late final int _lvl = widget.startLevel;
+  late final int _goal = math.min(25, 3 + _lvl + widget.level);
+  late final int _seconds = 120 + widget.level * 10;
   final _rnd = math.Random();
   List<(int, int)> _piece = const [];
-  int _color = 0;
-  int _px = 0, _py = 0;
-  int _lines = 0;
-  double _elapsed = 0;
+  int _color = 0, _px = 0, _py = 0, _lines = 0;
+  double _elapsed = 0, _acc = 0;
   Timer? _timer;
   bool _over = false;
-  double _acc = 0;
+  late bool _intro = widget.showIntro;
+  double _dragAcc = 0;
+  double _cell = 20;
+  int _flashRows = 0;
 
-  /// Segundos por paso de caída: baja con las filas y con el tiempo.
   double get _step {
-    final base = const [0.8, 0.65, 0.5, 0.4][widget.level];
-    return math.max(0.12, base - _lines * 0.04 - _elapsed / _seconds * 0.2);
+    final base = 0.75 / difficulty(widget.level, _lvl);
+    return math.max(0.12, base - _lines * 0.012);
   }
 
   @override
   void initState() {
     super.initState();
-    // Los más chicos no reciben las formas difíciles (S y Z).
+    if (!_intro) _begin();
+  }
+
+  void _begin() {
+    _intro = false;
     _spawn();
     _timer = Timer.periodic(
-      const Duration(milliseconds: 50),
-      (_) => _tick(0.05),
+      const Duration(milliseconds: 40),
+      (_) => _tick(0.04),
     );
   }
 
@@ -101,9 +118,10 @@ class _BloquesGameState extends State<BloquesGame> {
   }
 
   void _tick(double dt) {
-    if (_over) return;
+    if (_over || _intro) return;
     _elapsed += dt;
     _acc += dt;
+    if (_flashRows > 0) _flashRows--;
     if (_elapsed >= _seconds) return _end();
     if (_acc >= _step) {
       _acc = 0;
@@ -129,6 +147,7 @@ class _BloquesGameState extends State<BloquesGame> {
         r++;
       }
     }
+    if (cleared > 0) _flashRows = 8;
     _lines += cleared;
     if (_lines >= _goal) return _end();
     _spawn();
@@ -140,11 +159,11 @@ class _BloquesGameState extends State<BloquesGame> {
 
   void _rotate() {
     if (_over || _color == 1) return;
-    final rotated = [for (final (x, y) in _piece) (-y, x)];
-    final minX = rotated.map((e) => e.$1).reduce(math.min);
-    final minY = rotated.map((e) => e.$2).reduce(math.min);
-    final norm = [for (final (x, y) in rotated) (x - minX, y - minY)];
-    for (final kick in const [0, -1, 1, -2]) {
+    final rot = [for (final (x, y) in _piece) (-y, x)];
+    final minX = rot.map((e) => e.$1).reduce(math.min);
+    final minY = rot.map((e) => e.$2).reduce(math.min);
+    final norm = [for (final (x, y) in rot) (x - minX, y - minY)];
+    for (final kick in const [0, -1, 1, -2, 2]) {
       if (_fits(norm, _px + kick, _py)) {
         setState(() {
           _piece = norm;
@@ -170,152 +189,211 @@ class _BloquesGameState extends State<BloquesGame> {
     _timer?.cancel();
     final r = _lines / _goal;
     final stars = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) widget.onFinish(stars);
+    setState(() {});
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (!mounted) return;
+      if (widget.onRun != null) {
+        widget.onRun!(
+          stars,
+          level: r >= 1 ? _lvl + 1 : _lvl,
+          espigas: _lines,
+          talentos: r >= 1 ? 1 : 0,
+        );
+      } else {
+        widget.onFinish(stars);
+      }
     });
+  }
+
+  Widget _block(int k, {double opacity = 1}) {
+    final (img, tint) = _looks[k % _looks.length];
+    Widget w = spr(img, fit: BoxFit.fill);
+    if (tint != null) {
+      w = ColorFiltered(
+        colorFilter: ColorFilter.mode(tint, BlendMode.modulate),
+        child: w,
+      );
+    }
+    return Opacity(opacity: opacity, child: w);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_intro) {
+      return GameIntro(
+        title: 'El muro de Nehemías',
+        reference: 'Nehemías 2:17-18; 6:15',
+        story:
+            'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a '
+            'todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, '
+            'terminaron el muro en 52 días. ¡Acomoda las piedras!',
+        background: '$mundo/fondo-muro.jpg',
+        level: _lvl,
+        tips: const [
+          (
+            Icons.swipe_rounded,
+            'Arrastra el dedo a los costados para mover la piedra.',
+          ),
+          (
+            Icons.touch_app_rounded,
+            'Toca la pantalla o el botón para girarla.',
+          ),
+          (Icons.south_rounded, 'Desliza rápido hacia abajo para soltarla.'),
+          (Icons.view_week_rounded, 'Completa filas para levantar el muro.'),
+        ],
+        onStart: () => setState(_begin),
+      );
+    }
+    // Sombra de dónde cae la pieza.
+    var ghost = _py;
+    while (_fits(_piece, _px, ghost + 1)) {
+      ghost++;
+    }
     final left = math.max(0, _seconds - _elapsed.ceil());
-    return Column(
+    return Stack(
       children: [
-        GamePrompt(
-          'Completa $_goal filas del templo',
-          trailing: Text(
-            '$_lines/$_goal · ${left}s',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-          ),
+        Positioned.fill(
+          child: Image.asset('$mundo/fondo-muro.jpg', fit: BoxFit.cover),
         ),
-        Expanded(
-          child: GestureDetector(
-            onTap: _rotate,
-            onHorizontalDragEnd: (d) =>
-                _move((d.primaryVelocity ?? 0) > 0 ? 1 : -1),
-            onVerticalDragEnd: (d) {
-              if ((d.primaryVelocity ?? 0) > 200) _drop();
-            },
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final cell = math.min(
-                  box.maxWidth / cols,
-                  box.maxHeight / rows,
-                );
-                return Center(
-                  child: Container(
-                    width: cell * cols,
-                    height: cell * rows,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3E9D2),
-                      border: Border.all(
-                        color: const Color(0xFF5D4037),
-                        width: 3,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: CustomPaint(
-                      painter: _GridPainter(
-                        grid: _grid,
-                        piece: _piece,
-                        px: _px,
-                        py: _py,
-                        color: _color,
-                        cell: cell,
-                      ),
-                    ),
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: Row(
+                children: [
+                  HudChip(
+                    icon: spr('lab-pared'),
+                    text: '$_lines/$_goal',
+                    width: 90,
                   ),
-                );
-              },
+                  const Spacer(),
+                  HudChip(
+                    icon: const Icon(Icons.flag_rounded, size: 20),
+                    text: '$_lvl',
+                    width: 64,
+                  ),
+                  const SizedBox(width: 6),
+                  HudChip(
+                    icon: const Icon(Icons.timer_rounded, size: 20),
+                    text:
+                        '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                    width: 84,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-          child: Row(
-            children: [
-              for (final (icon, fn) in [
-                (Icons.arrow_back_rounded, () => _move(-1)),
-                (Icons.rotate_right_rounded, _rotate),
-                (Icons.arrow_downward_rounded, _drop),
-                (Icons.arrow_forward_rounded, () => _move(1)),
-              ])
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilledButton(
-                      onPressed: fn,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF8D6E63),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  _cell = math
+                      .min(box.maxWidth / cols, box.maxHeight / rows)
+                      .floorToDouble();
+                  final cell = _cell;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _rotate,
+                    onHorizontalDragStart: (_) => _dragAcc = 0,
+                    onHorizontalDragUpdate: (d) {
+                      _dragAcc += d.delta.dx;
+                      while (_dragAcc > cell * 0.8) {
+                        _move(1);
+                        _dragAcc -= cell * 0.8;
+                      }
+                      while (_dragAcc < -cell * 0.8) {
+                        _move(-1);
+                        _dragAcc += cell * 0.8;
+                      }
+                    },
+                    onVerticalDragEnd: (d) {
+                      if ((d.primaryVelocity ?? 0) > 300) _drop();
+                    },
+                    child: Center(
+                      child: Container(
+                        width: cell * cols + 6,
+                        height: cell * rows + 6,
+                        decoration: BoxDecoration(
+                          color: const Color(0x55FFF3E0),
+                          border: Border.all(
+                            color: const Color(0xFF5D4037),
+                            width: 3,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Stack(
+                          children: [
+                            for (var y = 0; y < rows; y++)
+                              for (var x = 0; x < cols; x++)
+                                if (_grid[y][x] >= 0)
+                                  Positioned(
+                                    left: x * cell,
+                                    top: y * cell,
+                                    width: cell,
+                                    height: cell,
+                                    child: _block(_grid[y][x]),
+                                  ),
+                            for (final (cx, cy) in _piece)
+                              if (ghost + cy >= 0)
+                                Positioned(
+                                  left: (_px + cx) * cell,
+                                  top: (ghost + cy) * cell,
+                                  width: cell,
+                                  height: cell,
+                                  child: _block(_color, opacity: 0.25),
+                                ),
+                            for (final (cx, cy) in _piece)
+                              if (_py + cy >= 0)
+                                Positioned(
+                                  left: (_px + cx) * cell,
+                                  top: (_py + cy) * cell,
+                                  width: cell,
+                                  height: cell,
+                                  child: _block(_color),
+                                ),
+                            if (_flashRows > 0)
+                              Positioned.fill(
+                                child: ColoredBox(
+                                  color: Colors.white.withValues(
+                                    alpha: _flashRows / 16,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      child: Icon(icon, size: 30),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: FilledButton.icon(
+                  onPressed: _rotate,
+                  icon: const Icon(Icons.rotate_right_rounded, size: 30),
+                  label: const Text('Girar'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF8D6E63),
+                    foregroundColor: Colors.white,
+                    textStyle: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
+        if (_over)
+          GameBanner(
+            _lines >= _goal
+                ? '¡El muro está más alto!'
+                : '¡Buen trabajo, constructor!',
+          ),
       ],
     );
   }
-}
-
-class _GridPainter extends CustomPainter {
-  _GridPainter({
-    required this.grid,
-    required this.piece,
-    required this.px,
-    required this.py,
-    required this.color,
-    required this.cell,
-  });
-
-  final List<List<int>> grid;
-  final List<(int, int)> piece;
-  final int px, py, color;
-  final double cell;
-
-  void _block(Canvas c, int x, int y, int k) {
-    final r = RRect.fromRectAndRadius(
-      Rect.fromLTWH(x * cell + 1, y * cell + 1, cell - 2, cell - 2),
-      Radius.circular(cell * 0.18),
-    );
-    c.drawRRect(r, Paint()..color = _colors[k]);
-    c.drawRRect(
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = const Color(0xFF4E342E),
-    );
-    // Brillo de piedra tallada.
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          x * cell + cell * 0.2,
-          y * cell + cell * 0.15,
-          cell * 0.45,
-          cell * 0.16,
-        ),
-        Radius.circular(cell * 0.08),
-      ),
-      Paint()..color = const Color(0x66FFFFFF),
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (var y = 0; y < grid.length; y++) {
-      for (var x = 0; x < grid[y].length; x++) {
-        if (grid[y][x] >= 0) _block(canvas, x, y, grid[y][x]);
-      }
-    }
-    for (final (cx, cy) in piece) {
-      if (py + cy >= 0) _block(canvas, px + cx, py + cy, color);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => true;
 }

@@ -17,9 +17,9 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/update/update_service.dart';
 import '../update/update_dialog.dart';
-import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
+import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
 import '../story/story_watch_screen.dart';
@@ -434,31 +434,128 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  for (final (i, game) in games.indexed) ...[
-                    GameCard(
-                      title: game.displayName,
-                      color:
-                          PlayfulColors.cycle[i % PlayfulColors.cycle.length],
-                      picture: MascotAvatar(
-                        characterId: mascot.characterId,
-                        mood: game.cardMood,
-                        size: playful ? 90 : 48,
-                      ),
-                      onTap: () => _open(
-                        Builder(
-                          builder: (context) => game.buildScreen(
-                            context,
-                            config: config.games[game.id]?.config ?? const {},
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.92,
+                    children: [
+                      for (final (i, game) in games.indexed)
+                        _MiniGameTile(
+                          title: game.displayName,
+                          color: PlayfulColors
+                              .cycle[i % PlayfulColors.cycle.length],
+                          cover: game is LevelGameModule ? game.cover : null,
+                          level: game is LevelGameModule
+                              ? state.minigameLevel(game.id)
+                              : null,
+                          picture: MascotAvatar(
+                            characterId: mascot.characterId,
+                            mood: game.cardMood,
+                            size: 70,
+                          ),
+                          onTap: () => _open(
+                            Builder(
+                              builder: (context) => game.buildScreen(
+                                context,
+                                config:
+                                    config.games[game.id]?.config ?? const {},
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta chica de minijuego (grilla de 2 columnas).
+class _MiniGameTile extends StatelessWidget {
+  const _MiniGameTile({
+    required this.title,
+    required this.color,
+    required this.picture,
+    required this.onTap,
+    this.cover,
+    this.level,
+  });
+
+  final String title;
+  final Color color;
+  final Widget picture;
+  final VoidCallback onTap;
+  final String? cover;
+  final int? level;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: PlayfulColors.outline, width: 3),
+          boxShadow: const [
+            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (cover != null)
+                    Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Image.asset('assets/juegos/$cover'),
+                    )
+                  else
+                    picture,
+                  if (level != null)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: PlayfulColors.outline,
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          'Nv $level',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SceneText(title, fontSize: 16, textAlign: TextAlign.center),
+          ],
         ),
       ),
     );

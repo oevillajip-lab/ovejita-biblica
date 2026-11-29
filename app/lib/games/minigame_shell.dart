@@ -17,6 +17,27 @@ import '../features/stop_games/games/game_common.dart';
 
 enum _Stage { ready, starting, playing, result }
 
+/// Datos de una partida de un minijuego con niveles.
+class GameRun {
+  GameRun({required this.level, required this.upgrades, required this.finish});
+
+  /// Nivel en el que empieza (guardado en el servidor).
+  final int level;
+
+  /// Mejoras compradas (mejora → escalón).
+  final Map<String, int> upgrades;
+
+  /// Termina la partida: estrellas, nivel alcanzado y lo juntado.
+  final void Function(
+    int stars, {
+    required int level,
+    int espigas,
+    int talentos,
+    int lamps,
+  })
+  finish;
+}
+
 /// Marco de los minijuegos del inicio: empezar gasta una Lámpara, se juega
 /// y al final el servidor da unos pocos Pasos (con tope por día).
 class MinigameShell extends StatefulWidget {
@@ -24,8 +45,18 @@ class MinigameShell extends StatefulWidget {
     super.key,
     required this.title,
     required this.description,
-    required this.builder,
+    this.builder,
+    this.gameId,
+    this.runBuilder,
+    this.shop,
   });
+
+  /// Juego con niveles: id en el servidor y su constructor.
+  final String? gameId;
+  final Widget Function(BuildContext context, GameRun run)? runBuilder;
+
+  /// Tienda de mejoras para mostrar antes de jugar.
+  final Widget? shop;
 
   final String title;
 
@@ -33,7 +64,7 @@ class MinigameShell extends StatefulWidget {
   final String description;
 
   /// Arma el juego; llama a `onFinish` con las estrellas.
-  final Widget Function(BuildContext context, GameFinished onFinish) builder;
+  final Widget Function(BuildContext context, GameFinished onFinish)? builder;
 
   @override
   State<MinigameShell> createState() => _MinigameShellState();
@@ -61,6 +92,38 @@ class _MinigameShellState extends State<MinigameShell> {
       _round++;
       _stage = _Stage.playing;
     });
+  }
+
+  Future<void> _finishedRun(
+    int stars, {
+    required int level,
+    int espigas = 0,
+    int talentos = 0,
+    int lamps = 0,
+  }) async {
+    setState(() {
+      _stars = stars;
+      _stage = _Stage.result;
+      _saving = true;
+      _reward = null;
+    });
+    final app = AppScope.of(context);
+    final before = app.level.level;
+    final data = await app.finishMinigame2(
+      _playId!,
+      stars,
+      game: widget.gameId!,
+      level: level,
+      espigas: espigas,
+      talentos: talentos,
+      lamps: lamps,
+    );
+    if (!mounted) return;
+    setState(() {
+      _reward = data;
+      _saving = false;
+    });
+    if (app.level.level > before) await showLevelUp(context, app.level.level);
   }
 
   Future<void> _finished(int stars) async {
@@ -97,7 +160,16 @@ class _MinigameShellState extends State<MinigameShell> {
                 child: switch (_stage) {
                   _Stage.playing => KeyedSubtree(
                     key: ValueKey(_round),
-                    child: widget.builder(context, _finished),
+                    child: widget.runBuilder != null
+                        ? widget.runBuilder!(
+                            context,
+                            GameRun(
+                              level: app.minigameLevel(widget.gameId!),
+                              upgrades: app.minigameUpgrades(widget.gameId!),
+                              finish: _finishedRun,
+                            ),
+                          )
+                        : widget.builder!(context, _finished),
                   ),
                   _Stage.ready || _Stage.starting => LayoutBuilder(
                     builder: (context, box) => ListView(
@@ -123,6 +195,17 @@ class _MinigameShellState extends State<MinigameShell> {
                             size: box.maxWidth * 0.45,
                           ),
                         ),
+                        if (widget.gameId != null)
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: GamePill(
+                                text:
+                                    'Nivel ${app.minigameLevel(widget.gameId!)}',
+                              ),
+                            ),
+                          ),
+                        if (widget.shop != null) widget.shop!,
                         const Center(
                           child: GamePill(
                             text: 'Usa 1',
@@ -185,9 +268,32 @@ class _MinigameShellState extends State<MinigameShell> {
                                       ),
                                     ),
                                     const SizedBox(height: 6),
+                                    if (_reward?['level'] != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 6,
+                                        ),
+                                        child: GamePill(
+                                          text:
+                                              'Ahora vas en el nivel '
+                                              '${_reward!['level']}',
+                                        ),
+                                      ),
                                     RewardRow(
                                       steps:
                                           (_reward?['steps_awarded'] as num?)
+                                              ?.toInt() ??
+                                          0,
+                                      espigas:
+                                          (_reward?['espigas_awarded'] as num?)
+                                              ?.toInt() ??
+                                          0,
+                                      talentos:
+                                          (_reward?['talentos_awarded'] as num?)
+                                              ?.toInt() ??
+                                          0,
+                                      lamps:
+                                          (_reward?['lamps_awarded'] as num?)
                                               ?.toInt() ??
                                           0,
                                       alignment: MainAxisAlignment.center,

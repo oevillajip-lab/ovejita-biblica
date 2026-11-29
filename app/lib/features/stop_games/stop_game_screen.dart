@@ -24,6 +24,7 @@ import 'games/bloques_game.dart';
 import 'games/escena_game.dart';
 import 'games/honda_game.dart';
 import 'games/oveja_game.dart';
+import 'games/rebano_game.dart';
 import 'games/toca_game.dart';
 import 'games/atrapar_game.dart';
 import 'games/carrera_game.dart';
@@ -341,7 +342,19 @@ class _StopGameScreenState extends State<StopGameScreen> {
       case _Kind.tocar:
         return TocaGame(key: key, level: _level(s), onFinish: _testDone);
       case _Kind.oveja:
-        return OvejaGame(key: key, level: _level(s), onFinish: _testDone);
+        return RebanoGame(
+          key: key,
+          ageLevel: _level(s),
+          startLevel: 1,
+          showIntro: false,
+          onRun: (
+            stars, {
+            required level,
+            espigas = 0,
+            talentos = 0,
+            lamps = 0,
+          }) => _testDone(stars),
+        );
       case _Kind.bloques:
         return BloquesGame(key: key, level: _level(s), onFinish: _testDone);
       case _Kind.honda:

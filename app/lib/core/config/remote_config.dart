@@ -84,17 +84,6 @@ class RemoteConfig {
         },
         sortOrder: 20,
       ),
-      'bloques': RemoteGameEntry(
-        id: 'bloques',
-        enabled: true,
-        ageGroups: {
-          AgeGroup.kids3to6,
-          AgeGroup.kids7to11,
-          AgeGroup.teens12to17,
-          AgeGroup.adults,
-        },
-        sortOrder: 50,
-      ),
       'honda': RemoteGameEntry(
         id: 'honda',
         enabled: true,
@@ -104,7 +93,84 @@ class RemoteConfig {
           AgeGroup.teens12to17,
           AgeGroup.adults,
         },
-        sortOrder: 60,
+        sortOrder: 30,
+      ),
+      'corredora': RemoteGameEntry(
+        id: 'corredora',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 32,
+      ),
+      'rebano': RemoteGameEntry(
+        id: 'rebano',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 34,
+      ),
+      'viajera': RemoteGameEntry(
+        id: 'viajera',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 36,
+      ),
+      'salta': RemoteGameEntry(
+        id: 'salta',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 38,
+      ),
+      'bloques': RemoteGameEntry(
+        id: 'bloques',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 40,
+      ),
+      'encuentra': RemoteGameEntry(
+        id: 'encuentra',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 42,
+      ),
+      'laberinto': RemoteGameEntry(
+        id: 'laberinto',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 44,
       ),
       'zorritos': RemoteGameEntry(
         id: 'zorritos',
@@ -115,18 +181,7 @@ class RemoteConfig {
           AgeGroup.teens12to17,
           AgeGroup.adults,
         },
-        sortOrder: 70,
-      ),
-      'oveja_perdida': RemoteGameEntry(
-        id: 'oveja_perdida',
-        enabled: true,
-        ageGroups: {
-          AgeGroup.kids3to6,
-          AgeGroup.kids7to11,
-          AgeGroup.teens12to17,
-          AgeGroup.adults,
-        },
-        sortOrder: 80,
+        sortOrder: 46,
       ),
       'trivia': RemoteGameEntry(
         id: 'trivia',

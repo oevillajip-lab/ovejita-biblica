@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/bible/bible_screen.dart';
+import 'dart:math' as math;
+
+import '../../features/bible/bible_reader_screen.dart';
+import '../../features/bible/bible_repository.dart';
 import '../../features/story/story_watch_screen.dart';
 import '../app_scope.dart';
 import 'economy_icons.dart';
@@ -29,12 +32,32 @@ void showPlayError(BuildContext context, String message) {
     icon: const LamparaIcon(size: 36, lit: false),
     actionLabel: canEarn ? (reads ? 'Leer' : 'Ver') : null,
     onAction: canEarn
-        ? () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  reads ? const BibleScreen() : const StoryWatchScreen(),
-            ),
-          )
+        ? () => reads
+              ? openSuggestedChapter(context)
+              : Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StoryWatchScreen(),
+                  ),
+                )
         : null,
+  );
+}
+
+/// Abre directamente un capítulo sugerido al azar (con su temporizador de
+/// lectura), en lugar de la lista de libros.
+Future<void> openSuggestedChapter(BuildContext context) async {
+  final repo = BibleRepository();
+  final books = await repo.books();
+  if (books.isEmpty || !context.mounted) return;
+  final rnd = math.Random();
+  // Preferimos libros con historias (Génesis a Ester, evangelios y Hechos).
+  final good = books.where((b) => b.chapters > 0).toList();
+  final book = good[rnd.nextInt(good.length)];
+  final chapter = 1 + rnd.nextInt(book.chapters);
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          BibleReaderScreen(repository: repo, book: book, chapter: chapter),
+    ),
   );
 }

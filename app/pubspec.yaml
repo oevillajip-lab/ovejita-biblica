@@ -50,6 +50,8 @@ flutter:
     - assets/juegos/premios/
     - assets/juegos/arca/
     - assets/juegos/fondos/
+    - assets/juegos/honda/
+    - assets/juegos/mundo/
     - assets/juegos/carrera/ovejita/
     - assets/juegos/carrera/ovejito/
     - assets/accesorios/cabeza/

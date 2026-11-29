@@ -245,6 +245,8 @@ class AppState extends ChangeNotifier {
       applyTotals(data);
     } catch (_) {}
     await claimAccessories();
+    _bibleReadToday = await bibleReadsLeft() <= 0;
+    await loadMinigames();
   }
 
   Map<String, int> _ownedAccessories = const {};
@@ -399,6 +401,105 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Map<String, dynamic> _minigames = const {};
+  Map<String, dynamic> _shop = const {};
+
+  /// Precios de la tienda de mejoras: juego → mejora → lista de precios.
+  Map<String, dynamic> get minigameShop => _shop;
+
+  /// Nivel guardado de un minijuego (empieza en 1).
+  int minigameLevel(String game) =>
+      ((_minigames[game] as Map?)?['level'] as num?)?.toInt() ?? 1;
+
+  /// Mejoras compradas de un minijuego (mejora → escalón).
+  Map<String, int> minigameUpgrades(String game) {
+    final u = (_minigames[game] as Map?)?['upgrades'] as Map?;
+    return {
+      for (final e in (u ?? const {}).entries)
+        e.key as String: (e.value as num).toInt(),
+    };
+  }
+
+  Future<void> loadMinigames() async {
+    if (auth.currentUser == null) return;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('get_minigames') as Map,
+      );
+      _minigames = Map<String, dynamic>.from(data['progress'] as Map? ?? {});
+      _shop = Map<String, dynamic>.from(data['shop'] as Map? ?? {});
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Compra el siguiente escalón de una mejora. Devuelve un mensaje si no se pudo.
+  Future<String?> buyUpgrade(String game, String kind) async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc(
+          'buy_upgrade',
+          params: {'p_game': game, 'p_kind': kind},
+        ) as Map,
+      );
+      if (data['ok'] != true) {
+        return switch (data['reason']) {
+          'no_talentos' => 'Te faltan Talentos (cuesta ${data['price']}).',
+          'max' => 'Ya está al máximo.',
+          _ => 'No se pudo comprar.',
+        };
+      }
+      applyTotals(data);
+      await loadMinigames();
+      return null;
+    } catch (_) {
+      return 'No hay conexión.';
+    }
+  }
+
+  /// Termina un minijuego con nivel alcanzado y lo juntado (el servidor
+  /// pone los topes).
+  Future<Map<String, dynamic>?> finishMinigame2(
+    int playId,
+    int stars, {
+    required String game,
+    required int level,
+    int espigas = 0,
+    int talentos = 0,
+    int lamps = 0,
+  }) async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc(
+          'finish_minigame2',
+          params: {
+            'play_id': playId,
+            'earned_stars': stars,
+            'p_game': game,
+            'p_level': level,
+            'p_espigas': espigas,
+            'p_talentos': talentos,
+            'p_lamps': lamps,
+          },
+        ) as Map,
+      );
+      if (data['ok'] != true) return null;
+      applyTotals(data);
+      await loadMinigames();
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Lecturas que todavía dan Lámpara hoy.
+  Future<int> bibleReadsLeft() async {
+    try {
+      return ((await _client.rpc('bible_reads_left')) as num).toInt();
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// Avisa que se leyó un capítulo de la Biblia. La primera vez del día
   /// da una Lámpara; devuelve true en ese caso.
   Future<bool> readBibleChapter() async {
@@ -407,7 +508,7 @@ class AppState extends ChangeNotifier {
       final data = Map<String, dynamic>.from(
         await _client.rpc('read_bible_chapter') as Map,
       );
-      _bibleReadToday = true;
+      _bibleReadToday = ((data['reads_left'] as num?) ?? 0) <= 0;
       applyTotals(data);
       return (data['lamps_awarded'] as num?) == 1;
     } catch (_) {
