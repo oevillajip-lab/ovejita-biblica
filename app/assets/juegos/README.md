@@ -12,6 +12,7 @@ Un archivo por objeto, recortado sin fondo y sin línea blanca (`tool/limpiar_bo
 | `premios/` | Espigas, monedas, estrellas, corazón, trofeo... |
 | `arca/` | Piezas del arca para armar y el arca completa |
 | `fondos/` | Fondos de la carrera, se repiten de costado |
+| `carrera/` | Ovejita y ovejito de costado (en cuatro patas): correr-1, correr-2, saltar, tropezar |
 | `referencia/` | Hojas originales (no se incluyen en la app) |
 
 Todo puede reemplazarse por `.svg` con el mismo nombre (ver docs/imagenes-y-vectores.md).
