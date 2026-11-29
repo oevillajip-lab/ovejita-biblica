@@ -20,7 +20,9 @@ La URL y la clave publicable (`sb_publishable_...`) vienen cargadas por defecto 
 | `20261129000000_ovejito_sin_tono_de_piel.sql` | Agrega el personaje ovejito y elimina el tono de piel |
 | `20261129010000_pin_de_adulto.sql` | PIN de adulto cifrado y cambio de rango de edad protegido |
 | `20261129020000_trivia.sql` | Preguntas de trivia (ocultas para la app), estadísticas, `get_trivia_round` sin respuestas y `answer_trivia` que corrige y da Pasos con tope diario |
-| `20261129030000_puntos.sql` | Puntos de experiencia y niveles (`player_points`, `level_for_points`); `answer_trivia` también da puntos |
+| `20261129030000_economia_y_misiones.sql` | Pasos (`player_progress`), Espigas y Talentos (`wallets`), hambre y `feed_mascot`, misiones diarias (`get_daily_missions`, `claim_mission`); `answer_trivia` da Pasos y Espigas |
+| `20261129040000_ruleta.sql` | Categorías de preguntas, preguntas nuevas y `get_trivia_question` para la ruleta |
+| `20261129050000_perfil.sql` | Color del ícono del jugador (`profiles.avatar_color`) |
 
 Los datos iniciales de `seed.sql` también están cargados.
 

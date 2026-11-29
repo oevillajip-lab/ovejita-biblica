@@ -28,6 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   AgeGroup? _ageGroup;
   String _characterId = 'ovejita';
   String _name = '';
+  String _avatarColor = 'celeste';
   String? _pin;
   bool _saving = false;
   String? _error;
@@ -62,6 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ageGroup: _ageGroup!,
         mascotName: _name,
         characterId: _characterId,
+        avatarColor: _avatarColor,
         parentalPin: (_ageGroup?.isKid ?? false) ? _pin : null,
       );
     } catch (_) {
@@ -91,6 +93,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         characterId: _characterId,
         initialName: _name,
         onChanged: (v) => setState(() => _name = v),
+        avatarColor: _avatarColor,
+        onAvatarColor: (c) => setState(() => _avatarColor = c),
       ),
       PinStep(onChanged: (v) => setState(() => _pin = v)),
     ];

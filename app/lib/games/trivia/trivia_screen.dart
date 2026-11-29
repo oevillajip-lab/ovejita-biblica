@@ -608,6 +608,14 @@ class _Feedback extends StatelessWidget {
                         color: Color(0xFF6A4BB8),
                       ),
                     ),
+                  if (answer.espigasAwarded > 0)
+                    Text(
+                      '+${answer.espigasAwarded} ${AppScope.of(context).config.economy.food}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF8A5A00),
+                      ),
+                    ),
                 ],
               ),
             ],

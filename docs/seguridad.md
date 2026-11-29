@@ -25,7 +25,9 @@ La protección real la dan las **reglas RLS (Row Level Security)**: cada tabla d
 - `answer_trivia` corrige en el servidor, suma 10 Pasos por acierto y corta en 200 por día. La billetera y las estadísticas solo se pueden leer desde la app.
 - "Mis logros" solo muestra el progreso; no da premios.
 
-## Puntos
+## Pasos, Espigas, Talentos y misiones
 
-- `player_points` solo se puede leer desde la app. Los puntos los suma `award_points`, que no se puede llamar desde la app: solo la usan otras funciones del servidor (por ahora `answer_trivia`).
+- `player_progress`, `wallets` y `daily_missions` solo se pueden leer desde la app (sin permiso de escritura, además de RLS).
+- Los premios los da `give_rewards` y el avance de misiones `bump_missions`; ninguna se puede llamar desde la app, solo desde otras funciones del servidor (`answer_trivia`, `feed_mascot`, `claim_mission`).
+- El hambre la calcula el servidor; la app no puede cambiarla.
 - Las preferencias (notificaciones, sonidos, música, vibración) se guardan en el teléfono porque no son datos sensibles.

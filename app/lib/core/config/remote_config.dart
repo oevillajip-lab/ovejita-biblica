@@ -68,6 +68,12 @@ class RemoteConfig {
         ageGroups: {AgeGroup.kids3to6, AgeGroup.kids7to11},
         sortOrder: 10,
       ),
+      'trivia': RemoteGameEntry(
+        id: 'trivia',
+        enabled: true,
+        ageGroups: {AgeGroup.kids7to11, AgeGroup.teens12to17, AgeGroup.adults},
+        sortOrder: 40,
+      ),
     },
   );
 }

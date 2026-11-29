@@ -28,6 +28,7 @@ class TriviaAnswer {
     required this.correct,
     required this.correctIndex,
     required this.stepsAwarded,
+    this.espigasAwarded = 0,
     this.streak = 0,
     this.totals = const {},
     this.explanation,
@@ -39,6 +40,9 @@ class TriviaAnswer {
 
   /// Pasos (experiencia) ganados con esta respuesta.
   final int stepsAwarded;
+
+  /// Espigas (comida) ganadas con esta respuesta.
+  final int espigasAwarded;
 
   /// Aciertos seguidos.
   final int streak;
@@ -52,6 +56,7 @@ class TriviaAnswer {
     correct: json['correct'] == true,
     correctIndex: (json['correct_index'] as num).toInt(),
     stepsAwarded: (json['steps_awarded'] as num?)?.toInt() ?? 0,
+    espigasAwarded: (json['espigas_awarded'] as num?)?.toInt() ?? 0,
     streak: (json['streak'] as num?)?.toInt() ?? 0,
     totals: {
       for (final k in const ['steps', 'espigas', 'talentos'])
@@ -82,6 +87,16 @@ class TriviaRepository {
           (e) => TriviaQuestion.fromJson(Map<String, dynamic>.from(e as Map)),
         )
         .toList();
+  }
+
+  /// Una pregunta de una categoría (para la ruleta).
+  Future<TriviaQuestion?> fetchQuestion(String category) async {
+    final data = await _client.rpc(
+      'get_trivia_question',
+      params: {'p_category': category},
+    );
+    if (data == null) return null;
+    return TriviaQuestion.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
   Future<TriviaAnswer> answer(int questionId, int choice) async {

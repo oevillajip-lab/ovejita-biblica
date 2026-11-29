@@ -48,6 +48,34 @@ class AppPreferences extends ChangeNotifier {
   bool get music => _get(_kMusic, true);
   Future<void> setMusic(bool v) => _set(_kMusic, v);
 
+  // ----- Biblia -----
+  static const _kBibleFont = 'pref_biblia_letra';
+  static const _kBibleLast = 'pref_biblia_ultimo';
+
+  final Map<String, Object> _cacheOther = {};
+
+  /// Tamaño de letra al leer la Biblia.
+  double get bibleFontSize =>
+      (_cacheOther[_kBibleFont] as double?) ??
+      _prefs?.getDouble(_kBibleFont) ??
+      19;
+
+  Future<void> setBibleFontSize(double v) async {
+    _cacheOther[_kBibleFont] = v;
+    notifyListeners();
+    await _prefs?.setDouble(_kBibleFont, v);
+  }
+
+  /// Último capítulo leído, como "GEN:1" (null si nunca leyó).
+  String? get bibleLastRead =>
+      (_cacheOther[_kBibleLast] as String?) ?? _prefs?.getString(_kBibleLast);
+
+  Future<void> setBibleLastRead(String v) async {
+    _cacheOther[_kBibleLast] = v;
+    notifyListeners();
+    await _prefs?.setString(_kBibleLast, v);
+  }
+
   /// Vibración al acertar o equivocarse.
   bool get vibration => _get(_kVibration, true);
   Future<void> setVibration(bool v) => _set(_kVibration, v);

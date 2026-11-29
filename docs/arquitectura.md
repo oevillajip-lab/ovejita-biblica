@@ -25,7 +25,7 @@ La app está pensada para que **casi todo se pueda cambiar sin tocar el código*
 | `core/theme/` | Colores, tipografías y tema. Única fuente de estilo en código |
 | `core/modules/` | El contrato que cumple todo minijuego (`game_module.dart`) y el registro (`game_registry.dart`) |
 | `core/characters/` | Definición de personaje (`character_definition.dart`), para cambiar la ovejita por otro animal |
-| `core/currency/` | Definición de la moneda (hoy: Pasos) |
+| `core/economy/` | Nombres de Pasos, Espigas, Talentos y niveles (desde `app_config.economy`) |
 | `core/profile/` | Rangos de edad y perfil del jugador |
 | `features/` | Una carpeta por pantalla o sección: `home/`, `story_map/`, `passport/`, `duel/`, `trivia/`, `onboarding/` |
 | `games/` | Una carpeta por minijuego, independiente: `memoria/`, `rompecabezas/`, `pesca_milagrosa/`... |
@@ -47,7 +47,7 @@ La app está pensada para que **casi todo se pueda cambiar sin tocar el código*
 
 ### Moneda
 
-- La clave `currency` en `app_config` guarda el nombre, el nombre largo y el ícono (hoy: Pasos, "Pasos del Peregrino", `icono-pasos.svg`).
+- La clave `economy` en `app_config` guarda los nombres de Pasos (experiencia), Espigas (comida), Talentos (monedas) y de cada nivel. Se cambian sin publicar otra versión.
 - Cambiar el nombre de la moneda es editar ese valor en Supabase.
 
 ### Valores por defecto

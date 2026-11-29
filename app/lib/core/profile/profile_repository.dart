@@ -28,4 +28,19 @@ class ProfileRepository {
         .single();
     return PlayerProfile.fromRow(row);
   }
+
+  /// Cambia lo que el jugador puede editar: su nombre y el color del ícono.
+  Future<PlayerProfile> updateEditable({
+    required String userId,
+    String? displayName,
+    String? avatarColor,
+  }) async {
+    final row = await _client
+        .from('profiles')
+        .update({'display_name': ?displayName, 'avatar_color': ?avatarColor})
+        .eq('user_id', userId)
+        .select()
+        .single();
+    return PlayerProfile.fromRow(row);
+  }
 }

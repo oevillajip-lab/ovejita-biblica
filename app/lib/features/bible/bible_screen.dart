@@ -1,0 +1,299 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/nav_buttons.dart';
+import 'bible_reader_screen.dart';
+import 'bible_repository.dart';
+
+/// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
+class BibleScreen extends StatefulWidget {
+  const BibleScreen({super.key});
+
+  @override
+  State<BibleScreen> createState() => _BibleScreenState();
+}
+
+class _BibleScreenState extends State<BibleScreen> {
+  final _repo = BibleRepository();
+  late final Future<List<BibleBook>> _books = _repo.books();
+  bool _newTestament = false;
+
+  void _openChapter(BibleBook book, int chapter) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            BibleReaderScreen(repository: _repo, book: book, chapter: chapter),
+      ),
+    );
+  }
+
+  Future<void> _pickChapter(BibleBook book) async {
+    if (book.chapters == 1) return _openChapter(book, 1);
+    final chosen = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  book.name,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Flexible(
+                child: GridView.count(
+                  crossAxisCount: 6,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  shrinkWrap: true,
+                  children: [
+                    for (var c = 1; c <= book.chapters; c++)
+                      Material(
+                        color: const Color(0xFFFBF6EA),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: const BorderSide(color: AppColors.goldSoft),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => Navigator.pop(context, c),
+                          child: Center(
+                            child: Text(
+                              '$c',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) _openChapter(book, chosen);
+  }
+
+  Future<void> _continueReading(String last) async {
+    final parts = last.split(':');
+    final book = await _repo.book(parts.first);
+    if (book != null && mounted) {
+      _openChapter(book, int.tryParse(parts.last) ?? 1);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final prefs = AppScope.of(context).preferences;
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Biblia', showHome: false),
+              Expanded(
+                child: FutureBuilder<List<BibleBook>>(
+                  future: _books,
+                  builder: (context, snap) {
+                    final books = snap.data;
+                    if (books == null) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final shown = books
+                        .where((b) => b.newTestament == _newTestament)
+                        .toList();
+                    return ListenableBuilder(
+                      listenable: prefs,
+                      builder: (context, _) {
+                        final last = prefs.bibleLastRead;
+                        String? lastLabel;
+                        if (last != null) {
+                          final p = last.split(':');
+                          final b = books
+                              .where((x) => x.id == p.first)
+                              .firstOrNull;
+                          if (b != null) lastLabel = '${b.name} ${p.last}';
+                        }
+                        return ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                          children: [
+                            if (lastLabel != null) ...[
+                              AppButton(
+                                label: 'Seguir leyendo: $lastLabel',
+                                color: PlayfulColors.green,
+                                compact: true,
+                                icon: const Icon(Icons.menu_book_rounded),
+                                onPressed: () => _continueReading(last!),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            _TestamentSwitch(
+                              newTestament: _newTestament,
+                              onChanged: (v) =>
+                                  setState(() => _newTestament = v),
+                            ),
+                            const SizedBox(height: 14),
+                            GridView.count(
+                              crossAxisCount: 2,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: 2.8,
+                              children: [
+                                for (final b in shown)
+                                  Material(
+                                    color: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      side: BorderSide(
+                                        color: playful
+                                            ? PlayfulColors.outline
+                                            : AppColors.goldSoft,
+                                        width: playful ? 2.5 : 1,
+                                      ),
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () => _pickChapter(b),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                b.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              '${b.chapters}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                _repo.translation.credit,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TestamentSwitch extends StatelessWidget {
+  const _TestamentSwitch({required this.newTestament, required this.onChanged});
+
+  final bool newTestament;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    Widget tab(String label, bool value) {
+      final selected = newTestament == value;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => onChanged(value),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? (playful ? PlayfulColors.blue : AppColors.gold)
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                // Contraste: blanco sobre color, oscuro sobre blanco.
+                color: selected ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 2.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          tab('Antiguo Testamento', false),
+          tab('Nuevo Testamento', true),
+        ],
+      ),
+    );
+  }
+}

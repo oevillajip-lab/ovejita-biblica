@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/ui/player_avatar.dart';
 import '../../mascot/mascot_avatar.dart';
 
 /// Paso 3: ponerle nombre al personaje.
@@ -10,12 +11,18 @@ class NameStep extends StatefulWidget {
     required this.characterId,
     required this.initialName,
     required this.onChanged,
+    required this.avatarColor,
+    required this.onAvatarColor,
   });
 
   /// 'ovejita' u 'ovejito'.
   final String characterId;
   final String initialName;
   final ValueChanged<String> onChanged;
+
+  /// Color del ícono del jugador (la cabecita de su ovejita).
+  final String avatarColor;
+  final ValueChanged<String> onAvatarColor;
 
   @override
   State<NameStep> createState() => _NameStepState();
@@ -66,6 +73,28 @@ class _NameStepState extends State<NameStep> {
             ),
           ),
           onChanged: widget.onChanged,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Elige el color de tu ícono',
+          textAlign: TextAlign.center,
+          style: text.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: PlayerAvatar(
+            characterId: widget.characterId,
+            colorId: widget.avatarColor,
+            size: 84,
+          ),
+        ),
+        const SizedBox(height: 12),
+        AvatarColorPicker(
+          selected: widget.avatarColor,
+          onChanged: widget.onAvatarColor,
         ),
       ],
     );

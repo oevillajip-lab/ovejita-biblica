@@ -14,7 +14,11 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
+import '../../core/ui/player_avatar.dart';
 import '../achievements/achievements_screen.dart';
+import '../bible/bible_screen.dart';
+import '../profile/profile_screen.dart';
+import '../roulette/roulette_screen.dart';
 import '../mascot/mascot_avatar.dart';
 import '../missions/missions_repository.dart';
 import '../missions/missions_screen.dart';
@@ -96,6 +100,29 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _soon(String what) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text(
+          '¡Muy pronto!',
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        content: Text(
+          '$what está en camino.',
+          style: const TextStyle(color: AppColors.textPrimary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -108,10 +135,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final mascot = state.mascot!;
     final config = state.config;
     final names = config.economy;
-    final games = GameRegistry.available(
+    final allGames = GameRegistry.available(
       config: config,
       ageGroup: state.ageGroup,
     );
+    // La trivia va en los modos de juego; el resto, en minijuegos.
+    final trivia = allGames.where((g) => g.id == 'trivia').firstOrNull;
+    final games = allGames.where((g) => g.id != 'trivia').toList();
     final playful = AppStyleData.of(context).isPlayful;
 
     // El botón atrás del teléfono vuelve a la portada en lugar de cerrar la app.
@@ -129,6 +159,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Row(
                     children: [
+                      Semantics(
+                        label: 'Mi perfil',
+                        button: true,
+                        child: GestureDetector(
+                          onTap: () => _open(ProfileScreen(state: state)),
+                          child: PlayerAvatar(
+                            characterId: mascot.characterId,
+                            colorId: state.profile?.avatarColor,
+                            size: 54,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _LevelPill(
                           level: state.level,
@@ -217,6 +260,65 @@ class _HomeScreenState extends State<HomeScreen> {
                           icon: const Icon(Icons.emoji_events_rounded),
                           onPressed: () => _open(const AchievementsScreen()),
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  SceneText(
+                    playful ? 'MODOS DE JUEGO' : 'Modos de juego',
+                    fontSize: playful ? 28 : 18,
+                    letterSpacing: playful ? 1.5 : 0.3,
+                    textAlign: playful ? TextAlign.center : TextAlign.start,
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.25,
+                    children: [
+                      _ModeTile(
+                        title: 'Aventura',
+                        subtitle: 'El mapa de la Biblia',
+                        icon: Icons.map_rounded,
+                        color: PlayfulColors.orange,
+                        soon: true,
+                        onTap: () => _soon(
+                          'El modo aventura, con el mapa de la Biblia desde Génesis',
+                        ),
+                      ),
+                      if (trivia != null) ...[
+                        _ModeTile(
+                          title: 'Ruleta',
+                          subtitle: 'Solo o con rivales',
+                          icon: Icons.casino_rounded,
+                          color: PlayfulColors.red,
+                          onTap: () => _open(const RouletteScreen()),
+                        ),
+                        _ModeTile(
+                          title: trivia.displayName,
+                          subtitle: 'Rondas de preguntas',
+                          icon: Icons.quiz_rounded,
+                          color: PlayfulColors.blue,
+                          onTap: () => _open(
+                            Builder(
+                              builder: (context) => trivia.buildScreen(
+                                context,
+                                config:
+                                    config.games[trivia.id]?.config ?? const {},
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      _ModeTile(
+                        title: 'Biblia',
+                        subtitle: 'Leer la Palabra',
+                        icon: Icons.menu_book_rounded,
+                        color: PlayfulColors.green,
+                        onTap: () => _open(const BibleScreen()),
                       ),
                     ],
                   ),
@@ -357,39 +459,44 @@ class _LevelPill extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
                   Row(
                     children: [
-                      Flexible(
-                        child: Text(
-                          name,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: level.progress,
+                            minHeight: 8,
+                            backgroundColor: const Color(0xFFEDE7DA),
+                            color: playful
+                                ? PlayfulColors.purple
+                                : AppColors.gold,
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${level.steps} $stepsName',
+                        '${level.steps}',
                         style: const TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textSecondary,
                         ),
                       ),
+                      const SizedBox(width: 2),
+                      const PasosIcon(size: 13, color: AppColors.textSecondary),
                     ],
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: level.progress,
-                      minHeight: 8,
-                      backgroundColor: const Color(0xFFEDE7DA),
-                      color: playful ? PlayfulColors.purple : AppColors.gold,
-                    ),
                   ),
                 ],
               ),
@@ -621,6 +728,124 @@ class _NameTag extends StatelessWidget {
           fontSize: 22,
           fontWeight: FontWeight.w700,
           color: PlayfulColors.outline,
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta de un modo de juego: color fuerte con texto blanco y contorno.
+class _ModeTile extends StatelessWidget {
+  const _ModeTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.soon = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final bool soon;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final bg = playful ? color : Colors.white;
+    final fg = playful ? Colors.white : AppColors.textPrimary;
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    icon,
+                    size: 36,
+                    color: playful ? Colors.white : AppColors.gold,
+                  ),
+                  const Spacer(),
+                  playful
+                      ? SceneText(
+                          title,
+                          fontSize: 20,
+                          textAlign: TextAlign.start,
+                        )
+                      : Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: fg,
+                          ),
+                        ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: playful ? Colors.white : AppColors.textSecondary,
+                      shadows: playful
+                          ? const [
+                              Shadow(
+                                color: PlayfulColors.outline,
+                                blurRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (soon)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: PlayfulColors.outline,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Text(
+                    'Pronto',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

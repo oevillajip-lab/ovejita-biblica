@@ -7,6 +7,8 @@ import '../../core/profile/age_group.dart';
 import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/pin_field.dart';
+import '../../core/ui/player_avatar.dart';
+import '../profile/profile_screen.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -204,6 +206,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
+            ListTile(
+              leading: PlayerAvatar(
+                characterId: widget.state.mascot?.characterId ?? 'ovejita',
+                colorId: widget.state.profile?.avatarColor,
+                size: 44,
+              ),
+              title: const Text('Mi perfil'),
+              subtitle: const Text(
+                'Tu nombre, el de tu ovejita y el color de tu ícono',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(state: widget.state),
+                  ),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
             if (email != null)
               ListTile(
                 leading: const Icon(

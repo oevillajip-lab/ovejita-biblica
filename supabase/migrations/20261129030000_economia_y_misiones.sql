@@ -328,9 +328,15 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Trivia: ahora da Pasos (experiencia) y avanza las misiones
---   Acierto: 10 Pasos + 2 por cada acierto seguido (hasta +10). Error: 2 Pasos.
+-- Trivia: ahora da Pasos (experiencia), Espigas y avanza las misiones
+--   Acierto: 10 Pasos + 2 por cada acierto seguido (hasta +10), y 1 Espiga
+--            (hasta 10 Espigas por día con la trivia).
+--   Error:   2 Pasos.
 -- ---------------------------------------------------------------------------
+alter table public.trivia_stats
+  add column espigas_today integer not null default 0,
+  add column espigas_day date;
+
 create or replace function public.answer_trivia(question_id bigint, choice smallint)
 returns jsonb
 language plpgsql
@@ -343,7 +349,10 @@ declare
   is_correct boolean;
   new_streak integer;
   pts integer;
+  food integer := 0;
+  food_today integer;
   totals jsonb;
+  food_daily_cap constant integer := 10;
 begin
   if auth.uid() is null then
     return jsonb_build_object('ok', false, 'reason', 'not_signed_in');
@@ -362,7 +371,14 @@ begin
   new_streak := case when is_correct then st.current_streak + 1 else 0 end;
   pts := case when is_correct then 10 + 2 * least(new_streak - 1, 5) else 2 end;
 
+  food_today := case when st.espigas_day = public.game_day() then st.espigas_today else 0 end;
+  if is_correct and food_today < food_daily_cap then
+    food := 1;
+  end if;
+
   update public.trivia_stats set
+    espigas_today = food_today + food,
+    espigas_day = public.game_day(),
     answered = answered + 1,
     correct = correct + case when is_correct then 1 else 0 end,
     current_streak = new_streak,
@@ -371,7 +387,7 @@ begin
     updated_at = now()
   where user_id = auth.uid();
 
-  totals := public.give_rewards(pts, 0, 0);
+  totals := public.give_rewards(pts, food, 0);
 
   perform public.bump_missions('trivia_answer', 1);
   if is_correct then
@@ -386,7 +402,8 @@ begin
     'explanation', q.explanation,
     'reference', q.reference,
     'streak', new_streak,
-    'steps_awarded', pts
+    'steps_awarded', pts,
+    'espigas_awarded', food
   ) || totals;
 end;
 $$;

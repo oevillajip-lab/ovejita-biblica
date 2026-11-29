@@ -42,7 +42,12 @@ ovejita-biblica/
 - Cuenta con correo o Google, elección de edad, ovejita u ovejito, nombre y PIN de adulto.
 - Inicio con el personaje, Pasos reales del servidor, "Mis logros" y menú de minijuegos.
 - **Trivia bíblica** (7-11, jóvenes y adultos): globo de diálogo, barra de progreso, reloj de 20 s solo para jóvenes y adultos, 4 respuestas de colores (lista blanca y dorada para mayores). El servidor elige las preguntas según la edad, corrige y da 10 Pasos por acierto (máximo 200 por día).
-- **Puntos y niveles**: los puntos son experiencia (solo suben) y los Pasos son la moneda. Acierto: 10 puntos + 2 por cada acierto seguido (hasta +10); error: 2 puntos. El nivel L empieza en 50·L·(L−1) puntos. En el inicio se ve el nivel con su barrita.
+- **Economía**: *Pasos* = experiencia (solo suben y marcan el nivel: Corderito, Oyente, Caminante, Peregrino, Explorador, Sembrador, Pescador, Mensajero, Sabio, Pastor; después Pastor ★). *Espigas* = comida de la ovejita (se ganan en misiones y al acertar, hasta 10 por día con la trivia). *Talentos* = monedas que se gastan (mapa, tienda). Los nombres vienen de `app_config.economy`.
+- **Panza**: la ovejita va teniendo hambre con el tiempo (+4 por hora); cada Espiga la llena un tercio.
+- **Misiones diarias**: 3 por día (cambian a medianoche de Paraguay), con premios de Pasos, Espigas y Talentos.
+- **Ruleta bíblica** (estilo Preguntados): 5 categorías, 3 vidas. Se juega solo; "Buscar rival" llega con los duelos.
+- **Biblia**: Versión Biblia Libre (VBL), en español actual, sin conexión. Licencia CC BY-SA 4.0 (ver `app/assets/biblia/vbl/LICENCIA.md`).
+- **Perfil**: el ícono del jugador es la cabecita de su ovejita sobre un color que elige; se cambian nombre, nombre de la ovejita y color.
 - **Ajustes**: notificaciones, sonidos, música y vibración (se guardan en el teléfono) y la versión.
 - **Mis logros**: camino de estrellas y medallas según respuestas correctas, mejor racha y Pasos ganados.
 

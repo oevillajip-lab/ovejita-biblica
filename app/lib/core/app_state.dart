@@ -115,6 +115,32 @@ class AppState extends ChangeNotifier {
     return after > before ? after : null;
   }
 
+  /// Guarda los cambios del perfil: nombre del jugador, color del ícono y
+  /// nombre de la ovejita.
+  Future<void> updateProfile({
+    String? displayName,
+    String? avatarColor,
+    String? mascotName,
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    if (displayName != null || avatarColor != null) {
+      _profile = await _profiles.updateEditable(
+        userId: user.id,
+        displayName: displayName,
+        avatarColor: avatarColor,
+      );
+    }
+    if (mascotName != null && mascotName.trim().isNotEmpty) {
+      final updated = await _mascots.updateLook(
+        userId: user.id,
+        name: mascotName.trim(),
+      );
+      _mascot = updated;
+    }
+    notifyListeners();
+  }
+
   /// Para capturas y pruebas: carga un jugador sin hablar con el servidor.
   @visibleForTesting
   void debugSeed({required PlayerProfile profile, required Mascot mascot}) {
@@ -236,6 +262,7 @@ class AppState extends ChangeNotifier {
     required AgeGroup ageGroup,
     required String mascotName,
     required String characterId,
+    String avatarColor = 'celeste',
     String? parentalPin,
     Map<String, String> accessories = const {},
   }) async {
@@ -245,7 +272,11 @@ class AppState extends ChangeNotifier {
     final existing = await _profiles.fetch(user.id);
     if (existing == null) {
       _profile = await _profiles.create(
-        PlayerProfile(userId: user.id, ageGroup: ageGroup),
+        PlayerProfile(
+          userId: user.id,
+          ageGroup: ageGroup,
+          avatarColor: avatarColor,
+        ),
       );
     } else if (existing.ageGroup != ageGroup) {
       // Un perfil a medio crear: se corrige por la función del servidor.
