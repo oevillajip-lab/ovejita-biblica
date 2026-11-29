@@ -1,0 +1,28 @@
+# Comprueba que la app compila para iOS (sin firmar). Se ejecuta a mano desde
+# la pestaña Actions, porque las máquinas Mac consumen más minutos gratuitos.
+# Para instalar en un iPhone o publicar hace falta una cuenta de Apple
+# Developer y firmar la app (ver docs/compilar-y-probar.md).
+name: iOS (comprobar compilación)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Compilar para iOS sin firmar
+        run: flutter build ios --release --no-codesign

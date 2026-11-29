@@ -1,0 +1,53 @@
+# Compila el APK de Android en cada cambio que llega a main (o a mano desde
+# la pestaña Actions). El APK queda para descargar en el resumen del workflow.
+name: Android (APK de prueba)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Revisar el código
+        run: flutter analyze
+
+      - name: Pruebas
+        run: flutter test
+
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      - name: Guardar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ovejita-biblica-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
