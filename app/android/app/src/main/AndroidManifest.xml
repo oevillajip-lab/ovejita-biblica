@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necesario para conectarse a Supabase en la versión compilada -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Ovejita Bíblica"
         android:name="${applicationName}"

@@ -75,6 +75,10 @@ class AuthService {
 
 /// Convierte los errores de Supabase en mensajes claros para el jugador.
 String friendlyAuthError(Object error) {
+  final raw = error.toString().toLowerCase();
+  if (raw.contains('socketexception') || raw.contains('host lookup') || raw.contains('network')) {
+    return 'No hay conexión a internet. Revisa tu conexión y vuelve a intentar.';
+  }
   if (error is AuthException) {
     final message = error.message.toLowerCase();
     if (message.contains('invalid login credentials')) {
