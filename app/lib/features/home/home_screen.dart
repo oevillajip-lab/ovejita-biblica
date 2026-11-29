@@ -16,6 +16,7 @@ import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
 import '../achievements/achievements_screen.dart';
+import '../adventure/adventure_screen.dart';
 import '../bible/bible_screen.dart';
 import '../profile/profile_screen.dart';
 import '../roulette/roulette_screen.dart';
@@ -98,29 +99,6 @@ class _HomeScreenState extends State<HomeScreen> {
         _setMoodFor(MascotMood.happy, const Duration(seconds: 2));
       }
     }
-  }
-
-  void _soon(String what) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: const Text(
-          '¡Muy pronto!',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: Text(
-          '$what está en camino.',
-          style: const TextStyle(color: AppColors.textPrimary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Entendido'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _open(Widget screen) async {
@@ -284,10 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         subtitle: 'El mapa de la Biblia',
                         icon: Icons.map_rounded,
                         color: PlayfulColors.orange,
-                        soon: true,
-                        onTap: () => _soon(
-                          'El modo aventura, con el mapa de la Biblia desde Génesis',
-                        ),
+                        onTap: () => _open(const AdventureScreen()),
                       ),
                       if (trivia != null) ...[
                         _ModeTile(
@@ -742,7 +717,6 @@ class _ModeTile extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onTap,
-    this.soon = false,
   });
 
   final String title;
@@ -750,7 +724,6 @@ class _ModeTile extends StatelessWidget {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
-  final bool soon;
 
   @override
   Widget build(BuildContext context) {
@@ -818,33 +791,6 @@ class _ModeTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (soon)
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: PlayfulColors.outline,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: const Text(
-                    'Pronto',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

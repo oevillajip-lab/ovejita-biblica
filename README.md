@@ -45,6 +45,7 @@ ovejita-biblica/
 - **Economía**: *Pasos* = experiencia (solo suben y marcan el nivel: Corderito, Oyente, Caminante, Peregrino, Explorador, Sembrador, Pescador, Mensajero, Sabio, Pastor; después Pastor ★). *Espigas* = comida de la ovejita (se ganan en misiones y al acertar, hasta 10 por día con la trivia). *Talentos* = monedas que se gastan (mapa, tienda). Los nombres vienen de `app_config.economy`.
 - **Panza**: la ovejita va teniendo hambre con el tiempo (+4 por hora); cada Espiga la llena un tercio.
 - **Misiones diarias**: 3 por día (cambian a medianoche de Paraguay), con premios de Pasos, Espigas y Talentos.
+- **Aventura (mapa)**: 11 zonas desde el Edén hasta la Pascua, 63 paradas. Cada parada abre la historia en la Biblia y se completa para avanzar (por ahora el avance se guarda en el teléfono). Imágenes en `app/assets/mapa/zonas/`, textos y posiciones en `app/assets/mapa/mapa.json`.
 - **Ruleta bíblica** (estilo Preguntados): 5 categorías, 3 vidas. Se juega solo; "Buscar rival" llega con los duelos.
 - **Biblia**: Versión Biblia Libre (VBL), en español actual, sin conexión. Licencia CC BY-SA 4.0 (ver `app/assets/biblia/vbl/LICENCIA.md`).
 - **Perfil**: el ícono del jugador es la cabecita de su ovejita sobre un color que elige; se cambian nombre, nombre de la ovejita y color.

@@ -76,6 +76,20 @@ class AppPreferences extends ChangeNotifier {
     await _prefs?.setString(_kBibleLast, v);
   }
 
+  // ----- Mapa (aventura) -----
+  static const _kMapDone = 'pref_mapa_completadas';
+
+  /// Cantidad de paradas del mapa completadas, en orden (por ahora se guarda
+  /// en el teléfono; pasará al servidor cuando las paradas den premios).
+  int get mapStopsDone =>
+      (_cacheOther[_kMapDone] as int?) ?? _prefs?.getInt(_kMapDone) ?? 0;
+
+  Future<void> setMapStopsDone(int v) async {
+    _cacheOther[_kMapDone] = v;
+    notifyListeners();
+    await _prefs?.setInt(_kMapDone, v);
+  }
+
   /// Vibración al acertar o equivocarse.
   bool get vibration => _get(_kVibration, true);
   Future<void> setVibration(bool v) => _set(_kVibration, v);

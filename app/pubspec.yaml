@@ -35,6 +35,8 @@ flutter:
     - assets/icons/
     - assets/branding/logo.png
     - assets/biblia/vbl/
+    - assets/mapa/
+    - assets/mapa/zonas/
 
   fonts:
     - family: Roboto

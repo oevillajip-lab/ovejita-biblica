@@ -1,0 +1,565 @@
+{
+ "version": 1,
+ "zonas": [
+  {
+   "id": "eden",
+   "nombre": "El jardín del Edén",
+   "referencia": "Génesis 1-2",
+   "imagen": "assets/mapa/zonas/01-eden.webp",
+   "ancho": 1080,
+   "alto": 2176,
+   "paradas": [
+    {
+     "titulo": "Dios crea la luz",
+     "libro": "GEN",
+     "capitulo": 1,
+     "x": 0.5,
+     "y": 0.9383
+    },
+    {
+     "titulo": "El cielo y las aguas",
+     "libro": "GEN",
+     "capitulo": 1,
+     "x": 0.2548,
+     "y": 0.743
+    },
+    {
+     "titulo": "La tierra y las plantas",
+     "libro": "GEN",
+     "capitulo": 1,
+     "x": 0.7106,
+     "y": 0.5791
+    },
+    {
+     "titulo": "El sol, la luna y las estrellas",
+     "libro": "GEN",
+     "capitulo": 1,
+     "x": 0.737,
+     "y": 0.4247
+    },
+    {
+     "titulo": "Peces, aves y animales",
+     "libro": "GEN",
+     "capitulo": 1,
+     "x": 0.2665,
+     "y": 0.3437
+    },
+    {
+     "titulo": "Adán y Eva en el jardín",
+     "libro": "GEN",
+     "capitulo": 2,
+     "x": 0.5,
+     "y": 0.2454
+    }
+   ]
+  },
+  {
+   "id": "diluvio",
+   "nombre": "El arca y el diluvio",
+   "referencia": "Génesis 6-9",
+   "imagen": "assets/mapa/zonas/02-diluvio.webp",
+   "ancho": 1080,
+   "alto": 2120,
+   "paradas": [
+    {
+     "titulo": "Noé obedece a Dios",
+     "libro": "GEN",
+     "capitulo": 6,
+     "x": 0.5,
+     "y": 0.9444
+    },
+    {
+     "titulo": "Construyendo el arca",
+     "libro": "GEN",
+     "capitulo": 6,
+     "x": 0.2275,
+     "y": 0.7929
+    },
+    {
+     "titulo": "Los animales entran al arca",
+     "libro": "GEN",
+     "capitulo": 7,
+     "x": 0.7929,
+     "y": 0.7645
+    },
+    {
+     "titulo": "La lluvia y el arca flota",
+     "libro": "GEN",
+     "capitulo": 7,
+     "x": 0.3856,
+     "y": 0.5221
+    },
+    {
+     "titulo": "La paloma y la ramita",
+     "libro": "GEN",
+     "capitulo": 8,
+     "x": 0.2409,
+     "y": 0.3395
+    },
+    {
+     "titulo": "El arco iris: una promesa",
+     "libro": "GEN",
+     "capitulo": 9,
+     "x": 0.4987,
+     "y": 0.2327
+    }
+   ]
+  },
+  {
+   "id": "abraham",
+   "nombre": "El viaje de Abraham",
+   "referencia": "Génesis 12-24",
+   "imagen": "assets/mapa/zonas/03-abraham.webp",
+   "ancho": 1080,
+   "alto": 2411,
+   "paradas": [
+    {
+     "titulo": "Dios llama a Abraham",
+     "libro": "GEN",
+     "capitulo": 12,
+     "x": 0.5,
+     "y": 0.9
+    },
+    {
+     "titulo": "El viaje a Canaán",
+     "libro": "GEN",
+     "capitulo": 12,
+     "x": 0.7448,
+     "y": 0.7498
+    },
+    {
+     "titulo": "Cuenta las estrellas",
+     "libro": "GEN",
+     "capitulo": 15,
+     "x": 0.3024,
+     "y": 0.6116
+    },
+    {
+     "titulo": "Visitas en la tienda",
+     "libro": "GEN",
+     "capitulo": 18,
+     "x": 0.7569,
+     "y": 0.3868
+    },
+    {
+     "titulo": "Nace Isaac",
+     "libro": "GEN",
+     "capitulo": 21,
+     "x": 0.3046,
+     "y": 0.218
+    },
+    {
+     "titulo": "Rebeca junto al pozo",
+     "libro": "GEN",
+     "capitulo": 24,
+     "x": 0.5004,
+     "y": 0.0786
+    }
+   ]
+  },
+  {
+   "id": "egipto",
+   "nombre": "Egipto",
+   "referencia": "Génesis 37-50",
+   "imagen": "assets/mapa/zonas/04-egipto.webp",
+   "ancho": 1080,
+   "alto": 2128,
+   "paradas": [
+    {
+     "titulo": "Los sueños de José",
+     "libro": "GEN",
+     "capitulo": 37,
+     "x": 0.5,
+     "y": 0.9565
+    },
+    {
+     "titulo": "La túnica de colores",
+     "libro": "GEN",
+     "capitulo": 37,
+     "x": 0.7444,
+     "y": 0.6667
+    },
+    {
+     "titulo": "José en Egipto",
+     "libro": "GEN",
+     "capitulo": 39,
+     "x": 0.4779,
+     "y": 0.515
+    },
+    {
+     "titulo": "Los sueños del faraón",
+     "libro": "GEN",
+     "capitulo": 41,
+     "x": 0.7162,
+     "y": 0.3153
+    },
+    {
+     "titulo": "Graneros llenos",
+     "libro": "GEN",
+     "capitulo": 41,
+     "x": 0.3224,
+     "y": 0.148
+    },
+    {
+     "titulo": "José perdona a sus hermanos",
+     "libro": "GEN",
+     "capitulo": 45,
+     "x": 0.5004,
+     "y": 0.0191
+    }
+   ]
+  },
+  {
+   "id": "sinai",
+   "nombre": "El mar Rojo y el Sinaí",
+   "referencia": "Éxodo 2-20",
+   "imagen": "assets/mapa/zonas/05-sinai.webp",
+   "ancho": 1080,
+   "alto": 2411,
+   "paradas": [
+    {
+     "titulo": "Moisés en el río",
+     "libro": "EXO",
+     "capitulo": 2,
+     "x": 0.4987,
+     "y": 0.8956
+    },
+    {
+     "titulo": "La zarza ardiente",
+     "libro": "EXO",
+     "capitulo": 3,
+     "x": 0.5004,
+     "y": 0.7731
+    },
+    {
+     "titulo": "Las plagas de Egipto",
+     "libro": "EXO",
+     "capitulo": 7,
+     "x": 0.5078,
+     "y": 0.6314
+    },
+    {
+     "titulo": "La salida de Egipto",
+     "libro": "EXO",
+     "capitulo": 12,
+     "x": 0.2708,
+     "y": 0.5247
+    },
+    {
+     "titulo": "El mar se abre",
+     "libro": "EXO",
+     "capitulo": 14,
+     "x": 0.7699,
+     "y": 0.4579
+    },
+    {
+     "titulo": "Agua de la roca",
+     "libro": "EXO",
+     "capitulo": 17,
+     "x": 0.3211,
+     "y": 0.3901
+    },
+    {
+     "titulo": "Los Diez Mandamientos",
+     "libro": "EXO",
+     "capitulo": 20,
+     "x": 0.5065,
+     "y": 0.3558
+    }
+   ]
+  },
+  {
+   "id": "desierto",
+   "nombre": "El desierto",
+   "referencia": "Éxodo 16 y Números",
+   "imagen": "assets/mapa/zonas/06-desierto.webp",
+   "ancho": 1080,
+   "alto": 2411,
+   "paradas": [
+    {
+     "titulo": "El maná del cielo",
+     "libro": "EXO",
+     "capitulo": 16,
+     "x": 0.4822,
+     "y": 0.8729
+    },
+    {
+     "titulo": "Las codornices",
+     "libro": "EXO",
+     "capitulo": 16,
+     "x": 0.7335,
+     "y": 0.75
+    },
+    {
+     "titulo": "La nube que guía",
+     "libro": "NUM",
+     "capitulo": 9,
+     "x": 0.312,
+     "y": 0.6318
+    },
+    {
+     "titulo": "El tabernáculo",
+     "libro": "EXO",
+     "capitulo": 40,
+     "x": 0.7851,
+     "y": 0.5082
+    },
+    {
+     "titulo": "Los doce espías",
+     "libro": "NUM",
+     "capitulo": 13,
+     "x": 0.3146,
+     "y": 0.3517
+    },
+    {
+     "titulo": "La serpiente de bronce",
+     "libro": "NUM",
+     "capitulo": 21,
+     "x": 0.5321,
+     "y": 0.2783
+    }
+   ]
+  },
+  {
+   "id": "jerico",
+   "nombre": "Jericó",
+   "referencia": "Josué 1-6",
+   "imagen": "assets/mapa/zonas/07-jerico.webp",
+   "ancho": 1080,
+   "alto": 2411,
+   "paradas": [
+    {
+     "titulo": "Josué, el nuevo líder",
+     "libro": "JOS",
+     "capitulo": 1,
+     "x": 0.3375,
+     "y": 0.9022
+    },
+    {
+     "titulo": "Rahab y los espías",
+     "libro": "JOS",
+     "capitulo": 2,
+     "x": 0.7132,
+     "y": 0.663
+    },
+    {
+     "titulo": "Cruzando el Jordán",
+     "libro": "JOS",
+     "capitulo": 3,
+     "x": 0.2851,
+     "y": 0.5464
+    },
+    {
+     "titulo": "Siete vueltas a la ciudad",
+     "libro": "JOS",
+     "capitulo": 6,
+     "x": 0.4926,
+     "y": 0.4136
+    },
+    {
+     "titulo": "¡Las murallas caen!",
+     "libro": "JOS",
+     "capitulo": 6,
+     "x": 0.5009,
+     "y": 0.1068
+    }
+   ]
+  },
+  {
+   "id": "david",
+   "nombre": "David y Jerusalén",
+   "referencia": "1 Samuel 16 - 1 Reyes 8",
+   "imagen": "assets/mapa/zonas/08-david.webp",
+   "ancho": 1080,
+   "alto": 2246,
+   "paradas": [
+    {
+     "titulo": "David, el pastor",
+     "libro": "1SA",
+     "capitulo": 16,
+     "x": 0.5035,
+     "y": 0.9404
+    },
+    {
+     "titulo": "David y Goliat",
+     "libro": "1SA",
+     "capitulo": 17,
+     "x": 0.6205,
+     "y": 0.74
+    },
+    {
+     "titulo": "David y Jonatán",
+     "libro": "1SA",
+     "capitulo": 18,
+     "x": 0.792,
+     "y": 0.6017
+    },
+    {
+     "titulo": "David, rey de Israel",
+     "libro": "2SA",
+     "capitulo": 5,
+     "x": 0.2149,
+     "y": 0.5123
+    },
+    {
+     "titulo": "Salomón construye el templo",
+     "libro": "1KI",
+     "capitulo": 6,
+     "x": 0.2487,
+     "y": 0.3452
+    }
+   ]
+  },
+  {
+   "id": "belen",
+   "nombre": "Belén",
+   "referencia": "Lucas 1-2, Mateo 2",
+   "imagen": "assets/mapa/zonas/09-belen.webp",
+   "ancho": 1080,
+   "alto": 2209,
+   "paradas": [
+    {
+     "titulo": "El ángel visita a María",
+     "libro": "LUK",
+     "capitulo": 1,
+     "x": 0.4939,
+     "y": 0.8962
+    },
+    {
+     "titulo": "Camino a Belén",
+     "libro": "LUK",
+     "capitulo": 2,
+     "x": 0.7539,
+     "y": 0.7669
+    },
+    {
+     "titulo": "Nace Jesús",
+     "libro": "LUK",
+     "capitulo": 2,
+     "x": 0.2383,
+     "y": 0.625
+    },
+    {
+     "titulo": "Los pastores y los ángeles",
+     "libro": "LUK",
+     "capitulo": 2,
+     "x": 0.6369,
+     "y": 0.4703
+    },
+    {
+     "titulo": "Los sabios y la estrella",
+     "libro": "MAT",
+     "capitulo": 2,
+     "x": 0.4463,
+     "y": 0.3623
+    }
+   ]
+  },
+  {
+   "id": "galilea",
+   "nombre": "Galilea",
+   "referencia": "Mateo 4-14, Lucas 5",
+   "imagen": "assets/mapa/zonas/10-galilea.webp",
+   "ancho": 1080,
+   "alto": 2122,
+   "paradas": [
+    {
+     "titulo": "Jesús llama a los pescadores",
+     "libro": "MAT",
+     "capitulo": 4,
+     "x": 0.8111,
+     "y": 0.8608
+    },
+    {
+     "titulo": "La pesca milagrosa",
+     "libro": "LUK",
+     "capitulo": 5,
+     "x": 0.753,
+     "y": 0.7153
+    },
+    {
+     "titulo": "Jesús calma la tormenta",
+     "libro": "MAR",
+     "capitulo": 4,
+     "x": 0.2942,
+     "y": 0.5309
+    },
+    {
+     "titulo": "El sermón del monte",
+     "libro": "MAT",
+     "capitulo": 5,
+     "x": 0.7626,
+     "y": 0.4177
+    },
+    {
+     "titulo": "Panes y peces",
+     "libro": "JOH",
+     "capitulo": 6,
+     "x": 0.2812,
+     "y": 0.3244
+    },
+    {
+     "titulo": "Jesús camina sobre el agua",
+     "libro": "MAT",
+     "capitulo": 14,
+     "x": 0.4952,
+     "y": 0.249
+    }
+   ]
+  },
+  {
+   "id": "pascua",
+   "nombre": "Jerusalén y la Pascua",
+   "referencia": "Lucas 19-24",
+   "imagen": "assets/mapa/zonas/11-pascua.webp",
+   "ancho": 1080,
+   "alto": 1705,
+   "paradas": [
+    {
+     "titulo": "Jesús entra a Jerusalén",
+     "libro": "LUK",
+     "capitulo": 19,
+     "x": 0.4798,
+     "y": 0.9581
+    },
+    {
+     "titulo": "La última cena",
+     "libro": "LUK",
+     "capitulo": 22,
+     "x": 0.2921,
+     "y": 0.5419
+    },
+    {
+     "titulo": "En el huerto de los olivos",
+     "libro": "LUK",
+     "capitulo": 22,
+     "x": 0.751,
+     "y": 0.4273
+    },
+    {
+     "titulo": "La cruz",
+     "libro": "LUK",
+     "capitulo": 23,
+     "x": 0.2886,
+     "y": 0.3291
+    },
+    {
+     "titulo": "¡Jesús resucitó!",
+     "libro": "LUK",
+     "capitulo": 24,
+     "x": 0.4937,
+     "y": 0.2454
+    }
+   ]
+  },
+  {
+   "id": "pablo",
+   "nombre": "Los viajes de Pablo",
+   "referencia": "Hechos 13-28",
+   "imagen": null,
+   "ancho": 1080,
+   "alto": 0,
+   "paradas": []
+  }
+ ]
+}
