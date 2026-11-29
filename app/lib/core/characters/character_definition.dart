@@ -9,9 +9,10 @@ class CharacterDefinition {
     required this.name,
     required this.animationFile,
     required this.moods,
-    required this.tintableParts,
     required this.accessorySlots,
-    required this.skinTones,
+    required this.hasEyelashes,
+    required this.hasCheeks,
+    required this.hasEyebrows,
   });
 
   final String id;
@@ -23,14 +24,14 @@ class CharacterDefinition {
   /// Estados de ánimo disponibles: idle, happy, sad, eating, sleeping...
   final List<String> moods;
 
-  /// Partes que se tiñen con el tono de piel elegido.
-  final List<String> tintableParts;
-
   /// Espacios para accesorios: cabeza, ojos, cuello, cuerpo, patas, mano.
   final List<String> accessorySlots;
 
-  /// Tonos de piel disponibles: id -> color en hexadecimal (#RRGGBB).
-  final Map<String, String> skinTones;
+  /// Rasgos que cambian entre variantes (la ovejita tiene pestañas y
+  /// mejillas; el ovejito tiene cejas).
+  final bool hasEyelashes;
+  final bool hasCheeks;
+  final bool hasEyebrows;
 
   String get folder => 'assets/characters/$id';
 
@@ -42,10 +43,10 @@ class CharacterDefinition {
       name: json['name'] as String,
       animationFile: json['animation_file'] as String,
       moods: list('moods'),
-      tintableParts: list('tintable_parts'),
       accessorySlots: list('accessory_slots'),
-      skinTones: (json['skin_tones'] as Map<String, dynamic>? ?? const {})
-          .map((k, v) => MapEntry(k, v as String)),
+      hasEyelashes: (json['features'] as Map<String, dynamic>?)?['eyelashes'] == true,
+      hasCheeks: (json['features'] as Map<String, dynamic>?)?['cheeks'] == true,
+      hasEyebrows: (json['features'] as Map<String, dynamic>?)?['eyebrows'] == true,
     );
   }
 }

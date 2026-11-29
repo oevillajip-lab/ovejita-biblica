@@ -4,8 +4,8 @@ Referencia aprobada: [`app/assets/characters/ovejita/referencia/propuesta-ovejit
 
 Dos variantes que el jugador elige al crear su personaje:
 
-- **Ovejita:** pestañas, mejillas rosadas, lana redondeada en la cabeza.
-- **Ovejito:** cejas, mechón de lana despeinado arriba.
+- **Ovejita:** ojos con pestañas, mejillas rosadas, lana redondeada en la cabeza.
+- **Ovejito:** ojos **sin** pestañas, cejas, mechón de lana despeinado arriba, **sin** mejillas rosadas.
 
 Mismo cuerpo, mismas proporciones y mismas piezas, para que las animaciones y los accesorios sirvan para los dos.
 
@@ -29,19 +29,15 @@ Mismo cuerpo, mismas proporciones y mismas piezas, para que las animaciones y lo
 | Cuerpo de lana | `cuerpo-lana.svg` | Siempre blanco |
 | Lana de la cabeza (ovejita) | `cabeza-lana-ovejita.svg` | Va encima de la frente |
 | Lana de la cabeza (ovejito) | `cabeza-lana-ovejito.svg` | Con el mechón |
-| Cara | `cara.svg` | **En gris neutro** (ver tono de piel) |
-| Oreja izquierda y derecha | `oreja-izq.svg`, `oreja-der.svg` | Parte exterior en gris neutro; interior rosado, en una capa aparte |
-| Brazo izquierdo y derecho | `brazo-izq.svg`, `brazo-der.svg` | En gris neutro; articulación en el hombro |
-| Pierna izquierda y derecha | `pierna-izq.svg`, `pierna-der.svg` | En gris neutro |
-| Ojos | `ojos-abiertos.svg`, `ojos-cerrados.svg`, `ojos-felices.svg` (forma de ^ ^), `ojos-tristes.svg` | Con versión de pestañas para la ovejita |
+| Cara | `cara.svg` | Color piel de la referencia |
+| Oreja izquierda y derecha | `oreja-izq.svg`, `oreja-der.svg` | Interior rosado |
+| Brazo izquierdo y derecho | `brazo-izq.svg`, `brazo-der.svg` | Articulación en el hombro |
+| Pierna izquierda y derecha | `pierna-izq.svg`, `pierna-der.svg` | |
+| Ojos | `ojos-abiertos.svg`, `ojos-cerrados.svg`, `ojos-felices.svg` (forma de ^ ^), `ojos-tristes.svg` | Dos juegos: con pestañas (ovejita) y sin pestañas (ovejito) |
 | Cejas | `cejas-normal.svg`, `cejas-tristes.svg`, `cejas-sorpresa.svg` | Para el ovejito; opcionales en la ovejita |
 | Bocas | `boca-sonrisa.svg`, `boca-abierta.svg`, `boca-o.svg`, `boca-triste.svg`, `boca-cerrada.svg` | Las cuatro primeras sirven también para hablar |
-| Mejillas | `mejillas.svg` | Capa aparte, para mostrar u ocultar |
+| Mejillas | `mejillas.svg` | Solo la ovejita |
 | Sombra en el piso | `sombra.svg` | |
-
-## Tono de piel
-
-La cara, las orejas (por fuera), los brazos y las piernas se entregan en **escala de grises**: un gris claro de base y un gris un poco más oscuro para la sombra. El juego los colorea con el tono que elija el jugador (7 tonos, del rosado claro al negro) y la sombra se conserva. El contorno marrón y el interior rosado de las orejas no se tiñen.
 
 ## Puntos de articulación (para animar)
 

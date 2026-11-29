@@ -42,7 +42,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final defaultTone = widget.state.mainCharacter?.skinTones.values.elementAtOrNull(2) ?? '#C99A6E';
 
     return Scaffold(
       body: SafeArea(
@@ -51,7 +50,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           child: Column(
             children: [
               const Spacer(),
-              MascotAvatar(skinColor: colorFromHex(defaultTone), size: 170),
+              const MascotAvatar(size: 170),
               const SizedBox(height: 24),
               Text('¡Hola!', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),

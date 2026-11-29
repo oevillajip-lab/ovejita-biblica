@@ -107,7 +107,7 @@ class AppState extends ChangeNotifier {
   Future<void> completeOnboarding({
     required AgeGroup ageGroup,
     required String mascotName,
-    required String skinTone,
+    required String characterId,
     Map<String, String> accessories = const {},
   }) async {
     final user = auth.currentUser;
@@ -119,9 +119,8 @@ class AppState extends ChangeNotifier {
     _mascot = await _mascots.fetch(user.id) ??
         await _mascots.create(Mascot(
           userId: user.id,
-          characterId: config.mainCharacterId,
+          characterId: characterId,
           name: mascotName.trim(),
-          skinTone: skinTone,
           equippedAccessories: accessories,
         ));
     _setStage(AppStage.ready);

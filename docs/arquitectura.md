@@ -42,7 +42,7 @@ La app está pensada para que **casi todo se pueda cambiar sin tocar el código*
 ### Personaje principal
 
 - La tabla `app_config` tiene la clave `main_character` con el id del personaje (hoy `ovejita`).
-- Cada personaje tiene su carpeta en `app/assets/characters/<id>/` con `character.json` (nombre, archivo de animación, estados, partes teñibles).
+- Cada personaje tiene su carpeta en `app/assets/characters/<id>/` con `character.json` (nombre, archivo de animación, estados de ánimo, rasgos).
 - Para cambiar la ovejita por un perro: crear `app/assets/characters/perrito/`, agregarlo a la tabla `characters` y cambiar `main_character` a `perrito`.
 
 ### Moneda

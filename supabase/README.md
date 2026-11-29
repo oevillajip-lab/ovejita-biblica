@@ -17,6 +17,7 @@ La URL y la clave publicable (`sb_publishable_...`) vienen cargadas por defecto 
 | --- | --- |
 | `20261128000000_init.sql` | Tablas de configuración, juegos, personajes, perfil, mascota y billetera, con RLS |
 | `20261128000100_lock_trigger_functions.sql` | Impide llamar desde la API a las funciones internas de los triggers |
+| `20261129000000_ovejito_sin_tono_de_piel.sql` | Agrega el personaje ovejito y elimina el tono de piel |
 
 Los datos iniciales de `seed.sql` también están cargados.
 

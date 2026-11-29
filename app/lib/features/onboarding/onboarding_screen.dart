@@ -5,10 +5,10 @@ import '../../core/profile/age_group.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'steps/age_step.dart';
-import 'steps/look_step.dart';
+import 'steps/variant_step.dart';
 import 'steps/name_step.dart';
 
-/// Creación de la ovejita en 3 pasos: rango de edad, apariencia y nombre.
+/// Creación del personaje en 3 pasos: rango de edad, ovejita u ovejito, y nombre.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.state});
 
@@ -21,17 +21,14 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   int _step = 0;
   AgeGroup? _ageGroup;
-  late String _skinTone;
+  String _characterId = 'ovejita';
   String _name = '';
   bool _saving = false;
   String? _error;
 
-  Map<String, String> get _tones => widget.state.mainCharacter?.skinTones ?? const {'tono_3': '#C99A6E'};
-
   @override
   void initState() {
     super.initState();
-    _skinTone = _tones.keys.elementAt(_tones.length > 2 ? 2 : 0);
     _error = widget.state.error;
   }
 
@@ -54,10 +51,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await widget.state.completeOnboarding(
         ageGroup: _ageGroup!,
         mascotName: _name,
-        skinTone: _skinTone,
+        characterId: _characterId,
       );
     } catch (_) {
-      setState(() => _error = 'No pudimos guardar tu ovejita. Revisa tu conexión y vuelve a intentar.');
+      setState(() => _error = 'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -67,17 +64,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     // Desde que se elige la edad, la pantalla ya usa el estilo de ese perfil.
     final theme = AppTheme.forAgeGroup(_ageGroup ?? widget.state.ageGroup);
-    final skinHex = _tones[_skinTone] ?? '#C99A6E';
 
     final steps = [
       AgeStep(selected: _ageGroup, onSelected: (g) => setState(() => _ageGroup = g)),
-      LookStep(
-        tones: _tones,
-        selected: _skinTone,
-        onSelected: (t) => setState(() => _skinTone = t),
+      VariantStep(
+        selected: _characterId,
+        onSelected: (id) => setState(() => _characterId = id),
       ),
       NameStep(
-        skinHex: skinHex,
+        characterId: _characterId,
         initialName: _name,
         onChanged: (v) => setState(() => _name = v),
       ),

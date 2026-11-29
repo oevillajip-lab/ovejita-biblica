@@ -11,7 +11,6 @@ void main() {
       'user_id': 'u1',
       'character_id': 'ovejita',
       'name': 'Copito',
-      'skin_tone': 'tono_4',
       'equipped_accessories': {'head': 'gorro_lana'},
       'hunger': 30,
     });

@@ -2,35 +2,37 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 
-/// Dibujo provisional de la ovejita bípeda, hasta tener la animación en Rive.
-///
-/// Lana siempre blanca; cara, orejas, brazos y piernas con el tono de piel
-/// elegido. Cuando llegue `ovejita.riv`, este widget se reemplaza por el
-/// animado sin tocar las pantallas que lo usan.
+/// Dibujo provisional de la ovejita o el ovejito, hasta armar el personaje
+/// con las piezas dibujadas. La ovejita lleva pestañas y mejillas rosadas;
+/// el ovejito lleva cejas y no tiene mejillas.
 class MascotAvatar extends StatelessWidget {
   const MascotAvatar({
     super.key,
-    required this.skinColor,
+    this.characterId = 'ovejita',
     this.size = 180,
   });
 
-  final Color skinColor;
+  /// 'ovejita' u 'ovejito'.
+  final String characterId;
   final double size;
+
+  static const _skin = Color(0xFFF9CDB0);
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size * 1.2,
-      child: CustomPaint(painter: _SheepPainter(skinColor)),
+      child: CustomPaint(painter: _SheepPainter(_skin, isFemale: characterId != 'ovejito')),
     );
   }
 }
 
 class _SheepPainter extends CustomPainter {
-  _SheepPainter(this.skin);
+  _SheepPainter(this.skin, {required this.isFemale});
 
   final Color skin;
+  final bool isFemale;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -124,6 +126,29 @@ class _SheepPainter extends CustomPainter {
       canvas.drawCircle(Offset(w * (x + 0.01), h * 0.32), w * 0.012, wool);
     }
 
+    final line = Paint()
+      ..color = AppColors.textPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.014
+      ..strokeCap = StrokeCap.round;
+    if (isFemale) {
+      // Pestañas y mejillas rosadas.
+      for (final x in [0.43, 0.57]) {
+        final side = x < 0.5 ? -1 : 1;
+        canvas.drawLine(Offset(w * (x + side * 0.035), h * 0.305),
+            Offset(w * (x + side * 0.06), h * 0.29), line);
+      }
+      final blush = Paint()..color = const Color(0xFFF2A0A0);
+      for (final x in [0.39, 0.61]) {
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * x, h * 0.38), width: w * 0.07, height: w * 0.04), blush);
+      }
+    } else {
+      // Cejas.
+      for (final x in [0.43, 0.57]) {
+        canvas.drawLine(Offset(w * (x - 0.03), h * 0.285), Offset(w * (x + 0.03), h * 0.28), line);
+      }
+    }
+
     // Sonrisa.
     final smile = Path()
       ..moveTo(w * 0.45, h * 0.40)
@@ -131,7 +156,7 @@ class _SheepPainter extends CustomPainter {
     canvas.drawPath(
       smile,
       Paint()
-        ..color = skin.computeLuminance() < 0.15 ? AppColors.goldSoft : AppColors.textPrimary
+        ..color = AppColors.textPrimary
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.015
         ..strokeCap = StrokeCap.round,
@@ -139,11 +164,5 @@ class _SheepPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SheepPainter oldDelegate) => oldDelegate.skin != skin;
-}
-
-/// Convierte "#RRGGBB" en un Color.
-Color colorFromHex(String hex) {
-  final value = int.parse(hex.replaceFirst('#', ''), radix: 16);
-  return Color(0xFF000000 | value);
+  bool shouldRepaint(_SheepPainter oldDelegate) => oldDelegate.isFemale != isFemale;
 }

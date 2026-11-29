@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../mascot/mascot_avatar.dart';
 
-/// Paso 3: ponerle nombre a la ovejita.
+/// Paso 3: ponerle nombre al personaje.
 class NameStep extends StatefulWidget {
-  const NameStep({super.key, required this.skinHex, required this.initialName, required this.onChanged});
+  const NameStep({super.key, required this.characterId, required this.initialName, required this.onChanged});
 
-  final String skinHex;
+  /// 'ovejita' u 'ovejito'.
+  final String characterId;
   final String initialName;
   final ValueChanged<String> onChanged;
 
@@ -32,7 +33,7 @@ class _NameStepState extends State<NameStep> {
       children: [
         Text('¿Cómo se va a llamar?', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 24),
-        Center(child: MascotAvatar(skinColor: colorFromHex(widget.skinHex), size: 160)),
+        Center(child: MascotAvatar(characterId: widget.characterId, size: 160)),
         const SizedBox(height: 24),
         TextField(
           controller: _controller,
@@ -41,7 +42,7 @@ class _NameStepState extends State<NameStep> {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
-            hintText: 'Nombre de tu ovejita',
+            hintText: widget.characterId == 'ovejito' ? 'Nombre de tu ovejito' : 'Nombre de tu ovejita',
             filled: true,
             fillColor: AppColors.surface,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),

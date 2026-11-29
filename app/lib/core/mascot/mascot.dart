@@ -1,10 +1,10 @@
-/// Mascota del jugador (tabla `mascots`). Por defecto, la ovejita.
+/// Mascota del jugador (tabla `mascots`): la ovejita o el ovejito
+/// (`characterId`).
 class Mascot {
   const Mascot({
     required this.userId,
     required this.characterId,
     required this.name,
-    required this.skinTone,
     this.equippedAccessories = const {},
     this.hunger = 0,
   });
@@ -12,9 +12,6 @@ class Mascot {
   final String userId;
   final String characterId;
   final String name;
-
-  /// Id del tono de piel, definido en el character.json del personaje.
-  final String skinTone;
 
   /// Accesorio puesto en cada espacio: { "head": "gorro_lana", ... }.
   final Map<String, String> equippedAccessories;
@@ -27,7 +24,6 @@ class Mascot {
       userId: row['user_id'] as String,
       characterId: row['character_id'] as String,
       name: row['name'] as String,
-      skinTone: row['skin_tone'] as String,
       equippedAccessories:
           (row['equipped_accessories'] as Map<String, dynamic>? ?? const {})
               .map((k, v) => MapEntry(k, v as String)),
@@ -40,7 +36,6 @@ class Mascot {
         'user_id': userId,
         'character_id': characterId,
         'name': name,
-        'skin_tone': skinTone,
         'equipped_accessories': equippedAccessories,
       };
 }

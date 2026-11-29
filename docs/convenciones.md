@@ -12,7 +12,7 @@
 
 ```
 characters/ovejita/
-├── character.json      Ficha: nombre, estados de ánimo, partes teñibles
+├── character.json      Ficha: nombre, estados de ánimo, rasgos (pestañas, cejas, mejillas)
 ├── ovejita.riv         Animación (Rive)
 ├── referencia/         Hoja de referencia: frente, perfil, colores, expresiones
 └── README.md           Notas del personaje

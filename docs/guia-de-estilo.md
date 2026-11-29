@@ -45,7 +45,8 @@ Reglas:
 
 - Estilo cartoon tierno, contornos suaves, colores planos.
 - Cada personaje tiene su carpeta en `app/assets/characters/<nombre>/` con su ficha (`character.json`) y su hoja de referencia (frente, perfil, colores, expresiones).
-- La lana de la ovejita es siempre blanca; la piel (cara, orejas, manos y pezuñas) se dibuja en gris neutro para poder teñirla.
+- La lana es siempre blanca y la piel tiene un solo color (el de la referencia). No hay elección de tono de piel.
+- La ovejita lleva pestañas y mejillas rosadas; el ovejito lleva cejas, sin pestañas ni mejillas.
 
 ## Botones y tarjetas
 

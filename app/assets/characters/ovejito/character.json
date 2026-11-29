@@ -1,0 +1,33 @@
+{
+  "id": "ovejito",
+  "name": "Ovejito",
+  "animation_file": "ovejito.riv",
+  "moods": [
+    "idle",
+    "happy",
+    "celebrating",
+    "sad",
+    "hungry",
+    "eating",
+    "thinking",
+    "studying",
+    "playing",
+    "sleeping",
+    "wrong_answer",
+    "greeting"
+  ],
+  "accessory_slots": [
+    "head",
+    "eyes",
+    "neck",
+    "body",
+    "feet",
+    "hand"
+  ],
+  "pieces_folder": "assets/characters/ovejita/piezas",
+  "features": {
+    "eyelashes": false,
+    "cheeks": false,
+    "eyebrows": true
+  }
+}

@@ -18,7 +18,6 @@ class HomeScreen extends StatelessWidget {
     final mascot = state.mascot!;
     final config = state.config;
     final games = GameRegistry.available(config: config, ageGroup: state.ageGroup);
-    final skinHex = state.mainCharacter?.skinTones[mascot.skinTone] ?? '#C99A6E';
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -45,7 +44,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Center(child: MascotAvatar(skinColor: colorFromHex(skinHex), size: 170)),
+          Center(child: MascotAvatar(characterId: mascot.characterId, size: 170)),
           const SizedBox(height: 12),
           Center(
             child: Text(mascot.name, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),

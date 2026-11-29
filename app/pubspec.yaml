@@ -23,6 +23,8 @@ flutter:
 
   assets:
     - assets/characters/ovejita/
+    - assets/characters/ovejita/piezas/
+    - assets/characters/ovejito/
     - assets/icons/
 
   fonts:

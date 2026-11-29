@@ -13,7 +13,8 @@ insert into public.app_config (key, value, description) values
 on conflict (key) do update set value = excluded.value, description = excluded.description;
 
 insert into public.characters (id, name, enabled, is_selectable_as_main) values
-  ('ovejita', 'Ovejita', true, true)
+  ('ovejita', 'Ovejita', true, true),
+  ('ovejito', 'Ovejito', true, true)
 on conflict (id) do nothing;
 
 insert into public.games (id, name, enabled, age_groups, sort_order) values
