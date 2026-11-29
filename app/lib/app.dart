@@ -6,6 +6,7 @@ import 'core/app_state.dart';
 import 'core/config/env.dart';
 import 'core/config/remote_config.dart';
 import 'core/profile/age_group.dart';
+import 'core/settings/app_preferences.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/cover/cover_screen.dart';
@@ -39,32 +40,43 @@ class _OviAppState extends State<OviApp> {
       publishableKey: Env.supabasePublishableKey,
     );
     final client = Supabase.instance.client;
-    final config = await RemoteConfigService(client).load();
-    final state = AppState(client: client, config: config);
+    final results = await Future.wait([
+      RemoteConfigService(client).load(),
+      AppPreferences.load(),
+    ]);
+    final state = AppState(
+      client: client,
+      config: results[0] as RemoteConfig,
+      preferences: results[1] as AppPreferences,
+    );
     await state.start();
     if (mounted) setState(() => _state = state);
+  }
+
+  /// Mientras se conecta no hay estado; este aviso vacío ocupa su lugar para
+  /// que el árbol de widgets sea siempre el mismo y la animación de la
+  /// portada no se reinicie al terminar de conectar.
+  final _idle = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _idle.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = _state;
-    if (state == null) {
-      return MaterialApp(
-        title: 'Ovi',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.forAgeGroup(AgeGroup.kids7to11),
-        home: const CoverScreen(state: null),
-      );
-    }
     return ListenableBuilder(
-      listenable: state,
+      listenable: state ?? _idle,
       builder: (context, _) => MaterialApp(
-        title: 'Ovi',
+        title: 'OVI: AB',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.forAgeGroup(state.ageGroup),
+        theme: AppTheme.forAgeGroup(state?.ageGroup ?? AgeGroup.kids7to11),
         builder: (context, child) => AppScope(state: state, child: child!),
-        home: !state.coverDone || state.stage == AppStage.loading
-            ? CoverScreen(state: state)
+        home:
+            state == null || !state.coverDone || state.stage == AppStage.loading
+            ? CoverScreen(key: const ValueKey('portada'), state: state)
             : switch (state.stage) {
                 AppStage.signedOut => WelcomeScreen(state: state),
                 AppStage.onboarding => OnboardingScreen(state: state),

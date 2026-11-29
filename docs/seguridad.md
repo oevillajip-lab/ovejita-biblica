@@ -24,3 +24,8 @@ La protección real la dan las **reglas RLS (Row Level Security)**: cada tabla d
 - La app nunca recibe la respuesta correcta antes de contestar: `trivia_questions` no tiene acceso desde la app y `get_trivia_round` devuelve solo texto, opciones y cita.
 - `answer_trivia` corrige en el servidor, suma 10 Pasos por acierto y corta en 200 por día. La billetera y las estadísticas solo se pueden leer desde la app.
 - "Mis logros" solo muestra el progreso; no da premios.
+
+## Puntos
+
+- `player_points` solo se puede leer desde la app. Los puntos los suma `award_points`, que no se puede llamar desde la app: solo la usan otras funciones del servidor (por ahora `answer_trivia`).
+- Las preferencias (notificaciones, sonidos, música, vibración) se guardan en el teléfono porque no son datos sensibles.

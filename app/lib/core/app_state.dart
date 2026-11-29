@@ -1,3 +1,6 @@
+import 'progress/player_level.dart';
+import 'settings/app_preferences.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -35,8 +38,10 @@ class AppState extends ChangeNotifier {
   AppState({
     required SupabaseClient client,
     required this.config,
+    AppPreferences? preferences,
     CharacterRepository characterRepository = const CharacterRepository(),
   }) : _client = client,
+       preferences = preferences ?? AppPreferences.memory(),
        auth = AuthService(client),
        parental = ParentalControlService(client),
        _profiles = ProfileRepository(client),
@@ -49,6 +54,9 @@ class AppState extends ChangeNotifier {
   SupabaseClient get client => _client;
 
   final AuthService auth;
+
+  /// Notificaciones, sonidos, música y vibración (guardado en el teléfono).
+  final AppPreferences preferences;
 
   /// PIN de adulto (protege el cambio de rango de edad).
   final ParentalControlService parental;
@@ -81,22 +89,45 @@ class AppState extends ChangeNotifier {
   /// Pasos del jugador (los da y descuenta solo el servidor).
   int get balance => _balance;
 
+  int _points = 0;
+
+  /// Puntos de experiencia (solo suben; los da el servidor).
+  int get points => _points;
+
+  /// Nivel según los puntos.
+  PlayerLevel get level => PlayerLevel(_points);
+
   /// Actualiza el saldo con el valor que devolvió el servidor.
   void setBalance(int value) {
     _balance = value;
     notifyListeners();
   }
 
+  /// Actualiza los puntos con el valor que devolvió el servidor.
+  void setPoints(int value) {
+    _points = value;
+    notifyListeners();
+  }
+
+  /// Lee del servidor los Pasos y los puntos del jugador.
   Future<void> loadBalance() async {
     final user = auth.currentUser;
     if (user == null) return;
     try {
-      final row = await _client
-          .from('wallets')
-          .select('balance')
-          .eq('user_id', user.id)
-          .maybeSingle();
-      _balance = (row?['balance'] as int?) ?? 0;
+      final results = await Future.wait([
+        _client
+            .from('wallets')
+            .select('balance')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        _client
+            .from('player_points')
+            .select('points')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+      ]);
+      _balance = (results[0]?['balance'] as num?)?.toInt() ?? 0;
+      _points = (results[1]?['points'] as num?)?.toInt() ?? 0;
       notifyListeners();
     } catch (_) {}
   }

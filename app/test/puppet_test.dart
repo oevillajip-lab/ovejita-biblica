@@ -13,23 +13,51 @@ void main() {
       final rig = await PuppetRig.load(id);
       for (final mood in MascotMood.values) {
         final look = MoodLook.of(mood);
-        expect(rig.faceSizes.containsKey('ojos-${look.eyes}'), isTrue, reason: '$id ${mood.name}: ojos ${look.eyes}');
-        expect(rig.mouthSizes.containsKey(look.mouth), isTrue, reason: '$id ${mood.name}: boca ${look.mouth}');
+        expect(
+          rig.faceSizes.containsKey('ojos-${look.eyes}'),
+          isTrue,
+          reason: '$id ${mood.name}: ojos ${look.eyes}',
+        );
+        expect(
+          rig.mouthSizes.containsKey(look.mouth),
+          isTrue,
+          reason: '$id ${mood.name}: boca ${look.mouth}',
+        );
         if (look.symbol != null) {
-          expect(rig.symbolSizes.containsKey(look.symbol), isTrue, reason: '$id ${mood.name}: ${look.symbol}');
+          expect(
+            rig.symbolSizes.containsKey(look.symbol),
+            isTrue,
+            reason: '$id ${mood.name}: ${look.symbol}',
+          );
         }
       }
-      expect(rig.faceSizes.containsKey('ojos-cerrados'), isTrue, reason: 'parpadeo');
+      expect(
+        rig.faceSizes.containsKey('ojos-cerrados'),
+        isTrue,
+        reason: 'parpadeo',
+      );
     });
   }
 
-  testWidgets('el personaje se dibuja en todas las expresiones', (tester) async {
+  testWidgets('el personaje se dibuja en todas las expresiones', (
+    tester,
+  ) async {
     for (final mood in MascotMood.values) {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Center(child: SheepPuppet(characterId: 'ovejito', mood: mood, talking: mood == MascotMood.idle)),
-      ));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SheepPuppet(
+              characterId: 'ovejito',
+              mood: mood,
+              talking: mood == MascotMood.idle,
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull, reason: mood.name);
     }

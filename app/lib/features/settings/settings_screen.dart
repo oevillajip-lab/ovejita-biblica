@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/config/app_info.dart';
 import '../../core/profile/age_group.dart';
 import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -242,6 +243,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : null,
             ),
             const Divider(height: 32),
+            const _SectionTitle('Sonido y avisos'),
+            ListenableBuilder(
+              listenable: widget.state.preferences,
+              builder: (context, _) {
+                final p = widget.state.preferences;
+                return Column(
+                  children: [
+                    _Toggle(
+                      icon: Icons.notifications_outlined,
+                      title: 'Notificaciones',
+                      subtitle:
+                          'Recordatorio del reto diario y avisos de duelos',
+                      value: p.notifications,
+                      onChanged: p.setNotifications,
+                    ),
+                    _Toggle(
+                      icon: Icons.volume_up_outlined,
+                      title: 'Sonidos',
+                      subtitle: 'Botones, aciertos y errores',
+                      value: p.sounds,
+                      onChanged: p.setSounds,
+                    ),
+                    _Toggle(
+                      icon: Icons.music_note_outlined,
+                      title: 'Música',
+                      subtitle: 'Música de fondo',
+                      value: p.music,
+                      onChanged: p.setMusic,
+                    ),
+                    _Toggle(
+                      icon: Icons.vibration,
+                      title: 'Vibración',
+                      subtitle: 'Al acertar o equivocarse',
+                      value: p.vibration,
+                      onChanged: p.setVibration,
+                    ),
+                  ],
+                );
+              },
+            ),
+            const Divider(height: 32),
             ListTile(
               leading: const Icon(Icons.logout, color: AppColors.gold),
               title: const Text('Cerrar sesión'),
@@ -255,9 +297,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               onTap: _deleteAccount,
             ),
+            const SizedBox(height: 24),
+            const Center(
+              child: Text(
+                '${AppInfo.name} · versión ${AppInfo.version}',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
+            ),
+            const SizedBox(height: 16),
           ],
         ),
       ),
     );
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.w700,
+        color: AppColors.textSecondary,
+      ),
+    ),
+  );
+}
+
+class _Toggle extends StatelessWidget {
+  const _Toggle({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+    secondary: Icon(icon, color: AppColors.gold),
+    title: Text(title),
+    subtitle: Text(subtitle),
+    value: value,
+    activeThumbColor: AppColors.gold,
+    onChanged: onChanged,
+  );
 }

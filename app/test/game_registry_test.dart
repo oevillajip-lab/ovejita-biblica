@@ -27,7 +27,10 @@ void main() {
         ),
       },
     );
-    final games = GameRegistry.available(config: config, ageGroup: AgeGroup.kids3to6);
+    final games = GameRegistry.available(
+      config: config,
+      ageGroup: AgeGroup.kids3to6,
+    );
     expect(games, isEmpty);
   });
 

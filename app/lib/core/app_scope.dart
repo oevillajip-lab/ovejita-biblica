@@ -6,12 +6,15 @@ import 'app_state.dart';
 /// desde un minijuego, para saber el personaje del jugador o actualizar los
 /// Pasos).
 class AppScope extends InheritedNotifier<AppState> {
-  const AppScope({super.key, required AppState state, required super.child})
+  const AppScope({super.key, required AppState? state, required super.child})
     : super(notifier: state);
 
   static AppState of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
-    assert(scope != null, 'AppScope no encontrado');
+    assert(
+      scope?.notifier != null,
+      'AppScope sin estado (la app aún se conecta)',
+    );
     return scope!.notifier!;
   }
 

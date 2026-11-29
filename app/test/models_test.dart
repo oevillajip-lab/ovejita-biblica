@@ -22,7 +22,10 @@ void main() {
   test('el perfil guarda el rango de edad con el valor de la base', () {
     const profile = PlayerProfile(userId: 'u1', ageGroup: AgeGroup.teens12to17);
     expect(profile.toRow()['age_group'], 'teens_12_17');
-    expect(PlayerProfile.fromRow(profile.toRow()).ageGroup, AgeGroup.teens12to17);
+    expect(
+      PlayerProfile.fromRow(profile.toRow()).ageGroup,
+      AgeGroup.teens12to17,
+    );
   });
 
   test('los errores de acceso se muestran en español', () {

@@ -1,6 +1,6 @@
 # Ovi: aventura bíblica
 
-Juego móvil para Android e iOS (en el teléfono se ve como **Ovi**) donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
+Juego móvil para Android e iOS (en el teléfono se ve como **OVI: AB**, versión 1.0.0) donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
 
 El documento de diseño completo vive en Claude Docs. En `docs/` hay un resumen técnico de las decisiones que afectan al código.
 
@@ -38,10 +38,12 @@ ovejita-biblica/
 
 ## Qué funciona hoy
 
-- Portada animada con JUGAR y Ajustes (la conexión arranca detrás, sin pantalla negra).
+- Portada animada: el logo entra con un salto, "aventura bíblica" se escribe letra por letra con chispas, y aparecen JUGAR y Ajustes (la conexión arranca detrás, sin pantalla negra).
 - Cuenta con correo o Google, elección de edad, ovejita u ovejito, nombre y PIN de adulto.
 - Inicio con el personaje, Pasos reales del servidor, "Mis logros" y menú de minijuegos.
 - **Trivia bíblica** (7-11, jóvenes y adultos): globo de diálogo, barra de progreso, reloj de 20 s solo para jóvenes y adultos, 4 respuestas de colores (lista blanca y dorada para mayores). El servidor elige las preguntas según la edad, corrige y da 10 Pasos por acierto (máximo 200 por día).
+- **Puntos y niveles**: los puntos son experiencia (solo suben) y los Pasos son la moneda. Acierto: 10 puntos + 2 por cada acierto seguido (hasta +10); error: 2 puntos. El nivel L empieza en 50·L·(L−1) puntos. En el inicio se ve el nivel con su barrita.
+- **Ajustes**: notificaciones, sonidos, música y vibración (se guardan en el teléfono) y la versión.
 - **Mis logros**: camino de estrellas y medallas según respuestas correctas, mejor racha y Pasos ganados.
 
 ## Ícono y pantalla de carga

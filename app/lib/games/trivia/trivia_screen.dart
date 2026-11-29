@@ -46,6 +46,9 @@ class _TriviaScreenState extends State<TriviaScreen> {
   TriviaAnswer? _answer;
   int _correctCount = 0;
   int _stepsEarned = 0;
+  int _pointsEarned = 0;
+  int _levelAtStart = 1;
+  int _levelNow = 1;
   Timer? _timer;
   int _secondsLeft = 0;
 
@@ -73,6 +76,9 @@ class _TriviaScreenState extends State<TriviaScreen> {
       _index = 0;
       _correctCount = 0;
       _stepsEarned = 0;
+      _pointsEarned = 0;
+      _levelAtStart = AppScope.of(context).level.level;
+      _levelNow = _levelAtStart;
     });
     try {
       final round = await _repo!.fetchRound(size: widget.roundSize);
@@ -119,12 +125,16 @@ class _TriviaScreenState extends State<TriviaScreen> {
     try {
       final result = await _repo!.answer(_questions[_index].id, choice);
       if (!mounted) return;
-      AppScope.of(context).setBalance(result.balance);
+      final app = AppScope.of(context);
+      app.setBalance(result.balance);
+      if (result.points != null) app.setPoints(result.points!);
       setState(() {
         _answer = result;
         _phase = _Phase.answered;
         if (result.correct) _correctCount++;
         _stepsEarned += result.stepsAwarded;
+        _pointsEarned += result.pointsAwarded;
+        _levelNow = app.level.level;
       });
     } catch (_) {
       if (!mounted) return;
@@ -180,6 +190,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
           correct: _correctCount,
           total: _questions.length,
           steps: _stepsEarned,
+          points: _pointsEarned,
+          newLevel: _levelNow > _levelAtStart ? _levelNow : null,
           currency: state.config.currency.name,
           onAgain: _load,
         );
@@ -595,14 +607,27 @@ class _Feedback extends StatelessWidget {
                   ),
                 ),
               ),
-              if (answer.stepsAwarded > 0)
-                Text(
-                  '+${answer.stepsAwarded} $currency',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.gold,
-                  ),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (answer.stepsAwarded > 0)
+                    Text(
+                      '+${answer.stepsAwarded} $currency',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.gold,
+                      ),
+                    ),
+                  if (answer.pointsAwarded > 0)
+                    Text(
+                      '+${answer.pointsAwarded} puntos',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: PlayfulColors.purple,
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
           if (answer.explanation != null && answer.explanation!.isNotEmpty) ...[
@@ -636,6 +661,17 @@ class _Feedback extends StatelessWidget {
               ],
             ),
           ],
+          if (answer.correct && answer.streak >= 2) ...[
+            const SizedBox(height: 6),
+            Text(
+              '🔥 ${answer.streak} seguidas: ¡más puntos!',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: PlayfulColors.orange,
+              ),
+            ),
+          ],
           if (answer.correct && answer.stepsAwarded == 0) ...[
             const SizedBox(height: 6),
             Text(
@@ -658,6 +694,8 @@ class _Results extends StatelessWidget {
     required this.correct,
     required this.total,
     required this.steps,
+    required this.points,
+    required this.newLevel,
     required this.currency,
     required this.onAgain,
   });
@@ -666,6 +704,10 @@ class _Results extends StatelessWidget {
   final int correct;
   final int total;
   final int steps;
+  final int points;
+
+  /// Nivel alcanzado si subió durante la ronda.
+  final int? newLevel;
   final String currency;
   final VoidCallback onAgain;
 
@@ -675,8 +717,14 @@ class _Results extends StatelessWidget {
     final stars = total == 0 ? 0 : (correct * 3 / total).round();
     return _Message(
       characterId: characterId,
-      mood: good ? MascotMood.celebrating : MascotMood.happy,
-      text: '$correct de $total correctas\n+$steps $currency',
+      mood: good || newLevel != null
+          ? MascotMood.celebrating
+          : MascotMood.happy,
+      text: [
+        if (newLevel != null) '¡Subiste al nivel $newLevel!',
+        '$correct de $total correctas',
+        '+$steps $currency · +$points puntos',
+      ].join('\n'),
       extra: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

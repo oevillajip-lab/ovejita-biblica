@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/progress/player_level.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
@@ -116,6 +117,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       stats: stats,
                       balance: state.balance,
                       currency: state.config.currency.name,
+                      level: state.level,
                     );
                   },
                 ),
@@ -133,9 +135,11 @@ class _Path extends StatelessWidget {
     required this.stats,
     required this.balance,
     required this.currency,
+    required this.level,
   });
 
   final TriviaStats stats;
+  final PlayerLevel level;
   final int balance;
   final String currency;
 
@@ -150,8 +154,9 @@ class _Path extends StatelessWidget {
       children: [
         _Summary(
           items: [
+            ('${level.level}', 'Nivel'),
+            ('${level.points}', 'Puntos'),
             ('$balance', currency),
-            ('${stats.correct}', 'Correctas'),
             ('${stats.bestStreak}', 'Mejor racha'),
           ],
           playful: playful,

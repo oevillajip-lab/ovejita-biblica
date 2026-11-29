@@ -8,7 +8,7 @@ Cada vez que se sube un cambio a la carpeta `app/` en `main`, GitHub compila el 
 
 1. Entrar al repositorio en GitHub → pestaña **Actions**.
 2. Tocar la última ejecución de **"Android (APK de prueba)"** que esté en verde.
-3. Bajar hasta **Artifacts** y descargar **ovejita-biblica-apk** (viene en un .zip).
+3. Bajar hasta **Artifacts** y descargar **ovi-apk-1.0.0** (viene en un .zip).
 4. Descomprimir y abrir `app-release.apk` en el teléfono. Android pedirá permiso para "instalar apps de origen desconocido": aceptarlo solo para esta instalación.
 
 También se puede lanzar a mano: Actions → "Android (APK de prueba)" → **Run workflow**.

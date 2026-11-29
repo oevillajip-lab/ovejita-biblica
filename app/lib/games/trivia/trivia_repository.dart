@@ -29,6 +29,9 @@ class TriviaAnswer {
     required this.correctIndex,
     required this.stepsAwarded,
     required this.balance,
+    this.pointsAwarded = 0,
+    this.points,
+    this.streak = 0,
     this.explanation,
     this.reference,
   });
@@ -37,6 +40,15 @@ class TriviaAnswer {
   final int correctIndex;
   final int stepsAwarded;
   final int balance;
+
+  /// Puntos de experiencia ganados con esta respuesta.
+  final int pointsAwarded;
+
+  /// Puntos totales del jugador (null si el servidor aún no los envía).
+  final int? points;
+
+  /// Aciertos seguidos.
+  final int streak;
   final String? explanation;
   final String? reference;
 
@@ -45,6 +57,9 @@ class TriviaAnswer {
     correctIndex: (json['correct_index'] as num).toInt(),
     stepsAwarded: (json['steps_awarded'] as num?)?.toInt() ?? 0,
     balance: (json['balance'] as num?)?.toInt() ?? 0,
+    pointsAwarded: (json['points_awarded'] as num?)?.toInt() ?? 0,
+    points: (json['points'] as num?)?.toInt(),
+    streak: (json['streak'] as num?)?.toInt() ?? 0,
     explanation: json['explanation'] as String?,
     reference: json['reference'] as String?,
   );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/progress/player_level.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/modules/game_registry.dart';
 import '../../core/theme/app_colors.dart';
@@ -65,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _TopBar(
                     steps: '${state.balance} ${config.currency.name}',
+                    level: state.level,
                     onSettings: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => SettingsScreen(state: state),
@@ -175,9 +177,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Barra superior: Pasos a la izquierda, ajustes a la derecha.
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.steps, required this.onSettings});
+  const _TopBar({
+    required this.steps,
+    required this.level,
+    required this.onSettings,
+  });
 
   final String steps;
+  final PlayerLevel level;
   final VoidCallback onSettings;
 
   @override
@@ -213,6 +220,10 @@ class _TopBar extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: _LevelPill(level: level, decoration: pill),
         ),
         const Spacer(),
         Material(
@@ -265,6 +276,81 @@ class _NameTag extends StatelessWidget {
           fontSize: 22,
           fontWeight: FontWeight.w700,
           color: PlayfulColors.outline,
+        ),
+      ),
+    );
+  }
+}
+
+/// Nivel del jugador con una barrita de avance hacia el próximo nivel.
+class _LevelPill extends StatelessWidget {
+  const _LevelPill({required this.level, required this.decoration});
+
+  final PlayerLevel level;
+  final BoxDecoration decoration;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Tooltip(
+      message:
+          '${level.points} puntos · faltan ${level.toNext} para el nivel ${level.level + 1}',
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
+        decoration: decoration,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: playful ? PlayfulColors.purple : Colors.white,
+                border: Border.all(
+                  color: playful ? PlayfulColors.outline : AppColors.gold,
+                  width: playful ? 2 : 1,
+                ),
+              ),
+              child: Text(
+                '${level.level}',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: playful ? Colors.white : AppColors.gold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Nivel',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 48,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: level.progress,
+                        minHeight: 6,
+                        backgroundColor: AppColors.goldSoft,
+                        color: playful ? PlayfulColors.purple : AppColors.gold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
