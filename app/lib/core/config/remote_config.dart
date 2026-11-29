@@ -84,6 +84,50 @@ class RemoteConfig {
         },
         sortOrder: 20,
       ),
+      'bloques': RemoteGameEntry(
+        id: 'bloques',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 50,
+      ),
+      'honda': RemoteGameEntry(
+        id: 'honda',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 60,
+      ),
+      'zorritos': RemoteGameEntry(
+        id: 'zorritos',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 70,
+      ),
+      'oveja_perdida': RemoteGameEntry(
+        id: 'oveja_perdida',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 80,
+      ),
       'trivia': RemoteGameEntry(
         id: 'trivia',
         enabled: true,

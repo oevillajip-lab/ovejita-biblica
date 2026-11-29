@@ -63,8 +63,11 @@ class _AtraparGameState extends State<AtraparGame>
   bool _started = false;
 
   /// Meta para 3 estrellas.
-  late final int _goal = widget.challenge ? 22 : (widget.easy ? 12 : 16);
-  late final double _duration = widget.challenge ? 90 : (widget.easy ? 60 : 75);
+  /// Juntar esta cantidad termina el juego con 3 estrellas.
+  late final int _goal = widget.challenge ? 20 : (widget.easy ? 12 : 15);
+
+  /// Entre 35 y 40 segundos; todo cae cada vez más rápido.
+  late final double _duration = widget.challenge ? 40 : 35;
 
   /// Velocidad de la ovejita (ancho de pantalla por segundo).
   static const _runSpeed = 1.1;
@@ -150,7 +153,7 @@ class _AtraparGameState extends State<AtraparGame>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.config['pedido'] as String,
+                '${widget.config['pedido']}\nJunta $_goal.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 20,
@@ -272,7 +275,7 @@ class _AtraparGameState extends State<AtraparGame>
     }
     _pops.removeWhere((p) => p.t > 0.8);
     _items.removeWhere((it) => it.done || it.y > 1.1);
-    if (_elapsed >= _duration) _finish();
+    if (_elapsed >= _duration || _score >= _goal) _finish();
     setState(() {});
   }
 
@@ -322,7 +325,7 @@ class _AtraparGameState extends State<AtraparGame>
               ),
               const SizedBox(width: 4),
               Text(
-                '$_score',
+                '$_score/$_goal',
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,

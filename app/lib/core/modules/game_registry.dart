@@ -2,6 +2,7 @@ import '../config/remote_config.dart';
 import '../profile/age_group.dart';
 import 'game_module.dart';
 
+import '../../games/mas_juegos.dart';
 import '../../games/memoria/memoria_module.dart';
 import '../../games/rompecabezas/rompecabezas_module.dart';
 import '../../games/trivia/trivia_module.dart';
@@ -17,6 +18,7 @@ class GameRegistry {
     const MemoriaModule(),
     const RompecabezasModule(),
     const TriviaModule(),
+    ...masJuegos,
   ];
 
   /// Juegos que el jugador puede ver: registrados en el código, activos en el

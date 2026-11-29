@@ -17,6 +17,14 @@ import '../adventure/adventure_map.dart';
 import '../bible/bible_reader_screen.dart';
 import '../bible/bible_repository.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/content/historias.dart';
+import '../../games/mas_juegos.dart';
+import '../story/story_player.dart';
+import 'games/bloques_game.dart';
+import 'games/escena_game.dart';
+import 'games/honda_game.dart';
+import 'games/oveja_game.dart';
+import 'games/toca_game.dart';
 import 'games/atrapar_game.dart';
 import 'games/carrera_game.dart';
 import 'games/elegir_game.dart';
@@ -36,6 +44,12 @@ const _sceneImages = {
 
 enum _Kind {
   own,
+  tocar,
+  oveja,
+  escena,
+  historia,
+  bloques,
+  honda,
   memoria,
   rompecabezas,
   accion,
@@ -89,28 +103,38 @@ class _StopGameScreenState extends State<StopGameScreen> {
 
   List<_Kind> _makePlan(AgeGroup age) {
     final i = widget.stopIndex;
-    // Todas las paradas de niños tienen un juego de acción (correr o atrapar).
-    final t = _stop.kidsGame['tipo'];
-    final ownIsAction = t == 'carrera' || t == 'atrapar';
-    if (age == AgeGroup.kids3to6) {
-      return _isFinal
-          ? [_Kind.own, _Kind.accion, _Kind.memoria, _Kind.rompecabezas]
-          : [
-              _Kind.own,
-              ownIsAction ? _Kind.memoria : _Kind.accion,
-              _Kind.rompecabezas,
-            ];
-    }
-    if (age == AgeGroup.kids7to11) {
-      return _isFinal
-          ? [_Kind.own, _Kind.trivia, _Kind.accion, _Kind.rompecabezas]
-          : [
-              _Kind.own,
-              _Kind.trivia,
-              ownIsAction
-                  ? (i.isEven ? _Kind.memoria : _Kind.rompecabezas)
-                  : _Kind.accion,
-            ];
+    // Variedad: nunca dos juegos de "cosas que caen" en la misma parada ni
+    // seguidos; se van turnando correr, tocar, armar la escena, la historia,
+    // la oveja perdida, memoria y rompecabezas.
+    final g = widget.globalIndex;
+    final escena = escenasParaArmar.containsKey(widget.zone.id);
+    final story = historias.any((h) => h.zona == widget.zone.id);
+    final extras = <_Kind>[
+      _Kind.tocar,
+      if (escena) _Kind.escena,
+      _Kind.rompecabezas,
+      if (story) _Kind.historia,
+      if (age != AgeGroup.kids3to6) _Kind.oveja,
+      _Kind.memoria,
+    ];
+    _Kind pick(int k) => extras[(g + k) % extras.length];
+    if (age.isKid) {
+      final trivia = age == AgeGroup.kids7to11;
+      if (_isFinal) {
+        return [
+          _Kind.own,
+          _Kind.accion,
+          if (trivia) _Kind.trivia,
+          escena ? _Kind.escena : pick(0),
+          _Kind.rompecabezas,
+        ].take(4).toList();
+      }
+      final second = pick(0);
+      var third = pick(1);
+      if (third == second) third = pick(2);
+      return trivia
+          ? [_Kind.own, _Kind.trivia, second]
+          : [_Kind.own, second, third];
     }
     if (_isFinal) {
       return [
@@ -123,7 +147,14 @@ class _StopGameScreenState extends State<StopGameScreen> {
     return [
       _Kind.trivia,
       i.isEven ? _Kind.verdaderoFalso : _Kind.completar,
-      [_Kind.ordenar, _Kind.memoria, _Kind.rompecabezas][i % 3],
+      [
+        _Kind.ordenar,
+        _Kind.bloques,
+        _Kind.memoria,
+        _Kind.honda,
+        _Kind.rompecabezas,
+        _Kind.tocar,
+      ][widget.globalIndex % 6],
     ];
   }
 
@@ -204,8 +235,39 @@ class _StopGameScreenState extends State<StopGameScreen> {
   }
 
   /// Juego de acción de la zona (carrera o atrapar) distinto al de esta parada.
+  /// Juego propio de la parada; si es "atrapar" y la parada anterior de la
+  /// zona también lo era, se corre en su lugar.
+  Map<String, dynamic> get _ownGame {
+    final cfg = _stop.kidsGame;
+    final i = widget.stopIndex;
+    if (cfg['tipo'] == 'atrapar' &&
+        i > 0 &&
+        widget.zone.stops[i - 1].kidsGame['tipo'] == 'atrapar') {
+      return _carrera;
+    }
+    return cfg;
+  }
+
+  /// Una carrera de la zona o, si no tiene, una con fondo parecido.
+  Map<String, dynamic> get _carrera {
+    for (final st in widget.zone.stops) {
+      if (st.kidsGame['tipo'] == 'carrera') return st.kidsGame;
+    }
+    const fondos = ['eden', 'desierto', 'galilea'];
+    final f = fondos[widget.zoneNumber % fondos.length];
+    return {
+      'tipo': 'carrera',
+      'pedido': '¡Corre y junta espigas!',
+      'fondo': 'assets/juegos/fondos/carrera-$f.webp',
+      'obstaculos': ['obstaculos/piedra', 'obstaculos/tronco'],
+      'premios': ['premios/espigas', 'premios/moneda'],
+    };
+  }
+
   Map<String, dynamic>? get _zoneAction {
-    final own = _stop.kidsGame['tipo'];
+    // Si el juego propio es de caer o es elegir, la acción es correr.
+    final own = _ownGame['tipo'];
+    if (own != 'carrera') return _carrera;
     for (final st in widget.zone.stops) {
       final t = st.kidsGame['tipo'];
       if ((t == 'carrera' || t == 'atrapar') && t != own) return st.kidsGame;
@@ -245,6 +307,8 @@ class _StopGameScreenState extends State<StopGameScreen> {
     };
   }
 
+  int _level(AppScopeData s) => gameLevel(s.ageGroup);
+
   Widget _game(AppScopeData s) {
     final kids = s.ageGroup.isKid;
     final easy = s.ageGroup == AgeGroup.kids3to6;
@@ -252,7 +316,37 @@ class _StopGameScreenState extends State<StopGameScreen> {
     final kind = _plan[_testStars.length];
     switch (kind) {
       case _Kind.own:
-        return _kidsGame(_stop.kidsGame, s, challenge: _isFinal);
+        return _kidsGame(_ownGame, s, challenge: _isFinal);
+      case _Kind.tocar:
+        return TocaGame(key: key, level: _level(s), onFinish: _testDone);
+      case _Kind.oveja:
+        return OvejaGame(key: key, level: _level(s), onFinish: _testDone);
+      case _Kind.bloques:
+        return BloquesGame(key: key, level: _level(s), onFinish: _testDone);
+      case _Kind.honda:
+        return HondaGame(key: key, level: _level(s), onFinish: _testDone);
+      case _Kind.escena:
+        final e = escenasParaArmar[widget.zone.id];
+        if (e == null) {
+          return TocaGame(key: key, level: _level(s), onFinish: _testDone);
+        }
+        return EscenaGame(
+          key: key,
+          escena: e,
+          level: _level(s),
+          onFinish: _testDone,
+        );
+      case _Kind.historia:
+        final h = historias.firstWhere(
+          (h) => h.zona == widget.zone.id,
+          orElse: () => historias.first,
+        );
+        return StoryPlayer(
+          key: key,
+          historia: h,
+          minSeconds: 3,
+          onFinish: () => _testDone(3),
+        );
       case _Kind.accion:
         final cfg = _zoneAction;
         if (cfg == null) return _kidsGame(_stop.kidsGame, s, challenge: true);
