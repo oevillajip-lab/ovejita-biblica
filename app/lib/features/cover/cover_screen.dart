@@ -6,6 +6,7 @@ import '../../core/app_state.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/game_image.dart';
 import '../settings/settings_screen.dart';
 import 'magic_title.dart';
 
@@ -179,11 +180,7 @@ class _Logo extends StatelessWidget {
                 ],
               ),
             ),
-          Image.asset(
-            'assets/branding/logo.png',
-            fit: BoxFit.contain,
-            semanticLabel: 'Ovi',
-          ),
+          GameImage('assets/branding/logo.png', semanticLabel: 'Ovi'),
         ],
       ),
     );

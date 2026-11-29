@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/game_image.dart';
+
 import '../../../core/mascot/mascot_mood.dart';
 import 'mood_look.dart';
 import 'puppet_rig.dart';
@@ -133,7 +135,7 @@ class _SheepPuppetState extends State<SheepPuppet>
     if (_precached) return;
     _precached = true;
     for (final asset in rig.allAssets) {
-      precacheImage(AssetImage(asset), context);
+      if (!GameImage.isVector(asset)) precacheImage(AssetImage(asset), context);
     }
   }
 
@@ -315,10 +317,5 @@ class _SheepPuppetState extends State<SheepPuppet>
     return Positioned.fromRect(rect: rect, child: _img(asset));
   }
 
-  Widget _img(String asset) => Image.asset(
-    asset,
-    fit: BoxFit.fill,
-    gaplessPlayback: true,
-    filterQuality: FilterQuality.medium,
-  );
+  Widget _img(String asset) => GameImage(asset, fit: BoxFit.fill);
 }

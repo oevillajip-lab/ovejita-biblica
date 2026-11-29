@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/ui/game_image.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -435,7 +437,7 @@ class _ZoneView extends StatelessWidget {
                       0, 0, 0, 1, 0,
                     ])
                   : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
-              child: Image.asset(zone.image!, fit: BoxFit.fill),
+              child: GameImage(zone.image!, fit: BoxFit.fill),
             ),
           ),
           for (var i = 0; i < zone.stops.length; i++)

@@ -60,6 +60,7 @@ class PuppetRig {
     required this.symbol,
     this.brows,
     this.headWoolReplacement,
+    this.format = 'png',
   });
 
   final String characterId;
@@ -78,12 +79,16 @@ class PuppetRig {
   final FaceSlot? brows;
   final String? headWoolReplacement;
 
+  /// Formato de las piezas: 'png' o 'svg' (campo "format" del rig en
+  /// character.json). Para pasar a vector se cambian los archivos y este campo.
+  final String format;
+
   bool get hasBrows => brows != null;
 
-  String piece(String id) => '$piecesFolder/$id.png';
-  String face(String name) => '$faceFolder/$name.png';
-  String mouthAsset(String name) => '$mouthsFolder/$name.png';
-  String symbolAsset(String name) => '$symbolsFolder/$name.png';
+  String piece(String id) => '$piecesFolder/$id.$format';
+  String face(String name) => '$faceFolder/$name.$format';
+  String mouthAsset(String name) => '$mouthsFolder/$name.$format';
+  String symbolAsset(String name) => '$symbolsFolder/$name.$format';
 
   /// Todas las imágenes que puede usar, para cargarlas antes y evitar
   /// parpadeos al cambiar de expresión.
@@ -169,6 +174,7 @@ class PuppetRig {
       symbol: FaceSlot.fromJson(rig['symbol'] as Map<String, dynamic>)!,
       brows: FaceSlot.fromJson(rig['brows'] as Map<String, dynamic>?),
       headWoolReplacement: rig['head_wool_replacement'] as String?,
+      format: rig['format'] as String? ?? 'png',
     );
   }
 }

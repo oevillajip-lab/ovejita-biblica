@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/ui/game_image.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -184,11 +186,15 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                         transformationController: _view,
                         constrained: false,
                         minScale: 1,
-                        maxScale: 3,
+                        maxScale: 1.6,
                         child: SizedBox(
                           width: w,
                           height: h,
-                          child: Image.asset(view.image, fit: BoxFit.fill),
+                          child: GameImage(
+                            view.image,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.high,
+                          ),
                         ),
                       ),
                       Positioned.fill(
@@ -255,7 +261,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                 state.mascot?.characterId ??
                                                 'ovejita',
                                             colorId: state.profile?.avatarColor,
-                                            size: 40,
+                                            size: 64,
                                           )
                                         : null,
                                     onTap: () => _open(map, places[i], done),
@@ -490,9 +496,9 @@ class _ZonePin extends StatelessWidget {
 
     return Positioned(
       left: x - labelW - pinW / 2,
-      top: y - pinH - 46,
+      top: y - pinH - 68,
       width: labelW * 2 + pinW,
-      height: pinH + 46 + 30,
+      height: pinH + 68 + 30,
       child: AnimatedBuilder(
         animation: anim,
         builder: (context, child) {
@@ -505,7 +511,7 @@ class _ZonePin extends StatelessWidget {
               // Pin con la punta justo sobre el lugar.
               Positioned(
                 left: labelW,
-                top: 46 + bounce,
+                top: 68 + bounce,
                 child: Semantics(
                   button: true,
                   label: 'Zona $number: $label',
@@ -514,7 +520,7 @@ class _ZonePin extends StatelessWidget {
               ),
               if (avatar != null)
                 Positioned(
-                  left: labelW,
+                  left: labelW + pinW / 2 - 32,
                   top: bounce,
                   child: IgnorePointer(child: avatar!),
                 ),
@@ -525,7 +531,7 @@ class _ZonePin extends StatelessWidget {
                 right: side == 'right'
                     ? 0
                     : (side == 'left' ? labelW + pinW + 4 : 0),
-                top: side == 'bottom' ? 46 + pinH + 2 : 46 + 12,
+                top: side == 'bottom' ? 68 + pinH + 2 : 68 + 12,
                 child: Align(
                   alignment: side == 'left'
                       ? Alignment.centerRight
