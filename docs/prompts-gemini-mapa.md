@@ -145,3 +145,15 @@ Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorn
 1) una muralla caída con una trompeta (Jericó), 2) una honda con una piedra y una corona (David), 3) una estrella grande sobre un pesebre (Belén), 4) una barca con una red y peces (Galilea), 5) una tumba abierta con una luz (Pascua), 6) un barco de vela (Viajes de Pablo).
 Reglas: fondo blanco puro y liso, cada sello separado con mucho espacio, nada se toca, sin textos ni letras ni números. Imagen cuadrada, alta resolución.
 ```
+
+## Mapa general (vista de todas las zonas)
+
+La app dibuja encima los círculos de cada zona, los nombres y la línea punteada del recorrido (la parte hecha en color, el resto gris), así que la imagen no lleva caminos ni textos.
+
+```
+Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso y parejo, colores suaves y planos con sombreado suave), dibuja un mapa ilustrado de las tierras de la Biblia para un juego de niños, formato vertical 9:16, alta resolución, visto desde arriba como un mapa antiguo de aventura, con el norte arriba.
+Geografía simplificada: a la izquierda el mar Mediterráneo azul con barquitos de vela e islas pequeñas; en el centro la tierra de Canaán verde con el río Jordán bajando de norte a sur entre un lago pequeño arriba (mar de Galilea) y un lago alargado abajo (mar Muerto); a la derecha dos ríos largos (Tigris y Éufrates) en una llanura; arriba a la derecha montañas altas con nieve; abajo a la izquierda Egipto con el río Nilo y su delta; abajo al centro la península del Sinaí, desierto con montañas, entre dos brazos de mar.
+Pon dibujitos pequeños, como hitos del mapa, en estos lugares: un jardín con un árbol grande entre los dos ríos; el arca de madera sobre las montañas nevadas; tiendas de tela y un camello en el camino de los ríos hacia Canaán; pirámides junto al Nilo; una montaña con una nube y luz en el Sinaí; un oasis con palmeras en el desierto; una ciudad pequeña con murallas caídas junto al Jordán (Jericó); una ciudad con murallas y un templo dorado (Jerusalén); un pueblito con un establo y una estrella (Belén), un poco al sur de Jerusalén; barcas de pescadores en el lago de arriba (Galilea); un barco grande de vela en el Mediterráneo.
+Deja espacio libre alrededor de cada dibujito. Bordes con un marco suave de pergamino.
+SIN caminos ni líneas de recorrido, SIN personas, SIN la oveja, SIN textos, SIN letras, SIN números, SIN rosa de los vientos con letras.
+```
