@@ -630,6 +630,12 @@ class _HondaGameState extends State<HondaGame>
     );
   }
 
+  /// Zona del botón de tirar (abajo a la derecha), con un margen extra.
+  bool _inFire(Offset p) {
+    final s = _w * 0.22 + 24;
+    return p.dx > _size.width - s && p.dy > _size.height - s;
+  }
+
   Widget _oviBack(RigLibrary lib) {
     // Entrada: saluda de frente, gira y saca la honda de entre su lana.
     if (_entry < 1.25) {
@@ -660,7 +666,6 @@ class _HondaGameState extends State<HondaGame>
       );
     }
     final appear = ((_entry - 1.25) / 0.25).clamp(0.02, 1.0);
-    final raise = (1 - ((_entry - 1.5) / 0.8).clamp(0.0, 1.0));
     final moving = _oviVel.abs() > 0.05;
     final step = moving ? math.sin(_walk) * 0.3 : 0.0;
     return Positioned(
@@ -681,13 +686,8 @@ class _HondaGameState extends State<HondaGame>
               'pierna-izq': RigPose(rot: step),
               'pierna-der': RigPose(rot: -step),
               'cola': RigPose(rot: math.sin(_clock * 6) * 0.2),
-              // De espalda no se ven las manos: solo la honda girando
-              // arriba de la cabeza; al tirar da un tirón hacia arriba.
-              'honda': RigPose(
-                rot: math.sin(_clock * 12) * 0.35,
-                dy: raise * 120 - _pull * 60,
-                hide: raise > 0.95,
-              ),
+              // De espalda no se ve la honda ni las manos: solo mira arriba.
+              'honda': const RigPose(hide: true),
               'brazo-izq': const RigPose(hide: true),
               'brazo-der': const RigPose(hide: true),
             },
@@ -742,9 +742,16 @@ class _HondaGameState extends State<HondaGame>
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 // Tocar o arrastrar mueve a la ovejita hasta ese lugar.
-                onTapDown: (d) => _drag(d.localPosition.dx),
-                onPanDown: (d) => _drag(d.localPosition.dx),
-                onPanUpdate: (d) => _drag(d.localPosition.dx),
+                // El botón de tirar no mueve a la ovejita.
+                onTapDown: (d) {
+                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
+                },
+                onPanDown: (d) {
+                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
+                },
+                onPanUpdate: (d) {
+                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
+                },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Stack(
@@ -799,8 +806,8 @@ class _HondaGameState extends State<HondaGame>
                       Positioned(
                         right: 12,
                         bottom: 12,
-                        child: GestureDetector(
-                          onTapDown: (_) => _shoot(),
+                        child: Listener(
+                          onPointerDown: (_) => _shoot(),
                           child: AnimatedOpacity(
                             duration: const Duration(milliseconds: 120),
                             opacity: _stones.isEmpty ? 1 : 0.45,

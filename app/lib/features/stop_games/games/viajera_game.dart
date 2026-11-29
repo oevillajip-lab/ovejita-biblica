@@ -9,10 +9,12 @@ import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
 
-/// La ovejita viajera (de costado, tipo Mario). Corre sola hacia la derecha;
-/// tocar es saltar (y un segundo toque, doble salto). Hay pozos, tunas,
-/// espinas y zorritos (se los aplasta cayendo encima). Al llegar a la
-/// bandera junto a la carpa del pastor se pasa de nivel.
+/// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
+/// con ← →, salta (doble salto) y tira piedritas que rompen cántaros y
+/// cajas y marean a los animales. Cada nivel combina un paisaje (selva,
+/// desierto, aldea, río), un piso y un cielo (día, nublado, noche).
+/// El juego va en un recuadro horizontal centrado; arriba el marcador y
+/// abajo los controles, así nada se estira en pantallas altas.
 class ViajeraGame extends StatefulWidget {
   const ViajeraGame({
     super.key,
@@ -31,28 +33,70 @@ class ViajeraGame extends StatefulWidget {
   State<ViajeraGame> createState() => _ViajeraGameState();
 }
 
-/// Todo se mide en "alturas de pantalla" (u).
+const _viaje = 'assets/juegos/viaje';
+
+/// Todo se mide en "alturas del recuadro" (u).
 class _Plat {
   _Plat(this.x, this.y, this.w, this.img);
   final double x, y, w;
-  final String img;
+  final String img; // '' = piso del escenario
 }
 
 class _Thing {
   _Thing(this.kind, this.x, this.y);
-  final String kind; // tuna, espinas, zorro, datiles, talento
+  final String
+  kind; // tuna, espinas, zorro, caja, tinaja, canasta, datiles, talento
   double x, y;
   bool gone = false;
   double dead = -1;
+  bool get breakable => kind == 'caja' || kind == 'tinaja' || kind == 'canasta';
+  bool get pickup => kind == 'datiles' || kind == 'talento';
 }
 
-const _ground = 0.84;
+class _Stone {
+  _Stone(this.x, this.y, this.vx);
+  double x, y, vx, life = 0;
+}
+
+const _ground = 0.8;
+
+/// Cuánto del alto de cada piso queda por encima de la línea del suelo
+/// (brotes, juncos), para que los pies apoyen sobre el pasto.
+const _baseTop = {'selva': 0.22, 'desierto': 0.08, 'aldea': 0.05, 'rio': 0.24};
+const _baseAspect = {
+  'selva': 1290 / 166,
+  'desierto': 1290 / 146,
+  'aldea': 1290 / 144,
+  'rio': 1290 / 183,
+};
+const _fondoAspect = {
+  'selva': 1290 / 245,
+  'desierto': 1290 / 155,
+  'aldea': 1290 / 149,
+  'rio': 1290 / 152,
+};
+const _cieloAspect = {
+  'dia': 1290 / 250,
+  'nublado': 1290 / 236,
+  'noche': 1290 / 245,
+};
+const _skyTop = {
+  'dia': Color(0xFF52B2E4),
+  'nublado': Color(0xFF9FB3C3),
+  'noche': Color(0xFF223A63),
+};
+const _soil = {
+  'selva': Color(0xFF4B3527),
+  'desierto': Color(0xFFA9763F),
+  'aldea': Color(0xFF94663D),
+  'rio': Color(0xFF4A3B30),
+};
 
 class _ViajeraGameState extends State<ViajeraGame>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   final _rnd = math.Random();
-  Size _size = Size.zero;
+  Size _box = Size.zero;
   Duration _last = Duration.zero;
 
   bool _intro = true, _over = false;
@@ -61,22 +105,36 @@ class _ViajeraGameState extends State<ViajeraGame>
   String? _banner;
   double _bannerT = 0;
 
-  double _px = 0.4, _py = _ground, _vy = 0;
+  double _px = 0.4, _py = _ground, _vy = 0, _face = 1;
+  int _move = 0;
   bool _onGround = true;
   int _jumps = 0;
-  double _hurt = 0;
+  double _hurt = 0, _cool = 0;
   double _safeX = 0.4;
 
   final List<_Plat> _plats = [];
   final List<_Thing> _things = [];
+  final List<_Stone> _stones = [];
   late double _goalX;
 
+  late final String _fondo, _base, _cielo;
+
   double get _diff => difficulty(widget.ageLevel, widget.startLevel);
-  double get _speed => 0.5 * _diff;
+  double get _speed => 0.62 + 0.12 * _diff;
 
   @override
   void initState() {
     super.initState();
+    final l = widget.startLevel - 1;
+    const temas = ['rio', 'selva', 'desierto', 'aldea'];
+    _fondo = temas[l % 4];
+    _base = switch (_fondo) {
+      'desierto' => 'desierto',
+      'aldea' => _rnd.nextBool() ? 'aldea' : 'desierto',
+      'selva' => _rnd.nextBool() ? 'selva' : 'rio',
+      _ => _rnd.nextBool() ? 'rio' : 'selva',
+    };
+    _cielo = const ['dia', 'nublado', 'noche'][(l + l ~/ 4) % 3];
     _build();
     if (!widget.showIntro) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _start());
@@ -91,34 +149,37 @@ class _ViajeraGameState extends State<ViajeraGame>
 
   void _build() {
     final len = 14.0 + widget.startLevel * 2.5;
-    var x = 0.0;
-    _plats.add(_Plat(-1, _ground, 3, 'plat-pasto'));
-    x = 2;
+    _plats.add(_Plat(-3, _ground, 5, ''));
+    var x = 2.0;
     final maxGap =
         (0.28 + widget.startLevel * 0.02).clamp(0.28, 0.5) *
         (widget.ageLevel == 0 ? 0.8 : 1);
+    const breakables = ['caja', 'tinaja', 'canasta'];
     while (x < len) {
       final r = _rnd.nextDouble();
       if (r < 0.3) {
         // Pozo, a veces con una plataforma arriba.
-        final gap = 0.22 + _rnd.nextDouble() * maxGap;
+        final gap = 0.25 + _rnd.nextDouble() * maxGap;
         if (_rnd.nextBool()) {
-          _plats.add(_Plat(x + gap * 0.1, _ground - 0.22, 0.32, 'plat-piedra'));
-          _things.add(_Thing('datiles', x + gap * 0.25, _ground - 0.32));
+          _plats.add(_Plat(x + gap * 0.1, _ground - 0.24, 0.34, 'plat-piedra'));
+          _things.add(_Thing('datiles', x + gap * 0.25, _ground - 0.34));
         }
         x += gap;
       }
-      final seg = 1.2 + _rnd.nextDouble() * 1.6;
-      _plats.add(_Plat(x, _ground, seg, 'plat-pasto'));
-      // Algo en el suelo del tramo.
+      final seg = 1.4 + _rnd.nextDouble() * 1.6;
+      _plats.add(_Plat(x, _ground, seg, ''));
       final k = _rnd.nextDouble();
       final hx = x + seg * (0.35 + _rnd.nextDouble() * 0.4);
-      if (k < 0.3) {
+      if (k < 0.25) {
         _things.add(_Thing(_rnd.nextBool() ? 'tuna' : 'espinas', hx, _ground));
-      } else if (k < 0.6 && widget.startLevel >= 2) {
+      } else if (k < 0.5) {
+        // Cántaro o caja: se rompe con piedras (a veces trae premio).
+        _things.add(
+          _Thing(breakables[_rnd.nextInt(breakables.length)], hx, _ground),
+        );
+      } else if (k < 0.75 && widget.startLevel >= 2) {
         _things.add(_Thing('zorro', hx, _ground));
-      } else if (k < 0.85) {
-        // Plataforma alta con premio.
+      } else {
         _plats.add(_Plat(hx - 0.3, _ground - 0.3, 0.6, 'plat-pasto'));
         _things.add(
           _Thing(
@@ -133,8 +194,8 @@ class _ViajeraGameState extends State<ViajeraGame>
       }
       x += seg;
     }
-    _plats.add(_Plat(x, _ground, 2.5, 'plat-pasto'));
-    _goalX = x + 0.8;
+    _plats.add(_Plat(x, _ground, 4, ''));
+    _goalX = x + 1;
   }
 
   void _start() {
@@ -149,29 +210,47 @@ class _ViajeraGameState extends State<ViajeraGame>
   void _jump() {
     if (_over || _intro) return;
     if (_onGround) {
-      _vy = -1.6;
+      _vy = -1.65;
       _jumps = 1;
       _onGround = false;
     } else if (_jumps < 2) {
-      _vy = -1.35;
+      _vy = -1.4;
       _jumps = 2;
     }
+  }
+
+  void _throw() {
+    if (_over || _intro || _cool > 0) return;
+    if (_stones.length >= 2) return;
+    _cool = 0.3;
+    _stones.add(_Stone(_px + _face * 0.06, _py - 0.08, _face * 1.9));
   }
 
   void _tick(Duration now) {
     final dt = math.min(0.033, (now - _last).inMicroseconds / 1e6);
     _last = now;
-    if (_over || _size == Size.zero || dt <= 0) return;
+    if (_over || _box == Size.zero || dt <= 0) return;
     _clock += dt;
     _bannerT = math.max(0, _bannerT - dt);
     _hurt = math.max(0, _hurt - dt);
+    _cool = math.max(0, _cool - dt);
 
-    _px += _speed * dt;
+    final prevX = _px;
+    if (_move != 0) {
+      _face = _move.toDouble();
+      _px = math.max(0.1, _px + _move * _speed * dt);
+    }
+    // Cajas y cántaros cortan el paso si no se saltan.
+    for (final t in _things) {
+      if (!t.breakable || t.dead >= 0) continue;
+      if ((t.x - _px).abs() < 0.085 && _py > t.y - 0.1) _px = prevX;
+    }
+
     final prevY = _py;
     _vy += 4.4 * dt;
     _py += _vy * dt;
     _onGround = false;
-    const half = 0.05;
+    const half = 0.04;
     for (final p in _plats) {
       if (_px + half > p.x &&
           _px - half < p.x + p.w &&
@@ -185,45 +264,82 @@ class _ViajeraGameState extends State<ViajeraGame>
         if (p.y == _ground) _safeX = _px;
       }
     }
-    // Se cayó en un pozo.
-    if (_py > 1.2) {
+    // Pararse encima de una caja.
+    for (final t in _things) {
+      if (!t.breakable || t.dead >= 0) continue;
+      final top = t.y - 0.13;
+      if ((t.x - _px).abs() < 0.09 &&
+          prevY <= top + 0.001 &&
+          _py >= top &&
+          _vy >= 0) {
+        _py = top;
+        _vy = 0;
+        _onGround = true;
+        _jumps = 0;
+      }
+    }
+    if (_py > 1.25) {
       _hit();
       _px = _safeX;
       _py = _ground - 0.3;
       _vy = 0;
     }
 
-    for (final t in _things) {
+    for (final s in _stones) {
+      s.x += s.vx * dt;
+      s.life += dt;
+      for (final t in _things) {
+        if (t.dead >= 0 || t.gone) continue;
+        if (!(t.breakable || t.kind == 'zorro')) continue;
+        if ((t.x - s.x).abs() < 0.07 && (t.y - 0.06 - s.y).abs() < 0.09) {
+          t.dead = 0;
+          s.life = 9;
+          if (t.breakable && _rnd.nextDouble() < 0.5) {
+            _things.add(
+              _Thing(
+                _rnd.nextDouble() < 0.12 ? 'talento' : 'datiles',
+                t.x,
+                t.y - 0.12,
+              ),
+            );
+          }
+          break;
+        }
+      }
+    }
+    _stones.removeWhere((s) => s.life > 0.9);
+
+    for (final t in _things.toList()) {
       if (t.gone) continue;
-      if (t.kind == 'zorro' && t.dead < 0) t.x -= 0.18 * dt * _diff;
+      if (t.kind == 'zorro' && t.dead < 0) {
+        t.x -= 0.2 * dt * _diff;
+      }
       if (t.dead >= 0) {
         t.dead += dt;
-        if (t.dead > 1) t.gone = true;
+        if (t.dead > 0.9) t.gone = true;
         continue;
       }
       final dx = (t.x - _px).abs(), dy = _py - t.y;
-      switch (t.kind) {
-        case 'datiles':
-        case 'talento':
-          if (dx < 0.08 && (dy + 0.08).abs() < 0.12) {
-            t.gone = true;
-            if (t.kind == 'datiles') {
-              _espigas++;
-            } else {
-              _talentos++;
-            }
+      if (t.pickup) {
+        if (dx < 0.08 && (dy + 0.08).abs() < 0.12) {
+          t.gone = true;
+          if (t.kind == 'datiles') {
+            _espigas++;
+          } else {
+            _talentos++;
           }
-        case 'zorro':
-          if (dx < 0.09 && dy > -0.14 && dy < 0.02) {
-            if (_vy > 0 && dy < -0.04) {
-              t.dead = 0;
-              _vy = -1.2;
-            } else {
-              _hit();
-            }
+        }
+      } else if (t.kind == 'zorro') {
+        if (dx < 0.08 && dy > -0.13 && dy < 0.02) {
+          if (_vy > 0 && dy < -0.04) {
+            t.dead = 0;
+            _vy = -1.2;
+          } else {
+            _hit();
           }
-        default:
-          if (dx < 0.07 && dy > (t.kind == 'tuna' ? -0.15 : -0.1)) _hit();
+        }
+      } else if (!t.breakable) {
+        if (dx < 0.06 && dy > (t.kind == 'tuna' ? -0.14 : -0.09)) _hit();
       }
     }
     _things.removeWhere((t) => t.gone);
@@ -242,6 +358,7 @@ class _ViajeraGameState extends State<ViajeraGame>
   void _end(bool won) {
     if (_over) return;
     _over = true;
+    _move = 0;
     _ticker.stop();
     _banner = won
         ? '¡Llegaste a la carpa del pastor!'
@@ -261,6 +378,227 @@ class _ViajeraGameState extends State<ViajeraGame>
     });
   }
 
+  // ---------- Dibujo ----------
+
+  /// Repite una franja a lo ancho, sin estirarla, desplazada según [off].
+  List<Widget> _strip(
+    String img,
+    double tileW,
+    double top,
+    double height,
+    double off,
+    double width,
+  ) {
+    final start = -(off % tileW);
+    return [
+      for (var x = start; x < width; x += tileW)
+        Positioned(
+          left: x,
+          top: top,
+          width: tileW + 1,
+          height: height,
+          child: Image.asset(img, fit: BoxFit.fill, gaplessPlayback: true),
+        ),
+    ];
+  }
+
+  Widget _world(String c) {
+    final h = _box.height, w = _box.width;
+    final cam = math.max(-0.2, _px - (w / h) * 0.3);
+    double sx(double x) => (x - cam) * h;
+
+    final skyW = h * _cieloAspect[_cielo]!;
+    final fh = h * (_fondo == 'selva' ? 0.5 : 0.36);
+    final fw = fh * _fondoAspect[_fondo]!;
+    final gh = h * 0.26;
+    final gw = gh * _baseAspect[_base]!;
+    final gTop = _ground * h - gh * _baseTop[_base]!;
+    final night = _cielo == 'noche';
+
+    final scene = <Widget>[
+      ..._strip('$_viaje/cielo-$_cielo.jpg', skyW, 0, h, cam * h * 0.08, w),
+      ..._strip(
+        '$_viaje/fondo-$_fondo.png',
+        fw,
+        _ground * h - fh + gh * 0.12,
+        fh,
+        cam * h * 0.4,
+        w,
+      ),
+      // Piso por tramos: los pozos quedan como huecos.
+      for (final p in _plats)
+        if (p.img.isEmpty && sx(p.x + p.w) > -10 && sx(p.x) < w + 10)
+          Positioned(
+            left: sx(p.x),
+            top: gTop,
+            width: p.w * h,
+            height: h - gTop + 2,
+            child: ClipRect(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (
+                    var tx = (p.x * h / gw).floor() * gw;
+                    tx < (p.x + p.w) * h;
+                    tx += gw
+                  )
+                    Positioned(
+                      left: tx - p.x * h,
+                      top: 0,
+                      width: gw + 1,
+                      height: gh,
+                      child: Image.asset(
+                        '$_viaje/base-$_base.png',
+                        fit: BoxFit.fill,
+                        gaplessPlayback: true,
+                      ),
+                    ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: gh - 2,
+                    bottom: 0,
+                    child: ColoredBox(color: _soil[_base]!),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      for (final p in _plats)
+        if (p.img.isNotEmpty && sx(p.x + p.w) > -50 && sx(p.x) < w + 50)
+          Positioned(
+            left: sx(p.x),
+            top: p.y * h - 4,
+            width: p.w * h,
+            height: h * 0.07,
+            child: spr(p.img, fit: BoxFit.fill),
+          ),
+      Positioned(
+        left: sx(_goalX) - h * 0.05,
+        top: _ground * h - h * 0.3,
+        width: h * 0.42,
+        height: h * 0.3,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: spr('bandera')),
+            Expanded(flex: 2, child: spr('carpa-llegada')),
+          ],
+        ),
+      ),
+      for (final t in _things)
+        if (sx(t.x) > -60 && sx(t.x) < w + 60) _thing(t, h, sx),
+      for (final s in _stones)
+        Positioned(
+          left: sx(s.x) - h * 0.025,
+          top: s.y * h - h * 0.025,
+          width: h * 0.05,
+          height: h * 0.05,
+          child: Transform.rotate(angle: s.life * 14, child: spr('roca')),
+        ),
+      Positioned(
+        left: sx(_px) - h * 0.09,
+        top:
+            _py * h -
+            h * 0.127 -
+            (_onGround && _move != 0
+                ? (math.sin(_clock * 18)).abs() * h * 0.01
+                : 0),
+        width: h * 0.18,
+        height: h * 0.126,
+        child: Opacity(
+          opacity: _hurt > 0 && (_hurt * 10).floor().isEven ? 0.35 : 1,
+          child: SideSheep(
+            characterId: c,
+            t: _clock,
+            pose: !_onGround
+                ? SidePose.jump
+                : (_move != 0 ? SidePose.run : SidePose.idle),
+            faceRight: _face >= 0,
+          ),
+        ),
+      ),
+      if (night)
+        const Positioned.fill(
+          child: IgnorePointer(child: ColoredBox(color: Color(0x33001A44))),
+        ),
+      if (_bannerT > 0 && _banner != null) GameBanner(_banner!),
+    ];
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _jump(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(children: scene),
+      ),
+    );
+  }
+
+  Widget _thing(_Thing t, double h, double Function(double) sx) {
+    final s =
+        h *
+        switch (t.kind) {
+          'zorro' => 0.14,
+          'tuna' => 0.15,
+          'caja' || 'tinaja' || 'canasta' => 0.14,
+          _ => 0.08,
+        };
+    var name = t.kind;
+    if (t.kind == 'zorro') {
+      name = t.dead >= 0
+          ? 'zorro-mareado'
+          : 'zorro-${1 + (_clock * 8).floor() % 3}';
+    } else if (t.breakable && t.dead >= 0) {
+      name = t.kind == 'caja' ? 'caja-rota' : 'astilla-a';
+    }
+    final bob = t.pickup ? math.sin(_clock * 5 + t.x) * 4 : 0.0;
+    return Positioned(
+      left: sx(t.x) - s / 2,
+      top: t.y * h - s + bob,
+      width: s,
+      height: s,
+      child: Opacity(
+        opacity: t.dead >= 0 ? (1 - t.dead).clamp(0.0, 1.0) : 1,
+        child: spr(name),
+      ),
+    );
+  }
+
+  Widget _controls() {
+    return Row(
+      children: [
+        HoldButton(
+          icon: Icons.arrow_back_rounded,
+          onDown: () => _move = -1,
+          onUp: () {
+            if (_move == -1) _move = 0;
+          },
+        ),
+        const SizedBox(width: 10),
+        HoldButton(
+          icon: Icons.arrow_forward_rounded,
+          onDown: () => _move = 1,
+          onUp: () {
+            if (_move == 1) _move = 0;
+          },
+        ),
+        const Spacer(),
+        HoldButton(
+          icon: Icons.sports_handball_rounded,
+          color: const Color(0xFFEF8F3A),
+          onDown: _throw,
+        ),
+        const SizedBox(width: 10),
+        HoldButton(
+          icon: Icons.arrow_upward_rounded,
+          color: const Color(0xFF43A047),
+          big: true,
+          onDown: _jump,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
@@ -276,150 +614,94 @@ class _ViajeraGameState extends State<ViajeraGame>
         level: widget.startLevel,
         art: MascotAvatar(characterId: c, mood: MascotMood.greeting, size: 140),
         tips: const [
+          (Icons.swap_horiz_rounded, 'Muévete con las flechas ← →.'),
           (
-            Icons.touch_app_rounded,
-            'Toca para saltar; toca otra vez en el aire para un doble salto.',
+            Icons.arrow_upward_rounded,
+            'Salta con el botón verde; tócalo otra vez en el aire para un doble salto.',
           ),
           (
-            Icons.warning_amber_rounded,
-            'Cuidado con los pozos, las tunas y las espinas.',
+            Icons.sports_handball_rounded,
+            'Tira piedritas para romper cántaros y cajas y espantar zorros.',
           ),
-          (
-            Icons.pets_rounded,
-            'Cae encima de los zorritos para que no te molesten.',
-          ),
-          (Icons.flag_rounded, 'Llega a la bandera para pasar de nivel.'),
+          (Icons.flag_rounded, 'Cuidado con los pozos y llega a la bandera.'),
         ],
         onStart: _start,
       );
     }
     return LayoutBuilder(
       builder: (context, box) {
-        _size = Size(box.maxWidth, box.maxHeight);
-        final h = _size.height;
-        final cam = _px - (_size.width / h) * 0.3;
-        double sx(double x) => (x - cam) * h;
-        final bgW = h * 2121 / 900;
-        final bgOff = -((cam * h * 0.4) % bgW);
-        final frame = (_clock * 9).floor().isEven;
-        final img = !_onGround ? 'saltar' : (frame ? 'correr-1' : 'correr-2');
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => _jump(),
-          child: ClipRect(
-            child: Stack(
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Positioned(
-                    left: bgOff + i * bgW,
-                    top: 0,
-                    width: bgW + 1,
-                    height: h,
-                    child: Image.asset(
-                      '$mundo/fondo-viajera.jpg',
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                for (final p in _plats)
-                  if (sx(p.x + p.w) > -50 && sx(p.x) < _size.width + 50)
-                    Positioned(
-                      left: sx(p.x),
-                      top: p.y * h - 4,
-                      width: p.w * h,
-                      height: p.y == _ground ? h * (1 - _ground) + 8 : h * 0.07,
-                      child: spr(p.img, fit: BoxFit.fill),
-                    ),
-                Positioned(
-                  left: sx(_goalX) - h * 0.05,
-                  top: _ground * h - h * 0.3,
-                  width: h * 0.42,
-                  height: h * 0.3,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(child: spr('bandera')),
-                      Expanded(flex: 2, child: spr('carpa-llegada')),
-                    ],
-                  ),
-                ),
-                for (final t in _things)
-                  if (sx(t.x) > -60 && sx(t.x) < _size.width + 60)
-                    Builder(
-                      builder: (_) {
-                        final s =
-                            h *
-                            (t.kind == 'zorro'
-                                ? 0.13
-                                : (t.kind == 'tuna' ? 0.14 : 0.08));
-                        final name = t.kind == 'zorro'
-                            ? (t.dead >= 0
-                                  ? 'zorro-mareado'
-                                  : 'zorro-${1 + (_clock * 8).floor() % 3}')
-                            : t.kind;
-                        final bob = (t.kind == 'datiles' || t.kind == 'talento')
-                            ? math.sin(_clock * 5 + t.x) * 4
-                            : 0.0;
-                        return Positioned(
-                          left: sx(t.x) - s / 2,
-                          top: t.y * h - s + bob,
-                          width: s,
-                          height: s,
-                          child: spr(name),
-                        );
-                      },
-                    ),
-                Positioned(
-                  left: sx(_px) - h * 0.09,
-                  top:
-                      _py * h -
-                      h * 0.16 -
-                      (_onGround
-                          ? (math.sin(_clock * 18)).abs() * h * 0.012
-                          : 0),
-                  width: h * 0.18,
-                  height: h * 0.16,
-                  child: Opacity(
-                    opacity: _hurt > 0 && (_hurt * 10).floor().isEven
-                        ? 0.35
-                        : 1,
-                    child: SideSheep(
-                      characterId: c,
-                      t: _clock,
-                      pose: img == 'saltar' ? SidePose.jump : SidePose.run,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  top: 8,
-                  child: Row(
-                    children: [
-                      HeartsChip(_hearts),
-                      const Spacer(),
-                      HudChip(icon: spr('datiles'), text: '$_espigas'),
-                      const SizedBox(width: 6),
-                      HudChip(icon: spr('talento'), text: '$_talentos'),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  top: 50,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: (_px / _goalX).clamp(0.0, 1.0),
-                      minHeight: 8,
-                      backgroundColor: const Color(0x88FFFFFF),
-                      color: const Color(0xFF43A047),
-                    ),
-                  ),
-                ),
-                if (_bannerT > 0 && _banner != null) GameBanner(_banner!),
-              ],
+        final w = box.maxWidth;
+        final boxH = math.min(w * 0.95, box.maxHeight * 0.64);
+        _box = Size(w - 16, boxH);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [_skyTop[_cielo]!, _skyTop[_cielo]!, _soil[_base]!],
+              stops: const [0, 0.45, 0.55],
             ),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                child: Row(
+                  children: [
+                    HeartsChip(_hearts),
+                    const Spacer(),
+                    HudChip(icon: spr('datiles'), text: '$_espigas'),
+                    const SizedBox(width: 6),
+                    HudChip(icon: spr('talento'), text: '$_talentos'),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: (_px / _goalX).clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: const Color(0x88FFFFFF),
+                    color: const Color(0xFF43A047),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: SizedBox(width: w - 16, height: boxH, child: _world(c)),
+              ),
+              const Spacer(),
+              // Ovejitas que miran desde abajo, entre los controles.
+              SizedBox(
+                height: 54,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final (i, o) in const [
+                      'oveja-crema',
+                      'oveja-gris',
+                    ].indexed)
+                      Transform.translate(
+                        offset: Offset(
+                          0,
+                          -math.sin(_clock * 3 + i * 2).abs() * 4,
+                        ),
+                        child: Transform.flip(
+                          flipX: i == 1,
+                          child: spr(o, h: 46),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+                child: _controls(),
+              ),
+            ],
           ),
         );
       },

@@ -184,7 +184,20 @@ class _LaberintoGameState extends State<LaberintoGame>
     );
   }
 
-  void _setDir(_C d) {
+  /// Dirección del botón mantenido (null = suelto). Con botones, la
+  /// ovejita camina mientras se aprieta y se detiene al soltar.
+  _C? _held;
+  bool _auto = false;
+
+  void _hold(_C? d) {
+    if (_over || _intro) return;
+    _held = d;
+    _auto = false;
+    if (d != null) _setDir(d, auto: false);
+  }
+
+  void _setDir(_C d, {bool auto = true}) {
+    _auto = auto;
     _dir = d;
     if (d.$1 != 0) _face = d.$1.toDouble();
     if (_next == null) {
@@ -210,6 +223,14 @@ class _LaberintoGameState extends State<LaberintoGame>
       if (m.distance <= left) {
         _ovi = t;
         left -= m.distance;
+        if (!_auto) {
+          if (_held == null) {
+            _next = null;
+            break;
+          }
+          _dir = _held!;
+          if (_dir.$1 != 0) _face = _dir.$1.toDouble();
+        }
         final n = (_next!.$1 + _dir.$1, _next!.$2 + _dir.$2);
         _next = _free(n) ? n : null;
       } else {
@@ -217,6 +238,7 @@ class _LaberintoGameState extends State<LaberintoGame>
         left = 0;
       }
     }
+    if (_next == null && _held != null) _setDir(_held!, auto: false);
     final here = _cell(_ovi);
     final it = _items.remove(here);
     if (it != null) _espigas += it == 'lab-jarra' ? 2 : 1;
@@ -274,8 +296,8 @@ class _LaberintoGameState extends State<LaberintoGame>
         ),
         tips: const [
           (
-            Icons.touch_app_rounded,
-            'Toca un lugar y tu ovejita corre hasta ahí.',
+            Icons.gamepad_rounded,
+            'Mantén apretada una flecha para caminar; suéltala para parar.',
           ),
           (Icons.door_front_door_rounded, 'Llega a la salida con luz.'),
           (Icons.local_drink_rounded, 'Junta jarras y espigas en el camino.'),
@@ -312,7 +334,8 @@ class _LaberintoGameState extends State<LaberintoGame>
                   .min(box.maxWidth / _gw, box.maxHeight / _gh)
                   .floorToDouble();
               final moving = _next != null;
-              return Center(
+              return Align(
+                alignment: Alignment.topCenter,
                 child: GestureDetector(
                   onTapDown: (d) => _tapAt(d.localPosition, tile),
                   onPanEnd: (d) {
@@ -387,7 +410,45 @@ class _LaberintoGameState extends State<LaberintoGame>
             },
           ),
         ),
+        // Cruceta grande: mantener apretado camina, soltar se detiene.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 6, 0, 14),
+          child: SizedBox(
+            width: 230,
+            height: 200,
+            child: Stack(
+              children: [
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: _pad(Icons.arrow_upward_rounded, (0, -1)),
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _pad(Icons.arrow_downward_rounded, (0, 1)),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _pad(Icons.arrow_back_rounded, (-1, 0)),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _pad(Icons.arrow_forward_rounded, (1, 0)),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
+
+  Widget _pad(IconData icon, _C d) => HoldButton(
+    icon: icon,
+    size: 72,
+    color: const Color(0xFFD08A3C),
+    onDown: () => _hold(d),
+    onUp: () {
+      if (_held == d) _hold(null);
+    },
+  );
 }

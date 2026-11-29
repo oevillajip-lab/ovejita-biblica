@@ -420,3 +420,68 @@ class _Rain extends CustomPainter {
   @override
   bool shouldRepaint(covariant _Rain old) => true;
 }
+
+/// Botón redondo que avisa al apoyar y al soltar el dedo (para caminar
+/// mientras se mantiene apretado).
+class HoldButton extends StatefulWidget {
+  const HoldButton({
+    super.key,
+    required this.icon,
+    required this.onDown,
+    this.onUp,
+    this.color = const Color(0xFF5D7FA3),
+    this.big = false,
+    this.size,
+  });
+
+  final IconData icon;
+  final VoidCallback onDown;
+  final VoidCallback? onUp;
+  final Color color;
+  final bool big;
+  final double? size;
+
+  @override
+  State<HoldButton> createState() => _HoldButtonState();
+}
+
+class _HoldButtonState extends State<HoldButton> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down == v) return;
+    setState(() => _down = v);
+    v ? widget.onDown() : widget.onUp?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.size ?? (widget.big ? 78.0 : 66.0);
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down ? 0.9 : 1,
+        duration: const Duration(milliseconds: 80),
+        child: Container(
+          width: s,
+          height: s,
+          decoration: BoxDecoration(
+            color: widget.color,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x55000000),
+                blurRadius: 6,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(widget.icon, color: Colors.white, size: s * 0.5),
+        ),
+      ),
+    );
+  }
+}
