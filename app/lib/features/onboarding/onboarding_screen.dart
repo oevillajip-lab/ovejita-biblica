@@ -3,12 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/profile/age_group.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
 import 'steps/age_step.dart';
 import 'steps/variant_step.dart';
 import 'steps/name_step.dart';
+import 'steps/pin_step.dart';
 
-/// Creación del personaje en 3 pasos: rango de edad, ovejita u ovejito, y nombre.
+/// Creación del personaje: rango de edad, ovejita u ovejito, nombre y, en
+/// perfiles de niños, un PIN de adulto.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.state});
 
@@ -23,6 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   AgeGroup? _ageGroup;
   String _characterId = 'ovejita';
   String _name = '';
+  String? _pin;
   bool _saving = false;
   String? _error;
 
@@ -32,14 +38,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _error = widget.state.error;
   }
 
+  /// Los perfiles de niños suman el paso del PIN de adulto.
+  int get _lastStep => (_ageGroup?.isKid ?? false) ? 3 : 2;
+
   bool get _canContinue => switch (_step) {
-        0 => _ageGroup != null,
-        1 => true,
-        _ => _name.trim().isNotEmpty,
-      };
+    0 => _ageGroup != null,
+    1 => true,
+    2 => _name.trim().isNotEmpty,
+    _ => _pin != null,
+  };
 
   Future<void> _next() async {
-    if (_step < 2) {
+    if (_step < _lastStep) {
       setState(() => _step++);
       return;
     }
@@ -52,9 +62,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ageGroup: _ageGroup!,
         mascotName: _name,
         characterId: _characterId,
+        parentalPin: (_ageGroup?.isKid ?? false) ? _pin : null,
       );
     } catch (_) {
-      setState(() => _error = 'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.');
+      setState(
+        () => _error = 'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.',
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -66,7 +79,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = AppTheme.forAgeGroup(_ageGroup ?? widget.state.ageGroup);
 
     final steps = [
-      AgeStep(selected: _ageGroup, onSelected: (g) => setState(() => _ageGroup = g)),
+      AgeStep(
+        selected: _ageGroup,
+        onSelected: (g) => setState(() => _ageGroup = g),
+      ),
       VariantStep(
         selected: _characterId,
         onSelected: (id) => setState(() => _characterId = id),
@@ -76,39 +92,62 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         initialName: _name,
         onChanged: (v) => setState(() => _name = v),
       ),
+      PinStep(onChanged: (v) => setState(() => _pin = v)),
     ];
 
-    return Theme(
-      data: theme,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: _step > 0
-              ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => setState(() => _step--))
-              : null,
-          title: _StepDots(current: _step, total: steps.length),
-          actions: [
-            TextButton(onPressed: widget.state.auth.signOut, child: const Text('Salir')),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(child: steps[_step]),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error)),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: OutlinedButton(
-                  onPressed: _canContinue && !_saving ? _next : null,
-                  child: _saving
-                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(_step < 2 ? 'Siguiente' : '¡Listo!'),
-                ),
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _step > 0) setState(() => _step--);
+      },
+      child: Theme(
+        data: theme,
+        child: Scaffold(
+          appBar: AppBar(
+            leading: _step > 0
+                ? IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => setState(() => _step--),
+                  )
+                : null,
+            title: _StepDots(current: _step, total: _lastStep + 1),
+            actions: [
+              TextButton(
+                onPressed: widget.state.auth.signOut,
+                child: const Text('Salir'),
               ),
             ],
+          ),
+          extendBodyBehindAppBar: true,
+          body: AppBackground(
+            showHills: false,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(child: steps[_step]),
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.error),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: AppButton(
+                      label: _step < _lastStep ? 'Siguiente' : '¡Listo!',
+                      color: _step < _lastStep
+                          ? PlayfulColors.blue
+                          : PlayfulColors.green,
+                      busy: _saving,
+                      onPressed: _canContinue ? _next : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

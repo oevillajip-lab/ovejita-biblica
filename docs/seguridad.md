@@ -16,4 +16,5 @@ La protección real la dan las **reglas RLS (Row Level Security)**: cada tabla d
 3. **Las respuestas correctas de los duelos no se mandan al teléfono** antes de responder. El servidor las compara.
 4. **Cada usuario solo ve y edita sus propios datos** (perfil, ovejita, progreso). Las tablas de configuración (`app_config`, `games`, `characters`) son de solo lectura para la app; solo se editan desde el panel de Supabase.
 5. **Menores de edad:** se piden los mínimos datos posibles, sin chat libre (solo mensajes predefinidos), y la cuenta de un niño la crea un adulto. Revisar las reglas de Google Play (Families) y del App Store (Kids) antes de publicar.
-6. **Si una clave se filtra:** rotarla en el panel de Supabase, actualizar los secretos del servidor y publicar una versión nueva si era la publicable.
+6. **PIN de adulto:** se guarda cifrado (bcrypt) en una tabla que la app no puede leer. Cambiar el rango de edad solo se puede con la función del servidor `change_age_group`, que pide el PIN; 5 errores bloquean 10 minutos. Si se olvida, se crea uno nuevo después de volver a iniciar sesión (dentro de 10 minutos).
+7. **Si una clave se filtra:** rotarla en el panel de Supabase, actualizar los secretos del servidor y publicar una versión nueva si era la publicable.

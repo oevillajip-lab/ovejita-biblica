@@ -18,10 +18,12 @@ class ProfileRepository {
     return row == null ? null : PlayerProfile.fromRow(row);
   }
 
-  Future<PlayerProfile> save(PlayerProfile profile) async {
+  /// Crea el perfil. El rango de edad después solo se cambia con
+  /// `ParentalControlService.changeAgeGroup` (pide el PIN si existe).
+  Future<PlayerProfile> create(PlayerProfile profile) async {
     final row = await _client
         .from('profiles')
-        .upsert(profile.toRow())
+        .insert(profile.toRow())
         .select()
         .single();
     return PlayerProfile.fromRow(row);

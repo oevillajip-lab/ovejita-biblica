@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mascot/mascot_mood.dart';
 import '../profile/age_group.dart';
 
 /// Contrato que cumple todo minijuego.
@@ -18,6 +19,9 @@ abstract class GameModule {
 
   /// Ícono del menú, dentro de assets/icons/.
   String get iconAsset;
+
+  /// Expresión del personaje en la tarjeta del menú.
+  MascotMood get cardMood => MascotMood.playing;
 
   /// Rangos de edad para los que el juego está pensado.
   Set<AgeGroup> get supportedAgeGroups;

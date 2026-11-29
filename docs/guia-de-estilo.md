@@ -1,6 +1,13 @@
 # Guía de estilo
 
-Estilo general: **claro, limpio y minimalista**, con detalles dorados finos. Alegre en el perfil de niños, sobrio y elegante en el de adultos.
+La app tiene **dos estilos** y cambia sola según el rango de edad del perfil:
+
+| Estilo | Rangos de edad | Cómo se ve |
+| --- | --- | --- |
+| **Colorido** | 3 a 6 y 7 a 11 años | Escena animada de fondo (cielo, sol o luna, nubes, pajaritos, mariposas, pasto), botones gruesos de colores con contorno oscuro, títulos con letras de colores, Fredoka |
+| **Minimalista** | 12 a 17 y adultos | Fondo blanco, detalles dorados finos, tarjetas sobrias, Roboto |
+
+Lo que sigue en esta guía (colores claros, dorado, íconos de línea) es el estilo **minimalista**. El colorido está al final.
 
 Los valores exactos están en [`design/tokens.json`](../design/tokens.json) y en código en `app/lib/core/theme/`. Si se cambia un color o una tipografía, se cambia en esos dos lugares y en ningún otro.
 
@@ -53,3 +60,14 @@ Reglas:
 - Bordes redondeados de 16 px.
 - Botón principal: fondo blanco, borde dorado de 1,5 px, texto oscuro. Al tocarlo, el fondo pasa a `goldSoft`.
 - En el perfil de niños los botones son más grandes (mínimo 64 px de alto) y llevan ícono además del texto.
+
+## Estilo colorido (niños)
+
+- **Fondo:** escena animada en `app/lib/core/ui/app_background.dart`. De día (6:00 a 18:59, hora del teléfono): cielo celeste, sol con cara, nubes que pasan, pajaritos y mariposas. De noche: cielo azul oscuro, luna, estrellas que titilan y luciérnagas.
+- **Botones** (`AppButton`): de color, contorno oscuro de 3 px, esquinas de 24 px, sombra sólida abajo que se "hunde" al tocar, texto blanco con contorno.
+- **Tarjetas de juegos** (`GameCard`): grandes, de color, con el personaje en la expresión del juego.
+- **Botones redondos** (`RoundIconButton`): atrás en naranja, inicio en verde, ajustes en azul.
+- **Títulos** (`PlayfulTitle`): cada letra de un color con contorno oscuro.
+- **Colores:** amarillo `#FFC93C`, naranja `#FF9F43`, azul `#4DB6EA`, rojo `#F2645A`, verde `#6BCB4B`, violeta `#A87BF0`, contorno `#2E2A28`.
+
+Las pantallas usan siempre estos componentes: se dibujan coloridos o minimalistas solos según el perfil, así que no hay que programar cada pantalla dos veces.

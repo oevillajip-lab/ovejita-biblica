@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/profile/age_group.dart';
+import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/ui/pin_field.dart';
 
-/// Ajustes de la cuenta: cerrar sesión y borrar la cuenta.
-/// Borrar la cuenta desde la app es obligatorio para publicar en el App Store.
+/// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
+/// y borrar la cuenta (obligatorio para publicar en el App Store).
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.state});
 
@@ -17,6 +20,118 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
+  bool? _hasPin;
+
+  ParentalControlService get _parental => widget.state.parental;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPin();
+  }
+
+  Future<void> _loadPin() async {
+    try {
+      final has = await _parental.hasPin();
+      if (mounted) setState(() => _hasPin = has);
+    } catch (_) {
+      if (mounted) setState(() => _hasPin = null);
+    }
+  }
+
+  void _toast(String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> _changeAge() async {
+    final current = widget.state.ageGroup;
+    final chosen = await showModalBottomSheet<AgeGroup>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('¿Quién va a jugar?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            ),
+            for (final g in AgeGroup.values)
+              ListTile(
+                title: Text(g.label),
+                trailing: g == current ? const Icon(Icons.check, color: AppColors.gold) : null,
+                onTap: () => Navigator.pop(context, g),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || chosen == current || !mounted) return;
+
+    String? pin;
+    if (_hasPin ?? true) {
+      pin = await askParentalPin(context, message: 'Para cambiar la edad, un adulto tiene que escribir el PIN.');
+      if (pin == null || !mounted) return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      final result = await _parental.changeAgeGroup(chosen, pin: pin);
+      if (!result.ok) {
+        _toast(result.message);
+        return;
+      }
+      await widget.state.reloadProfile();
+      _toast('Listo: ahora el juego está pensado para "${chosen.label}".');
+    } catch (e) {
+      _toast(friendlyAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _createOrResetPin({required bool reset}) async {
+    final pin = TextEditingController();
+    final repeat = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(reset ? 'Crear un PIN nuevo' : 'Crear PIN de adulto'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (reset)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('Solo funciona si iniciaste sesión hace menos de 10 minutos.'),
+              ),
+            PinField(controller: pin, label: 'PIN', autofocus: true),
+            const SizedBox(height: 12),
+            PinField(controller: repeat, label: 'Repetir PIN'),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () {
+              if (pin.text.length == 4 && pin.text == repeat.text) Navigator.pop(context, pin.text);
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (value == null) return;
+    setState(() => _busy = true);
+    try {
+      final result = reset ? await _parental.resetPin(value) : await _parental.createPin(value);
+      _toast(result.ok ? 'PIN guardado.' : result.message);
+      await _loadPin();
+    } catch (e) {
+      _toast(friendlyAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _signOut() async {
     await widget.state.auth.signOut();
@@ -28,9 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Borrar tu cuenta?'),
-        content: const Text(
-          'Se borrarán tu ovejita, tus Pasos y todo tu progreso. Esto no se puede deshacer.',
-        ),
+        content: const Text('Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           TextButton(
@@ -47,10 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await widget.state.auth.deleteAccount();
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
-      }
+      _toast(friendlyAuthError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -59,24 +169,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final email = widget.state.auth.currentUser?.email;
+    final age = widget.state.ageGroup;
     return Scaffold(
       appBar: AppBar(title: const Text('Ajustes')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          if (email != null) ...[
-            Text('Cuenta', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Text(email, style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 32),
+      body: AbsorbPointer(
+        absorbing: _busy,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            if (email != null)
+              ListTile(
+                leading: const Icon(Icons.person_outline, color: AppColors.gold),
+                title: const Text('Cuenta'),
+                subtitle: Text(email),
+              ),
+            ListTile(
+              leading: const Icon(Icons.cake_outlined, color: AppColors.gold),
+              title: const Text('Edad del jugador'),
+              subtitle: Text(age.label),
+              trailing: const Icon(Icons.lock_outline, size: 18, color: AppColors.textSecondary),
+              onTap: _changeAge,
+            ),
+            ListTile(
+              leading: const Icon(Icons.pin_outlined, color: AppColors.gold),
+              title: const Text('PIN de adulto'),
+              subtitle: Text(switch (_hasPin) {
+                true => 'Activo',
+                false => 'Sin PIN: cualquiera puede cambiar la edad',
+                null => 'Cargando...',
+              }),
+              onTap: _hasPin == false ? () => _createOrResetPin(reset: false) : null,
+              trailing: _hasPin == true
+                  ? TextButton(onPressed: () => _createOrResetPin(reset: true), child: const Text('Olvidé el PIN'))
+                  : null,
+            ),
+            const Divider(height: 32),
+            ListTile(
+              leading: const Icon(Icons.logout, color: AppColors.gold),
+              title: const Text('Cerrar sesión'),
+              onTap: _signOut,
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: AppColors.error),
+              title: const Text('Borrar mi cuenta', style: TextStyle(color: AppColors.error)),
+              onTap: _deleteAccount,
+            ),
           ],
-          OutlinedButton(onPressed: _busy ? null : _signOut, child: const Text('Cerrar sesión')),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: _busy ? null : _deleteAccount,
-            child: const Text('Borrar mi cuenta', style: TextStyle(color: AppColors.error)),
-          ),
-        ],
+        ),
       ),
     );
   }

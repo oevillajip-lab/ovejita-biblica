@@ -10,6 +10,7 @@ import 'config/remote_config.dart';
 import 'mascot/mascot.dart';
 import 'mascot/mascot_repository.dart';
 import 'profile/age_group.dart';
+import 'profile/parental_control_service.dart';
 import 'profile/player_profile.dart';
 import 'profile/profile_repository.dart';
 
@@ -36,11 +37,15 @@ class AppState extends ChangeNotifier {
     required this.config,
     CharacterRepository characterRepository = const CharacterRepository(),
   })  : auth = AuthService(client),
+        parental = ParentalControlService(client),
         _profiles = ProfileRepository(client),
         _mascots = MascotRepository(client),
         _characters = characterRepository;
 
   final AuthService auth;
+
+  /// PIN de adulto (protege el cambio de rango de edad).
+  final ParentalControlService parental;
   final RemoteConfig config;
   final ProfileRepository _profiles;
   final MascotRepository _mascots;
@@ -103,19 +108,29 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Guarda el perfil y crea la mascota al terminar los pasos de creación.
+  /// Guarda el perfil, crea la mascota y, si se eligió, el PIN de adulto al
+  /// terminar los pasos de creación.
   Future<void> completeOnboarding({
     required AgeGroup ageGroup,
     required String mascotName,
     required String characterId,
+    String? parentalPin,
     Map<String, String> accessories = const {},
   }) async {
     final user = auth.currentUser;
     if (user == null) return;
 
-    _profile = await _profiles.save(
-      PlayerProfile(userId: user.id, ageGroup: ageGroup),
-    );
+    final existing = await _profiles.fetch(user.id);
+    if (existing == null) {
+      _profile = await _profiles.create(PlayerProfile(userId: user.id, ageGroup: ageGroup));
+    } else if (existing.ageGroup != ageGroup) {
+      // Un perfil a medio crear: se corrige por la función del servidor.
+      await parental.changeAgeGroup(ageGroup);
+      _profile = await _profiles.fetch(user.id);
+    } else {
+      _profile = existing;
+    }
+
     _mascot = await _mascots.fetch(user.id) ??
         await _mascots.create(Mascot(
           userId: user.id,
@@ -123,7 +138,20 @@ class AppState extends ChangeNotifier {
           name: mascotName.trim(),
           equippedAccessories: accessories,
         ));
+
+    if (parentalPin != null && !await parental.hasPin()) {
+      await parental.createPin(parentalPin);
+    }
     _setStage(AppStage.ready);
+  }
+
+  /// Vuelve a leer el perfil (por ejemplo, después de cambiar el rango de
+  /// edad). La app cambia de estilo si pasó de niño a grande o al revés.
+  Future<void> reloadProfile() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    _profile = await _profiles.fetch(user.id);
+    notifyListeners();
   }
 
   void _setStage(AppStage stage) {

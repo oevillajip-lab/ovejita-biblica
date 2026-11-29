@@ -2,11 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/playful_title.dart';
 import '../mascot/mascot_avatar.dart';
 import 'email_auth_screen.dart';
 
-/// Primera pantalla: la ovejita saluda y se elige cómo entrar.
+/// Primera pantalla: la ovejita y el ovejito saludan y se elige cómo entrar.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, required this.state});
 
@@ -25,8 +30,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       await widget.state.auth.signInWithGoogle();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -41,47 +45,71 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
+    final playful = AppStyleData.of(context).isPlayful;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-          child: Column(
-            children: [
-              const Spacer(),
-              const MascotAvatar(size: 170),
-              const SizedBox(height: 24),
-              Text('¡Hola!', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Text(
-                'Cuida a tu ovejita mientras recorres la Biblia.',
-                textAlign: TextAlign.center,
-                style: text.bodyLarge?.copyWith(color: AppColors.textSecondary),
+      body: AppBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight - 32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(height: 8),
+                    const PlayfulTitle('Ovejita\nBíblica', size: 52),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        MascotAvatar(characterId: 'ovejito', mood: MascotMood.greeting, size: box.maxWidth * 0.36),
+                        MascotAvatar(characterId: 'ovejita', mood: MascotMood.happy, size: box.maxWidth * 0.36),
+                      ],
+                    ),
+                    Text(
+                      'Cuida a tu ovejita mientras recorres la Biblia.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: playful ? Colors.white : AppColors.textSecondary,
+                        shadows: playful
+                            ? const [Shadow(color: PlayfulColors.outline, offset: Offset(0, 1.5), blurRadius: 2)]
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    AppButton(
+                      label: 'Continuar con Google',
+                      color: PlayfulColors.yellow,
+                      icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w800)),
+                      busy: _busy,
+                      onPressed: _google,
+                    ),
+                    const SizedBox(height: 12),
+                    AppButton(
+                      label: 'Crear cuenta con correo',
+                      color: PlayfulColors.blue,
+                      onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signUp),
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signIn),
+                      child: Text(
+                        'Ya tengo cuenta',
+                        style: TextStyle(fontSize: 17, color: playful ? PlayfulColors.outline : AppColors.gold),
+                      ),
+                    ),
+                    Text(
+                      'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: playful ? PlayfulColors.outline : AppColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _google,
-                icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.gold)),
-                label: const Text('Continuar con Google'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signUp),
-                child: const Text('Crear cuenta con correo'),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signIn),
-                child: const Text('Ya tengo cuenta'),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
+            ),
           ),
         ),
       ),

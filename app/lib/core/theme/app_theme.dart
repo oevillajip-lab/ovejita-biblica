@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../profile/age_group.dart';
 import 'app_colors.dart';
+import 'app_style.dart';
 import 'app_typography.dart';
 
 /// Tema de la app. Claro, minimalista y con detalles dorados finos.
@@ -30,11 +31,12 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      extensions: [AppStyleData(AppStyle.forAgeGroup(group))],
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: AppTypography.familyFor(group),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: isKid ? Colors.transparent : AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: true,
