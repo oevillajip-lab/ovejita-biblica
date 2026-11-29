@@ -16,7 +16,7 @@ import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
 import '../achievements/achievements_screen.dart';
-import '../adventure/adventure_screen.dart';
+import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
 import '../profile/profile_screen.dart';
 import '../roulette/roulette_screen.dart';
@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         subtitle: 'El mapa de la Biblia',
                         icon: Icons.map_rounded,
                         color: PlayfulColors.orange,
-                        onTap: () => _open(const AdventureScreen()),
+                        onTap: () => _open(const WorldMapScreen()),
                       ),
                       if (trivia != null) ...[
                         _ModeTile(

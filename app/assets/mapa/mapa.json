@@ -51,7 +51,13 @@
      "x": 0.5,
      "y": 0.2454
     }
-   ]
+   ],
+   "general": {
+    "x": 0.8333,
+    "y": 0.327,
+    "etiqueta": "Edén",
+    "lado": "bottom"
+   }
   },
   {
    "id": "diluvio",
@@ -103,7 +109,13 @@
      "x": 0.4987,
      "y": 0.2327
     }
-   ]
+   ],
+   "general": {
+    "x": 0.8594,
+    "y": 0.1417,
+    "etiqueta": "Ararat",
+    "lado": "bottom"
+   }
   },
   {
    "id": "abraham",
@@ -155,7 +167,13 @@
      "x": 0.5004,
      "y": 0.0786
     }
-   ]
+   ],
+   "general": {
+    "x": 0.6771,
+    "y": 0.4215,
+    "etiqueta": "Camino de Abraham",
+    "lado": "right"
+   }
   },
   {
    "id": "egipto",
@@ -207,7 +225,13 @@
      "x": 0.5004,
      "y": 0.0191
     }
-   ]
+   ],
+   "general": {
+    "x": 0.1042,
+    "y": 0.6359,
+    "etiqueta": "Egipto",
+    "lado": "bottom"
+   }
   },
   {
    "id": "sinai",
@@ -266,7 +290,13 @@
      "x": 0.5065,
      "y": 0.3558
     }
-   ]
+   ],
+   "general": {
+    "x": 0.4062,
+    "y": 0.6868,
+    "etiqueta": "Monte Sinaí",
+    "lado": "bottom"
+   }
   },
   {
    "id": "desierto",
@@ -318,7 +348,13 @@
      "x": 0.5321,
      "y": 0.2783
     }
-   ]
+   ],
+   "general": {
+    "x": 0.3672,
+    "y": 0.6119,
+    "etiqueta": "Desierto",
+    "lado": "left"
+   }
   },
   {
    "id": "jerico",
@@ -363,7 +399,13 @@
      "x": 0.5009,
      "y": 0.1068
     }
-   ]
+   ],
+   "general": {
+    "x": 0.6224,
+    "y": 0.4855,
+    "etiqueta": "Jericó",
+    "lado": "right"
+   }
   },
   {
    "id": "david",
@@ -408,7 +450,13 @@
      "x": 0.2487,
      "y": 0.3452
     }
-   ]
+   ],
+   "general": {
+    "x": 0.4792,
+    "y": 0.5124,
+    "etiqueta": "Jerusalén (David)",
+    "lado": "left"
+   }
   },
   {
    "id": "belen",
@@ -453,7 +501,13 @@
      "x": 0.4463,
      "y": 0.3623
     }
-   ]
+   ],
+   "general": {
+    "x": 0.4688,
+    "y": 0.5741,
+    "etiqueta": "Belén",
+    "lado": "left"
+   }
   },
   {
    "id": "galilea",
@@ -505,7 +559,13 @@
      "x": 0.4952,
      "y": 0.249
     }
-   ]
+   ],
+   "general": {
+    "x": 0.5599,
+    "y": 0.4157,
+    "etiqueta": "Galilea",
+    "lado": "right"
+   }
   },
   {
    "id": "pascua",
@@ -550,7 +610,13 @@
      "x": 0.4937,
      "y": 0.2454
     }
-   ]
+   ],
+   "general": {
+    "x": 0.5469,
+    "y": 0.5196,
+    "etiqueta": "Jerusalén (Pascua)",
+    "lado": "right"
+   }
   },
   {
    "id": "pablo",
@@ -559,7 +625,68 @@
    "imagen": null,
    "ancho": 1080,
    "alto": 0,
-   "paradas": []
+   "paradas": [],
+   "general": {
+    "x": 0.2148,
+    "y": 0.3983,
+    "etiqueta": "Viajes de Pablo",
+    "lado": "bottom"
+   }
   }
- ]
+ ],
+ "general": {
+  "imagen": "assets/mapa/general.webp",
+  "ancho": 768,
+  "alto": 1376,
+  "rotulos": [
+   {
+    "texto": "Mar Negro",
+    "x": 0.52,
+    "y": 0.045,
+    "agua": true
+   },
+   {
+    "texto": "Asia Menor",
+    "x": 0.42,
+    "y": 0.19,
+    "agua": false
+   },
+   {
+    "texto": "Mar Mediterráneo",
+    "x": 0.22,
+    "y": 0.47,
+    "agua": true
+   },
+   {
+    "texto": "Mesopotamia",
+    "x": 0.83,
+    "y": 0.27,
+    "agua": false
+   },
+   {
+    "texto": "Egipto",
+    "x": 0.17,
+    "y": 0.75,
+    "agua": false
+   },
+   {
+    "texto": "Río Nilo",
+    "x": 0.27,
+    "y": 0.86,
+    "agua": true
+   },
+   {
+    "texto": "Arabia",
+    "x": 0.78,
+    "y": 0.72,
+    "agua": false
+   },
+   {
+    "texto": "Mar Rojo",
+    "x": 0.63,
+    "y": 0.9,
+    "agua": true
+   }
+  ]
+ }
 }

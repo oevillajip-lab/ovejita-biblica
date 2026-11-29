@@ -16,7 +16,10 @@ import 'adventure_map.dart';
 /// zona por zona. Cada parada es una historia; al completarla se abre la
 /// siguiente.
 class AdventureScreen extends StatefulWidget {
-  const AdventureScreen({super.key});
+  const AdventureScreen({super.key, this.initialZone});
+
+  /// Zona a mostrar al abrir (si no, la parada actual).
+  final int? initialZone;
 
   @override
   State<AdventureScreen> createState() => _AdventureScreenState();
@@ -49,6 +52,16 @@ class _AdventureScreenState extends State<AdventureScreen>
       if (!_scroll.hasClients) return;
       var offset = 0.0;
       var remaining = done;
+      final target = widget.initialZone;
+      if (target != null && target != map.currentZone(done)) {
+        for (var i = 0; i < target; i++) {
+          final z = map.zones[i];
+          offset +=
+              _bannerHeight + (z.ready ? width * z.height / z.width : 160.0);
+        }
+        _scroll.jumpTo(math.min(offset, _scroll.position.maxScrollExtent));
+        return;
+      }
       for (final z in map.zones) {
         final h = z.ready ? width * z.height / z.width : 160.0;
         offset += _bannerHeight;
