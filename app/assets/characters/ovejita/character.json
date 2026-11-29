@@ -29,5 +29,30 @@
     "eyelashes": true,
     "cheeks": true,
     "eyebrows": false
+  },
+  "rig": {
+    "canvas": {
+      "w": 900,
+      "h": 1260
+    },
+    "body_offset_y": 40,
+    "face_folder": "assets/characters/ovejita/cara",
+    "mouths_folder": "assets/characters/comun/bocas",
+    "symbols_folder": "assets/characters/comun/simbolos",
+    "eyes": {
+      "center_y": 440,
+      "scale": 1.1111
+    },
+    "mouth": {
+      "center_y": 540,
+      "scale": 0.8
+    },
+    "brows": null,
+    "head_wool_replacement": null,
+    "symbol": {
+      "center_x": 760,
+      "center_y": 170,
+      "scale": 0.8
+    }
   }
 }

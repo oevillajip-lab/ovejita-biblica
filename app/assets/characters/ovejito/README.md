@@ -7,4 +7,4 @@ Variante masculina. Usa el mismo cuerpo que la ovejita (`../ovejita/piezas/`) y 
 - Ojos **sin pestañas**.
 - **Sin** mejillas rosadas.
 
-Pendiente: mechón, cejas y ojos (hoja 3).
+Piezas en `cara/` (recortadas de `referencia/hoja-cara-ovejito-v1.jpg`).

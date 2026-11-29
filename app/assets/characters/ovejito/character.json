@@ -29,5 +29,33 @@
     "eyelashes": false,
     "cheeks": false,
     "eyebrows": true
+  },
+  "rig": {
+    "canvas": {
+      "w": 900,
+      "h": 1260
+    },
+    "body_offset_y": 40,
+    "face_folder": "assets/characters/ovejito/cara",
+    "mouths_folder": "assets/characters/comun/bocas",
+    "symbols_folder": "assets/characters/comun/simbolos",
+    "eyes": {
+      "center_y": 440,
+      "scale": 1.0499
+    },
+    "mouth": {
+      "center_y": 540,
+      "scale": 0.8
+    },
+    "brows": {
+      "center_y": 355,
+      "scale": 1.0499
+    },
+    "head_wool_replacement": "assets/characters/ovejito/cara/mechon.png",
+    "symbol": {
+      "center_x": 760,
+      "center_y": 170,
+      "scale": 0.8
+    }
   }
 }

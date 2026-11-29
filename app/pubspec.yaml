@@ -24,7 +24,11 @@ flutter:
   assets:
     - assets/characters/ovejita/
     - assets/characters/ovejita/piezas/
+    - assets/characters/ovejita/cara/
     - assets/characters/ovejito/
+    - assets/characters/ovejito/cara/
+    - assets/characters/comun/bocas/
+    - assets/characters/comun/simbolos/
     - assets/icons/
 
   fonts:

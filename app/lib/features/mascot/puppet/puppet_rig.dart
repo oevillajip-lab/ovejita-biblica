@@ -1,0 +1,158 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+/// Una pieza del cuerpo con su posición en el lienzo.
+class RigLayer {
+  const RigLayer({required this.id, required this.rect, this.onlyFor});
+
+  final String id;
+  final Rect rect;
+
+  /// Si no es null, la pieza solo se dibuja en ese personaje (p. ej. las
+  /// mejillas rosadas, solo en la ovejita).
+  final String? onlyFor;
+}
+
+/// Posición y escala de un grupo de piezas de la cara.
+class FaceSlot {
+  const FaceSlot({required this.centerX, required this.centerY, required this.scale});
+
+  final double centerX;
+  final double centerY;
+  final double scale;
+
+  static FaceSlot? fromJson(Map<String, dynamic>? json, {double defaultX = 450}) {
+    if (json == null) return null;
+    return FaceSlot(
+      centerX: (json['center_x'] as num?)?.toDouble() ?? defaultX,
+      centerY: (json['center_y'] as num).toDouble(),
+      scale: (json['scale'] as num).toDouble(),
+    );
+  }
+}
+
+/// Todo lo necesario para armar un personaje por capas: piezas del cuerpo,
+/// carpetas de la cara y dónde va cada cosa. Se arma a partir de
+/// `character.json`, `piezas/armado.json` y los `partes.json` de cada carpeta,
+/// así que cambiar de personaje es cambiar de carpeta, no de código.
+class PuppetRig {
+  PuppetRig({
+    required this.characterId,
+    required this.canvas,
+    required this.piecesFolder,
+    required this.layers,
+    required this.faceFolder,
+    required this.mouthsFolder,
+    required this.symbolsFolder,
+    required this.faceSizes,
+    required this.mouthSizes,
+    required this.symbolSizes,
+    required this.eyes,
+    required this.mouth,
+    required this.symbol,
+    this.brows,
+    this.headWoolReplacement,
+  });
+
+  final String characterId;
+  final Size canvas;
+  final String piecesFolder;
+  final List<RigLayer> layers;
+  final String faceFolder;
+  final String mouthsFolder;
+  final String symbolsFolder;
+  final Map<String, Size> faceSizes;
+  final Map<String, Size> mouthSizes;
+  final Map<String, Size> symbolSizes;
+  final FaceSlot eyes;
+  final FaceSlot mouth;
+  final FaceSlot symbol;
+  final FaceSlot? brows;
+  final String? headWoolReplacement;
+
+  bool get hasBrows => brows != null;
+
+  String piece(String id) => '$piecesFolder/$id.png';
+  String face(String name) => '$faceFolder/$name.png';
+  String mouthAsset(String name) => '$mouthsFolder/$name.png';
+  String symbolAsset(String name) => '$symbolsFolder/$name.png';
+
+  /// Todas las imágenes que puede usar, para cargarlas antes y evitar
+  /// parpadeos al cambiar de expresión.
+  Iterable<String> get allAssets sync* {
+    for (final l in layers) {
+      yield piece(l.id);
+    }
+    if (headWoolReplacement != null) yield headWoolReplacement!;
+    for (final n in faceSizes.keys) {
+      yield face(n);
+    }
+    for (final n in mouthSizes.keys) {
+      yield mouthAsset(n);
+    }
+    for (final n in symbolSizes.keys) {
+      yield symbolAsset(n);
+    }
+  }
+
+  static final _cache = <String, Future<PuppetRig>>{};
+
+  static Future<PuppetRig> load(String characterId, {AssetBundle? bundle}) =>
+      _cache.putIfAbsent(characterId, () => _load(characterId, bundle ?? rootBundle));
+
+  static Future<PuppetRig> _load(String characterId, AssetBundle bundle) async {
+    Future<Map<String, dynamic>> json(String path) async =>
+        jsonDecode(await bundle.loadString(path)) as Map<String, dynamic>;
+    Future<Map<String, Size>> sizes(String folder) async {
+      final data = await json('$folder/partes.json');
+      return data.map((k, v) {
+        final wh = (v as List<dynamic>).cast<num>();
+        return MapEntry(k, Size(wh[0].toDouble(), wh[1].toDouble()));
+      });
+    }
+
+    final character = await json('assets/characters/$characterId/character.json');
+    final rig = character['rig'] as Map<String, dynamic>;
+    final piecesFolder = character['pieces_folder'] as String;
+    final armado = await json('$piecesFolder/armado.json');
+    final offsetY = (rig['body_offset_y'] as num?)?.toDouble() ?? 0;
+    final canvas = rig['canvas'] as Map<String, dynamic>;
+
+    final layers = [
+      for (final l in (armado['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
+        RigLayer(
+          id: l['id'] as String,
+          rect: Rect.fromLTWH(
+            (l['x'] as num).toDouble(),
+            (l['y'] as num).toDouble() + offsetY,
+            (l['w'] as num).toDouble(),
+            (l['h'] as num).toDouble(),
+          ),
+          onlyFor: l['solo'] as String?,
+        ),
+    ];
+
+    final faceFolder = rig['face_folder'] as String;
+    final mouthsFolder = rig['mouths_folder'] as String;
+    final symbolsFolder = rig['symbols_folder'] as String;
+
+    return PuppetRig(
+      characterId: characterId,
+      canvas: Size((canvas['w'] as num).toDouble(), (canvas['h'] as num).toDouble()),
+      piecesFolder: piecesFolder,
+      layers: layers,
+      faceFolder: faceFolder,
+      mouthsFolder: mouthsFolder,
+      symbolsFolder: symbolsFolder,
+      faceSizes: await sizes(faceFolder),
+      mouthSizes: await sizes(mouthsFolder),
+      symbolSizes: await sizes(symbolsFolder),
+      eyes: FaceSlot.fromJson(rig['eyes'] as Map<String, dynamic>)!,
+      mouth: FaceSlot.fromJson(rig['mouth'] as Map<String, dynamic>)!,
+      symbol: FaceSlot.fromJson(rig['symbol'] as Map<String, dynamic>)!,
+      brows: FaceSlot.fromJson(rig['brows'] as Map<String, dynamic>?),
+      headWoolReplacement: rig['head_wool_replacement'] as String?,
+    );
+  }
+}

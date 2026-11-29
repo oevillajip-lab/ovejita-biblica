@@ -1,0 +1,26 @@
+{
+  "ojos-abiertos": [
+    351,
+    128
+  ],
+  "ojos-cerrados": [
+    370,
+    61
+  ],
+  "ojos-dormidos": [
+    348,
+    194
+  ],
+  "ojos-felices": [
+    347,
+    68
+  ],
+  "ojos-sorprendidos": [
+    361,
+    208
+  ],
+  "ojos-tristes": [
+    333,
+    146
+  ]
+}
