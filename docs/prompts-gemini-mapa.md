@@ -178,3 +178,23 @@ Adjuntar la imagen que salió (sin la de referencia) y pedir:
 ```
 Edita esta imagen: borra TODOS los textos, letras y números y rellena esos lugares con el mismo fondo de alrededor (agua, tierra o montaña), sin cambiar nada más del mapa.
 ```
+
+## Mapa ampliado de Canaán
+
+Se abre al tocar Canaán en el mapa general. Adjuntar `estilo-para-gemini.jpg` y el mapa general (`app/assets/mapa/referencia/00-general-original.jpg`) para que combinen.
+
+```
+IMPORTANTE: es un MAPA MUDO. No escribas ninguna palabra, letra ni número en ninguna parte de la imagen.
+
+Con el mismo estilo y los mismos colores de los mapas adjuntos (cartoon tierno, contorno marrón oscuro grueso, colores pastel suaves), dibuja un mapa AMPLIADO de la tierra de Canaán en tiempos de la Biblia, como si hiciéramos zoom en el mapa general. Formato VERTICAL 9:16, máxima resolución, vista desde arriba, norte arriba, sin marco.
+Geografía: a la izquierda la costa del mar Mediterráneo con olitas; arriba al centro el mar de Galilea (lago con forma de arpa); el río Jordán baja serpenteando desde el lago hasta el mar Muerto, que está abajo a la derecha (lago alargado); a la derecha del Jordán, colinas y desierto; en el centro, colinas verdes y olivares.
+Dibujitos grandes y bien separados entre sí, en su lugar real:
+- Junto al mar de Galilea: barcas de pescadores con redes y un pueblito en la orilla.
+- Junto al Jordán, al norte del mar Muerto: la ciudad de Jericó con murallas caídas y palmeras.
+- En el centro, al oeste del mar Muerto: Jerusalén con murallas y un templo antiguo rectangular con columnas y detalles dorados (sin cúpulas).
+- Justo afuera de las murallas de Jerusalén: una colina pequeña con una cruz de madera vacía y una tumba en la roca abierta con la piedra corrida y luz suave.
+- Al sur de Jerusalén: Belén, pueblito de casas blancas con un establo y una estrella encima, y campos con ovejas de los pastores.
+Deja mucho espacio libre alrededor de cada dibujito para poner encima círculos y nombres.
+
+Repito: SIN textos, SIN letras, SIN números, SIN caminos ni líneas de recorrido, SIN personas, SIN la oveja.
+```
