@@ -55,9 +55,16 @@ abstract final class AppTheme {
           shape: goldBorder,
           side: const BorderSide(color: AppColors.gold, width: 1.5),
           textStyle: TextStyle(
+            fontFamily: AppTypography.familyFor(group),
             fontSize: isKid ? 20 : 16,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.gold,
+          textStyle: TextStyle(fontFamily: AppTypography.familyFor(group), fontWeight: FontWeight.w600),
         ),
       ),
       iconTheme: const IconThemeData(color: AppColors.gold),

@@ -24,6 +24,8 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- El enlace de vuelta lo maneja Supabase (app_links), no el navegador interno de Flutter -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <!-- Vuelta a la app después de entrar con Google o confirmar el correo -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
