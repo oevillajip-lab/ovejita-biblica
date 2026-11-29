@@ -21,8 +21,8 @@ class PlayerProfile {
   }
 
   Map<String, dynamic> toRow() => {
-        'user_id': userId,
-        'age_group': ageGroup.dbValue,
-        'display_name': displayName,
-      };
+    'user_id': userId,
+    'age_group': ageGroup.dbValue,
+    'display_name': displayName,
+  };
 }

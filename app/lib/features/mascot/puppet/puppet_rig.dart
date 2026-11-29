@@ -16,13 +16,20 @@ class RigLayer {
 
 /// Posición y escala de un grupo de piezas de la cara.
 class FaceSlot {
-  const FaceSlot({required this.centerX, required this.centerY, required this.scale});
+  const FaceSlot({
+    required this.centerX,
+    required this.centerY,
+    required this.scale,
+  });
 
   final double centerX;
   final double centerY;
   final double scale;
 
-  static FaceSlot? fromJson(Map<String, dynamic>? json, {double defaultX = 450}) {
+  static FaceSlot? fromJson(
+    Map<String, dynamic>? json, {
+    double defaultX = 450,
+  }) {
     if (json == null) return null;
     return FaceSlot(
       centerX: (json['center_x'] as num?)?.toDouble() ?? defaultX,
@@ -99,7 +106,10 @@ class PuppetRig {
   static final _cache = <String, Future<PuppetRig>>{};
 
   static Future<PuppetRig> load(String characterId, {AssetBundle? bundle}) =>
-      _cache.putIfAbsent(characterId, () => _load(characterId, bundle ?? rootBundle));
+      _cache.putIfAbsent(
+        characterId,
+        () => _load(characterId, bundle ?? rootBundle),
+      );
 
   static Future<PuppetRig> _load(String characterId, AssetBundle bundle) async {
     Future<Map<String, dynamic>> json(String path) async =>
@@ -112,7 +122,9 @@ class PuppetRig {
       });
     }
 
-    final character = await json('assets/characters/$characterId/character.json');
+    final character = await json(
+      'assets/characters/$characterId/character.json',
+    );
     final rig = character['rig'] as Map<String, dynamic>;
     final piecesFolder = character['pieces_folder'] as String;
     final armado = await json('$piecesFolder/armado.json');
@@ -120,7 +132,8 @@ class PuppetRig {
     final canvas = rig['canvas'] as Map<String, dynamic>;
 
     final layers = [
-      for (final l in (armado['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
+      for (final l
+          in (armado['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
         RigLayer(
           id: l['id'] as String,
           rect: Rect.fromLTWH(
@@ -139,7 +152,10 @@ class PuppetRig {
 
     return PuppetRig(
       characterId: characterId,
-      canvas: Size((canvas['w'] as num).toDouble(), (canvas['h'] as num).toDouble()),
+      canvas: Size(
+        (canvas['w'] as num).toDouble(),
+        (canvas['h'] as num).toDouble(),
+      ),
       piecesFolder: piecesFolder,
       layers: layers,
       faceFolder: faceFolder,

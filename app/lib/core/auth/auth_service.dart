@@ -76,7 +76,9 @@ class AuthService {
 /// Convierte los errores de Supabase en mensajes claros para el jugador.
 String friendlyAuthError(Object error) {
   final raw = error.toString().toLowerCase();
-  if (raw.contains('socketexception') || raw.contains('host lookup') || raw.contains('network')) {
+  if (raw.contains('socketexception') ||
+      raw.contains('host lookup') ||
+      raw.contains('network')) {
     return 'No hay conexión a internet. Revisa tu conexión y vuelve a intentar.';
   }
   if (error is AuthException) {
@@ -84,7 +86,8 @@ String friendlyAuthError(Object error) {
     if (message.contains('invalid login credentials')) {
       return 'El correo o la contraseña no son correctos.';
     }
-    if (message.contains('already registered') || message.contains('already been registered')) {
+    if (message.contains('already registered') ||
+        message.contains('already been registered')) {
       return 'Ya existe una cuenta con ese correo. Prueba iniciar sesión.';
     }
     if (message.contains('email not confirmed')) {

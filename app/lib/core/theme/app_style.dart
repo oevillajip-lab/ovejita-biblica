@@ -10,7 +10,8 @@ enum AppStyle {
   /// Jóvenes y adultos: blanco, minimalista, detalles dorados finos.
   minimal;
 
-  static AppStyle forAgeGroup(AgeGroup group) => group.isKid ? playful : minimal;
+  static AppStyle forAgeGroup(AgeGroup group) =>
+      group.isKid ? playful : minimal;
 }
 
 /// Colores del estilo colorido (niños). Deben coincidir con design/tokens.json.
@@ -41,11 +42,13 @@ class AppStyleData extends ThemeExtension<AppStyleData> {
   bool get isPlayful => style == AppStyle.playful;
 
   static AppStyleData of(BuildContext context) =>
-      Theme.of(context).extension<AppStyleData>() ?? const AppStyleData(AppStyle.minimal);
+      Theme.of(context).extension<AppStyleData>() ??
+      const AppStyleData(AppStyle.minimal);
 
   @override
   AppStyleData copyWith({AppStyle? style}) => AppStyleData(style ?? this.style);
 
   @override
-  AppStyleData lerp(AppStyleData? other, double t) => t < 0.5 ? this : (other ?? this);
+  AppStyleData lerp(AppStyleData? other, double t) =>
+      t < 0.5 ? this : (other ?? this);
 }

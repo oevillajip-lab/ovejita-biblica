@@ -24,6 +24,11 @@ class MascotAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SheepPuppet(characterId: characterId, mood: mood, talking: talking, width: size);
+    return SheepPuppet(
+      characterId: characterId,
+      mood: mood,
+      talking: talking,
+      width: size,
+    );
   }
 }

@@ -36,11 +36,17 @@ class AppState extends ChangeNotifier {
     required SupabaseClient client,
     required this.config,
     CharacterRepository characterRepository = const CharacterRepository(),
-  })  : auth = AuthService(client),
-        parental = ParentalControlService(client),
-        _profiles = ProfileRepository(client),
-        _mascots = MascotRepository(client),
-        _characters = characterRepository;
+  }) : _client = client,
+       auth = AuthService(client),
+       parental = ParentalControlService(client),
+       _profiles = ProfileRepository(client),
+       _mascots = MascotRepository(client),
+       _characters = characterRepository;
+
+  final SupabaseClient _client;
+
+  /// Cliente de Supabase, para los minijuegos que hablan con el servidor.
+  SupabaseClient get client => _client;
 
   final AuthService auth;
 
@@ -69,6 +75,46 @@ class AppState extends ChangeNotifier {
 
   String? _error;
   String? get error => _error;
+
+  int _balance = 0;
+
+  /// Pasos del jugador (los da y descuenta solo el servidor).
+  int get balance => _balance;
+
+  /// Actualiza el saldo con el valor que devolvió el servidor.
+  void setBalance(int value) {
+    _balance = value;
+    notifyListeners();
+  }
+
+  Future<void> loadBalance() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    try {
+      final row = await _client
+          .from('wallets')
+          .select('balance')
+          .eq('user_id', user.id)
+          .maybeSingle();
+      _balance = (row?['balance'] as int?) ?? 0;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  bool _coverDone = false;
+
+  /// La portada (con JUGAR) se muestra al abrir la app hasta que se toca JUGAR.
+  bool get coverDone => _coverDone;
+
+  void leaveCover() {
+    _coverDone = true;
+    notifyListeners();
+  }
+
+  void backToCover() {
+    _coverDone = false;
+    notifyListeners();
+  }
 
   /// Rango de edad activo. Antes de tener perfil se usa el infantil, que es
   /// el más amigable para la bienvenida.
@@ -99,9 +145,12 @@ class AppState extends ChangeNotifier {
       _profile = await _profiles.fetch(user.id);
       _mascot = await _mascots.fetch(user.id);
       _error = null;
-      _setStage(_profile != null && _mascot != null
-          ? AppStage.ready
-          : AppStage.onboarding);
+      _setStage(
+        _profile != null && _mascot != null
+            ? AppStage.ready
+            : AppStage.onboarding,
+      );
+      unawaited(loadBalance());
     } catch (_) {
       _error = 'No pudimos cargar tus datos. Revisa tu conexión.';
       _setStage(AppStage.onboarding);
@@ -122,7 +171,9 @@ class AppState extends ChangeNotifier {
 
     final existing = await _profiles.fetch(user.id);
     if (existing == null) {
-      _profile = await _profiles.create(PlayerProfile(userId: user.id, ageGroup: ageGroup));
+      _profile = await _profiles.create(
+        PlayerProfile(userId: user.id, ageGroup: ageGroup),
+      );
     } else if (existing.ageGroup != ageGroup) {
       // Un perfil a medio crear: se corrige por la función del servidor.
       await parental.changeAgeGroup(ageGroup);
@@ -131,13 +182,16 @@ class AppState extends ChangeNotifier {
       _profile = existing;
     }
 
-    _mascot = await _mascots.fetch(user.id) ??
-        await _mascots.create(Mascot(
-          userId: user.id,
-          characterId: characterId,
-          name: mascotName.trim(),
-          equippedAccessories: accessories,
-        ));
+    _mascot =
+        await _mascots.fetch(user.id) ??
+        await _mascots.create(
+          Mascot(
+            userId: user.id,
+            characterId: characterId,
+            name: mascotName.trim(),
+            equippedAccessories: accessories,
+          ),
+        );
 
     if (parentalPin != null && !await parental.hasPin()) {
       await parental.createPin(parentalPin);

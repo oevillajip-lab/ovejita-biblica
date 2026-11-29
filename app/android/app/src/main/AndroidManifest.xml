@@ -2,7 +2,7 @@
     <!-- Necesario para conectarse a Supabase en la versión compilada -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Ovejita Bíblica"
+        android:label="Ovi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

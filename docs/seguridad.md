@@ -18,3 +18,9 @@ La protección real la dan las **reglas RLS (Row Level Security)**: cada tabla d
 5. **Menores de edad:** se piden los mínimos datos posibles, sin chat libre (solo mensajes predefinidos), y la cuenta de un niño la crea un adulto. Revisar las reglas de Google Play (Families) y del App Store (Kids) antes de publicar.
 6. **PIN de adulto:** se guarda cifrado (bcrypt) en una tabla que la app no puede leer. Cambiar el rango de edad solo se puede con la función del servidor `change_age_group`, que pide el PIN; 5 errores bloquean 10 minutos. Si se olvida, se crea uno nuevo después de volver a iniciar sesión (dentro de 10 minutos).
 7. **Si una clave se filtra:** rotarla en el panel de Supabase, actualizar los secretos del servidor y publicar una versión nueva si era la publicable.
+
+## Trivia y Pasos
+
+- La app nunca recibe la respuesta correcta antes de contestar: `trivia_questions` no tiene acceso desde la app y `get_trivia_round` devuelve solo texto, opciones y cita.
+- `answer_trivia` corrige en el servidor, suma 10 Pasos por acierto y corta en 200 por día. La billetera y las estadísticas solo se pueden leer desde la app.
+- "Mis logros" solo muestra el progreso; no da premios.

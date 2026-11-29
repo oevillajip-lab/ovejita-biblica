@@ -53,31 +53,89 @@ class MoodLook {
   final bool chewing;
 
   static MoodLook of(MascotMood mood) => switch (mood) {
-        MascotMood.idle => const MoodLook(eyes: 'abiertos', mouth: 'sonrisa'),
-        MascotMood.happy => const MoodLook(
-            eyes: 'felices', mouth: 'abierta-grande', symbol: 'corazon', bounce: 22, blinks: false),
-        MascotMood.celebrating => const MoodLook(
-            eyes: 'felices',
-            mouth: 'abierta-grande',
-            symbol: 'brillos',
-            bounce: 55,
-            bounceSeconds: 0.7,
-            armsUp: 1,
-            blinks: false),
-        MascotMood.sad => const MoodLook(
-            eyes: 'tristes', mouth: 'triste', brows: null, earsDroop: 1, breatheSeconds: 3.4, blinks: false),
-        MascotMood.hungry => const MoodLook(
-            eyes: 'tristes', mouth: 'abierta-chica', brows: null, symbol: 'gota', earsDroop: 0.5, blinks: false),
-        MascotMood.eating => const MoodLook(eyes: 'felices', mouth: 'masticando', blinks: false, chewing: true),
-        MascotMood.thinking => const MoodLook(eyes: 'abiertos', mouth: 'o', symbol: 'pregunta'),
-        MascotMood.sleeping => const MoodLook(
-            eyes: 'cerrados', mouth: 'sonrisa', brows: null, symbol: 'zzz', breatheSeconds: 4, blinks: false),
-        MascotMood.surprised => const MoodLook(
-            eyes: 'sorprendidos', mouth: 'o', brows: 'sorpresa', symbol: 'exclamacion', bounce: 18, bounceSeconds: 0.5, blinks: false),
-        MascotMood.wrongAnswer => const MoodLook(
-            eyes: 'tristes', mouth: 'abierta-chica', brows: null, symbol: 'gota', earsDroop: 0.6, blinks: false),
-        MascotMood.greeting => const MoodLook(eyes: 'felices', mouth: 'abierta-chica', wave: true, blinks: false),
-        MascotMood.playing => const MoodLook(
-            eyes: 'felices', mouth: 'abierta-grande', symbol: 'notas', bounce: 30, bounceSeconds: 0.6, armsUp: 0.5, blinks: false),
-      };
+    MascotMood.idle => const MoodLook(eyes: 'abiertos', mouth: 'sonrisa'),
+    MascotMood.happy => const MoodLook(
+      eyes: 'felices',
+      mouth: 'abierta-grande',
+      symbol: 'corazon',
+      bounce: 22,
+      blinks: false,
+    ),
+    MascotMood.celebrating => const MoodLook(
+      eyes: 'felices',
+      mouth: 'abierta-grande',
+      symbol: 'brillos',
+      bounce: 55,
+      bounceSeconds: 0.7,
+      armsUp: 1,
+      blinks: false,
+    ),
+    MascotMood.sad => const MoodLook(
+      eyes: 'tristes',
+      mouth: 'triste',
+      brows: null,
+      earsDroop: 1,
+      breatheSeconds: 3.4,
+      blinks: false,
+    ),
+    MascotMood.hungry => const MoodLook(
+      eyes: 'tristes',
+      mouth: 'abierta-chica',
+      brows: null,
+      symbol: 'gota',
+      earsDroop: 0.5,
+      blinks: false,
+    ),
+    MascotMood.eating => const MoodLook(
+      eyes: 'felices',
+      mouth: 'masticando',
+      blinks: false,
+      chewing: true,
+    ),
+    MascotMood.thinking => const MoodLook(
+      eyes: 'abiertos',
+      mouth: 'o',
+      symbol: 'pregunta',
+    ),
+    MascotMood.sleeping => const MoodLook(
+      eyes: 'cerrados',
+      mouth: 'sonrisa',
+      brows: null,
+      symbol: 'zzz',
+      breatheSeconds: 4,
+      blinks: false,
+    ),
+    MascotMood.surprised => const MoodLook(
+      eyes: 'sorprendidos',
+      mouth: 'o',
+      brows: 'sorpresa',
+      symbol: 'exclamacion',
+      bounce: 18,
+      bounceSeconds: 0.5,
+      blinks: false,
+    ),
+    MascotMood.wrongAnswer => const MoodLook(
+      eyes: 'tristes',
+      mouth: 'abierta-chica',
+      brows: null,
+      symbol: 'gota',
+      earsDroop: 0.6,
+      blinks: false,
+    ),
+    MascotMood.greeting => const MoodLook(
+      eyes: 'felices',
+      mouth: 'abierta-chica',
+      wave: true,
+      blinks: false,
+    ),
+    MascotMood.playing => const MoodLook(
+      eyes: 'felices',
+      mouth: 'abierta-grande',
+      symbol: 'notas',
+      bounce: 30,
+      bounceSeconds: 0.6,
+      armsUp: 0.5,
+      blinks: false,
+    ),
+  };
 }

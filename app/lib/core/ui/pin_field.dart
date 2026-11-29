@@ -5,7 +5,13 @@ import '../theme/app_colors.dart';
 
 /// Campo para escribir un PIN de 4 números.
 class PinField extends StatelessWidget {
-  const PinField({super.key, required this.controller, this.label, this.autofocus = false, this.onChanged});
+  const PinField({
+    super.key,
+    required this.controller,
+    this.label,
+    this.autofocus = false,
+    this.onChanged,
+  });
 
   final TextEditingController controller;
   final String? label;
@@ -23,7 +29,11 @@ class PinField extends StatelessWidget {
       maxLength: 4,
       textAlign: TextAlign.center,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      style: const TextStyle(fontSize: 30, letterSpacing: 18, fontWeight: FontWeight.w700),
+      style: const TextStyle(
+        fontSize: 30,
+        letterSpacing: 18,
+        fontWeight: FontWeight.w700,
+      ),
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
@@ -59,7 +69,10 @@ Future<String?> askParentalPin(BuildContext context, {String? message}) {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context, controller.text),
           child: const Text('Aceptar'),

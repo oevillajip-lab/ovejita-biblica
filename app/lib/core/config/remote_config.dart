@@ -89,15 +89,20 @@ class RemoteConfigService {
         for (final row in configRows) row['key'] as String: row['value'],
       };
 
-      final features = (values['features'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, v == true)) ??
+      final features =
+          (values['features'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v == true),
+          ) ??
           RemoteConfig.defaults.features;
 
       return RemoteConfig(
         mainCharacterId:
-            values['main_character'] as String? ?? RemoteConfig.defaults.mainCharacterId,
+            values['main_character'] as String? ??
+            RemoteConfig.defaults.mainCharacterId,
         currency: values['currency'] is Map<String, dynamic>
-            ? CurrencyDefinition.fromJson(values['currency'] as Map<String, dynamic>)
+            ? CurrencyDefinition.fromJson(
+                values['currency'] as Map<String, dynamic>,
+              )
             : RemoteConfig.defaults.currency,
         features: features,
         games: {

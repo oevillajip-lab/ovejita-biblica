@@ -1,6 +1,6 @@
-# Ovejita Bíblica (nombre provisional)
+# Ovi: aventura bíblica
 
-Juego móvil para Android e iOS donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
+Juego móvil para Android e iOS (en el teléfono se ve como **Ovi**) donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
 
 El documento de diseño completo vive en Claude Docs. En `docs/` hay un resumen técnico de las decisiones que afectan al código.
 
@@ -34,6 +34,24 @@ ovejita-biblica/
     ├── migrations/           Cambios de base de datos, en orden
     ├── functions/            Funciones del servidor (validar respuestas, dar Pasos)
     └── seed.sql              Datos iniciales (juegos, personaje, moneda)
+```
+
+## Qué funciona hoy
+
+- Portada animada con JUGAR y Ajustes (la conexión arranca detrás, sin pantalla negra).
+- Cuenta con correo o Google, elección de edad, ovejita u ovejito, nombre y PIN de adulto.
+- Inicio con el personaje, Pasos reales del servidor, "Mis logros" y menú de minijuegos.
+- **Trivia bíblica** (7-11, jóvenes y adultos): globo de diálogo, barra de progreso, reloj de 20 s solo para jóvenes y adultos, 4 respuestas de colores (lista blanca y dorada para mayores). El servidor elige las preguntas según la edad, corrige y da 10 Pasos por acierto (máximo 200 por día).
+- **Mis logros**: camino de estrellas y medallas según respuestas correctas, mejor racha y Pasos ganados.
+
+## Ícono y pantalla de carga
+
+Las imágenes están en `app/assets/branding/`. Después de cambiarlas:
+
+```
+cd app
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
 ```
 
 ## Reglas del proyecto

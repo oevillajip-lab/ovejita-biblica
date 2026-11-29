@@ -14,15 +14,16 @@ abstract final class AppTheme {
     final isKid = group.isKid;
     final minButtonHeight = isKid ? 64.0 : 48.0;
 
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.gold,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.gold,
-      surface: AppColors.background,
-      onSurface: AppColors.textPrimary,
-      error: AppColors.error,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.gold,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.gold,
+          surface: AppColors.background,
+          onSurface: AppColors.textPrimary,
+          error: AppColors.error,
+        );
 
     final goldBorder = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
@@ -66,7 +67,10 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.gold,
-          textStyle: TextStyle(fontFamily: AppTypography.familyFor(group), fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+            fontFamily: AppTypography.familyFor(group),
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       iconTheme: const IconThemeData(color: AppColors.gold),

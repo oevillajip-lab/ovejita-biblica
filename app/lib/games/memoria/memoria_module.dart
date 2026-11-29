@@ -20,10 +20,16 @@ class MemoriaModule extends GameModule {
   String get iconAsset => 'icono-memoria.svg';
 
   @override
-  Set<AgeGroup> get supportedAgeGroups => const {AgeGroup.kids3to6, AgeGroup.kids7to11};
+  Set<AgeGroup> get supportedAgeGroups => const {
+    AgeGroup.kids3to6,
+    AgeGroup.kids7to11,
+  };
 
   @override
-  Widget buildScreen(BuildContext context, {Map<String, dynamic> config = const {}}) {
+  Widget buildScreen(
+    BuildContext context, {
+    Map<String, dynamic> config = const {},
+  }) {
     return MemoriaScreen(pairs: config['pairs'] as int? ?? 4);
   }
 }

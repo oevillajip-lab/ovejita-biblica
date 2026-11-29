@@ -25,7 +25,10 @@ class RoundIconButton extends StatelessWidget {
     return Material(
       color: playful ? color : Colors.white,
       shape: CircleBorder(
-        side: BorderSide(color: playful ? PlayfulColors.outline : AppColors.goldSoft, width: playful ? 3 : 1),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
       ),
       child: IconButton(
         tooltip: tooltip,
@@ -39,7 +42,12 @@ class RoundIconButton extends StatelessWidget {
 
 /// Barra superior de los juegos y pantallas internas: atrás, título e inicio.
 class GameTopBar extends StatelessWidget {
-  const GameTopBar({super.key, this.title, this.showHome = true, this.trailing});
+  const GameTopBar({
+    super.key,
+    this.title,
+    this.showHome = true,
+    this.trailing,
+  });
 
   final String? title;
   final bool showHome;
@@ -72,10 +80,22 @@ class GameTopBar extends StatelessWidget {
                       color: playful ? Colors.white : AppColors.textPrimary,
                       shadows: playful
                           ? const [
-                              Shadow(color: PlayfulColors.outline, offset: Offset(0, 2)),
-                              Shadow(color: PlayfulColors.outline, offset: Offset(1.5, 0)),
-                              Shadow(color: PlayfulColors.outline, offset: Offset(-1.5, 0)),
-                              Shadow(color: PlayfulColors.outline, offset: Offset(0, -1.5)),
+                              Shadow(
+                                color: PlayfulColors.outline,
+                                offset: Offset(0, 2),
+                              ),
+                              Shadow(
+                                color: PlayfulColors.outline,
+                                offset: Offset(1.5, 0),
+                              ),
+                              Shadow(
+                                color: PlayfulColors.outline,
+                                offset: Offset(-1.5, 0),
+                              ),
+                              Shadow(
+                                color: PlayfulColors.outline,
+                                offset: Offset(0, -1.5),
+                              ),
                             ]
                           : null,
                     ),

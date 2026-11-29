@@ -17,16 +17,31 @@ class PlayfulTitle extends StatelessWidget {
       return Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: size * 0.7, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+        style: TextStyle(
+          fontSize: size * 0.7,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
       );
     }
     var i = 0;
     final spans = <InlineSpan>[];
     for (final ch in text.characters) {
-      final color = ch.trim().isEmpty ? Colors.transparent : PlayfulColors.cycle[i++ % PlayfulColors.cycle.length];
-      spans.add(TextSpan(text: ch, style: TextStyle(color: color)));
+      final color = ch.trim().isEmpty
+          ? Colors.transparent
+          : PlayfulColors.cycle[i++ % PlayfulColors.cycle.length];
+      spans.add(
+        TextSpan(
+          text: ch,
+          style: TextStyle(color: color),
+        ),
+      );
     }
-    final base = TextStyle(fontSize: size, fontWeight: FontWeight.w700, height: 1.05);
+    final base = TextStyle(
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      height: 1.05,
+    );
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -42,7 +57,11 @@ class PlayfulTitle extends StatelessWidget {
               ..color = PlayfulColors.outline,
           ),
         ),
-        Text.rich(TextSpan(children: spans), textAlign: TextAlign.center, style: base),
+        Text.rich(
+          TextSpan(children: spans),
+          textAlign: TextAlign.center,
+          style: base,
+        ),
       ],
     );
   }

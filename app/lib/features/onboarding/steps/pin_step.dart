@@ -39,7 +39,10 @@ class _PinStepState extends State<PinStep> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text('Para el adulto', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          'Para el adulto',
+          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 8),
         Text(
           'Crea un PIN de 4 números. Se va a pedir para cambiar la edad del jugador y otros ajustes, '
@@ -49,10 +52,17 @@ class _PinStepState extends State<PinStep> {
         const SizedBox(height: 24),
         PinField(controller: _pin, label: 'PIN', onChanged: (_) => _update()),
         const SizedBox(height: 16),
-        PinField(controller: _repeat, label: 'Repetir PIN', onChanged: (_) => _update()),
+        PinField(
+          controller: _repeat,
+          label: 'Repetir PIN',
+          onChanged: (_) => _update(),
+        ),
         if (mismatch) ...[
           const SizedBox(height: 12),
-          const Text('Los PIN no coinciden.', style: TextStyle(color: AppColors.error)),
+          const Text(
+            'Los PIN no coinciden.',
+            style: TextStyle(color: AppColors.error),
+          ),
         ],
       ],
     );

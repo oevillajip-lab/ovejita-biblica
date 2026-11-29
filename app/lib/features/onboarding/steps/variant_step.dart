@@ -5,7 +5,11 @@ import '../../mascot/mascot_avatar.dart';
 
 /// Paso 2: elegir entre la ovejita y el ovejito.
 class VariantStep extends StatelessWidget {
-  const VariantStep({super.key, required this.selected, required this.onSelected});
+  const VariantStep({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
 
   /// 'ovejita' u 'ovejito'.
   final String selected;
@@ -17,7 +21,10 @@ class VariantStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text('Elige tu personaje', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          'Elige tu personaje',
+          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 24),
         Row(
           children: [
@@ -46,7 +53,12 @@ class VariantStep extends StatelessWidget {
 }
 
 class _VariantCard extends StatelessWidget {
-  const _VariantCard({required this.id, required this.label, required this.selected, required this.onTap});
+  const _VariantCard({
+    required this.id,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String id;
   final String label;
@@ -70,7 +82,13 @@ class _VariantCard extends StatelessWidget {
             children: [
               MascotAvatar(characterId: id, size: 120),
               const SizedBox(height: 12),
-              Text(label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),

@@ -17,6 +17,8 @@ enum AgeGroup {
   /// Los perfiles de niños usan la tipografía y los botones infantiles.
   bool get isKid => this == kids3to6 || this == kids7to11;
 
-  static AgeGroup fromDb(String value) =>
-      AgeGroup.values.firstWhere((g) => g.dbValue == value, orElse: () => adults);
+  static AgeGroup fromDb(String value) => AgeGroup.values.firstWhere(
+    (g) => g.dbValue == value,
+    orElse: () => adults,
+  );
 }

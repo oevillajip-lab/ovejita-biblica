@@ -33,7 +33,8 @@ class SheepPuppet extends StatefulWidget {
   State<SheepPuppet> createState() => _SheepPuppetState();
 }
 
-class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin {
+class _SheepPuppetState extends State<SheepPuppet>
+    with TickerProviderStateMixin {
   late final AnimationController _breathe;
   late final AnimationController _bounce;
   Future<PuppetRig>? _rig;
@@ -45,7 +46,14 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
   Timer? _mouthTimer;
   int _mouthFrame = 0;
 
-  static const _talkFrames = ['abierta-chica', 'o', 'abierta-grande', 'sonrisa', 'abierta-chica', 'abierta-grande'];
+  static const _talkFrames = [
+    'abierta-chica',
+    'o',
+    'abierta-grande',
+    'sonrisa',
+    'abierta-chica',
+    'abierta-grande',
+  ];
   static const _chewFrames = ['masticando', 'abierta-chica'];
 
   MoodLook get _look => MoodLook.of(widget.mood);
@@ -88,9 +96,12 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
     _mouthTimer?.cancel();
     _mouthFrame = 0;
     if (widget.talking || look.chewing) {
-      _mouthTimer = Timer.periodic(Duration(milliseconds: widget.talking ? 130 : 260), (_) {
-        if (mounted) setState(() => _mouthFrame++);
-      });
+      _mouthTimer = Timer.periodic(
+        Duration(milliseconds: widget.talking ? 130 : 260),
+        (_) {
+          if (mounted) setState(() => _mouthFrame++);
+        },
+      );
     }
   }
 
@@ -131,7 +142,10 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
       future: _rig,
       builder: (context, snapshot) {
         final rig = snapshot.data;
-        final height = widget.width * (rig?.canvas.height ?? 1260) / (rig?.canvas.width ?? 900);
+        final height =
+            widget.width *
+            (rig?.canvas.height ?? 1260) /
+            (rig?.canvas.width ?? 900);
         if (rig == null) return SizedBox(width: widget.width, height: height);
         _precache(rig);
         return SizedBox(
@@ -173,7 +187,12 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
           width: w,
           height: w * size.height / size.width,
         );
-        upper.add(Positioned.fromRect(rect: rect, child: _img(rig.headWoolReplacement!)));
+        upper.add(
+          Positioned.fromRect(
+            rect: rect,
+            child: _img(rig.headWoolReplacement!),
+          ),
+        );
         continue;
       }
 
@@ -185,7 +204,9 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
         child = Transform.scale(scale: scale, child: child);
       } else if (layer.id.startsWith('oreja')) {
         final left = layer.id.endsWith('izq');
-        final angle = (left ? -1 : 1) * (look.earsDroop * 0.35) + breath * 0.04 * (left ? 1 : -1);
+        final angle =
+            (left ? -1 : 1) * (look.earsDroop * 0.35) +
+            breath * 0.04 * (left ? 1 : -1);
         child = Transform.rotate(
           angle: angle,
           alignment: left ? Alignment.centerRight : Alignment.centerLeft,
@@ -204,24 +225,44 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
         );
       }
 
-      (isLower ? lower : upper).add(Positioned.fromRect(rect: layer.rect, child: child));
+      (isLower ? lower : upper).add(
+        Positioned.fromRect(rect: layer.rect, child: child),
+      );
     }
 
     // Cara.
     final eyes = _blinking && look.blinks ? 'cerrados' : look.eyes;
-    upper.add(_facePart(rig, rig.face('ojos-$eyes'), rig.faceSizes['ojos-$eyes'], rig.eyes));
+    upper.add(
+      _facePart(
+        rig,
+        rig.face('ojos-$eyes'),
+        rig.faceSizes['ojos-$eyes'],
+        rig.eyes,
+      ),
+    );
 
     final browName = look.brows;
-    if (rig.hasBrows && browName != null && rig.faceSizes.containsKey('cejas-$browName')) {
-      upper.add(_facePart(rig, rig.face('cejas-$browName'), rig.faceSizes['cejas-$browName'], rig.brows!));
+    if (rig.hasBrows &&
+        browName != null &&
+        rig.faceSizes.containsKey('cejas-$browName')) {
+      upper.add(
+        _facePart(
+          rig,
+          rig.face('cejas-$browName'),
+          rig.faceSizes['cejas-$browName'],
+          rig.brows!,
+        ),
+      );
     }
 
     final mouth = widget.talking
         ? _talkFrames[_mouthFrame % _talkFrames.length]
         : look.chewing
-            ? _chewFrames[_mouthFrame % _chewFrames.length]
-            : look.mouth;
-    upper.add(_facePart(rig, rig.mouthAsset(mouth), rig.mouthSizes[mouth], rig.mouth));
+        ? _chewFrames[_mouthFrame % _chewFrames.length]
+        : look.mouth;
+    upper.add(
+      _facePart(rig, rig.mouthAsset(mouth), rig.mouthSizes[mouth], rig.mouth),
+    );
 
     // Símbolo flotante: sube y baja; el "Zzz" además se desvanece al subir.
     final symbol = look.symbol;
@@ -234,7 +275,16 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
         opacity: opacity,
         child: Transform.translate(
           offset: Offset(0, float - jump),
-          child: Stack(children: [_facePart(rig, rig.symbolAsset(symbol), rig.symbolSizes[symbol], rig.symbol)]),
+          child: Stack(
+            children: [
+              _facePart(
+                rig,
+                rig.symbolAsset(symbol),
+                rig.symbolSizes[symbol],
+                rig.symbol,
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -264,5 +314,10 @@ class _SheepPuppetState extends State<SheepPuppet> with TickerProviderStateMixin
     return Positioned.fromRect(rect: rect, child: _img(asset));
   }
 
-  Widget _img(String asset) => Image.asset(asset, fit: BoxFit.fill, gaplessPlayback: true, filterQuality: FilterQuality.medium);
+  Widget _img(String asset) => Image.asset(
+    asset,
+    fit: BoxFit.fill,
+    gaplessPlayback: true,
+    filterQuality: FilterQuality.medium,
+  );
 }

@@ -23,9 +23,15 @@ class AgeStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text('¿Quién va a jugar?', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          '¿Quién va a jugar?',
+          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 8),
-        Text('Así elegimos los juegos y las historias.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+        Text(
+          'Así elegimos los juegos y las historias.',
+          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
         const SizedBox(height: 24),
         for (final group in AgeGroup.values) ...[
           _AgeOption(
@@ -47,7 +53,12 @@ class AgeStep extends StatelessWidget {
 }
 
 class _AgeOption extends StatelessWidget {
-  const _AgeOption({required this.label, required this.hint, required this.selected, required this.onTap});
+  const _AgeOption({
+    required this.label,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final String hint;
@@ -73,13 +84,25 @@ class _AgeOption extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(hint, style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(
+                      hint,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
                   ],
                 ),
               ),
-              Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: AppColors.gold),
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: AppColors.gold,
+              ),
             ],
           ),
         ),

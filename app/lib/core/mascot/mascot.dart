@@ -33,9 +33,9 @@ class Mascot {
 
   /// Campos que la app puede crear. `hunger` y `last_fed_at` los maneja el servidor.
   Map<String, dynamic> toInsertRow() => {
-        'user_id': userId,
-        'character_id': characterId,
-        'name': name,
-        'equipped_accessories': equippedAccessories,
-      };
+    'user_id': userId,
+    'character_id': characterId,
+    'name': name,
+    'equipped_accessories': equippedAccessories,
+  };
 }

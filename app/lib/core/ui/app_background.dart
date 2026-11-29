@@ -23,7 +23,12 @@ enum DayPhase {
 /// pajaritos volando y mariposas sobre el pasto. De noche, cielo oscuro con
 /// luna, estrellas que titilan y luciérnagas. Jóvenes y adultos: blanco.
 class AppBackground extends StatefulWidget {
-  const AppBackground({super.key, required this.child, this.showHills = true, this.phase});
+  const AppBackground({
+    super.key,
+    required this.child,
+    this.showHills = true,
+    this.phase,
+  });
 
   final Widget child;
 
@@ -37,10 +42,13 @@ class AppBackground extends StatefulWidget {
   State<AppBackground> createState() => _AppBackgroundState();
 }
 
-class _AppBackgroundState extends State<AppBackground> with SingleTickerProviderStateMixin {
+class _AppBackgroundState extends State<AppBackground>
+    with SingleTickerProviderStateMixin {
   // Un ciclo largo: todas las animaciones se calculan a partir del tiempo.
-  late final AnimationController _clock =
-      AnimationController(vsync: this, duration: const Duration(seconds: 120))..repeat();
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 120),
+  )..repeat();
 
   @override
   void dispose() {
@@ -77,7 +85,11 @@ class _AppBackgroundState extends State<AppBackground> with SingleTickerProvider
 }
 
 class _ScenePainter extends CustomPainter {
-  _ScenePainter({required this.seconds, required this.phase, required this.showHills});
+  _ScenePainter({
+    required this.seconds,
+    required this.phase,
+    required this.showHills,
+  });
 
   final double seconds;
   final DayPhase phase;
@@ -114,7 +126,8 @@ class _ScenePainter extends CustomPainter {
     }
 
     // Nubes que pasan a distintas velocidades.
-    final cloud = Paint()..color = night ? const Color(0x55FFFFFF) : const Color(0xF2FFFFFF);
+    final cloud = Paint()
+      ..color = night ? const Color(0x55FFFFFF) : const Color(0xF2FFFFFF);
     for (final c in const [
       [0.10, 0.07, 0.065, 9.0],
       [0.55, 0.15, 0.05, 6.0],
@@ -137,14 +150,21 @@ class _ScenePainter extends CustomPainter {
         ..lineTo(w, h)
         ..lineTo(0, h)
         ..close();
-      canvas.drawPath(back, Paint()..color = night ? const Color(0xFF2E5E34) : PlayfulColors.grassDark);
+      canvas.drawPath(
+        back,
+        Paint()
+          ..color = night ? const Color(0xFF2E5E34) : PlayfulColors.grassDark,
+      );
       final front = Path()
         ..moveTo(0, h * 0.7)
         ..quadraticBezierTo(w * 0.4, h * 0.62, w, h * 0.7)
         ..lineTo(w, h)
         ..lineTo(0, h)
         ..close();
-      canvas.drawPath(front, Paint()..color = night ? const Color(0xFF3F7A3C) : PlayfulColors.grass);
+      canvas.drawPath(
+        front,
+        Paint()..color = night ? const Color(0xFF3F7A3C) : PlayfulColors.grass,
+      );
 
       if (night) {
         _fireflies(canvas, w, h, t);
@@ -155,7 +175,13 @@ class _ScenePainter extends CustomPainter {
   }
 
   void _cloud(Canvas canvas, Offset c, double s, Paint paint) {
-    for (final p in const [[-0.9, 0.15, 0.55], [-0.35, -0.2, 0.75], [0.35, -0.1, 0.65], [0.9, 0.2, 0.5], [0.0, 0.25, 0.6]]) {
+    for (final p in const [
+      [-0.9, 0.15, 0.55],
+      [-0.35, -0.2, 0.75],
+      [0.35, -0.1, 0.65],
+      [0.9, 0.2, 0.5],
+      [0.0, 0.25, 0.6],
+    ]) {
       canvas.drawCircle(c + Offset(p[0] * s, p[1] * s), p[2] * s, paint);
     }
   }
@@ -187,7 +213,12 @@ class _ScenePainter extends CustomPainter {
     canvas.drawCircle(c + Offset(r * 0.32, -r * 0.1), r * 0.1, eye);
     final smile = Path()
       ..moveTo(c.dx - r * 0.35, c.dy + r * 0.2)
-      ..quadraticBezierTo(c.dx, c.dy + r * 0.55, c.dx + r * 0.35, c.dy + r * 0.2);
+      ..quadraticBezierTo(
+        c.dx,
+        c.dy + r * 0.55,
+        c.dx + r * 0.35,
+        c.dy + r * 0.2,
+      );
     canvas.drawPath(
       smile,
       Paint()
@@ -201,7 +232,13 @@ class _ScenePainter extends CustomPainter {
   void _moon(Canvas canvas, Offset c, double r) {
     canvas.drawCircle(c, r * 1.6, Paint()..color = const Color(0x22FFF6C8));
     final moon = Path()..addOval(Rect.fromCircle(center: c, radius: r));
-    final bite = Path()..addOval(Rect.fromCircle(center: c + Offset(r * 0.5, -r * 0.25), radius: r * 0.85));
+    final bite = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: c + Offset(r * 0.5, -r * 0.25),
+          radius: r * 0.85,
+        ),
+      );
     final crescent = Path.combine(PathOperation.difference, moon, bite);
     canvas.drawPath(crescent, Paint()..color = const Color(0xFFFFF1B0));
     canvas.drawPath(
@@ -217,8 +254,14 @@ class _ScenePainter extends CustomPainter {
     final rnd = math.Random(7);
     for (var i = 0; i < 40; i++) {
       final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * h * 0.55);
-      final twinkle = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(t * (1 + rnd.nextDouble() * 2) + i));
-      canvas.drawCircle(p, 1 + rnd.nextDouble() * 1.8, Paint()..color = Colors.white.withValues(alpha: twinkle));
+      final twinkle =
+          0.4 +
+          0.6 * (0.5 + 0.5 * math.sin(t * (1 + rnd.nextDouble() * 2) + i));
+      canvas.drawCircle(
+        p,
+        1 + rnd.nextDouble() * 1.8,
+        Paint()..color = Colors.white.withValues(alpha: twinkle),
+      );
     }
   }
 
@@ -232,7 +275,11 @@ class _ScenePainter extends CustomPainter {
     final cycle = (t % 30) / 30;
     final baseX = -60 + cycle * (w + 120);
     final baseY = h * 0.2 + math.sin(t * 0.8) * 10;
-    for (final b in const [[0.0, 0.0], [-28.0, 14.0], [-50.0, -6.0]]) {
+    for (final b in const [
+      [0.0, 0.0],
+      [-28.0, 14.0],
+      [-50.0, -6.0],
+    ]) {
       final x = baseX + b[0];
       final y = baseY + b[1];
       final flap = math.sin(t * 9 + b[0]) * 5;
@@ -240,7 +287,12 @@ class _ScenePainter extends CustomPainter {
       final path = Path()
         ..moveTo(x - s, y - flap)
         ..quadraticBezierTo(x - s * 0.5, y - s * 0.6 - flap * 0.3, x, y)
-        ..quadraticBezierTo(x + s * 0.5, y - s * 0.6 - flap * 0.3, x + s, y - flap);
+        ..quadraticBezierTo(
+          x + s * 0.5,
+          y - s * 0.6 - flap * 0.3,
+          x + s,
+          y - flap,
+        );
       canvas.drawPath(path, paint);
     }
   }
@@ -260,14 +312,26 @@ class _ScenePainter extends CustomPainter {
         ..strokeWidth = 1.6
         ..color = _outline;
       for (final side in [-1.0, 1.0]) {
-        final r = Rect.fromCenter(center: Offset(x + side * 7 * flap, y - 3), width: 13 * flap, height: 13);
+        final r = Rect.fromCenter(
+          center: Offset(x + side * 7 * flap, y - 3),
+          width: 13 * flap,
+          height: 13,
+        );
         canvas.drawOval(r, wing);
         canvas.drawOval(r, line);
-        final r2 = Rect.fromCenter(center: Offset(x + side * 5 * flap, y + 6), width: 9 * flap, height: 9);
+        final r2 = Rect.fromCenter(
+          center: Offset(x + side * 5 * flap, y + 6),
+          width: 9 * flap,
+          height: 9,
+        );
         canvas.drawOval(r2, wing);
         canvas.drawOval(r2, line);
       }
-      canvas.drawLine(Offset(x, y - 7), Offset(x, y + 9), line..strokeWidth = 2.4);
+      canvas.drawLine(
+        Offset(x, y - 7),
+        Offset(x, y + 9),
+        line..strokeWidth = 2.4,
+      );
     }
   }
 
@@ -276,14 +340,28 @@ class _ScenePainter extends CustomPainter {
     for (var i = 0; i < 9; i++) {
       final bx = rnd.nextDouble() * w;
       final by = h * (0.66 + rnd.nextDouble() * 0.28);
-      final p = Offset(bx + math.sin(t * 0.7 + i) * 18, by + math.cos(t * 0.9 + i * 2) * 12);
+      final p = Offset(
+        bx + math.sin(t * 0.7 + i) * 18,
+        by + math.cos(t * 0.9 + i * 2) * 12,
+      );
       final glow = 0.5 + 0.5 * math.sin(t * 2.5 + i * 1.3);
-      canvas.drawCircle(p, 9, Paint()..color = const Color(0xFFFFF59D).withValues(alpha: 0.18 * glow));
-      canvas.drawCircle(p, 3, Paint()..color = const Color(0xFFFFF59D).withValues(alpha: 0.6 + 0.4 * glow));
+      canvas.drawCircle(
+        p,
+        9,
+        Paint()..color = const Color(0xFFFFF59D).withValues(alpha: 0.18 * glow),
+      );
+      canvas.drawCircle(
+        p,
+        3,
+        Paint()
+          ..color = const Color(0xFFFFF59D).withValues(alpha: 0.6 + 0.4 * glow),
+      );
     }
   }
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.seconds != seconds || old.phase != phase || old.showHills != showHills;
+      old.seconds != seconds ||
+      old.phase != phase ||
+      old.showHills != showHills;
 }

@@ -40,7 +40,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _toast(String message) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _changeAge() async {
     final current = widget.state.ageGroup;
@@ -52,12 +53,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.all(16),
-              child: Text('¿Quién va a jugar?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              child: Text(
+                '¿Quién va a jugar?',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
             ),
             for (final g in AgeGroup.values)
               ListTile(
                 title: Text(g.label),
-                trailing: g == current ? const Icon(Icons.check, color: AppColors.gold) : null,
+                trailing: g == current
+                    ? const Icon(Icons.check, color: AppColors.gold)
+                    : null,
                 onTap: () => Navigator.pop(context, g),
               ),
             const SizedBox(height: 8),
@@ -69,7 +75,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     String? pin;
     if (_hasPin ?? true) {
-      pin = await askParentalPin(context, message: 'Para cambiar la edad, un adulto tiene que escribir el PIN.');
+      pin = await askParentalPin(
+        context,
+        message: 'Para cambiar la edad, un adulto tiene que escribir el PIN.',
+      );
       if (pin == null || !mounted) return;
     }
 
@@ -102,7 +111,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (reset)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),
-                child: Text('Solo funciona si iniciaste sesión hace menos de 10 minutos.'),
+                child: Text(
+                  'Solo funciona si iniciaste sesión hace menos de 10 minutos.',
+                ),
               ),
             PinField(controller: pin, label: 'PIN', autofocus: true),
             const SizedBox(height: 12),
@@ -110,10 +121,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
             onPressed: () {
-              if (pin.text.length == 4 && pin.text == repeat.text) Navigator.pop(context, pin.text);
+              if (pin.text.length == 4 && pin.text == repeat.text) {
+                Navigator.pop(context, pin.text);
+              }
             },
             child: const Text('Guardar'),
           ),
@@ -123,7 +139,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (value == null) return;
     setState(() => _busy = true);
     try {
-      final result = reset ? await _parental.resetPin(value) : await _parental.createPin(value);
+      final result = reset
+          ? await _parental.resetPin(value)
+          : await _parental.createPin(value);
       _toast(result.ok ? 'PIN guardado.' : result.message);
       await _loadPin();
     } catch (e) {
@@ -143,12 +161,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Borrar tu cuenta?'),
-        content: const Text('Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.'),
+        content: const Text(
+          'Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Borrar', style: TextStyle(color: AppColors.error)),
+            child: const Text(
+              'Borrar',
+              style: TextStyle(color: AppColors.error),
+            ),
           ),
         ],
       ),
@@ -179,7 +205,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             if (email != null)
               ListTile(
-                leading: const Icon(Icons.person_outline, color: AppColors.gold),
+                leading: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.gold,
+                ),
                 title: const Text('Cuenta'),
                 subtitle: Text(email),
               ),
@@ -187,7 +216,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.cake_outlined, color: AppColors.gold),
               title: const Text('Edad del jugador'),
               subtitle: Text(age.label),
-              trailing: const Icon(Icons.lock_outline, size: 18, color: AppColors.textSecondary),
+              trailing: const Icon(
+                Icons.lock_outline,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               onTap: _changeAge,
             ),
             ListTile(
@@ -198,9 +231,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 false => 'Sin PIN: cualquiera puede cambiar la edad',
                 null => 'Cargando...',
               }),
-              onTap: _hasPin == false ? () => _createOrResetPin(reset: false) : null,
+              onTap: _hasPin == false
+                  ? () => _createOrResetPin(reset: false)
+                  : null,
               trailing: _hasPin == true
-                  ? TextButton(onPressed: () => _createOrResetPin(reset: true), child: const Text('Olvidé el PIN'))
+                  ? TextButton(
+                      onPressed: () => _createOrResetPin(reset: true),
+                      child: const Text('Olvidé el PIN'),
+                    )
                   : null,
             ),
             const Divider(height: 32),
@@ -211,7 +249,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: const Text('Borrar mi cuenta', style: TextStyle(color: AppColors.error)),
+              title: const Text(
+                'Borrar mi cuenta',
+                style: TextStyle(color: AppColors.error),
+              ),
               onTap: _deleteAccount,
             ),
           ],

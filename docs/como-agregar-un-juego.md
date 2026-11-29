@@ -21,3 +21,12 @@ Poner `enabled = true` en la misma fila.
 1. Borrar la carpeta `app/lib/games/<id>/`.
 2. Borrar su línea en `game_registry.dart`.
 3. Borrar o desactivar su fila en la tabla `games`.
+
+## Ejemplo completo: la trivia
+
+`games/trivia/` muestra un juego que habla con el servidor:
+
+- `trivia_repository.dart` llama a `get_trivia_round` (preguntas sin respuesta) y `answer_trivia` (corrige y devuelve los Pasos y el saldo).
+- `trivia_screen.dart` toma el cliente y el saldo con `AppScope.of(context)`.
+- Ajustes desde la tabla `games` (columna `config`): `round_size` y `seconds`.
+- Para sumar preguntas: insertar filas en `trivia_questions` (texto, 4 opciones, índice correcto, explicación, cita y rangos de edad). No hace falta publicar otra versión.

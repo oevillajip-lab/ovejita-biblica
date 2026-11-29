@@ -44,9 +44,11 @@ class CharacterDefinition {
       animationFile: json['animation_file'] as String,
       moods: list('moods'),
       accessorySlots: list('accessory_slots'),
-      hasEyelashes: (json['features'] as Map<String, dynamic>?)?['eyelashes'] == true,
+      hasEyelashes:
+          (json['features'] as Map<String, dynamic>?)?['eyelashes'] == true,
       hasCheeks: (json['features'] as Map<String, dynamic>?)?['cheeks'] == true,
-      hasEyebrows: (json['features'] as Map<String, dynamic>?)?['eyebrows'] == true,
+      hasEyebrows:
+          (json['features'] as Map<String, dynamic>?)?['eyebrows'] == true,
     );
   }
 }

@@ -9,7 +9,11 @@ class CharacterRepository {
   const CharacterRepository();
 
   Future<CharacterDefinition> load(String id) async {
-    final raw = await rootBundle.loadString('assets/characters/$id/character.json');
-    return CharacterDefinition.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    final raw = await rootBundle.loadString(
+      'assets/characters/$id/character.json',
+    );
+    return CharacterDefinition.fromJson(
+      jsonDecode(raw) as Map<String, dynamic>,
+    );
   }
 }

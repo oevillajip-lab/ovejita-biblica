@@ -7,11 +7,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/playful_title.dart';
 import '../mascot/mascot_avatar.dart';
 import 'email_auth_screen.dart';
 
-/// Primera pantalla: la ovejita y el ovejito saludan y se elige cómo entrar.
+/// Elegir cómo entrar (después de tocar JUGAR sin sesión iniciada).
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, required this.state});
 
@@ -30,7 +31,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       await widget.state.auth.signInWithGoogle();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -38,9 +40,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   void _openEmail(EmailAuthMode mode) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => EmailAuthScreen(state: widget.state, mode: mode),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EmailAuthScreen(state: widget.state, mode: mode),
+      ),
+    );
   }
 
   @override
@@ -57,14 +61,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(height: 8),
-                    const PlayfulTitle('Ovejita\nBíblica', size: 52),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RoundIconButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Volver a la portada',
+                        color: PlayfulColors.orange,
+                        onPressed: widget.state.backToCover,
+                      ),
+                    ),
+                    const PlayfulTitle('Ovi', size: 72),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        MascotAvatar(characterId: 'ovejito', mood: MascotMood.greeting, size: box.maxWidth * 0.36),
-                        MascotAvatar(characterId: 'ovejita', mood: MascotMood.happy, size: box.maxWidth * 0.36),
+                        MascotAvatar(
+                          characterId: 'ovejito',
+                          mood: MascotMood.greeting,
+                          size: box.maxWidth * 0.36,
+                        ),
+                        MascotAvatar(
+                          characterId: 'ovejita',
+                          mood: MascotMood.happy,
+                          size: box.maxWidth * 0.36,
+                        ),
                       ],
                     ),
                     Text(
@@ -75,7 +95,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         fontWeight: FontWeight.w600,
                         color: playful ? Colors.white : AppColors.textSecondary,
                         shadows: playful
-                            ? const [Shadow(color: PlayfulColors.outline, offset: Offset(0, 1.5), blurRadius: 2)]
+                            ? const [
+                                Shadow(
+                                  color: PlayfulColors.outline,
+                                  offset: Offset(0, 1.5),
+                                  blurRadius: 2,
+                                ),
+                              ]
                             : null,
                       ),
                     ),
@@ -83,7 +109,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     AppButton(
                       label: 'Continuar con Google',
                       color: PlayfulColors.yellow,
-                      icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w800)),
+                      icon: const Text(
+                        'G',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
                       busy: _busy,
                       onPressed: _google,
                     ),
@@ -91,20 +120,34 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     AppButton(
                       label: 'Crear cuenta con correo',
                       color: PlayfulColors.blue,
-                      onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signUp),
+                      onPressed: _busy
+                          ? null
+                          : () => _openEmail(EmailAuthMode.signUp),
                     ),
                     const SizedBox(height: 4),
                     TextButton(
-                      onPressed: _busy ? null : () => _openEmail(EmailAuthMode.signIn),
+                      onPressed: _busy
+                          ? null
+                          : () => _openEmail(EmailAuthMode.signIn),
                       child: Text(
                         'Ya tengo cuenta',
-                        style: TextStyle(fontSize: 17, color: playful ? PlayfulColors.outline : AppColors.gold),
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: playful
+                              ? PlayfulColors.outline
+                              : AppColors.gold,
+                        ),
                       ),
                     ),
                     Text(
                       'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: playful ? PlayfulColors.outline : AppColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: playful
+                            ? PlayfulColors.outline
+                            : AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),

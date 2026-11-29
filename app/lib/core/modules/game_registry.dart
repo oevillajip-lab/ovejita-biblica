@@ -3,6 +3,7 @@ import '../profile/age_group.dart';
 import 'game_module.dart';
 
 import '../../games/memoria/memoria_module.dart';
+import '../../games/trivia/trivia_module.dart';
 
 /// Lista de minijuegos incluidos en la app.
 ///
@@ -13,6 +14,7 @@ class GameRegistry {
 
   static final List<GameModule> all = [
     const MemoriaModule(),
+    const TriviaModule(),
   ];
 
   /// Juegos que el jugador puede ver: registrados en el código, activos en el
@@ -24,12 +26,17 @@ class GameRegistry {
     final visible = all.where((game) {
       final remote = config.games[game.id];
       if (remote == null || !remote.enabled) return false;
-      final ages = remote.ageGroups.isNotEmpty ? remote.ageGroups : game.supportedAgeGroups;
+      final ages = remote.ageGroups.isNotEmpty
+          ? remote.ageGroups
+          : game.supportedAgeGroups;
       return ages.contains(ageGroup);
     }).toList();
 
-    visible.sort((a, b) =>
-        config.games[a.id]!.sortOrder.compareTo(config.games[b.id]!.sortOrder));
+    visible.sort(
+      (a, b) => config.games[a.id]!.sortOrder.compareTo(
+        config.games[b.id]!.sortOrder,
+      ),
+    );
     return visible;
   }
 }

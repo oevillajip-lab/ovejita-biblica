@@ -31,7 +31,11 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = busy
-        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+        ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          )
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -43,12 +47,22 @@ class AppButton extends StatelessWidget {
     if (!AppStyleData.of(context).isPlayful) {
       return OutlinedButton(onPressed: busy ? null : onPressed, child: content);
     }
-    return _ChunkyButton(color: color, onPressed: busy ? null : onPressed, compact: compact, child: content);
+    return _ChunkyButton(
+      color: color,
+      onPressed: busy ? null : onPressed,
+      compact: compact,
+      child: content,
+    );
   }
 }
 
 class _ChunkyButton extends StatefulWidget {
-  const _ChunkyButton({required this.color, required this.onPressed, required this.child, required this.compact});
+  const _ChunkyButton({
+    required this.color,
+    required this.onPressed,
+    required this.child,
+    required this.compact,
+  });
 
   final Color color;
   final VoidCallback? onPressed;
@@ -83,14 +97,23 @@ class _ChunkyButtonState extends State<_ChunkyButton> {
         padding: EdgeInsets.only(top: offset, bottom: depth - offset),
         child: Container(
           constraints: BoxConstraints(minHeight: widget.compact ? 48 : 66),
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: widget.compact ? 8 : 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: widget.compact ? 8 : 12,
+          ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: base,
             borderRadius: BorderRadius.circular(widget.compact ? 18 : 24),
             border: Border.all(color: PlayfulColors.outline, width: 3),
             boxShadow: [
-              if (!_pressed) BoxShadow(color: shadow, offset: Offset(0, depth), blurRadius: 0, spreadRadius: -1),
+              if (!_pressed)
+                BoxShadow(
+                  color: shadow,
+                  offset: Offset(0, depth),
+                  blurRadius: 0,
+                  spreadRadius: -1,
+                ),
             ],
           ),
           child: DefaultTextStyle.merge(
@@ -105,7 +128,10 @@ class _ChunkyButtonState extends State<_ChunkyButton> {
                 Shadow(color: PlayfulColors.outline, offset: Offset(0, -1.5)),
               ],
             ),
-            child: IconTheme.merge(data: const IconThemeData(color: Colors.white), child: widget.child),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: Colors.white),
+              child: widget.child,
+            ),
           ),
         ),
       ),
