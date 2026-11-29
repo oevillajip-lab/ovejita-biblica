@@ -111,7 +111,8 @@ class _SheepPuppetState extends State<SheepPuppet>
     _blinkTimer = Timer(Duration(milliseconds: wait), () {
       if (!mounted) return;
       setState(() => _blinking = true);
-      Timer(const Duration(milliseconds: 140), () {
+      // Se guarda en el mismo campo para cancelarlo si la pantalla se cierra.
+      _blinkTimer = Timer(const Duration(milliseconds: 140), () {
         if (!mounted) return;
         setState(() => _blinking = false);
         _scheduleBlink();
