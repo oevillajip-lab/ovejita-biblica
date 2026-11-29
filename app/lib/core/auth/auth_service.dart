@@ -127,6 +127,19 @@ String friendlyAuthError(Object error) {
     if (message.contains('password should be')) {
       return 'La contraseña es muy corta. Usa al menos 8 caracteres.';
     }
+    if (message.contains('invalid format') ||
+        message.contains('unable to validate email')) {
+      return 'Ese correo no es válido. Revisa que esté bien escrito.';
+    }
+    if (message.contains('token has expired') ||
+        message.contains('otp') ||
+        message.contains('invalid token')) {
+      return 'El código no es correcto o ya venció. Pide uno nuevo.';
+    }
+    if (message.contains('same password') ||
+        message.contains('different from the old')) {
+      return 'La contraseña nueva tiene que ser distinta a la anterior.';
+    }
     if (message.contains('rate limit')) {
       return 'Hubo demasiados intentos. Espera unos minutos y vuelve a probar.';
     }

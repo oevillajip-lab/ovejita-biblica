@@ -155,6 +155,9 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                 TextFormField(
                   controller: _password,
                   obscureText: _hidePassword,
+                  keyboardType: TextInputType.visiblePassword,
+                  autocorrect: false,
+                  enableSuggestions: false,
                   autofillHints: [
                     _isSignUp
                         ? AutofillHints.newPassword

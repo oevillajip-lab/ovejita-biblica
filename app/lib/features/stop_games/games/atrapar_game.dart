@@ -239,8 +239,12 @@ class _AtraparGameState extends State<AtraparGame>
     if (_spawnIn <= 0) {
       final bad = _bad.isNotEmpty && _rnd.nextDouble() < 0.22 + 0.12 * _pace;
       final list = bad ? _bad : _good;
-      final base = widget.easy ? 0.16 : 0.2;
-      final speed = base * (1 + 1.6 * _pace) + _rnd.nextDouble() * 0.06;
+      // Arranca ágil y termina el doble de rápido (con tope).
+      final base = widget.easy ? 0.28 : 0.34;
+      final speed = math.min(
+        1.1,
+        base * (1 + 1.4 * _pace) + _rnd.nextDouble() * 0.08,
+      );
       _items.add(
         _Falling(
           list[_rnd.nextInt(list.length)],
@@ -249,8 +253,8 @@ class _AtraparGameState extends State<AtraparGame>
           speed,
         ),
       );
-      final gap = (widget.easy ? 1.5 : 1.25) * (1 - 0.5 * _pace);
-      _spawnIn = gap + _rnd.nextDouble() * 0.35;
+      final gap = (widget.easy ? 0.85 : 0.7) * (1 - 0.55 * _pace);
+      _spawnIn = gap + _rnd.nextDouble() * 0.2;
     }
     for (final it in _items) {
       it.y += it.speed * dt;

@@ -186,6 +186,9 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                       TextField(
                         controller: _password,
                         obscureText: true,
+                        keyboardType: TextInputType.visiblePassword,
+                        autocorrect: false,
+                        enableSuggestions: false,
                         autofillHints: const [AutofillHints.newPassword],
                         decoration: InputDecoration(
                           labelText: 'Contraseña nueva',

@@ -44,6 +44,9 @@ const _sceneImages = {
 
 enum _Kind {
   own,
+  atrapar,
+  carrera,
+  elegir,
   tocar,
   oveja,
   escena,
@@ -103,38 +106,35 @@ class _StopGameScreenState extends State<StopGameScreen> {
 
   List<_Kind> _makePlan(AgeGroup age) {
     final i = widget.stopIndex;
-    // Variedad: nunca dos juegos de "cosas que caen" en la misma parada ni
-    // seguidos; se van turnando correr, tocar, armar la escena, la historia,
-    // la oveja perdida, memoria y rompecabezas.
-    final g = widget.globalIndex;
-    final escena = escenasParaArmar.containsKey(widget.zone.id);
-    final story = historias.any((h) => h.zona == widget.zone.id);
-    final extras = <_Kind>[
-      _Kind.tocar,
-      if (escena) _Kind.escena,
-      _Kind.rompecabezas,
-      if (story) _Kind.historia,
-      if (age != AgeGroup.kids3to6) _Kind.oveja,
-      _Kind.memoria,
-    ];
-    _Kind pick(int k) => extras[(g + k) % extras.length];
+    // Una sola rueda de juegos distintos para todo el mapa: cada parada toma
+    // los siguientes de la rueda, así ninguno se repite hasta que pasaron
+    // todos (atrapar sale una sola vez por vuelta).
     if (age.isKid) {
+      final little = age == AgeGroup.kids3to6;
+      final wheel = <_Kind>[
+        _Kind.atrapar,
+        _Kind.carrera,
+        _Kind.rompecabezas,
+        _Kind.escena,
+        little ? _Kind.oveja : _Kind.bloques,
+        _Kind.elegir,
+        _Kind.memoria,
+        little ? _Kind.historia : _Kind.oveja,
+        _Kind.tocar,
+        if (!little) _Kind.honda,
+        if (!little) _Kind.historia,
+      ];
+      final perStop = _isFinal ? 4 : 3;
       final trivia = age == AgeGroup.kids7to11;
-      if (_isFinal) {
-        return [
-          _Kind.own,
-          _Kind.accion,
-          if (trivia) _Kind.trivia,
-          escena ? _Kind.escena : pick(0),
-          _Kind.rompecabezas,
-        ].take(4).toList();
+      final games = trivia ? perStop - 1 : perStop;
+      final start = (widget.globalIndex * 3) % wheel.length;
+      final picked = <_Kind>[];
+      for (var k = 0; picked.length < games; k++) {
+        final kind = wheel[(start + k) % wheel.length];
+        if (!picked.contains(kind)) picked.add(kind);
       }
-      final second = pick(0);
-      var third = pick(1);
-      if (third == second) third = pick(2);
-      return trivia
-          ? [_Kind.own, _Kind.trivia, second]
-          : [_Kind.own, second, third];
+      if (trivia) picked.insert(1, _Kind.trivia);
+      return picked;
     }
     if (_isFinal) {
       return [
@@ -248,6 +248,17 @@ class _StopGameScreenState extends State<StopGameScreen> {
     return cfg;
   }
 
+  /// Juego de ese tipo: el de esta parada si coincide; si no, otro de la zona.
+  Map<String, dynamic>? _ofType(String tipo) {
+    if (_stop.kidsGame['tipo'] == tipo) return _stop.kidsGame;
+    final stops = widget.zone.stops;
+    for (var k = 1; k < stops.length; k++) {
+      final st = stops[(widget.stopIndex + k) % stops.length];
+      if (st.kidsGame['tipo'] == tipo) return st.kidsGame;
+    }
+    return null;
+  }
+
   /// Una carrera de la zona o, si no tiene, una con fondo parecido.
   Map<String, dynamic> get _carrera {
     for (final st in widget.zone.stops) {
@@ -317,6 +328,16 @@ class _StopGameScreenState extends State<StopGameScreen> {
     switch (kind) {
       case _Kind.own:
         return _kidsGame(_ownGame, s, challenge: _isFinal);
+      case _Kind.atrapar:
+        return _kidsGame(
+          _ofType('atrapar') ?? _carrera,
+          s,
+          challenge: _isFinal,
+        );
+      case _Kind.carrera:
+        return _kidsGame(_carrera, s, challenge: _isFinal);
+      case _Kind.elegir:
+        return _kidsGame(_ofType('elegir') ?? _carrera, s);
       case _Kind.tocar:
         return TocaGame(key: key, level: _level(s), onFinish: _testDone);
       case _Kind.oveja:
@@ -328,7 +349,9 @@ class _StopGameScreenState extends State<StopGameScreen> {
       case _Kind.escena:
         final e = escenasParaArmar[widget.zone.id];
         if (e == null) {
-          return TocaGame(key: key, level: _level(s), onFinish: _testDone);
+          return _level(s) == 0
+              ? OvejaGame(key: key, level: 0, onFinish: _testDone)
+              : BloquesGame(key: key, level: _level(s), onFinish: _testDone);
         }
         return EscenaGame(
           key: key,

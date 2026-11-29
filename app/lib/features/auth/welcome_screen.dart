@@ -10,7 +10,6 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
-import '../../core/ui/playful_title.dart';
 import '../mascot/mascot_avatar.dart';
 import 'email_auth_screen.dart';
 
@@ -71,8 +70,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         onPressed: widget.state.backToCover,
                       ),
                     ),
-                    const PlayfulTitle('Ovi', size: 72),
-                    const SizedBox(height: 8),
+                    Image.asset(
+                      'assets/branding/logo.png',
+                      height: box.maxHeight * 0.16,
+                      fit: BoxFit.contain,
+                    ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -106,39 +108,43 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             : null,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    AppButton(
-                      label: 'Continuar con Google',
-                      color: PlayfulColors.yellow,
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      busy: _busy,
-                      onPressed: _google,
-                    ),
-                    const SizedBox(height: 12),
-                    AppButton(
-                      label: 'Crear cuenta con correo',
-                      color: PlayfulColors.blue,
-                      onPressed: _busy
-                          ? null
-                          : () => _openEmail(EmailAuthMode.signUp),
-                    ),
-                    const SizedBox(height: 4),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => _openEmail(EmailAuthMode.signIn),
-                      child: Text(
-                        'Ya tengo cuenta',
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: playful
-                              ? PlayfulColors.outline
-                              : AppColors.gold,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppButton(
+                          label: 'Continuar con Google',
+                          color: PlayfulColors.yellow,
+                          icon: const Text(
+                            'G',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          busy: _busy,
+                          onPressed: _google,
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        AppButton(
+                          label: 'Crear cuenta con correo',
+                          color: PlayfulColors.blue,
+                          onPressed: _busy
+                              ? null
+                              : () => _openEmail(EmailAuthMode.signUp),
+                        ),
+                        const SizedBox(height: 4),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _openEmail(EmailAuthMode.signIn),
+                          child: Text(
+                            'Ya tengo cuenta',
+                            style: TextStyle(
+                              fontSize: 17,
+                              color: playful
+                                  ? PlayfulColors.outline
+                                  : AppColors.gold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     Text(
                       'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',

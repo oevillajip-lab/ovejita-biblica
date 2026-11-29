@@ -188,18 +188,29 @@ class _StoryPlayerState extends State<StoryPlayer> {
                   ),
                 ),
               ),
-              // Ovi cuenta la historia cuando no habla un personaje.
+              // Ovi cuenta la historia asomándose desde el costado derecho,
+              // en el espacio libre entre el globito y los personajes.
               Positioned(
-                left: 6,
-                bottom: 50,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 300),
-                  opacity: speaker == null ? 1 : 0,
-                  child: MascotAvatar(
-                    characterId: characterId,
-                    mood: MascotMood.happy,
-                    talking: speaker == null,
-                    size: 110,
+                right: 0,
+                top: box.maxHeight * 0.30,
+                width: 120,
+                height: 140,
+                child: ClipRect(
+                  child: AnimatedSlide(
+                    duration: const Duration(milliseconds: 450),
+                    curve: Curves.easeOutBack,
+                    offset: speaker == null
+                        ? const Offset(0.35, 0)
+                        : const Offset(1.2, 0),
+                    child: Transform.rotate(
+                      angle: -0.25,
+                      child: MascotAvatar(
+                        characterId: characterId,
+                        mood: MascotMood.happy,
+                        talking: speaker == null,
+                        size: 130,
+                      ),
+                    ),
                   ),
                 ),
               ),

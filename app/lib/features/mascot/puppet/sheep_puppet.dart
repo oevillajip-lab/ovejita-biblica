@@ -271,11 +271,10 @@ class _SheepPuppetState extends State<SheepPuppet>
       (isLower ? lower : upper).add(
         Positioned.fromRect(rect: layer.rect, child: child),
       );
-      // La ropa va sobre el cuerpo, debajo de la cabeza.
+      // La ropa y lo del cuello van sobre el cuerpo y DEBAJO de la cabeza,
+      // así nunca tapan la cara.
       if (layer.id == 'cuerpo-lana') {
         upper.addAll(_accessories((a) => a.slot == 'cuerpo'));
-      }
-      if (layer.id == 'cabeza') {
         upper.addAll(_accessories((a) => a.slot == 'cuello'));
       }
     }
