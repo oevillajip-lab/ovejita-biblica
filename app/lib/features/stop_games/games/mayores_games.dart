@@ -1,275 +1,248 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import '../../../core/ui/app_button.dart';
 import '../../adventure/adventure_map.dart';
+import '../../../games/trivia/trivia_repository.dart';
 import 'game_common.dart';
 
-/// Jóvenes y adultos: 3 preguntas sobre la zona.
+/// Preguntas de la parada. Llegan del servidor (de los libros de la zona y
+/// sin repetir las vistas en 7 días); si no hay conexión se usan las de la
+/// zona que vienen en la app. Cada pregunta tiene reloj.
 class TriviaStopGame extends StatefulWidget {
   const TriviaStopGame({
     super.key,
     required this.questions,
     required this.onFinish,
+    this.books = const [],
+    this.formats,
+    this.count = 3,
+    this.seconds = 20,
+    this.title,
   });
 
+  /// Preguntas de respaldo (sin conexión).
   final List<ZoneQuestion> questions;
   final GameFinished onFinish;
+
+  /// Libros de la zona (ids como GEN, EXO...).
+  final List<String> books;
+
+  /// Tipos de pregunta (`opciones`, `verdadero_falso`, `completar`,
+  /// `quien_dijo`); null = cualquiera.
+  final List<String>? formats;
+  final int count;
+  final int seconds;
+
+  /// Consigna arriba ("Verdadero o falso"...). Si es null, "Pregunta 1 de 3".
+  final String? title;
 
   @override
   State<TriviaStopGame> createState() => _TriviaStopGameState();
 }
 
+class _Q {
+  _Q(this.id, this.question, this.options, this.correct, this.reference);
+
+  /// null = pregunta local (se corrige en el teléfono, sin premios).
+  final int? id;
+  final String question;
+  final List<String> options;
+  int? correct;
+  String reference;
+}
+
 class _TriviaStopGameState extends State<TriviaStopGame> {
-  late final List<ZoneQuestion> _qs = (widget.questions.toList()..shuffle())
-      .take(3)
-      .toList();
+  List<_Q>? _qs;
+  TriviaRepository? _repo;
   int _i = 0;
   int? _chosen;
+  bool _sending = false;
   int _right = 0;
+  int _clock = 0;
 
-  void _choose(int k) {
-    if (_chosen != null) return;
-    setState(() {
-      _chosen = k;
-      if (k == _qs[_i].correct) _right++;
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_repo == null) {
+      _repo = TriviaRepository(AppScope.of(context).client);
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    List<_Q> qs = const [];
+    try {
+      final round = await _repo!.fetchRound(
+        size: widget.count,
+        books: widget.books.isEmpty ? null : widget.books,
+        formats: widget.formats,
+      );
+      qs = [
+        for (final q in round)
+          _Q(q.id, q.question, q.options, null, q.reference ?? ''),
+      ];
+    } catch (_) {}
+    if (qs.isEmpty) {
+      qs = [
+        for (final q in (widget.questions.toList()..shuffle()).take(
+          widget.count,
+        ))
+          _Q(null, q.question, q.options, q.correct, q.reference),
+      ];
+    }
+    if (!mounted) return;
+    if (qs.isEmpty) {
+      widget.onFinish(1);
+      return;
+    }
+    setState(() => _qs = qs);
+  }
+
+  Future<void> _choose(int k) async {
+    final q = _qs![_i];
+    if (_chosen != null || _sending) return;
+    if (q.id == null) {
+      setState(() {
+        _chosen = k;
+        if (k == q.correct) _right++;
+      });
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      final a = await _repo!.answer(q.id!, k);
+      if (!mounted) return;
+      AppScope.of(context).applyTotals(a.totals);
+      setState(() {
+        q.correct = a.correctIndex;
+        q.reference = a.reference ?? q.reference;
+        _chosen = k;
+        _sending = false;
+        if (a.correct) _right++;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
+      );
+    }
   }
 
   void _next() {
-    if (_i + 1 >= _qs.length) {
-      widget.onFinish(math.max(1, _right));
+    if (_i + 1 >= _qs!.length) {
+      final ratio = _right / _qs!.length;
+      widget.onFinish(
+        ratio >= 0.99 ? 3 : (ratio >= 0.6 ? 2 : (ratio > 0 ? 1 : 0)),
+      );
     } else {
       setState(() {
         _i++;
         _chosen = null;
+        _clock++;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final q = _qs[_i];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    final qs = _qs;
+    if (qs == null) return const Center(child: CircularProgressIndicator());
+    final q = qs[_i];
+    return Column(
       children: [
-        GamePrompt('Pregunta ${_i + 1} de ${_qs.length}'),
-        _Card(
-          child: Text(
-            q.question,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
+        GamePrompt(
+          widget.title == null
+              ? 'Pregunta ${_i + 1} de ${qs.length}'
+              : '${widget.title}  ·  ${_i + 1} de ${qs.length}',
         ),
-        const SizedBox(height: 12),
-        for (var k = 0; k < q.options.length; k++) ...[
-          _Choice(
-            text: q.options[k],
-            state: _chosen == null
-                ? 0
-                : k == q.correct
-                ? 1
-                : (k == _chosen ? 2 : 3),
-            onTap: () => _choose(k),
-          ),
-          const SizedBox(height: 10),
-        ],
-        if (_chosen != null) ...[
-          Text(
-            q.reference,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontStyle: FontStyle.italic,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          AppButton(
-            label: _i + 1 >= _qs.length ? 'Terminar' : 'Siguiente',
-            color: PlayfulColors.green,
-            onPressed: _next,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Jóvenes y adultos: unir con flecha. Se toca un elemento de la izquierda y
-/// después su pareja de la derecha.
-class UnirGame extends StatefulWidget {
-  const UnirGame({super.key, required this.pairs, required this.onFinish});
-
-  final List<(String, String)> pairs;
-  final GameFinished onFinish;
-
-  @override
-  State<UnirGame> createState() => _UnirGameState();
-}
-
-class _UnirGameState extends State<UnirGame> {
-  late final List<(String, String)> _pairs = (widget.pairs.toList()..shuffle())
-      .take(4)
-      .toList();
-  late final List<String> _right = _pairs.map((p) => p.$2).toList()..shuffle();
-  final Map<int, String> _matched = {};
-  int? _selected;
-  String? _wrong;
-  int _mistakes = 0;
-  final _leftKeys = List.generate(4, (_) => GlobalKey());
-  final _rightKeys = List.generate(4, (_) => GlobalKey());
-  final _stackKey = GlobalKey();
-
-  void _pickRight(String r) {
-    final s = _selected;
-    if (s == null || _matched.containsValue(r)) return;
-    if (_pairs[s].$2 == r) {
-      setState(() {
-        _matched[s] = r;
-        _selected = null;
-      });
-      if (_matched.length == _pairs.length) {
-        Future.delayed(const Duration(milliseconds: 600), () {
-          if (mounted) {
-            widget.onFinish(_mistakes == 0 ? 3 : (_mistakes <= 2 ? 2 : 1));
-          }
-        });
-      }
-    } else {
-      setState(() {
-        _wrong = r;
-        _mistakes++;
-      });
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) setState(() => _wrong = null);
-      });
-    }
-  }
-
-  Offset? _anchor(GlobalKey key, bool right) {
-    final box = key.currentContext?.findRenderObject() as RenderBox?;
-    final stack = _stackKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || stack == null) return null;
-    final p = box.localToGlobal(
-      Offset(right ? 0 : box.size.width, box.size.height / 2),
-      ancestor: stack,
-    );
-    return p;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _lines.isEmpty && _matched.isNotEmpty) setState(() {});
-    });
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: [
-        const GamePrompt('Une cada uno con su pareja'),
-        Stack(
-          key: _stackKey,
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(painter: _LinesPainter(_lines)),
-              ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < _pairs.length; i++)
-                        Padding(
-                          key: _leftKeys[i],
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _Chip(
-                            text: _pairs[i].$1,
-                            color: _matched.containsKey(i)
-                                ? const Color(0xFFDFF5D8)
-                                : (_selected == i
-                                      ? const Color(0xFFFFF3C4)
-                                      : Colors.white),
-                            onTap: _matched.containsKey(i)
-                                ? null
-                                : () => setState(() => _selected = i),
-                          ),
-                        ),
-                    ],
+        GameClock(
+          key: ValueKey('reloj$_clock'),
+          seconds: widget.seconds,
+          running: _chosen == null && !_sending,
+          onEnd: () {
+            if (_chosen == null) _choose(TriviaRepository.timeoutChoice);
+          },
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            children: [
+              _Card(
+                child: Text(
+                  q.question,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 40),
-                Expanded(
-                  child: Column(
-                    children: [
-                      for (var j = 0; j < _right.length; j++)
-                        Padding(
-                          key: _rightKeys[j],
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _Chip(
-                            text: _right[j],
-                            color: _matched.containsValue(_right[j])
-                                ? const Color(0xFFDFF5D8)
-                                : (_wrong == _right[j]
-                                      ? const Color(0xFFFDE0DE)
-                                      : Colors.white),
-                            onTap: () => _pickRight(_right[j]),
-                          ),
-                        ),
-                    ],
+              ),
+              const SizedBox(height: 12),
+              for (var k = 0; k < q.options.length; k++) ...[
+                _Choice(
+                  text: q.options[k],
+                  state: _chosen == null
+                      ? 0
+                      : k == q.correct
+                      ? 1
+                      : (k == _chosen ? 2 : 3),
+                  onTap: () => _choose(k),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (_chosen != null) ...[
+                if (_chosen == TriviaRepository.timeoutChoice)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '¡Se acabó el tiempo!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFC62828),
+                      ),
+                    ),
                   ),
+                Text(
+                  q.reference,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  label: _i + 1 >= qs.length ? 'Terminar' : 'Siguiente',
+                  color: PlayfulColors.green,
+                  onPressed: _next,
                 ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
   }
-
-  List<(Offset, Offset)> get _lines => [
-    for (final e in _matched.entries)
-      if (_anchor(_leftKeys[e.key], false) case final a?)
-        if (_anchor(_rightKeys[_right.indexOf(e.value)], true) case final b?)
-          (a, b),
-  ];
-}
-
-class _LinesPainter extends CustomPainter {
-  _LinesPainter(this.lines);
-
-  final List<(Offset, Offset)> lines;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF2E7D32)
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    for (final (a, b) in lines) {
-      canvas.drawLine(a.translate(-6, -6), b.translate(6, -6), paint);
-      canvas.drawCircle(b.translate(6, -6), 6, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LinesPainter old) => true;
 }
 
 /// Jóvenes y adultos: ordenar los hechos de la zona arrastrándolos.
 class OrdenarGame extends StatefulWidget {
-  const OrdenarGame({super.key, required this.events, required this.onFinish});
+  const OrdenarGame({
+    super.key,
+    required this.events,
+    required this.onFinish,
+    this.seconds = 75,
+  });
 
   /// Hechos en el orden correcto.
   final List<String> events;
   final GameFinished onFinish;
+  final int seconds;
 
   @override
   State<OrdenarGame> createState() => _OrdenarGameState();
@@ -279,6 +252,20 @@ class _OrdenarGameState extends State<OrdenarGame> {
   late final List<String> _items = _shuffled();
   int _tries = 0;
   bool? _ok;
+  bool _over = false;
+
+  void _timeUp() {
+    if (_over) return;
+    _over = true;
+    var right = 0;
+    for (var i = 0; i < _items.length; i++) {
+      if (_items[i] == widget.events[i]) right++;
+    }
+    setState(() => _ok = false);
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted) widget.onFinish(right * 2 >= _items.length ? 1 : 0);
+    });
+  }
 
   List<String> _shuffled() {
     final list = widget.events.toList();
@@ -297,9 +284,11 @@ class _OrdenarGameState extends State<OrdenarGame> {
 
   void _check() {
     _tries++;
+    if (_over) return;
     final ok = _same(_items);
     setState(() => _ok = ok);
     if (ok) {
+      _over = true;
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) widget.onFinish(_tries == 1 ? 3 : (_tries == 2 ? 2 : 1));
       });
@@ -311,6 +300,7 @@ class _OrdenarGameState extends State<OrdenarGame> {
     return Column(
       children: [
         const GamePrompt('Ordena los hechos: el primero arriba'),
+        GameClock(seconds: widget.seconds, running: !_over, onEnd: _timeUp),
         Expanded(
           child: ReorderableListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -396,34 +386,6 @@ class _Card extends StatelessWidget {
       child: child,
     );
   }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text, required this.color, required this.onTap});
-
-  final String text;
-  final Color color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: _Card(
-      color: color,
-      child: SizedBox(
-        width: double.infinity,
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _Choice extends StatelessWidget {

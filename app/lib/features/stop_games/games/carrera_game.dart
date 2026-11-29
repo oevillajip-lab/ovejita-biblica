@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 
-/// Niños: la ovejita corre sola; con un toque salta. Junta espigas y
-/// monedas y esquiva los obstáculos. Tiene 3 vidas (los más chicos no pierden).
+/// Niños: la ovejita corre sola; con un toque da un salto largo y suave.
+/// Junta premios y esquiva los obstáculos (chocar hace tropezar y pierde un
+/// premio). Dura un tiempo fijo y va cada vez más rápido.
 class CarreraGame extends StatefulWidget {
   const CarreraGame({
     super.key,
@@ -15,12 +16,16 @@ class CarreraGame extends StatefulWidget {
     required this.easy,
     required this.characterId,
     required this.onFinish,
+    this.challenge = false,
   });
 
   final Map<String, dynamic> config;
   final bool easy;
   final String characterId;
   final GameFinished onFinish;
+
+  /// Desafío final de la zona: más largo y más rápido.
+  final bool challenge;
 
   @override
   State<CarreraGame> createState() => _CarreraGameState();
@@ -44,8 +49,19 @@ class _CarreraGameState extends State<CarreraGame>
       .cast<String>();
   late final List<String> _prizes = (widget.config['premios'] as List)
       .cast<String>();
-  late final double _duration = widget.easy ? 25 : 30;
-  late final double _speed = widget.easy ? 0.32 : 0.42; // anchos por segundo
+  late final double _duration = widget.challenge
+      ? 100
+      : (widget.easy ? 60 : 75);
+
+  /// Velocidad al empezar (anchos de pantalla por segundo); llega al doble.
+  late final double _speed = widget.easy ? 0.26 : 0.32;
+
+  /// Premios para 3 estrellas.
+  late final int _goal = widget.challenge ? 30 : (widget.easy ? 16 : 22);
+
+  // Salto largo y suave: ~1,2 s en el aire.
+  static const _jumpSpeed = 2.7;
+  static const _gravity = 4.5;
 
   final List<_Thing> _things = [];
   double _elapsed = 0;
@@ -54,8 +70,9 @@ class _CarreraGameState extends State<CarreraGame>
   double _jumpV = 0;
   double _spawnIn = 1.2;
   double _stumble = 0;
-  int _hearts = 3;
+  int _hits = 0;
   int _collected = 0;
+  double _jumpBuffer = 0;
   Duration _last = Duration.zero;
   bool _finished = false;
 
@@ -72,25 +89,38 @@ class _CarreraGameState extends State<CarreraGame>
   }
 
   void _jump() {
-    if (_jumpY <= 0.001 && !_finished) _jumpV = 3.6;
+    if (_finished) return;
+    if (_jumpY <= 0.001) {
+      _jumpV = _jumpSpeed;
+    } else {
+      // Tocó un poco antes de caer: salta apenas toque el suelo.
+      _jumpBuffer = 0.25;
+    }
   }
+
+  double get _pace => (_elapsed / _duration).clamp(0.0, 1.0);
 
   void _tick(Duration now) {
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = now;
     if (_finished) return;
     _elapsed += dt;
-    final speed = _speed + _elapsed * 0.004;
+    final speed = _speed * (1 + _pace) * (_stumble > 0 ? 0.6 : 1);
     _scroll += speed * dt;
     _stumble = math.max(0, _stumble - dt);
+    _jumpBuffer = math.max(0, _jumpBuffer - dt);
 
-    // Salto con gravedad.
+    // Salto con gravedad suave.
     if (_jumpV != 0 || _jumpY > 0) {
       _jumpY += _jumpV * dt;
-      _jumpV -= 9 * dt;
+      _jumpV -= _gravity * dt;
       if (_jumpY <= 0) {
         _jumpY = 0;
         _jumpV = 0;
+        if (_jumpBuffer > 0) {
+          _jumpBuffer = 0;
+          _jumpV = _jumpSpeed;
+        }
       }
     }
 
@@ -117,35 +147,43 @@ class _CarreraGameState extends State<CarreraGame>
           );
         }
       }
-      _spawnIn = (widget.easy ? 1.9 : 1.5) + _rnd.nextDouble() * 0.9;
+      // Siempre queda lugar para caer y volver a saltar.
+      _spawnIn =
+          (widget.easy ? 2.4 : 2.0) - 0.5 * _pace + _rnd.nextDouble() * 0.8;
     }
 
     for (final t in _things) {
       t.x -= speed * dt;
       // La ovejita está en x = 0.22.
-      if (!t.done && (t.x - 0.22).abs() < 0.07) {
-        final high = _jumpY > 0.45;
-        if (t.obstacle && !high) {
+      // Los obstáculos tienen un margen generoso: solo chocan si la
+      // ovejita está casi en el suelo y justo encima.
+      if (!t.done && t.obstacle && (t.x - 0.22).abs() < 0.045) {
+        if (_jumpY < 0.22) {
           t.done = true;
-          _stumble = 0.6;
-          if (!widget.easy) _hearts--;
-        } else if (!t.obstacle && ((t.y > 0.4) == high || t.y == 0 && !high)) {
+          _stumble = 0.7;
+          _hits++;
+          if (!widget.easy) _collected = math.max(0, _collected - 1);
+        }
+      } else if (!t.done && !t.obstacle && (t.x - 0.22).abs() < 0.08) {
+        final high = _jumpY > 0.35;
+        if ((t.y > 0.4) == high) {
           t.done = true;
           _collected++;
         }
       }
     }
     _things.removeWhere((t) => t.x < -0.2 || (t.done && !t.obstacle));
-    if (_hearts <= 0 || _elapsed >= _duration) _finish();
+    if (_elapsed >= _duration) _finish();
     setState(() {});
   }
 
   void _finish() {
     _finished = true;
     _ticker.stop();
-    final stars = widget.easy
-        ? (_collected >= 8 ? 3 : (_collected >= 4 ? 2 : 1))
-        : math.max(1, _hearts);
+    final ratio = _collected / _goal;
+    final stars = ratio >= 1 && _hits <= 3
+        ? 3
+        : (ratio >= 0.55 ? 2 : (ratio >= 0.2 ? 1 : 0));
     Future.delayed(const Duration(milliseconds: 600), () {
       if (mounted) widget.onFinish(stars);
     });
@@ -166,14 +204,42 @@ class _CarreraGameState extends State<CarreraGame>
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!widget.easy) HeartsRow(left: _hearts),
-              const SizedBox(width: 8),
               Text(
-                '$_collected · ${left}s',
+                '$_collected',
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF2E7D32),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: Row(
+            children: [
+              const Icon(Icons.timer_rounded),
+              const SizedBox(width: 6),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: 1 - _pace,
+                    minHeight: 12,
+                    backgroundColor: const Color(0xE6FFFFFF),
+                    color: left <= 10
+                        ? const Color(0xFFE53935)
+                        : const Color(0xFF43A047),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
                 ),
               ),
             ],
@@ -185,9 +251,10 @@ class _CarreraGameState extends State<CarreraGame>
               final w = box.maxWidth - 24;
               final h = box.maxHeight - 12;
               final ground = h * 0.86;
-              final sheep = w * 0.26;
-              final thing = w * 0.13;
-              final jumpPx = h * 0.32;
+              final sheep = w * 0.28;
+              final obstacle = w * 0.19;
+              final prize = w * 0.13;
+              final jumpPx = h * 0.42;
               final bgW = h * 3; // fondos 3:1
               final offset = (_scroll * w) % bgW;
               return GestureDetector(
@@ -214,10 +281,13 @@ class _CarreraGameState extends State<CarreraGame>
                         ),
                       for (final t in _things)
                         Positioned(
-                          left: t.x * w - thing / 2,
-                          top: ground - thing - t.y * jumpPx,
-                          width: thing,
-                          height: thing,
+                          left: t.x * w - (t.obstacle ? obstacle : prize) / 2,
+                          top:
+                              ground -
+                              (t.obstacle ? obstacle * 0.92 : prize) -
+                              t.y * jumpPx * 0.8,
+                          width: t.obstacle ? obstacle : prize,
+                          height: t.obstacle ? obstacle : prize,
                           child: Opacity(
                             opacity: t.done ? 0.4 : 1,
                             child: GameImage(gameAsset(t.asset)),

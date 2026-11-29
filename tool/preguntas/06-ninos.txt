@@ -1,0 +1,157 @@
+# Preguntas fáciles para niños de 7 a 11 años, de toda la Biblia.
+
+# --- Creación y primeros tiempos ---
+k | a | o | GEN 1 | ¿Qué hizo Dios al principio? | Los cielos y la tierra | Una ciudad | Un barco | Un templo | En el principio Dios creó los cielos y la tierra.
+k | a | o | GEN 1 | ¿Qué creó Dios para que viviera en el mar? | Los peces | Los leones | Los pájaros | Las vacas | Dios llenó el agua de peces y animales del mar.
+k | a | o | GEN 1 | ¿Qué creó Dios para que volara en el cielo? | Las aves | Los peces | Los caballos | Las ovejas | Dios hizo las aves para volar sobre la tierra.
+k | a | v | GEN 1 | Dios vio que todo lo que había hecho era bueno. | V | Al terminar, Dios vio que todo era muy bueno.
+k | a | v | GEN 2 | Adán estaba solo en el jardín y Dios le hizo una compañera. | V | Dios dijo que no era bueno que el hombre estuviera solo.
+k | a | v | GEN 3 | Adán y Eva obedecieron a Dios y no comieron del árbol prohibido. | F | Comieron del fruto que Dios les había prohibido.
+k | p | o | GEN 4 | ¿Cómo se llamaban los dos primeros hijos de Adán y Eva? | Caín y Abel | Esaú y Jacob | Sem y Cam | Pedro y Juan | Caín cultivaba la tierra y Abel cuidaba ovejas.
+k | p | o | GEN 4 | ¿Qué cuidaba Abel? | Ovejas | Camellos | Peces | Abejas | Abel era pastor de ovejas.
+k | a | v | GEN 6 | Noé obedeció a Dios y construyó el arca. | V | Noé hizo todo tal como Dios le mandó.
+k | a | o | GEN 6 | ¿Quiénes entraron al arca con Noé? | Su esposa, sus hijos y las esposas de sus hijos | Todo el pueblo | Sus vecinos | Nadie | La familia de Noé entró con él al arca.
+k | a | o | GEN 8 | ¿Qué trajo la paloma en el pico a Noé? | Una hoja de olivo | Una flor | Un pez | Una piedra | Así Noé supo que el agua estaba bajando.
+k | a | v | GEN 8 | Cuando terminó el diluvio, Noé y los animales salieron del arca. | V | Dios le dijo a Noé que saliera con su familia y los animales.
+k | a | o | GEN 9 | ¿Qué puso Dios en el cielo como señal de su promesa? | Un arcoíris | Una estrella | Un sol nuevo | Una nube con forma de paloma | El arcoíris recuerda la promesa de Dios.
+k | a | o | GEN 11 | ¿Qué pasó con el idioma de la gente en la torre de Babel? | Dios lo confundió y no se entendían | Todos hablaban más fuerte | Aprendieron a cantar | Nada | Por eso dejaron de construir la torre.
+
+# --- Abraham, Isaac, Jacob y José ---
+k | p | o | GEN 15 | Dios le prometió a Abraham tantos descendientes como… | Las estrellas del cielo | Los árboles | Las piedras de un río | Los peces de un lago | Dios le pidió mirar las estrellas y contarlas.
+k | p | o | GEN 21 | ¿Cómo se llamaba el hijo que tuvieron Abraham y Sara ya ancianos? | Isaac | Ismael | Jacob | José | Isaac significa «risa».
+k | p | v | GEN 21 | Abraham y Sara eran muy jóvenes cuando nació Isaac. | F | Abraham tenía cien años y Sara era anciana.
+k | p | o | GEN 24 | ¿A qué animales les dio agua Rebeca junto al pozo? | A los camellos | A los caballos | A las ovejas | A los perros | Rebeca dio agua al siervo de Abraham y a sus camellos.
+k | p | o | GEN 25 | ¿Quién nació primero, Esaú o Jacob? | Esaú | Jacob | Nacieron al mismo tiempo | Ninguno | Esaú nació primero y Jacob agarrado de su talón.
+k | p | o | GEN 25 | ¿Qué comida le pidió Esaú a Jacob cuando llegó con hambre? | Un guiso de lentejas | Pan con miel | Pescado | Frutas | Esaú cambió su derecho de hijo mayor por ese guiso.
+k | p | o | GEN 29 | ¿De quién se enamoró Jacob? | De Raquel | De Lea | De Rebeca | De Sara | Jacob trabajó muchos años para casarse con Raquel.
+k | p | o | GEN 37 | ¿Qué regalo especial le hizo Jacob a su hijo José? | Una túnica de colores | Un caballo | Una espada | Un anillo | Era una túnica muy especial y sus hermanos tuvieron celos.
+k | p | o | GEN 37 | ¿Por qué los hermanos de José tenían celos de él? | Su papá lo quería más y él tenía sueños especiales | Era el más alto | Era el más rico | Era rey | Jacob amaba a José más que a sus otros hijos.
+k | p | o | GEN 41 | ¿Qué animales vio el faraón en su sueño? | Vacas gordas y vacas flacas | Leones y osos | Peces y aves | Camellos | José explicó que habría años de mucha comida y años de hambre.
+k | p | v | GEN 41 | José guardó comida en los años buenos para cuando hubiera hambre. | V | Gracias a eso nadie murió de hambre en Egipto.
+k | p | v | GEN 46 | Al final, Jacob volvió a ver a su hijo José. | V | Se abrazaron y lloraron juntos en Egipto.
+
+# --- Moisés y el desierto ---
+k | p | o | EXO 2 | ¿En qué pusieron al bebé Moisés para salvarlo? | En una cesta en el río | En una cueva | En un barco grande | En una carreta | Su mamá lo puso en una cesta entre los juncos.
+k | p | o | EXO 2 | ¿Quién terminó cuidando al bebé Moisés para la hija del faraón? | Su propia mamá | Una reina | Un soldado | Un ángel | La hermana de Moisés llamó a su mamá para que lo cuidara.
+k | p | v | EXO 3 | Moisés era pastor de ovejas cuando Dios le habló desde la zarza. | V | Moisés cuidaba las ovejas de su suegro.
+k | p | o | EXO 5 | ¿Qué le pidió Moisés al faraón de parte de Dios? | Que dejara ir a su pueblo | Que le diera oro | Que le hiciera un palacio | Que fueran amigos | El faraón no quiso y llegaron las plagas.
+k | m | o | EXO 10 | ¿Qué insectos se comieron las plantas de Egipto en una plaga? | Langostas | Hormigas | Mariposas | Abejas | Las langostas cubrieron toda la tierra.
+k | m | o | EXO 10 | ¿Qué hubo en Egipto durante tres días en una de las plagas? | Oscuridad | Nieve | Arcoíris | Fiesta | Hubo una oscuridad tan grande que nadie se movía.
+k | m | o | EXO 14 | ¿Qué levantó Moisés sobre el mar para que se abriera? | Su vara y su mano | Una antorcha | Una bandera | Una piedra | Moisés extendió la mano y Dios abrió el mar.
+k | m | o | EXO 16 | ¿Cómo se llamaba el pan que caía del cielo en el desierto? | Maná | Torta | Galleta | Pan dulce | Cada mañana el maná aparecía en el suelo.
+k | m | o | EXO 17 | ¿De dónde salió agua cuando el pueblo tenía sed? | De una roca | De una nube | De un árbol | De la arena | Moisés golpeó la roca y salió agua.
+k | a | o | EXO 19 | ¿En qué monte le dio Dios los mandamientos a Moisés? | Sinaí | Carmelo | Ararat | Sion | Moisés subió al monte Sinaí.
+k | a | v | EXO 20 | Uno de los mandamientos dice que no hay que robar. | V | Es uno de los Diez Mandamientos.
+k | a | v | EXO 20 | Uno de los mandamientos dice que hay que mentir a los vecinos. | F | El mandamiento dice que no hay que decir mentiras contra el prójimo.
+k | a | o | EXO 25 | ¿De qué estaba cubierta el arca del pacto? | De oro | De plata | De piedras | De barro | El arca era de madera cubierta de oro.
+k | p | o | NUM 13 | ¿Qué hicieron los doce espías en la tierra prometida? | La exploraron | Construyeron casas | Plantaron árboles | Se quedaron a vivir | Fueron a ver cómo era la tierra.
+k | p | o | DEU 34 | ¿Quién guio al pueblo después de Moisés? | Josué | Aarón | Samuel | David | Josué llevó al pueblo a la tierra prometida.
+
+# --- Josué, jueces y reyes ---
+k | m | o | JOS 6 | ¿Qué ciudad tenía murallas que se cayeron? | Jericó | Jerusalén | Belén | Nínive | Las murallas se cayeron cuando el pueblo gritó.
+k | m | o | JOS 6 | ¿Cuántos días dieron vueltas alrededor de Jericó? | Siete | Tres | Uno | Cuarenta | El séptimo día dieron siete vueltas.
+k | m | v | JOS 6 | Las murallas de Jericó cayeron cuando el pueblo gritó. | V | Gritaron con fuerza y las murallas se derrumbaron.
+k | p | o | JDG 6 | ¿A qué joven llamó Dios mientras sacaba trigo escondido de los enemigos? | Gedeón | Sansón | David | Samuel | Un ángel visitó a Gedeón.
+k | p | v | JDG 16 | Sansón era muy débil. | F | Sansón tenía una fuerza enorme que Dios le daba.
+k | p | o | RUT 2 | ¿Qué juntaba Rut en el campo para comer con Noemí? | Espigas de trigo y cebada | Flores | Piedras | Leña | Rut juntaba las espigas que quedaban en el campo.
+k | p | o | 1SA 1 | ¿Cómo se llamaba la mamá del profeta Samuel? | Ana | María | Sara | Rut | Ana oró mucho por un hijo.
+k | p | v | 1SA 3 | Samuel pensó al principio que lo llamaba el sacerdote Elí. | V | Fue tres veces a ver a Elí hasta que entendieron que era Dios.
+k | p | o | 1SA 16 | ¿Qué hacía David cuando era chico? | Cuidaba ovejas | Era soldado | Era pescador | Era rey | David era pastor de las ovejas de su papá.
+k | p | o | 1SA 16 | ¿Qué profeta ungió a David como futuro rey? | Samuel | Elías | Natán | Moisés | Samuel le derramó aceite en la cabeza.
+k | p | o | 1SA 17 | ¿Cómo era Goliat? | Un gigante muy alto | Un niño | Un anciano | Un pastor | Goliat medía casi tres metros.
+k | p | v | 1SA 17 | David tenía miedo de Goliat y no quiso pelear. | F | David confió en Dios y fue a enfrentarlo.
+k | p | o | 1SA 17 | ¿Qué animales había defendido David de las ovejas antes de pelear con Goliat? | Leones y osos | Lobos y zorros | Serpientes | Águilas | David contó que Dios lo había librado de leones y osos.
+k | p | o | 1SA 18 | ¿Quién fue el mejor amigo de David, hijo del rey Saúl? | Jonatán | Absalón | Salomón | Samuel | Jonatán quería a David como a sí mismo.
+k | p | o | 2SA 5 | ¿Qué llegó a ser David cuando creció? | Rey de Israel | Sacerdote | Profeta en Egipto | Pescador | David fue rey de todo Israel.
+k | p | o | 1KI 6 | ¿Qué gran edificio construyó el rey Salomón para Dios? | El templo | Una torre | Un barco | Un castillo de arena | Salomón construyó el templo de Jerusalén.
+k | p | o | 1KI 2 | ¿Quién era el papá del rey Salomón? | David | Saúl | Samuel | Moisés | Salomón fue rey después de su papá David.
+k | m | o | 1KI 18 | ¿Qué cayó del cielo cuando oró Elías en el monte Carmelo? | Fuego | Nieve | Pan | Piedras | El fuego del Señor quemó la ofrenda.
+k | m | o | 1KI 18 | ¿Qué le pidió Elías a Dios después de mucho tiempo sin lluvia? | Que lloviera | Que saliera el sol | Que hiciera frío | Que hubiera viento | Elías oró y llegó una gran lluvia.
+k | m | o | 2KI 4 | ¿Qué le pasó al hijo de la mujer sunamita cuando oró Eliseo? | Volvió a vivir | Se fue de viaje | Se hizo rey | Se perdió | Eliseo oró y el niño volvió a la vida.
+k | m | o | 2KI 5 | ¿De qué enfermedad sanó Naamán? | Lepra | Ceguera | Fiebre | Sordera | Se lavó en el río Jordán y quedó sano.
+k | p | o | 2KI 5 | ¿Quién le contó a Naamán que el profeta Eliseo podía sanarlo? | Una niña que servía en su casa | Su caballo | El rey | Un soldado | La niña era de Israel y conocía al profeta.
+
+# --- Esdras, Nehemías, Ester, Job, Salmos, profetas ---
+k | p | v | EST 4 | La reina Ester ayudó a salvar a su pueblo. | V | Ester habló con el rey aunque tenía miedo.
+k | p | o | NEH 2 | ¿Qué quería reconstruir Nehemías? | Las murallas de Jerusalén | Un barco | El arca de Noé | Un palacio en Persia | Nehemías pidió permiso al rey para reconstruirlas.
+k | p | v | JOB 1 | Job siguió confiando en Dios aunque perdió muchas cosas. | V | Job no dejó de alabar a Dios.
+k | l | o | PSA 23 | En el Salmo 23, ¿qué no le faltará al que tiene a Dios como pastor? | Nada | Dinero | Ovejas | Comida rica | El Señor es mi pastor, nada me faltará.
+k | l | o | PSA 150 | ¿Con qué invita el Salmo 150 a alabar a Dios? | Con instrumentos musicales | Con silencio | Con dibujos | Con regalos | Con trompetas, arpas, panderos y platillos.
+k | l | o | PRO 6 | ¿Qué hace la hormiga en verano, según Proverbios? | Guarda comida | Duerme | Canta | Viaja | La hormiga trabaja y guarda su comida.
+k | p | o | ISA 6 | ¿Qué vio Isaías en el templo? | Al Señor sentado en un trono | Un barco | Un león | Una tormenta | Isaías vio al Señor y a los serafines.
+k | p | o | JER 1 | ¿Cómo era Jeremías cuando Dios lo llamó a ser profeta? | Muy joven | Muy anciano | Un rey | Un soldado | Jeremías dijo que era apenas un muchacho.
+k | p | o | DAN 1 | ¿A qué ciudad llevaron a Daniel de joven? | Babilonia | Roma | Egipto | Nazaret | Daniel y sus amigos fueron llevados a Babilonia.
+k | m | o | DAN 3 | ¿Por qué echaron a los tres amigos de Daniel al horno de fuego? | No quisieron adorar una estatua de oro | Robaron | Mintieron | Se escaparon | Solo querían adorar a Dios.
+k | m | v | DAN 3 | Los amigos de Daniel salieron del horno sin quemarse. | V | Ni siquiera olían a humo.
+k | p | o | DAN 6 | ¿Qué hacía Daniel tres veces al día? | Oraba a Dios | Comía pasteles | Paseaba | Dormía | Daniel oraba con la ventana abierta.
+k | p | o | JON 1 | ¿Por qué tiraron a Jonás al mar? | Había una gran tormenta por su culpa | Quería nadar | Se cayó | Buscaba un tesoro | Jonás estaba huyendo de Dios.
+k | p | v | JON 2 | Jonás oró a Dios desde adentro del gran pez. | V | Dios lo escuchó y el pez lo dejó en la playa.
+k | p | o | JON 3 | ¿Qué hizo Jonás después de salir del pez? | Fue a Nínive a dar el mensaje | Volvió a escaparse | Se quedó en la playa | Se hizo pescador | Esta vez Jonás obedeció.
+
+# --- Jesús ---
+k | n | o | LUK 2 | ¿Dónde acostó María a Jesús recién nacido? | En un pesebre | En una cama de oro | En un barco | En el templo | No había lugar para ellos en el mesón.
+k | n | o | LUK 2 | ¿Quiénes fueron los primeros en visitar al bebé Jesús según Lucas? | Unos pastores | Unos soldados | Unos reyes de Roma | Unos pescadores | Los ángeles les avisaron en el campo.
+k | n | o | MAT 2 | ¿Qué siguieron los sabios de oriente para encontrar a Jesús? | Una estrella | Un río | Un camello | Un mapa | La estrella se detuvo sobre la casa.
+k | n | o | MAT 2 | ¿Cuál de estos fue un regalo de los sabios para Jesús? | Oro | Juguetes | Un caballo | Una espada | Le regalaron oro, incienso y mirra.
+k | p | o | LUK 1 | ¿Cómo se llamaba la mamá de Jesús? | María | Marta | Ana | Isabel | El ángel Gabriel le anunció que tendría a Jesús.
+k | n | o | MAT 3 | ¿En qué río fue bautizado Jesús? | El Jordán | El Nilo | El Éufrates | El mar Rojo | Juan bautizaba en el río Jordán.
+k | n | o | JOH 2 | ¿En qué fiesta convirtió Jesús el agua en vino? | En una boda | En un cumpleaños | En la Pascua | En una fiesta del rey | Fue en una boda en Caná.
+k | p | o | MAT 4 | ¿Cuál era el trabajo de Pedro antes de seguir a Jesús? | Pescador | Carpintero | Pastor | Soldado | Pedro y su hermano Andrés echaban las redes en el mar.
+k | p | o | MAT 4 | ¿Cómo se llamaba el hermano de Pedro, también discípulo? | Andrés | Juan | Tomás | Mateo | Andrés también era pescador.
+k | m | o | MAR 4 | ¿Qué calmó Jesús cuando estaba en la barca con sus discípulos? | Una tormenta | Un incendio | Un león | Una pelea | Jesús le habló al viento y al mar y todo se calmó.
+k | m | v | MAR 4 | Jesús estaba durmiendo en la barca cuando empezó la tormenta. | V | Los discípulos lo despertaron con miedo.
+k | m | o | MAT 14 | ¿Qué discípulo caminó un poco sobre el agua hacia Jesús? | Pedro | Juan | Tomás | Judas | Pedro empezó a hundirse cuando tuvo miedo.
+k | m | o | MAT 14 | ¿Qué hizo Pedro cuando empezó a hundirse en el agua? | Gritó y Jesús lo sostuvo | Nadó a la orilla | Se quedó callado | Volvió a la barca solo | Jesús le tendió la mano.
+k | m | o | JOH 6 | ¿Quién tenía los cinco panes y los dos peces? | Un niño | Pedro | Un rey | Una anciana | Andrés encontró a un niño que los tenía.
+k | m | v | JOH 6 | Con cinco panes y dos peces comió muchísima gente y sobró comida. | V | Sobraron doce canastas.
+k | m | o | MAR 8 | ¿A quién sanó Jesús en Betsaida tocándole los ojos? | A un ciego | A un cojo | A un sordo | A una niña | Primero vio a la gente como árboles y después vio bien.
+k | m | o | MAR 7 | ¿Qué podía hacer el hombre sordo después de que Jesús lo sanó? | Oír y hablar | Volar | Correr rápido | Ver | Jesús le dijo: ¡Ábrete!
+k | m | o | JOH 11 | ¿Quiénes eran las hermanas de Lázaro? | Marta y María | Ana y Sara | Rut y Noemí | Lea y Raquel | Ellas avisaron a Jesús que Lázaro estaba enfermo.
+k | m | o | LUK 8 | ¿Qué le pasó a la hija de Jairo cuando Jesús le tomó la mano? | Se levantó sana | Se durmió | Se fue corriendo | Nada | Jesús le dijo: niña, levántate.
+k | n | o | LUK 19 | ¿Qué trabajo tenía Zaqueo? | Cobraba impuestos | Era pescador | Era carpintero | Era pastor | Zaqueo era jefe de los cobradores de impuestos.
+k | n | v | LUK 19 | Zaqueo devolvió el dinero que había cobrado de más. | V | Zaqueo cambió y devolvió cuatro veces más.
+k | n | o | MAR 10 | ¿Qué hizo Jesús con los niños que le llevaron? | Los abrazó y los bendijo | Los mandó a casa | Los ignoró | Les dio tareas | Jesús quería que los niños se acercaran a Él.
+k | n | o | MAT 6 | ¿A quién le enseñó Jesús a llamar «Padre» en la oración? | A Dios | Al rey | A Moisés | A Pedro | Jesús enseñó a orar diciendo: Padre nuestro.
+k | n | o | MAT 6 | ¿Qué animales puso Jesús como ejemplo de que Dios nos cuida? | Las aves del cielo | Los leones | Los peces | Los caballos | Dios alimenta a las aves; nosotros valemos mucho más.
+k | n | o | MAT 5 | Según Jesús, ¿dónde no hay que poner una lámpara encendida? | Debajo de una cesta | Sobre un candelero | En una mesa | En la ventana | La luz se pone donde alumbre a todos.
+k | n | o | LUK 15 | En la parábola, ¿qué buscó la mujer barriendo toda la casa? | Una moneda perdida | Un anillo | Una oveja | Una llave | Cuando la encontró hizo fiesta con sus amigas.
+k | n | o | LUK 15 | ¿En qué trabajó el hijo pródigo cuando se quedó sin dinero? | Cuidando cerdos | Pescando | Construyendo casas | Vendiendo pan | Tenía tanta hambre que quería comer lo de los cerdos.
+k | n | v | LUK 10 | El sacerdote y el levita ayudaron al hombre herido del camino. | F | Pasaron de largo; solo el samaritano lo ayudó.
+k | n | o | MAT 7 | ¿Qué le pasó a la casa construida sobre la arena? | Se cayó con la tormenta | Quedó firme | Se volvió de oro | Se mudó | Por eso hay que construir sobre la roca: escuchar y obedecer a Jesús.
+k | n | o | MAT 13 | En la parábola del sembrador, ¿qué cayó en distintos tipos de tierra? | Semillas | Piedras | Monedas | Flores | Solo la semilla en buena tierra dio mucho fruto.
+k | n | o | JOH 10 | ¿Cómo se llamó Jesús a sí mismo, hablando de ovejas? | El buen pastor | El buen pescador | El buen rey | El buen soldado | El buen pastor cuida a sus ovejas.
+k | n | o | JOH 12 | ¿Montado en qué animal entró Jesús en Jerusalén? | Un burrito (un potrillo) | Un caballo | Un camello | Un elefante | La gente gritaba ¡Hosanna! y tendía ramas.
+k | n | o | LUK 22 | ¿Qué compartió Jesús con sus discípulos en la última cena? | El pan y la copa | Pescado y miel | Frutas | Carne asada | Jesús partió el pan y les dio la copa.
+k | n | o | MAT 26 | ¿En qué jardín oró Jesús antes de ser arrestado? | Getsemaní | Edén | Babilonia | Belén | Jesús oró mientras sus discípulos se dormían.
+k | n | o | MAT 28 | ¿Qué encontraron las mujeres en la tumba de Jesús el domingo? | Un ángel y la tumba vacía | A los soldados durmiendo | Flores | Nada | El ángel les dijo: no está aquí, ¡resucitó!
+k | n | v | MAT 28 | Jesús resucitó y volvió a ver a sus discípulos. | V | Jesús se les apareció varias veces.
+k | n | o | JOH 21 | ¿Qué preparó Jesús resucitado para sus discípulos en la playa? | Un desayuno con pescado y pan | Un barco nuevo | Una fiesta | Una cama | Jesús los invitó a comer junto al fuego.
+k | n | o | JOH 20 | ¿Qué discípulo quiso tocar las heridas de Jesús para creer? | Tomás | Pedro | Juan | Andrés | Jesús le mostró sus manos.
+
+# --- La iglesia y las cartas ---
+k | n | o | ACT 1 | ¿Qué les prometió Jesús a sus discípulos antes de subir al cielo? | Que recibirían el Espíritu Santo | Que serían ricos | Que serían reyes | Que no trabajarían más | Les dijo que esperaran en Jerusalén.
+k | n | o | ACT 2 | ¿Qué pudieron hacer los discípulos en Pentecostés? | Hablar en otros idiomas | Volar | Hacerse invisibles | Caminar sobre el agua | Cada uno escuchaba en su propio idioma.
+k | m | o | ACT 3 | ¿Qué hizo el hombre cojo cuando Pedro lo sanó? | Saltó y alabó a Dios | Se fue a dormir | Pidió dinero | Se escondió | Entró al templo caminando y saltando.
+k | p | o | ACT 9 | ¿Cuántos días estuvo Saulo sin ver después de la luz del cielo? | Tres | Uno | Siete | Diez | No comió ni bebió durante esos tres días.
+k | p | o | ACT 9 | ¿Cómo salió Pablo de Damasco cuando lo querían atrapar? | Lo bajaron en una canasta por la muralla | Saltó desde un techo | Se fue nadando | En un carro | Sus amigos lo bajaron de noche.
+k | m | o | ACT 16 | ¿Qué pasó en la cárcel cuando Pablo y Silas cantaban? | Un terremoto abrió las puertas | Llovió | Se apagaron las luces | Llegó el rey | Las cadenas de todos se soltaron.
+k | m | v | ACT 27 | En el naufragio de Pablo, todas las personas del barco se salvaron. | V | Llegaron a la isla de Malta.
+k | n | o | EPH 6 | ¿A quiénes les pide Pablo obedecer a sus padres? | A los hijos | A los reyes | A los ancianos | A los soldados | Hijos, obedezcan a sus padres porque eso es justo.
+k | n | o | 1CO 13 | Según Pablo, ¿cómo es el amor? | Paciente y bondadoso | Enojón | Egoísta | Orgulloso | El amor es paciente y bondadoso.
+k | n | o | 1TI 4 | ¿Qué le dijo Pablo a Timoteo, que era joven? | Que fuera ejemplo para los demás | Que no hablara | Que se escondiera | Que esperara a ser grande | Ser joven no impide ser buen ejemplo.
+k | n | o | 1JO 4 | Según la Biblia, ¿qué es Dios? | Amor | Un rey enojado | Un ángel | Un sueño | La Biblia dice que Dios es amor.
+k | n | o | REV 21 | ¿Cómo será la ciudad nueva que Juan vio en Apocalipsis? | Hermosa y llena de la luz de Dios | Oscura | Pequeña y triste | Sin nadie | En la nueva Jerusalén no habrá más llanto.
+
+# --- Libros de la Biblia ---
+k | l | o | GEN 1 | ¿Cuál es el primer libro de la Biblia? | Génesis | Éxodo | Mateo | Salmos | Génesis cuenta la creación.
+k | l | o | REV 22 | ¿Cuál es el último libro de la Biblia? | Apocalipsis | Judas | Malaquías | Hechos | Apocalipsis cierra la Biblia.
+k | l | o | MAT 1 | ¿Cómo se llaman los cuatro libros que cuentan la vida de Jesús? | Evangelios | Salmos | Proverbios | Profetas | Mateo, Marcos, Lucas y Juan.
+k | l | o | GEN 1 | ¿En cuántas partes grandes se divide la Biblia? | Dos: Antiguo y Nuevo Testamento | Tres | Diez | Una | El Antiguo Testamento es antes de Jesús y el Nuevo, desde Jesús.
+k | l | o | JOH 1 | ¿Cuál de estos libros es un evangelio? | Juan | Génesis | Rut | Salmos | Juan es el cuarto evangelio.
+k | l | o | ACT 1 | ¿Qué libro cuenta lo que hicieron los apóstoles después de que Jesús subió al cielo? | Hechos | Génesis | Salmos | Jueces | Hechos de los Apóstoles.
+k | l | o | GEN 1 | ¿Cuántos libros tiene la Biblia? | 66 | 12 | 100 | 40 | 39 en el Antiguo Testamento y 27 en el Nuevo.
+k | l | o | RUT 1 | ¿Cuál de estos libros lleva el nombre de una mujer? | Rut | Josué | Daniel | Jonás | Ester también lleva el nombre de una mujer.
+k | l | o | JON 1 | ¿En qué libro aparece el gran pez? | Jonás | Génesis | Rut | Hechos | El libro de Jonás cuenta su historia.
+k | l | o | DAN 6 | ¿En qué libro está la historia del foso de los leones? | Daniel | Jonás | Éxodo | Mateo | El libro de Daniel.
+k | l | o | EXO 14 | ¿En qué libro se cuenta cómo se abrió el mar Rojo? | Éxodo | Génesis | Josué | Salmos | Éxodo cuenta la salida de Egipto.
+k | l | o | 1SA 17 | ¿En qué libro está la historia de David y Goliat? | 1 Samuel | Génesis | Hechos | Jueces | Está en el primer libro de Samuel.

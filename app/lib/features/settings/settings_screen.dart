@@ -55,10 +55,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Text(
                 '¿Quién va a jugar?',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                'Niños, jóvenes y adultos tienen partidas separadas: '
+                'los puntos, el mapa y las misiones de una no pasan a la otra. '
+                'Tu ovejita y su ropa siguen igual.',
+                textAlign: TextAlign.center,
               ),
             ),
             for (final g in AgeGroup.values)
@@ -93,7 +102,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return;
       }
       await widget.state.reloadProfile();
-      _toast('Listo: ahora el juego está pensado para "${chosen.label}".');
+      final sameSave = chosen.saveSlot == current.saveSlot;
+      _toast(
+        sameSave
+            ? 'Listo: ahora el juego está pensado para "${chosen.label}".'
+            : 'Listo: ahora juegas en la partida de "${chosen.label}".',
+      );
     } catch (e) {
       _toast(friendlyAuthError(e));
     } finally {

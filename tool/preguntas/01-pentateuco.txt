@@ -1,0 +1,122 @@
+# Génesis, Éxodo, Levítico, Números y Deuteronomio
+# grupos | cat | formato | cita | pregunta | correcta | malas... | explicación
+
+# --- Génesis: niños (7 a 11) ---
+k | a | o | GEN 1 | ¿Qué creó Dios el primer día? | La luz | Los animales | Las personas | Los árboles | Dios mandó que hubiera luz, y hubo luz.
+k | a | o | GEN 1 | ¿En cuántos días creó Dios todo? | Seis | Tres | Diez | Uno | Dios creó todo en seis días y el séptimo descansó.
+k | a | v | GEN 2 | El séptimo día Dios descansó. | V | Dios bendijo el séptimo día y descansó.
+k | p | o | GEN 2 | ¿Cómo se llamaba el primer hombre? | Adán | Noé | Abraham | Moisés | Dios formó a Adán del polvo de la tierra.
+k | p | o | GEN 3 | ¿Cómo se llamaba la primera mujer? | Eva | Sara | María | Rut | Adán la llamó Eva, madre de todos los que viven.
+k | a | o | GEN 2 | ¿Cómo se llamaba el jardín donde vivían Adán y Eva? | Edén | Getsemaní | Belén | Sinaí | Dios plantó un jardín en Edén.
+k | a | o | GEN 2 | ¿Quién les puso nombre a los animales? | Adán | Eva | Noé | Un ángel | Dios trajo los animales a Adán para ver qué nombre les ponía.
+k | a | o | GEN 3 | ¿Qué animal engañó a Eva en el jardín? | La serpiente | El león | El cuervo | El burro | La serpiente convenció a Eva de comer del árbol prohibido.
+k | p | o | GEN 6 | ¿Quién construyó el arca? | Noé | Moisés | David | Abraham | Dios le pidió a Noé construir un arca de madera.
+k | a | o | GEN 7 | ¿Cuántos días y noches llovió en el diluvio? | Cuarenta | Siete | Tres | Cien | Llovió cuarenta días y cuarenta noches.
+k | a | o | GEN 6 | ¿Cuántos animales de cada clase entraron al arca, por lo menos? | Una pareja | Uno solo | Diez | Ninguno | Entraron de dos en dos, macho y hembra.
+k | a | o | GEN 8 | ¿Qué pájaro soltó Noé primero desde el arca? | Un cuervo | Una paloma | Un águila | Un gorrión | Primero soltó un cuervo y después una paloma.
+k | a | v | GEN 9 | El arco iris es la señal de que Dios no volverá a destruir la tierra con un diluvio. | V | Dios puso su arco en las nubes como señal de su pacto.
+k | p | o | GEN 12 | ¿A quién le dijo Dios: «Deja tu país y vete al país que yo te mostraré»? | Abraham | Noé | Jacob | José | Abraham (entonces Abram) obedeció y salió.
+k | p | o | GEN 17 | ¿Cómo se llamaba la esposa de Abraham? | Sara | Rebeca | Raquel | Ana | Su nombre era Sarai y Dios lo cambió a Sara.
+k | p | v | GEN 18 | Sara se rió cuando escuchó que iba a tener un bebé siendo anciana. | V | Sara se rió por dentro, y por eso su hijo se llamó Isaac, que significa «risa».
+k | p | o | GEN 25 | ¿Cómo se llamaban los hijos mellizos de Isaac y Rebeca? | Esaú y Jacob | Caín y Abel | Pedro y Andrés | Moisés y Aarón | Esaú nació primero y Jacob agarrado de su talón.
+k | p | o | GEN 25 | ¿Cómo era Esaú al nacer? | Rojizo y peludo | Muy pequeño y calvo | Muy blanco | Con una mancha | Esaú nació rojizo y todo velludo.
+k | a | o | GEN 28 | ¿Qué soñó Jacob mientras dormía con una piedra de almohada? | Una escalera hasta el cielo | Un mar enorme | Una gran tormenta | Una montaña de oro | Vio una escalera con ángeles que subían y bajaban.
+k | p | o | GEN 35 | ¿Cuántos hijos varones tuvo Jacob? | Doce | Siete | Dos | Veinte | Los doce hijos de Jacob dieron origen a las doce tribus.
+k | p | o | GEN 37 | ¿Qué hijo de Jacob tenía sueños especiales? | José | Rubén | Judá | Benjamín | José soñó con gavillas y estrellas que se inclinaban ante él.
+k | p | o | GEN 37 | ¿Dónde arrojaron los hermanos a José antes de venderlo? | En una fosa vacía | En un río | En una cueva | En el mar | Lo arrojaron a una fosa vacía, sin agua.
+k | p | o | GEN 41 | ¿En qué país llegó José a gobernar? | Egipto | Babilonia | Canaán | Roma | El faraón lo puso a cargo de todo Egipto.
+k | p | o | GEN 42 | ¿Por qué fueron los hermanos de José a Egipto? | A comprar comida | A pelear | A buscar oro | De paseo | Había hambre en Canaán y en Egipto había trigo.
+k | p | v | GEN 45 | José perdonó a sus hermanos. | V | José lloró, los abrazó y les dijo que Dios lo había enviado antes para salvar vidas.
+
+# --- Génesis: 12 a 17 y adultos ---
+ta | a | o | GEN 1 | ¿Qué creó Dios el cuarto día? | El sol, la luna y las estrellas | Los peces y las aves | La tierra seca | El ser humano | El cuarto día Dios hizo las lumbreras del cielo.
+ta | a | o | GEN 1 | ¿Qué día creó Dios al ser humano? | El sexto | El primero | El tercero | El séptimo | El sexto día creó a los animales terrestres y al ser humano.
+ta | a | o | GEN 2 | ¿De qué árbol no debían comer Adán y Eva? | Del conocimiento del bien y del mal | De la vida | Del olivo | De la higuera | Dios les prohibió comer del árbol del conocimiento del bien y del mal.
+ta | a | o | GEN 3 | ¿Con qué se cubrieron Adán y Eva al darse cuenta de que estaban desnudos? | Hojas de higuera | Pieles de oveja | Hojas de palmera | Lino | Cosieron hojas de higuera.
+ta | a | o | GEN 3 | ¿Qué puso Dios al oriente del Edén para cuidar el árbol de la vida? | Querubines y una espada encendida | Un muro de piedra | Un río | Una serpiente | Puso querubines y una espada de fuego que se movía.
+ta | p | o | GEN 4 | ¿Cuál era el oficio de Abel? | Pastor de ovejas | Agricultor | Cazador | Herrero | Abel cuidaba ovejas y Caín trabajaba la tierra.
+ta | p | o | GEN 5 | ¿Quién es la persona que más años vivió según la Biblia? | Matusalén | Adán | Noé | Enoc | Matusalén vivió 969 años.
+ta | p | o | GEN 5 | ¿Quién tenía una relación tan estrecha con Dios que no murió, sino que Dios se lo llevó? | Enoc | Elías | Set | Lamec | Enoc desapareció porque Dios se lo llevó.
+ta | p | o | GEN 6 | ¿Cómo se llamaban los tres hijos de Noé? | Sem, Cam y Jafet | Esaú, Jacob e Isaac | Rubén, Simeón y Leví | Caín, Abel y Set | Noé tuvo tres hijos: Sem, Cam y Jafet.
+ta | a | o | GEN 6 | ¿De qué madera construyó Noé el arca? | Ciprés | Cedro | Olivo | Acacia | Dios le dijo: construye un arca de madera de ciprés.
+ta | a | o | GEN 8 | ¿En qué montes se detuvo el arca? | Ararat | Sinaí | Carmelo | Sion | El arca reposó sobre los montes de Ararat.
+ta | a | o | GEN 11 | ¿Qué torre construyeron los hombres para llegar al cielo? | Babel | Jericó | Sion | Nínive | Dios confundió su idioma y la ciudad se llamó Babel.
+ta | p | o | GEN 11 | ¿Quién era el padre de Abraham? | Taré | Lot | Nacor | Labán | Taré salió de Ur con Abram, Sarai y Lot.
+ta | p | o | GEN 13 | ¿Qué sobrino acompañó a Abraham y luego se fue a vivir cerca de Sodoma? | Lot | Labán | Ismael | Eliezer | Lot eligió la llanura del Jordán.
+ta | p | o | GEN 14 | ¿Qué rey y sacerdote de Salem bendijo a Abraham? | Melquisedec | Abimelec | Faraón | Amrafel | Melquisedec sacó pan y vino y lo bendijo.
+ta | p | o | GEN 16 | ¿Cómo se llamaba el primer hijo de Abraham, nacido de Agar? | Ismael | Isaac | Esaú | Madián | Agar, la sierva egipcia, tuvo a Ismael.
+ta | p | o | GEN 17 | ¿Qué edad tenía Abraham cuando nació Isaac? | Cien años | Setenta y cinco años | Cincuenta años | Ciento veinte años | Abraham tenía cien años cuando nació Isaac.
+ta | a | o | GEN 22 | ¿Qué animal proveyó Dios en lugar de Isaac en el monte Moriah? | Un carnero | Un becerro | Una paloma | Un cordero blanco | Abraham vio un carnero trabado en un zarzal.
+ta | p | o | GEN 24 | ¿Quién fue elegida como esposa para Isaac junto al pozo? | Rebeca | Raquel | Lea | Séfora | Rebeca dio de beber al siervo y a sus camellos.
+ta | p | o | GEN 25 | ¿Qué le dio Esaú a Jacob a cambio de un guiso de lentejas? | Sus derechos de primogénito | Su manto | Sus ovejas | Su arco | Esaú despreció su primogenitura por un plato de comida.
+ta | p | o | GEN 27 | ¿Qué usó Jacob en los brazos para parecerse a Esaú ante su padre ciego? | Piel de cabrito | Lana de oveja | Una manta | Barro | Rebeca le cubrió las manos y el cuello con pieles de cabrito.
+ta | p | o | GEN 29 | ¿Cuántos años trabajó Jacob en total para casarse con Raquel? | Catorce | Siete | Tres | Veinte | Trabajó siete años, recibió a Lea y trabajó otros siete por Raquel.
+ta | p | o | GEN 32 | ¿Qué nombre nuevo recibió Jacob después de luchar toda la noche? | Israel | Abraham | Judá | Edom | Le dijeron: ya no te llamarás Jacob, sino Israel.
+ta | p | o | GEN 35 | ¿Cuál fue el hijo menor de Jacob? | Benjamín | José | Dan | Leví | Raquel tuvo a Benjamín, el menor.
+ta | p | o | GEN 39 | ¿En casa de qué oficial egipcio trabajó José como esclavo? | Potifar | Faraón | Zafnat | Abimelec | Potifar, capitán de la guardia, lo compró.
+ta | p | o | GEN 40 | ¿A quiénes les interpretó José los sueños en la cárcel? | Al copero y al panadero | A dos soldados | A sus hermanos | A dos sacerdotes | El copero volvió a su puesto y el panadero no.
+ta | p | o | GEN 44 | ¿Qué escondió José en el costal de Benjamín? | Su copa de plata | Una espada | Un anillo | Monedas de oro | José mandó poner su copa de plata en el costal de Benjamín.
+ta | a | o | GEN 47 | ¿En qué región de Egipto se instaló la familia de Jacob? | Gosén | Menfis | Tebas | Ramsés | Faraón les dio la tierra de Gosén.
+ta | p | q | GEN 50 | ¿Quién dijo a sus hermanos que lo que ellos pensaron para mal, Dios lo encaminó para bien? | José | Judá | Jacob | Rubén | José les dijo que Dios lo planeó para bien, para salvar muchas vidas.
+ta | p | q | GEN 4 | ¿Quién respondió: «¿Acaso se supone que debo ser el cuidador de mi hermano?»? | Caín | Esaú | Lot | Labán | Caín respondió así cuando Dios le preguntó por Abel.
+
+# --- Génesis: solo adultos ---
+a | p | o | GEN 4 | ¿Por qué mató Caín a su hermano Abel? | Por envidia, porque Dios aceptó la ofrenda de Abel | Por una herencia | Por una mujer | Por un accidente | Dios miró con agrado la ofrenda de Abel, y Caín se llenó de enojo.
+a | a | o | GEN 19 | ¿En qué se convirtió la mujer de Lot al mirar atrás? | Una estatua de sal | Una piedra | Polvo | Una columna de fuego | Miró hacia atrás y quedó convertida en estatua de sal.
+a | a | o | GEN 19 | ¿Qué ciudades destruyó Dios con fuego y azufre en tiempos de Abraham? | Sodoma y Gomorra | Nínive y Babel | Jericó y Hai | Tiro y Sidón | Dios hizo llover fuego y azufre sobre Sodoma y Gomorra.
+a | a | o | GEN 18 | ¿Por cuántos justos habría perdonado Dios a Sodoma, según la última petición de Abraham? | Diez | Cincuenta | Cuarenta | Uno | Abraham fue bajando de cincuenta a diez justos.
+a | p | o | GEN 34 | ¿Qué hijos de Jacob vengaron a su hermana Dina atacando la ciudad de Siquem? | Simeón y Leví | Rubén y Judá | José y Benjamín | Dan y Neftalí | Simeón y Leví atacaron la ciudad con espada.
+a | p | o | GEN 38 | ¿Quién se disfrazó para tener un hijo de su suegro Judá? | Tamar | Dina | Rut | Bilha | Tamar se cubrió con un velo y Judá no la reconoció.
+a | p | o | GEN 39 | ¿Quién acusó falsamente a José y lo hizo encarcelar? | La esposa de Potifar | El copero | Sus hermanos | El faraón | Ella mintió diciendo que José había querido abusar de ella.
+
+# --- Éxodo ---
+k | p | o | EXO 2 | ¿Quién encontró al bebé Moisés en el río? | La hija del faraón | Una pastora | Su abuela | Un pescador | La hija del faraón lo vio en la canasta y lo adoptó.
+k | p | o | EXO 2 | ¿Quién vigilaba la canasta de Moisés desde lejos? | Su hermana | Su papá | Un soldado | Un ángel | Su hermana se quedó mirando qué le pasaba.
+k | m | o | EXO 3 | ¿Qué se quemaba sin consumirse cuando Dios habló a Moisés? | Una zarza | Un árbol grande | Una tienda | Una piedra | El arbusto ardía en fuego, pero no se quemaba.
+k | m | o | EXO 7 | ¿En qué se convirtió el agua del río Nilo en la primera plaga? | En sangre | En leche | En hielo | En arena | El agua del río se convirtió en sangre.
+k | m | o | EXO 8 | ¿Qué animales llenaron las casas de Egipto en la segunda plaga? | Ranas | Perros | Gatos | Caballos | Ranas subieron y cubrieron la tierra de Egipto.
+k | a | o | EXO 9 | ¿Cuántas plagas envió Dios a Egipto? | Diez | Siete | Tres | Doce | Fueron diez plagas antes de que el faraón dejara ir al pueblo.
+k | m | o | EXO 14 | ¿Qué mar se abrió para que pasara el pueblo de Israel? | El mar Rojo | El mar Muerto | El mar de Galilea | El mar Mediterráneo | Las aguas se dividieron y pasaron en seco.
+k | m | v | EXO 14 | El pueblo de Israel cruzó el mar caminando por tierra seca. | V | Las aguas eran como un muro a la derecha y a la izquierda.
+k | m | o | EXO 16 | ¿Qué aves mandó Dios para que el pueblo comiera carne en el desierto? | Codornices | Palomas | Gallinas | Patos | Por la tarde llegaron codornices que cubrieron el campamento.
+k | m | o | EXO 13 | ¿Qué guiaba al pueblo de noche en el desierto? | Una columna de fuego | Una estrella | Una lámpara | La luna | De día una columna de nube y de noche una de fuego.
+k | a | o | EXO 20 | ¿Cuántos mandamientos escribió Dios en las tablas de piedra? | Diez | Cinco | Doce | Siete | Son los Diez Mandamientos.
+k | p | o | EXO 4 | ¿Quién era el hermano de Moisés que hablaba por él? | Aarón | Josué | Caleb | Leví | Aarón hablaba bien y acompañó a Moisés.
+ta | p | o | EXO 2 | ¿Con quién se casó Moisés en Madián? | Séfora | Miriam | Rahab | Débora | Séfora era hija de Jetro (Reuel), sacerdote de Madián.
+ta | a | o | EXO 3 | ¿Qué nombre reveló Dios a Moisés en la zarza? | Yo soy el que soy | El Altísimo | El Pastor | El Fuerte | Dios dijo: «Yo soy» me ha enviado a ustedes.
+ta | m | o | EXO 4 | ¿En qué se convirtió la vara de Moisés al tirarla al suelo? | En una serpiente | En un árbol | En fuego | En una paloma | La vara se volvió serpiente y luego otra vez vara.
+ta | a | o | EXO 12 | ¿Qué pusieron los israelitas en los marcos de sus puertas la noche de la Pascua? | Sangre de cordero | Aceite | Agua | Harina | La sangre del cordero era la señal para que la plaga pasara de largo.
+ta | a | o | EXO 12 | ¿Qué pan comieron en la Pascua? | Pan sin levadura | Pan de cebada con miel | Pan dulce | Tortas de higo | Lo comieron sin levadura porque salieron de prisa.
+ta | m | o | EXO 15 | ¿Cómo se volvieron dulces las aguas amargas de Mara? | Moisés echó un árbol en el agua | Moisés oró y llovió | Pusieron miel | Golpeó el agua con la vara | Dios le mostró un árbol y al echarlo el agua se endulzó.
+ta | p | o | EXO 15 | ¿Quién tomó un pandero y cantó después de cruzar el mar? | Miriam | Séfora | Débora | Ana | Miriam, la profetisa, dirigió a las mujeres con panderos y danzas.
+ta | p | o | EXO 17 | ¿Quiénes sostuvieron los brazos de Moisés durante la batalla contra Amalec? | Aarón y Hur | Josué y Caleb | Nadab y Abiú | Jetro y Aarón | Mientras sus brazos estaban en alto, Israel vencía.
+ta | p | o | EXO 18 | ¿Qué consejo le dio Jetro a Moisés? | Repartir el trabajo de juzgar | Volver a Egipto | Construir un templo | Elegir un rey | Le aconsejó poner jueces para no agotarse.
+ta | a | o | EXO 32 | ¿Qué ídolo hizo Aarón mientras Moisés estaba en el monte? | Un becerro de oro | Una serpiente de bronce | Una estatua de Baal | Un toro de plata | Con los aretes de oro del pueblo hizo un becerro.
+ta | a | o | EXO 32 | ¿Qué hizo Moisés con las tablas al ver el becerro de oro? | Las rompió | Las escondió | Se las dio a Aarón | Las volvió a escribir | Arrojó las tablas y las quebró al pie del monte.
+ta | a | o | EXO 25 | ¿Qué se guardaba dentro del arca del pacto? | Las tablas del testimonio | Una corona de oro | Monedas | Pergaminos de los profetas | Dios mandó poner el testimonio dentro del arca.
+ta | a | o | EXO 34 | ¿Qué le pasaba a la cara de Moisés después de hablar con Dios? | Le brillaba | Se ponía roja | Se arrugaba | Lloraba | Su rostro resplandecía y se cubría con un velo.
+ta | a | v | EXO 20 | Uno de los Diez Mandamientos es honrar a tu padre y a tu madre. | V | Honra a tu padre y a tu madre, para que tus días se alarguen.
+ta | a | v | EXO 16 | El maná caía también el sábado. | F | El sexto día juntaban doble porción porque el sábado no caía maná.
+a | a | o | EXO 1 | ¿Qué ordenó el faraón hacer con los niños varones hebreos? | Echarlos al río | Llevarlos al palacio | Venderlos | Enviarlos al desierto | El faraón mandó echar al río a todo niño que naciera.
+a | p | o | EXO 2 | ¿Por qué huyó Moisés de Egipto la primera vez? | Mató a un egipcio que golpeaba a un hebreo | Lo echó el faraón | Fue a buscar esposa | Dios lo llamó | Lo mató y lo escondió en la arena; al saberse, huyó a Madián.
+a | a | o | EXO 12 | ¿Cuál fue la décima plaga de Egipto? | La muerte de los primogénitos | Las tinieblas | El granizo | Las langostas | A medianoche murió todo primogénito de Egipto.
+
+# --- Levítico, Números y Deuteronomio ---
+ta | l | o | LEV 1 | ¿Qué libro de la Biblia trata sobre todo de las leyes de los sacrificios y del sacerdocio? | Levítico | Génesis | Rut | Proverbios | Levítico toma su nombre de la tribu de Leví, la de los sacerdotes.
+ta | a | o | LEV 19 | ¿Qué mandamiento aparece en Levítico y Jesús citó como el segundo más importante? | Amarás a tu prójimo como a ti mismo | No matarás | Guardarás el sábado | No robarás | Levítico 19:18 dice: ama a tu prójimo como a ti mismo.
+ta | a | o | LEV 23 | ¿Cada cuántos días era el día de descanso (sábado)? | Siete | Diez | Tres | Cuarenta | Seis días se trabaja y el séptimo es de descanso.
+a | p | o | LEV 10 | ¿Qué les pasó a Nadab y Abiú, hijos de Aarón, por ofrecer fuego extraño? | Salió fuego de Dios y murieron | Fueron expulsados del campamento | Perdieron la voz | Se volvieron leprosos | Ofrecieron un fuego que Dios no había mandado.
+k | m | o | NUM 22 | ¿Qué animal le habló a Balaam? | Su asno | Su caballo | Un león | Una paloma | El Señor le dio al asno la habilidad de hablar.
+ta | m | o | NUM 21 | ¿Qué hizo Moisés para que se sanaran los mordidos por serpientes? | Una serpiente de bronce en un asta | Una oración en el templo | Un sacrificio de corderos | Les puso aceite | Quien miraba la serpiente de bronce vivía.
+ta | m | o | NUM 17 | ¿De quién era la vara que floreció y dio almendras? | Aarón | Moisés | Coré | Josué | La vara de Aarón reverdeció, floreció y dio almendras.
+ta | p | o | NUM 13 | ¿Qué dos espías confiaron en que Dios les daría la tierra? | Josué y Caleb | Moisés y Aarón | Datán y Abiram | Eleazar y Finees | Los otros diez dieron un informe de miedo.
+ta | a | o | NUM 13 | ¿Qué fruta trajeron los espías tan grande que la cargaban entre dos? | Un racimo de uvas | Una sandía | Un higo | Una granada | Cortaron un racimo de uvas y lo llevaron en un palo entre dos.
+ta | a | o | NUM 14 | ¿Cuántos años anduvo Israel por el desierto? | Cuarenta | Siete | Doce | Cien | Por su falta de fe anduvieron cuarenta años.
+ta | m | o | NUM 20 | ¿Qué hizo Moisés en vez de hablarle a la roca para sacar agua? | La golpeó dos veces | La pateó | Le echó aceite | Se fue | Por no obedecer exactamente, no entró en la tierra prometida.
+ta | a | o | NUM 6 | ¿Cómo termina la bendición sacerdotal que empieza «Que el Señor te bendiga y te cuide»? | Que el Señor te cuide y te dé la paz | Que el Señor te dé muchas riquezas | Que el Señor te haga rey | Que el Señor te lleve a Egipto | Es la bendición que Dios dio a Aarón para el pueblo.
+a | a | o | NUM 16 | ¿Qué les pasó a Coré y los suyos por rebelarse contra Moisés? | Se los tragó la tierra | Se ahogaron | Se volvieron sal | Huyeron a Egipto | La tierra abrió su boca y los tragó.
+ta | a | o | DEU 6 | ¿Cómo empieza la oración «Shemá» de Israel? | Escucha, pueblo de Israel | Bendito el que viene | El Señor es mi pastor | En el principio | Deuteronomio 6:4: Escucha, pueblo de Israel, el Señor nuestro Dios, el Señor es el único.
+ta | a | o | DEU 34 | ¿Desde qué monte vio Moisés la tierra prometida antes de morir? | Nebo | Sinaí | Carmelo | Tabor | Subió al monte Nebo y Dios le mostró toda la tierra.
+ta | p | o | DEU 34 | ¿Quién reemplazó a Moisés como líder del pueblo? | Josué | Aarón | Caleb | Samuel | Josué estaba lleno del espíritu de sabiduría.
+ta | l | o | DEU 1 | ¿Cuál es el quinto libro de la Biblia? | Deuteronomio | Números | Josué | Levítico | Los cinco primeros libros forman el Pentateuco.
+ta | l | o | GEN 1 | ¿Cómo se llama el conjunto de los cinco primeros libros de la Biblia? | Pentateuco | Evangelios | Profetas | Salmos | Génesis, Éxodo, Levítico, Números y Deuteronomio forman el Pentateuco.

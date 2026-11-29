@@ -65,8 +65,24 @@ class RemoteConfig {
       'memoria': RemoteGameEntry(
         id: 'memoria',
         enabled: true,
-        ageGroups: {AgeGroup.kids3to6, AgeGroup.kids7to11},
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
         sortOrder: 10,
+      ),
+      'rompecabezas': RemoteGameEntry(
+        id: 'rompecabezas',
+        enabled: true,
+        ageGroups: {
+          AgeGroup.kids3to6,
+          AgeGroup.kids7to11,
+          AgeGroup.teens12to17,
+          AgeGroup.adults,
+        },
+        sortOrder: 20,
       ),
       'trivia': RemoteGameEntry(
         id: 'trivia',

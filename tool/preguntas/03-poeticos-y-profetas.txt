@@ -1,0 +1,75 @@
+# Job, Salmos, Proverbios, Eclesiastés, Cantares y los Profetas
+
+# --- Job ---
+ta | p | o | JOB 1 | ¿Qué hombre perdió todo pero siguió confiando en Dios? | Job | Jonás | Elías | Lot | Job dijo que el Señor dio y el Señor quitó, y bendijo su nombre.
+ta | p | o | JOB 2 | ¿Cuántos amigos fueron a consolar a Job? | Tres | Uno | Siete | Doce | Elifaz, Bildad y Zofar se sentaron con él siete días en silencio.
+ta | a | o | JOB 38 | ¿Cómo responde Dios a Job al final del libro? | Con preguntas sobre la creación | Con un castigo | Con silencio | Con una lista de leyes | Dios le pregunta dónde estaba cuando Él fundó la tierra.
+ta | a | v | JOB 42 | Al final, Dios le devolvió a Job el doble de lo que tenía. | V | El Señor bendijo los últimos años de Job más que los primeros.
+ta | l | o | JOB 1 | ¿De qué tema trata principalmente el libro de Job? | El sufrimiento de un hombre justo | La conquista de Canaán | La vida de un rey | El regreso del exilio | Job pregunta por qué sufre el justo.
+
+# --- Salmos ---
+k | l | o | PSA 23 | ¿Con qué compara David al Señor en el Salmo 23? | Con un pastor | Con un rey | Con un león | Con una roca | El Salmo 23 dice que el Señor es su pastor.
+k | l | o | PSA 150 | ¿Qué libro de la Biblia está lleno de canciones y oraciones? | Salmos | Génesis | Hechos | Levítico | Muchos salmos los escribió el rey David.
+k | l | v | PSA 150 | El último salmo invita a todo lo que respira a alabar al Señor. | V | El Salmo 150 termina con una gran alabanza.
+ta | l | o | PSA 150 | ¿Cuántos salmos hay en la Biblia? | 150 | 100 | 66 | 120 | El libro de los Salmos tiene 150 capítulos.
+ta | l | o | PSA 119 | ¿Cuál es el capítulo más largo de la Biblia? | El Salmo 119 | Génesis 1 | Isaías 53 | Mateo 5 | El Salmo 119 tiene 176 versículos.
+ta | l | o | PSA 117 | ¿Cuál es el capítulo más corto de la Biblia? | El Salmo 117 | El Salmo 23 | Juan 3 | Abdías 1 | El Salmo 117 tiene solo dos versículos.
+ta | l | o | PSA 51 | ¿Qué rey escribió el Salmo 51 pidiendo perdón? | David | Salomón | Saúl | Ezequías | David lo escribió después de que Natán lo confrontó.
+ta | l | o | PSA 119 | En el Salmo 119, ¿qué es la palabra de Dios para los pies? | Una lámpara | Un camino | Un zapato | Una roca | La palabra de Dios es lámpara a mis pies y luz en mi camino.
+ta | l | o | PSA 90 | ¿Qué salmo se atribuye a Moisés? | El Salmo 90 | El Salmo 1 | El Salmo 23 | El Salmo 150 | El Salmo 90 se presenta como una oración de Moisés.
+
+# --- Proverbios, Eclesiastés y Cantares ---
+k | l | o | PRO 6 | ¿Qué animalito pone Proverbios como ejemplo de trabajo para el perezoso? | La hormiga | El león | El burro | La tortuga | Proverbios le dice al perezoso que mire a la hormiga y aprenda.
+ta | l | o | PRO 1 | ¿Quién escribió la mayoría de los Proverbios? | Salomón | David | Moisés | Pablo | El libro empieza: Proverbios de Salomón, hijo de David.
+ta | l | o | PRO 1 | Según Proverbios, ¿con qué comienza el verdadero conocimiento? | La honra al Señor | El dinero | La edad | Los libros | El verdadero conocimiento comienza con la honra al Señor.
+ta | l | o | PRO 31 | ¿De qué trata el último capítulo de Proverbios? | De la mujer virtuosa | De un rey malo | Del diluvio | De la Pascua | Proverbios 31 describe a una esposa valiente y trabajadora.
+ta | l | o | ECC 3 | Según Eclesiastés, ¿qué hay para todo bajo el cielo? | Un tiempo | Una ley | Un rey | Un precio | Hay tiempo de nacer y tiempo de morir, tiempo de llorar y de reír.
+ta | l | o | ECC 1 | ¿Qué frase se repite mucho en Eclesiastés? | Todo es vanidad, nada tiene sentido | Bienaventurado el hombre | Así dice el Señor | Aleluya | El Predicador busca sentido a la vida bajo el sol.
+a | l | o | SOL 1 | ¿De qué trata el libro de Cantares? | Del amor entre un esposo y una esposa | De la historia de los reyes | De las leyes del templo | De una guerra | Es una poesía de amor atribuida a Salomón.
+
+# --- Isaías, Jeremías, Lamentaciones, Ezequiel ---
+ta | p | o | ISA 6 | ¿Qué tocó los labios de Isaías en su visión del templo? | Un carbón encendido | Un pergamino | Agua | Una espada | Un serafín le tocó los labios con un carbón del altar.
+ta | p | q | ISA 6 | ¿Qué profeta respondió «¡Estoy aquí! Por favor, envíame» cuando Dios preguntó a quién enviaría? | Isaías | Jeremías | Jonás | Amós | Isaías se ofreció después de su visión.
+ta | a | o | ISA 7 | Según Isaías, ¿qué nombre tendría el niño que nacería de la virgen? | Emanuel | Moisés | Samuel | Elías | Emanuel significa «Dios con nosotros».
+ta | a | o | ISA 9 | ¿Cuál de estos títulos da Isaías al niño que nacería? | Príncipe de Paz | Rey de Babilonia | Hijo de Saúl | Gran Sacerdote de Egipto | Lo llama Consejero Admirable, Dios Fuerte, Padre Eterno y Príncipe de Paz.
+ta | a | o | ISA 40 | Según Isaías 40, los que esperan en el Señor volarán como… | Águilas | Palomas | Golondrinas | Ángeles | Renovarán sus fuerzas y levantarán alas como las águilas.
+ta | a | o | ISA 53 | ¿Con qué animal compara Isaías 53 al siervo que sufre en silencio? | Un cordero | Un león | Un buey | Un águila | Como cordero llevado al matadero, no abrió su boca.
+ta | p | o | JER 1 | ¿Qué excusa puso Jeremías cuando Dios lo llamó? | Que era muy joven | Que era muy viejo | Que no sabía leer | Que estaba enfermo | Dios le dijo que no dijera que era joven.
+ta | p | o | JER 18 | ¿A qué casa mandó Dios a Jeremías para darle una lección? | A la casa del alfarero | A la del carpintero | A la del herrero | A la del panadero | Como el barro en la mano del alfarero, así es Israel en la mano de Dios.
+ta | a | o | JER 29 | ¿Cuántos años dijo Jeremías que duraría el exilio en Babilonia? | Setenta | Siete | Cuarenta | Cien | Al cumplirse los setenta años, Dios los haría volver.
+ta | l | o | LAM 1 | ¿Qué llora el libro de Lamentaciones? | La destrucción de Jerusalén | La muerte de Moisés | La caída de Nínive | El diluvio | Es un lamento por la ciudad destruida.
+ta | m | o | EZE 37 | ¿Qué vio Ezequiel volver a la vida en un valle? | Huesos secos | Árboles secos | Un río seco | Peces muertos | Dios le mostró huesos que se juntaban y se llenaban de vida.
+ta | p | o | EZE 1 | ¿Junto a qué río tuvo Ezequiel sus visiones? | Quebar | Jordán | Nilo | Tigris | Ezequiel estaba entre los cautivos junto al río Quebar.
+a | p | o | JER 38 | ¿Dónde echaron a Jeremías por profetizar la caída de Jerusalén? | En una cisterna con lodo | En un horno | En el mar | En el desierto | Lo bajaron con sogas a una cisterna y se hundió en el barro.
+
+# --- Daniel ---
+k | p | o | DAN 6 | ¿Dónde echaron a Daniel por orar a Dios? | En el foso de los leones | En el mar | En una cárcel oscura | En un horno | Dios mandó a su ángel y cerró la boca de los leones.
+k | m | o | DAN 3 | ¿Cuántos amigos de Daniel fueron echados al horno de fuego? | Tres | Dos | Cinco | Siete | Sadrac, Mesac y Abed-nego salieron sin quemarse.
+k | m | v | DAN 6 | Los leones no le hicieron daño a Daniel. | V | Dios mandó a su ángel a cerrar la boca de los leones.
+ta | p | o | DAN 1 | ¿Qué pidió comer Daniel en vez de la comida del rey? | Verduras y agua | Carne y vino | Pan y miel | Pescado | Después de diez días se veían más sanos que los demás.
+ta | p | o | DAN 2 | ¿De qué estaba hecha la cabeza de la estatua que soñó Nabucodonosor? | De oro | De plata | De bronce | De hierro | Daniel explicó que la cabeza de oro era Nabucodonosor.
+ta | m | o | DAN 3 | ¿Cuántas personas vio el rey caminando dentro del horno? | Cuatro | Tres | Dos | Siete | Vio a un cuarto hombre que parecía un ser divino.
+ta | m | o | DAN 5 | ¿Qué apareció escribiendo en la pared durante el banquete de Belsasar? | Una mano | Un ángel | Un fuego | Una sombra | Los dedos de una mano escribieron un mensaje que solo Daniel pudo leer.
+ta | p | o | DAN 6 | ¿Cuántas veces al día oraba Daniel con la ventana abierta hacia Jerusalén? | Tres | Una | Siete | Doce | Siguió orando tres veces al día aunque estaba prohibido.
+ta | p | o | DAN 4 | ¿Qué rey vivió como un animal del campo hasta reconocer a Dios? | Nabucodonosor | Belsasar | Darío | Ciro | Comió pasto como los bueyes hasta reconocer que Dios gobierna.
+
+# --- Profetas menores ---
+k | m | o | JON 1 | ¿Qué se tragó a Jonás? | Un gran pez | Un león | Una ballena de río | Un cocodrilo | Dios preparó un gran pez para que se tragara a Jonás.
+k | p | o | JON 1 | ¿A qué ciudad debía ir Jonás a llevar el mensaje de Dios? | Nínive | Jerusalén | Belén | Roma | Jonás huyó en un barco hacia el lado contrario.
+k | m | o | JON 1 | ¿Cuántos días estuvo Jonás dentro del pez? | Tres días y tres noches | Un día | Siete días | Cuarenta días | Allí dentro Jonás oró a Dios.
+ta | p | o | JON 1 | ¿Hacia qué ciudad intentó huir Jonás en barco? | Tarsis | Nínive | Jope | Damasco | Bajó a Jope y tomó un barco a Tarsis.
+ta | a | o | JON 4 | ¿Qué planta le dio sombra a Jonás y luego se secó? | Una planta que Dios hizo crecer en una noche | Una palmera | Un olivo | Una higuera | Dios usó la planta para enseñarle a tener compasión.
+ta | a | o | JON 3 | ¿Qué hizo la gente de Nínive al escuchar a Jonás? | Ayunó y se arrepintió | Lo echó de la ciudad | Se burló | Lo hizo rey | Desde el rey hasta el más pequeño se vistieron de luto y Dios los perdonó.
+ta | p | o | HOS 1 | ¿Qué profeta se casó con Gómer como señal del amor fiel de Dios hacia un pueblo infiel? | Oseas | Joel | Amós | Miqueas | El matrimonio de Oseas ilustra el amor de Dios por Israel.
+ta | a | o | JOE 2 | Según Joel, ¿sobre quiénes derramaría Dios su Espíritu? | Sobre todos | Solo sobre los reyes | Solo sobre los sacerdotes | Sobre los ángeles | Pedro citó esta profecía el día de Pentecostés.
+ta | p | o | AMO 7 | ¿Qué trabajo tenía Amós antes de ser profeta? | Pastor y cultivador de higos | Sacerdote | Soldado | Pescador | Amós dijo que no era profeta, sino pastor.
+ta | l | o | OBA 1 | ¿Contra qué pueblo profetiza Abdías, el libro más corto del Antiguo Testamento? | Edom | Egipto | Asiria | Babilonia | Edom descendía de Esaú.
+ta | a | o | MIC 5 | Según Miqueas, ¿en qué pueblo pequeño nacería el gobernante de Israel? | Belén | Nazaret | Jericó | Betania | Mateo cita esta profecía cuando nace Jesús.
+ta | a | o | MIC 6 | Según Miqueas 6, ¿qué pide Dios? | Hacer lo bueno, amar la bondad y caminar en humildad con Dios | Muchos sacrificios | Oro y plata | Construir templos | Es uno de los resúmenes más famosos de lo que Dios quiere.
+ta | l | o | NAH 1 | ¿Sobre la caída de qué ciudad profetizó Nahúm? | Nínive | Jerusalén | Babilonia | Tiro | Nahúm anunció el juicio sobre Nínive, la capital de Asiria.
+ta | a | o | HAB 2 | Según Habacuc, ¿mediante qué viven con rectitud los justos? | Su confianza en Dios | Su fuerza | Sus riquezas | Sus sacrificios | Pablo cita esta idea en Romanos: el justo vivirá por la fe.
+ta | l | o | HAG 1 | ¿Qué animó Hageo al pueblo a terminar de construir? | El templo | La muralla | Un palacio | Un barco | El pueblo vivía en casas buenas mientras el templo seguía en ruinas.
+ta | a | o | ZEC 9 | Según Zacarías, ¿montado en qué llegaría el rey humilde a Jerusalén? | En un asno | En un caballo blanco | En un carro | En un camello | Jesús cumplió esto al entrar en Jerusalén.
+ta | l | o | MAL 4 | ¿Cuál es el último libro del Antiguo Testamento? | Malaquías | Zacarías | Mateo | Isaías | Después de Malaquías empieza el Nuevo Testamento.
+ta | a | o | MAL 3 | Según Malaquías, ¿qué traía el pueblo a Dios para que abriera las ventanas del cielo? | Los diezmos | Corderos | Oro | Incienso | Dios los invita a traer los diezmos y ponerlo a prueba.
+ta | l | o | ZEP 1 | ¿Qué profeta de nombre difícil anunció el gran día del Señor y era descendiente del rey Ezequías? | Sofonías | Abdías | Ageo | Nahúm | Sofonías profetizó en tiempos del rey Josías.

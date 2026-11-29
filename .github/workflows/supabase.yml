@@ -1,0 +1,64 @@
+# Aplica en Supabase las migraciones nuevas de supabase/migrations al subir a main.
+# Usa el secreto SUPABASE_DB_URL (cadena de conexión "Session pooler"); la
+# contraseña nunca está en el código ni en la app.
+# Lleva la cuenta en ci.migraciones: cada archivo se aplica una sola vez,
+# entero o nada (si falla, se deshace y la tarea queda en rojo).
+name: Supabase
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-migraciones
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Aplicar migraciones nuevas
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DB_URL}" ]; then echo "Falta el secreto SUPABASE_DB_URL"; exit 1; fi
+          q() { psql "$DB_URL" -v ON_ERROR_STOP=1 -qtAX "$@"; }
+
+          # Primera vez: crea el registro y marca como aplicadas las que ya se
+          # aplicaron a mano (hasta partidas y Lámparas, inclusive).
+          nueva=$(q -c "select to_regclass('ci.migraciones') is null")
+          q <<'SQL'
+          create schema if not exists ci;
+          revoke all on schema ci from public, anon, authenticated;
+          create table if not exists ci.migraciones (
+            archivo text primary key,
+            aplicada timestamptz not null default now()
+          );
+          SQL
+          if [ "$nueva" = "t" ]; then
+            for f in supabase/migrations/*.sql; do
+              n=$(basename "$f")
+              if [[ "$n" < "20261129080001" ]]; then
+                q -c "insert into ci.migraciones (archivo) values ('$n') on conflict do nothing"
+              fi
+            done
+          fi
+
+          for f in supabase/migrations/*.sql; do
+            n=$(basename "$f")
+            ya=$(q -c "select count(*) from ci.migraciones where archivo = '$n'")
+            if [ "$ya" = "0" ]; then
+              echo "Aplicando $n"
+              { cat "$f"; echo; echo "insert into ci.migraciones (archivo) values ('$n');"; } \
+                | psql "$DB_URL" -v ON_ERROR_STOP=1 -q -1 -f -
+            fi
+          done
+          echo "Listo."

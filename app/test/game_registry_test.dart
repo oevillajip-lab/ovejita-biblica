@@ -34,11 +34,37 @@ void main() {
     expect(games, isEmpty);
   });
 
-  test('un juego infantil no aparece para adultos', () {
+  test('un juego limitado por el servidor a niños no aparece para adultos', () {
+    const config = RemoteConfig(
+      mainCharacterId: 'ovejita',
+      economy: EconomyNames.defaults,
+      features: {},
+      games: {
+        'memoria': RemoteGameEntry(
+          id: 'memoria',
+          enabled: true,
+          ageGroups: {AgeGroup.kids3to6},
+          sortOrder: 10,
+        ),
+      },
+    );
     final games = GameRegistry.available(
-      config: RemoteConfig.defaults,
+      config: config,
       ageGroup: AgeGroup.adults,
     );
     expect(games.map((g) => g.id), isNot(contains('memoria')));
+  });
+
+  test('3 a 6 años no tiene trivia; memoria y rompecabezas son para todos', () {
+    final kids = GameRegistry.available(
+      config: RemoteConfig.defaults,
+      ageGroup: AgeGroup.kids3to6,
+    ).map((g) => g.id);
+    expect(kids, isNot(contains('trivia')));
+    final adults = GameRegistry.available(
+      config: RemoteConfig.defaults,
+      ageGroup: AgeGroup.adults,
+    ).map((g) => g.id);
+    expect(adults, containsAll(['memoria', 'rompecabezas', 'trivia']));
   });
 }

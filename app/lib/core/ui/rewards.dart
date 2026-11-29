@@ -16,6 +16,7 @@ class RewardRow extends StatelessWidget {
     this.steps = 0,
     this.espigas = 0,
     this.talentos = 0,
+    this.lamps = 0,
     this.size = 18,
     this.alignment = MainAxisAlignment.start,
   });
@@ -23,6 +24,7 @@ class RewardRow extends StatelessWidget {
   final int steps;
   final int espigas;
   final int talentos;
+  final int lamps;
   final double size;
   final MainAxisAlignment alignment;
 
@@ -56,6 +58,12 @@ class RewardRow extends StatelessWidget {
         if (steps > 0) item(PasosIcon(size: size), steps, names.steps),
         if (espigas > 0) item(EspigaIcon(size: size), espigas, names.food),
         if (talentos > 0) item(TalentoIcon(size: size), talentos, names.coins),
+        if (lamps > 0)
+          item(
+            LamparaIcon(size: size * 1.2),
+            lamps,
+            lamps == 1 ? 'Lámpara' : 'Lámparas',
+          ),
       ],
     );
   }

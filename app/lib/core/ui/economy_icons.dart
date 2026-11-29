@@ -7,6 +7,39 @@ import '../theme/app_style.dart';
 /// Íconos dibujados de la economía, con el mismo contorno marrón de los
 /// personajes. Si más adelante hay ilustraciones, se reemplazan aquí.
 
+/// Lámpara de aceite encendida (energía para jugar).
+class LamparaIcon extends StatelessWidget {
+  const LamparaIcon({super.key, this.size = 24, this.lit = true});
+
+  final double size;
+
+  /// Apagada se ve gris (sin Lámparas).
+  final bool lit;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      'assets/juegos/objetos/lampara.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+    );
+    if (lit) return image;
+    return Opacity(
+      opacity: 0.45,
+      child: ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          0.33, 0.33, 0.33, 0, 0, //
+          0.33, 0.33, 0.33, 0, 0,
+          0.33, 0.33, 0.33, 0, 0,
+          0, 0, 0, 1, 0,
+        ]),
+        child: image,
+      ),
+    );
+  }
+}
+
 /// Espiga de trigo (alimento).
 class EspigaIcon extends StatelessWidget {
   const EspigaIcon({super.key, this.size = 24});

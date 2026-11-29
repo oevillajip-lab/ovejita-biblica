@@ -1,37 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/ui/app_background.dart';
-import '../../core/ui/nav_buttons.dart';
-import '../../core/ui/scene_text.dart';
+import '../../core/app_scope.dart';
+import '../../core/profile/age_group.dart';
+import '../../features/stop_games/games/memoria_game.dart';
+import '../minigame_shell.dart';
 
-/// Pantalla del juego de memoria. Por ahora es un esqueleto: muestra la
-/// cantidad de parejas configurada desde el servidor.
+/// Memoria con todos los dibujos del juego.
+///   3 a 6 años: 6 cartas · 7 a 11: 12 cartas · jóvenes y adultos: grilla
+///   grande con reloj; al terminar el tiempo cuentan las parejas encontradas.
 class MemoriaScreen extends StatelessWidget {
-  const MemoriaScreen({super.key, required this.pairs});
+  const MemoriaScreen({super.key, this.pairs});
 
-  final int pairs;
+  /// Parejas (si el servidor lo fija); si no, según la edad.
+  final int? pairs;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Memoria'),
-              Expanded(
-                child: Center(
-                  child: SceneText(
-                    'Encuentra las $pairs parejas\n(muy pronto)',
-                    fontSize: 22,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final age = AppScope.of(context).ageGroup;
+    final (n, seconds) = switch (age) {
+      AgeGroup.kids3to6 => (3, 75),
+      AgeGroup.kids7to11 => (6, 90),
+      AgeGroup.teens12to17 => (10, 90),
+      AgeGroup.adults => (12, 90),
+    };
+    final count = pairs ?? n;
+    return MinigameShell(
+      title: 'Memoria',
+      description: age.isKid
+          ? 'Da vuelta las cartas y encuentra las parejas de dibujos iguales.'
+          : 'Encuentra todas las parejas que puedas antes de que se acabe el tiempo: $count parejas en $seconds segundos.',
+      builder: (context, onFinish) =>
+          MemoriaGame(pairs: count, seconds: seconds, onFinish: onFinish),
     );
   }
 }

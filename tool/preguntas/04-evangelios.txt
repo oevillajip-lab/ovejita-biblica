@@ -1,0 +1,109 @@
+# Mateo, Marcos, Lucas y Juan
+
+# --- Nacimiento e infancia ---
+k | p | o | LUK 1 | ¿Qué ángel le anunció a María que tendría a Jesús? | Gabriel | Miguel | Rafael | Lucifer | El ángel Gabriel visitó a María en Nazaret.
+k | n | o | LUK 2 | ¿En qué pueblo nació Jesús? | Belén | Nazaret | Jerusalén | Roma | José y María viajaron a Belén para el censo.
+k | n | o | MAT 2 | ¿Cuántos regalos distintos le llevaron los sabios a Jesús? | Tres | Dos | Cinco | Doce | Le llevaron oro, incienso y mirra.
+k | p | o | MAT 1 | ¿Cómo se llamaba el esposo de María? | José | Pedro | Juan | Zacarías | José era un hombre justo de la familia de David.
+k | p | o | MAT 13 | ¿Cuál era el oficio de José, el esposo de María? | Carpintero | Pescador | Pastor | Rey | La gente decía de Jesús: ¿no es este el hijo del carpintero?
+k | n | o | LUK 2 | ¿Qué edad tenía Jesús cuando se quedó en el templo hablando con los maestros? | Doce años | Tres años | Treinta años | Siete años | Sus padres lo buscaron tres días y lo encontraron en el templo.
+k | n | v | LUK 2 | Cuando Jesús nació, unos ángeles cantaron a unos pastores. | V | Una multitud de ángeles alababa a Dios en el campo.
+ta | p | o | LUK 1 | ¿Qué pariente de María fue la madre de Juan el Bautista? | Isabel | Ana | Marta | Salomé | El bebé Juan saltó en el vientre de Isabel al llegar María.
+ta | p | o | LUK 1 | ¿Por qué Zacarías se quedó mudo hasta que nació Juan? | No creyó al ángel | Estaba enfermo | Hizo un voto | Se asustó | No creyó la noticia y quedó sin poder hablar.
+ta | p | o | LUK 2 | ¿Qué anciano tomó a Jesús en brazos en el templo y dijo que ya había visto la salvación? | Simeón | Zacarías | Nicodemo | Elí | Simeón esperaba ver al Mesías antes de morir.
+ta | n | o | MAT 2 | ¿A qué país huyeron José, María y Jesús para protegerlo? | Egipto | Babilonia | Grecia | Siria | Un ángel avisó a José en sueños.
+ta | n | o | MAT 2 | ¿En qué pueblo se crió Jesús? | Nazaret | Belén | Capernaúm | Betania | Por eso lo llamaban Jesús de Nazaret.
+a | n | o | MAT 2 | ¿Qué ordenó el rey Herodes al sentirse amenazado por el nacimiento de Jesús? | Matar a los niños pequeños de Belén | Cerrar el templo | Buscar a los sabios para honrarlos | Expulsar a los pastores | Mandó matar a los niños de dos años para abajo.
+
+# --- Juan el Bautista y comienzo del ministerio ---
+k | n | o | MAT 3 | ¿Quién bautizó a Jesús? | Juan el Bautista | Pedro | Moisés | Pablo | Juan bautizaba en el río Jordán.
+k | n | o | MAT 3 | ¿Qué bajó sobre Jesús como una paloma cuando fue bautizado? | El Espíritu de Dios | Un ángel | Una nube | Una luz | Y una voz del cielo dijo que era su Hijo amado.
+ta | p | o | MAT 3 | ¿Qué comía Juan el Bautista en el desierto? | Langostas y miel silvestre | Pan y pescado | Frutas | Maná | Se vestía con pelo de camello y comía langostas y miel.
+ta | n | o | MAT 4 | ¿Cuántos días ayunó Jesús en el desierto? | Cuarenta | Siete | Tres | Doce | Después del ayuno fue tentado por el diablo.
+ta | n | o | MAT 4 | ¿Con qué respondió Jesús a cada tentación del diablo? | Con palabras de las Escrituras | Con un milagro | Con silencio | Con una pregunta | Cada vez respondió: escrito está.
+ta | m | o | JOH 2 | ¿Cuál fue el primer milagro de Jesús según Juan? | Convertir agua en vino | Sanar a un ciego | Caminar sobre el agua | Multiplicar panes | Fue en una boda en Caná de Galilea.
+ta | p | o | JOH 3 | ¿Qué maestro visitó a Jesús de noche y oyó que debía nacer de nuevo? | Nicodemo | Zaqueo | Lázaro | Gamaliel | Nicodemo era un fariseo, líder de los judíos.
+ta | p | o | JOH 4 | ¿Junto a qué lugar habló Jesús con la mujer samaritana? | Un pozo | El templo | Un río | Una montaña | Le pidió agua en el pozo de Jacob y le ofreció agua viva.
+a | p | o | MAT 14 | ¿Cómo murió Juan el Bautista? | Herodes mandó decapitarlo | Murió de viejo | Lo apedrearon | Se ahogó | La hija de Herodías pidió su cabeza en una bandeja.
+
+# --- Discípulos ---
+k | n | o | MAT 10 | ¿Cuántos discípulos principales eligió Jesús? | Doce | Siete | Tres | Setenta | Los doce apóstoles.
+k | p | o | MAT 4 | ¿Qué les dijo Jesús a Pedro y Andrés que serían? | Pescadores de personas | Reyes | Soldados | Sacerdotes | Los invitó a seguirlo dejando sus redes.
+k | p | o | LUK 19 | ¿A qué árbol se subió Zaqueo para ver a Jesús? | A un árbol de sicómoro | A una palmera | A un olivo | A una higuera | Zaqueo era bajito y había mucha gente.
+ta | p | o | MAT 9 | ¿Qué trabajo tenía Mateo antes de seguir a Jesús? | Cobrador de impuestos | Pescador | Carpintero | Médico | Jesús lo llamó mientras estaba sentado cobrando impuestos.
+ta | p | o | JOH 20 | ¿Qué discípulo dudó hasta tocar las heridas de Jesús resucitado? | Tomás | Pedro | Felipe | Andrés | Tomás dijo: ¡Señor mío y Dios mío!
+ta | p | o | MAT 16 | ¿Qué discípulo dijo que Jesús era el Cristo, el Hijo del Dios viviente? | Pedro | Juan | Judas | Santiago | Jesús le dijo que eso se lo había revelado el Padre.
+ta | p | o | MAR 3 | ¿Qué apodo les puso Jesús a Santiago y Juan? | Hijos del trueno | Hijos de la luz | Leones de Judá | Pescadores del mar | Los llamó Boanerges, que significa hijos del trueno.
+ta | p | o | JOH 1 | ¿Qué discípulo fue a buscar a su hermano Simón Pedro para presentarle a Jesús? | Andrés | Felipe | Juan | Natanael | Andrés le dijo: hemos encontrado al Mesías.
+ta | p | o | LUK 10 | ¿Qué hermana de Marta se sentó a escuchar a Jesús mientras ella trabajaba? | María | Salomé | Juana | Susana | Jesús dijo que María había elegido la mejor parte.
+ta | p | o | LUK 8 | ¿De qué pueblo era María, una de las mujeres que seguían a Jesús? | Magdala | Betania | Nazaret | Caná | María Magdalena fue liberada por Jesús y lo siguió.
+
+# --- Milagros ---
+k | m | o | JOH 6 | ¿Con cuántos panes alimentó Jesús a cinco mil personas? | Cinco | Dos | Doce | Siete | Un niño compartió cinco panes y dos peces.
+k | m | o | JOH 6 | ¿Cuántos peces tenía el niño que compartió su comida? | Dos | Cinco | Uno | Doce | Con cinco panes y dos peces comieron miles.
+k | m | o | MAT 14 | ¿Sobre qué caminó Jesús de noche? | Sobre el agua | Sobre las nubes | Sobre el fuego | Sobre la arena | Los discípulos lo vieron caminar sobre el lago.
+k | m | o | JOH 11 | ¿Qué amigo de Jesús volvió a la vida después de cuatro días? | Lázaro | Pedro | Zaqueo | Nicodemo | Jesús lloró y luego llamó a Lázaro fuera de la tumba.
+k | m | o | MAR 2 | ¿Por dónde bajaron sus amigos a un paralítico para que Jesús lo sanara? | Por el techo | Por la ventana | Por la puerta de atrás | Por un pozo | Abrieron el techo y lo bajaron en su camilla.
+k | m | v | LUK 17 | De diez leprosos sanados, solo uno volvió a dar gracias. | V | Era un samaritano.
+k | m | o | MAR 10 | ¿Qué le pidió el ciego Bartimeo a Jesús? | Ver | Dinero | Comida | Una casa | Jesús le dijo: tu fe te ha sanado.
+ta | m | o | MAT 14 | ¿Cuántas canastas sobraron cuando Jesús alimentó a los cinco mil? | Doce | Siete | Dos | Cinco | Recogieron doce canastas llenas.
+ta | m | o | MAR 5 | ¿Cuántos años tenía la hija de Jairo cuando Jesús la levantó? | Doce | Siete | Tres | Veinte | Jesús le dijo: niña, levántate.
+ta | m | o | MAR 5 | ¿Qué tocó la mujer enferma para sanarse? | El borde del manto de Jesús | Las manos de Jesús | Un pañuelo | El agua del pozo | Pensó que con solo tocar su ropa quedaría sana.
+ta | m | o | JOH 9 | ¿Con qué untó Jesús los ojos del ciego de nacimiento? | Con barro | Con aceite | Con miel | Con vino | Luego lo mandó a lavarse al estanque de Siloé.
+ta | m | o | LUK 5 | ¿Qué pasó cuando Pedro echó la red por indicación de Jesús después de no pescar nada en toda la noche? | Sacó tantos peces que las redes se rompían | No sacó nada | Sacó un solo pez | Se hundió el barco | Pedro cayó a los pies de Jesús, asombrado.
+ta | m | o | MAT 17 | ¿Dónde encontró Pedro la moneda para pagar el impuesto, según Jesús le dijo? | En la boca de un pez | En la arena | En su bolsa | En el templo | Jesús le dijo que pescara y abriera la boca del primer pez.
+ta | m | o | MAT 21 | ¿Qué árbol se secó cuando Jesús lo maldijo por no tener fruto? | Una higuera | Un olivo | Una palmera | Un sicómoro | Fue una lección sobre la fe.
+ta | m | o | LUK 7 | ¿El siervo de qué oficial romano sanó Jesús a distancia? | Un centurión | Pilato | Herodes | Un tribuno | Jesús admiró la gran fe del centurión.
+a | m | o | MAR 5 | ¿En qué animales entraron los demonios que Jesús expulsó del hombre de Gerasa? | Cerdos | Ovejas | Cabras | Peces | Unos dos mil cerdos se lanzaron al mar.
+
+# --- Enseñanzas y parábolas ---
+k | n | o | LUK 15 | En la parábola, ¿cuántas ovejas dejó el pastor para buscar a la perdida? | Noventa y nueve | Diez | Cincuenta | Mil | El pastor buscó a la única oveja perdida hasta encontrarla.
+k | n | o | LUK 15 | ¿Qué hizo el papá cuando volvió el hijo pródigo? | Corrió a abrazarlo e hizo una fiesta | Lo echó de la casa | No le habló | Lo castigó | El padre lo recibió con amor.
+k | n | o | LUK 10 | ¿Quién ayudó al hombre herido en el camino en la parábola de Jesús? | Un samaritano | Un sacerdote | Un levita | Un soldado | El buen samaritano lo curó y lo llevó a una posada.
+k | n | o | MAT 7 | ¿Sobre qué construyó su casa el hombre sabio de la parábola? | Sobre la roca | Sobre la arena | Sobre el agua | Sobre un árbol | La casa sobre la roca no se cayó con la tormenta.
+k | n | o | MAT 6 | ¿Qué oración enseñó Jesús a sus discípulos? | El Padre Nuestro | El Salmo 23 | El Ave María | Los Diez Mandamientos | Jesús les enseñó a orar empezando por Padre nuestro.
+k | n | v | MAR 10 | Jesús dejó que los niños se acercaran a Él. | V | Jesús dijo: dejen que los niños vengan a mí.
+ta | n | o | MAT 5 | ¿Cómo se llama el gran discurso de Jesús que incluye las bienaventuranzas? | El Sermón del Monte | El Sermón del Mar | El Discurso del Templo | La Gran Comisión | Jesús subió a un monte y enseñó a la multitud.
+ta | n | o | MAT 5 | Según Jesús, ¿qué son sus seguidores para el mundo, además de la luz? | La sal | El pan | La roca | El agua | Ustedes son la sal de la tierra y la luz del mundo.
+ta | n | o | MAT 13 | En la parábola del sembrador, ¿qué representa la semilla? | La palabra de Dios | El dinero | Las personas | El tiempo | Las distintas tierras son las formas de recibir la palabra.
+ta | n | o | MAT 13 | ¿Con qué semilla pequeña comparó Jesús el reino de los cielos? | La de mostaza | La de trigo | La de olivo | La de higo | Siendo la más pequeña, crece hasta hacerse un árbol.
+ta | n | o | MAT 25 | En la parábola de las diez vírgenes, ¿qué les faltó a las cinco imprudentes? | Aceite para sus lámparas | Ropa de fiesta | Invitaciones | Comida | No llevaron aceite de repuesto.
+ta | n | o | MAT 25 | En la parábola de los talentos, ¿qué hizo el siervo con un solo talento? | Lo enterró | Lo duplicó | Lo regaló | Lo perdió | Por miedo lo escondió en la tierra.
+ta | n | o | MAT 18 | ¿Cuántas veces dijo Jesús que hay que perdonar, cuando Pedro propuso siete? | Setenta veces siete | Siete | Doce | Tres | Es decir, siempre.
+ta | n | o | MAT 22 | ¿Cuál dijo Jesús que es el mandamiento más importante? | Amar a Dios con todo el corazón | No matar | Guardar el sábado | Dar el diezmo | El segundo es amar al prójimo como a uno mismo.
+ta | n | o | LUK 18 | En la parábola, ¿quién volvió a casa perdonado: el fariseo o el cobrador de impuestos? | El cobrador de impuestos | El fariseo | Los dos | Ninguno | El cobrador pidió humildemente perdón.
+ta | n | o | JOH 10 | ¿Qué dijo Jesús que da el buen pastor por sus ovejas? | Su vida | Su comida | Su casa | Su dinero | Jesús se presentó como el buen pastor.
+ta | n | o | JOH 15 | Jesús dijo que Él es la vid. ¿Qué son sus discípulos? | Las ramas | Las raíces | Las uvas | Los labradores | Separados de Él no pueden hacer nada.
+ta | n | o | JOH 14 | ¿Qué tres cosas dijo Jesús que Él es en Juan 14:6? | El camino, la verdad y la vida | El pan, el agua y la luz | El rey, el sacerdote y el profeta | El pastor, la puerta y la vid | Nadie llega al Padre sino por Él.
+ta | n | o | LUK 16 | ¿Cómo se llamaba el mendigo de la parábola del hombre rico? | Lázaro | Bartimeo | Zaqueo | Simón | Lázaro fue llevado al lado de Abraham.
+ta | n | o | MAT 20 | En la parábola de los obreros de la viña, ¿cuánto recibieron los que trabajaron solo una hora? | Lo mismo que todos | Nada | La mitad | El doble | El dueño fue generoso con todos.
+
+# --- Semana santa, muerte y resurrección ---
+k | n | o | JOH 12 | ¿Qué agitaba la gente cuando Jesús entró en Jerusalén? | Ramas de palmera | Banderas | Pañuelos | Antorchas | Gritaban: ¡Hosanna!
+k | n | o | JOH 13 | ¿Qué les lavó Jesús a sus discípulos en la última cena? | Los pies | Las manos | La cara | La ropa | Les enseñó a servirse unos a otros.
+k | n | o | MAT 28 | ¿Qué pasó el tercer día después de que Jesús murió? | Resucitó | Se fue a Egipto | Se quedó en la tumba | Nada | ¡La tumba estaba vacía porque Jesús resucitó!
+k | n | o | ACT 1 | ¿A dónde subió Jesús delante de sus discípulos? | Al cielo | A una montaña de Egipto | Al templo | A un barco | Una nube lo ocultó de su vista.
+ta | n | o | MAT 26 | ¿Por cuántas monedas de plata traicionó Judas a Jesús? | Treinta | Veinte | Diez | Cien | Los jefes de los sacerdotes le pagaron treinta monedas.
+ta | n | o | MAT 26 | ¿Cómo señaló Judas a Jesús a los que venían a arrestarlo? | Con un beso | Con una antorcha | Con el dedo | Gritando su nombre | Judas había dado la señal: al que yo bese, ese es.
+ta | n | o | MAT 26 | ¿Cuántas veces negó Pedro conocer a Jesús? | Tres | Una | Dos | Siete | Antes de que cantara el gallo.
+ta | n | o | MAT 26 | ¿Qué animal cantó después de que Pedro negó a Jesús? | Un gallo | Un burro | Una paloma | Un perro | Pedro recordó lo que Jesús le había dicho y lloró.
+ta | p | o | MAT 27 | ¿Qué gobernador romano entregó a Jesús para ser crucificado? | Poncio Pilato | Herodes | César Augusto | Félix | Pilato se lavó las manos ante la multitud.
+ta | p | o | MAT 27 | ¿A qué prisionero liberó Pilato en lugar de Jesús? | Barrabás | Pedro | Dimas | Judas | La multitud pidió a Barrabás.
+ta | p | o | MAR 15 | ¿Quién ayudó a Jesús a llevar la cruz? | Simón de Cirene | Pedro | José de Arimatea | Juan | Los soldados obligaron a Simón a cargarla.
+ta | p | o | MAT 27 | ¿Quién pidió el cuerpo de Jesús y lo puso en su tumba nueva? | José de Arimatea | Nicodemo | Pedro | Lázaro | José era un hombre rico y discípulo de Jesús.
+ta | n | o | MAT 27 | ¿Qué se rasgó en el templo cuando Jesús murió? | El velo (la cortina) | El techo | Las puertas | Las tablas | La cortina del templo se partió de arriba abajo.
+ta | p | o | JOH 20 | ¿Quién vio primero a Jesús resucitado según Juan, pensando que era el jardinero? | María Magdalena | Pedro | Juan | Tomás | Jesús la llamó por su nombre y ella lo reconoció.
+ta | n | o | LUK 24 | ¿Camino a qué aldea caminó Jesús resucitado con dos discípulos sin que lo reconocieran? | Emaús | Betania | Nazaret | Jericó | Lo reconocieron cuando partió el pan.
+ta | n | o | JOH 21 | ¿Cuántas veces le preguntó Jesús a Pedro si lo amaba, junto al lago? | Tres | Una | Dos | Siete | Y cada vez le dijo: cuida de mis ovejas.
+ta | n | o | MAT 28 | ¿Qué les mandó Jesús a sus discípulos antes de irse, en la Gran Comisión? | Hacer discípulos en todas las naciones | Quedarse en Jerusalén para siempre | Construir un templo | Volver a pescar | Les prometió estar con ellos todos los días.
+a | n | o | MAT 27 | ¿Qué le pusieron a Jesús en la cabeza los soldados para burlarse? | Una corona de espinas | Un casco | Una corona de oro | Un velo | Le pusieron una corona de espinas y un manto rojo.
+a | n | o | MAT 27 | ¿Qué hizo Judas al ver que Jesús había sido condenado? | Devolvió las monedas y se ahorcó | Huyó a Egipto | Pidió perdón a Pedro | Se escondió en el templo | Arrojó las monedas en el templo, se fue y se ahorcó.
+a | n | o | JOH 19 | ¿Qué hizo un soldado con su lanza en el costado de Jesús ya muerto? | Le abrió el costado y salió sangre y agua | Nada | Le quebró las piernas | Lo bajó de la cruz | No le quebraron las piernas porque ya había muerto.
+a | n | o | LUK 23 | ¿Cuántos malhechores fueron crucificados junto a Jesús? | Dos | Uno | Tres | Ninguno | Uno de ellos le pidió que se acordara de él en su reino.
+
+# --- Libros y datos ---
+k | l | o | MAT 1 | ¿Cuál es el primer libro del Nuevo Testamento? | Mateo | Génesis | Juan | Hechos | Mateo empieza con la familia de Jesús.
+ta | l | o | MAR 1 | ¿Cuál es el evangelio más corto? | Marcos | Mateo | Lucas | Juan | Marcos tiene 16 capítulos.
+ta | l | o | LUK 1 | ¿Qué evangelista era médico? | Lucas | Marcos | Mateo | Juan | Pablo lo llama el querido médico.
+ta | l | o | LUK 1 | ¿A quién dedicó Lucas su evangelio? | Teófilo | Timoteo | Tito | Pedro | Lucas escribió para que Teófilo supiera que lo enseñado es verdad.
+ta | l | o | JOH 11 | ¿Qué dice Juan 11:35, uno de los versículos más cortos de la Biblia? | Jesús lloró | Dios es amor | Oren siempre | Estén alegres | Jesús también lloró ante la tumba de su amigo Lázaro.

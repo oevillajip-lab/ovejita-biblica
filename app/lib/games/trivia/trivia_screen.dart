@@ -24,14 +24,14 @@ const _answerColors = [
 enum _Phase { loading, error, asking, sending, answered, finished }
 
 /// Pantalla de la trivia: el personaje hace la pregunta en un globo, hay
-/// barra de progreso, reloj (solo jóvenes y adultos) y 4 respuestas.
+/// barra de progreso, reloj (más largo para niños) y 2 a 4 respuestas.
+/// Cada ronda gasta una Lámpara.
 class TriviaScreen extends StatefulWidget {
   const TriviaScreen({super.key, this.roundSize = 5, this.adultSeconds = 20});
 
   final int roundSize;
 
-  /// Segundos por pregunta para jóvenes y adultos (0 = sin reloj).
-  /// Los niños juegan sin reloj, a su ritmo.
+  /// Segundos por pregunta para jóvenes y adultos (los niños tienen 15 más).
   final int adultSeconds;
 
   @override
@@ -67,8 +67,12 @@ class _TriviaScreenState extends State<TriviaScreen> {
     super.dispose();
   }
 
-  int get _seconds =>
-      AppScope.of(context).ageGroup.isKid ? 0 : widget.adultSeconds;
+  /// Los niños tienen más tiempo para leer.
+  int get _seconds => AppScope.of(context).ageGroup.isKid
+      ? widget.adultSeconds + 15
+      : widget.adultSeconds;
+
+  String _errorText = 'No pude traer las preguntas. Revisa tu conexión.';
 
   Future<void> _load() async {
     setState(() {
@@ -79,17 +83,37 @@ class _TriviaScreenState extends State<TriviaScreen> {
       _levelAtStart = AppScope.of(context).level.level;
       _levelNow = _levelAtStart;
     });
+    final app = AppScope.of(context);
+    final play = await app.startPlay('trivia');
+    if (!mounted) return;
+    if (play.playId == null) {
+      setState(() {
+        _errorText = play.error!;
+        _phase = _Phase.error;
+      });
+      return;
+    }
     try {
       final round = await _repo!.fetchRound(size: widget.roundSize);
       if (!mounted) return;
       if (round.isEmpty) {
-        setState(() => _phase = _Phase.error);
+        setState(() {
+          _errorText =
+              '¡Respondiste todas las preguntas de esta semana! '
+              'Vuelve en unos días para preguntas que no viste.';
+          _phase = _Phase.error;
+        });
         return;
       }
       _questions = round;
       _startQuestion();
     } catch (_) {
-      if (mounted) setState(() => _phase = _Phase.error);
+      if (mounted) {
+        setState(() {
+          _errorText = 'No pude traer las preguntas. Revisa tu conexión.';
+          _phase = _Phase.error;
+        });
+      }
     }
   }
 
@@ -178,7 +202,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
         return _Message(
           characterId: characterId,
           mood: MascotMood.sad,
-          text: 'No pude traer las preguntas. Revisa tu conexión.',
+          text: _errorText,
           primary: ('Reintentar', _load),
         );
       case _Phase.finished:

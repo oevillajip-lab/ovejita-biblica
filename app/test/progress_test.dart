@@ -9,12 +9,12 @@ import 'package:ovejita_biblica/games/trivia/trivia_repository.dart';
 void main() {
   test('los niveles coinciden con la fórmula del servidor', () {
     expect(const PlayerLevel(0).level, 1);
-    expect(const PlayerLevel(99).level, 1);
-    expect(const PlayerLevel(100).level, 2);
-    expect(const PlayerLevel(300).level, 3);
-    expect(const PlayerLevel(1000).level, 5);
-    expect(const PlayerLevel(200).progress, closeTo(0.5, 0.001));
-    expect(const PlayerLevel(250).toNext, 50);
+    expect(const PlayerLevel(199).level, 1);
+    expect(const PlayerLevel(200).level, 2);
+    expect(const PlayerLevel(600).level, 3);
+    expect(const PlayerLevel(2000).level, 5);
+    expect(const PlayerLevel(400).progress, closeTo(0.5, 0.001));
+    expect(const PlayerLevel(500).toNext, 100);
   });
 
   test('la respuesta trae los Pasos y los totales', () {

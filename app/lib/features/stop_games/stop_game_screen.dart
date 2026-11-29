@@ -8,6 +8,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/economy_icons.dart';
 import '../../core/ui/rewards.dart';
 import '../adventure/adventure_map.dart';
 import '../bible/bible_reader_screen.dart';
@@ -17,11 +18,28 @@ import 'games/atrapar_game.dart';
 import 'games/carrera_game.dart';
 import 'games/elegir_game.dart';
 import 'games/mayores_games.dart';
+import 'games/memoria_game.dart';
+import 'games/rompecabezas_game.dart';
+import 'games/game_common.dart';
 
-enum _Phase { intro, playing, result }
+enum _Phase { intro, starting, between, playing, result }
 
-/// Una parada del mapa: la ovejita cuenta en una frase lo que pasa, después
-/// se juega (el juego depende de la edad) y al final se ganan premios.
+/// Una de las pruebas de la parada.
+enum _Kind {
+  own,
+  memoria,
+  rompecabezas,
+  accion,
+  trivia,
+  verdaderoFalso,
+  completar,
+  ordenar,
+}
+
+/// Una parada del mapa: la ovejita cuenta en una frase lo que pasa y
+/// después se juegan 3 pruebas seguidas (4 en el desafío final de la zona,
+/// que es su última parada). Empezar gasta una Lámpara; el premio grande es
+/// solo la primera vez.
 class StopGameScreen extends StatefulWidget {
   const StopGameScreen({
     super.key,
@@ -44,6 +62,9 @@ class StopGameScreen extends StatefulWidget {
 
 class _StopGameScreenState extends State<StopGameScreen> {
   _Phase _phase = _Phase.intro;
+  int? _playId;
+  List<_Kind> _plan = const [];
+  final List<int> _testStars = [];
   int _stars = 0;
   Map<String, dynamic>? _reward;
   bool _saving = false;
@@ -51,7 +72,76 @@ class _StopGameScreenState extends State<StopGameScreen> {
 
   MapStop get _stop => widget.zone.stops[widget.stopIndex];
 
-  Future<void> _finished(int stars) async {
+  /// La última parada de cada zona es su desafío final.
+  bool get _isFinal => widget.stopIndex == widget.zone.stops.length - 1;
+
+  List<String> get _books =>
+      {for (final st in widget.zone.stops) st.bookId}.toList();
+
+  List<_Kind> _makePlan(AgeGroup age) {
+    final i = widget.stopIndex;
+    if (age == AgeGroup.kids3to6) {
+      return _isFinal
+          ? [_Kind.own, _Kind.memoria, _Kind.rompecabezas, _Kind.accion]
+          : [_Kind.own, _Kind.memoria, _Kind.rompecabezas];
+    }
+    if (age == AgeGroup.kids7to11) {
+      return _isFinal
+          ? [_Kind.own, _Kind.trivia, _Kind.memoria, _Kind.rompecabezas]
+          : [
+              _Kind.own,
+              _Kind.trivia,
+              i.isEven ? _Kind.memoria : _Kind.rompecabezas,
+            ];
+    }
+    if (_isFinal) {
+      return [
+        _Kind.trivia,
+        _Kind.verdaderoFalso,
+        _Kind.completar,
+        _Kind.ordenar,
+      ];
+    }
+    return [
+      _Kind.trivia,
+      i.isEven ? _Kind.verdaderoFalso : _Kind.completar,
+      [_Kind.ordenar, _Kind.memoria, _Kind.rompecabezas][i % 3],
+    ];
+  }
+
+  Future<void> _start() async {
+    setState(() => _phase = _Phase.starting);
+    final app = AppScope.of(context);
+    final play = await app.startPlay('parada');
+    if (!mounted) return;
+    if (play.playId == null) {
+      setState(() => _phase = _Phase.intro);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(play.error!)));
+      return;
+    }
+    setState(() {
+      _playId = play.playId;
+      _plan = _makePlan(app.ageGroup);
+      _testStars.clear();
+      _reward = null;
+      _round++;
+      _phase = _Phase.playing;
+    });
+  }
+
+  void _testDone(int stars) {
+    _testStars.add(stars);
+    if (_testStars.length < _plan.length) {
+      setState(() => _phase = _Phase.between);
+    } else {
+      _finished();
+    }
+  }
+
+  Future<void> _finished() async {
+    final total = _testStars.fold<int>(0, (a, b) => a + b);
+    final stars = (total / _testStars.length).round().clamp(0, 3);
     setState(() {
       _phase = _Phase.result;
       _stars = stars;
@@ -59,7 +149,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
     });
     final app = AppScope.of(context);
     final before = app.level.level;
-    final data = await app.completeStop(widget.globalIndex, stars);
+    final data = await app.completeStop(_playId!, widget.globalIndex, stars);
     if (!mounted) return;
     setState(() {
       _reward = data;
@@ -69,56 +159,138 @@ class _StopGameScreenState extends State<StopGameScreen> {
     if (data != null && after > before) await showLevelUp(context, after);
   }
 
+  /// Dibujos de esta parada para las cartas de memoria.
+  List<String> get _stopPictures {
+    final cfg = _stop.kidsGame;
+    return {
+      for (final k in const [
+        'buenos',
+        'correctos',
+        'otros',
+        'premios',
+        'malos',
+      ])
+        for (final a in (cfg[k] as List? ?? const []).cast<String>())
+          if (!a.startsWith('obstaculos/')) gameAsset(a),
+    }.toList();
+  }
+
+  /// Juego de acción de la zona (carrera o atrapar) distinto al de esta parada.
+  Map<String, dynamic>? get _zoneAction {
+    final own = _stop.kidsGame['tipo'];
+    for (final st in widget.zone.stops) {
+      final t = st.kidsGame['tipo'];
+      if ((t == 'carrera' || t == 'atrapar') && t != own) return st.kidsGame;
+    }
+    for (final st in widget.zone.stops) {
+      final t = st.kidsGame['tipo'];
+      if (t == 'carrera' || t == 'atrapar') return st.kidsGame;
+    }
+    return null;
+  }
+
+  Widget _kidsGame(
+    Map<String, dynamic> cfg,
+    AppScopeData s, {
+    bool challenge = false,
+  }) {
+    final easy = s.ageGroup == AgeGroup.kids3to6;
+    final key = ValueKey('$_round-${_testStars.length}');
+    return switch (cfg['tipo']) {
+      'atrapar' => AtraparGame(
+        key: key,
+        config: cfg,
+        easy: easy,
+        challenge: challenge,
+        characterId: s.characterId,
+        onFinish: _testDone,
+      ),
+      'carrera' => CarreraGame(
+        key: key,
+        config: cfg,
+        easy: easy,
+        challenge: challenge,
+        characterId: s.characterId,
+        onFinish: _testDone,
+      ),
+      _ => ElegirGame(key: key, config: cfg, easy: easy, onFinish: _testDone),
+    };
+  }
+
   Widget _game(AppScopeData s) {
     final kids = s.ageGroup.isKid;
     final easy = s.ageGroup == AgeGroup.kids3to6;
-    final characterId = s.characterId;
-    if (kids) {
-      final cfg = _stop.kidsGame;
-      return switch (cfg['tipo']) {
-        'atrapar' => AtraparGame(
-          key: ValueKey(_round),
-          config: cfg,
-          easy: easy,
-          characterId: characterId,
-          onFinish: _finished,
-        ),
-        'carrera' => CarreraGame(
-          key: ValueKey(_round),
-          config: cfg,
-          easy: easy,
-          characterId: characterId,
-          onFinish: _finished,
-        ),
-        _ => ElegirGame(
-          key: ValueKey(_round),
-          config: cfg,
-          easy: easy,
-          onFinish: _finished,
-        ),
-      };
+    final key = ValueKey('$_round-${_testStars.length}');
+    final kind = _plan[_testStars.length];
+    switch (kind) {
+      case _Kind.own:
+        return _kidsGame(_stop.kidsGame, s, challenge: _isFinal);
+      case _Kind.accion:
+        final cfg = _zoneAction;
+        if (cfg == null) return _kidsGame(_stop.kidsGame, s, challenge: true);
+        return _kidsGame(cfg, s, challenge: true);
+      case _Kind.memoria:
+        return MemoriaGame(
+          key: key,
+          pairs: easy ? (_isFinal ? 4 : 3) : (kids ? 6 : 8),
+          seconds: easy ? 75 : (kids ? 90 : 75),
+          pictures: _stopPictures,
+          onFinish: _testDone,
+        );
+      case _Kind.rompecabezas:
+        final img = widget.zone.image!;
+        return RompecabezasGame(
+          key: key,
+          image: img,
+          side: easy ? (_isFinal ? 3 : 2) : (kids ? 3 : 4),
+          seconds: easy ? 90 : (kids ? 120 : 150),
+          source: Rect.fromCenter(
+            center: Offset(_stop.x, _stop.y),
+            width: 0.85,
+            height: 0.85 * widget.zone.width / widget.zone.height,
+          ),
+          onFinish: _testDone,
+        );
+      case _Kind.trivia:
+        return TriviaStopGame(
+          key: key,
+          questions: widget.zone.questions,
+          books: _books,
+          formats: const ['opciones', 'quien_dijo'],
+          count: _isFinal ? 4 : 3,
+          seconds: kids ? 35 : 20,
+          onFinish: _testDone,
+        );
+      case _Kind.verdaderoFalso:
+        return TriviaStopGame(
+          key: key,
+          questions: widget.zone.questions,
+          books: _books,
+          formats: const ['verdadero_falso'],
+          count: 4,
+          seconds: 12,
+          title: 'Verdadero o falso',
+          onFinish: _testDone,
+        );
+      case _Kind.completar:
+        return TriviaStopGame(
+          key: key,
+          questions: widget.zone.questions,
+          books: _books,
+          formats: const ['completar'],
+          count: 3,
+          seconds: 25,
+          title: 'Completa el versículo',
+          onFinish: _testDone,
+        );
+      case _Kind.ordenar:
+        return OrdenarGame(
+          key: key,
+          events: [for (final st in widget.zone.stops) st.title],
+          seconds: _isFinal ? 90 : 75,
+          onFinish: _testDone,
+        );
     }
-    // Jóvenes y adultos: se alterna trivia, unir y ordenar.
-    final kind = widget.stopIndex % 3;
-    if (kind == 1 && widget.zone.pairs.length >= 4) {
-      return UnirGame(
-        key: ValueKey(_round),
-        pairs: widget.zone.pairs,
-        onFinish: _finished,
-      );
-    }
-    if (kind == 2 && widget.zone.stops.length >= 3) {
-      return OrdenarGame(
-        key: ValueKey(_round),
-        events: [for (final st in widget.zone.stops) st.title],
-        onFinish: _finished,
-      );
-    }
-    return TriviaStopGame(
-      key: ValueKey(_round),
-      questions: widget.zone.questions,
-      onFinish: _finished,
-    );
   }
 
   Future<void> _readBible() async {
@@ -140,41 +312,199 @@ class _StopGameScreenState extends State<StopGameScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final s = AppScopeData(app.ageGroup, app.mascot?.characterId ?? 'ovejita');
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              GameTopBar(
-                title: widget.zone.name,
-                showHome: false,
+    return PopScope(
+      // Durante las pruebas se pregunta antes de salir (la Lámpara ya se usó).
+      canPop: _phase != _Phase.playing && _phase != _Phase.between,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final leave = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('¿Salir de la parada?'),
+            content: const Text(
+              'Si sales ahora no se guarda el avance de esta parada.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Seguir jugando'),
               ),
-              Expanded(
-                child: switch (_phase) {
-                  _Phase.intro => _Intro(
-                    stop: _stop,
-                    characterId: s.characterId,
-                    onPlay: () => setState(() => _phase = _Phase.playing),
-                    onRead: _readBible,
-                  ),
-                  _Phase.playing => _game(s),
-                  _Phase.result => _Result(
-                    stars: _stars,
-                    reward: _reward,
-                    saving: _saving,
-                    characterId: s.characterId,
-                    onAgain: () => setState(() {
-                      _round++;
-                      _phase = _Phase.playing;
-                    }),
-                    onMap: () => Navigator.of(context).pop(true),
-                  ),
-                },
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Salir'),
               ),
             ],
           ),
+        );
+        if (leave == true && context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                GameTopBar(
+                  title: _isFinal ? 'Desafío final' : widget.zone.name,
+                  showHome: false,
+                ),
+                if (_phase == _Phase.playing || _phase == _Phase.between)
+                  _TestDots(total: _plan.length, stars: _testStars),
+                Expanded(
+                  child: switch (_phase) {
+                    _Phase.intro || _Phase.starting => _Intro(
+                      stop: _stop,
+                      isFinal: _isFinal,
+                      tests: _makePlan(s.ageGroup).length,
+                      characterId: s.characterId,
+                      busy: _phase == _Phase.starting,
+                      onPlay: _start,
+                      onRead: _readBible,
+                    ),
+                    _Phase.playing => _game(s),
+                    _Phase.between => _Between(
+                      done: _testStars.length,
+                      total: _plan.length,
+                      lastStars: _testStars.last,
+                      characterId: s.characterId,
+                      onNext: () => setState(() => _phase = _Phase.playing),
+                    ),
+                    _Phase.result => _Result(
+                      stars: _stars,
+                      reward: _reward,
+                      saving: _saving,
+                      isFinal: _isFinal,
+                      characterId: s.characterId,
+                      onAgain: _start,
+                      onMap: () => Navigator.of(context).pop(true),
+                    ),
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// Puntitos arriba: una por prueba, con sus estrellas.
+class _TestDots extends StatelessWidget {
+  const _TestDots({required this.total, required this.stars});
+
+  final int total;
+  final List<int> stars;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < total; i++)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: i < stars.length
+                    ? const Color(0xFFDFF5D8)
+                    : (i == stars.length
+                          ? Colors.white
+                          : const Color(0xB3FFFFFF)),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: i == stars.length
+                      ? const Color(0xFFFFB300)
+                      : const Color(0x33000000),
+                  width: i == stars.length ? 2 : 1,
+                ),
+              ),
+              child: Text(
+                i < stars.length
+                    ? '★' * stars[i] + '☆' * (3 - stars[i])
+                    : '${i + 1}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Between extends StatelessWidget {
+  const _Between({
+    required this.done,
+    required this.total,
+    required this.lastStars,
+    required this.characterId,
+    required this.onNext,
+  });
+
+  final int done;
+  final int total;
+  final int lastStars;
+  final String characterId;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          Center(
+            child: MascotAvatar(
+              characterId: characterId,
+              mood: lastStars >= 2 ? MascotMood.celebrating : MascotMood.happy,
+              size: box.maxWidth * 0.42,
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++)
+                Icon(
+                  i < lastStars
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  size: 52,
+                  color: const Color(0xFFFFC93C),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              lastStars >= 2
+                  ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
+                  : 'Vamos a la prueba ${done + 1} de $total.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          AppButton(
+            label: 'Seguir',
+            color: PlayfulColors.green,
+            icon: const Icon(Icons.play_arrow_rounded),
+            onPressed: onNext,
+          ),
+        ],
       ),
     );
   }
@@ -191,13 +521,19 @@ class AppScopeData {
 class _Intro extends StatelessWidget {
   const _Intro({
     required this.stop,
+    required this.isFinal,
+    required this.tests,
     required this.characterId,
+    required this.busy,
     required this.onPlay,
     required this.onRead,
   });
 
   final MapStop stop;
+  final bool isFinal;
+  final int tests;
   final String characterId;
+  final bool busy;
   final VoidCallback onPlay;
   final VoidCallback onRead;
 
@@ -220,6 +556,26 @@ class _Intro extends StatelessWidget {
             ),
             child: Column(
               children: [
+                if (isFinal)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE08A),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'DESAFÍO FINAL DE LA ZONA',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
                 Text(
                   stop.title,
                   textAlign: TextAlign.center,
@@ -251,11 +607,27 @@ class _Intro extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '$tests pruebas  ·  usa 1 ',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                  backgroundColor: Color(0xCCFFFFFF),
+                ),
+              ),
+              const LamparaIcon(size: 22),
+            ],
+          ),
+          const SizedBox(height: 8),
           AppButton(
-            label: '¡Jugar!',
+            label: busy ? 'Encendiendo…' : '¡Jugar!',
             color: PlayfulColors.green,
             icon: const Icon(Icons.play_arrow_rounded),
-            onPressed: onPlay,
+            onPressed: busy ? null : onPlay,
           ),
           const SizedBox(height: 12),
           Center(
@@ -288,6 +660,7 @@ class _Result extends StatelessWidget {
     required this.stars,
     required this.reward,
     required this.saving,
+    required this.isFinal,
     required this.characterId,
     required this.onAgain,
     required this.onMap,
@@ -296,6 +669,7 @@ class _Result extends StatelessWidget {
   final int stars;
   final Map<String, dynamic>? reward;
   final bool saving;
+  final bool isFinal;
   final String characterId;
   final VoidCallback onAgain;
   final VoidCallback onMap;
@@ -346,9 +720,14 @@ class _Result extends StatelessWidget {
                 : Column(
                     children: [
                       Text(
-                        reward!['first_time'] == true
-                            ? '¡Parada completada!'
+                        stars == 0
+                            ? '¡Casi! Necesitas al menos una estrella.'
+                            : reward!['first_time'] == true
+                            ? (isFinal
+                                  ? '¡Zona completada!'
+                                  : '¡Parada completada!')
                             : '¡Bien jugado!',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -356,6 +735,14 @@ class _Result extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
+                      if (stars > 0 &&
+                          reward!['first_time'] != true &&
+                          n('steps_awarded') == 0)
+                        const Text(
+                          'Los premios se ganan la primera vez que completas la parada.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       RewardRow(
                         steps: n('steps_awarded'),
                         espigas: n('espigas_awarded'),
@@ -374,7 +761,7 @@ class _Result extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           AppButton(
-            label: 'Jugar otra vez',
+            label: stars == 0 ? 'Intentar de nuevo' : 'Jugar otra vez',
             compact: true,
             color: PlayfulColors.blue,
             onPressed: saving ? null : onAgain,

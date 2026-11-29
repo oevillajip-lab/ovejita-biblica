@@ -1,0 +1,96 @@
+# Josué, Jueces, Rut, Samuel, Reyes, Crónicas, Esdras, Nehemías y Ester
+
+# --- Josué ---
+k | m | o | JOS 3 | ¿Qué río se detuvo para que el pueblo pasara con Josué? | El Jordán | El Nilo | El Éufrates | El Tigris | Cuando los sacerdotes pisaron el agua con el arca, el río se detuvo.
+k | m | o | JOS 6 | ¿Qué tocaban los sacerdotes alrededor de Jericó? | Cuernos de carnero | Tambores | Arpas | Campanas | Siete sacerdotes iban delante del arca, cada uno con un cuerno de carnero.
+k | p | v | JOS 2 | Rahab ayudó a los espías de Israel. | V | Rahab los escondió en su techo y los ayudó a escapar.
+ta | p | o | JOS 2 | ¿Qué colgó Rahab de su ventana como señal? | Un cordón rojo | Una tela blanca | Una lámpara | Una rama de olivo | El cordón rojo marcaba la casa que sería salvada.
+ta | a | o | JOS 4 | ¿Cuántas piedras sacaron del Jordán como recordatorio? | Doce | Siete | Tres | Cuarenta | Una piedra por cada tribu de Israel.
+ta | a | o | JOS 7 | ¿Por qué perdió Israel la primera batalla contra Hai? | Acán se quedó con cosas prohibidas de Jericó | Tenían pocos soldados | Llovió mucho | Josué se enfermó | Acán escondió un manto, plata y oro en su tienda.
+ta | m | o | JOS 10 | ¿Qué se detuvo en el cielo cuando Josué peleaba en Gabaón? | El sol y la luna | Las nubes | Una estrella | El viento | El sol se detuvo casi un día entero.
+ta | p | q | JOS 24 | ¿Quién dijo que él y su casa servirían al Señor? | Josué | Moisés | Caleb | Samuel | Josué desafió al pueblo a elegir a quién servir.
+ta | p | o | JOS 14 | ¿Qué espía, ya con 85 años, pidió conquistar la región montañosa de Hebrón? | Caleb | Josué | Finees | Otoniel | Caleb seguía tan fuerte como cuando fue a espiar la tierra.
+
+# --- Jueces ---
+k | p | o | JDG 16 | ¿Qué hombre tenía una fuerza enorme mientras no se cortara el cabello? | Sansón | Goliat | David | Gedeón | La fuerza de Sansón estaba ligada a su voto de no cortarse el pelo.
+k | p | o | JDG 7 | ¿Con cuántos hombres venció Gedeón a los madianitas? | Trescientos | Diez mil | Doce | Mil | Dios redujo su ejército a trescientos para que se viera que Él daba la victoria.
+k | p | o | JDG 4 | ¿Qué mujer fue jueza y profetisa de Israel? | Débora | Dalila | Rut | Ester | Débora juzgaba a Israel debajo de una palmera.
+ta | p | o | JDG 6 | ¿Qué le pidió Gedeón a Dios como señal con un vellón de lana? | Que se mojara solo el vellón y luego solo el suelo | Que se quemara | Que volara | Que se volviera oro | Gedeón pidió la señal del rocío dos veces.
+ta | p | o | JDG 7 | ¿Qué llevaban los hombres de Gedeón en la batalla? | Trompetas y cántaros con antorchas | Espadas y escudos | Arcos y flechas | Hondas | Rompieron los cántaros, mostraron las antorchas y tocaron las trompetas.
+ta | m | o | JDG 14 | ¿Qué encontró Sansón dentro del cadáver de un león que había vencido? | Un panal de miel | Una moneda | Un anillo | Una serpiente | Del león salió miel, y con eso armó una adivinanza.
+ta | p | o | JDG 16 | ¿Quién descubrió el secreto de la fuerza de Sansón? | Dalila | Débora | Jael | Noemí | Dalila insistió hasta que Sansón le contó su secreto.
+ta | l | o | JDG 2 | ¿Cómo se llama el libro que cuenta la historia de Gedeón, Débora y Sansón? | Jueces | Reyes | Crónicas | Josué | En Jueces, Dios levanta líderes para salvar a Israel.
+a | p | o | JDG 4 | ¿Cómo mató Jael al general Sísara? | Le clavó una estaca de la tienda en la cabeza | Con una espada | Con veneno | Lo empujó a un pozo | Sísara se durmió en su tienda y Jael lo mató.
+a | p | o | JDG 11 | ¿Qué juez hizo un voto imprudente que afectó a su propia hija? | Jefté | Gedeón | Sansón | Aod | Jefté prometió ofrecer lo primero que saliera de su casa.
+a | p | o | JDG 16 | ¿Qué le hicieron los filisteos a Sansón después de capturarlo? | Le sacaron los ojos | Lo vendieron como esclavo | Lo encerraron en una cueva | Lo desterraron | Le sacaron los ojos y lo pusieron a moler en la cárcel.
+a | p | o | JDG 16 | ¿Cómo murió Sansón? | Derribó las columnas del templo de Dagón | En batalla contra mil | De viejo | Ahogado | Empujó las columnas y el templo cayó sobre los filisteos y sobre él.
+
+# --- Rut ---
+k | p | o | RUT 1 | ¿Con quién se quedó Rut en vez de volver a su pueblo? | Con su suegra Noemí | Con su mamá | Con su hermana | Con una amiga | Rut no quiso dejar sola a Noemí.
+ta | p | q | RUT 1 | ¿Quién dijo: donde tú vayas, iré yo, y tu Dios será mi Dios? | Rut | Noemí | Orfa | Ana | Rut se lo dijo a su suegra Noemí.
+ta | p | o | RUT 2 | ¿En el campo de quién recogía Rut espigas? | Booz | Labán | Elimelec | Obed | Booz la trató con bondad y luego se casó con ella.
+ta | p | o | RUT 4 | ¿Quién fue el bisnieto famoso de Rut y Booz? | El rey David | Salomón | Samuel | Elías | Rut y Booz tuvieron a Obed, padre de Isaí, padre de David.
+ta | p | o | RUT 1 | ¿De qué país era Rut? | Moab | Egipto | Israel | Edom | Rut era moabita.
+
+# --- 1 y 2 Samuel ---
+k | p | o | 1SA 1 | ¿Qué pidió Ana a Dios llorando en el templo? | Un hijo | Dinero | Una casa | Lluvia | Dios escuchó a Ana y nació Samuel.
+k | p | o | 1SA 3 | ¿Qué niño escuchó a Dios llamarlo por su nombre de noche? | Samuel | David | José | Moisés | Samuel respondió: Habla, que tu siervo escucha.
+k | p | o | 1SA 17 | ¿Con qué venció David al gigante Goliat? | Con una honda y una piedra | Con una espada | Con una lanza | Con un arco | David usó una honda y una piedra lisa del arroyo.
+k | p | o | 1SA 17 | ¿Cuántas piedras lisas eligió David del arroyo? | Cinco | Una | Diez | Tres | Eligió cinco piedras lisas y las puso en su bolsa de pastor.
+k | p | o | 1SA 16 | ¿Qué instrumento tocaba David para el rey Saúl? | El arpa | La trompeta | La flauta | El tambor | Cuando David tocaba el arpa, Saúl se sentía mejor.
+k | p | o | 1SA 10 | ¿Quién fue el primer rey de Israel? | Saúl | David | Salomón | Samuel | Samuel ungió a Saúl como primer rey.
+ta | p | o | 1SA 3 | ¿Quién era el sacerdote con el que vivía el niño Samuel? | Elí | Aarón | Natán | Sadoc | Ana lo llevó a servir con Elí en Siló.
+ta | p | o | 1SA 16 | ¿Cuál era el padre de David? | Isaí | Booz | Obed | Saúl | Samuel fue a la casa de Isaí en Belén.
+ta | a | o | 1SA 16 | Al elegir a David, ¿qué le dijo Dios a Samuel que Él mira? | El interior de las personas | La estatura | La fuerza | La edad | Las personas ven lo exterior, pero el Señor mira el interior.
+ta | p | o | 1SA 17 | ¿De qué pueblo era el gigante Goliat? | Filisteo | Egipcio | Amalecita | Moabita | Goliat era un guerrero filisteo de Gat.
+ta | p | o | 1SA 24 | ¿Qué cortó David del manto de Saúl en la cueva, en lugar de hacerle daño? | Un pedazo del borde | La capucha | Una manga | El cinturón | David respetó al rey ungido y solo cortó un pedazo del manto.
+ta | p | o | 1SA 25 | ¿Qué mujer sabia calmó el enojo de David y luego fue su esposa? | Abigail | Mical | Betsabé | Ana | Abigail le llevó provisiones y le habló con sabiduría.
+ta | p | o | 2SA 5 | ¿Qué ciudad conquistó David y convirtió en su capital? | Jerusalén | Hebrón | Belén | Siló | David tomó la fortaleza de Sion, la Ciudad de David.
+ta | p | o | 2SA 6 | ¿Qué hizo David de alegría cuando el arca entró a Jerusalén? | Danzó con todas sus fuerzas | Construyó un palacio | Se fue de la ciudad | Hizo un banquete secreto | David danzaba delante del Señor.
+ta | p | o | 2SA 9 | ¿Con qué nieto de Saúl, que era cojo, fue bondadoso David? | Mefi-boset | Jonatán | Absalón | Is-boset | Lo invitó a comer siempre a su mesa por amor a Jonatán.
+ta | p | o | 2SA 12 | ¿Qué profeta confrontó al rey David por su pecado? | Natán | Elías | Samuel | Gad | Natán le contó la historia de la ovejita del pobre.
+a | p | o | 1SA 15 | ¿Por qué rechazó Dios a Saúl como rey? | No obedeció la orden de destruir a Amalec por completo | Se negó a pelear | Se casó con una extranjera | Huyó de la batalla | Saúl guardó lo mejor del botín y al rey Agag.
+a | p | o | 1SA 31 | ¿Cómo murió el rey Saúl? | Se echó sobre su propia espada | Lo mató David | Se ahogó | De enfermedad | Herido en batalla, Saúl se echó sobre su espada.
+a | p | o | 1SA 28 | ¿A quién consultó Saúl en Endor antes de su última batalla? | A una mujer que invocaba a los muertos | A Samuel en el templo | A Natán | A un sacerdote filisteo | Saúl había prohibido eso, pero igual fue a consultarla.
+a | p | o | 2SA 11 | ¿Con qué mujer cometió adulterio el rey David? | Betsabé | Mical | Abigail | Tamar | David la vio bañándose desde la azotea.
+a | p | o | 2SA 11 | ¿Qué hizo David para ocultar su pecado con Betsabé? | Mandó poner a Urías en la primera línea de batalla para que muriera | Lo envió a Egipto | Le dio un puesto en el palacio | Lo encarceló | Urías murió en batalla por orden de David.
+a | p | o | 2SA 18 | ¿Cómo quedó atrapado Absalón antes de morir? | Por el cabello en las ramas de una encina | En una fosa | En un río | En una cueva | Su mula pasó debajo de una encina y quedó colgado.
+a | p | o | 2SA 13 | ¿Qué hijo de David abusó de su media hermana Tamar? | Amnón | Absalón | Salomón | Adonías | Absalón, hermano de Tamar, después vengó ese crimen.
+
+# --- 1 y 2 Reyes ---
+k | p | o | 1KI 3 | ¿Qué le pidió Salomón a Dios? | Sabiduría | Dinero | Un ejército | Vivir muchos años | A Dios le agradó que pidiera sabiduría para gobernar.
+k | m | o | 1KI 17 | ¿Qué aves le llevaban comida al profeta Elías? | Cuervos | Palomas | Águilas | Gorriones | Los cuervos le traían pan y carne cada mañana y cada tarde.
+k | m | o | 2KI 2 | ¿Cómo se fue Elías al cielo? | En un carro de fuego y un torbellino | Caminando por una escalera | En una nube blanca | Volando con alas | Un carro de fuego los separó y Elías subió en un torbellino.
+k | m | v | 1KI 17 | En casa de la viuda de Sarepta nunca se acabó la harina ni el aceite. | V | Dios cumplió su promesa mientras duró la sequía.
+ta | p | o | 1KI 3 | ¿Cómo descubrió Salomón quién era la verdadera madre del bebé? | Propuso partirlo en dos | Les preguntó a los vecinos | Le hizo una prueba al bebé | Echó suertes | La verdadera madre prefirió entregarlo antes que verlo morir.
+ta | p | o | 1KI 10 | ¿Qué reina visitó a Salomón para probar su sabiduría? | La reina de Sabá | Jezabel | Ester | Vasti | Llegó con preguntas difíciles y quedó asombrada.
+ta | a | o | 1KI 12 | ¿En cuántos reinos se dividió Israel después de Salomón? | Dos | Tres | Doce | Cuatro | El reino del norte (Israel) y el del sur (Judá).
+ta | m | o | 1KI 18 | ¿En qué monte desafió Elías a los profetas de Baal? | Carmelo | Sinaí | Sion | Nebo | Elías oró y cayó fuego del cielo sobre su altar.
+ta | p | o | 1KI 18 | ¿A qué dios falso adoraban los profetas que enfrentó Elías? | Baal | Dagón | Moloc | Quemos | Eran 450 profetas de Baal.
+ta | a | o | 1KI 19 | ¿Cómo le habló Dios a Elías en el monte Horeb? | Con un susurro suave | Con un terremoto | Con fuego | Con un huracán | Dios no estaba en el viento ni en el terremoto ni en el fuego.
+ta | p | o | 1KI 19 | ¿Quién fue el sucesor de Elías? | Eliseo | Jonás | Isaías | Natán | Elías echó su manto sobre Eliseo mientras araba.
+ta | m | o | 2KI 5 | ¿Cuántas veces se sumergió Naamán en el Jordán para sanarse de la lepra? | Siete | Tres | Una | Doce | Al séptimo baño su piel quedó como la de un niño.
+ta | m | o | 2KI 6 | ¿Qué hizo flotar Eliseo en el río? | La cabeza de un hacha | Una piedra | Una canasta | Una espada | Echó un palo al agua y el hierro del hacha salió a flote.
+ta | m | o | 2KI 4 | ¿Qué se multiplicó para que una viuda pagara sus deudas, en tiempos de Eliseo? | El aceite | El trigo | El vino | La plata | El aceite llenó todas las vasijas que consiguió.
+ta | p | o | 2KI 22 | ¿Qué rey niño empezó a reinar con solo ocho años y buscó a Dios? | Josías | Joás | Ezequías | Acaz | Josías encontró el libro de la ley en el templo.
+ta | m | o | 2KI 20 | ¿Cuántos años más de vida le dio Dios al rey Ezequías? | Quince | Cinco | Diez | Cuarenta | Ezequías oró llorando y Dios le añadió quince años.
+ta | a | o | 2KI 25 | ¿Qué imperio destruyó Jerusalén y llevó al pueblo cautivo? | Babilonia | Egipto | Roma | Grecia | Nabucodonosor, rey de Babilonia, quemó el templo.
+a | p | o | 1KI 21 | ¿Quién planeó la muerte de Nabot para quedarse con su viña? | La reina Jezabel | Acab solo | Elías | Abdías | Jezabel contrató testigos falsos y Nabot fue apedreado.
+a | p | o | 2KI 9 | ¿Cómo murió la reina Jezabel? | La arrojaron por una ventana | En batalla | Envenenada | De vieja | Jehú ordenó echarla por la ventana.
+a | m | o | 2KI 2 | ¿Qué animales atacaron a los jóvenes que se burlaron de Eliseo? | Dos osas | Leones | Lobos | Serpientes | Salieron dos osas del bosque.
+a | p | o | 1KI 11 | ¿Por qué se apartó Salomón de Dios en su vejez? | Sus muchas esposas extranjeras lo llevaron a adorar otros dioses | Perdió una guerra | Se enfermó | Lo traicionó su hijo | Tuvo setecientas esposas y trescientas concubinas.
+
+# --- Crónicas, Esdras, Nehemías y Ester ---
+ta | l | o | 1CH 1 | ¿Con qué empieza el libro de 1 Crónicas? | Con una lista de nombres desde Adán | Con la creación | Con el nacimiento de David | Con un salmo | Los primeros capítulos son genealogías.
+ta | p | o | 2CH 36 | ¿Qué rey persa permitió a los judíos volver a reconstruir el templo? | Ciro | Darío | Nabucodonosor | Asuero | Ciro proclamó que el pueblo podía volver a Jerusalén.
+ta | p | o | EZR 7 | ¿Qué escriba y sacerdote enseñó la ley al pueblo al volver del exilio? | Esdras | Nehemías | Daniel | Zorobabel | Esdras se dedicó a estudiar y enseñar la ley.
+ta | p | o | NEH 1 | ¿Qué trabajo tenía Nehemías en el palacio del rey de Persia? | Copero | Panadero | Escriba | Soldado | Nehemías servía el vino al rey Artajerjes.
+ta | a | o | NEH 6 | ¿Qué reconstruyó Nehemías en Jerusalén en solo 52 días? | La muralla | El templo | El palacio | Un acueducto | El pueblo trabajó unido y terminó la muralla.
+ta | p | o | NEH 4 | ¿Cómo trabajaban los constructores de la muralla para defenderse? | Con una mano trabajaban y en la otra tenían un arma | Solo de noche | Con soldados persas | Escondidos | Estaban listos para trabajar y defenderse al mismo tiempo.
+k | p | o | EST 2 | ¿Qué joven judía llegó a ser reina de Persia? | Ester | Rut | Débora | Miriam | Ester fue elegida reina por el rey Asuero.
+ta | p | o | EST 2 | ¿Quién crió a Ester como si fuera su hija? | Su primo Mardoqueo | Su tío Amán | Su abuela | El rey | Mardoqueo la adoptó cuando quedó huérfana.
+ta | p | o | EST 3 | ¿Quién quiso destruir a todos los judíos en tiempos de Ester? | Amán | Mardoqueo | Ciro | Darío | Amán se enojó porque Mardoqueo no se inclinaba ante él.
+ta | p | o | EST 4 | ¿Qué hizo Ester antes de presentarse ante el rey sin ser llamada? | Ayunó tres días con su pueblo | Hizo una fiesta | Se escondió | Escribió una carta | Pidió que todos los judíos ayunaran por ella.
+ta | l | o | EST 9 | ¿Qué fiesta judía recuerda cómo Dios salvó al pueblo en tiempos de Ester? | Purim | Pascua | Pentecostés | Tabernáculos | Purim viene de «pur», las suertes que echó Amán.
+ta | l | v | EST 1 | El libro de Ester cuenta su historia en el palacio de Persia. | V | Ester vivió en Susa, la capital de Persia.
+a | p | o | EST 7 | ¿Qué le pasó a Amán al final de la historia de Ester? | Lo colgaron en la horca que preparó para Mardoqueo | Huyó a Egipto | Fue perdonado | Lo hicieron rey | El rey mandó colgarlo en su propia horca.

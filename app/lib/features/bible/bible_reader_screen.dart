@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -29,6 +31,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
   static const _paper = Color(0xFFFFFDF7);
 
+  /// Tiempo leyendo un capítulo para que cuente como leído (una Lámpara por
+  /// día la primera vez).
+  static const _readTime = Duration(seconds: 40);
+  Timer? _readTimer;
+
   @override
   void initState() {
     super.initState();
@@ -37,8 +44,24 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
   @override
   void dispose() {
+    _readTimer?.cancel();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _startReadTimer() {
+    _readTimer?.cancel();
+    final app = AppScope.of(context);
+    if (app.bibleReadToday) return;
+    _readTimer = Timer(_readTime, () async {
+      final gotLamp = await app.readBibleChapter();
+      if (!mounted || !gotLamp) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('¡Leíste un capítulo! Ganaste una Lámpara.'),
+        ),
+      );
+    });
   }
 
   void _load() {
@@ -48,6 +71,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
       AppScope.of(context).preferences
           .setBibleLastRead('${_book.id}:$_chapter');
       if (_scroll.hasClients) _scroll.jumpTo(0);
+      _startReadTimer();
     });
   }
 

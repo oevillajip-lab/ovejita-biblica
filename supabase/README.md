@@ -35,3 +35,22 @@ Regla: nunca editar una migración ya aplicada. Cada cambio nuevo es un archivo 
 - `parental_controls` tiene RLS sin políticas: es a propósito, nadie la lee desde la app.
 - Las funciones `parental_pin_status`, `set_parental_pin`, `change_age_group` y `reset_parental_pin` las pueden llamar usuarios con sesión: es a propósito, cada una trabaja solo sobre el usuario que llama.
 - Pendiente en el panel: activar "Leaked password protection" (Authentication → Sign In / Providers → Email), si el plan lo permite.
+
+## Partidas, Lámparas y preguntas
+
+- **Partidas por edad:** `ninos` (3 a 11), `jovenes` (12 a 17) y `adultos` (18+).
+  Billetera, Pasos, mapa, misiones y preguntas vistas se guardan por partida
+  (`slot`); cambiar de grupo de edad cambia de partida. La ovejita es una sola.
+- **Lámparas:** máximo 5, +1 cada 30 min (`my_wallet()` las recarga). `start_play`
+  gasta una y abre una partida; `complete_stop`, `answer_trivia` y
+  `finish_minigame` solo premian dentro de una partida abierta.
+  `read_bible_chapter` da 1 por día.
+- **Premios una sola vez:** la parada da premio la primera vez; repetirla da 2
+  Pasos (máx. 10 veces por día). Una pregunta da su premio la primera vez que se
+  acierta.
+- **Zonas:** `app_config.map.zone_stops`; la última parada de cada zona es el
+  desafío final. `unlock_zone` abre la siguiente por 5 Talentos.
+- **Banco de preguntas:** se edita en `tool/preguntas/*.txt` y se genera la
+  migración con `python3 tool/generar_preguntas.py` (verifica citas contra la
+  VBL). Una pregunta vista no vuelve en 7 días. Lo marcado solo `a` (adultos)
+  nunca llega a niños ni jóvenes.

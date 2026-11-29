@@ -157,7 +157,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
-    if (mounted) unawaited(_loadMissions());
+    if (mounted) {
+      unawaited(_loadMissions());
+      unawaited(widget.state.loadWallet());
+    }
   }
 
   @override
@@ -232,6 +235,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         value: state.talentos,
                         label: names.coins,
                       ),
+                      const Spacer(),
+                      _LampCounter(state: state),
                     ],
                   ),
                   Row(
@@ -345,8 +350,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       if (trivia != null) ...[
                         _ModeTile(
-                          title: 'Ruleta',
-                          subtitle: 'Solo o con rivales',
+                          title: '¡A girar!',
+                          subtitle: 'Gira y gana las 5',
                           icon: Icons.casino_rounded,
                           color: PlayfulColors.red,
                           onTap: () => _open(const RouletteScreen()),
@@ -561,6 +566,110 @@ class _Counter extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lámparas para jugar: cuántas hay y cuánto falta para la próxima.
+/// Tocarla explica cómo se consiguen.
+class _LampCounter extends StatefulWidget {
+  const _LampCounter({required this.state});
+
+  final AppState state;
+
+  @override
+  State<_LampCounter> createState() => _LampCounterState();
+}
+
+class _LampCounterState extends State<_LampCounter> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _explain() {
+    final state = widget.state;
+    final wait = state.nextLampIn;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const LamparaIcon(size: 56),
+        title: const Text('Lámparas'),
+        content: Text(
+          'Cada partida usa una Lámpara. Tienes ${state.lamps} '
+          'de ${AppState.lampsMax}.\n\n'
+          '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
+          'Se enciende una cada 30 minutos. También ganas una al leer un '
+          'capítulo de la Biblia cada día y con algunas misiones.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final state = widget.state;
+    final lamps = state.lamps;
+    final wait = state.nextLampIn;
+    return Semantics(
+      label: '$lamps Lámparas',
+      button: true,
+      child: GestureDetector(
+        onTap: _explain,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 3, 12, 3),
+          decoration: _cardDecoration(playful),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LamparaIcon(size: 30, lit: lamps > 0),
+              const SizedBox(width: 4),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$lamps/${AppState.lampsMax}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.1,
+                    ),
+                  ),
+                  if (wait != null)
+                    Text(
+                      '${(wait.inSeconds / 60).ceil()} min',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                        height: 1.1,
+                      ),
+                    ),
+                ],
               ),
             ],
           ),

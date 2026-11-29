@@ -12,6 +12,7 @@ class DailyMission {
     required this.rewardSteps,
     required this.rewardEspigas,
     required this.rewardTalentos,
+    this.rewardLamps = 0,
   });
 
   final String id;
@@ -23,6 +24,7 @@ class DailyMission {
   final int rewardSteps;
   final int rewardEspigas;
   final int rewardTalentos;
+  final int rewardLamps;
 
   bool get done => progress >= goal;
   bool get claimable => done && !claimed;
@@ -37,6 +39,7 @@ class DailyMission {
     rewardSteps: (j['reward_steps'] as num?)?.toInt() ?? 0,
     rewardEspigas: (j['reward_espigas'] as num?)?.toInt() ?? 0,
     rewardTalentos: (j['reward_talentos'] as num?)?.toInt() ?? 0,
+    rewardLamps: (j['reward_lamps'] as num?)?.toInt() ?? 0,
   );
 }
 

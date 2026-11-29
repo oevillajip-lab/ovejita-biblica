@@ -153,6 +153,9 @@ class _MissionCard extends StatelessWidget {
     'feed' => Icons.restaurant_rounded,
     'trivia_streak' => Icons.local_fire_department_rounded,
     'trivia_correct' => Icons.check_circle_rounded,
+    'play' => Icons.sports_esports_rounded,
+    'stop' => Icons.place_rounded,
+    'bible' => Icons.menu_book_rounded,
     _ => Icons.quiz_rounded,
   };
 
@@ -221,6 +224,7 @@ class _MissionCard extends StatelessWidget {
                   steps: m.rewardSteps,
                   espigas: m.rewardEspigas,
                   talentos: m.rewardTalentos,
+                  lamps: m.rewardLamps,
                 ),
               ),
               if (m.claimed)

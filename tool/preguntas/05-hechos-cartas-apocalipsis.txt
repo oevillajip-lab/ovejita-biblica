@@ -1,0 +1,92 @@
+# Hechos, cartas y Apocalipsis
+
+# --- Hechos ---
+k | n | o | ACT 2 | ¿Qué parecían las llamas que se posaron sobre los discípulos en Pentecostés? | Lenguas de fuego | Estrellas | Gotas de agua | Plumas | El Espíritu Santo vino como lenguas de fuego.
+k | p | o | ACT 9 | ¿Qué le pasó a Saulo en el camino a Damasco? | Una luz del cielo lo dejó ciego | Se cayó de un barco | Lo atacó un león | Encontró un tesoro | Jesús le habló y Saulo cambió su vida.
+k | p | o | ACT 13 | ¿Con qué nombre es más conocido Saulo? | Pablo | Pedro | Bernabé | Silas | Saulo también se llamaba Pablo.
+k | m | o | ACT 12 | ¿Quién sacó a Pedro de la cárcel de noche? | Un ángel | Un soldado | Su hermano | Pablo | Las cadenas se le cayeron de las manos.
+k | m | o | ACT 16 | ¿Qué hacían Pablo y Silas en la cárcel a medianoche? | Cantaban y oraban | Dormían | Lloraban | Peleaban | Entonces hubo un terremoto y se abrieron las puertas.
+ta | n | o | ACT 1 | ¿A quién eligieron para reemplazar a Judas entre los doce? | Matías | Pablo | Bernabé | Esteban | Echaron suertes y salió Matías.
+ta | n | o | ACT 2 | ¿Cuántas personas se bautizaron el día de Pentecostés? | Unas tres mil | Doce | Cien | Diez mil | Se unieron a la iglesia unas tres mil personas.
+ta | m | o | ACT 3 | ¿A quién sanó Pedro en la puerta del templo llamada la Hermosa? | A un hombre cojo de nacimiento | A un ciego | A un leproso | A una niña | Pedro le dijo: no tengo plata ni oro, pero lo que tengo te doy.
+ta | p | o | ACT 6 | ¿Cuántos hombres eligieron para ayudar a repartir la comida a las viudas? | Siete | Doce | Tres | Setenta | Entre ellos estaban Esteban y Felipe.
+ta | p | o | ACT 8 | ¿A qué funcionario de Etiopía explicó Felipe el libro de Isaías? | A un eunuco que administraba el tesoro de la reina | A un rey | A un soldado | A un sacerdote | Lo bautizó en el camino.
+ta | p | o | ACT 9 | ¿Qué discípulo de Damasco oró por Saulo para que recobrara la vista? | Ananías | Bernabé | Pedro | Silas | Algo como escamas cayó de los ojos de Saulo.
+ta | m | o | ACT 9 | ¿Qué mujer generosa de Jope volvió a la vida cuando Pedro oró? | Tabita (Dorcas) | Lidia | Priscila | Rode | Tabita hacía ropa para las viudas.
+ta | p | o | ACT 10 | ¿Qué centurión romano fue uno de los primeros no judíos en recibir el Espíritu Santo? | Cornelio | Julio | Lisias | Félix | Pedro entendió que Dios no hace diferencia entre personas.
+ta | n | o | ACT 11 | ¿En qué ciudad llamaron cristianos a los discípulos por primera vez? | Antioquía | Jerusalén | Roma | Corinto | Bernabé y Saulo enseñaron allí un año entero.
+ta | p | o | ACT 12 | ¿Qué muchacha se emocionó tanto al oír a Pedro en la puerta que no le abrió? | Rode | Lidia | Dorcas | Priscila | Corrió a avisar que Pedro estaba afuera.
+ta | p | o | ACT 13 | ¿Quién acompañó a Pablo en su primer viaje misionero? | Bernabé | Silas | Timoteo | Lucas | El Espíritu Santo los apartó para esa obra.
+ta | p | o | ACT 16 | ¿Qué vendedora de telas de púrpura creyó en Filipos? | Lidia | Priscila | Febe | Dorcas | Lidia invitó a Pablo y sus compañeros a su casa.
+ta | p | o | ACT 16 | ¿Qué le preguntó el carcelero de Filipos a Pablo y Silas? | Qué debía hacer para ser salvo | Quiénes eran | Por qué cantaban | Cuándo se irían | Le respondieron: cree en el Señor Jesús.
+ta | p | o | ACT 18 | ¿Qué matrimonio fabricante de tiendas trabajó con Pablo? | Aquila y Priscila | Ananías y Safira | Zacarías e Isabel | José y María | Pablo también hacía tiendas.
+ta | p | o | ACT 20 | ¿Qué joven se durmió y cayó de una ventana mientras Pablo predicaba? | Eutico | Timoteo | Marcos | Tíquico | Pablo lo abrazó y el joven volvió a la vida.
+ta | m | o | ACT 28 | ¿Qué animal mordió a Pablo en la isla de Malta sin hacerle daño? | Una serpiente venenosa | Un escorpión | Un perro | Una araña | La gente esperaba que muriera, pero no le pasó nada.
+ta | n | o | ACT 27 | ¿Qué le pasó al barco que llevaba a Pablo a Roma? | Naufragó, pero todos se salvaron | Llegó sin problemas | Fue atacado por piratas | Volvió a Jerusalén | Todos llegaron a tierra sanos y salvos.
+ta | n | o | ACT 28 | ¿En qué ciudad termina el libro de Hechos, con Pablo predicando? | Roma | Jerusalén | Atenas | Éfeso | Pablo vivió dos años allí en una casa alquilada.
+ta | n | o | ACT 17 | En Atenas, ¿qué inscripción encontró Pablo en un altar? | A un Dios no conocido | Al dios del mar | A Zeus | Al César | Pablo les habló del Dios que no conocían.
+ta | p | o | ACT 15 | ¿Quién acompañó a Pablo en el segundo viaje misionero? | Silas | Bernabé | Marcos | Pedro | Bernabé se fue con Marcos y Pablo eligió a Silas.
+a | p | o | ACT 5 | ¿Qué les pasó a Ananías y Safira por mentir sobre su ofrenda? | Cayeron muertos | Los echaron de la iglesia | Quedaron ciegos | Perdieron todo | Mintieron al Espíritu Santo y murieron.
+a | p | o | ACT 7 | ¿Cómo murió Esteban? | Apedreado | Crucificado | En la cárcel | Decapitado | Mientras lo apedreaban, pidió perdón por ellos.
+a | p | o | ACT 12 | ¿Qué apóstol hizo matar el rey Herodes con la espada? | Santiago, hermano de Juan | Pedro | Andrés | Felipe | Fue el primero de los doce en morir por su fe.
+
+# --- Cartas de Pablo ---
+k | l | o | ROM 1 | ¿Quién escribió muchas cartas del Nuevo Testamento? | Pablo | Moisés | David | Noé | Pablo escribió cartas a las iglesias que visitaba.
+ta | l | o | ROM 1 | ¿A los creyentes de qué ciudad escribió Pablo la carta a los Romanos? | Roma | Éfeso | Corinto | Atenas | Pablo quería visitar a los creyentes de Roma.
+ta | n | o | ROM 6 | Según Romanos 6, ¿qué es el regalo de Dios? | La vida eterna | Las riquezas | La sabiduría | La salud | El pago del pecado es muerte, pero el regalo de Dios es vida eterna.
+ta | n | o | ROM 8 | Según Romanos 8, ¿qué puede separarnos del amor de Dios? | Nada | La muerte | El pecado | Los ángeles | Ni la muerte ni la vida ni nada en la creación.
+ta | n | o | ROM 12 | ¿Qué pide Pablo en Romanos 12 en lugar de vengarse? | Vencer el mal con el bien | Esperar el juicio | Huir | Callar siempre | No te dejes vencer por el mal; vence el mal con el bien.
+ta | l | o | 1CO 13 | ¿Sobre qué tema es el famoso capítulo 13 de 1 Corintios? | El amor | La fe | La oración | El ayuno | El amor es paciente, es bondadoso.
+ta | n | o | 1CO 13 | Según 1 Corintios 13, ¿cuál es la más grande de la fe, la esperanza y el amor? | El amor | La fe | La esperanza | Las tres igual | Quedan las tres, pero la mayor es el amor.
+ta | n | o | 1CO 12 | ¿Con qué compara Pablo a la iglesia en 1 Corintios 12? | Con un cuerpo | Con un edificio | Con un ejército | Con un río | Cada miembro es importante, como las partes del cuerpo.
+ta | n | o | 1CO 15 | ¿Qué tema central defiende Pablo en 1 Corintios 15? | La resurrección | El matrimonio | La comida | El templo | Si Cristo no resucitó, la fe no tendría sentido.
+ta | n | o | 2CO 5 | Según 2 Corintios 5, ¿qué es la persona que está en Cristo? | Una nueva creación | Un ángel | Un sacerdote | Un rey | Lo viejo pasó, todo es nuevo.
+ta | n | o | 2CO 12 | ¿Qué le dijo Dios a Pablo sobre su espina en la carne? | Mi gracia te basta | Ya te la quito | Tienes que ayunar | Es un castigo | El poder de Dios se perfecciona en la debilidad.
+ta | n | o | GAL 5 | ¿Cómo llama Pablo a cualidades como amor, gozo y paz en Gálatas 5? | El fruto del Espíritu | Los dones del cielo | Las armas de la luz | Los mandamientos nuevos | Amor, gozo, paz, paciencia, benignidad, bondad, fe, mansedumbre y dominio propio.
+ta | n | o | EPH 6 | ¿Qué parte de la armadura de Dios es la palabra de Dios? | La espada del Espíritu | El escudo de la fe | El casco | El cinturón | Efesios 6 describe la armadura completa de Dios.
+ta | n | o | EPH 6 | En la armadura de Dios, ¿qué sirve para apagar las flechas encendidas del maligno? | El escudo de la fe | El casco de la salvación | El cinturón de la verdad | Los zapatos | Efesios 6 lo llama el escudo de la fe.
+ta | n | o | EPH 2 | Según Efesios 2, ¿por medio de qué somos salvos? | Por gracia, mediante la fe | Por nuestras obras | Por el bautismo solamente | Por cumplir la ley | Es un regalo de Dios, no por obras.
+ta | n | o | PHI 4 | Según Filipenses 4, ¿qué puede hacer Pablo en Cristo que lo fortalece? | Todo | Casi nada | Solo predicar | Milagros | Pablo aprendió a estar contento en cualquier situación.
+ta | l | o | PHI 1 | ¿Desde dónde escribió Pablo la carta a los Filipenses? | Desde la cárcel | Desde un barco | Desde el templo | Desde su casa en Tarso | Aun preso, la carta está llena de alegría.
+ta | n | o | COL 3 | Según Colosenses 3, ¿cómo hay que hacer todo trabajo? | De corazón, como para el Señor | Rápido | Por dinero | Solo cuando nos ven | Hagan todo como si trabajaran para el Señor.
+ta | n | o | 1TH 5 | Según 1 Tesalonicenses 5, ¿cómo hay que orar? | Sin cesar | Solo los domingos | Una vez al día | Solo en el templo | Estén siempre alegres, oren sin cesar, den gracias en todo.
+ta | n | o | 1TH 4 | ¿Sobre qué tema consuela Pablo a los tesalonicenses en el capítulo 4? | La venida del Señor y los que murieron | El matrimonio | El dinero | La comida | Los que murieron en Cristo resucitarán.
+ta | p | o | 2TI 1 | ¿Qué joven pastor recibió dos cartas de Pablo? | Timoteo | Tito | Marcos | Lucas | Pablo lo llamaba su hijo amado en la fe.
+ta | p | o | 2TI 1 | ¿Cómo se llamaban la abuela y la madre de Timoteo, que le enseñaron la fe? | Loida y Eunice | Ana y Elisabet | Marta y María | Lidia y Febe | Pablo recordaba la fe sincera de ellas.
+ta | n | o | 1TI 4 | ¿Qué le dijo Pablo a Timoteo que no dejara que otros menospreciaran? | Su juventud | Su dinero | Su familia | Su pueblo | Le pidió que fuera ejemplo para los creyentes.
+ta | p | o | TIT 1 | ¿En qué isla dejó Pablo a Tito para organizar la iglesia? | Creta | Malta | Chipre | Patmos | Tito debía nombrar ancianos en cada ciudad.
+ta | p | o | PHM 1 | ¿Por qué esclavo que había huido intercedió Pablo en la carta a Filemón? | Onésimo | Tíquico | Epafras | Demas | Pidió que lo recibiera como a un hermano querido.
+ta | l | o | PHM 1 | ¿Cuántos capítulos tiene la carta a Filemón? | Uno | Tres | Cinco | Diez | Es una de las cartas más cortas de Pablo.
+
+ta | n | o | 2TH 3 | Según 2 Tesalonicenses 3, ¿qué dice Pablo de quien no quiere trabajar? | Que tampoco coma | Que descanse | Que lo ayuden siempre | Que se vaya | Pablo les pide trabajar con tranquilidad y ganarse su pan.
+
+# --- Otras cartas ---
+ta | n | o | HEB 11 | ¿Sobre qué tema es el capítulo 11 de Hebreos, con una lista de Abel, Noé, Abraham y otros? | La fe | El amor | El templo | Los ángeles | Por la fe obedecieron a Dios.
+ta | n | o | HEB 4 | Según Hebreos 4, ¿a qué se parece la palabra de Dios? | A una espada de dos filos | A un martillo | A una lámpara | A una semilla | Es viva y poderosa y penetra hasta lo más profundo.
+ta | n | o | JAM 2 | Según Santiago, ¿cómo es la fe sin obras? | Muerta | Fuerte | Perfecta | Escondida | La fe se demuestra con lo que hacemos.
+ta | n | o | JAM 3 | ¿Qué parte pequeña del cuerpo compara Santiago con un fuego? | La lengua | El ojo | La mano | El pie | Como un pequeño fuego puede incendiar un bosque.
+ta | n | o | JAM 1 | Según Santiago 1, ¿qué debe hacer quien necesita sabiduría? | Pedírsela a Dios | Leer muchos libros | Esperar a ser viejo | Viajar | Dios la da a todos con generosidad.
+ta | n | o | 1PE 5 | Según 1 Pedro 5, ¿qué hacer con nuestras preocupaciones? | Entregárselas a Dios | Guardarlas | Contarlas a todos | Ignorarlas | Porque Él cuida de nosotros.
+ta | n | o | 1PE 5 | ¿Con qué animal compara Pedro al diablo? | Un león rugiente | Una serpiente | Un lobo | Un dragón | Anda buscando a quién devorar; resístanlo firmes en la fe.
+ta | n | o | 2PE 3 | Según 2 Pedro 3, para el Señor un día es como… | Mil años | Un minuto | Cien días | Una semana | Y mil años como un día: Dios es paciente.
+ta | n | o | 1JO 4 | ¿Cómo define 1 Juan a Dios? | Dios es amor | Dios es fuego | Dios es ley | Dios es silencio | El que no ama no conoce a Dios, porque Dios es amor.
+ta | n | o | 1JO 1 | Según 1 Juan 1, ¿qué hace Dios si confesamos nuestros pecados? | Nos perdona | Nos castiga | Nos ignora | Nos pide sacrificios | Él es fiel y justo para perdonarnos.
+ta | l | o | 2JO 1 | ¿A quién está dirigida la segunda carta de Juan? | A la dama escogida y a sus hijos | A Gayo | A Timoteo | A los romanos | Juan la anima a andar en la verdad y el amor.
+ta | p | o | 3JO 1 | ¿A quién escribió Juan su tercera carta? | A Gayo | A Tito | A Pedro | A Filemón | Lo felicita por recibir bien a los hermanos.
+ta | l | o | JUD 1 | ¿De quién se presenta como hermano Judas, el autor de la carta? | De Santiago | De Pedro | De Pablo | De Juan | La carta de Judas anima a luchar por la fe.
+
+# --- Apocalipsis ---
+k | l | o | REV 1 | ¿Cuál es el último libro de la Biblia, donde Juan cuenta lo que Dios le mostró del futuro? | Apocalipsis | Hechos | Judas | Malaquías | Dice que Jesús hará nuevas todas las cosas.
+k | l | v | REV 21 | En el cielo nuevo no habrá más lágrimas ni tristeza. | V | Dios secará toda lágrima de sus ojos.
+ta | p | o | REV 1 | ¿En qué isla estaba Juan cuando recibió la revelación? | Patmos | Creta | Malta | Chipre | Estaba desterrado por anunciar la palabra de Dios.
+ta | n | o | REV 2 | ¿A cuántas iglesias de Asia escribió Juan en Apocalipsis? | Siete | Doce | Tres | Diez | Éfeso, Esmirna, Pérgamo, Tiatira, Sardis, Filadelfia y Laodicea.
+ta | n | o | REV 1 | ¿Qué dice el Señor Dios que Él es en Apocalipsis 1:8? | El Principio y el Fin | El Sol y la Luna | El Pan y el Vino | La Puerta y el Camino | El que era, que es y que vendrá.
+ta | n | o | REV 3 | ¿A qué iglesia le dice Jesús que no es ni fría ni caliente? | Laodicea | Éfeso | Esmirna | Filadelfia | Jesús la invita a cambiar.
+ta | n | o | REV 21 | ¿Cómo se llama la ciudad que baja del cielo en Apocalipsis 21? | La nueva Jerusalén | Babilonia | Sion antigua | Belén celestial | Allí Dios vivirá con su pueblo.
+ta | n | o | REV 5 | ¿Quién es digno de abrir el rollo con siete sellos? | El Cordero | Un ángel fuerte | Juan | Moisés | El León de la tribu de Judá, que aparece como un Cordero.
+a | n | o | REV 6 | ¿Cuántos jinetes aparecen al abrirse los primeros sellos? | Cuatro | Siete | Dos | Doce | Son los cuatro jinetes, con caballos blanco, rojo, negro y amarillento.
+a | n | o | REV 13 | ¿Qué número tiene la bestia de Apocalipsis 13? | 666 | 777 | 144 | 12 | Juan dice que quien tenga entendimiento calcule el número de la bestia.
+a | n | o | REV 16 | ¿Cómo se llama el lugar donde se reúnen los reyes para la batalla del gran día? | Armagedón | Gólgota | Getsemaní | Gehena | Apocalipsis 16 nombra Armagedón.
+a | n | o | REV 12 | ¿Qué figura persigue a la mujer y su hijo en Apocalipsis 12? | Un gran dragón rojo | Un león | Un águila | Una serpiente de bronce | El dragón es la serpiente antigua, el diablo.
+a | n | o | REV 20 | ¿Por cuánto tiempo es atado Satanás en Apocalipsis 20? | Mil años | Cien años | Siete años | Para siempre | Un ángel lo ata y lo encierra en el abismo.
+a | n | o | REV 7 | ¿Cuántos sellados de las tribus de Israel menciona Apocalipsis 7? | 144.000 | 12.000 | 7.000 | 1.000 | Doce mil de cada tribu.

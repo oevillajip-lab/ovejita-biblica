@@ -7,6 +7,7 @@ class TriviaQuestion {
     required this.question,
     required this.options,
     this.reference,
+    this.format = 'opciones',
   });
 
   final int id;
@@ -14,11 +15,15 @@ class TriviaQuestion {
   final List<String> options;
   final String? reference;
 
+  /// `opciones`, `verdadero_falso`, `completar` o `quien_dijo`.
+  final String format;
+
   factory TriviaQuestion.fromJson(Map<String, dynamic> json) => TriviaQuestion(
     id: (json['id'] as num).toInt(),
     question: json['question'] as String,
     options: (json['options'] as List).cast<String>(),
     reference: json['reference'] as String?,
+    format: (json['format'] as String?) ?? 'opciones',
   );
 }
 
@@ -59,7 +64,13 @@ class TriviaAnswer {
     espigasAwarded: (json['espigas_awarded'] as num?)?.toInt() ?? 0,
     streak: (json['streak'] as num?)?.toInt() ?? 0,
     totals: {
-      for (final k in const ['steps', 'espigas', 'talentos'])
+      for (final k in const [
+        'steps',
+        'espigas',
+        'talentos',
+        'lamps',
+        'next_lamp_in',
+      ])
         if (json[k] != null) k: json[k],
     },
     explanation: json['explanation'] as String?,
@@ -77,10 +88,17 @@ class TriviaRepository {
   /// Valor que se manda cuando se acabó el tiempo.
   static const timeoutChoice = -1;
 
-  Future<List<TriviaQuestion>> fetchRound({int size = 5}) async {
+  /// Preguntas que el jugador no vio en los últimos 7 días. Con [books] se
+  /// eligen de esos libros (paradas del mapa) y con [formats], de esos tipos.
+  /// Si ya vio todas, la lista viene vacía.
+  Future<List<TriviaQuestion>> fetchRound({
+    int size = 5,
+    List<String>? books,
+    List<String>? formats,
+  }) async {
     final data = await _client.rpc(
       'get_trivia_round',
-      params: {'round_size': size},
+      params: {'round_size': size, 'p_books': books, 'p_formats': formats},
     );
     return (data as List)
         .map(
@@ -100,10 +118,23 @@ class TriviaRepository {
   }
 
   Future<TriviaAnswer> answer(int questionId, int choice) async {
-    final data = await _client.rpc(
-      'answer_trivia',
-      params: {'question_id': questionId, 'choice': choice},
+    final data = Map<String, dynamic>.from(
+      await _client.rpc(
+        'answer_trivia',
+        params: {'question_id': questionId, 'choice': choice},
+      ) as Map,
     );
-    return TriviaAnswer.fromJson(Map<String, dynamic>.from(data as Map));
+    if (data['ok'] != true) {
+      throw TriviaRejected(data['reason'] as String? ?? 'error');
+    }
+    return TriviaAnswer.fromJson(data);
   }
+}
+
+/// El servidor no aceptó la respuesta (por ejemplo, la partida venció).
+class TriviaRejected implements Exception {
+  const TriviaRejected(this.reason);
+  final String reason;
+  @override
+  String toString() => 'TriviaRejected($reason)';
 }

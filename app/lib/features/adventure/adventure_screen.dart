@@ -5,6 +5,7 @@ import '../../core/ui/game_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/ui/economy_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/nav_buttons.dart';
@@ -83,9 +84,47 @@ class _AdventureScreenState extends State<AdventureScreen>
     });
   }
 
+  /// Pregunta si quiere abrir la zona con Talentos y la abre.
+  Future<bool> _askUnlock(MapZone zone) async {
+    final app = AppScope.of(context);
+    final coins = app.config.economy.coins;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const TalentoIcon(size: 48),
+        title: Text('Abrir «${zone.name}»'),
+        content: Text(
+          'Para seguir el viaje necesitas 5 $coins. Tienes ${app.talentos}.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Ahora no'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('Abrir por 5 $coins'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return false;
+    final error = await app.unlockZone();
+    if (!mounted) return false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? '¡Zona abierta! El viaje sigue.')),
+    );
+    return error == null;
+  }
+
   Future<void> _openStop(AdventureMap map, int zoneIndex, int stopIndex) async {
-    final prefs = AppScope.of(context).preferences;
+    final app = AppScope.of(context);
+    final prefs = app.preferences;
     final global = map.firstStopIndex(zoneIndex) + stopIndex;
+    if (global <= prefs.mapStopsDone && zoneIndex >= app.zonesUnlocked) {
+      if (!await _askUnlock(map.zones[zoneIndex])) return;
+      if (!mounted) return;
+    }
     if (global > prefs.mapStopsDone) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -132,13 +171,17 @@ class _AdventureScreenState extends State<AdventureScreen>
                       for (var zi = 0; zi < map.zones.length; zi++) {
                         final zone = map.zones[zi];
                         final first = map.firstStopIndex(zi);
-                        final unlocked = done >= first;
+                        final reached = done >= first;
+                        final paid = zi < state.zonesUnlocked;
                         children.add(
                           _ZoneBanner(
                             number: zi + 1,
                             zone: zone,
-                            unlocked: unlocked && zone.ready,
+                            unlocked: reached && paid && zone.ready,
                             height: _bannerHeight,
+                            onUnlock: reached && !paid && zone.ready
+                                ? () => _askUnlock(zone)
+                                : null,
                           ),
                         );
                         if (zone.ready) {
@@ -225,12 +268,16 @@ class _ZoneBanner extends StatelessWidget {
     required this.zone,
     required this.unlocked,
     required this.height,
+    this.onUnlock,
   });
 
   final int number;
   final MapZone zone;
   final bool unlocked;
   final double height;
+
+  /// Si la zona se alcanzó pero falta pagar para abrirla.
+  final VoidCallback? onUnlock;
 
   @override
   Widget build(BuildContext context) {
@@ -284,6 +331,19 @@ class _ZoneBanner extends StatelessWidget {
                 ],
               ),
             ),
+            if (onUnlock != null) ...[
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                onPressed: onUnlock,
+                icon: const TalentoIcon(size: 20),
+                label: const Text('Abrir · 5'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: PlayfulColors.green,
+                  foregroundColor: Colors.white,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
           ],
         ),
       ),

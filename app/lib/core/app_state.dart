@@ -110,6 +110,7 @@ class AppState extends ChangeNotifier {
     _steps = (data['steps'] as num?)?.toInt() ?? _steps;
     _espigas = (data['espigas'] as num?)?.toInt() ?? _espigas;
     _talentos = (data['talentos'] as num?)?.toInt() ?? _talentos;
+    _applyLamps(data);
     notifyListeners();
     final after = level.level;
     return after > before ? after : null;
@@ -163,28 +164,85 @@ class AppState extends ChangeNotifier {
     _mascot = mascot;
     _stage = AppStage.ready;
     _coverDone = true;
+    _slot = profile.ageGroup.saveSlot;
     notifyListeners();
   }
 
-  /// Lee del servidor los Pasos, Espigas y Talentos del jugador.
+  // ---------------------------------------------------------------------
+  // Partida de su grupo de edad (niños, jóvenes o adultos). Todo lo guarda
+  // el servidor; aquí solo se muestra.
+  // ---------------------------------------------------------------------
+
+  /// Máximo de Lámparas que se recargan solas.
+  static const lampsMax = 5;
+
+  /// Cada cuánto se recarga una Lámpara.
+  static const lampRefill = Duration(minutes: 30);
+
+  String? _slot;
+  int _lampsBase = lampsMax;
+  DateTime _lampsSince = DateTime.now();
+  int _stopsDone = 0;
+  int _zonesUnlocked = 1;
+  bool _bibleReadToday = false;
+
+  /// Partida actual: `ninos`, `jovenes` o `adultos`.
+  String? get slot => _slot;
+
+  /// Lámparas disponibles, contando las que se recargaron desde la última
+  /// respuesta del servidor (el servidor hace la misma cuenta).
+  int get lamps {
+    if (_lampsBase >= lampsMax) return _lampsBase;
+    final gained =
+        DateTime.now().difference(_lampsSince).inSeconds ~/
+        lampRefill.inSeconds;
+    return (_lampsBase + gained).clamp(0, lampsMax);
+  }
+
+  /// Tiempo hasta la próxima Lámpara, o null si están llenas.
+  Duration? get nextLampIn {
+    if (lamps >= lampsMax) return null;
+    final passed =
+        DateTime.now().difference(_lampsSince).inSeconds % lampRefill.inSeconds;
+    return Duration(seconds: lampRefill.inSeconds - passed);
+  }
+
+  /// Paradas del mapa completadas, en orden.
+  int get stopsDone => _stopsDone;
+
+  /// Zonas del mapa abiertas (la primera siempre lo está).
+  int get zonesUnlocked => _zonesUnlocked;
+
+  /// Si ya leyó hoy un capítulo de la Biblia (da una Lámpara por día).
+  bool get bibleReadToday => _bibleReadToday;
+
+  void _applyLamps(Map<String, dynamic> data) {
+    final l = (data['lamps'] as num?)?.toInt();
+    if (l == null) return;
+    _lampsBase = l;
+    final next = (data['next_lamp_in'] as num?)?.toInt();
+    _lampsSince = next == null
+        ? DateTime.now()
+        : DateTime.now().subtract(
+            Duration(seconds: lampRefill.inSeconds - next),
+          );
+  }
+
+  /// Lee del servidor todo lo de la partida actual.
   Future<void> loadWallet() async {
-    final user = auth.currentUser;
-    if (user == null) return;
+    if (auth.currentUser == null) return;
     try {
-      unawaited(loadMapProgress());
-      final results = await Future.wait([
-        _client
-            .from('wallets')
-            .select('espigas, talentos')
-            .eq('user_id', user.id)
-            .maybeSingle(),
-        _client
-            .from('player_progress')
-            .select('steps')
-            .eq('user_id', user.id)
-            .maybeSingle(),
-      ]);
-      applyTotals({...?results[0], ...?results[1]});
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('get_my_save') as Map,
+      );
+      if (_slot != null && _slot != data['slot']) {
+        _mapStars = const {};
+      }
+      _slot = data['slot'] as String?;
+      _bibleReadToday = data['bible_read_today'] == true;
+      final map = data['map'];
+      if (map is Map) _applyMap(Map<String, dynamic>.from(map));
+      applyTotals(data);
     } catch (_) {}
   }
 
@@ -193,25 +251,17 @@ class AppState extends ChangeNotifier {
   /// Estrellas ganadas en cada parada del mapa (índice → 1 a 3).
   Map<int, int> get mapStars => _mapStars;
 
-  /// Lee del servidor el avance del mapa. El número de paradas hechas se
-  /// guarda también en el teléfono para mostrarlo sin conexión.
-  Future<void> loadMapProgress() async {
-    final user = auth.currentUser;
-    if (user == null) return;
-    try {
-      final row = await _client
-          .from('map_progress')
-          .select('stops_done, stars')
-          .eq('user_id', user.id)
-          .maybeSingle();
-      if (row == null) return;
-      _applyMap(row);
-    } catch (_) {}
-  }
+  /// Vuelve a leer la partida (avance del mapa incluido).
+  Future<void> loadMapProgress() => loadWallet();
 
   void _applyMap(Map<String, dynamic> row) {
     final done = (row['stops_done'] as num?)?.toInt();
-    if (done != null) preferences.setMapStopsDone(done);
+    if (done != null) {
+      _stopsDone = done;
+      preferences.setMapStopsDone(done);
+    }
+    final zones = (row['zones_unlocked'] as num?)?.toInt();
+    if (zones != null) _zonesUnlocked = zones;
     final stars = row['stars'];
     if (stars is Map) {
       _mapStars = {
@@ -222,14 +272,50 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Empieza una partida: gasta una Lámpara. Devuelve el número de partida
+  /// o un mensaje para mostrar si no se pudo.
+  Future<({int? playId, String? error})> startPlay(String kind) async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('start_play', params: {'p_kind': kind}) as Map,
+      );
+      _applyLamps(data);
+      notifyListeners();
+      if (data['ok'] == true) {
+        return (playId: (data['play_id'] as num).toInt(), error: null);
+      }
+      if (data['reason'] == 'no_lamps') {
+        final wait = nextLampIn;
+        final minutes = wait == null ? 0 : (wait.inSeconds / 60).ceil();
+        return (
+          playId: null,
+          error:
+              'Te quedaste sin Lámparas. La próxima se enciende en $minutes min. '
+              'También ganas una leyendo un capítulo de la Biblia.',
+        );
+      }
+      return (playId: null, error: 'No se pudo empezar. Intenta de nuevo.');
+    } catch (_) {
+      return (playId: null, error: 'No hay conexión. Intenta de nuevo.');
+    }
+  }
+
   /// Avisa al servidor que se terminó una parada. Devuelve la respuesta (con
   /// premios y totales) o null si no se pudo.
-  Future<Map<String, dynamic>?> completeStop(int index, int stars) async {
+  Future<Map<String, dynamic>?> completeStop(
+    int playId,
+    int index,
+    int stars,
+  ) async {
     try {
       final data = Map<String, dynamic>.from(
         await _client.rpc(
           'complete_stop',
-          params: {'stop_index': index, 'earned_stars': stars},
+          params: {
+            'play_id': playId,
+            'stop_index': index,
+            'earned_stars': stars,
+          },
         ) as Map,
       );
       if (data['ok'] != true) return null;
@@ -238,6 +324,63 @@ class AppState extends ChangeNotifier {
       return data;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Abre la zona siguiente del mapa pagando Talentos. Devuelve un mensaje
+  /// si no se pudo.
+  Future<String?> unlockZone() async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('unlock_zone') as Map,
+      );
+      if (data['ok'] == true) {
+        _zonesUnlocked = (data['zones_unlocked'] as num).toInt();
+        applyTotals(data);
+        return null;
+      }
+      return switch (data['reason']) {
+        'no_talentos' =>
+          'Necesitas ${data['cost']} ${config.economy.coins}. '
+              'Gánalos completando paradas y misiones.',
+        'zone_not_done' => 'Primero termina todas las paradas de esta zona.',
+        _ => 'No se pudo abrir la zona.',
+      };
+    } catch (_) {
+      return 'No hay conexión. Intenta de nuevo.';
+    }
+  }
+
+  /// Termina un minijuego del inicio (memoria, rompecabezas).
+  Future<Map<String, dynamic>?> finishMinigame(int playId, int stars) async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc(
+          'finish_minigame',
+          params: {'play_id': playId, 'earned_stars': stars},
+        ) as Map,
+      );
+      if (data['ok'] != true) return null;
+      applyTotals(data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Avisa que se leyó un capítulo de la Biblia. La primera vez del día
+  /// da una Lámpara; devuelve true en ese caso.
+  Future<bool> readBibleChapter() async {
+    if (auth.currentUser == null) return false;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('read_bible_chapter') as Map,
+      );
+      _bibleReadToday = true;
+      applyTotals(data);
+      return (data['lamps_awarded'] as num?) == 1;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -395,6 +538,8 @@ class AppState extends ChangeNotifier {
     if (user == null) return;
     _profile = await _profiles.fetch(user.id);
     notifyListeners();
+    // Cada grupo de edad tiene su propia partida.
+    await loadWallet();
   }
 
   void _setStage(AppStage stage) {

@@ -3,6 +3,7 @@ import '../profile/age_group.dart';
 import 'game_module.dart';
 
 import '../../games/memoria/memoria_module.dart';
+import '../../games/rompecabezas/rompecabezas_module.dart';
 import '../../games/trivia/trivia_module.dart';
 
 /// Lista de minijuegos incluidos en la app.
@@ -14,6 +15,7 @@ class GameRegistry {
 
   static final List<GameModule> all = [
     const MemoriaModule(),
+    const RompecabezasModule(),
     const TriviaModule(),
   ];
 

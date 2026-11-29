@@ -16,9 +16,10 @@ import '../mascot/mascot_avatar.dart';
 import 'roulette_category.dart';
 import 'roulette_wheel.dart';
 
-/// Ruleta bíblica (estilo Preguntados). Se gira, sale una categoría y se
+/// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
-/// 3 vidas. Por ahora se juega solo; "Buscar rival" llega con los duelos.
+/// 3 vidas. Cada partida gasta una Lámpara. Por ahora se juega solo;
+/// "Buscar rival" llega con los duelos.
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
 
@@ -61,14 +62,23 @@ class _RouletteScreenState extends State<RouletteScreen>
     super.dispose();
   }
 
-  void _start() => setState(() {
-    _stage = _Stage.ready;
-    _won.clear();
-    _lives = maxLives;
-    _steps = 0;
-    _espigas = 0;
-    _category = null;
-  });
+  Future<void> _start() async {
+    final play = await AppScope.of(context).startPlay('girar');
+    if (!mounted) return;
+    if (play.playId == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(play.error!)));
+      return;
+    }
+    setState(() {
+      _stage = _Stage.ready;
+      _won.clear();
+      _lives = maxLives;
+      _steps = 0;
+      _espigas = 0;
+      _category = null;
+    });
+  }
 
   Future<void> _spinWheel() async {
     if (_stage != _Stage.ready) return;
@@ -122,7 +132,7 @@ class _RouletteScreenState extends State<RouletteScreen>
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: 'Ruleta bíblica'),
+              const GameTopBar(title: '¡A girar!'),
               Expanded(
                 child: switch (_stage) {
                   _Stage.menu => _Menu(onSolo: _start),
@@ -171,7 +181,7 @@ class _Menu extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const SceneText(
-            'Gira la ruleta, responde y gana las 5 categorías.\n¡Tienes 3 vidas!',
+            'Gira la rueda, responde y gana las 5 categorías.\n¡Tienes 3 vidas!',
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -334,6 +344,7 @@ class _QuestionPageState extends State<_QuestionPage> {
   TriviaAnswer? _answer;
   int? _chosen;
   bool _error = false;
+  String _errorText = 'No pude traer la pregunta.';
   bool _sending = false;
 
   @override
@@ -353,9 +364,18 @@ class _QuestionPageState extends State<_QuestionPage> {
       setState(() {
         _question = q;
         _error = q == null;
+        _errorText = q == null
+            ? 'Ya respondiste todas las preguntas de esta categoría esta semana. '
+                  '¡Gira de nuevo!'
+            : _errorText;
       });
     } catch (_) {
-      if (mounted) setState(() => _error = true);
+      if (mounted) {
+        setState(() {
+          _error = true;
+          _errorText = 'No pude traer la pregunta.';
+        });
+      }
     }
   }
 
@@ -402,9 +422,10 @@ class _QuestionPageState extends State<_QuestionPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SceneText(
-                          'No pude traer la pregunta.',
+                        SceneText(
+                          _errorText,
                           fontSize: 20,
+                          textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
                         AppButton(
@@ -665,7 +686,7 @@ class _Finished extends StatelessWidget {
           ),
         ),
         SceneText(
-          won ? '¡Completaste la ruleta!' : 'Se acabaron las vidas',
+          won ? '¡Ganaste las 5 categorías!' : 'Se acabaron las vidas',
           fontSize: 28,
         ),
         const SizedBox(height: 6),

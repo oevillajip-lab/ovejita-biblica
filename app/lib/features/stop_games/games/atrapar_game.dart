@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 
-/// Niños: caen cosas del cielo; se arrastra a la ovejita para atrapar las
-/// buenas (maná, frutas, peces) y esquivar las malas.
+/// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
+/// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
+/// lo malo resta. Dura un tiempo fijo y cada vez cae todo más rápido.
 class AtraparGame extends StatefulWidget {
   const AtraparGame({
     super.key,
@@ -15,12 +16,16 @@ class AtraparGame extends StatefulWidget {
     required this.easy,
     required this.characterId,
     required this.onFinish,
+    this.challenge = false,
   });
 
   final Map<String, dynamic> config;
   final bool easy;
   final String characterId;
   final GameFinished onFinish;
+
+  /// Desafío final de la zona: más largo y más rápido.
+  final bool challenge;
 
   @override
   State<AtraparGame> createState() => _AtraparGameState();
@@ -37,24 +42,41 @@ class _Falling {
   bool done = false;
 }
 
+/// Un "+1" o "-1" que sube y se desvanece donde se atrapó algo.
+class _Pop {
+  _Pop(this.x, this.good);
+  final double x;
+  final bool good;
+  double t = 0;
+}
+
 class _AtraparGameState extends State<AtraparGame>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   final _rnd = math.Random();
   final List<_Falling> _items = [];
+  final List<_Pop> _pops = [];
   late final List<String> _good = (widget.config['buenos'] as List)
       .cast<String>();
   late final List<String> _bad = widget.easy
       ? const []
       : (widget.config['malos'] as List? ?? const []).cast<String>();
-  late final int _goal = widget.easy ? 8 : 12;
-  late final double _duration = widget.easy ? 30 : 28;
+
+  /// Meta para 3 estrellas.
+  late final int _goal = widget.challenge ? 22 : (widget.easy ? 12 : 16);
+  late final double _duration = widget.challenge ? 90 : (widget.easy ? 60 : 75);
+
+  /// Velocidad de la ovejita (ancho de pantalla por segundo).
+  static const _runSpeed = 1.1;
 
   double _player = 0.5;
-  int _caught = 0;
+  double _target = 0.5;
+  bool _facingLeft = false;
+  double _runClock = 0;
+  int _score = 0;
   int _hits = 0;
   double _elapsed = 0;
-  double _spawnIn = 0;
+  double _spawnIn = 0.6;
   Duration _last = Duration.zero;
   bool _finished = false;
   double _flash = 0;
@@ -71,6 +93,11 @@ class _AtraparGameState extends State<AtraparGame>
     super.dispose();
   }
 
+  /// De 0 a 1 a lo largo del juego: todo se acelera.
+  double get _pace => (_elapsed / _duration).clamp(0.0, 1.0);
+
+  bool get _running => (_target - _player).abs() > 0.01;
+
   void _tick(Duration now) {
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = now;
@@ -78,50 +105,67 @@ class _AtraparGameState extends State<AtraparGame>
     _elapsed += dt;
     _spawnIn -= dt;
     _flash = math.max(0, _flash - dt * 3);
+
+    // La ovejita corre hacia donde se tocó.
+    final diff = _target - _player;
+    if (diff.abs() > 0.01) {
+      final step = _runSpeed * dt * diff.sign;
+      _player = step.abs() >= diff.abs() ? _target : _player + step;
+      _facingLeft = diff < 0;
+      _runClock += dt;
+    }
+
     if (_spawnIn <= 0) {
-      final bad = _bad.isNotEmpty && _rnd.nextDouble() < 0.28;
+      final bad = _bad.isNotEmpty && _rnd.nextDouble() < 0.22 + 0.12 * _pace;
       final list = bad ? _bad : _good;
-      final speed =
-          (widget.easy ? 0.22 : 0.3) +
-          _rnd.nextDouble() * 0.12 +
-          _elapsed * 0.004;
+      final base = widget.easy ? 0.16 : 0.2;
+      final speed = base * (1 + 1.6 * _pace) + _rnd.nextDouble() * 0.06;
       _items.add(
         _Falling(
           list[_rnd.nextInt(list.length)],
           !bad,
-          0.08 + _rnd.nextDouble() * 0.84,
+          0.1 + _rnd.nextDouble() * 0.8,
           speed,
         ),
       );
-      _spawnIn = (widget.easy ? 1.1 : 0.85) + _rnd.nextDouble() * 0.4;
+      final gap = (widget.easy ? 1.5 : 1.25) * (1 - 0.5 * _pace);
+      _spawnIn = gap + _rnd.nextDouble() * 0.35;
     }
     for (final it in _items) {
       it.y += it.speed * dt;
-      // La ovejita ocupa abajo, entre 0.78 y 0.92 de alto.
+      // La ovejita ocupa abajo, entre 0.74 y 0.92 de alto.
       if (!it.done &&
-          it.y > 0.76 &&
-          it.y < 0.9 &&
-          (it.x - _player).abs() < 0.13) {
+          it.y > 0.72 &&
+          it.y < 0.92 &&
+          (it.x - _player).abs() < 0.15) {
         it.done = true;
+        _pops.add(_Pop(it.x, it.good));
         if (it.good) {
-          _caught++;
+          _score++;
         } else {
+          _score = math.max(0, _score - 1);
           _hits++;
           _flash = 1;
         }
       }
     }
+    for (final p in _pops) {
+      p.t += dt;
+    }
+    _pops.removeWhere((p) => p.t > 0.8);
     _items.removeWhere((it) => it.done || it.y > 1.1);
-    if (_caught >= _goal || _elapsed >= _duration) _finish();
+    if (_elapsed >= _duration) _finish();
     setState(() {});
   }
 
   void _finish() {
     _finished = true;
     _ticker.stop();
-    final ratio = _caught / _goal;
-    final stars = ratio >= 1 && _hits <= 1 ? 3 : (ratio >= 0.6 ? 2 : 1);
-    Future.delayed(const Duration(milliseconds: 500), () {
+    final ratio = _score / _goal;
+    final stars = ratio >= 1 && _hits <= 3
+        ? 3
+        : (ratio >= 0.6 ? 2 : (ratio >= 0.25 ? 1 : 0));
+    Future.delayed(const Duration(milliseconds: 600), () {
       if (mounted) widget.onFinish(stars);
     });
   }
@@ -134,6 +178,14 @@ class _AtraparGameState extends State<AtraparGame>
     return Color(int.parse('FF$hex', radix: 16));
   }
 
+  String get _sheepFrame {
+    final c = widget.characterId;
+    if (!_running) return 'carrera/$c/correr-1';
+    return (_runClock * 8).floor().isEven
+        ? 'carrera/$c/correr-1'
+        : 'carrera/$c/correr-2';
+  }
+
   @override
   Widget build(BuildContext context) {
     final left = math.max(0, (_duration - _elapsed).ceil());
@@ -141,13 +193,54 @@ class _AtraparGameState extends State<AtraparGame>
       children: [
         GamePrompt(
           widget.config['pedido'] as String,
-          trailing: Text(
-            '$_caught/$_goal · ${left}s',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF2E7D32),
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 30,
+                height: 30,
+                child: GameImage(gameAsset(_good.first)),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '$_score',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2E7D32),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: Row(
+            children: [
+              const Icon(Icons.timer_rounded),
+              const SizedBox(width: 6),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: 1 - _pace,
+                    minHeight: 12,
+                    backgroundColor: const Color(0xE6FFFFFF),
+                    color: left <= 10
+                        ? const Color(0xFFE53935)
+                        : const Color(0xFF43A047),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -155,15 +248,14 @@ class _AtraparGameState extends State<AtraparGame>
             builder: (context, box) {
               final w = box.maxWidth;
               final h = box.maxHeight;
-              final item = math.min(w, h) * 0.15;
-              final sheep = w * 0.3;
+              final item = math.min(w * 0.24, h * 0.15);
+              final sheep = w * 0.34;
+              void aim(Offset p) => _target = (p.dx / w).clamp(0.1, 0.9);
               return GestureDetector(
-                onPanUpdate: (d) => setState(
-                  () => _player = (_player + d.delta.dx / w).clamp(0.08, 0.92),
-                ),
-                onTapDown: (d) => setState(
-                  () => _player = (d.localPosition.dx / w).clamp(0.08, 0.92),
-                ),
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => aim(d.localPosition),
+                onPanDown: (d) => aim(d.localPosition),
+                onPanUpdate: (d) => aim(d.localPosition),
                 child: Container(
                   margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   decoration: BoxDecoration(
@@ -192,12 +284,33 @@ class _AtraparGameState extends State<AtraparGame>
                           height: item,
                           child: GameImage(gameAsset(it.asset)),
                         ),
+                      for (final p in _pops)
+                        Positioned(
+                          left: p.x * (w - 24) - 30,
+                          top: h * (0.66 - p.t * 0.12),
+                          width: 60,
+                          child: Opacity(
+                            opacity: (1 - p.t / 0.8).clamp(0.0, 1.0),
+                            child: Text(
+                              p.good ? '+1' : '-1',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w900,
+                                color: p.good
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFFC62828),
+                              ),
+                            ),
+                          ),
+                        ),
                       Positioned(
                         left: _player * (w - 24) - sheep / 2,
-                        top: h * 0.78 - sheep * 0.35,
+                        top: h * 0.76 - sheep * 0.4,
                         width: sheep,
-                        child: GameImage(
-                          gameAsset('carrera/${widget.characterId}/saltar'),
+                        child: Transform.flip(
+                          flipX: _facingLeft,
+                          child: GameImage(gameAsset(_sheepFrame)),
                         ),
                       ),
                     ],

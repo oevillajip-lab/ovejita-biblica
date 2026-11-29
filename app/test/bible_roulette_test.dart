@@ -26,8 +26,14 @@ void main() {
     expect(RouletteWheel.categoryAt(-0.01).id, RouletteCategory.all.first.id);
     expect(RouletteWheel.categoryAt(0.01).id, RouletteCategory.all.last.id);
     // Girando una porción hacia atrás, queda la segunda.
-    expect(RouletteWheel.categoryAt(-slice - 0.01).id, RouletteCategory.all[1].id);
+    expect(
+      RouletteWheel.categoryAt(-slice - 0.01).id,
+      RouletteCategory.all[1].id,
+    );
     // Vueltas completas no cambian el resultado.
-    expect(RouletteWheel.categoryAt(4 * math.pi - 0.01).id, RouletteCategory.all.first.id);
+    expect(
+      RouletteWheel.categoryAt(4 * math.pi - 0.01).id,
+      RouletteCategory.all.first.id,
+    );
   });
 }
