@@ -65,7 +65,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   Future<void> _verify() async {
     final code = _code.text.replaceAll(RegExp(r'\D'), '');
     if (code.length < 6) {
-      setState(() => _message = 'El código tiene 6 números.');
+      setState(() => _message = 'Escribe el código completo que te llegó.');
       return;
     }
     setState(() {
@@ -149,7 +149,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                     Text(
                       _verified
                           ? 'Escribe tu contraseña nueva.'
-                          : 'Te mandamos un código de 6 números a\n${widget.email}',
+                          : 'Te mandamos un código a\n${widget.email}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 17,
@@ -164,7 +164,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                         controller: _code,
                         keyboardType: TextInputType.number,
                         autofillHints: const [AutofillHints.oneTimeCode],
-                        maxLength: 6,
+                        maxLength: 8,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 34,
@@ -181,11 +181,6 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onChanged: (v) {
-                          if (v.replaceAll(RegExp(r'\D'), '').length == 6) {
-                            _verify();
-                          }
-                        },
                       )
                     else
                       TextField(

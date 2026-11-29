@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import 'email_code_screen.dart';
 
 import '../../core/app_state.dart';
@@ -54,9 +56,21 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           password: _password.text,
         );
         if (result == SignUpResult.alreadyRegistered) {
-          setState(
-            () => _message = 'Ese correo ya tiene cuenta. Entra con Google o con "Iniciar sesión".',
+          if (!mounted) return;
+          // Mismo correo = misma cuenta: se le agrega contraseña a la que ya
+          // existe (por ejemplo, la de Google) en lugar de crear otra.
+          final join = await showGameDialog(
+            context,
+            title: 'Ese correo ya tiene cuenta',
+            message:
+                'Ya hay una cuenta con ${_email.text.trim()} (quizás entraste '
+                'con Google). ¿Quieres unirla y crearle una contraseña? Es la '
+                'misma cuenta, con tu misma ovejita y tu avance, y podrás '
+                'entrar con Google o con correo y contraseña.',
+            confirmLabel: 'Unir y crear contraseña',
+            cancelLabel: 'Ahora no',
           );
+          if (join == true) await _forgotPassword();
           return;
         }
         if (result == SignUpResult.confirmationEmailSent) {
