@@ -131,7 +131,10 @@ class _SaltaGameState extends State<SaltaGame>
     _bannerT = math.max(0, _bannerT - dt);
     _hurt = math.max(0, _hurt - dt);
 
-    // Movimiento lateral suave hacia el dedo.
+    // Flechas mantenidas: se mueve parejo y se frena al soltar.
+    if (_holdDir != 0) {
+      _targetX = (_x + _holdDir * 0.1).clamp(0.06, 0.94);
+    }
     final dx = (_targetX - _x) * math.min(1, dt * 8);
     if (dx.abs() > 0.0005) _face = dx > 0 ? 1 : -1;
     _x += dx;
@@ -254,7 +257,7 @@ class _SaltaGameState extends State<SaltaGame>
         tips: const [
           (
             Icons.swipe_rounded,
-            'Arrastra el dedo a los costados para mover a tu ovejita.',
+            'Mantén apretadas las flechas de abajo para moverte.',
           ),
           (Icons.cloud_rounded, 'Rebota sola en las nubes y las piedras.'),
           (
@@ -269,7 +272,7 @@ class _SaltaGameState extends State<SaltaGame>
         onStart: _start,
       );
     }
-    return LayoutBuilder(
+    final game = LayoutBuilder(
       builder: (context, box) {
         _size = Size(box.maxWidth, box.maxHeight);
         final w = _size.width, h = _size.height;
@@ -277,138 +280,160 @@ class _SaltaGameState extends State<SaltaGame>
         final bgH = w * 2576 / 639;
         final prog = (_cam / _goal).clamp(0.0, 1.0);
         final bgTop = -(bgH - h) * (1 - prog);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onPanDown: (d) =>
-              _targetX = (d.localPosition.dx / w).clamp(0.06, 0.94),
-          onPanUpdate: (d) =>
-              _targetX = (d.localPosition.dx / w).clamp(0.06, 0.94),
-          child: ClipRect(
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  top: bgTop,
-                  width: w,
-                  height: bgH,
-                  child: Image.asset(
-                    '$mundo/fondo-monte.jpg',
-                    fit: BoxFit.fill,
-                  ),
-                ),
-                for (final p in _plats)
-                  if (sy(p.y) > -60 && sy(p.y) < h + 60)
-                    Positioned(
-                      left: (p.x - (p.kind == 'piedra' ? 0.12 : 0.16)) * w,
-                      top:
-                          sy(p.y) -
-                          (p.kind == 'resorte' ? w * 0.12 : 6) +
-                          p.breakT * 200,
-                      width: (p.kind == 'piedra' ? 0.24 : 0.32) * w,
-                      height: p.kind == 'resorte'
-                          ? w * 0.2
-                          : w * (p.kind == 'piedra' ? 0.1 : 0.11),
-                      child: Opacity(
-                        opacity: (1 - p.breakT * 2).clamp(0.0, 1.0),
-                        child: p.kind == 'resorte'
-                            ? Column(
-                                children: [
-                                  Expanded(child: spr('resorte')),
-                                  Expanded(
-                                    child: spr('nube', fit: BoxFit.fill),
-                                  ),
-                                ],
-                              )
-                            : spr(switch (p.kind) {
-                                'gris' => 'nube-gris',
-                                'piedra' => 'plat-piedra',
-                                _ => 'nube',
-                              }, fit: BoxFit.fill),
-                      ),
-                    ),
-                for (final it in _items)
-                  if (!it.got && sy(it.y) > -40 && sy(it.y) < h + 40)
-                    Positioned(
-                      left: it.x * w - w * 0.05,
-                      top:
-                          sy(it.y) -
-                          w * 0.1 +
-                          math.sin(_clock * 5 + it.x * 9) * 4,
-                      width: w * 0.1,
-                      height: w * 0.1,
-                      child: spr(it.kind),
-                    ),
-                for (final r in _rocks)
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: bgTop,
+                width: w,
+                height: bgH,
+                child: Image.asset('$mundo/fondo-monte.jpg', fit: BoxFit.fill),
+              ),
+              for (final p in _plats)
+                if (sy(p.y) > -60 && sy(p.y) < h + 60)
                   Positioned(
-                    left: r.x * w - w * 0.06,
-                    top: sy(r.y) - w * 0.12,
-                    width: w * 0.12,
-                    height: w * 0.12,
-                    child: Transform.rotate(angle: r.spin, child: spr('roca2')),
+                    left: (p.x - (p.kind == 'piedra' ? 0.12 : 0.16)) * w,
+                    top:
+                        sy(p.y) -
+                        (p.kind == 'resorte' ? w * 0.12 : 6) +
+                        p.breakT * 200,
+                    width: (p.kind == 'piedra' ? 0.24 : 0.32) * w,
+                    height: p.kind == 'resorte'
+                        ? w * 0.2
+                        : w * (p.kind == 'piedra' ? 0.1 : 0.11),
+                    child: Opacity(
+                      opacity: (1 - p.breakT * 2).clamp(0.0, 1.0),
+                      child: p.kind == 'resorte'
+                          ? Column(
+                              children: [
+                                Expanded(child: spr('resorte')),
+                                Expanded(child: spr('nube', fit: BoxFit.fill)),
+                              ],
+                            )
+                          : spr(switch (p.kind) {
+                              'gris' => 'nube-gris',
+                              'piedra' => 'plat-piedra',
+                              _ => 'nube',
+                            }, fit: BoxFit.fill),
+                    ),
                   ),
-                // Altar de la cima (meta).
-                if (sy(_goal) > -100)
+              for (final it in _items)
+                if (!it.got && sy(it.y) > -40 && sy(it.y) < h + 40)
                   Positioned(
-                    left: w * 0.25,
-                    top: sy(_goal) - w * 0.1,
-                    width: w * 0.5,
-                    height: w * 0.12,
-                    child: spr('plat-piedra', fit: BoxFit.fill),
+                    left: it.x * w - w * 0.05,
+                    top:
+                        sy(it.y) -
+                        w * 0.1 +
+                        math.sin(_clock * 5 + it.x * 9) * 4,
+                    width: w * 0.1,
+                    height: w * 0.1,
+                    child: spr(it.kind),
                   ),
+              for (final r in _rocks)
                 Positioned(
-                  left: _x * w - w * 0.1,
-                  top: sy(_y) - w * 0.2,
-                  width: w * 0.2,
-                  height: w * 0.2,
-                  child: Opacity(
-                    opacity: _hurt > 0 && (_hurt * 10).floor().isEven
-                        ? 0.35
-                        : 1,
-                    child: SideSheep(
-                      characterId: c,
-                      t: _clock,
-                      pose: SidePose.jump,
-                      faceRight: _face >= 0,
+                  left: r.x * w - w * 0.06,
+                  top: sy(r.y) - w * 0.12,
+                  width: w * 0.12,
+                  height: w * 0.12,
+                  child: Transform.rotate(angle: r.spin, child: spr('roca2')),
+                ),
+              // Altar de la cima (meta).
+              if (sy(_goal) > -100)
+                Positioned(
+                  left: w * 0.25,
+                  top: sy(_goal) - w * 0.1,
+                  width: w * 0.5,
+                  height: w * 0.12,
+                  child: spr('plat-piedra', fit: BoxFit.fill),
+                ),
+              Positioned(
+                left: _x * w - w * 0.1,
+                top: sy(_y) - w * 0.2,
+                width: w * 0.2,
+                height: w * 0.2,
+                child: Opacity(
+                  opacity: _hurt > 0 && (_hurt * 10).floor().isEven ? 0.35 : 1,
+                  child: SideSheep(
+                    characterId: c,
+                    t: _clock,
+                    pose: SidePose.jump,
+                    faceRight: _face >= 0,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 8,
+                right: 8,
+                top: 8,
+                child: Row(
+                  children: [
+                    HeartsChip(_hearts),
+                    const Spacer(),
+                    HudChip(icon: spr('datiles'), text: '$_espigas'),
+                    const SizedBox(width: 6),
+                    HudChip(icon: spr('talento'), text: '$_talentos'),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 10,
+                top: 56,
+                bottom: 20,
+                width: 10,
+                child: RotatedBox(
+                  quarterTurns: 3,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: (_y / _goal).clamp(0.0, 1.0),
+                      backgroundColor: const Color(0x88FFFFFF),
+                      color: const Color(0xFF43A047),
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  top: 8,
-                  child: Row(
-                    children: [
-                      HeartsChip(_hearts),
-                      const Spacer(),
-                      HudChip(icon: spr('datiles'), text: '$_espigas'),
-                      const SizedBox(width: 6),
-                      HudChip(icon: spr('talento'), text: '$_talentos'),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: 10,
-                  top: 56,
-                  bottom: 20,
-                  width: 10,
-                  child: RotatedBox(
-                    quarterTurns: 3,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: (_y / _goal).clamp(0.0, 1.0),
-                        backgroundColor: const Color(0x88FFFFFF),
-                        color: const Color(0xFF43A047),
-                      ),
-                    ),
-                  ),
-                ),
-                if (_bannerT > 0 && _banner != null) GameBanner(_banner!),
-              ],
-            ),
+              ),
+              if (_bannerT > 0 && _banner != null) GameBanner(_banner!),
+            ],
           ),
         );
       },
     );
+    return Column(
+      children: [
+        Expanded(child: game),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+          child: Row(
+            children: [
+              HoldButton(
+                icon: Icons.arrow_back_rounded,
+                size: 80,
+                onDown: () => _hold(-1),
+                onUp: () {
+                  if (_holdDir == -1) _hold(0);
+                },
+              ),
+              const Spacer(),
+              HoldButton(
+                icon: Icons.arrow_forward_rounded,
+                size: 80,
+                onDown: () => _hold(1),
+                onUp: () {
+                  if (_holdDir == 1) _hold(0);
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  int _holdDir = 0;
+
+  void _hold(int d) {
+    _holdDir = d;
+    if (d == 0) _targetX = _x;
   }
 }

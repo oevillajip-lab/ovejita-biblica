@@ -62,7 +62,7 @@ const _ground = 0.8;
 
 /// Cuánto del alto de cada piso queda por encima de la línea del suelo
 /// (brotes, juncos), para que los pies apoyen sobre el pasto.
-const _baseTop = {'selva': 0.22, 'desierto': 0.08, 'aldea': 0.05, 'rio': 0.24};
+const _baseTop = {'selva': 0.34, 'desierto': 0.3, 'aldea': 0.26, 'rio': 0.42};
 const _baseAspect = {
   'selva': 1290 / 166,
   'desierto': 1290 / 146,
@@ -243,7 +243,7 @@ class _ViajeraGameState extends State<ViajeraGame>
     // Cajas y cántaros cortan el paso si no se saltan.
     for (final t in _things) {
       if (!t.breakable || t.dead >= 0) continue;
-      if ((t.x - _px).abs() < 0.085 && _py > t.y - 0.1) _px = prevX;
+      if ((t.x - _px).abs() < 0.11 && _py > t.y - 0.12) _px = prevX;
     }
 
     final prevY = _py;
@@ -267,8 +267,8 @@ class _ViajeraGameState extends State<ViajeraGame>
     // Pararse encima de una caja.
     for (final t in _things) {
       if (!t.breakable || t.dead >= 0) continue;
-      final top = t.y - 0.13;
-      if ((t.x - _px).abs() < 0.09 &&
+      final top = t.y - 0.17;
+      if ((t.x - _px).abs() < 0.11 &&
           prevY <= top + 0.001 &&
           _py >= top &&
           _vy >= 0) {
@@ -291,7 +291,7 @@ class _ViajeraGameState extends State<ViajeraGame>
       for (final t in _things) {
         if (t.dead >= 0 || t.gone) continue;
         if (!(t.breakable || t.kind == 'zorro')) continue;
-        if ((t.x - s.x).abs() < 0.07 && (t.y - 0.06 - s.y).abs() < 0.09) {
+        if ((t.x - s.x).abs() < 0.09 && (t.y - 0.08 - s.y).abs() < 0.11) {
           t.dead = 0;
           s.life = 9;
           if (t.breakable && _rnd.nextDouble() < 0.5) {
@@ -321,7 +321,7 @@ class _ViajeraGameState extends State<ViajeraGame>
       }
       final dx = (t.x - _px).abs(), dy = _py - t.y;
       if (t.pickup) {
-        if (dx < 0.08 && (dy + 0.08).abs() < 0.12) {
+        if (dx < 0.1 && (dy + 0.1).abs() < 0.14) {
           t.gone = true;
           if (t.kind == 'datiles') {
             _espigas++;
@@ -330,7 +330,7 @@ class _ViajeraGameState extends State<ViajeraGame>
           }
         }
       } else if (t.kind == 'zorro') {
-        if (dx < 0.08 && dy > -0.13 && dy < 0.02) {
+        if (dx < 0.1 && dy > -0.17 && dy < 0.02) {
           if (_vy > 0 && dy < -0.04) {
             t.dead = 0;
             _vy = -1.2;
@@ -339,7 +339,7 @@ class _ViajeraGameState extends State<ViajeraGame>
           }
         }
       } else if (!t.breakable) {
-        if (dx < 0.06 && dy > (t.kind == 'tuna' ? -0.14 : -0.09)) _hit();
+        if (dx < 0.075 && dy > (t.kind == 'tuna' ? -0.18 : -0.12)) _hit();
       }
     }
     _things.removeWhere((t) => t.gone);
@@ -496,6 +496,8 @@ class _ViajeraGameState extends State<ViajeraGame>
           height: h * 0.05,
           child: Transform.rotate(angle: s.life * 14, child: spr('roca')),
         ),
+      // Sombra en el piso: la ovejita se ve apoyada y no flotando.
+      ..._shadow(h, sx),
       Positioned(
         left: sx(_px) - h * 0.09,
         top:
@@ -534,14 +536,40 @@ class _ViajeraGameState extends State<ViajeraGame>
     );
   }
 
+  List<Widget> _shadow(double h, double Function(double) sx) {
+    var floor = 9.0;
+    for (final p in _plats) {
+      if (_px > p.x && _px < p.x + p.w && p.y >= _py - 0.001 && p.y < floor) {
+        floor = p.y;
+      }
+    }
+    if (floor > 2) return const [];
+    final k = (1 - (floor - _py) * 2.2).clamp(0.35, 1.0);
+    return [
+      Positioned(
+        left: sx(_px) - h * 0.075 * k,
+        top: floor * h - h * 0.018,
+        width: h * 0.15 * k,
+        height: h * 0.034,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.fromRGBO(40, 25, 10, 0.28 * k),
+            borderRadius: const BorderRadius.all(Radius.elliptical(60, 14)),
+          ),
+        ),
+      ),
+    ];
+  }
+
   Widget _thing(_Thing t, double h, double Function(double) sx) {
     final s =
         h *
         switch (t.kind) {
-          'zorro' => 0.14,
-          'tuna' => 0.15,
-          'caja' || 'tinaja' || 'canasta' => 0.14,
-          _ => 0.08,
+          'zorro' => 0.2,
+          'tuna' => 0.21,
+          'espinas' => 0.17,
+          'caja' || 'tinaja' || 'canasta' => 0.18,
+          _ => 0.13,
         };
     var name = t.kind;
     if (t.kind == 'zorro') {

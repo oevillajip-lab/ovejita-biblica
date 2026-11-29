@@ -140,7 +140,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 }
 
-class _Path extends StatelessWidget {
+class _Path extends StatefulWidget {
   const _Path({
     required this.stats,
     required this.balance,
@@ -158,38 +158,78 @@ class _Path extends StatelessWidget {
   final String stepsName;
 
   @override
+  State<_Path> createState() => _PathState();
+}
+
+class _PathState extends State<_Path> {
+  final _target = GlobalKey();
+
+  TriviaStats get stats => widget.stats;
+
+  @override
+  void initState() {
+    super.initState();
+    // Al entrar se ve el principio y después baja solo hasta el logro
+    // en el que va el jugador.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 700), () {
+        if (!mounted) return;
+        final ctx = _target.currentContext;
+        if (ctx == null || !ctx.mounted) return;
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 1800),
+          curve: Curves.easeInOutCubic,
+        );
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final level = widget.level;
     final playful = AppStyleData.of(context).isPlayful;
     final done = achievements
         .where((a) => stats.valueFor(a.kind) >= a.goal)
         .length;
-    return ListView(
+    // Primer logro que falta (o el último si ya están todos).
+    var current = achievements.indexWhere(
+      (a) => stats.valueFor(a.kind) < a.goal,
+    );
+    if (current < 0) current = achievements.length - 1;
+    // Todo construido de una vez para poder bajar hasta el logro actual.
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-      children: [
-        _Summary(
-          items: [
-            ('${level.level}', levelName),
-            ('${level.steps}', stepsName),
-            ('$balance', currency),
-            ('${stats.bestStreak}', 'Mejor racha'),
-          ],
-          playful: playful,
-        ),
-        const SizedBox(height: 10),
-        SceneText('$done de ${achievements.length} logros', fontSize: 20),
-        const SizedBox(height: 8),
-        for (var i = 0; i < achievements.length; i++)
-          _Node(
-            achievement: achievements[i],
-            value: stats.valueFor(achievements[i].kind),
-            // Zigzag: izquierda, centro, derecha, centro...
-            align: const [-0.6, 0.0, 0.6, 0.0][i % 4],
-            nextAlign: i + 1 < achievements.length
-                ? const [-0.6, 0.0, 0.6, 0.0][(i + 1) % 4]
-                : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Summary(
+            items: [
+              ('${level.level}', widget.levelName),
+              ('${level.steps}', widget.stepsName),
+              ('${widget.balance}', widget.currency),
+              ('${stats.bestStreak}', 'Mejor racha'),
+            ],
             playful: playful,
           ),
-      ],
+          const SizedBox(height: 10),
+          SceneText('$done de ${achievements.length} logros', fontSize: 20),
+          const SizedBox(height: 8),
+          for (var i = 0; i < achievements.length; i++)
+            _Node(
+              key: i == current ? _target : null,
+              achievement: achievements[i],
+              value: stats.valueFor(achievements[i].kind),
+              // Zigzag: izquierda, centro, derecha, centro...
+              align: const [-0.6, 0.0, 0.6, 0.0][i % 4],
+              nextAlign: i + 1 < achievements.length
+                  ? const [-0.6, 0.0, 0.6, 0.0][(i + 1) % 4]
+                  : null,
+              playful: playful,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -242,6 +282,7 @@ class _Summary extends StatelessWidget {
 
 class _Node extends StatelessWidget {
   const _Node({
+    super.key,
     required this.achievement,
     required this.value,
     required this.align,

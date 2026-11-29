@@ -194,6 +194,17 @@ class _RebanoGameState extends State<RebanoGame>
         !_entering) {
       _entering = true;
       _enterT = 0;
+      // Nadie se queda afuera: los lobos huyen y sueltan lo que llevan.
+      for (final w in _wolves) {
+        w.fleeing = true;
+        if (w.carrying != null) {
+          w.carrying!.following = true;
+          w.carrying = null;
+        }
+      }
+      for (final s in _sheep) {
+        if (s.age <= -999) s.following = true;
+      }
       _banner = '¡Adentro, ovejitas!';
       _bannerT = 1.2;
     }
@@ -202,9 +213,14 @@ class _RebanoGameState extends State<RebanoGame>
       _enterT += dt;
       final c = _corral!;
       var i = 0;
-      for (final s in _sheep.where((s) => s.following)) {
-        final goal =
-            c + Offset(-0.07 + (i % 3) * 0.07, -0.03 + (i ~/ 3) * 0.035);
+      final inside = _sheep.where((s) => s.following).toList();
+      final cols = math.min(4, math.max(1, inside.length));
+      final ar = _size.height > 0 ? _size.width / _size.height : 0.6;
+      for (final s in inside) {
+        // Dentro del corral, sobre el piso, en filas que caben.
+        final col = i % cols, row = i ~/ cols;
+        final gx = cols == 1 ? 0.0 : -0.09 + col * 0.18 / (cols - 1);
+        final goal = c + Offset(gx, (-0.07 + row * 0.035) * ar);
         final m = goal - s.pos;
         if (m.dx.abs() > 0.001) s.face = m.dx > 0 ? 1 : -1;
         s.pos += m * math.min(1, dt * 3);

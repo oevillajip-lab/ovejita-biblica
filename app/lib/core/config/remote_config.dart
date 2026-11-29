@@ -95,8 +95,8 @@ class RemoteConfig {
         },
         sortOrder: 30,
       ),
-      'corredora': RemoteGameEntry(
-        id: 'corredora',
+      'figura': RemoteGameEntry(
+        id: 'figura',
         enabled: true,
         ageGroups: {
           AgeGroup.kids3to6,

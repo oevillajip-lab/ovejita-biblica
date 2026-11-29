@@ -56,6 +56,26 @@
     "py": 0.5
    },
    {
+    "id": "mano-izq",
+    "img": "goliat-mano-izq",
+    "x": 37,
+    "y": 915,
+    "w": 239,
+    "h": 128,
+    "px": 0.5,
+    "py": 0.1
+   },
+   {
+    "id": "mano-der",
+    "img": "goliat-mano-der",
+    "x": 851,
+    "y": 915,
+    "w": 179,
+    "h": 144,
+    "px": 0.5,
+    "py": 0.1
+   },
+   {
     "id": "cabeza",
     "img": "goliat-cara-enojado",
     "x": 386,

@@ -355,7 +355,10 @@ class _EncuentraGameState extends State<EncuentraGame> {
                       Positioned.fill(
                         child: Opacity(
                           opacity: 0.55,
-                          child: Image.asset(_bg, fit: BoxFit.cover),
+                          child: Transform.scale(
+                            scale: 1.08,
+                            child: Image.asset(_bg, fit: BoxFit.cover),
+                          ),
                         ),
                       ),
                       ...children,

@@ -55,6 +55,7 @@ flutter:
     - assets/juegos/iconos/
     - assets/juegos/lado/
     - assets/juegos/viaje/
+    - assets/juegos/figura/
     - assets/juegos/carrera/ovejita/
     - assets/juegos/carrera/ovejito/
     - assets/accesorios/cabeza/

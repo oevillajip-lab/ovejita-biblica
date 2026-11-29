@@ -22,7 +22,9 @@ import '../../core/ui/player_avatar.dart';
 import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
-import '../story/story_watch_screen.dart';
+import '../adventure/adventure_map.dart';
+import '../players/players_screen.dart';
+import '../story/story_picker_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
@@ -57,7 +59,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
     _loadMissions();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkUpdate();
+      // Deja listo el mapa de Aventura en memoria.
+      if (mounted) unawaited(AdventureMap.warmUp(context));
+    });
   }
 
   /// Una vez por sesión: si hay una versión publicada más nueva, muestra el
@@ -311,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: Icons.movie_filter_rounded,
                             label: 'Historias',
                             color: PlayfulColors.green,
-                            onTap: () => _open(const StoryWatchScreen()),
+                            onTap: () => _open(const StoryPickerScreen()),
                           ),
                         ],
                       ),
@@ -359,6 +365,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  AppButton(
+                    label: 'Ver jugadores',
+                    color: PlayfulColors.blue,
+                    compact: true,
+                    icon: const Icon(Icons.groups_rounded),
+                    onPressed: () => _open(const PlayersScreen()),
                   ),
                   const SizedBox(height: 22),
                   SceneText(

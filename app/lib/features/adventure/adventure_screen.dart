@@ -142,6 +142,7 @@ class _AdventureScreenState extends State<AdventureScreen>
       backgroundColor: const Color(0xFF8DC85A),
       body: FutureBuilder<AdventureMap>(
         future: _map,
+        initialData: AdventureMap.cached,
         builder: (context, snap) {
           final map = snap.data;
           if (map == null) {

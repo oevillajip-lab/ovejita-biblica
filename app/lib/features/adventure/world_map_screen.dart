@@ -154,6 +154,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
       backgroundColor: const Color(0xFF1F5E96),
       body: FutureBuilder<AdventureMap>(
         future: _map,
+        initialData: AdventureMap.cached,
         builder: (context, snap) {
           final map = snap.data;
           final view = map?.maps[widget.mapId];

@@ -242,8 +242,12 @@ class _HondaGameState extends State<HondaGame>
     _ticker.start();
   }
 
-  void _drag(double x) {
-    if (_w > 0) _oviTarget = (x / _w).clamp(0.08, 0.92);
+  /// Flecha mantenida: -1 izquierda, 1 derecha, 0 suelta.
+  int _holdDir = 0;
+
+  void _hold(int d) {
+    _holdDir = d;
+    if (d == 0) _oviTarget = _ovi;
   }
 
   void _shoot() {
@@ -273,6 +277,9 @@ class _HondaGameState extends State<HondaGame>
 
     // La ovejita sigue al dedo con suavidad.
     final prev = _ovi;
+    if (_holdDir != 0) {
+      _oviTarget = (_ovi + _holdDir * 0.12).clamp(0.08, 0.92);
+    }
     _ovi += (_oviTarget - _ovi) * math.min(1, dt * 9);
     _oviVel = (_ovi - prev) / dt;
     if (_oviVel.abs() > 0.05) _walk += dt * 14;
@@ -606,6 +613,8 @@ class _HondaGameState extends State<HondaGame>
           'pierna-der': RigPose(rot: -swing, dy: bob),
           'falda': RigPose(dy: bob),
           'torso': RigPose(dy: bob),
+          'mano-izq': RigPose(dy: bob),
+          'mano-der': RigPose(dy: bob),
           'cabeza': RigPose(
             img: _gFace,
             dy: bob,
@@ -630,11 +639,24 @@ class _HondaGameState extends State<HondaGame>
     );
   }
 
-  /// Zona del botón de tirar (abajo a la derecha), con un margen extra.
-  bool _inFire(Offset p) {
-    final s = _w * 0.22 + 24;
-    return p.dx > _size.width - s && p.dy > _size.height - s;
-  }
+  /// Ovejita de frente con la honda colgando de su mano.
+  Widget _oviConHonda(String c, double size) => SizedBox(
+    width: size,
+    height: size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        MascotAvatar(characterId: c, mood: MascotMood.happy, size: size),
+        Positioned(
+          left: size * 0.71,
+          top: size * 0.6,
+          width: size * 0.16,
+          height: size * 0.46,
+          child: _img('ovi-honda-colgando', h: size * 0.46),
+        ),
+      ],
+    ),
+  );
 
   Widget _oviBack(RigLibrary lib) {
     // Entrada: saluda de frente, gira y saca la honda de entre su lana.
@@ -649,19 +671,7 @@ class _HondaGameState extends State<HondaGame>
         child: Transform(
           alignment: Alignment.center,
           transform: Matrix4.diagonal3Values(turn.clamp(0.02, 1.0), 1, 1),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              MascotAvatar(characterId: c, mood: MascotMood.happy, size: _oviH),
-              // La honda en la mano, quieta, para que se entienda el juego.
-              Positioned(
-                right: _oviH * 0.1,
-                top: _oviH * 0.45,
-                height: _oviH * 0.5,
-                child: _img('ovi-honda-colgando', h: _oviH * 0.5),
-              ),
-            ],
-          ),
+          child: _oviConHonda(c, _oviH),
         ),
       );
     }
@@ -706,7 +716,7 @@ class _HondaGameState extends State<HondaGame>
       children: [
         GamePrompt(
           _bricks.isNotEmpty
-              ? 'Toca para moverte · botón para tirar'
+              ? 'Flechas para moverte · botón para tirar'
               : '¡Alinéate con Goliat y tira!',
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -742,16 +752,6 @@ class _HondaGameState extends State<HondaGame>
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 // Tocar o arrastrar mueve a la ovejita hasta ese lugar.
-                // El botón de tirar no mueve a la ovejita.
-                onTapDown: (d) {
-                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
-                },
-                onPanDown: (d) {
-                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
-                },
-                onPanUpdate: (d) {
-                  if (!_inFire(d.localPosition)) _drag(d.localPosition.dx);
-                },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Stack(
@@ -803,37 +803,6 @@ class _HondaGameState extends State<HondaGame>
                             child: _img('ovi-piedra-movimiento'),
                           ),
                         ),
-                      Positioned(
-                        right: 12,
-                        bottom: 12,
-                        child: Listener(
-                          onPointerDown: (_) => _shoot(),
-                          child: AnimatedOpacity(
-                            duration: const Duration(milliseconds: 120),
-                            opacity: _stones.isEmpty ? 1 : 0.45,
-                            child: Container(
-                              width: _w * 0.22,
-                              height: _w * 0.22,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFFF9A825),
-                                border: Border.all(
-                                  color: const Color(0xFF5D4037),
-                                  width: 4,
-                                ),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x55000000),
-                                    offset: Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              padding: EdgeInsets.all(_w * 0.045),
-                              child: _img('ovi-piedra'),
-                            ),
-                          ),
-                        ),
-                      ),
                       if (_bannerT > 0 && _banner != null)
                         Center(
                           child: Container(
@@ -865,6 +834,56 @@ class _HondaGameState extends State<HondaGame>
                 ),
               );
             },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+          child: Row(
+            children: [
+              HoldButton(
+                icon: Icons.arrow_back_rounded,
+                size: 74,
+                onDown: () => _hold(-1),
+                onUp: () {
+                  if (_holdDir == -1) _hold(0);
+                },
+              ),
+              const SizedBox(width: 12),
+              HoldButton(
+                icon: Icons.arrow_forward_rounded,
+                size: 74,
+                onDown: () => _hold(1),
+                onUp: () {
+                  if (_holdDir == 1) _hold(0);
+                },
+              ),
+              const Spacer(),
+              Listener(
+                onPointerDown: (_) => _shoot(),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 120),
+                  opacity: _stones.isEmpty ? 1 : 0.5,
+                  child: Container(
+                    width: 92,
+                    height: 92,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFF9A825),
+                      border: Border.all(color: Colors.white, width: 4),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x55000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: _img('ovi-piedra'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -928,21 +947,7 @@ class _HondaGameState extends State<HondaGame>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  MascotAvatar(
-                    characterId: c,
-                    mood: MascotMood.greeting,
-                    size: 140,
-                  ),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(seconds: 2),
-                    builder: (context, t, child) => Transform.rotate(
-                      angle: math.sin(t * math.pi * 6) * 0.6,
-                      alignment: Alignment.topCenter,
-                      child: child,
-                    ),
-                    child: _img('ovi-honda-colgando', h: 100),
-                  ),
+                  _oviConHonda(c, 150),
                   const SizedBox(width: 8),
                   _img('goliat-ref', h: 150),
                 ],
@@ -958,11 +963,11 @@ class _HondaGameState extends State<HondaGame>
                   children: [
                     _Tip(
                       Icons.swipe_rounded,
-                      'Toca o arrastra donde quieras ir y tu ovejita va hasta ahí.',
+                      'Usa las flechas de abajo para moverte.',
                     ),
                     _Tip(
                       Icons.touch_app_rounded,
-                      'Alinéate y toca el botón de la piedra para tirar (una a la vez).',
+                      'Alinéate y toca el botón de la piedra para tirar.',
                     ),
                     _Tip(
                       Icons.shield_rounded,

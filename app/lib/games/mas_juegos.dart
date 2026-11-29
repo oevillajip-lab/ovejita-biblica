@@ -6,7 +6,7 @@ import '../core/profile/age_group.dart';
 import '../core/ui/economy_icons.dart';
 import '../core/ui/game_dialog.dart';
 import '../features/stop_games/games/bloques_game.dart';
-import '../features/stop_games/games/corredora_game.dart';
+import '../features/stop_games/games/figura_game.dart';
 import '../features/stop_games/games/encuentra_game.dart';
 import '../features/stop_games/games/game_kit.dart';
 import '../features/stop_games/games/honda_game.dart';
@@ -176,12 +176,13 @@ final masJuegos = <GameModule>[
     ),
   ),
   LevelGameModule(
-    id: 'corredora',
-    cover: 'iconos/corredora.png',
-    displayName: 'La ovejita corredora',
-    description: 'Corre por el camino, esquiva y junta dátiles y talentos.',
+    id: 'figura',
+    cover: 'iconos/figura.png',
+    displayName: 'Arma la figura',
+    description:
+        'Las piezas pasan rápido: toca justo y arma personajes y animales.',
     build: (a, run) =>
-        CorredoraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
+        FiguraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'rebano',
