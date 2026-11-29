@@ -74,3 +74,4 @@ La clave publicable está pensada para ir en la app; la protección real la dan 
 - [Cómo agregar o cambiar un personaje](docs/como-agregar-un-personaje.md)
 - [Configurar el acceso con correo y Google](docs/configurar-acceso.md)
 - [Compilar y probar (APK de Android, iOS)](docs/compilar-y-probar.md)
+- [Ficha para el ilustrador: ovejita y ovejito](docs/ficha-ilustrador-ovejita.md)
