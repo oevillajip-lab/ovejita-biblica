@@ -76,6 +76,20 @@ class AppPreferences extends ChangeNotifier {
     await _prefs?.setString(_kBibleLast, v);
   }
 
+  // ----- Rango de edad recordado -----
+  static const _kLastAge = 'pref_ultima_edad';
+
+  /// Último rango de edad del jugador. Se usa al abrir la app, antes de
+  /// conectarse, para que la portada salga ya con su estilo y no cambie
+  /// delante de sus ojos.
+  String? get lastAgeGroup =>
+      (_cacheOther[_kLastAge] as String?) ?? _prefs?.getString(_kLastAge);
+
+  Future<void> setLastAgeGroup(String v) async {
+    _cacheOther[_kLastAge] = v;
+    await _prefs?.setString(_kLastAge, v);
+  }
+
   // ----- Mapa (aventura) -----
   static const _kMapDone = 'pref_mapa_completadas';
 

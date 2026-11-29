@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_style.dart';
 
-/// Texto que se "escribe" letra por letra, como por arte de magia: cada letra
-/// aparece con un pequeño salto y una chispa dorada sigue a la pluma.
+/// Texto que se "escribe" letra por letra, como por arte de magia, con una
+/// chispa dorada que sigue a la pluma. Es texto real (no imagen): se dibuja
+/// con un contorno limpio y las letras que faltan se van mostrando.
 ///
 /// `progress` va de 0 (nada escrito) a 1 (todo escrito); `sparkle` es un
-/// reloj que avanza siempre, para que las chispas titilen.
+/// reloj que avanza siempre, para que la chispa titile.
 class MagicTitle extends StatelessWidget {
   const MagicTitle({
     super.key,
@@ -25,118 +26,90 @@ class MagicTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
     final chars = text.characters.toList();
     final n = chars.length;
-    // Cuánto "avanzó la pluma" en letras (con decimales).
-    final pen = progress * (n + 1);
-    final playful = AppStyleData.of(context).isPlayful;
+    final pen = progress * n;
 
-    final style = TextStyle(
+    final base = TextStyle(
       fontFamily: 'Fredoka',
       fontSize: fontSize,
       fontWeight: FontWeight.w700,
-      letterSpacing: 1.5,
-      color: Colors.white,
-      shadows: const [
-        Shadow(color: PlayfulColors.outline, offset: Offset(0, 2.5)),
-        Shadow(color: PlayfulColors.outline, offset: Offset(2, 0)),
-        Shadow(color: PlayfulColors.outline, offset: Offset(-2, 0)),
-        Shadow(color: PlayfulColors.outline, offset: Offset(0, -2)),
-        Shadow(color: PlayfulColors.outline, offset: Offset(1.5, 1.5)),
-        Shadow(color: PlayfulColors.outline, offset: Offset(-1.5, 1.5)),
+      letterSpacing: 1,
+      height: 1.15,
+    );
+    double alpha(int i) => (pen - i).clamp(0.0, 1.0);
+
+    // Niños: letras blancas con contorno oscuro (se leen de día y de noche).
+    // Mayores: letras oscuras sobre el fondo blanco.
+    final fill = playful ? Colors.white : const Color(0xFF3B2A1A);
+    final strokeWidth = fontSize / 6.5;
+
+    TextSpan spans({required bool stroke}) => TextSpan(
+      children: [
+        for (var i = 0; i < n; i++)
+          TextSpan(
+            text: chars[i],
+            style: stroke
+                ? base.copyWith(
+                    foreground: Paint()
+                      ..style = PaintingStyle.stroke
+                      ..strokeWidth = strokeWidth
+                      ..strokeJoin = StrokeJoin.round
+                      ..color = PlayfulColors.outline.withValues(
+                        alpha: alpha(i),
+                      ),
+                  )
+                : base.copyWith(color: fill.withValues(alpha: alpha(i))),
+          ),
       ],
     );
 
     return Semantics(
       label: text,
       child: ExcludeSemantics(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < n; i++)
-                _Letter(
-                  char: chars[i],
-                  style: style,
-                  // 0 = sin escribir, 1 = escrita del todo.
-                  t: (pen - i).clamp(0.0, 1.0),
-                  isPen: pen >= i && pen < i + 1 && progress < 1,
-                  sparkle: sparkle,
-                  index: i,
-                  glow: playful,
-                ),
-            ],
-          ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final painter = TextPainter(
+              text: spans(stroke: false),
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.center,
+            )..layout(maxWidth: box.maxWidth);
+            final caretIndex = pen.floor().clamp(0, n);
+            final caret = painter.getOffsetForCaret(
+              TextPosition(offset: caretIndex),
+              Rect.zero,
+            );
+            final left = (box.maxWidth - painter.width) / 2;
+            final writing = progress > 0 && progress < 1;
+            return SizedBox(
+              width: box.maxWidth,
+              height: painter.height + 8,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  if (playful)
+                    Text.rich(spans(stroke: true), textAlign: TextAlign.center),
+                  Text.rich(spans(stroke: false), textAlign: TextAlign.center),
+                  if (writing) ...[
+                    Positioned(
+                      left: left + caret.dx - 8,
+                      top: caret.dy - 10,
+                      child: _Spark(phase: sparkle * 10, size: 24),
+                    ),
+                    Positioned(
+                      left: left + caret.dx - 18,
+                      top: caret.dy + painter.height * 0.6,
+                      child: _Spark(phase: sparkle * 13 + 1, size: 14),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
         ),
       ),
-    );
-  }
-}
-
-class _Letter extends StatelessWidget {
-  const _Letter({
-    required this.char,
-    required this.style,
-    required this.t,
-    required this.isPen,
-    required this.sparkle,
-    required this.index,
-    required this.glow,
-  });
-
-  final String char;
-  final TextStyle style;
-  final double t;
-  final bool isPen;
-  final double sparkle;
-  final int index;
-  final bool glow;
-
-  @override
-  Widget build(BuildContext context) {
-    final appear = Curves.easeOutBack.transform(t);
-    // Cuando ya está todo escrito, un brillo recorre las letras de vez en cuando.
-    final wave = math.max(0.0, math.sin(sparkle * 2.2 - index * 0.35));
-    final shimmer = t >= 1 ? math.pow(wave, 12).toDouble() : 0.0;
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.center,
-      children: [
-        Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1 - appear) * 14 - shimmer * 3),
-            child: Transform.scale(
-              scale: 0.4 + 0.6 * appear + shimmer * 0.08,
-              child: Text(
-                char,
-                style: shimmer > 0.05
-                    ? style.copyWith(
-                        color: Color.lerp(
-                          Colors.white,
-                          PlayfulColors.yellow,
-                          shimmer,
-                        ),
-                      )
-                    : style,
-              ),
-            ),
-          ),
-        ),
-        if (isPen && char.trim().isNotEmpty)
-          Positioned(
-            top: -10,
-            right: -12,
-            child: _Spark(phase: sparkle * 10 + index, size: 22),
-          ),
-        if (isPen && char.trim().isNotEmpty)
-          Positioned(
-            bottom: -4,
-            left: -8,
-            child: _Spark(phase: sparkle * 13 + index * 2, size: 14),
-          ),
-      ],
     );
   }
 }

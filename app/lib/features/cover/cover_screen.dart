@@ -67,6 +67,10 @@ class _CoverScreenState extends State<CoverScreen>
                 final float = logoIn >= 1 ? math.sin(seconds * 1.6) * 6 : 0.0;
                 final tilt = (1 - Curves.easeOut.transform(logoIn)) * -0.35;
 
+                final logoSize = math.min(
+                  box.maxWidth * 0.86,
+                  box.maxHeight * 0.44,
+                );
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
@@ -74,30 +78,27 @@ class _CoverScreenState extends State<CoverScreen>
                   ),
                   child: Column(
                     children: [
-                      SizedBox(height: box.maxHeight * 0.03),
-                      Expanded(
-                        child: Opacity(
-                          opacity: Curves.easeOut.transform(_phase(0.0, 0.12)),
-                          child: Transform.translate(
-                            offset: Offset(0, float),
-                            child: Transform.rotate(
-                              angle: tilt,
-                              child: Transform.scale(
-                                scale: 0.2 + 0.8 * scale,
-                                child: const _Logo(),
-                              ),
+                      const Spacer(flex: 2),
+                      Opacity(
+                        opacity: Curves.easeOut.transform(_phase(0.0, 0.12)),
+                        child: Transform.translate(
+                          offset: Offset(0, float),
+                          child: Transform.rotate(
+                            angle: tilt,
+                            child: Transform.scale(
+                              scale: 0.2 + 0.8 * scale,
+                              child: _Logo(size: logoSize),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 4),
                       MagicTitle(
                         text: 'aventura bíblica',
                         progress: textIn,
                         sparkle: seconds,
-                        fontSize: math.min(38, box.maxWidth * 0.1),
+                        fontSize: math.min(42, box.maxWidth * 0.105),
                       ),
-                      SizedBox(height: box.maxHeight * 0.06),
+                      const Spacer(flex: 3),
                       Opacity(
                         opacity: buttonsIn,
                         child: Transform.translate(
@@ -146,26 +147,45 @@ class _CoverScreenState extends State<CoverScreen>
   }
 }
 
-/// Logo con un brillo blanco suave detrás, para que se lea también de noche.
+/// Logo con un resplandor suave y redondo detrás (sin bordes), para que se
+/// lea también de noche.
 class _Logo extends StatelessWidget {
-  const _Logo();
+  const _Logo({required this.size});
+
+  final double size;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: RadialGradient(
-        radius: 0.6,
-        colors: [Color(0xDDFFFFFF), Color(0x77FFFFFF), Color(0x00FFFFFF)],
-        stops: [0.0, 0.6, 1.0],
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (playful)
+            Container(
+              width: size * 0.7,
+              height: size * 0.7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0x33FFFFFF),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0x66FFFFFF),
+                    blurRadius: size * 0.25,
+                    spreadRadius: size * 0.08,
+                  ),
+                ],
+              ),
+            ),
+          Image.asset(
+            'assets/branding/logo.png',
+            fit: BoxFit.contain,
+            semanticLabel: 'Ovi',
+          ),
+        ],
       ),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Image.asset(
-        'assets/branding/logo.png',
-        fit: BoxFit.contain,
-        semanticLabel: 'Ovi',
-      ),
-    ),
-  );
+    );
+  }
 }

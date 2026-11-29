@@ -19,7 +19,9 @@ import 'features/onboarding/onboarding_screen.dart';
 /// bienvenida (sin sesión), creación del personaje o inicio. Aplica el estilo
 /// de su rango de edad.
 class OviApp extends StatefulWidget {
-  const OviApp({super.key});
+  const OviApp({super.key, required this.preferences});
+
+  final AppPreferences preferences;
 
   @override
   State<OviApp> createState() => _OviAppState();
@@ -40,14 +42,11 @@ class _OviAppState extends State<OviApp> {
       publishableKey: Env.supabasePublishableKey,
     );
     final client = Supabase.instance.client;
-    final results = await Future.wait([
-      RemoteConfigService(client).load(),
-      AppPreferences.load(),
-    ]);
+    final config = await RemoteConfigService(client).load();
     final state = AppState(
       client: client,
-      config: results[0] as RemoteConfig,
-      preferences: results[1] as AppPreferences,
+      config: config,
+      preferences: widget.preferences,
     );
     await state.start();
     if (mounted) setState(() => _state = state);
@@ -57,6 +56,12 @@ class _OviAppState extends State<OviApp> {
   /// que el árbol de widgets sea siempre el mismo y la animación de la
   /// portada no se reinicie al terminar de conectar.
   final _idle = ValueNotifier<int>(0);
+
+  /// Edad recordada del último uso (o 7 a 11 la primera vez).
+  AgeGroup get _rememberedAge {
+    final saved = widget.preferences.lastAgeGroup;
+    return saved == null ? AgeGroup.kids7to11 : AgeGroup.fromDb(saved);
+  }
 
   @override
   void dispose() {
@@ -72,7 +77,7 @@ class _OviAppState extends State<OviApp> {
       builder: (context, _) => MaterialApp(
         title: 'OVI: AB',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.forAgeGroup(state?.ageGroup ?? AgeGroup.kids7to11),
+        theme: AppTheme.forAgeGroup(state?.ageGroup ?? _rememberedAge),
         builder: (context, child) => AppScope(state: state, child: child!),
         home:
             state == null || !state.coverDone || state.stage == AppStage.loading

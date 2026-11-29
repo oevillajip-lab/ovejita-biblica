@@ -217,7 +217,23 @@ class AppState extends ChangeNotifier {
 
   /// Rango de edad activo. Antes de tener perfil se usa el infantil, que es
   /// el más amigable para la bienvenida.
-  AgeGroup get ageGroup => _profile?.ageGroup ?? AgeGroup.kids7to11;
+  AgeGroup get ageGroup {
+    final p = _profile;
+    if (p != null) return p.ageGroup;
+    final saved = preferences.lastAgeGroup;
+    return saved == null ? AgeGroup.kids7to11 : AgeGroup.fromDb(saved);
+  }
+
+  /// Cada cambio guarda la edad del jugador en el teléfono, para abrir la
+  /// próxima vez directo con su estilo.
+  @override
+  void notifyListeners() {
+    final p = _profile;
+    if (p != null && preferences.lastAgeGroup != p.ageGroup.dbValue) {
+      preferences.setLastAgeGroup(p.ageGroup.dbValue);
+    }
+    super.notifyListeners();
+  }
 
   Future<void> start() async {
     _mainCharacter = await _characters.load(config.mainCharacterId);
