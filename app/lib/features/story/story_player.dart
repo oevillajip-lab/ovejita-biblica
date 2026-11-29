@@ -1,0 +1,320 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/content/historias.dart';
+import '../../core/content/personajes.dart';
+import '../../core/mascot/mascot_mood.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../mascot/mascot_avatar.dart';
+
+/// Reproduce una mini historia: la escena de fondo suave, los personajes
+/// aparecen con un saltito y hablan con un globito. Avanza tocando o solo,
+/// después de unos segundos.
+class StoryPlayer extends StatefulWidget {
+  const StoryPlayer({
+    super.key,
+    required this.historia,
+    required this.onFinish,
+    this.minSeconds = 4,
+    this.autoSeconds = 8,
+  });
+
+  final Historia historia;
+  final VoidCallback onFinish;
+
+  /// Tiempo mínimo en cada momento antes de poder pasar.
+  final int minSeconds;
+
+  /// Pasa solo al siguiente momento después de este tiempo.
+  final int autoSeconds;
+
+  @override
+  State<StoryPlayer> createState() => _StoryPlayerState();
+}
+
+class _StoryPlayerState extends State<StoryPlayer> {
+  int _i = 0;
+  bool _canNext = false;
+  Timer? _min;
+  Timer? _auto;
+
+  List<Momento> get _m => widget.historia.momentos;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  void _arm() {
+    _min?.cancel();
+    _auto?.cancel();
+    _canNext = false;
+    _min = Timer(Duration(seconds: widget.minSeconds), () {
+      if (mounted) setState(() => _canNext = true);
+    });
+    _auto = Timer(Duration(seconds: widget.autoSeconds), _next);
+  }
+
+  void _next() {
+    if (!mounted) return;
+    if (_i >= _m.length - 1) {
+      _min?.cancel();
+      _auto?.cancel();
+      widget.onFinish();
+      return;
+    }
+    setState(() {
+      _i++;
+      _arm();
+    });
+  }
+
+  @override
+  void dispose() {
+    _min?.cancel();
+    _auto?.cancel();
+    super.dispose();
+  }
+
+  /// Personajes en escena: los que ya hablaron, hasta 3 (el último al frente).
+  List<String> get _onStage {
+    final seen = <String>[];
+    for (var k = 0; k <= _i; k++) {
+      final q = _m[k].quien;
+      if (q == null) continue;
+      seen.remove(q);
+      seen.add(q);
+    }
+    return seen.length > 3 ? seen.sublist(seen.length - 3) : seen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _m[_i];
+    final bg = m.fondo ?? widget.historia.fondo;
+    final stage = _onStage;
+    final speaker = m.quien;
+    final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _canNext ? _next : null,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final charH = box.maxHeight * 0.42;
+          return Stack(
+            children: [
+              // Escena de fondo, suave para que resalten los personajes.
+              Positioned.fill(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 700),
+                  child: Opacity(
+                    key: ValueKey(bg),
+                    opacity: 0.45,
+                    child: Image.asset(bg, fit: BoxFit.cover),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        const Color(0x00FFFFFF),
+                        Colors.white.withValues(alpha: 0.55),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // Personajes.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 54,
+                height: charH,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final id in stage)
+                      Expanded(
+                        child: _PopIn(
+                          key: ValueKey(id),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 300),
+                            opacity: speaker == null || speaker == id ? 1 : 0.6,
+                            child: AnimatedScale(
+                              duration: const Duration(milliseconds: 300),
+                              scale: speaker == id ? 1.08 : 0.92,
+                              alignment: Alignment.bottomCenter,
+                              child: Image.asset(
+                                'assets/personajes/$id.png',
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              // Globito de texto.
+              Positioned(
+                left: 14,
+                right: 14,
+                top: 14,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  transitionBuilder: (c, a) => FadeTransition(
+                    opacity: a,
+                    child: ScaleTransition(scale: a, child: c),
+                  ),
+                  child: _Bubble(
+                    key: ValueKey(_i),
+                    name: speaker == null
+                        ? null
+                        : personajes
+                                  .where((p) => p.id == speaker)
+                                  .firstOrNull
+                                  ?.nombre ??
+                              '',
+                    text: m.texto,
+                  ),
+                ),
+              ),
+              // Ovi cuenta la historia cuando no habla un personaje.
+              Positioned(
+                left: 6,
+                bottom: 50,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: speaker == null ? 1 : 0,
+                  child: MascotAvatar(
+                    characterId: characterId,
+                    mood: MascotMood.happy,
+                    talking: speaker == null,
+                    size: 110,
+                  ),
+                ),
+              ),
+              // Avance.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var k = 0; k < _m.length; k++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: k == _i ? 22 : 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: k <= _i
+                              ? PlayfulColors.orange
+                              : const Color(0x66FFFFFF),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: PlayfulColors.outline),
+                        ),
+                      ),
+                    const SizedBox(width: 10),
+                    AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: _canNext ? 1 : 0.3,
+                      child: const Icon(
+                        Icons.touch_app_rounded,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({super.key, required this.name, required this.text});
+
+  final String? name;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: PlayfulColors.outline, width: 3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 8,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (name != null)
+            Text(
+              name!,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 15,
+                color: Color(0xFFB4541E),
+              ),
+            ),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 19,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Aparece con un saltito y fundido.
+class _PopIn extends StatelessWidget {
+  const _PopIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 550),
+      curve: Curves.easeOutBack,
+      builder: (context, t, c) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, 40 * (1 - t)),
+          child: Transform.scale(scale: 0.6 + 0.4 * t, child: c),
+        ),
+      ),
+      child: child,
+    );
+  }
+}

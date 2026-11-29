@@ -78,16 +78,19 @@
      "resumen": "Dios puso el sol para el día, y la luna y las estrellas para la noche.",
      "ninos": {
       "tipo": "elegir",
-      "pedido": "Toca las estrellas",
+      "pedido": "Dios creó los animales que vuelan: ¡tócalos!",
       "correctos": [
-       "premios/estrella",
-       "objetos/estrella-belen"
+       "animales/paloma-volando",
+       "animales/gorrion",
+       "animales/mariposa",
+       "animales/abeja"
       ],
       "otros": [
-       "premios/corazon",
-       "premios/gota",
-       "comida/manzana",
-       "premios/moneda"
+       "animales/vaca",
+       "animales/tortuga",
+       "animales/conejo",
+       "animales/caballo",
+       "animales/oso"
       ]
      }
     },

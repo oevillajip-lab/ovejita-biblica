@@ -4,6 +4,8 @@ import '../../core/ui/game_image.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -135,8 +137,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     }
   }
 
-  void _toast(String msg) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  void _toast(String msg) => showGameToast(context, msg);
 
   void _centerOn(Size screen, Size map, Offset pin) {
     if (_laidOut == screen) return;
@@ -219,10 +220,6 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                         decoration: BoxDecoration(
                           color: const Color(0xFF2F7FC1),
                           borderRadius: BorderRadius.circular(26),
-                          border: Border.all(
-                            color: PlayfulColors.outline,
-                            width: 4,
-                          ),
                           boxShadow: const [
                             BoxShadow(
                               color: Color(0x40000000),
@@ -230,6 +227,15 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                               offset: Offset(0, 5),
                             ),
                           ],
+                        ),
+                        // El borde va encima del mapa, así las esquinas
+                        // quedan limpias.
+                        foregroundDecoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(
+                            color: PlayfulColors.outline,
+                            width: 4,
+                          ),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: LayoutBuilder(
@@ -313,12 +319,26 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                 ),
                                               ),
                                             ),
-                                          for (
-                                            var i = 0;
-                                            i < places.length;
-                                            i++
-                                          )
+                                          // El lugar actual se dibuja último,
+                                          // encima de los demás.
+                                          for (final i in [
+                                            for (
+                                              var k = 0;
+                                              k < places.length;
+                                              k++
+                                            )
+                                              if (k != currentPlace) k,
+                                            if (currentPlace >= 0) currentPlace,
+                                          ])
                                             _ZonePin(
+                                              // Si queda tapado por la
+                                              // ovejita, sin cartel.
+                                              showLabel:
+                                                  i == currentPlace ||
+                                                  currentPlace < 0 ||
+                                                  (pts[i] - pts[currentPlace])
+                                                          .distance >
+                                                      90,
                                               label: places[i].label,
                                               side: places[i].side,
                                               number: places[i].first + 1,
@@ -464,6 +484,7 @@ enum _PinStatus { done, current, locked, soon }
 
 class _ZonePin extends StatelessWidget {
   const _ZonePin({
+    this.showLabel = true,
     required this.label,
     required this.side,
     required this.number,
@@ -475,6 +496,7 @@ class _ZonePin extends StatelessWidget {
     required this.onTap,
   });
 
+  final bool showLabel;
   final String label;
   final String side;
   final int number;
@@ -591,45 +613,86 @@ class _ZonePin extends StatelessWidget {
                     ),
                   ),
                 ),
-              // Pin con la punta justo sobre el lugar.
-              Positioned(
-                left: labelW,
-                top: 68 + bounce,
-                child: Semantics(
-                  button: true,
-                  label: 'Zona $number: $label',
-                  child: GestureDetector(onTap: onTap, child: pin),
-                ),
-              ),
-              if (avatar != null)
+              // Pin con la punta justo sobre el lugar. En el lugar actual,
+              // la ovejita misma hace de pin.
+              if (avatar == null)
+                Positioned(
+                  left: labelW,
+                  top: 68 + bounce,
+                  child: Semantics(
+                    button: true,
+                    label: 'Zona $number: $label',
+                    child: GestureDetector(onTap: onTap, child: pin),
+                  ),
+                )
+              else
                 Positioned(
                   left: labelW + pinW / 2 - 42,
-                  top: bounce - 20,
-                  child: IgnorePointer(child: avatar!),
+                  top: 68 + pinH - 96 + bounce,
+                  child: Semantics(
+                    button: true,
+                    label: 'Zona $number: $label (estás aquí)',
+                    child: GestureDetector(
+                      onTap: onTap,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          avatar!,
+                          CustomPaint(
+                            size: const Size(18, 12),
+                            painter: _PointerPainter(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              Positioned(
-                left: side == 'left'
-                    ? 0
-                    : (side == 'right' ? labelW + pinW + 4 : 0),
-                right: side == 'right'
-                    ? 0
-                    : (side == 'left' ? labelW + pinW + 4 : 0),
-                top: side == 'bottom' ? 68 + pinH + 2 : 68 + 12,
-                child: Align(
-                  alignment: side == 'left'
-                      ? Alignment.centerRight
-                      : side == 'right'
-                      ? Alignment.centerLeft
-                      : Alignment.center,
-                  child: GestureDetector(onTap: onTap, child: tag),
+              if (showLabel)
+                Positioned(
+                  left: avatar == null && side == 'left'
+                      ? 0
+                      : (avatar == null && side == 'right'
+                            ? labelW + pinW + 4
+                            : 0),
+                  right: avatar == null && side == 'right'
+                      ? 0
+                      : (avatar == null && side == 'left'
+                            ? labelW + pinW + 4
+                            : 0),
+                  top: avatar != null || side == 'bottom'
+                      ? 68 + pinH + 2
+                      : 68 + 12,
+                  child: Align(
+                    alignment: avatar == null && side == 'left'
+                        ? Alignment.centerRight
+                        : avatar == null && side == 'right'
+                        ? Alignment.centerLeft
+                        : Alignment.center,
+                    child: GestureDetector(onTap: onTap, child: tag),
+                  ),
                 ),
-              ),
             ],
           );
         },
       ),
     );
   }
+}
+
+/// Puntita debajo de la ovejita que marca el lugar exacto.
+class _PointerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = PlayfulColors.outline);
+  }
+
+  @override
+  bool shouldRepaint(_PointerPainter old) => false;
 }
 
 class _PinPainter extends CustomPainter {

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'email_code_screen.dart';
+
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -51,10 +53,21 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           email: _email.text,
           password: _password.text,
         );
-        if (result == SignUpResult.confirmationEmailSent) {
+        if (result == SignUpResult.alreadyRegistered) {
           setState(
-            () => _message =
-                'Te enviamos un correo a ${_email.text.trim()}. Ábrelo desde este teléfono para confirmar tu cuenta.',
+            () => _message = 'Ese correo ya tiene cuenta. Entra con Google o con "Iniciar sesión".',
+          );
+          return;
+        }
+        if (result == SignUpResult.confirmationEmailSent) {
+          if (!mounted) return;
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => EmailCodeScreen(
+                state: widget.state,
+                email: _email.text.trim(),
+              ),
+            ),
           );
           return;
         }
@@ -83,8 +96,15 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
     }
     try {
       await widget.state.auth.sendPasswordReset(email);
-      setState(
-        () => _message = 'Te enviamos un correo para cambiar tu contraseña.',
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EmailCodeScreen(
+            state: widget.state,
+            email: email,
+            recovery: true,
+          ),
+        ),
       );
     } catch (e) {
       setState(() => _message = friendlyAuthError(e));

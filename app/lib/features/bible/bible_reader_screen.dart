@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/economy_icons.dart';
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import 'bible_repository.dart';
@@ -31,10 +34,12 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
   static const _paper = Color(0xFFFFFDF7);
 
-  /// Tiempo leyendo un capítulo para que cuente como leído (una Lámpara por
-  /// día la primera vez).
+  /// Un capítulo cuenta como leído (una Lámpara por día) si estuvo abierto
+  /// al menos este tiempo Y se bajó hasta el final.
   static const _readTime = Duration(seconds: 40);
   Timer? _readTimer;
+  DateTime _openedAt = DateTime.now();
+  bool _granted = false;
 
   @override
   void initState() {
@@ -51,17 +56,33 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
   void _startReadTimer() {
     _readTimer?.cancel();
-    final app = AppScope.of(context);
-    if (app.bibleReadToday) return;
-    _readTimer = Timer(_readTime, () async {
-      final gotLamp = await app.readBibleChapter();
-      if (!mounted || !gotLamp) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('¡Leíste un capítulo! Ganaste una Lámpara.'),
-        ),
-      );
-    });
+    _openedAt = DateTime.now();
+    if (AppScope.of(context).bibleReadToday) return;
+    // Se revisa cada pocos segundos: tiempo suficiente y llegó al final.
+    _readTimer = Timer.periodic(
+      const Duration(seconds: 2),
+      (_) => _maybeRead(),
+    );
+  }
+
+  bool get _atEnd {
+    if (!_scroll.hasClients) return false;
+    final p = _scroll.position;
+    return p.maxScrollExtent - p.pixels < 120;
+  }
+
+  Future<void> _maybeRead() async {
+    if (_granted || !mounted) return;
+    if (DateTime.now().difference(_openedAt) < _readTime || !_atEnd) return;
+    _granted = true;
+    _readTimer?.cancel();
+    final gotLamp = await AppScope.of(context).readBibleChapter();
+    if (!mounted || !gotLamp) return;
+    showGameToast(
+      context,
+      '¡Leíste un capítulo! Ganaste una Lámpara.',
+      icon: const LamparaIcon(size: 36),
+    );
   }
 
   void _load() {

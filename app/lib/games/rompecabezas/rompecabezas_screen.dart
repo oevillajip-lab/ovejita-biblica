@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/content/personajes.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -64,12 +66,18 @@ class _RandomPuzzle extends StatefulWidget {
 
 class _RandomPuzzleState extends State<_RandomPuzzle> {
   (MapZone, MapStop)? _pick;
+  MapEntry<String, String>? _scene;
 
   @override
   void initState() {
     super.initState();
+    final rnd = math.Random();
+    if (rnd.nextDouble() < 0.6) {
+      final all = escenas.entries.toList();
+      _scene = all[rnd.nextInt(all.length)];
+      return;
+    }
     widget.map.then((map) {
-      final rnd = math.Random();
       final zones = map.zones.where((z) => z.ready).toList();
       final zone = zones[rnd.nextInt(zones.length)];
       final stop = zone.stops[rnd.nextInt(zone.stops.length)];
@@ -79,6 +87,16 @@ class _RandomPuzzleState extends State<_RandomPuzzle> {
 
   @override
   Widget build(BuildContext context) {
+    final scene = _scene;
+    if (scene != null) {
+      return RompecabezasGame(
+        image: 'assets/escenas/${scene.key}.jpg',
+        side: widget.side,
+        seconds: widget.seconds,
+        prompt: scene.value,
+        onFinish: widget.onFinish,
+      );
+    }
     final pick = _pick;
     if (pick == null) return const Center(child: CircularProgressIndicator());
     final (zone, stop) = pick;

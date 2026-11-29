@@ -1,0 +1,260 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_dialog.dart';
+import '../../core/ui/nav_buttons.dart';
+
+/// Escribir el código de 6 números que llegó por correo: para confirmar la
+/// cuenta nueva o para cambiar la contraseña ([recovery]).
+class EmailCodeScreen extends StatefulWidget {
+  const EmailCodeScreen({
+    super.key,
+    required this.state,
+    required this.email,
+    this.recovery = false,
+  });
+
+  final AppState state;
+  final String email;
+  final bool recovery;
+
+  @override
+  State<EmailCodeScreen> createState() => _EmailCodeScreenState();
+}
+
+class _EmailCodeScreenState extends State<EmailCodeScreen> {
+  final _code = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  bool _verified = false; // recuperación: código ya aceptado
+  String? _message;
+  int _wait = 60;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startWait();
+  }
+
+  void _startWait() {
+    _wait = 60;
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() => _wait--);
+      if (_wait <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _code.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    final code = _code.text.replaceAll(RegExp(r'\D'), '');
+    if (code.length < 6) {
+      setState(() => _message = 'El código tiene 6 números.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await widget.state.auth.verifyEmailCode(
+        email: widget.email,
+        code: code,
+        recovery: widget.recovery,
+      );
+      if (!mounted) return;
+      if (widget.recovery) {
+        setState(() => _verified = true);
+      } else {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } catch (e) {
+      setState(() => _message = friendlyAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _savePassword() async {
+    if (_password.text.length < 8) {
+      setState(() => _message = 'Usa al menos 8 caracteres.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.state.auth.updatePassword(_password.text);
+      if (!mounted) return;
+      showGameToast(context, '¡Listo! Tu contraseña nueva ya funciona.');
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (e) {
+      setState(() => _message = friendlyAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resend() async {
+    try {
+      if (widget.recovery) {
+        await widget.state.auth.sendPasswordReset(widget.email);
+      } else {
+        await widget.state.auth.resendSignupCode(widget.email);
+      }
+      if (!mounted) return;
+      showGameToast(context, 'Te mandamos un código nuevo.');
+      setState(_startWait);
+    } catch (e) {
+      setState(() => _message = friendlyAuthError(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              GameTopBar(
+                title: widget.recovery
+                    ? 'Nueva contraseña'
+                    : 'Confirma tu correo',
+                showHome: false,
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: gameCardDecoration(playful),
+                child: Column(
+                  children: [
+                    Text(
+                      _verified
+                          ? 'Escribe tu contraseña nueva.'
+                          : 'Te mandamos un código de 6 números a\n${widget.email}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (!_verified)
+                      TextField(
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: 6,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 34,
+                          letterSpacing: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: '······',
+                          filled: true,
+                          fillColor: AppColors.surface,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onChanged: (v) {
+                          if (v.replaceAll(RegExp(r'\D'), '').length == 6) {
+                            _verify();
+                          }
+                        },
+                      )
+                    else
+                      TextField(
+                        controller: _password,
+                        obscureText: true,
+                        autofillHints: const [AutofillHints.newPassword],
+                        decoration: InputDecoration(
+                          labelText: 'Contraseña nueva',
+                          helperText: 'Al menos 8 caracteres',
+                          filled: true,
+                          fillColor: AppColors.surface,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              AppButton(
+                label: _verified ? 'Guardar contraseña' : 'Confirmar',
+                color: PlayfulColors.green,
+                busy: _busy,
+                onPressed: _verified ? _savePassword : _verify,
+              ),
+              if (!_verified)
+                TextButton(
+                  onPressed: _wait > 0 || _busy ? null : _resend,
+                  child: Text(
+                    _wait > 0
+                        ? 'Reenviar código en $_wait s'
+                        : 'Reenviar código',
+                  ),
+                ),
+              if (_message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _message!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              if (!_verified) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Si el correo trae un botón o enlace en vez de código, tócalo '
+                  'y después vuelve aquí para iniciar sesión.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Ya confirmé: iniciar sesión'),
+                ),
+              ],
+              const SizedBox(height: 12),
+              const Text(
+                '¿No llegó? Revisa la carpeta de spam o promociones.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

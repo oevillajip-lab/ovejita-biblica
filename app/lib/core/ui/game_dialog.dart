@@ -1,0 +1,309 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_style.dart';
+import 'app_button.dart';
+
+/// Ventana con el diseño del juego (colorida para niños, blanca y dorada
+/// para mayores). Devuelve true si se tocó el botón principal.
+Future<bool> showGameDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  Widget? picture,
+  String confirmLabel = 'Entendido',
+  String? cancelLabel,
+  Color? confirmColor,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => _GameDialog(
+      title: title,
+      message: message,
+      picture: picture,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      confirmColor: confirmColor,
+    ),
+  );
+  return result == true;
+}
+
+class _GameDialog extends StatelessWidget {
+  const _GameDialog({
+    required this.title,
+    required this.message,
+    required this.picture,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.confirmColor,
+  });
+
+  final String title;
+  final String message;
+  final Widget? picture;
+  final String confirmLabel;
+  final String? cancelLabel;
+  final Color? confirmColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+        decoration: gameCardDecoration(playful),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (picture != null) ...[
+              SizedBox(height: 72, child: Center(child: picture)),
+              const SizedBox(height: 10),
+            ],
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: playful ? AppColors.textPrimary : AppColors.gold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.35,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 18),
+            AppButton(
+              label: confirmLabel,
+              color: confirmColor ?? PlayfulColors.green,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+            if (cancelLabel != null)
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(
+                  cancelLabel!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fondo de tarjeta del juego.
+BoxDecoration gameCardDecoration(bool playful) => BoxDecoration(
+  color: playful ? const Color(0xFFFFFBF0) : Colors.white,
+  borderRadius: BorderRadius.circular(26),
+  border: Border.all(
+    color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+    width: playful ? 3.5 : 1.5,
+  ),
+  boxShadow: const [
+    BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6)),
+  ],
+);
+
+/// Aviso tipo notificación que baja desde arriba con el diseño del juego y
+/// se va solo. Puede tener un botón (por ejemplo "Leer un capítulo").
+void showGameToast(
+  BuildContext context,
+  String message, {
+  Widget? icon,
+  String? actionLabel,
+  VoidCallback? onAction,
+  Duration duration = const Duration(seconds: 4),
+}) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  final playful = AppStyleData.of(context).isPlayful;
+  _currentToast?.remove();
+  late OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _GameToast(
+      message: message,
+      icon: icon,
+      playful: playful,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: actionLabel == null ? duration : duration * 1.6,
+      onDone: () {
+        if (_currentToast == entry) _currentToast = null;
+        if (entry.mounted) entry.remove();
+      },
+    ),
+  );
+  _currentToast = entry;
+  overlay.insert(entry);
+}
+
+OverlayEntry? _currentToast;
+
+class _GameToast extends StatefulWidget {
+  const _GameToast({
+    required this.message,
+    required this.icon,
+    required this.playful,
+    required this.actionLabel,
+    required this.onAction,
+    required this.duration,
+    required this.onDone,
+  });
+
+  final String message;
+  final Widget? icon;
+  final bool playful;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Duration duration;
+  final VoidCallback onDone;
+
+  @override
+  State<_GameToast> createState() => _GameToastState();
+}
+
+class _GameToastState extends State<_GameToast>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  )..forward();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(widget.duration, _close);
+  }
+
+  Future<void> _close() async {
+    _timer?.cancel();
+    if (!mounted) return;
+    await _c.reverse();
+    widget.onDone();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top + 8;
+    return Positioned(
+      top: top,
+      left: 12,
+      right: 12,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, -1.4),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutBack)),
+        child: Material(
+          color: Colors.transparent,
+          child: GestureDetector(
+            onTap: _close,
+            onVerticalDragEnd: (_) => _close(),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: gameCardDecoration(widget.playful),
+              child: Row(
+                children: [
+                  if (widget.icon != null) ...[
+                    SizedBox.square(dimension: 36, child: widget.icon),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: Text(
+                      widget.message,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (widget.actionLabel != null) ...[
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () {
+                        _close();
+                        widget.onAction?.call();
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: widget.playful
+                            ? PlayfulColors.green
+                            : AppColors.gold,
+                        foregroundColor: Colors.white,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: Text(widget.actionLabel!),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Etiqueta "usa 1 Lámpara" (o similar) en forma de píldora.
+class GamePill extends StatelessWidget {
+  const GamePill({super.key, required this.text, this.trailing});
+
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 2 : 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+        ],
+      ),
+    );
+  }
+}

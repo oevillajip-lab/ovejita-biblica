@@ -14,7 +14,11 @@ class Accessory {
     required this.x,
     required this.y,
     required this.w,
+    this.zone = 0,
   });
+
+  /// Zona del mapa que lo regala al completarse (0 = libre desde el inicio).
+  final int zone;
 
   final String id;
   final String name;
@@ -45,6 +49,7 @@ class Accessory {
     x: (j['x'] as num).toDouble(),
     y: (j['y'] as num).toDouble(),
     w: (j['w'] as num).toDouble(),
+    zone: (j['zona'] as num?)?.toInt() ?? 0,
   );
 }
 

@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_state.dart';
+import '../../core/profile/age_group.dart';
 import '../../core/mascot/mascot.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/modules/game_registry.dart';
@@ -18,6 +21,8 @@ import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
 import '../achievements/achievements_screen.dart';
+import '../album/album_screen.dart';
+import '../story/story_watch_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
@@ -109,8 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
       unawaited(_loadMissions());
     } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      showGameToast(context, error);
       if (error.contains('llena')) {
         _setMoodFor(MascotMood.happy, const Duration(seconds: 2));
       }
@@ -294,7 +298,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 60),
+                      Column(
+                        children: [
+                          _SideButton(
+                            icon: Icons.auto_stories_rounded,
+                            label: 'Álbum',
+                            color: PlayfulColors.blue,
+                            onTap: () => _open(const AlbumScreen()),
+                          ),
+                          const SizedBox(height: 14),
+                          _SideButton(
+                            icon: Icons.movie_filter_rounded,
+                            label: 'Historias',
+                            color: PlayfulColors.green,
+                            onTap: () => _open(const StoryWatchScreen()),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -363,6 +383,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: PlayfulColors.orange,
                         onTap: () => _open(const WorldMapScreen()),
                       ),
+                      if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
+                        _ModeTile(
+                          title: '¡A girar!',
+                          subtitle: 'Gira y encuentra',
+                          icon: Icons.casino_rounded,
+                          color: PlayfulColors.red,
+                          onTap: () => _open(const RouletteScreen()),
+                        ),
                       if (trivia != null) ...[
                         _ModeTile(
                           title: '¡A girar!',
@@ -621,25 +649,17 @@ class _LampCounterState extends State<_LampCounter> {
   void _explain() {
     final state = widget.state;
     final wait = state.nextLampIn;
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const LamparaIcon(size: 56),
-        title: const Text('Lámparas'),
-        content: Text(
-          'Cada partida usa una Lámpara. Tienes ${state.lamps} '
-          'de ${AppState.lampsMax}.\n\n'
+    final reads = state.ageGroup.readsText;
+    showGameDialog(
+      context,
+      picture: const LamparaIcon(size: 64),
+      title: 'Lámparas: ${state.lamps} de ${AppState.lampsMax}',
+      message:
+          'Cada partida usa una Lámpara. '
           '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
-          'Se enciende una cada 30 minutos. También ganas una al leer un '
-          'capítulo de la Biblia cada día y con algunas misiones.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Entendido'),
-          ),
-        ],
-      ),
+          'Se enciende una cada 30 minutos. También ganas una por día '
+          '${reads ? 'leyendo un capítulo de la Biblia' : 'mirando una historia con dibujos'} '
+          'y con algunas misiones.',
     );
   }
 

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/mascot/mascot_mood.dart';
@@ -31,8 +33,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       await widget.state.auth.signInWithGoogle();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyAuthError(e))));
+        showGameToast(context, friendlyAuthError(e));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

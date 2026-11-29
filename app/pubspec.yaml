@@ -59,6 +59,8 @@ flutter:
     - assets/accesorios/espalda/
     - assets/accesorios/mano/
     - assets/mapa/zonas/
+    - assets/personajes/
+    - assets/escenas/
 
   fonts:
     - family: Roboto

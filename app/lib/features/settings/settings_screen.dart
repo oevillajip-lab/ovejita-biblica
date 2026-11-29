@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/update/update_service.dart';
 import '../update/update_dialog.dart';
 
@@ -10,6 +12,7 @@ import '../../core/config/app_info.dart';
 import '../../core/profile/age_group.dart';
 import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/ui/pin_field.dart';
 import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
@@ -46,9 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _toast(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+  void _toast(String message) => showGameToast(context, message);
 
   Future<void> _changeAge() async {
     final current = widget.state.ageGroup;
@@ -178,27 +179,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _deleteAccount() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Borrar tu cuenta?'),
-        content: const Text(
-          'Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Borrar',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showGameDialog(
+      context,
+      title: '¿Borrar tu cuenta?',
+      message: 'Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.',
+      confirmLabel: 'Borrar',
+      confirmColor: PlayfulColors.red,
+      cancelLabel: 'Cancelar',
     );
     if (confirmed != true) return;
 
@@ -431,9 +418,7 @@ class _UpdatesTileState extends State<_UpdatesTile> {
       await showUpdateDialog(context, release);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? 'Tienes la última versión.')),
-    );
+    showGameToast(context, error ?? 'Tienes la última versión.');
   }
 
   @override

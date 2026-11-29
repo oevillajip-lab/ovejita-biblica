@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/app_button.dart';
@@ -36,9 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _save() async {
     if (_mascotName.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tu ovejita necesita un nombre.')),
-      );
+      showGameToast(context, 'Tu ovejita necesita un nombre.');
       return;
     }
     setState(() => _saving = true);
@@ -51,11 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo guardar. Revisa tu conexión.'),
-          ),
-        );
+        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -125,7 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(color: AppColors.textPrimary),
             decoration: _field(
               mascot?.characterId == 'ovejito'
-                  ? 'Nombre de tu ovejito'
+                  ? 'Nombre de tu carnerito'
                   : 'Nombre de tu ovejita',
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
@@ -9,6 +11,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../adventure/adventure_map.dart';
 import '../mascot/mascot_avatar.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
@@ -22,6 +25,18 @@ class WardrobeScreen extends StatefulWidget {
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
   late final Future<AccessoryCatalog> _catalog = AccessoryCatalog.load();
+  List<String> _zoneNames = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    AdventureMap.load().then((m) {
+      if (mounted) {
+        setState(() => _zoneNames = [for (final z in m.zones) z.name]);
+      }
+    });
+  }
+
   String? _character;
   Map<String, String>? _worn;
   String _slot = 'cabeza';
@@ -42,7 +57,19 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     return a.length != b.length || a.entries.any((e) => b[e.key] != e.value);
   }
 
-  void _toggle(Accessory a) {
+  void _toggle(Accessory a, List<String> zoneNames) {
+    final owned = AppScope.of(context).ownedAccessories[a.id] ?? 0;
+    if (owned <= 0) {
+      final where = a.zone >= 1 && a.zone <= zoneNames.length
+          ? zoneNames[a.zone - 1]
+          : 'la aventura';
+      showGameToast(
+        context,
+        'Lo ganás al completar la zona "$where".',
+        icon: const Icon(Icons.lock_rounded, color: AppColors.textPrimary),
+      );
+      return;
+    }
     setState(() {
       if (_worn![a.slot] == a.id) {
         _worn!.remove(a.slot);
@@ -60,11 +87,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo guardar. Revisa tu conexión.'),
-          ),
-        );
+        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -101,7 +124,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     children: [
                       for (final (id, label) in const [
                         ('ovejita', 'Ovejita'),
-                        ('ovejito', 'Ovejito'),
+                        ('ovejito', 'Carnerito'),
                       ])
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -195,7 +218,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                         _ItemTile(
                                           item: a,
                                           selected: _worn![a.slot] == a.id,
-                                          onTap: () => _toggle(a),
+                                          count:
+                                              AppScope.of(context)
+                                                  .ownedAccessories[a.id] ??
+                                              0,
+                                          onTap: () => _toggle(a, _zoneNames),
                                         ),
                                     ],
                                   ),
@@ -232,11 +259,13 @@ class _ItemTile extends StatelessWidget {
   const _ItemTile({
     required this.item,
     required this.selected,
+    required this.count,
     required this.onTap,
   });
 
   final Accessory item;
   final bool selected;
+  final int count;
   final VoidCallback onTap;
 
   @override
@@ -259,7 +288,55 @@ class _ItemTile extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Expanded(child: GameImage(item.image)),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Opacity(
+                      opacity: count > 0 ? 1 : 0.25,
+                      child: count > 0
+                          ? GameImage(item.image)
+                          : ColorFiltered(
+                              colorFilter: const ColorFilter.mode(
+                                Colors.black,
+                                BlendMode.srcIn,
+                              ),
+                              child: GameImage(item.image),
+                            ),
+                    ),
+                    if (count <= 0)
+                      const Center(
+                        child: Icon(
+                          Icons.lock_rounded,
+                          color: AppColors.textPrimary,
+                          size: 26,
+                        ),
+                      ),
+                    if (count > 1)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: PlayfulColors.orange,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'x$count',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 item.name,

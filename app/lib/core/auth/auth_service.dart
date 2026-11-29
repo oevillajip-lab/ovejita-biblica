@@ -4,6 +4,9 @@ import '../config/env.dart';
 
 /// Resultado de crear una cuenta con correo.
 enum SignUpResult {
+  /// Ese correo ya tiene cuenta (por ejemplo, creada con Google).
+  alreadyRegistered,
+
   /// La cuenta quedó creada y la sesión iniciada.
   signedIn,
 
@@ -35,9 +38,13 @@ class AuthService {
       password: password,
       emailRedirectTo: Env.authRedirectUrl,
     );
-    return response.session != null
-        ? SignUpResult.signedIn
-        : SignUpResult.confirmationEmailSent;
+    if (response.session != null) return SignUpResult.signedIn;
+    // Correo ya registrado (por ejemplo con Google): Supabase responde bien
+    // pero sin identidades y no manda ningún correo.
+    if (response.user?.identities?.isEmpty ?? false) {
+      return SignUpResult.alreadyRegistered;
+    }
+    return SignUpResult.confirmationEmailSent;
   }
 
   Future<void> signInWithEmail({
@@ -52,6 +59,30 @@ class AuthService {
       email.trim(),
       redirectTo: Env.authRedirectUrl,
     );
+  }
+
+  /// Confirma la cuenta (o el cambio de contraseña) con el código de 6
+  /// números que llega por correo. Si es correcto, la sesión se inicia.
+  Future<void> verifyEmailCode({
+    required String email,
+    required String code,
+    required bool recovery,
+  }) async {
+    await _auth.verifyOTP(
+      email: email.trim(),
+      token: code.trim(),
+      type: recovery ? OtpType.recovery : OtpType.signup,
+    );
+  }
+
+  /// Vuelve a mandar el código de confirmación de la cuenta.
+  Future<void> resendSignupCode(String email) async {
+    await _auth.resend(type: OtpType.signup, email: email.trim());
+  }
+
+  /// Cambia la contraseña de la sesión actual.
+  Future<void> updatePassword(String password) async {
+    await _auth.updateUser(UserAttributes(password: password));
   }
 
   /// Abre el navegador para entrar con Google. Al terminar, Google vuelve a la

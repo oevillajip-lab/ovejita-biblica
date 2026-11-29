@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/game_dialog.dart';
+
 import '../../../core/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
@@ -126,9 +128,7 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _sending = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
-      );
+      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
     }
   }
 

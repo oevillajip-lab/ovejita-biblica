@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/ui/game_dialog.dart';
+import '../core/ui/lamp_toast.dart';
+
 import '../core/app_scope.dart';
 import '../core/mascot/mascot_mood.dart';
 import '../core/theme/app_colors.dart';
@@ -50,8 +53,7 @@ class _MinigameShellState extends State<MinigameShell> {
     if (!mounted) return;
     if (play.playId == null) {
       setState(() => _stage = _Stage.ready);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(play.error!)));
+      showPlayError(context, play.error!);
       return;
     }
     setState(() {
@@ -121,19 +123,11 @@ class _MinigameShellState extends State<MinigameShell> {
                             size: box.maxWidth * 0.45,
                           ),
                         ),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Usa 1 ',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                                backgroundColor: Color(0xCCFFFFFF),
-                              ),
-                            ),
-                            LamparaIcon(size: 22),
-                          ],
+                        const Center(
+                          child: GamePill(
+                            text: 'Usa 1',
+                            trailing: LamparaIcon(size: 22),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         AppButton(

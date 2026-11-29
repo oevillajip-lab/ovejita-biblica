@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -50,9 +52,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
       final data = await _repo!.claim(m.id);
       if (!mounted) return;
       if (data == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo cobrar. Intenta de nuevo.')),
-        );
+        showGameToast(context, 'No se pudo cobrar. Intenta de nuevo.');
       } else {
         final newLevel = AppScope.of(context).applyTotals(data);
         await _load();
@@ -60,9 +60,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
-        );
+        showGameToast(context, 'No hay conexión. Intenta de nuevo.');
       }
     } finally {
       if (mounted) setState(() => _claiming = null);
@@ -239,7 +237,7 @@ class _MissionCard extends StatelessWidget {
                 SizedBox(
                   width: 120,
                   child: AppButton(
-                    label: 'Cobrar',
+                    label: 'Recibir',
                     compact: true,
                     color: PlayfulColors.green,
                     busy: busy,

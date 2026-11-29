@@ -58,9 +58,9 @@ class _AtraparGameState extends State<AtraparGame>
   final List<_Pop> _pops = [];
   late final List<String> _good = (widget.config['buenos'] as List)
       .cast<String>();
-  late final List<String> _bad = widget.easy
-      ? const []
-      : (widget.config['malos'] as List? ?? const []).cast<String>();
+  late final List<String> _bad = (widget.config['malos'] as List? ?? const [])
+      .cast<String>();
+  bool _started = false;
 
   /// Meta para 3 estrellas.
   late final int _goal = widget.challenge ? 22 : (widget.easy ? 12 : 16);
@@ -84,7 +84,125 @@ class _AtraparGameState extends State<AtraparGame>
   @override
   void initState() {
     super.initState();
+  }
+
+  void _start() {
+    setState(() => _started = true);
     _ticker.start();
+  }
+
+  Widget _intro() {
+    Widget row(List<String> items, bool good) => Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        for (final a in items.take(4))
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 74,
+                height: 74,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: good
+                        ? const Color(0xFF43A047)
+                        : const Color(0xFFE53935),
+                    width: 3,
+                  ),
+                ),
+                child: GameImage(gameAsset(a)),
+              ),
+              Positioned(
+                right: -8,
+                top: -8,
+                child: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: good
+                      ? const Color(0xFF43A047)
+                      : const Color(0xFFE53935),
+                  child: Icon(
+                    good ? Icons.check_rounded : Icons.close_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xF2FFFFFF),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: const Color(0xFF5D4037), width: 3),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.config['pedido'] as String,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF3E2723),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Atrapa esto',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2E7D32),
+                ),
+              ),
+              const SizedBox(height: 8),
+              row(_good, true),
+              if (_bad.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'Esto no: te resta 1',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFC62828),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                row(_bad, false),
+              ],
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: _start,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('¡Empezar!'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF43A047),
+                  foregroundColor: Colors.white,
+                  textStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -188,6 +306,7 @@ class _AtraparGameState extends State<AtraparGame>
 
   @override
   Widget build(BuildContext context) {
+    if (!_started) return _intro();
     final left = math.max(0, (_duration - _elapsed).ceil());
     return Column(
       children: [

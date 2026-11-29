@@ -244,6 +244,31 @@ class AppState extends ChangeNotifier {
       if (map is Map) _applyMap(Map<String, dynamic>.from(map));
       applyTotals(data);
     } catch (_) {}
+    await claimAccessories();
+  }
+
+  Map<String, int> _ownedAccessories = const {};
+
+  /// Accesorios que tiene el jugador (id → cantidad).
+  Map<String, int> get ownedAccessories => _ownedAccessories;
+
+  /// Pide al servidor lo libre y los premios de zonas completadas. Devuelve
+  /// los accesorios nuevos que se ganaron ahora.
+  Future<List<String>> claimAccessories() async {
+    if (auth.currentUser == null) return const [];
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('claim_accessories') as Map,
+      );
+      final items = Map<String, dynamic>.from(data['items'] as Map? ?? {});
+      _ownedAccessories = {
+        for (final e in items.entries) e.key: (e.value as num).toInt(),
+      };
+      notifyListeners();
+      return [for (final x in data['new'] as List? ?? const []) x as String];
+    } catch (_) {
+      return const [];
+    }
   }
 
   Map<int, int> _mapStars = const {};
@@ -272,6 +297,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Si el último intento de jugar falló por falta de Lámparas.
+  bool lastPlayNoLamps = false;
+
   /// Empieza una partida: gasta una Lámpara. Devuelve el número de partida
   /// o un mensaje para mostrar si no se pudo.
   Future<({int? playId, String? error})> startPlay(String kind) async {
@@ -284,7 +312,8 @@ class AppState extends ChangeNotifier {
       if (data['ok'] == true) {
         return (playId: (data['play_id'] as num).toInt(), error: null);
       }
-      if (data['reason'] == 'no_lamps') {
+      lastPlayNoLamps = data['reason'] == 'no_lamps';
+      if (lastPlayNoLamps) {
         final wait = nextLampIn;
         final minutes = wait == null ? 0 : (wait.inSeconds / 60).ceil();
         return (
@@ -321,6 +350,8 @@ class AppState extends ChangeNotifier {
       if (data['ok'] != true) return null;
       _applyMap(data);
       applyTotals(data);
+      final won = await claimAccessories();
+      if (won.isNotEmpty) data['accessories_won'] = won;
       return data;
     } catch (_) {
       return null;

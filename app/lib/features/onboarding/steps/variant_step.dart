@@ -40,7 +40,7 @@ class VariantStep extends StatelessWidget {
             Expanded(
               child: _VariantCard(
                 id: 'ovejito',
-                label: 'Ovejito',
+                label: 'Carnerito',
                 selected: selected == 'ovejito',
                 onTap: () => onSelected('ovejito'),
               ),

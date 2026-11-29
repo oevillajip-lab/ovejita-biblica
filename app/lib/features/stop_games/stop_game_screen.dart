@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+import '../../core/ui/lamp_toast.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/profile/age_group.dart';
@@ -25,6 +28,12 @@ import 'games/game_common.dart';
 enum _Phase { intro, starting, between, playing, result }
 
 /// Una de las pruebas de la parada.
+/// Escenas ilustradas completas para los rompecabezas de cada zona.
+const _sceneImages = {
+  'eden': ['assets/escenas/creacion.jpg', 'assets/escenas/eden.jpg'],
+  'diluvio': ['assets/escenas/arca_noe.jpg', 'assets/escenas/babel.jpg'],
+};
+
 enum _Kind {
   own,
   memoria,
@@ -80,18 +89,27 @@ class _StopGameScreenState extends State<StopGameScreen> {
 
   List<_Kind> _makePlan(AgeGroup age) {
     final i = widget.stopIndex;
+    // Todas las paradas de niños tienen un juego de acción (correr o atrapar).
+    final t = _stop.kidsGame['tipo'];
+    final ownIsAction = t == 'carrera' || t == 'atrapar';
     if (age == AgeGroup.kids3to6) {
       return _isFinal
-          ? [_Kind.own, _Kind.memoria, _Kind.rompecabezas, _Kind.accion]
-          : [_Kind.own, _Kind.memoria, _Kind.rompecabezas];
+          ? [_Kind.own, _Kind.accion, _Kind.memoria, _Kind.rompecabezas]
+          : [
+              _Kind.own,
+              ownIsAction ? _Kind.memoria : _Kind.accion,
+              _Kind.rompecabezas,
+            ];
     }
     if (age == AgeGroup.kids7to11) {
       return _isFinal
-          ? [_Kind.own, _Kind.trivia, _Kind.memoria, _Kind.rompecabezas]
+          ? [_Kind.own, _Kind.trivia, _Kind.accion, _Kind.rompecabezas]
           : [
               _Kind.own,
               _Kind.trivia,
-              i.isEven ? _Kind.memoria : _Kind.rompecabezas,
+              ownIsAction
+                  ? (i.isEven ? _Kind.memoria : _Kind.rompecabezas)
+                  : _Kind.accion,
             ];
     }
     if (_isFinal) {
@@ -116,8 +134,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
     if (!mounted) return;
     if (play.playId == null) {
       setState(() => _phase = _Phase.intro);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(play.error!)));
+      showPlayError(context, play.error!);
       return;
     }
     setState(() {
@@ -155,6 +172,17 @@ class _StopGameScreenState extends State<StopGameScreen> {
       _reward = data;
       _saving = false;
     });
+    final won = (data?['accessories_won'] as List?)?.length ?? 0;
+    if (won > 0) {
+      showGameToast(
+        context,
+        won == 1
+            ? '¡Ganaste un accesorio nuevo! Míralo en el Armario.'
+            : '¡Ganaste $won accesorios! Míralos en el Armario.',
+        icon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFFB4541E)),
+        duration: const Duration(seconds: 5),
+      );
+    }
     final after = app.level.level;
     if (data != null && after > before) await showLevelUp(context, after);
   }
@@ -238,6 +266,17 @@ class _StopGameScreenState extends State<StopGameScreen> {
           onFinish: _testDone,
         );
       case _Kind.rompecabezas:
+        final scenes = _sceneImages[widget.zone.id];
+        if (scenes != null) {
+          return RompecabezasGame(
+            key: key,
+            image: scenes[widget.stopIndex % scenes.length],
+            side: easy ? (_isFinal ? 3 : 2) : (kids ? 3 : 4),
+            seconds: easy ? 90 : (kids ? 120 : 150),
+            source: const Rect.fromLTWH(0, 0, 1, 1),
+            onFinish: _testDone,
+          );
+        }
         final img = widget.zone.image!;
         return RompecabezasGame(
           key: key,
@@ -317,26 +356,15 @@ class _StopGameScreenState extends State<StopGameScreen> {
       canPop: _phase != _Phase.playing && _phase != _Phase.between,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final leave = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('¿Salir de la parada?'),
-            content: const Text(
-              'Si sales ahora no se guarda el avance de esta parada.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Seguir jugando'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Salir'),
-              ),
-            ],
-          ),
+        final leave = await showGameDialog(
+          context,
+          title: '¿Salir de la parada?',
+          message: 'Si sales ahora no se guarda el avance de esta parada.',
+          confirmLabel: 'Salir',
+          confirmColor: PlayfulColors.red,
+          cancelLabel: 'Seguir jugando',
         );
-        if (leave == true && context.mounted) Navigator.of(context).pop();
+        if (leave && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
         body: AppBackground(
@@ -607,20 +635,11 @@ class _Intro extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '$tests pruebas  ·  usa 1 ',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                  backgroundColor: Color(0xCCFFFFFF),
-                ),
-              ),
-              const LamparaIcon(size: 22),
-            ],
+          Center(
+            child: GamePill(
+              text: '$tests pruebas  ·  usa 1',
+              trailing: const LamparaIcon(size: 22),
+            ),
           ),
           const SizedBox(height: 8),
           AppButton(

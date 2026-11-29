@@ -1,0 +1,72 @@
+# Configura el correo de las cuentas (Supabase Auth): servidor de correo
+# (SMTP) y los mensajes con el diseño del juego (supabase/correo/*.html),
+# con un código de 6 números. Sube el logo al repositorio público para que
+# se vea en los correos.
+#
+# Secretos: SUPABASE_ACCESS_TOKEN (token de la cuenta de Supabase),
+# SMTP_USER y SMTP_PASS (correo y clave de aplicación). Opcionales:
+# SMTP_HOST (por defecto smtp.gmail.com) y SMTP_PORT (por defecto 465).
+name: Correo de las cuentas
+
+# Se ejecuta a mano (Actions → Correo de las cuentas) cuando estén los secretos.
+on:
+  workflow_dispatch:
+
+jobs:
+  correo:
+    runs-on: ubuntu-latest
+    env:
+      PROYECTO: vpsalqovbrxzeubajsid
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Subir el logo para los correos
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT_RELEASES }}
+        run: |
+          set -euo pipefail
+          [ -n "${GH_TOKEN}" ] || { echo "Sin GH_PAT_RELEASES: no se sube el logo."; exit 0; }
+          RUTA=recursos/logo.png
+          SHA=$(gh api "repos/oevillajip-lab/ovejita-actualizaciones/contents/$RUTA" -q .sha 2>/dev/null || true)
+          base64 -w0 app/assets/branding/logo.png > logo.b64
+          ARGS=(-X PUT "repos/oevillajip-lab/ovejita-actualizaciones/contents/$RUTA"
+                -f message="Logo para los correos" -F content=@logo.b64)
+          [ -n "$SHA" ] && ARGS+=(-f sha="$SHA")
+          gh api "${ARGS[@]}" -q .content.download_url
+
+      - name: Aplicar servidor de correo y mensajes
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN}" ] || [ -z "${SMTP_USER}" ] || [ -z "${SMTP_PASS}" ]; then
+            echo "Faltan SUPABASE_ACCESS_TOKEN, SMTP_USER o SMTP_PASS."; exit 1
+          fi
+          jq -n \
+            --arg host "${SMTP_HOST:-smtp.gmail.com}" \
+            --arg port "${SMTP_PORT:-465}" \
+            --arg user "$SMTP_USER" --arg pass "$SMTP_PASS" \
+            --rawfile confirmar supabase/correo/confirmar.html \
+            --rawfile recuperar supabase/correo/recuperar.html \
+            '{
+              smtp_host: $host, smtp_port: $port, smtp_user: $user, smtp_pass: $pass,
+              smtp_admin_email: $user, smtp_sender_name: "Ovi: aventura bíblica",
+              mailer_otp_length: 6, mailer_otp_exp: 3600,
+              mailer_subjects_confirmation: "Tu código para entrar a Ovi",
+              mailer_templates_confirmation_content: $confirmar,
+              mailer_subjects_recovery: "Código para cambiar tu contraseña de Ovi",
+              mailer_templates_recovery_content: $recuperar
+            }' > config.json
+          CODE=$(curl -sS -o respuesta.json -w "%{http_code}" -X PATCH \
+            "https://api.supabase.com/v1/projects/$PROYECTO/config/auth" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data @config.json)
+          rm -f config.json
+          if [ "$CODE" != "200" ]; then
+            echo "Supabase respondió $CODE:"; jq -r '.message // .' respuesta.json; exit 1
+          fi
+          echo "Correo configurado."

@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/lamp_toast.dart';
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
@@ -13,6 +16,8 @@ import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import '../../games/trivia/trivia_repository.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/profile/age_group.dart';
+import 'picture_question.dart';
 import 'roulette_category.dart';
 import 'roulette_wheel.dart';
 
@@ -66,8 +71,7 @@ class _RouletteScreenState extends State<RouletteScreen>
     final play = await AppScope.of(context).startPlay('girar');
     if (!mounted) return;
     if (play.playId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(play.error!)));
+      showPlayError(context, play.error!);
       return;
     }
     setState(() {
@@ -101,12 +105,23 @@ class _RouletteScreenState extends State<RouletteScreen>
 
   Future<void> _ask(RouletteCategory cat) async {
     setState(() => _stage = _Stage.question);
-    final result = await Navigator.of(context).push<_QuestionResult>(
-      MaterialPageRoute(
-        builder: (_) =>
-            _QuestionPage(category: cat, alreadyWon: _won.contains(cat.id)),
-      ),
-    );
+    final little = AppScope.of(context).ageGroup == AgeGroup.kids3to6;
+    final result = little
+        ? await Navigator.of(context)
+              .push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => PictureQuestionPage(color: cat.color),
+                ),
+              )
+              .then((ok) => ok == null ? null : _QuestionResult(ok, 0, 0))
+        : await Navigator.of(context).push<_QuestionResult>(
+            MaterialPageRoute(
+              builder: (_) => _QuestionPage(
+                category: cat,
+                alreadyWon: _won.contains(cat.id),
+              ),
+            ),
+          );
     if (!mounted) return;
     setState(() {
       if (result != null) {
@@ -181,7 +196,7 @@ class _Menu extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const SceneText(
-            'Gira la rueda, responde y gana las 5 categorías.\n¡Tienes 3 vidas!',
+            'Gira la rueda, responde y gana las 5 categorías.\n¡Tienes 3 corazones!',
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -197,25 +212,10 @@ class _Menu extends StatelessWidget {
             label: 'Buscar rival',
             color: PlayfulColors.blue,
             icon: const Icon(Icons.people_alt_rounded),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (context) => AlertDialog(
-                backgroundColor: Colors.white,
-                title: const Text(
-                  '¡Muy pronto!',
-                  style: TextStyle(color: AppColors.textPrimary),
-                ),
-                content: const Text(
-                  'Pronto vas a poder desafiar a amigos y a otros jugadores por turnos.',
-                  style: TextStyle(color: AppColors.textPrimary),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Entendido'),
-                  ),
-                ],
-              ),
+            onPressed: () => showGameDialog(
+              context,
+              title: '¡Muy pronto!',
+              message: 'Pronto vas a poder desafiar a amigos y a otros jugadores por turnos.',
             ),
           ),
         ],
@@ -397,9 +397,7 @@ class _QuestionPageState extends State<_QuestionPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _sending = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
-      );
+      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
     }
   }
 
@@ -529,7 +527,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                                   ? (widget.alreadyWon
                                         ? '¡Bien! (ya tenías esta categoría)'
                                         : '¡Ganaste ${cat.name}!')
-                                  : '¡Casi! Pierdes una vida.',
+                                  : '¡Casi! Pierdes un corazón.',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -686,7 +684,7 @@ class _Finished extends StatelessWidget {
           ),
         ),
         SceneText(
-          won ? '¡Ganaste las 5 categorías!' : 'Se acabaron las vidas',
+          won ? '¡Ganaste las 5 categorías!' : 'Se acabaron los corazones',
           fontSize: 28,
         ),
         const SizedBox(height: 6),

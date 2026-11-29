@@ -4,6 +4,8 @@ import '../../core/ui/game_image.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/theme/app_colors.dart';
@@ -88,32 +90,23 @@ class _AdventureScreenState extends State<AdventureScreen>
   Future<bool> _askUnlock(MapZone zone) async {
     final app = AppScope.of(context);
     final coins = app.config.economy.coins;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const TalentoIcon(size: 48),
-        title: Text('Abrir «${zone.name}»'),
-        content: Text(
-          'Para seguir el viaje necesitas 5 $coins. Tienes ${app.talentos}.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Ahora no'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text('Abrir por 5 $coins'),
-          ),
-        ],
-      ),
+    final enough = app.talentos >= 5;
+    final ok = await showGameDialog(
+      context,
+      picture: const TalentoIcon(size: 64),
+      title: 'Abrir «${zone.name}»',
+      message: enough
+          ? 'Para seguir el viaje se usan 5 $coins. Tienes ${app.talentos}.'
+          : 'Para seguir el viaje necesitas 5 $coins y tienes ${app.talentos}. '
+                'Gánalos completando paradas y misiones.',
+      confirmLabel: enough ? 'Abrir por 5 $coins' : 'Entendido',
+      cancelLabel: enough ? 'Ahora no' : null,
     );
+    if (!enough) return false;
     if (ok != true || !mounted) return false;
     final error = await app.unlockZone();
     if (!mounted) return false;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? '¡Zona abierta! El viaje sigue.')),
-    );
+    showGameToast(context, error ?? '¡Zona abierta! El viaje sigue.');
     return error == null;
   }
 
@@ -126,11 +119,7 @@ class _AdventureScreenState extends State<AdventureScreen>
       if (!mounted) return;
     }
     if (global > prefs.mapStopsDone) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Completa la parada anterior para abrir esta.'),
-        ),
-      );
+      showGameToast(context, 'Completa la parada anterior para abrir esta.');
       return;
     }
     await Navigator.of(context).push(

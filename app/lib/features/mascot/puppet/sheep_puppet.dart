@@ -319,7 +319,10 @@ class _SheepPuppetState extends State<SheepPuppet>
     upper.addAll(_accessories((a) => a.slot == 'cabeza' || a.slot == 'mano'));
 
     // Símbolo flotante: sube y baja; el "Zzz" además se desvanece al subir.
-    final symbol = look.symbol;
+    // El carnerito no lleva corazón: usa brillos en su lugar.
+    final symbol = look.symbol == 'corazon' && widget.characterId == 'ovejito'
+        ? 'brillos'
+        : look.symbol;
     Widget? symbolWidget;
     if (symbol != null && rig.symbolSizes.containsKey(symbol)) {
       final t = _breathe.value;

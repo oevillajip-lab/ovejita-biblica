@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/game_dialog.dart';
+
 import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
@@ -159,9 +161,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
-      );
+      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
       setState(() => _phase = _Phase.asking);
     }
   }
