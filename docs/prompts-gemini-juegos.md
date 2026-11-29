@@ -75,13 +75,29 @@ Además, en la misma hoja, el arca completa ya armada para que se vea cómo enca
 Reglas: fondo blanco puro y liso, cada pieza separada con mucho espacio, nada se toca ni se superpone, sin sombras, sin textos ni números. Imagen cuadrada, alta resolución.
 ```
 
-## 10. Fondos para la carrera (tres imágenes)
+## 10. Fondo de carrera: Edén
 
 ```
-Genera TRES imágenes. Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso, colores suaves y planos con sombreado suave), dibuja fondos para un juego de carrera de costado para niños.
-Las tres son panorámicas horizontales muy anchas (formato 3:1), vistas de costado, con el horizonte a media altura y el suelo plano en el cuarto de abajo (por ahí corre la ovejita). El borde izquierdo y el derecho tienen que empalmar perfecto para que el fondo se repita sin cortes.
-Imagen 1: el jardín del Edén, con árboles frutales, flores, un río y cielo celeste.
-Imagen 2: el desierto, con dunas suaves, algunas palmeras, montañas lejanas y cielo claro.
-Imagen 3: la orilla del mar de Galilea, con pasto, juncos, el lago azul detrás y colinas verdes.
-En las tres: SIN personas, SIN animales, SIN la oveja, SIN obstáculos en el suelo, SIN textos ni letras ni números.
+Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso, colores suaves y planos con sombreado suave), dibuja un fondo para un juego de carrera de costado para niños.
+Panorámica horizontal muy ancha (formato 3:1), vista de costado, con el horizonte a media altura y el suelo plano en el cuarto de abajo (por ahí corre la ovejita). El borde izquierdo y el derecho tienen que empalmar perfecto para que el fondo se repita sin cortes.
+Escena: el jardín del Edén, con árboles frutales, flores, un río y cielo celeste.
+SIN personas, SIN animales, SIN la oveja, SIN obstáculos en el suelo, SIN textos ni letras ni números.
+```
+
+## 11. Fondo de carrera: desierto
+
+```
+Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso, colores suaves y planos con sombreado suave), dibuja un fondo para un juego de carrera de costado para niños.
+Panorámica horizontal muy ancha (formato 3:1), vista de costado, con el horizonte a media altura y el suelo plano en el cuarto de abajo (por ahí corre la ovejita). El borde izquierdo y el derecho tienen que empalmar perfecto para que el fondo se repita sin cortes.
+Escena: el desierto, con dunas suaves, algunas palmeras, montañas lejanas y cielo claro.
+SIN personas, SIN animales, SIN la oveja, SIN obstáculos en el suelo, SIN textos ni letras ni números.
+```
+
+## 12. Fondo de carrera: Galilea
+
+```
+Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorno marrón oscuro grueso, colores suaves y planos con sombreado suave), dibuja un fondo para un juego de carrera de costado para niños.
+Panorámica horizontal muy ancha (formato 3:1), vista de costado, con el horizonte a media altura y el suelo plano en el cuarto de abajo (por ahí corre la ovejita). El borde izquierdo y el derecho tienen que empalmar perfecto para que el fondo se repita sin cortes.
+Escena: la orilla del mar de Galilea, con pasto, juncos, el lago azul detrás y colinas verdes.
+SIN personas, SIN animales, SIN la oveja, SIN obstáculos en el suelo, SIN textos ni letras ni números.
 ```
