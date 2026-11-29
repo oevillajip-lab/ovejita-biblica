@@ -10,11 +10,46 @@ import '../../core/ui/player_avatar.dart';
 import 'adventure_map.dart';
 import 'adventure_screen.dart';
 
-/// Mapa general de la Biblia: todas las zonas con su pin, su nombre y la
-/// línea del recorrido (lo hecho en color, lo que falta punteado). Tocando
-/// una zona se entra a su camino de paradas.
+/// Un lugar del mapa: una zona o una región que abre un mapa ampliado.
+class _Place {
+  const _Place({
+    required this.label,
+    required this.x,
+    required this.y,
+    required this.side,
+    required this.first,
+    required this.last,
+    required this.ready,
+    this.zone,
+    this.opens,
+  });
+
+  final String label;
+  final double x;
+  final double y;
+  final String side;
+
+  /// Primera y última zona (índices) que abarca este lugar.
+  final int first;
+  final int last;
+  final bool ready;
+
+  /// Zona a la que entra (si es una zona).
+  final int? zone;
+
+  /// Mapa ampliado que abre (si es una región).
+  final String? opens;
+}
+
+/// Vista general del viaje: el mapa con un pin por lugar. Los lugares ya
+/// hechos llevan ✓, el actual salta con tu ovejita encima, los que faltan
+/// tienen candado. Solo se dibuja la línea hasta el próximo lugar. El viaje
+/// es en orden: no se puede ir a un lugar bloqueado.
 class WorldMapScreen extends StatefulWidget {
-  const WorldMapScreen({super.key});
+  const WorldMapScreen({super.key, this.mapId = 'general'});
+
+  /// 'general' o un mapa ampliado como 'canaan'.
+  final String mapId;
 
   @override
   State<WorldMapScreen> createState() => _WorldMapScreenState();
@@ -37,29 +72,70 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     super.dispose();
   }
 
-  void _openZone(AdventureMap map, int zone, int done) {
-    final z = map.zones[zone];
-    if (!z.ready) {
-      _toast('${z.name}: ¡muy pronto!');
+  List<_Place> _places(AdventureMap map, MapOverview view) {
+    final places = <_Place>[
+      for (var i = 0; i < map.zones.length; i++)
+        if (map.zones[i].pin?.map == widget.mapId)
+          _Place(
+            label: map.zones[i].pin!.label,
+            x: map.zones[i].pin!.x,
+            y: map.zones[i].pin!.y,
+            side: map.zones[i].pin!.side,
+            first: i,
+            last: i,
+            ready: map.zones[i].ready,
+            zone: i,
+          ),
+      for (final r in view.regions)
+        () {
+          final idx = r.zoneIds.map(map.zoneIndex).where((i) => i >= 0).toList()
+            ..sort();
+          return _Place(
+            label: r.label,
+            x: r.x,
+            y: r.y,
+            side: r.side,
+            first: idx.first,
+            last: idx.last,
+            ready: true,
+            opens: r.opens,
+          );
+        }(),
+    ];
+    places.sort((a, b) => a.first.compareTo(b.first));
+    return places;
+  }
+
+  void _open(AdventureMap map, _Place p, int done) {
+    final current = map.currentZone(done);
+    if (!p.ready) {
+      _toast('${p.label}: ¡muy pronto!');
       return;
     }
-    if (done < map.firstStopIndex(zone)) {
+    if (p.first > current) {
       _toast(
-        'Termina ${map.zones[map.currentZone(done)].name} para llegar aquí.',
+        'Primero termina ${map.zones[current].name}. El viaje sigue en orden.',
       );
       return;
     }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AdventureScreen(initialZone: zone),
-      ),
-    );
+    if (p.opens != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => WorldMapScreen(mapId: p.opens!),
+        ),
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AdventureScreen(initialZone: p.zone),
+        ),
+      );
+    }
   }
 
   void _toast(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
-  /// Al abrir, centra la vista en la zona actual.
   void _centerOn(Size screen, Size map, Offset pin) {
     if (_laidOut == screen) return;
     _laidOut = screen;
@@ -72,47 +148,49 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     final state = AppScope.of(context);
     final prefs = state.preferences;
     return Scaffold(
-      backgroundColor: const Color(0xFFBFE3F2),
+      backgroundColor: const Color(0xFF2F7FC1),
       body: FutureBuilder<AdventureMap>(
         future: _map,
         builder: (context, snap) {
           final map = snap.data;
-          final overview = map?.overview;
-          if (map == null || overview == null) {
+          final view = map?.maps[widget.mapId];
+          if (map == null || view == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          final places = _places(map, view);
           return ListenableBuilder(
             listenable: prefs,
             builder: (context, _) {
               final done = prefs.mapStopsDone;
               final current = map.currentZone(done);
+              final currentPlace = places.indexWhere(
+                (p) => p.first <= current && current <= p.last,
+              );
               return LayoutBuilder(
                 builder: (context, box) {
-                  // El mapa ocupa todo el alto; si es más ancho, se mueve de costado.
                   final h = box.maxHeight;
                   final w = math.max(
                     box.maxWidth,
-                    h * overview.width / overview.height,
+                    h * view.width / view.height,
                   );
-                  final mapSize = Size(w, h);
                   Offset local(double x, double y) => Offset(x * w, y * h);
-                  final cur = map.zones[current].pin!;
-                  _centerOn(box.biggest, mapSize, local(cur.x, cur.y));
+                  final focus = currentPlace >= 0
+                      ? places[currentPlace]
+                      : places.first;
+                  _centerOn(box.biggest, Size(w, h), local(focus.x, focus.y));
                   return Stack(
                     children: [
                       InteractiveViewer(
                         transformationController: _view,
                         constrained: false,
                         minScale: 1,
-                        maxScale: 4,
+                        maxScale: 3,
                         child: SizedBox(
                           width: w,
                           height: h,
-                          child: Image.asset(overview.image, fit: BoxFit.fill),
+                          child: Image.asset(view.image, fit: BoxFit.fill),
                         ),
                       ),
-                      // Todo lo de encima (rótulos, recorrido, pines) mantiene su
-                      // tamaño al hacer zoom, como en un mapa de verdad.
                       Positioned.fill(
                         child: AnimatedBuilder(
                           animation: Listenable.merge([_view, _anim]),
@@ -120,25 +198,17 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                             final m = _view.value;
                             Offset screen(double x, double y) =>
                                 MatrixUtils.transformPoint(m, local(x, y));
-                            final pins = [
-                              for (final z in map.zones)
-                                screen(z.pin!.x, z.pin!.y),
+                            final pts = [
+                              for (final p in places) screen(p.x, p.y),
                             ];
-                            final scale = m.getMaxScaleOnAxis();
-                            bool crowded(int i) {
-                              for (var j = 0; j < pins.length; j++) {
-                                if (j != i &&
-                                    (pins[j] - pins[i]).distance < 70) {
-                                  return true;
-                                }
-                              }
-                              return false;
-                            }
-
+                            // Solo la línea al próximo lugar.
+                            final hasNext =
+                                currentPlace >= 0 &&
+                                currentPlace + 1 < places.length;
                             return Stack(
                               clipBehavior: Clip.hardEdge,
                               children: [
-                                for (final l in overview.labels)
+                                for (final l in view.labels)
                                   Builder(
                                     builder: (context) {
                                       final p = screen(l.x, l.y);
@@ -152,37 +222,34 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                       );
                                     },
                                   ),
-                                Positioned.fill(
-                                  child: IgnorePointer(
-                                    child: CustomPaint(
-                                      painter: _RoutePainter(
-                                        points: pins,
-                                        reached: current,
-                                        phase: _anim.value,
+                                if (hasNext)
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _NextLinePainter(
+                                          from: pts[currentPlace],
+                                          to: pts[currentPlace + 1],
+                                          phase: _anim.value,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                for (var i = 0; i < map.zones.length; i++)
+                                for (var i = 0; i < places.length; i++)
                                   _ZonePin(
-                                    zone: map.zones[i],
-                                    number: i + 1,
-                                    x: pins[i].dx,
-                                    y: pins[i].dy,
-                                    // Con los pines muy juntos, el nombre aparece al acercar.
-                                    showLabel:
-                                        i == current ||
-                                        scale >= 2.2 ||
-                                        !crowded(i),
-                                    status: !map.zones[i].ready
+                                    label: places[i].label,
+                                    side: places[i].side,
+                                    number: places[i].first + 1,
+                                    x: pts[i].dx,
+                                    y: pts[i].dy,
+                                    status: !places[i].ready
                                         ? _PinStatus.soon
-                                        : i < current
+                                        : places[i].last < current
                                         ? _PinStatus.done
-                                        : i == current
+                                        : i == currentPlace
                                         ? _PinStatus.current
                                         : _PinStatus.locked,
                                     anim: _anim,
-                                    avatar: i == current
+                                    avatar: i == currentPlace
                                         ? PlayerAvatar(
                                             characterId:
                                                 state.mascot?.characterId ??
@@ -191,7 +258,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                             size: 40,
                                           )
                                         : null,
-                                    onTap: () => _openZone(map, i, done),
+                                    onTap: () => _open(map, places[i], done),
                                   ),
                               ],
                             );
@@ -240,34 +307,6 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 16,
-                        child: SafeArea(
-                          top: false,
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xE6FFFFFF),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Text(
-                                'Pellizca para acercar · toca una zona para entrar',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   );
                 },
@@ -278,6 +317,54 @@ class _WorldMapScreenState extends State<WorldMapScreen>
       ),
     );
   }
+}
+
+/// Línea punteada animada desde el lugar actual hasta el próximo.
+class _NextLinePainter extends CustomPainter {
+  _NextLinePainter({required this.from, required this.to, required this.phase});
+
+  final Offset from;
+  final Offset to;
+  final double phase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = to - from;
+    final normal = Offset(-d.dy, d.dx) / (d.distance == 0 ? 1 : d.distance);
+    final ctrl = Offset.lerp(from, to, 0.5)! + normal * d.distance * 0.15;
+    final path = Path()
+      ..moveTo(from.dx, from.dy)
+      ..quadraticBezierTo(ctrl.dx, ctrl.dy, to.dx, to.dy);
+    final outline = Paint()
+      ..color = PlayfulColors.outline
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+    final dash = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    for (final m in path.computeMetrics()) {
+      const len = 12.0;
+      const gap = 10.0;
+      var dist = (phase * (len + gap)) % (len + gap) - (len + gap);
+      while (dist < m.length) {
+        final a = math.max(0.0, dist);
+        final b = math.min(m.length, dist + len);
+        if (b > a) {
+          final seg = m.extractPath(a, b);
+          canvas.drawPath(seg, outline);
+          canvas.drawPath(seg, dash);
+        }
+        dist += len + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NextLinePainter old) =>
+      old.phase != phase || old.from != from || old.to != to;
 }
 
 class _GeoLabel extends StatelessWidget {
@@ -310,98 +397,12 @@ class _GeoLabel extends StatelessWidget {
   }
 }
 
-/// Línea del recorrido entre zonas, con curvas suaves. Lo recorrido va en
-/// color y grueso; lo que falta, punteado blanco. El tramo siguiente tiene
-/// puntitos que avanzan.
-class _RoutePainter extends CustomPainter {
-  _RoutePainter({
-    required this.points,
-    required this.reached,
-    required this.phase,
-  });
-
-  final List<Offset> points;
-  final int reached;
-  final double phase;
-
-  Path _segment(Offset a, Offset b, int i) {
-    final mid = Offset.lerp(a, b, 0.5)!;
-    final d = b - a;
-    final normal = Offset(-d.dy, d.dx) / (d.distance == 0 ? 1 : d.distance);
-    final ctrl = mid + normal * d.distance * 0.18 * (i.isEven ? 1 : -1);
-    return Path()
-      ..moveTo(a.dx, a.dy)
-      ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
-  }
-
-  void _dashed(
-    Canvas canvas,
-    Path path,
-    Paint paint,
-    double dash,
-    double gap,
-    double offset,
-  ) {
-    for (final m in path.computeMetrics()) {
-      var dist = -offset % (dash + gap);
-      while (dist < m.length) {
-        final start = math.max(0.0, dist);
-        final end = math.min(m.length, dist + dash);
-        if (end > start) canvas.drawPath(m.extractPath(start, end), paint);
-        dist += dash + gap;
-      }
-    }
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (var i = 0; i < points.length - 1; i++) {
-      final path = _segment(points[i], points[i + 1], i);
-      if (i < reached) {
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = PlayfulColors.outline
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 8
-            ..strokeCap = StrokeCap.round,
-        );
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = const Color(0xFFFF9F43)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5
-            ..strokeCap = StrokeCap.round,
-        );
-      } else {
-        final next = i == reached;
-        _dashed(
-          canvas,
-          path,
-          Paint()
-            ..color = next ? Colors.white : const Color(0xCCFFFFFF)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = next ? 5 : 3.5
-            ..strokeCap = StrokeCap.round,
-          next ? 10 : 7,
-          next ? 9 : 8,
-          next ? -phase * 19 : 0,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RoutePainter old) =>
-      old.phase != phase || old.reached != reached || old.points != points;
-}
-
 enum _PinStatus { done, current, locked, soon }
 
 class _ZonePin extends StatelessWidget {
   const _ZonePin({
-    required this.zone,
+    required this.label,
+    required this.side,
     required this.number,
     required this.x,
     required this.y,
@@ -409,11 +410,10 @@ class _ZonePin extends StatelessWidget {
     required this.anim,
     required this.avatar,
     required this.onTap,
-    this.showLabel = true,
   });
 
-  final bool showLabel;
-  final MapZone zone;
+  final String label;
+  final String side;
   final int number;
   final double x;
   final double y;
@@ -468,7 +468,7 @@ class _ZonePin extends StatelessWidget {
         ),
       ),
     );
-    final label = Container(
+    final tag = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -476,7 +476,7 @@ class _ZonePin extends StatelessWidget {
         border: Border.all(color: PlayfulColors.outline, width: 1.8),
       ),
       child: Text(
-        zone.pin!.label,
+        label,
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -487,7 +487,7 @@ class _ZonePin extends StatelessWidget {
       ),
     );
     const labelW = 150.0;
-    final side = zone.pin!.side;
+
     return Positioned(
       left: x - labelW - pinW / 2,
       top: y - pinH - 46,
@@ -508,7 +508,7 @@ class _ZonePin extends StatelessWidget {
                 top: 46 + bounce,
                 child: Semantics(
                   button: true,
-                  label: 'Zona $number: ${zone.name}',
+                  label: 'Zona $number: $label',
                   child: GestureDetector(onTap: onTap, child: pin),
                 ),
               ),
@@ -518,24 +518,23 @@ class _ZonePin extends StatelessWidget {
                   top: bounce,
                   child: IgnorePointer(child: avatar!),
                 ),
-              if (showLabel)
-                Positioned(
-                  left: side == 'left'
-                      ? 0
-                      : (side == 'right' ? labelW + pinW + 4 : 0),
-                  right: side == 'right'
-                      ? 0
-                      : (side == 'left' ? labelW + pinW + 4 : 0),
-                  top: side == 'bottom' ? 46 + pinH + 2 : 46 + 12,
-                  child: Align(
-                    alignment: side == 'left'
-                        ? Alignment.centerRight
-                        : side == 'right'
-                        ? Alignment.centerLeft
-                        : Alignment.center,
-                    child: GestureDetector(onTap: onTap, child: label),
-                  ),
+              Positioned(
+                left: side == 'left'
+                    ? 0
+                    : (side == 'right' ? labelW + pinW + 4 : 0),
+                right: side == 'right'
+                    ? 0
+                    : (side == 'left' ? labelW + pinW + 4 : 0),
+                top: side == 'bottom' ? 46 + pinH + 2 : 46 + 12,
+                child: Align(
+                  alignment: side == 'left'
+                      ? Alignment.centerRight
+                      : side == 'right'
+                      ? Alignment.centerLeft
+                      : Alignment.center,
+                  child: GestureDetector(onTap: onTap, child: tag),
                 ),
+              ),
             ],
           );
         },

@@ -85,8 +85,11 @@ class MapPin {
     required this.y,
     required this.label,
     required this.side,
+    this.map = 'general',
   });
 
+  /// En qué mapa está el pin ('general' o 'canaan').
+  final String map;
   final double x;
   final double y;
   final String label;
@@ -99,6 +102,42 @@ class MapPin {
     y: (j['y'] as num).toDouble(),
     label: j['etiqueta'] as String,
     side: j['lado'] as String? ?? 'bottom',
+    map: j['mapa'] as String? ?? 'general',
+  );
+}
+
+/// Región del mapa general que abre un mapa ampliado (por ejemplo, Canaán).
+class MapRegion {
+  const MapRegion({
+    required this.id,
+    required this.label,
+    required this.x,
+    required this.y,
+    required this.side,
+    required this.opens,
+    required this.zoneIds,
+  });
+
+  final String id;
+  final String label;
+  final double x;
+  final double y;
+  final String side;
+
+  /// Mapa que se abre al tocarla.
+  final String opens;
+
+  /// Zonas que hay dentro.
+  final List<String> zoneIds;
+
+  factory MapRegion.fromJson(Map<String, dynamic> j) => MapRegion(
+    id: j['id'] as String,
+    label: j['etiqueta'] as String,
+    x: (j['x'] as num).toDouble(),
+    y: (j['y'] as num).toDouble(),
+    side: j['lado'] as String? ?? 'bottom',
+    opens: j['abre'] as String,
+    zoneIds: (j['zonas'] as List).cast<String>(),
   );
 }
 
@@ -131,12 +170,14 @@ class MapOverview {
     required this.width,
     required this.height,
     required this.labels,
+    this.regions = const [],
   });
 
   final String image;
   final double width;
   final double height;
   final List<MapLabel> labels;
+  final List<MapRegion> regions;
 
   factory MapOverview.fromJson(Map<String, dynamic> j) => MapOverview(
     image: j['imagen'] as String,
@@ -146,14 +187,22 @@ class MapOverview {
       for (final l in j['rotulos'] as List)
         MapLabel.fromJson(Map<String, dynamic>.from(l as Map)),
     ],
+    regions: [
+      for (final r in (j['regiones'] as List?) ?? const [])
+        MapRegion.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
   );
 }
 
 class AdventureMap {
-  const AdventureMap(this.zones, {this.overview});
+  const AdventureMap(this.zones, {this.maps = const {}});
 
   final List<MapZone> zones;
-  final MapOverview? overview;
+
+  /// Mapas de la vista general: 'general' y los ampliados (por ejemplo 'canaan').
+  final Map<String, MapOverview> maps;
+
+  int zoneIndex(String id) => zones.indexWhere((z) => z.id == id);
 
   /// Zona en la que está el jugador según las paradas completadas.
   int currentZone(int done) {
@@ -188,11 +237,12 @@ class AdventureMap {
         for (final z in raw['zonas'] as List)
           MapZone.fromJson(Map<String, dynamic>.from(z as Map)),
       ],
-      overview: raw['general'] == null
-          ? null
-          : MapOverview.fromJson(
-              Map<String, dynamic>.from(raw['general'] as Map),
-            ),
+      maps: {
+        for (final e in ((raw['mapas'] as Map?) ?? const {}).entries)
+          e.key as String: MapOverview.fromJson(
+            Map<String, dynamic>.from(e.value as Map),
+          ),
+      },
     );
   }
 }

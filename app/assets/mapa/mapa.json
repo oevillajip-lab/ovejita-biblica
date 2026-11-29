@@ -53,8 +53,9 @@
     }
    ],
    "general": {
-    "x": 0.8333,
-    "y": 0.327,
+    "mapa": "general",
+    "x": 0.6961,
+    "y": 0.1914,
     "etiqueta": "Edén",
     "lado": "bottom"
    }
@@ -111,8 +112,9 @@
     }
    ],
    "general": {
-    "x": 0.8594,
-    "y": 0.1417,
+    "mapa": "general",
+    "x": 0.7758,
+    "y": 0.0598,
     "etiqueta": "Ararat",
     "lado": "bottom"
    }
@@ -169,10 +171,11 @@
     }
    ],
    "general": {
-    "x": 0.6771,
-    "y": 0.4215,
-    "etiqueta": "Camino de Abraham",
-    "lado": "right"
+    "mapa": "general",
+    "x": 0.8874,
+    "y": 0.326,
+    "etiqueta": "Ur (Abraham)",
+    "lado": "bottom"
    }
   },
   {
@@ -227,8 +230,9 @@
     }
    ],
    "general": {
-    "x": 0.1042,
-    "y": 0.6359,
+    "mapa": "general",
+    "x": 0.1892,
+    "y": 0.4575,
     "etiqueta": "Egipto",
     "lado": "bottom"
    }
@@ -292,8 +296,9 @@
     }
    ],
    "general": {
-    "x": 0.4062,
-    "y": 0.6868,
+    "mapa": "general",
+    "x": 0.406,
+    "y": 0.5114,
     "etiqueta": "Monte Sinaí",
     "lado": "bottom"
    }
@@ -350,8 +355,9 @@
     }
    ],
    "general": {
-    "x": 0.3672,
-    "y": 0.6119,
+    "mapa": "general",
+    "x": 0.4017,
+    "y": 0.4396,
     "etiqueta": "Desierto",
     "lado": "left"
    }
@@ -401,8 +407,9 @@
     }
    ],
    "general": {
-    "x": 0.6224,
-    "y": 0.4855,
+    "mapa": "canaan",
+    "x": 0.6004,
+    "y": 0.4127,
     "etiqueta": "Jericó",
     "lado": "right"
    }
@@ -452,9 +459,10 @@
     }
    ],
    "general": {
-    "x": 0.4792,
-    "y": 0.5124,
-    "etiqueta": "Jerusalén (David)",
+    "mapa": "canaan",
+    "x": 0.3826,
+    "y": 0.4844,
+    "etiqueta": "Jerusalén",
     "lado": "left"
    }
   },
@@ -503,10 +511,11 @@
     }
    ],
    "general": {
-    "x": 0.4688,
-    "y": 0.5741,
+    "mapa": "canaan",
+    "x": 0.2232,
+    "y": 0.6639,
     "etiqueta": "Belén",
-    "lado": "left"
+    "lado": "bottom"
    }
   },
   {
@@ -561,10 +570,11 @@
     }
    ],
    "general": {
-    "x": 0.5599,
-    "y": 0.4157,
+    "mapa": "canaan",
+    "x": 0.6801,
+    "y": 0.1495,
     "etiqueta": "Galilea",
-    "lado": "right"
+    "lado": "left"
    }
   },
   {
@@ -612,9 +622,10 @@
     }
    ],
    "general": {
-    "x": 0.5469,
-    "y": 0.5196,
-    "etiqueta": "Jerusalén (Pascua)",
+    "mapa": "canaan",
+    "x": 0.4251,
+    "y": 0.5682,
+    "etiqueta": "La cruz y la tumba vacía",
     "lado": "right"
    }
   },
@@ -627,66 +638,118 @@
    "alto": 0,
    "paradas": [],
    "general": {
-    "x": 0.2148,
-    "y": 0.3983,
+    "mapa": "general",
+    "x": 0.2338,
+    "y": 0.2721,
     "etiqueta": "Viajes de Pablo",
     "lado": "bottom"
    }
   }
  ],
- "general": {
-  "imagen": "assets/mapa/general.webp",
-  "ancho": 768,
-  "alto": 1376,
-  "rotulos": [
-   {
-    "texto": "Mar Negro",
-    "x": 0.52,
-    "y": 0.045,
-    "agua": true
-   },
-   {
-    "texto": "Asia Menor",
-    "x": 0.42,
-    "y": 0.19,
-    "agua": false
-   },
-   {
-    "texto": "Mar Mediterráneo",
-    "x": 0.22,
-    "y": 0.47,
-    "agua": true
-   },
-   {
-    "texto": "Mesopotamia",
-    "x": 0.83,
-    "y": 0.27,
-    "agua": false
-   },
-   {
-    "texto": "Egipto",
-    "x": 0.17,
-    "y": 0.75,
-    "agua": false
-   },
-   {
-    "texto": "Río Nilo",
-    "x": 0.27,
-    "y": 0.86,
-    "agua": true
-   },
-   {
-    "texto": "Arabia",
-    "x": 0.78,
-    "y": 0.72,
-    "agua": false
-   },
-   {
-    "texto": "Mar Rojo",
-    "x": 0.63,
-    "y": 0.9,
-    "agua": true
-   }
-  ]
+ "mapas": {
+  "general": {
+   "imagen": "assets/mapa/general.webp",
+   "ancho": 941,
+   "alto": 1672,
+   "regiones": [
+    {
+     "id": "canaan",
+     "etiqueta": "Canaán",
+     "x": 0.4676,
+     "y": 0.314,
+     "lado": "right",
+     "abre": "canaan",
+     "zonas": [
+      "jerico",
+      "david",
+      "belen",
+      "galilea",
+      "pascua"
+     ]
+    }
+   ],
+   "rotulos": [
+    {
+     "texto": "Mar Negro",
+     "x": 0.36,
+     "y": 0.025,
+     "agua": true
+    },
+    {
+     "texto": "Asia Menor",
+     "x": 0.33,
+     "y": 0.1,
+     "agua": false
+    },
+    {
+     "texto": "Mar Mediterráneo",
+     "x": 0.2,
+     "y": 0.33,
+     "agua": true
+    },
+    {
+     "texto": "Mesopotamia",
+     "x": 0.72,
+     "y": 0.26,
+     "agua": false
+    },
+    {
+     "texto": "Egipto",
+     "x": 0.14,
+     "y": 0.54,
+     "agua": false
+    },
+    {
+     "texto": "Río Nilo",
+     "x": 0.14,
+     "y": 0.8,
+     "agua": true
+    },
+    {
+     "texto": "Arabia",
+     "x": 0.76,
+     "y": 0.62,
+     "agua": false
+    },
+    {
+     "texto": "Mar Rojo",
+     "x": 0.56,
+     "y": 0.78,
+     "agua": true
+    }
+   ]
+  },
+  "canaan": {
+   "imagen": "assets/mapa/canaan.webp",
+   "ancho": 941,
+   "alto": 1672,
+   "regiones": [],
+   "rotulos": [
+    {
+     "texto": "Mar Mediterráneo",
+     "x": 0.16,
+     "y": 0.3,
+     "agua": true
+    },
+    {
+     "texto": "Río Jordán",
+     "x": 0.85,
+     "y": 0.47,
+     "agua": true
+    },
+    {
+     "texto": "Mar Muerto",
+     "x": 0.73,
+     "y": 0.8,
+     "agua": true
+    },
+    {
+     "texto": "Desierto de Judea",
+     "x": 0.4,
+     "y": 0.86,
+     "agua": false
+    }
+   ]
+  }
  }
 }
