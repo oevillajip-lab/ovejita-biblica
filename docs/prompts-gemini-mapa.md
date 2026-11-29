@@ -179,22 +179,40 @@ Adjuntar la imagen que salió (sin la de referencia) y pedir:
 Edita esta imagen: borra TODOS los textos, letras y números y rellena esos lugares con el mismo fondo de alrededor (agua, tierra o montaña), sin cambiar nada más del mapa.
 ```
 
-## Mapa ampliado de Canaán
+## Mapa ampliado de Canaán (estilo mapa normal)
 
-Se abre al tocar Canaán en el mapa general. Adjuntar `estilo-para-gemini.jpg` y el mapa general (`app/assets/mapa/referencia/00-general-original.jpg`) para que combinen.
+Sin imágenes adjuntas. Mapa geográfico normal a color, con íconos pequeños solo en los lugares del juego.
 
 ```
 IMPORTANTE: es un MAPA MUDO. No escribas ninguna palabra, letra ni número en ninguna parte de la imagen.
 
-Con el mismo estilo y los mismos colores de los mapas adjuntos (cartoon tierno, contorno marrón oscuro grueso, colores pastel suaves), dibuja un mapa AMPLIADO de la tierra de Canaán en tiempos de la Biblia, como si hiciéramos zoom en el mapa general. Formato VERTICAL 9:16, máxima resolución, vista desde arriba, norte arriba, sin marco.
-Geografía: a la izquierda la costa del mar Mediterráneo con olitas; arriba al centro el mar de Galilea (lago con forma de arpa); el río Jordán baja serpenteando desde el lago hasta el mar Muerto, que está abajo a la derecha (lago alargado); a la derecha del Jordán, colinas y desierto; en el centro, colinas verdes y olivares.
-Dibujitos grandes y bien separados entre sí, en su lugar real:
-- Junto al mar de Galilea: barcas de pescadores con redes y un pueblito en la orilla.
-- Junto al Jordán, al norte del mar Muerto: la ciudad de Jericó con murallas caídas y palmeras.
-- En el centro, al oeste del mar Muerto: Jerusalén con murallas y un templo antiguo rectangular con columnas y detalles dorados (sin cúpulas).
-- Justo afuera de las murallas de Jerusalén: una colina pequeña con una cruz de madera vacía y una tumba en la roca abierta con la piedra corrida y luz suave.
-- Al sur de Jerusalén: Belén, pueblito de casas blancas con un establo y una estrella encima, y campos con ovejas de los pastores.
-Deja mucho espacio libre alrededor de cada dibujito para poner encima círculos y nombres.
+Dibuja un mapa geográfico a color de la tierra de Canaán (Israel en tiempos de Jesús), como un mapa de atlas escolar ilustrado: relieve sombreado suave, colores naturales y agradables (verdes en valles y llanuras, ocres y beige en desiertos, marrones claros en montañas, azul en mares, lagos y ríos). Formato VERTICAL 9:16, máxima resolución, vista desde arriba, norte arriba, sin marco y ocupando toda la imagen.
+Geografía real y proporciones correctas:
+- A la izquierda la costa del mar Mediterráneo, recta y en diagonal suave.
+- Arriba, un solo lago: el mar de Galilea, con forma de arpa.
+- El río Jordán sale del extremo sur del mar de Galilea y baja serpenteando hacia el sur hasta el mar Muerto.
+- Abajo a la derecha, el mar Muerto, lago largo y angosto.
+- Entre la costa y el Jordán, montañas y colinas verdes; al este del Jordán, mesetas y desierto; al sur, el desierto de Judea.
+Solo 5 íconos pequeños, ilustrados con contorno marrón y colores alegres, en su lugar real y bien separados:
+1) Barcas de pescadores con redes DENTRO del mar de Galilea.
+2) Jericó: murallas caídas con palmeras, al OESTE del río Jordán, pegada al río y un poco al norte del mar Muerto.
+3) Jerusalén: ciudad amurallada con un templo antiguo rectangular con columnas y detalles dorados (sin cúpulas), en las montañas, al oeste del extremo norte del mar Muerto.
+4) Justo afuera de las murallas de Jerusalén: una colina pequeña con una cruz de madera vacía y una tumba abierta con la piedra corrida.
+5) Belén: unas casitas blancas con un establo y una estrella, a poca distancia al sur de Jerusalén.
+Todo lo demás es solo mapa (relieve, ríos, costas), sin más dibujos.
 
-Repito: SIN textos, SIN letras, SIN números, SIN caminos ni líneas de recorrido, SIN personas, SIN la oveja.
+Repito: SIN textos, SIN letras, SIN números, SIN caminos ni líneas, SIN fronteras, SIN rosa de los vientos, SIN escala, SIN personas, SIN animales grandes.
+```
+
+## Mapa general (estilo mapa normal, opcional, para que combine con el de Canaán)
+
+```
+IMPORTANTE: es un MAPA MUDO. No escribas ninguna palabra, letra ni número en ninguna parte de la imagen.
+
+Dibuja un mapa geográfico a color de las tierras de la Biblia, como un mapa de atlas escolar ilustrado: relieve sombreado suave, colores naturales y agradables (verdes en valles, ocres y beige en desiertos, marrones claros en montañas, azul en mares y ríos). Formato VERTICAL 9:16, máxima resolución, vista desde arriba, norte arriba, sin marco y ocupando toda la imagen.
+Geografía real y proporciones correctas: arriba la costa sur del mar Negro y la península de Asia Menor; arriba a la derecha los montes de Ararat con nieve y un borde del mar Caspio; a la izquierda el mar Mediterráneo oriental con Chipre y, en el borde, Grecia y Creta; en el centro la costa de Canaán con el mar de Galilea, el río Jordán y el mar Muerto; a la derecha los ríos Tigris y Éufrates hasta el golfo Pérsico abajo a la derecha; abajo a la izquierda Egipto con el río Nilo y su delta; abajo al centro la península del Sinaí entre el golfo de Suez y el golfo de Aqaba, y el mar Rojo; abajo a la derecha el desierto de Arabia.
+Solo estos íconos pequeños, ilustrados con contorno marrón y colores alegres, en su lugar real: un árbol grande en un jardín entre el Tigris y el Éufrates; el arca de Noé en los montes de Ararat; dos tiendas y un camello en Ur, junto al golfo Pérsico; pirámides junto al Nilo; una montaña con una nube luminosa en el sur del Sinaí; un oasis con palmeras en el norte del Sinaí; una ciudad amurallada pequeña con un templo dorado en Canaán (representa toda la región); un barco de vela en el Mediterráneo.
+Todo lo demás es solo mapa, sin más dibujos.
+
+Repito: SIN textos, SIN letras, SIN números, SIN caminos ni líneas, SIN fronteras, SIN rosa de los vientos, SIN escala, SIN personas.
 ```
