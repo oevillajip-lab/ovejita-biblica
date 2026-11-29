@@ -1,0 +1,349 @@
+{
+ "lugares": [
+  {
+   "id": "cabeza",
+   "nombre": "Cabeza"
+  },
+  {
+   "id": "ojos",
+   "nombre": "Ojos"
+  },
+  {
+   "id": "cuello",
+   "nombre": "Cuello"
+  },
+  {
+   "id": "cuerpo",
+   "nombre": "Ropa"
+  },
+  {
+   "id": "espalda",
+   "nombre": "Espalda"
+  },
+  {
+   "id": "mano",
+   "nombre": "Mano"
+  }
+ ],
+ "accesorios": [
+  {
+   "id": "gorro-ovi",
+   "nombre": "Gorrito OVI",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorro-ovi.png",
+   "ancho": 541,
+   "alto": 498,
+   "x": 450,
+   "y": 120,
+   "w": 500
+  },
+  {
+   "id": "gorro-lana",
+   "nombre": "Gorro de lana",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorro-lana.png",
+   "ancho": 529,
+   "alto": 549,
+   "x": 450,
+   "y": 150,
+   "w": 540
+  },
+  {
+   "id": "sombrero-explorador",
+   "nombre": "Sombrero de explorador",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/sombrero-explorador.png",
+   "ancho": 685,
+   "alto": 313,
+   "x": 450,
+   "y": 200,
+   "w": 700
+  },
+  {
+   "id": "sombrero-paja",
+   "nombre": "Sombrero de paja",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/sombrero-paja.png",
+   "ancho": 689,
+   "alto": 381,
+   "x": 450,
+   "y": 215,
+   "w": 740
+  },
+  {
+   "id": "gorra",
+   "nombre": "Gorra",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorra.png",
+   "ancho": 574,
+   "alto": 393,
+   "x": 470,
+   "y": 195,
+   "w": 600
+  },
+  {
+   "id": "corona",
+   "nombre": "Corona",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/corona.png",
+   "ancho": 445,
+   "alto": 305,
+   "x": 450,
+   "y": 105,
+   "w": 300
+  },
+  {
+   "id": "flores",
+   "nombre": "Corona de flores",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/flores.png",
+   "ancho": 559,
+   "alto": 288,
+   "x": 450,
+   "y": 165,
+   "w": 580
+  },
+  {
+   "id": "flores-2",
+   "nombre": "Corona de flores rosada",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/flores-2.png",
+   "ancho": 552,
+   "alto": 255,
+   "x": 450,
+   "y": 165,
+   "w": 580
+  },
+  {
+   "id": "panuelo-pastor",
+   "nombre": "Pañuelo de pastor",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/panuelo-pastor.png",
+   "ancho": 635,
+   "alto": 592,
+   "x": 450,
+   "y": 420,
+   "w": 820
+  },
+  {
+   "id": "gafas-sol",
+   "nombre": "Gafas de sol",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/gafas-sol.png",
+   "ancho": 814,
+   "alto": 347,
+   "x": 450,
+   "y": 440,
+   "w": 520
+  },
+  {
+   "id": "gafas-aviador",
+   "nombre": "Gafas de aviador",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/gafas-aviador.png",
+   "ancho": 815,
+   "alto": 323,
+   "x": 450,
+   "y": 440,
+   "w": 540
+  },
+  {
+   "id": "gafas-estrella",
+   "nombre": "Gafas de estrella",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/gafas-estrella.png",
+   "ancho": 822,
+   "alto": 397,
+   "x": 450,
+   "y": 440,
+   "w": 560
+  },
+  {
+   "id": "gafas-corazon",
+   "nombre": "Gafas de corazón",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/gafas-corazon.png",
+   "ancho": 789,
+   "alto": 336,
+   "x": 450,
+   "y": 440,
+   "w": 540
+  },
+  {
+   "id": "lentes-lectura",
+   "nombre": "Lentes de lectura",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/lentes-lectura.png",
+   "ancho": 828,
+   "alto": 310,
+   "x": 450,
+   "y": 440,
+   "w": 520
+  },
+  {
+   "id": "antiparras",
+   "nombre": "Antiparras",
+   "lugar": "ojos",
+   "imagen": "assets/accesorios/ojos/antiparras.png",
+   "ancho": 821,
+   "alto": 382,
+   "x": 450,
+   "y": 440,
+   "w": 560
+  },
+  {
+   "id": "bufanda-rayas",
+   "nombre": "Bufanda a rayas",
+   "lugar": "cuello",
+   "imagen": "assets/accesorios/cuello/bufanda-rayas.png",
+   "ancho": 564,
+   "alto": 559,
+   "x": 455,
+   "y": 790,
+   "w": 360
+  },
+  {
+   "id": "bufanda-verde",
+   "nombre": "Bufanda de lana",
+   "lugar": "cuello",
+   "imagen": "assets/accesorios/cuello/bufanda-verde.png",
+   "ancho": 481,
+   "alto": 562,
+   "x": 455,
+   "y": 800,
+   "w": 330
+  },
+  {
+   "id": "panuelo-explorador",
+   "nombre": "Pañuelo de explorador",
+   "lugar": "cuello",
+   "imagen": "assets/accesorios/cuello/panuelo-explorador.png",
+   "ancho": 517,
+   "alto": 413,
+   "x": 455,
+   "y": 735,
+   "w": 300
+  },
+  {
+   "id": "chaqueta",
+   "nombre": "Chaqueta",
+   "lugar": "cuerpo",
+   "imagen": "assets/accesorios/cuerpo/chaqueta.png",
+   "ancho": 524,
+   "alto": 487,
+   "x": 462,
+   "y": 850,
+   "w": 540
+  },
+  {
+   "id": "chaleco",
+   "nombre": "Chaleco de explorador",
+   "lugar": "cuerpo",
+   "imagen": "assets/accesorios/cuerpo/chaleco.png",
+   "ancho": 477,
+   "alto": 502,
+   "x": 462,
+   "y": 830,
+   "w": 540
+  },
+  {
+   "id": "capa",
+   "nombre": "Capa",
+   "lugar": "espalda",
+   "imagen": "assets/accesorios/espalda/capa.png",
+   "ancho": 776,
+   "alto": 525,
+   "x": 462,
+   "y": 820,
+   "w": 720
+  },
+  {
+   "id": "mochila",
+   "nombre": "Mochila de viaje",
+   "lugar": "espalda",
+   "imagen": "assets/accesorios/espalda/mochila.png",
+   "ancho": 511,
+   "alto": 571,
+   "x": 700,
+   "y": 780,
+   "w": 320
+  },
+  {
+   "id": "banderita",
+   "nombre": "Banderita",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/banderita.png",
+   "ancho": 351,
+   "alto": 486,
+   "x": 850,
+   "y": 780,
+   "w": 170
+  },
+  {
+   "id": "mapa-enrollado",
+   "nombre": "Mapa enrollado",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/mapa-enrollado.png",
+   "ancho": 616,
+   "alto": 377,
+   "x": 830,
+   "y": 880,
+   "w": 230
+  },
+  {
+   "id": "mapa",
+   "nombre": "Mapa abierto",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/mapa.png",
+   "ancho": 734,
+   "alto": 527,
+   "x": 820,
+   "y": 880,
+   "w": 300
+  },
+  {
+   "id": "lampara",
+   "nombre": "Lámpara de aceite",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/lampara.png",
+   "ancho": 558,
+   "alto": 296,
+   "x": 830,
+   "y": 900,
+   "w": 230
+  },
+  {
+   "id": "cantimplora",
+   "nombre": "Cantimplora",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/cantimplora.png",
+   "ancho": 579,
+   "alto": 440,
+   "x": 820,
+   "y": 900,
+   "w": 190
+  },
+  {
+   "id": "pergamino",
+   "nombre": "Pergamino",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/pergamino.png",
+   "ancho": 328,
+   "alto": 547,
+   "x": 840,
+   "y": 870,
+   "w": 130
+  },
+  {
+   "id": "cayado",
+   "nombre": "Cayado de pastor",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/cayado.png",
+   "ancho": 523,
+   "alto": 1690,
+   "x": 860,
+   "y": 760,
+   "w": 130
+  }
+ ]
+}

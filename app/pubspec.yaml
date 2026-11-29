@@ -37,6 +37,13 @@ flutter:
     - assets/branding/logo.png
     - assets/biblia/vbl/
     - assets/mapa/
+    - assets/accesorios/
+    - assets/accesorios/cabeza/
+    - assets/accesorios/ojos/
+    - assets/accesorios/cuello/
+    - assets/accesorios/cuerpo/
+    - assets/accesorios/espalda/
+    - assets/accesorios/mano/
     - assets/mapa/zonas/
 
   fonts:

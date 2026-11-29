@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/accessories/accessory_catalog.dart';
 import '../../../core/ui/game_image.dart';
 
 import '../../../core/mascot/mascot_mood.dart';
@@ -20,7 +21,11 @@ class SheepPuppet extends StatefulWidget {
     this.mood = MascotMood.idle,
     this.talking = false,
     this.width = 180,
+    this.accessories = const {},
   });
+
+  /// Accesorios puestos: { lugar: id }.
+  final Map<String, String> accessories;
 
   final String characterId;
   final MascotMood mood;
@@ -65,7 +70,7 @@ class _SheepPuppetState extends State<SheepPuppet>
     super.initState();
     _breathe = AnimationController(vsync: this);
     _bounce = AnimationController(vsync: this);
-    _rig = PuppetRig.load(widget.characterId);
+    _rig = _loadAll(widget.characterId);
     _applyMood();
     _scheduleBlink();
   }
@@ -74,7 +79,7 @@ class _SheepPuppetState extends State<SheepPuppet>
   void didUpdateWidget(SheepPuppet old) {
     super.didUpdateWidget(old);
     if (old.characterId != widget.characterId) {
-      _rig = PuppetRig.load(widget.characterId);
+      _rig = _loadAll(widget.characterId);
       _precached = false;
     }
     if (old.mood != widget.mood || old.talking != widget.talking) _applyMood();
@@ -168,6 +173,33 @@ class _SheepPuppetState extends State<SheepPuppet>
     );
   }
 
+  /// Carga el personaje y, de paso, el catálogo de accesorios.
+  static Future<PuppetRig> _loadAll(String id) async {
+    final results = await Future.wait([
+      PuppetRig.load(id),
+      AccessoryCatalog.load(),
+    ]);
+    return results.first as PuppetRig;
+  }
+
+  /// Accesorios puestos que hay que dibujar en un lugar.
+  List<Widget> _accessories(bool Function(Accessory a) where) {
+    final catalog = AccessoryCatalog.cached;
+    if (catalog == null || widget.accessories.isEmpty) return const [];
+    return [
+      for (final id in widget.accessories.values)
+        if (catalog.byId(id) case final a? when where(a))
+          Positioned.fromRect(
+            rect: Rect.fromCenter(
+              center: Offset(a.x, a.y),
+              width: a.w,
+              height: a.w * a.height / a.width,
+            ),
+            child: _img(a.image),
+          ),
+    ];
+  }
+
   Widget _buildFrame(PuppetRig rig) {
     final look = _look;
     final breath = math.sin(_breathe.value * 2 * math.pi);
@@ -177,8 +209,16 @@ class _SheepPuppetState extends State<SheepPuppet>
     final lower = <Widget>[];
     final upper = <Widget>[];
 
+    var behindAdded = false;
     for (final layer in rig.layers) {
       if (layer.onlyFor != null && layer.onlyFor != rig.characterId) continue;
+      final isLowerLayer =
+          layer.id == 'sombra' || layer.id.startsWith('pierna');
+      if (!isLowerLayer && !behindAdded) {
+        // Mochila y capa van detrás de brazos y cuerpo.
+        upper.addAll(_accessories((a) => a.behind));
+        behindAdded = true;
+      }
       final isLower = layer.id == 'sombra' || layer.id.startsWith('pierna');
       Widget child;
 
@@ -231,6 +271,13 @@ class _SheepPuppetState extends State<SheepPuppet>
       (isLower ? lower : upper).add(
         Positioned.fromRect(rect: layer.rect, child: child),
       );
+      // La ropa va sobre el cuerpo, debajo de la cabeza.
+      if (layer.id == 'cuerpo-lana') {
+        upper.addAll(_accessories((a) => a.slot == 'cuerpo'));
+      }
+      if (layer.id == 'cabeza') {
+        upper.addAll(_accessories((a) => a.slot == 'cuello'));
+      }
     }
 
     // Cara.
@@ -266,6 +313,10 @@ class _SheepPuppetState extends State<SheepPuppet>
     upper.add(
       _facePart(rig, rig.mouthAsset(mouth), rig.mouthSizes[mouth], rig.mouth),
     );
+
+    // Gafas, sombreros y lo que lleva en la mano, encima de todo.
+    upper.addAll(_accessories((a) => a.slot == 'ojos'));
+    upper.addAll(_accessories((a) => a.slot == 'cabeza' || a.slot == 'mano'));
 
     // Símbolo flotante: sube y baja; el "Zzz" además se desvanece al subir.
     final symbol = look.symbol;

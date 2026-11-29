@@ -16,6 +16,7 @@ import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
 import '../achievements/achievements_screen.dart';
+import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
 import '../profile/profile_screen.dart';
@@ -101,6 +102,58 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Gestos de la ovejita: se elige uno para verlo (opcional).
+  Future<void> _showMoods() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Gestos de tu ovejita',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final mood in MascotMood.values)
+                    ActionChip(
+                      label: Text(mood.label),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _setMoodFor(mood, const Duration(seconds: 4));
+                      },
+                    ),
+                  ActionChip(
+                    label: const Text('Hablar'),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      setState(() => _talking = true);
+                      Timer(const Duration(seconds: 3), () {
+                        if (mounted) setState(() => _talking = false);
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -181,22 +234,48 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  Center(
-                    child: GestureDetector(
-                      onTap: () => _setMoodFor(
-                        MascotMood.happy,
-                        const Duration(seconds: 2),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Column(
+                        children: [
+                          _SideButton(
+                            icon: Icons.checkroom_rounded,
+                            label: 'Armario',
+                            color: PlayfulColors.purple,
+                            onTap: () => _open(const WardrobeScreen()),
+                          ),
+                          const SizedBox(height: 14),
+                          _SideButton(
+                            icon: Icons.mood_rounded,
+                            label: 'Gestos',
+                            color: PlayfulColors.orange,
+                            onTap: _showMoods,
+                          ),
+                        ],
                       ),
-                      child: MascotAvatar(
-                        characterId: mascot.characterId,
-                        mood: _mood ?? _restingMood(mascot),
-                        talking: _talking,
-                        size: box.maxWidth * 0.5,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () => _setMoodFor(
+                                MascotMood.happy,
+                                const Duration(seconds: 2),
+                              ),
+                              child: MascotAvatar(
+                                characterId: mascot.characterId,
+                                mood: _mood ?? _restingMood(mascot),
+                                talking: _talking,
+                                accessories: mascot.equippedAccessories,
+                                size: box.maxWidth * 0.48,
+                              ),
+                            ),
+                            _NameTag(name: mascot.name, playful: playful),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                  Center(
-                    child: _NameTag(name: mascot.name, playful: playful),
+                      const SizedBox(width: 60),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   _BellyCard(
@@ -328,41 +407,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  // Prueba de expresiones (temporal, para ver todas las animaciones).
-                  Card(
-                    color: Colors.white,
-                    child: ExpansionTile(
-                      title: const Text(
-                        'Probar expresiones',
-                        style: TextStyle(color: AppColors.textPrimary),
-                      ),
-                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final mood in MascotMood.values)
-                              ChoiceChip(
-                                label: Text(mood.label),
-                                selected: _mood == mood,
-                                selectedColor: AppColors.goldSoft,
-                                onSelected: (_) {
-                                  _moodTimer?.cancel();
-                                  setState(() => _mood = mood);
-                                },
-                              ),
-                            FilterChip(
-                              label: const Text('Hablar'),
-                              selected: _talking,
-                              selectedColor: AppColors.goldSoft,
-                              onSelected: (v) => setState(() => _talking = v),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -688,19 +732,19 @@ class _NameTag extends StatelessWidget {
     if (!playful) {
       return Text(
         name,
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
       );
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-      decoration: _cardDecoration(true, radius: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      decoration: _cardDecoration(true, radius: 14),
       child: Text(
         name,
         style: const TextStyle(
-          fontSize: 22,
+          fontSize: 15,
           fontWeight: FontWeight.w700,
           color: PlayfulColors.outline,
         ),
@@ -789,6 +833,70 @@ class _ModeTile extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón redondo al costado de la ovejita (Armario, Gestos...).
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: playful ? color : Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+                  width: playful ? 3 : 1,
+                ),
+              ),
+              child: Icon(
+                icon,
+                color: playful ? Colors.white : AppColors.gold,
+                size: 26,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ],

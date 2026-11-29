@@ -26,14 +26,17 @@ class MascotRepository {
     return Mascot.fromRow(row);
   }
 
-  /// Cambia solo lo que el jugador puede editar: nombre y accesorios.
+  /// Cambia solo lo que el jugador puede editar: nombre, personaje
+  /// (ovejita u ovejito) y accesorios.
   Future<Mascot> updateLook({
     required String userId,
     String? name,
+    String? characterId,
     Map<String, String>? equippedAccessories,
   }) async {
     final changes = <String, dynamic>{
       'name': ?name,
+      'character_id': ?characterId,
       'equipped_accessories': ?equippedAccessories,
     };
     final row = await _client

@@ -141,6 +141,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cambia el personaje (ovejita u ovejito) y/o los accesorios puestos.
+  Future<void> updateMascotLook({
+    String? characterId,
+    Map<String, String>? accessories,
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    _mascot = await _mascots.updateLook(
+      userId: user.id,
+      characterId: characterId,
+      equippedAccessories: accessories,
+    );
+    notifyListeners();
+  }
+
   /// Para capturas y pruebas: carga un jugador sin hablar con el servidor.
   @visibleForTesting
   void debugSeed({required PlayerProfile profile, required Mascot mascot}) {
@@ -156,6 +171,7 @@ class AppState extends ChangeNotifier {
     final user = auth.currentUser;
     if (user == null) return;
     try {
+      unawaited(loadMapProgress());
       final results = await Future.wait([
         _client
             .from('wallets')
@@ -170,6 +186,59 @@ class AppState extends ChangeNotifier {
       ]);
       applyTotals({...?results[0], ...?results[1]});
     } catch (_) {}
+  }
+
+  Map<int, int> _mapStars = const {};
+
+  /// Estrellas ganadas en cada parada del mapa (índice → 1 a 3).
+  Map<int, int> get mapStars => _mapStars;
+
+  /// Lee del servidor el avance del mapa. El número de paradas hechas se
+  /// guarda también en el teléfono para mostrarlo sin conexión.
+  Future<void> loadMapProgress() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    try {
+      final row = await _client
+          .from('map_progress')
+          .select('stops_done, stars')
+          .eq('user_id', user.id)
+          .maybeSingle();
+      if (row == null) return;
+      _applyMap(row);
+    } catch (_) {}
+  }
+
+  void _applyMap(Map<String, dynamic> row) {
+    final done = (row['stops_done'] as num?)?.toInt();
+    if (done != null) preferences.setMapStopsDone(done);
+    final stars = row['stars'];
+    if (stars is Map) {
+      _mapStars = {
+        for (final e in stars.entries)
+          int.parse(e.key.toString()): (e.value as num).toInt(),
+      };
+    }
+    notifyListeners();
+  }
+
+  /// Avisa al servidor que se terminó una parada. Devuelve la respuesta (con
+  /// premios y totales) o null si no se pudo.
+  Future<Map<String, dynamic>?> completeStop(int index, int stars) async {
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc(
+          'complete_stop',
+          params: {'stop_index': index, 'earned_stars': stars},
+        ) as Map,
+      );
+      if (data['ok'] != true) return null;
+      _applyMap(data);
+      applyTotals(data);
+      return data;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Le da una espiga a la ovejita. Devuelve un mensaje si no se pudo.

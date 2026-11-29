@@ -12,7 +12,11 @@ class MascotAvatar extends StatelessWidget {
     this.mood = MascotMood.idle,
     this.talking = false,
     this.size = 180,
+    this.accessories = const {},
   });
+
+  /// Accesorios puestos: { lugar: id } (por ejemplo { "cabeza": "gorro-ovi" }).
+  final Map<String, String> accessories;
 
   /// 'ovejita' u 'ovejito'.
   final String characterId;
@@ -29,6 +33,7 @@ class MascotAvatar extends StatelessWidget {
       mood: mood,
       talking: talking,
       width: size,
+      accessories: accessories,
     );
   }
 }
