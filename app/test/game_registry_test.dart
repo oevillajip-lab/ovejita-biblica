@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ovejita_biblica/core/currency/currency_definition.dart';
+import 'package:ovejita_biblica/core/economy/economy_names.dart';
 import 'package:ovejita_biblica/core/config/remote_config.dart';
 import 'package:ovejita_biblica/core/modules/game_registry.dart';
 import 'package:ovejita_biblica/core/profile/age_group.dart';
@@ -16,7 +16,7 @@ void main() {
   test('un juego apagado en el servidor no aparece', () {
     const config = RemoteConfig(
       mainCharacterId: 'ovejita',
-      currency: CurrencyDefinition.pasos,
+      economy: EconomyNames.defaults,
       features: {},
       games: {
         'memoria': RemoteGameEntry(

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/scene_text.dart';
 
 /// Un logro del camino. Solo se muestra: los premios (Pasos) los da siempre
 /// el servidor, nunca esta pantalla.
@@ -92,7 +93,14 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         .select('answered, correct, best_streak, steps_earned_total')
         .eq('user_id', user.id)
         .maybeSingle();
-    return TriviaStats.fromJson(row);
+    final stats = TriviaStats.fromJson(row);
+    // Los logros de Pasos cuentan todos los Pasos (trivia y misiones).
+    return TriviaStats(
+      answered: stats.answered,
+      correct: stats.correct,
+      bestStreak: stats.bestStreak,
+      stepsTotal: state.steps,
+    );
   }
 
   @override
@@ -115,8 +123,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     final stats = snap.data ?? const TriviaStats();
                     return _Path(
                       stats: stats,
-                      balance: state.balance,
-                      currency: state.config.currency.name,
+                      balance: state.talentos,
+                      currency: state.config.economy.coins,
+                      levelName: state.levelName,
+                      stepsName: state.config.economy.steps,
                       level: state.level,
                     );
                   },
@@ -135,6 +145,8 @@ class _Path extends StatelessWidget {
     required this.stats,
     required this.balance,
     required this.currency,
+    required this.levelName,
+    required this.stepsName,
     required this.level,
   });
 
@@ -142,6 +154,8 @@ class _Path extends StatelessWidget {
   final PlayerLevel level;
   final int balance;
   final String currency;
+  final String levelName;
+  final String stepsName;
 
   @override
   Widget build(BuildContext context) {
@@ -154,23 +168,15 @@ class _Path extends StatelessWidget {
       children: [
         _Summary(
           items: [
-            ('${level.level}', 'Nivel'),
-            ('${level.points}', 'Puntos'),
+            ('${level.level}', levelName),
+            ('${level.steps}', stepsName),
             ('$balance', currency),
             ('${stats.bestStreak}', 'Mejor racha'),
           ],
           playful: playful,
         ),
         const SizedBox(height: 10),
-        Text(
-          '$done de ${achievements.length} logros',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            color: playful ? PlayfulColors.outline : AppColors.textPrimary,
-          ),
-        ),
+        SceneText('$done de ${achievements.length} logros', fontSize: 20),
         const SizedBox(height: 8),
         for (var i = 0; i < achievements.length; i++)
           _Node(

@@ -28,27 +28,23 @@ class TriviaAnswer {
     required this.correct,
     required this.correctIndex,
     required this.stepsAwarded,
-    required this.balance,
-    this.pointsAwarded = 0,
-    this.points,
     this.streak = 0,
+    this.totals = const {},
     this.explanation,
     this.reference,
   });
 
   final bool correct;
   final int correctIndex;
+
+  /// Pasos (experiencia) ganados con esta respuesta.
   final int stepsAwarded;
-  final int balance;
-
-  /// Puntos de experiencia ganados con esta respuesta.
-  final int pointsAwarded;
-
-  /// Puntos totales del jugador (null si el servidor aún no los envía).
-  final int? points;
 
   /// Aciertos seguidos.
   final int streak;
+
+  /// Totales del jugador después de responder (`steps`, `espigas`, `talentos`).
+  final Map<String, dynamic> totals;
   final String? explanation;
   final String? reference;
 
@@ -56,10 +52,11 @@ class TriviaAnswer {
     correct: json['correct'] == true,
     correctIndex: (json['correct_index'] as num).toInt(),
     stepsAwarded: (json['steps_awarded'] as num?)?.toInt() ?? 0,
-    balance: (json['balance'] as num?)?.toInt() ?? 0,
-    pointsAwarded: (json['points_awarded'] as num?)?.toInt() ?? 0,
-    points: (json['points'] as num?)?.toInt(),
     streak: (json['streak'] as num?)?.toInt() ?? 0,
+    totals: {
+      for (final k in const ['steps', 'espigas', 'talentos'])
+        if (json[k] != null) k: json[k],
+    },
     explanation: json['explanation'] as String?,
     reference: json['reference'] as String?,
   );

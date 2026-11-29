@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../currency/currency_definition.dart';
+import '../economy/economy_names.dart';
 import '../profile/age_group.dart';
 
 /// Estado de un minijuego según el servidor (tabla `games`).
@@ -37,13 +37,15 @@ class RemoteGameEntry {
 class RemoteConfig {
   const RemoteConfig({
     required this.mainCharacterId,
-    required this.currency,
+    required this.economy,
     required this.features,
     required this.games,
   });
 
   final String mainCharacterId;
-  final CurrencyDefinition currency;
+
+  /// Nombres de Pasos, Espigas, Talentos y niveles.
+  final EconomyNames economy;
   final Map<String, bool> features;
   final Map<String, RemoteGameEntry> games;
 
@@ -52,7 +54,7 @@ class RemoteConfig {
   /// Valores usados si no hay conexión o el servidor no responde.
   static const defaults = RemoteConfig(
     mainCharacterId: 'ovejita',
-    currency: CurrencyDefinition.pasos,
+    economy: EconomyNames.defaults,
     features: {
       'story_map': true,
       'daily_challenge': true,
@@ -99,11 +101,9 @@ class RemoteConfigService {
         mainCharacterId:
             values['main_character'] as String? ??
             RemoteConfig.defaults.mainCharacterId,
-        currency: values['currency'] is Map<String, dynamic>
-            ? CurrencyDefinition.fromJson(
-                values['currency'] as Map<String, dynamic>,
-              )
-            : RemoteConfig.defaults.currency,
+        economy: values['economy'] is Map<String, dynamic>
+            ? EconomyNames.fromJson(values['economy'] as Map<String, dynamic>)
+            : RemoteConfig.defaults.economy,
         features: features,
         games: {
           for (final row in gameRows)

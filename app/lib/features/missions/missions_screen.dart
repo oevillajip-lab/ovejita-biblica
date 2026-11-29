@@ -1,0 +1,251 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/rewards.dart';
+import '../../core/ui/scene_text.dart';
+import 'missions_repository.dart';
+
+/// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
+/// cobran Pasos, Espigas y Talentos.
+class MissionsScreen extends StatefulWidget {
+  const MissionsScreen({super.key});
+
+  @override
+  State<MissionsScreen> createState() => _MissionsScreenState();
+}
+
+class _MissionsScreenState extends State<MissionsScreen> {
+  MissionsRepository? _repo;
+  List<DailyMission>? _missions;
+  bool _error = false;
+  String? _claiming;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_repo == null) {
+      _repo = MissionsRepository(AppScope.of(context).client);
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = false);
+    try {
+      final list = await _repo!.today();
+      if (mounted) setState(() => _missions = list);
+    } catch (_) {
+      if (mounted) setState(() => _error = true);
+    }
+  }
+
+  Future<void> _claim(DailyMission m) async {
+    setState(() => _claiming = m.id);
+    try {
+      final data = await _repo!.claim(m.id);
+      if (!mounted) return;
+      if (data == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo cobrar. Intenta de nuevo.')),
+        );
+      } else {
+        final newLevel = AppScope.of(context).applyTotals(data);
+        await _load();
+        if (newLevel != null && mounted) await showLevelUp(context, newLevel);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No hay conexión. Intenta de nuevo.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _claiming = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final missions = _missions;
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Misiones del día', showHome: false),
+              Expanded(
+                child: _error
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SceneText(
+                                'No pude traer las misiones.\nRevisa tu conexión.',
+                              ),
+                              const SizedBox(height: 20),
+                              AppButton(
+                                label: 'Reintentar',
+                                color: PlayfulColors.green,
+                                onPressed: _load,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : missions == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                          children: [
+                            const SceneText(
+                              'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            const SizedBox(height: 16),
+                            if (missions.isEmpty)
+                              const SceneText(
+                                'Hoy no hay misiones. ¡Vuelve mañana!',
+                                fontSize: 18,
+                              ),
+                            for (final m in missions) ...[
+                              _MissionCard(
+                                mission: m,
+                                busy: _claiming == m.id,
+                                onClaim: () => _claim(m),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                          ],
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({
+    required this.mission,
+    required this.busy,
+    required this.onClaim,
+  });
+
+  final DailyMission mission;
+  final bool busy;
+  final VoidCallback onClaim;
+
+  IconData get _icon => switch (mission.kind) {
+    'feed' => Icons.restaurant_rounded,
+    'trivia_streak' => Icons.local_fire_department_rounded,
+    'trivia_correct' => Icons.check_circle_rounded,
+    _ => Icons.quiz_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final m = mission;
+    final accent = m.claimed
+        ? AppColors.textSecondary
+        : (playful ? PlayfulColors.orange : AppColors.gold);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        // Fondo claro y texto oscuro.
+        color: m.claimed ? const Color(0xFFF4F1EA) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(_icon, color: accent, size: 28),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  m.title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: m.claimed
+                        ? AppColors.textSecondary
+                        : AppColors.textPrimary,
+                    decoration: m.claimed ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ),
+              Text(
+                '${m.progress}/${m.goal}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: m.goal == 0 ? 0 : m.progress / m.goal,
+              minHeight: 10,
+              backgroundColor: const Color(0xFFEDE7DA),
+              color: m.done ? PlayfulColors.green : accent,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: RewardRow(
+                  steps: m.rewardSteps,
+                  espigas: m.rewardEspigas,
+                  talentos: m.rewardTalentos,
+                ),
+              ),
+              if (m.claimed)
+                const Text(
+                  '¡Cobrada!',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              else if (m.done)
+                SizedBox(
+                  width: 120,
+                  child: AppButton(
+                    label: 'Cobrar',
+                    compact: true,
+                    color: PlayfulColors.green,
+                    busy: busy,
+                    onPressed: onClaim,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

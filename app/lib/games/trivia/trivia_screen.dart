@@ -9,6 +9,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/scene_text.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'trivia_repository.dart';
 
@@ -46,7 +47,6 @@ class _TriviaScreenState extends State<TriviaScreen> {
   TriviaAnswer? _answer;
   int _correctCount = 0;
   int _stepsEarned = 0;
-  int _pointsEarned = 0;
   int _levelAtStart = 1;
   int _levelNow = 1;
   Timer? _timer;
@@ -76,7 +76,6 @@ class _TriviaScreenState extends State<TriviaScreen> {
       _index = 0;
       _correctCount = 0;
       _stepsEarned = 0;
-      _pointsEarned = 0;
       _levelAtStart = AppScope.of(context).level.level;
       _levelNow = _levelAtStart;
     });
@@ -126,14 +125,12 @@ class _TriviaScreenState extends State<TriviaScreen> {
       final result = await _repo!.answer(_questions[_index].id, choice);
       if (!mounted) return;
       final app = AppScope.of(context);
-      app.setBalance(result.balance);
-      if (result.points != null) app.setPoints(result.points!);
+      app.applyTotals(result.totals);
       setState(() {
         _answer = result;
         _phase = _Phase.answered;
         if (result.correct) _correctCount++;
         _stepsEarned += result.stepsAwarded;
-        _pointsEarned += result.pointsAwarded;
         _levelNow = app.level.level;
       });
     } catch (_) {
@@ -190,9 +187,9 @@ class _TriviaScreenState extends State<TriviaScreen> {
           correct: _correctCount,
           total: _questions.length,
           steps: _stepsEarned,
-          points: _pointsEarned,
           newLevel: _levelNow > _levelAtStart ? _levelNow : null,
-          currency: state.config.currency.name,
+          levelName: state.levelName,
+          stepsName: state.config.economy.steps,
           onAgain: _load,
         );
       case _Phase.asking:
@@ -208,7 +205,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
           chosen: _chosen,
           answer: _answer,
           sending: _phase == _Phase.sending,
-          currency: state.config.currency.name,
+          currency: state.config.economy.steps,
           onChoose: _choose,
           onNext: _next,
           isLast: _index + 1 >= _questions.length,
@@ -339,14 +336,7 @@ class _ProgressRow extends StatelessWidget {
     final urgent = seconds > 0 && secondsLeft <= 5 && !answered;
     return Row(
       children: [
-        Text(
-          '$number/$total',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            color: playful ? PlayfulColors.outline : AppColors.textPrimary,
-          ),
-        ),
+        SceneText('$number/$total', fontSize: 20),
         const SizedBox(width: 10),
         Expanded(
           child: Container(
@@ -615,15 +605,7 @@ class _Feedback extends StatelessWidget {
                       '+${answer.stepsAwarded} $currency',
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gold,
-                      ),
-                    ),
-                  if (answer.pointsAwarded > 0)
-                    Text(
-                      '+${answer.pointsAwarded} puntos',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: PlayfulColors.purple,
+                        color: Color(0xFF6A4BB8),
                       ),
                     ),
                 ],
@@ -664,21 +646,11 @@ class _Feedback extends StatelessWidget {
           if (answer.correct && answer.streak >= 2) ...[
             const SizedBox(height: 6),
             Text(
-              '🔥 ${answer.streak} seguidas: ¡más puntos!',
+              '🔥 ${answer.streak} seguidas: ¡más $currency!',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: PlayfulColors.orange,
-              ),
-            ),
-          ],
-          if (answer.correct && answer.stepsAwarded == 0) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Ya ganaste el máximo de $currency de hoy. ¡Sigue practicando!',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -694,9 +666,9 @@ class _Results extends StatelessWidget {
     required this.correct,
     required this.total,
     required this.steps,
-    required this.points,
     required this.newLevel,
-    required this.currency,
+    required this.levelName,
+    required this.stepsName,
     required this.onAgain,
   });
 
@@ -704,11 +676,11 @@ class _Results extends StatelessWidget {
   final int correct;
   final int total;
   final int steps;
-  final int points;
 
   /// Nivel alcanzado si subió durante la ronda.
   final int? newLevel;
-  final String currency;
+  final String levelName;
+  final String stepsName;
   final VoidCallback onAgain;
 
   @override
@@ -721,9 +693,9 @@ class _Results extends StatelessWidget {
           ? MascotMood.celebrating
           : MascotMood.happy,
       text: [
-        if (newLevel != null) '¡Subiste al nivel $newLevel!',
+        if (newLevel != null) '¡Ahora eres $levelName!',
         '$correct de $total correctas',
-        '+$steps $currency · +$points puntos',
+        '+$steps $stepsName',
       ].join('\n'),
       extra: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -761,7 +733,6 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final playful = AppStyleData.of(context).isPlayful;
     return LayoutBuilder(
       builder: (context, box) => ListView(
         padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
@@ -775,15 +746,7 @@ class _Message extends StatelessWidget {
           ),
           ?extra,
           const SizedBox(height: 8),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: playful ? PlayfulColors.outline : AppColors.textPrimary,
-            ),
-          ),
+          SceneText(text, fontSize: 24),
           const SizedBox(height: 24),
           AppButton(
             label: primary.$1,

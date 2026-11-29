@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ovejita_biblica/core/economy/economy_names.dart';
+import 'package:ovejita_biblica/core/mascot/mascot.dart';
 import 'package:ovejita_biblica/core/progress/player_level.dart';
 import 'package:ovejita_biblica/core/settings/app_preferences.dart';
+import 'package:ovejita_biblica/features/missions/missions_repository.dart';
 import 'package:ovejita_biblica/games/trivia/trivia_repository.dart';
 
 void main() {
@@ -14,19 +17,59 @@ void main() {
     expect(const PlayerLevel(250).toNext, 50);
   });
 
-  test('la respuesta trae los puntos', () {
+  test('la respuesta trae los Pasos y los totales', () {
     final a = TriviaAnswer.fromJson({
       'correct': true,
       'correct_index': 1,
-      'steps_awarded': 10,
-      'balance': 20,
-      'points_awarded': 12,
-      'points': 112,
+      'steps_awarded': 12,
       'streak': 2,
+      'steps': 112,
+      'espigas': 5,
+      'talentos': 0,
     });
-    expect(a.pointsAwarded, 12);
-    expect(a.points, 112);
+    expect(a.stepsAwarded, 12);
     expect(a.streak, 2);
+    expect(a.totals, {'steps': 112, 'espigas': 5, 'talentos': 0});
+  });
+
+  test('nombres de nivel, y estrellas después del último', () {
+    const names = EconomyNames.defaults;
+    expect(names.levelName(1), 'Corderito');
+    expect(names.levelName(4), 'Peregrino');
+    expect(names.levelName(10), 'Pastor');
+    expect(names.levelName(11), 'Pastor ★');
+    expect(names.levelName(13), 'Pastor ★★★');
+  });
+
+  test('la panza se vacía con el tiempo', () {
+    final fed = DateTime(2026, 11, 29, 8);
+    final m = Mascot(
+      userId: 'u',
+      characterId: 'ovejita',
+      name: 'Ovi',
+      hunger: 10,
+      lastFedAt: fed,
+    );
+    expect(m.hungerAt(fed), 10);
+    expect(m.hungerAt(fed.add(const Duration(hours: 10))), 50);
+    expect(m.hungerAt(fed.add(const Duration(days: 3))), 100);
+  });
+
+  test('misión: se puede cobrar solo si está cumplida y sin cobrar', () {
+    DailyMission m(int p, bool c) => DailyMission(
+      id: 'x',
+      kind: 'feed',
+      title: 't',
+      goal: 2,
+      progress: p,
+      claimed: c,
+      rewardSteps: 10,
+      rewardEspigas: 1,
+      rewardTalentos: 1,
+    );
+    expect(m(1, false).claimable, isFalse);
+    expect(m(2, false).claimable, isTrue);
+    expect(m(2, true).claimable, isFalse);
   });
 
   test('las preferencias empiezan activadas y se pueden apagar', () async {

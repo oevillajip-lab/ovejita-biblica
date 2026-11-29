@@ -1,6 +1,3 @@
-import 'progress/player_level.dart';
-import 'settings/app_preferences.dart';
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +13,8 @@ import 'profile/age_group.dart';
 import 'profile/parental_control_service.dart';
 import 'profile/player_profile.dart';
 import 'profile/profile_repository.dart';
+import 'progress/player_level.dart';
+import 'settings/app_preferences.dart';
 
 /// En qué punto está el jugador. Decide qué pantalla se muestra.
 enum AppStage {
@@ -84,52 +83,95 @@ class AppState extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
-  int _balance = 0;
+  int _steps = 0;
+  int _espigas = 0;
+  int _talentos = 0;
 
-  /// Pasos del jugador (los da y descuenta solo el servidor).
-  int get balance => _balance;
+  /// Pasos: experiencia, solo suben y marcan el nivel.
+  int get steps => _steps;
 
-  int _points = 0;
+  /// Espigas: alimento de la ovejita.
+  int get espigas => _espigas;
 
-  /// Puntos de experiencia (solo suben; los da el servidor).
-  int get points => _points;
+  /// Talentos: monedas que se gastan.
+  int get talentos => _talentos;
 
-  /// Nivel según los puntos.
-  PlayerLevel get level => PlayerLevel(_points);
+  /// Nivel según los Pasos.
+  PlayerLevel get level => PlayerLevel(_steps);
 
-  /// Actualiza el saldo con el valor que devolvió el servidor.
-  void setBalance(int value) {
-    _balance = value;
+  /// Nombre del nivel actual ("Corderito", "Peregrino"...).
+  String get levelName => config.economy.levelName(level.level);
+
+  /// Aplica los totales que devolvió el servidor (`steps`, `espigas`,
+  /// `talentos`). Los que no vienen quedan igual. Si con esto subió de
+  /// nivel, devuelve el nivel nuevo.
+  int? applyTotals(Map<String, dynamic> data) {
+    final before = level.level;
+    _steps = (data['steps'] as num?)?.toInt() ?? _steps;
+    _espigas = (data['espigas'] as num?)?.toInt() ?? _espigas;
+    _talentos = (data['talentos'] as num?)?.toInt() ?? _talentos;
+    notifyListeners();
+    final after = level.level;
+    return after > before ? after : null;
+  }
+
+  /// Para capturas y pruebas: carga un jugador sin hablar con el servidor.
+  @visibleForTesting
+  void debugSeed({required PlayerProfile profile, required Mascot mascot}) {
+    _profile = profile;
+    _mascot = mascot;
+    _stage = AppStage.ready;
+    _coverDone = true;
     notifyListeners();
   }
 
-  /// Actualiza los puntos con el valor que devolvió el servidor.
-  void setPoints(int value) {
-    _points = value;
-    notifyListeners();
-  }
-
-  /// Lee del servidor los Pasos y los puntos del jugador.
-  Future<void> loadBalance() async {
+  /// Lee del servidor los Pasos, Espigas y Talentos del jugador.
+  Future<void> loadWallet() async {
     final user = auth.currentUser;
     if (user == null) return;
     try {
       final results = await Future.wait([
         _client
             .from('wallets')
-            .select('balance')
+            .select('espigas, talentos')
             .eq('user_id', user.id)
             .maybeSingle(),
         _client
-            .from('player_points')
-            .select('points')
+            .from('player_progress')
+            .select('steps')
             .eq('user_id', user.id)
             .maybeSingle(),
       ]);
-      _balance = (results[0]?['balance'] as num?)?.toInt() ?? 0;
-      _points = (results[1]?['points'] as num?)?.toInt() ?? 0;
-      notifyListeners();
+      applyTotals({...?results[0], ...?results[1]});
     } catch (_) {}
+  }
+
+  /// Le da una espiga a la ovejita. Devuelve un mensaje si no se pudo.
+  Future<String?> feedMascot() async {
+    final current = _mascot;
+    if (current == null) return null;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('feed_mascot') as Map,
+      );
+      if (data['espigas'] != null) applyTotals({'espigas': data['espigas']});
+      if (data['ok'] == true) {
+        _mascot = current.copyWith(
+          hunger: (data['hunger'] as num).toInt(),
+          lastFedAt: DateTime.now(),
+        );
+        notifyListeners();
+        return null;
+      }
+      return switch (data['reason']) {
+        'no_food' =>
+          'No tienes ${config.economy.food}. Gánalas con las misiones.',
+        'full' => 'La panza de ${current.name} ya está llena.',
+        _ => 'No se pudo dar de comer. Intenta de nuevo.',
+      };
+    } catch (_) {
+      return 'No hay conexión. Intenta de nuevo.';
+    }
   }
 
   bool _coverDone = false;
@@ -181,7 +223,7 @@ class AppState extends ChangeNotifier {
             ? AppStage.ready
             : AppStage.onboarding,
       );
-      unawaited(loadBalance());
+      unawaited(loadWallet());
     } catch (_) {
       _error = 'No pudimos cargar tus datos. Revisa tu conexión.';
       _setStage(AppStage.onboarding);

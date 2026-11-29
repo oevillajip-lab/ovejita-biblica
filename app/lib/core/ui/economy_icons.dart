@@ -1,0 +1,129 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_style.dart';
+
+/// Íconos dibujados de la economía, con el mismo contorno marrón de los
+/// personajes. Si más adelante hay ilustraciones, se reemplazan aquí.
+
+/// Espiga de trigo (alimento).
+class EspigaIcon extends StatelessWidget {
+  const EspigaIcon({super.key, this.size = 24});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _EspigaPainter());
+}
+
+class _EspigaPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final outline = Paint()
+      ..color = PlayfulColors.outline
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.07
+      ..strokeCap = StrokeCap.round;
+    final fill = Paint()..color = const Color(0xFFF2B84B);
+    // Tallo.
+    canvas.drawLine(
+      Offset(s * 0.5, s * 0.95),
+      Offset(s * 0.5, s * 0.3),
+      outline,
+    );
+    // Granos: pares de óvalos inclinados y uno arriba.
+    void grain(Offset c, double angle) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(angle);
+      final r = Rect.fromCenter(
+        center: Offset.zero,
+        width: s * 0.2,
+        height: s * 0.32,
+      );
+      canvas.drawOval(r, fill);
+      canvas.drawOval(r, outline);
+      canvas.restore();
+    }
+
+    for (var i = 0; i < 3; i++) {
+      final y = s * (0.72 - i * 0.18);
+      grain(Offset(s * 0.38, y), -0.6);
+      grain(Offset(s * 0.62, y), 0.6);
+    }
+    grain(Offset(s * 0.5, s * 0.17), 0);
+  }
+
+  @override
+  bool shouldRepaint(_EspigaPainter oldDelegate) => false;
+}
+
+/// Moneda de oro con una T (talento).
+class TalentoIcon extends StatelessWidget {
+  const TalentoIcon({super.key, this.size = 24});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _TalentoPainter());
+}
+
+class _TalentoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final c = Offset(s / 2, s / 2);
+    final r = s * 0.44;
+    canvas.drawCircle(c, r, Paint()..color = const Color(0xFFFFC93C));
+    canvas.drawCircle(c, r * 0.72, Paint()..color = const Color(0xFFF2A92B));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = PlayfulColors.outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.07,
+    );
+    final t = Paint()
+      ..color = PlayfulColors.outline
+      ..strokeWidth = s * 0.1
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(s * 0.35, s * 0.36), Offset(s * 0.65, s * 0.36), t);
+    canvas.drawLine(Offset(s * 0.5, s * 0.36), Offset(s * 0.5, s * 0.68), t);
+    // Brillo.
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r * 0.82),
+      math.pi * 1.1,
+      math.pi * 0.35,
+      false,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.06
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TalentoPainter oldDelegate) => false;
+}
+
+/// Huellita (Pasos).
+class PasosIcon extends StatelessWidget {
+  const PasosIcon({
+    super.key,
+    this.size = 24,
+    this.color = const Color(0xFF8E6BD8),
+  });
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.pets, size: size, color: color);
+}

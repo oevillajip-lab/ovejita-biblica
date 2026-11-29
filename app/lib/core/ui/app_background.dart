@@ -10,8 +10,12 @@ enum DayPhase {
   day,
   night;
 
+  /// Para capturas y pruebas: fuerza el día o la noche.
+  static DayPhase? debugOverride;
+
   /// De 19:00 a 5:59 es de noche (según la hora del teléfono).
   static DayPhase now() {
+    if (debugOverride != null) return debugOverride!;
     final h = DateTime.now().hour;
     return (h >= 19 || h < 6) ? night : day;
   }

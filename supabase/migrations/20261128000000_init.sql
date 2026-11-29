@@ -9,7 +9,7 @@ create type public.age_group as enum ('kids_3_6', 'kids_7_11', 'teens_12_17', 'a
 
 -- ---------------------------------------------------------------------------
 -- Configuración remota (solo lectura para la app)
--- Claves esperadas: main_character, currency, features
+-- Claves esperadas: main_character, economy, features
 -- ---------------------------------------------------------------------------
 create table public.app_config (
   key text primary key,

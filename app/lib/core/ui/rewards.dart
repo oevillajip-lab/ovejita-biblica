@@ -1,0 +1,121 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app_scope.dart';
+import '../mascot/mascot_mood.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_style.dart';
+import '../../features/mascot/mascot_avatar.dart';
+import 'app_button.dart';
+import 'economy_icons.dart';
+
+/// Fila de premios: "+25 Pasos  +2 Espigas  +1 Talento". Solo muestra los
+/// que son mayores que cero. Texto oscuro: va siempre sobre fondo claro.
+class RewardRow extends StatelessWidget {
+  const RewardRow({
+    super.key,
+    this.steps = 0,
+    this.espigas = 0,
+    this.talentos = 0,
+    this.size = 18,
+    this.alignment = MainAxisAlignment.start,
+  });
+
+  final int steps;
+  final int espigas;
+  final int talentos;
+  final double size;
+  final MainAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = AppScope.of(context).config.economy;
+    Widget item(Widget icon, int n, String name) => Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          icon,
+          const SizedBox(width: 4),
+          Text(
+            '+$n $name',
+            style: TextStyle(
+              fontSize: size * 0.85,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Wrap(
+      alignment: alignment == MainAxisAlignment.center
+          ? WrapAlignment.center
+          : WrapAlignment.start,
+      runSpacing: 4,
+      children: [
+        if (steps > 0) item(PasosIcon(size: size), steps, names.steps),
+        if (espigas > 0) item(EspigaIcon(size: size), espigas, names.food),
+        if (talentos > 0) item(TalentoIcon(size: size), talentos, names.coins),
+      ],
+    );
+  }
+}
+
+/// Festejo de subir de nivel: "¡Ahora eres Peregrino!".
+Future<void> showLevelUp(BuildContext context, int level) {
+  final state = AppScope.of(context);
+  final name = state.config.economy.levelName(level);
+  final characterId = state.mascot?.characterId ?? 'ovejita';
+  final playful = AppStyleData.of(context).isPlayful;
+  return showDialog<void>(
+    context: context,
+    builder: (context) => Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MascotAvatar(
+              characterId: characterId,
+              mood: MascotMood.celebrating,
+              size: 160,
+            ),
+            Text(
+              '¡Subiste al nivel $level!',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Ahora eres $name',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            AppButton(
+              label: '¡Genial!',
+              color: PlayfulColors.green,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

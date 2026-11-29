@@ -1,21 +1,28 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
-import '../../core/progress/player_level.dart';
+import '../../core/mascot/mascot.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/modules/game_registry.dart';
+import '../../core/progress/player_level.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_card.dart';
+import '../../core/ui/scene_text.dart';
 import '../achievements/achievements_screen.dart';
 import '../mascot/mascot_avatar.dart';
+import '../missions/missions_repository.dart';
+import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';
 
-/// Pantalla principal: el personaje del jugador y los juegos disponibles para
-/// su rango de edad (solo los activos en el servidor). Colorida para niños,
-/// minimalista para jóvenes y adultos.
+/// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
+/// panza para darle de comer; misiones, logros y los juegos disponibles para
+/// su rango de edad. Colorida para niños, minimalista para jóvenes y adultos.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.state});
 
@@ -26,18 +33,73 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  MascotMood _mood = MascotMood.greeting;
+  MascotMood? _mood = MascotMood.greeting;
   bool _talking = false;
+  bool _feeding = false;
+  int _claimable = 0;
+  Timer? _moodTimer;
 
   @override
   void initState() {
     super.initState();
-    // Saluda al entrar y luego queda tranquila.
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted && _mood == MascotMood.greeting) {
-        setState(() => _mood = MascotMood.idle);
-      }
+    _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
+    _loadMissions();
+  }
+
+  @override
+  void dispose() {
+    _moodTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Muestra una expresión por un rato y vuelve a la de siempre.
+  void _setMoodFor(MascotMood mood, Duration duration) {
+    _moodTimer?.cancel();
+    setState(() => _mood = mood);
+    _moodTimer = Timer(duration, () {
+      if (mounted) setState(() => _mood = null);
     });
+  }
+
+  /// Expresión de siempre: con hambre si la panza está vacía.
+  MascotMood _restingMood(Mascot mascot) =>
+      mascot.hungerNow >= Mascot.hungryFrom
+      ? MascotMood.hungry
+      : MascotMood.idle;
+
+  Future<void> _loadMissions() async {
+    try {
+      final list = await MissionsRepository(widget.state.client).today();
+      if (mounted) {
+        setState(() => _claimable = list.where((m) => m.claimable).length);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _feed() async {
+    setState(() => _feeding = true);
+    final error = await widget.state.feedMascot();
+    if (!mounted) return;
+    setState(() => _feeding = false);
+    if (error == null) {
+      _setMoodFor(MascotMood.eating, const Duration(milliseconds: 2200));
+      _moodTimer = Timer(const Duration(milliseconds: 2200), () {
+        if (mounted) _setMoodFor(MascotMood.happy, const Duration(seconds: 2));
+      });
+      unawaited(_loadMissions());
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      if (error.contains('llena')) {
+        _setMoodFor(MascotMood.happy, const Duration(seconds: 2));
+      }
+    }
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) unawaited(_loadMissions());
   }
 
   @override
@@ -45,6 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final state = widget.state;
     final mascot = state.mascot!;
     final config = state.config;
+    final names = config.economy;
     final games = GameRegistry.available(
       config: config,
       ageGroup: state.ageGroup,
@@ -64,22 +127,48 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, box) => ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                 children: [
-                  _TopBar(
-                    steps: '${state.balance} ${config.currency.name}',
-                    level: state.level,
-                    onSettings: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SettingsScreen(state: state),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _LevelPill(
+                          level: state.level,
+                          name: state.levelName,
+                          stepsName: names.steps,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      _RoundButton(
+                        icon: Icons.settings_outlined,
+                        tooltip: 'Ajustes',
+                        onTap: () => _open(SettingsScreen(state: state)),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _Counter(
+                        icon: const EspigaIcon(size: 24),
+                        value: state.espigas,
+                        label: names.food,
+                      ),
+                      const SizedBox(width: 8),
+                      _Counter(
+                        icon: const TalentoIcon(size: 24),
+                        value: state.talentos,
+                        label: names.coins,
+                      ),
+                    ],
+                  ),
                   Center(
                     child: GestureDetector(
-                      onTap: () => setState(() => _mood = MascotMood.happy),
+                      onTap: () => _setMoodFor(
+                        MascotMood.happy,
+                        const Duration(seconds: 2),
+                      ),
                       child: MascotAvatar(
                         characterId: mascot.characterId,
-                        mood: _mood,
+                        mood: _mood ?? _restingMood(mascot),
                         talking: _talking,
                         size: box.maxWidth * 0.5,
                       ),
@@ -88,31 +177,56 @@ class _HomeScreenState extends State<HomeScreen> {
                   Center(
                     child: _NameTag(name: mascot.name, playful: playful),
                   ),
-                  const SizedBox(height: 16),
-                  AppButton(
-                    label: 'Mis logros',
-                    color: PlayfulColors.purple,
-                    compact: true,
-                    icon: const Icon(Icons.emoji_events_rounded),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AchievementsScreen(),
-                      ),
-                    ),
+                  const SizedBox(height: 12),
+                  _BellyCard(
+                    hunger: mascot.hungerNow,
+                    espigas: state.espigas,
+                    foodName: names.food,
+                    busy: _feeding,
+                    onFeed: _feed,
                   ),
-                  const SizedBox(height: 20),
-                  if (games.isNotEmpty) ...[
-                    Text(
-                      playful ? 'MINIJUEGOS' : 'Juegos',
-                      textAlign: playful ? TextAlign.center : TextAlign.start,
-                      style: TextStyle(
-                        fontSize: playful ? 26 : 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: playful ? 1.5 : 0.3,
-                        color: playful
-                            ? PlayfulColors.outline
-                            : AppColors.textPrimary,
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            AppButton(
+                              label: 'Misiones',
+                              color: PlayfulColors.orange,
+                              compact: true,
+                              icon: const Icon(Icons.flag_rounded),
+                              onPressed: () => _open(const MissionsScreen()),
+                            ),
+                            if (_claimable > 0)
+                              Positioned(
+                                right: -4,
+                                top: -8,
+                                child: _Badge(count: _claimable),
+                              ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: AppButton(
+                          label: 'Logros',
+                          color: PlayfulColors.purple,
+                          compact: true,
+                          icon: const Icon(Icons.emoji_events_rounded),
+                          onPressed: () => _open(const AchievementsScreen()),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  if (games.isNotEmpty) ...[
+                    SceneText(
+                      playful ? 'MINIJUEGOS' : 'Juegos',
+                      fontSize: playful ? 28 : 18,
+                      letterSpacing: playful ? 1.5 : 0.3,
+                      textAlign: playful ? TextAlign.center : TextAlign.start,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -126,8 +240,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         mood: game.cardMood,
                         size: playful ? 90 : 48,
                       ),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                      onTap: () => _open(
+                        Builder(
                           builder: (context) => game.buildScreen(
                             context,
                             config: config.games[game.id]?.config ?? const {},
@@ -139,8 +253,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                   // Prueba de expresiones (temporal, para ver todas las animaciones).
                   Card(
+                    color: Colors.white,
                     child: ExpansionTile(
-                      title: const Text('Probar expresiones'),
+                      title: const Text(
+                        'Probar expresiones',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       children: [
                         Wrap(
@@ -152,7 +270,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 label: Text(mood.label),
                                 selected: _mood == mood,
                                 selectedColor: AppColors.goldSoft,
-                                onSelected: (_) => setState(() => _mood = mood),
+                                onSelected: (_) {
+                                  _moodTimer?.cancel();
+                                  setState(() => _mood = mood);
+                                },
                               ),
                             FilterChip(
                               label: const Text('Hablar'),
@@ -175,45 +296,142 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Barra superior: Pasos a la izquierda, ajustes a la derecha.
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.steps,
-    required this.level,
-    required this.onSettings,
-  });
-
-  final String steps;
-  final PlayerLevel level;
-  final VoidCallback onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final playful = AppStyleData.of(context).isPlayful;
-    final pill = BoxDecoration(
+/// Borde de las tarjetas según el estilo.
+BoxDecoration _cardDecoration(bool playful, {double radius = 30}) =>
+    BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(radius),
       border: Border.all(
         color: playful ? PlayfulColors.outline : AppColors.goldSoft,
         width: playful ? 3 : 1,
       ),
     );
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: pill,
-          child: Row(
-            children: [
-              const Icon(
-                Icons.directions_walk,
-                color: AppColors.gold,
-                size: 22,
+
+/// Nivel con su nombre ("Peregrino"), los Pasos y la barrita al próximo nivel.
+class _LevelPill extends StatelessWidget {
+  const _LevelPill({
+    required this.level,
+    required this.name,
+    required this.stepsName,
+  });
+
+  final PlayerLevel level;
+  final String name;
+  final String stepsName;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Tooltip(
+      message:
+          'Faltan ${level.toNext} $stepsName para el nivel ${level.level + 1}',
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        decoration: _cardDecoration(playful),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: playful ? PlayfulColors.purple : Colors.white,
+                border: Border.all(
+                  color: playful ? PlayfulColors.outline : AppColors.gold,
+                  width: playful ? 2.5 : 1,
+                ),
               ),
+              child: Text(
+                '${level.level}',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: playful ? Colors.white : AppColors.gold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${level.steps} $stepsName',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: level.progress,
+                      minHeight: 8,
+                      backgroundColor: const Color(0xFFEDE7DA),
+                      color: playful ? PlayfulColors.purple : AppColors.gold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Contador con ícono (Espigas, Talentos).
+class _Counter extends StatelessWidget {
+  const _Counter({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final Widget icon;
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Semantics(
+      label: '$value $label',
+      child: Tooltip(
+        message: label,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 4, 14, 4),
+          decoration: _cardDecoration(playful),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
               const SizedBox(width: 6),
               Text(
-                steps,
+                '$value',
                 style: const TextStyle(
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
@@ -221,31 +439,160 @@ class _TopBar extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: _LevelPill(level: level, decoration: pill),
-        ),
-        const Spacer(),
-        Material(
-          color: playful ? PlayfulColors.blue : Colors.white,
-          shape: CircleBorder(
-            side: BorderSide(
-              color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-              width: playful ? 3 : 1,
-            ),
-          ),
-          child: IconButton(
-            tooltip: 'Ajustes',
-            icon: Icon(
-              Icons.settings_outlined,
-              color: playful ? Colors.white : AppColors.gold,
-            ),
-            onPressed: onSettings,
-          ),
-        ),
-      ],
+      ),
     );
   }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Material(
+      color: playful ? PlayfulColors.blue : Colors.white,
+      shape: CircleBorder(
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
+        onPressed: onTap,
+      ),
+    );
+  }
+}
+
+/// Panza de la ovejita: cuánto comió y el botón para darle una espiga.
+class _BellyCard extends StatelessWidget {
+  const _BellyCard({
+    required this.hunger,
+    required this.espigas,
+    required this.foodName,
+    required this.busy,
+    required this.onFeed,
+  });
+
+  final int hunger;
+  final int espigas;
+  final String foodName;
+  final bool busy;
+  final VoidCallback onFeed;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final full = 100 - hunger;
+    final color = full >= 60
+        ? PlayfulColors.green
+        : full >= 30
+        ? PlayfulColors.yellow
+        : PlayfulColors.red;
+    final label = full >= 90
+        ? '¡Panza llena!'
+        : full >= 60
+        ? 'Comió bien'
+        : full >= 30
+        ? 'Un poco de hambre'
+        : '¡Tiene hambre!';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      decoration: _cardDecoration(playful, radius: 22),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      'Panza',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: full / 100,
+                    minHeight: 12,
+                    backgroundColor: const Color(0xFFEDE7DA),
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 150,
+            child: AppButton(
+              label: 'Comer',
+              compact: true,
+              color: PlayfulColors.green,
+              busy: busy,
+              icon: const EspigaIcon(size: 22),
+              onPressed: espigas > 0 && full < 100 ? onFeed : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 26,
+    height: 26,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: PlayfulColors.red,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 2.5),
+    ),
+    child: Text(
+      '$count',
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
+      ),
+    ),
+  );
 }
 
 class _NameTag extends StatelessWidget {
@@ -259,98 +606,21 @@ class _NameTag extends StatelessWidget {
     if (!playful) {
       return Text(
         name,
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
       );
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: PlayfulColors.outline, width: 3),
-      ),
+      decoration: _cardDecoration(true, radius: 20),
       child: Text(
         name,
         style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w700,
           color: PlayfulColors.outline,
-        ),
-      ),
-    );
-  }
-}
-
-/// Nivel del jugador con una barrita de avance hacia el próximo nivel.
-class _LevelPill extends StatelessWidget {
-  const _LevelPill({required this.level, required this.decoration});
-
-  final PlayerLevel level;
-  final BoxDecoration decoration;
-
-  @override
-  Widget build(BuildContext context) {
-    final playful = AppStyleData.of(context).isPlayful;
-    return Tooltip(
-      message:
-          '${level.points} puntos · faltan ${level.toNext} para el nivel ${level.level + 1}',
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
-        decoration: decoration,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: playful ? PlayfulColors.purple : Colors.white,
-                border: Border.all(
-                  color: playful ? PlayfulColors.outline : AppColors.gold,
-                  width: playful ? 2 : 1,
-                ),
-              ),
-              child: Text(
-                '${level.level}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: playful ? Colors.white : AppColors.gold,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Nivel',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  SizedBox(
-                    width: 48,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: level.progress,
-                        minHeight: 6,
-                        backgroundColor: AppColors.goldSoft,
-                        color: playful ? PlayfulColors.purple : AppColors.gold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

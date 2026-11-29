@@ -4,9 +4,10 @@ insert into public.app_config (key, value, description) values
   ('main_character',
    '"ovejita"',
    'Id del personaje principal. Debe existir en la tabla characters y en assets/characters/<id>.'),
-  ('currency',
-   '{"name": "Pasos", "long_name": "Pasos del Peregrino", "icon": "icono-pasos.svg"}',
-   'Nombre e ícono de la moneda del juego.'),
+  ('economy',
+   '{"steps": "Pasos", "steps_long": "Pasos del Peregrino", "food": "Espigas", "coins": "Talentos",
+     "levels": ["Corderito", "Oyente", "Caminante", "Peregrino", "Explorador", "Sembrador", "Pescador", "Mensajero", "Sabio", "Pastor"]}',
+   'Nombres de Pasos (experiencia), alimento, monedas y de cada nivel.'),
   ('features',
    '{"duels": false, "daily_challenge": true, "story_map": true, "videos": false}',
    'Encender o apagar secciones completas de la app.')

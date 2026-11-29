@@ -16,19 +16,6 @@ void main() {
     expect(q.options, hasLength(4));
   });
 
-  test('la respuesta del servidor trae Pasos y saldo', () {
-    final a = TriviaAnswer.fromJson({
-      'ok': true,
-      'correct': true,
-      'correct_index': 0,
-      'steps_awarded': 10,
-      'balance': 40,
-    });
-    expect(a.correct, isTrue);
-    expect(a.stepsAwarded, 10);
-    expect(a.balance, 40);
-  });
-
   test('la trivia es para 7-11, jóvenes y adultos', () {
     expect(
       const TriviaModule().supportedAgeGroups,
