@@ -1,0 +1,126 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Versión publicada en el servidor.
+class AppRelease {
+  const AppRelease({
+    required this.version,
+    required this.build,
+    required this.url,
+    required this.sha256,
+    required this.notes,
+    required this.required,
+  });
+
+  final String version;
+  final int build;
+  final String? url;
+  final String? sha256;
+  final String notes;
+  final bool required;
+
+  factory AppRelease.fromJson(Map<String, dynamic> j) => AppRelease(
+    version: (j['version'] as String?) ?? '1.0.0',
+    build: (j['build'] as num?)?.toInt() ?? 0,
+    url: j['url'] as String?,
+    sha256: j['sha256'] as String?,
+    notes: (j['notes'] as String?) ?? '',
+    required: j['required'] == true,
+  );
+}
+
+/// Busca, descarga y abre el instalador de las versiones nuevas (Android).
+/// Lo publicado lo decide solo la tarea "Publicar versión" de GitHub.
+class UpdateService {
+  UpdateService(this._client);
+
+  final SupabaseClient _client;
+
+  static PackageInfo? _info;
+
+  /// Versión instalada (la que se muestra, sin número de compilación).
+  static Future<String> installedVersion() async =>
+      (_info ??= await PackageInfo.fromPlatform()).version;
+
+  static Future<int> installedBuild() async =>
+      int.tryParse((_info ??= await PackageInfo.fromPlatform()).buildNumber) ??
+      0;
+
+  /// La versión publicada si es más nueva que la instalada; si no, null.
+  Future<AppRelease?> check() async {
+    if (!Platform.isAndroid) return null;
+    final data = await _client.rpc('get_app_release');
+    if (data is! Map) return null;
+    final release = AppRelease.fromJson(Map<String, dynamic>.from(data));
+    if (release.url == null || release.sha256 == null) return null;
+    if (release.build <= await installedBuild()) return null;
+    return release;
+  }
+
+  /// Descarga el APK informando el avance (0 a 1), verifica la huella y
+  /// abre el instalador de Android. Lanza [UpdateFailed] si algo sale mal.
+  Future<void> downloadAndInstall(
+    AppRelease release,
+    void Function(double progress) onProgress,
+  ) async {
+    final dir = await getTemporaryDirectory();
+    final file = File(
+      '${dir.path}/ovi-${release.version}-${release.build}.apk',
+    );
+    final http = HttpClient();
+    try {
+      final request = await http.getUrl(Uri.parse(release.url!));
+      final response = await request.close();
+      if (response.statusCode != 200) {
+        throw const UpdateFailed('No se pudo descargar la actualización.');
+      }
+      final total = response.contentLength;
+      var received = 0;
+      final sink = file.openWrite();
+      await for (final chunk in response) {
+        sink.add(chunk);
+        received += chunk.length;
+        if (total > 0) onProgress(received / total);
+      }
+      await sink.close();
+    } on UpdateFailed {
+      rethrow;
+    } catch (_) {
+      throw const UpdateFailed('Se cortó la descarga. Revisa tu conexión.');
+    } finally {
+      http.close();
+    }
+
+    final digest = await sha256.bind(file.openRead()).first;
+    if (digest.toString() != release.sha256!.toLowerCase()) {
+      await file.delete();
+      throw const UpdateFailed(
+        'El archivo descargado no es el publicado. Intenta de nuevo.',
+      );
+    }
+    onProgress(1);
+    final result = await OpenFilex.open(
+      file.path,
+      type: 'application/vnd.android.package-archive',
+    );
+    if (result.type != ResultType.done) {
+      throw UpdateFailed(
+        'Para actualizar, permite instalar apps de esta fuente y toca de nuevo '
+        'Actualizar. (${result.message})',
+      );
+    }
+  }
+}
+
+class UpdateFailed implements Exception {
+  const UpdateFailed(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}

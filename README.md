@@ -107,3 +107,16 @@ La clave publicable está pensada para ir en la app; la protección real la dan 
 - [Compilar y probar (APK de Android, iOS)](docs/compilar-y-probar.md)
 - [Ficha para el ilustrador: ovejita y ovejito](docs/ficha-ilustrador-ovejita.md)
 - [Personaje animado: piezas, expresiones y cómo agregar más](docs/personaje-animado.md)
+
+## Versiones y actualizaciones
+
+- **Pruebas:** cada cambio en `app/` compila un APK con la versión siguiente a
+  la publicada (publicada 1.0.0 → pruebas 1.0.1) y lo sube como *prueba* a
+  [ovejita-actualizaciones](https://github.com/oevillajip-lab/ovejita-actualizaciones/releases).
+- **Publicar:** Actions → **Publicar versión** → Run workflow (número de
+  compilación, novedades, obligatoria). Guarda la versión en el servidor
+  (`app_config.app_release`) y el juego muestra el cartel "Nueva versión";
+  descarga, verifica la huella sha256 e instala encima.
+- **Firma:** la arma la compilación con `tool/firma_android.py` desde la frase
+  del secreto `ANDROID_SIGNING_SEED` (misma frase = misma firma). Otros secretos:
+  `GH_PAT_RELEASES` (subir al repositorio de descargas) y `SUPABASE_DB_URL`.

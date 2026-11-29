@@ -12,6 +12,8 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/economy_icons.dart';
+import '../../core/update/update_service.dart';
+import '../update/update_dialog.dart';
 import '../../core/ui/game_card.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/ui/player_avatar.dart';
@@ -50,6 +52,19 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
     _loadMissions();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+  }
+
+  /// Una vez por sesión: si hay una versión publicada más nueva, muestra el
+  /// cartel de actualización.
+  static bool _updateChecked = false;
+  Future<void> _checkUpdate() async {
+    if (_updateChecked) return;
+    _updateChecked = true;
+    try {
+      final release = await UpdateService(widget.state.client).check();
+      if (release != null && mounted) await showUpdateDialog(context, release);
+    } catch (_) {}
   }
 
   @override

@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/update/update_service.dart';
+import '../update/update_dialog.dart';
+
+import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/config/app_info.dart';
@@ -320,6 +324,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             const Divider(height: 32),
+            const _SectionTitle('Actualizaciones'),
+            const _UpdatesTile(),
+            const Divider(height: 32),
             ListTile(
               leading: const Icon(Icons.logout, color: AppColors.gold),
               title: const Text('Cerrar sesión'),
@@ -334,10 +341,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _deleteAccount,
             ),
             const SizedBox(height: 24),
-            const Center(
-              child: Text(
-                '${AppInfo.name} · versión ${AppInfo.version}',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            Center(
+              child: FutureBuilder<String>(
+                future: UpdateService.installedVersion(),
+                builder: (context, snap) => Text(
+                  '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -390,4 +403,56 @@ class _Toggle extends StatelessWidget {
     activeThumbColor: AppColors.gold,
     onChanged: onChanged,
   );
+}
+
+/// Versión instalada y botón para buscar una nueva.
+class _UpdatesTile extends StatefulWidget {
+  const _UpdatesTile();
+
+  @override
+  State<_UpdatesTile> createState() => _UpdatesTileState();
+}
+
+class _UpdatesTileState extends State<_UpdatesTile> {
+  bool _checking = false;
+
+  Future<void> _check() async {
+    setState(() => _checking = true);
+    AppRelease? release;
+    String? error;
+    try {
+      release = await UpdateService(AppScope.of(context).client).check();
+    } catch (_) {
+      error = 'No hay conexión. Intenta de nuevo.';
+    }
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (release != null) {
+      await showUpdateDialog(context, release);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? 'Tienes la última versión.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.system_update_rounded, color: AppColors.gold),
+      title: const Text('Buscar actualización'),
+      subtitle: FutureBuilder<String>(
+        future: UpdateService.installedVersion(),
+        builder: (context, snap) =>
+            Text('Versión instalada: ${snap.data ?? AppInfo.version}'),
+      ),
+      trailing: _checking
+          ? const SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : const Icon(Icons.chevron_right_rounded),
+      onTap: _checking ? null : _check,
+    );
+  }
 }

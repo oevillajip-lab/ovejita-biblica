@@ -29,11 +29,31 @@ android {
         versionName = flutter.versionName
     }
 
+    // Firma fija para que cada versión se instale encima de la anterior.
+    // La compilación de GitHub arma la clave con tool/firma_android.py desde
+    // el secreto ANDROID_SIGNING_SEED; nada de eso está en el código. Sin la
+    // clave se firma con la de prueba.
+    val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val keystorePassword = System.getenv("ANDROID_SIGNING_SEED")
+    val hasOviKey = !keystorePath.isNullOrEmpty() && !keystorePassword.isNullOrEmpty()
+    signingConfigs {
+        if (hasOviKey) {
+            create("ovi") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = "ovi"
+                keyPassword = keystorePassword
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasOviKey)
+                signingConfigs.getByName("ovi")
+            else
+                signingConfigs.getByName("debug")
         }
     }
 }

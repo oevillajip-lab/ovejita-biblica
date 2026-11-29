@@ -1,5 +1,16 @@
 # Compila el APK de Android en cada cambio que llega a main (o a mano desde
-# la pestaña Actions). El APK queda para descargar en el resumen del workflow.
+# la pestaña Actions).
+#
+# Versión: la siguiente a la publicada (si la publicada es 1.0.0, todas las
+# pruebas salen como 1.0.1 hasta que se publique una). El número de
+# compilación es el número de esta ejecución y no se muestra en la app.
+#
+# El APK se sube como "prueba" al repositorio público
+# oevillajip-lab/ovejita-actualizaciones. A los jugadores les llega recién
+# cuando se publica con la tarea "Publicar versión".
+#
+# Secretos: ANDROID_SIGNING_SEED (frase de la firma fija), GH_PAT_RELEASES (subir al
+# repositorio de descargas) y SUPABASE_DB_URL (leer la versión publicada).
 name: Android (APK de prueba)
 
 on:
@@ -42,12 +53,70 @@ jobs:
       - name: Pruebas
         run: flutter test
 
+      - name: Calcular la versión
+        id: version
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          PUBLICADA="1.0.0"
+          if [ -n "${DB_URL}" ]; then
+            sudo apt-get install -y -qq postgresql-client >/dev/null
+            V=$(psql "$DB_URL" -qtAX -c "select value->>'version' from public.app_config where key = 'app_release'" || true)
+            if [ -n "$V" ]; then PUBLICADA="$V"; fi
+          fi
+          IFS=. read -r MA MI PA <<< "$PUBLICADA"
+          SIGUIENTE="$MA.$MI.$((PA + 1))"
+          echo "Publicada: $PUBLICADA · esta prueba: $SIGUIENTE (${{ github.run_number }})"
+          echo "nombre=$SIGUIENTE" >> "$GITHUB_OUTPUT"
+          echo "numero=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_OUTPUT"
+
+      - name: Preparar la firma
+        env:
+          ANDROID_SIGNING_SEED: ${{ secrets.ANDROID_SIGNING_SEED }}
+        run: |
+          if [ -n "${ANDROID_SIGNING_SEED}" ]; then
+            pip install -q cryptography
+            python3 ../tool/firma_android.py "$RUNNER_TEMP/ovi.p12"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ovi.p12" >> "$GITHUB_ENV"
+          else
+            echo "Sin ANDROID_SIGNING_SEED: se firma con la clave de prueba."
+          fi
+
       - name: Compilar APK
-        run: flutter build apk --release
+        env:
+          ANDROID_SIGNING_SEED: ${{ secrets.ANDROID_SIGNING_SEED }}
+        run: >
+          flutter build apk --release
+          --build-name=${{ steps.version.outputs.nombre }}
+          --build-number=${{ steps.version.outputs.numero }}
 
       - name: Guardar el APK
         uses: actions/upload-artifact@v4
         with:
-          name: ovi-apk-1.0.0
+          name: ovi-apk-${{ steps.version.outputs.nombre }}-${{ steps.version.outputs.numero }}
           path: app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+
+      - name: Subir como prueba al repositorio de descargas
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT_RELEASES }}
+          FIRMA: ${{ secrets.ANDROID_SIGNING_SEED }}
+          NOMBRE: ${{ steps.version.outputs.nombre }}
+          NUMERO: ${{ steps.version.outputs.numero }}
+          MENSAJE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ] || [ -z "${FIRMA}" ]; then
+            echo "Falta GH_PAT_RELEASES o ANDROID_SIGNING_SEED: no se sube."
+            exit 0
+          fi
+          ARCHIVO="ovi-$NOMBRE-$NUMERO.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$ARCHIVO"
+          HUELLA=$(sha256sum "$ARCHIVO" | cut -d' ' -f1)
+          printf 'Prueba de Ovi %s (compilación %s).\n\nsha256: %s\n\n%s\n' \
+            "$NOMBRE" "$NUMERO" "$HUELLA" "${MENSAJE%%$'\n'*}" > notas.txt
+          gh release create "b$NUMERO" "$ARCHIVO" \
+            -R oevillajip-lab/ovejita-actualizaciones \
+            --title "Ovi $NOMBRE ($NUMERO) · prueba" \
+            --notes-file notas.txt --prerelease --latest=false
