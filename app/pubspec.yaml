@@ -32,6 +32,7 @@ flutter:
     - assets/characters/comun/bocas/
     - assets/characters/comun/simbolos/
     - assets/icons/
+    - assets/branding/logo.png
 
   fonts:
     - family: Roboto
@@ -46,14 +47,14 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/branding/icono.png
-  adaptive_icon_background: "#7FCBEF"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: assets/branding/icono-frente.png
   remove_alpha_ios: true
 
 # Pantalla de carga del sistema (generar con: dart run flutter_native_splash:create)
 flutter_native_splash:
-  color: "#7FCBEF"
+  color: "#FFFFFF"
   image: assets/branding/splash.png
   android_12:
-    color: "#7FCBEF"
-    image: assets/branding/splash.png
+    color: "#FFFFFF"
+    image: assets/branding/splash-android12.png

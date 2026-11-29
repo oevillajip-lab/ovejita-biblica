@@ -1,16 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
-import '../../core/mascot/mascot_mood.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
-import '../../core/ui/playful_title.dart';
-import '../mascot/mascot_avatar.dart';
 import '../settings/settings_screen.dart';
 
-/// Portada del juego: escena animada, título "Ovi", los personajes y JUGAR.
+/// Portada del juego: escena animada, el logo de Ovi y JUGAR.
 /// Se ve apenas se abre la app; mientras se conecta, JUGAR muestra "cargando".
 class CoverScreen extends StatelessWidget {
   const CoverScreen({super.key, required this.state});
@@ -22,8 +18,6 @@ class CoverScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = state;
     final ready = st != null && st.stage != AppStage.loading;
-    final mascot = st?.mascot;
-    final playful = AppStyleData.of(context).isPlayful;
 
     return Scaffold(
       body: AppBackground(
@@ -33,60 +27,33 @@ class CoverScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
               child: Column(
                 children: [
-                  SizedBox(height: box.maxHeight * 0.05),
-                  const PlayfulTitle('Ovi', size: 96),
-                  Text(
-                    'aventura bíblica',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: playful ? Colors.white : AppColors.textSecondary,
-                      shadows: playful
-                          ? const [
-                              Shadow(
-                                color: PlayfulColors.outline,
-                                offset: Offset(0, 2),
-                              ),
-                              Shadow(
-                                color: PlayfulColors.outline,
-                                offset: Offset(1.5, 0),
-                              ),
-                              Shadow(
-                                color: PlayfulColors.outline,
-                                offset: Offset(-1.5, 0),
-                              ),
-                              Shadow(
-                                color: PlayfulColors.outline,
-                                offset: Offset(0, -1.5),
-                              ),
-                            ]
-                          : null,
+                  SizedBox(height: box.maxHeight * 0.03),
+                  // Logo del juego. Un brillo blanco detrás lo hace legible
+                  // también de noche, con el cielo oscuro.
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: RadialGradient(
+                          radius: 0.62,
+                          colors: [
+                            Color(0xEEFFFFFF),
+                            Color(0x99FFFFFF),
+                            Color(0x00FFFFFF),
+                          ],
+                          stops: [0.0, 0.6, 1.0],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Image.asset(
+                          'assets/branding/logo.png',
+                          fit: BoxFit.contain,
+                          semanticLabel: 'Ovi: aventura bíblica',
+                        ),
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  if (mascot != null)
-                    MascotAvatar(
-                      characterId: mascot.characterId,
-                      mood: MascotMood.greeting,
-                      size: box.maxWidth * 0.5,
-                    )
-                  else
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        MascotAvatar(
-                          characterId: 'ovejito',
-                          mood: MascotMood.greeting,
-                          size: box.maxWidth * 0.38,
-                        ),
-                        MascotAvatar(
-                          characterId: 'ovejita',
-                          mood: MascotMood.happy,
-                          size: box.maxWidth * 0.38,
-                        ),
-                      ],
-                    ),
-                  const Spacer(),
+                  SizedBox(height: box.maxHeight * 0.04),
                   AppButton(
                     label: ready ? 'JUGAR' : 'Cargando...',
                     color: PlayfulColors.yellow,

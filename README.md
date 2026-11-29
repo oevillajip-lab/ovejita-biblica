@@ -46,7 +46,7 @@ ovejita-biblica/
 
 ## Ícono y pantalla de carga
 
-Las imágenes están en `app/assets/branding/`. Después de cambiarlas:
+Todo sale del logo (`app/assets/branding/logo.png`): el ícono usa la ovejita con OVI y el libro sobre blanco, y la pantalla de carga y la portada muestran el logo completo. Las imágenes están en `app/assets/branding/`. Después de cambiarlas:
 
 ```
 cd app
