@@ -19,5 +19,16 @@ void main() {
       }
     }
     expect(map.firstStopIndex(1), map.zones.first.stops.length);
+    for (final z in map.zones.where((z) => z.ready)) {
+      expect(z.questions.length, greaterThanOrEqualTo(3), reason: z.id);
+      expect(z.pairs.length, greaterThanOrEqualTo(4), reason: z.id);
+      for (final q in z.questions) {
+        expect(q.correct, inInclusiveRange(0, q.options.length - 1), reason: q.question);
+      }
+      for (final s in z.stops) {
+        expect(s.summary, isNotEmpty, reason: s.title);
+        expect(['elegir', 'atrapar', 'carrera'], contains(s.kidsGame['tipo']), reason: s.title);
+      }
+    }
   });
 }

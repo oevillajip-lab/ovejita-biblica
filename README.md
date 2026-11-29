@@ -45,7 +45,12 @@ ovejita-biblica/
 - **Economía**: *Pasos* = experiencia (solo suben y marcan el nivel: Corderito, Oyente, Caminante, Peregrino, Explorador, Sembrador, Pescador, Mensajero, Sabio, Pastor; después Pastor ★). *Espigas* = comida de la ovejita (se ganan en misiones y al acertar, hasta 10 por día con la trivia). *Talentos* = monedas que se gastan (mapa, tienda). Los nombres vienen de `app_config.economy`.
 - **Panza**: la ovejita va teniendo hambre con el tiempo (+4 por hora); cada Espiga la llena un tercio.
 - **Misiones diarias**: 3 por día (cambian a medianoche de Paraguay), con premios de Pasos, Espigas y Talentos.
-- **Aventura (mapa)**: 11 zonas desde el Edén hasta la Pascua, 63 paradas. Cada parada abre la historia en la Biblia y se completa para avanzar (por ahora el avance se guarda en el teléfono). Imágenes en `app/assets/mapa/zonas/`, textos y posiciones en `app/assets/mapa/mapa.json`.
+- **Aventura (mapa)**: mapa general estilo atlas, mapa ampliado de Canaán y 11 zonas (63 paradas). Viaje en orden, con candados. Cada parada: una frase de la historia, un juego según la edad y premios del servidor (`complete_stop`).
+  - Niños: elegir (por ejemplo, macho y hembra para el arca), atrapar lo que cae y carrera con saltos.
+  - Jóvenes y adultos: trivia de la zona, unir con flecha y ordenar los hechos.
+  - Contenido en `tool/contenido_paradas.py` → `app/assets/mapa/mapa.json`; dibujos en `app/assets/juegos/`.
+- **Armario**: ovejita u ovejito y 29 accesorios (cabeza, ojos, cuello, ropa, espalda, mano) en `app/assets/accesorios/accesorios.json`.
+- **Preguntas sin repetir**: el servidor da primero las que el jugador no vio (`trivia_seen`).
 - **Ruleta bíblica** (estilo Preguntados): 5 categorías, 3 vidas. Se juega solo; "Buscar rival" llega con los duelos.
 - **Biblia**: Versión Biblia Libre (VBL), en español actual, sin conexión. Licencia CC BY-SA 4.0 (ver `app/assets/biblia/vbl/LICENCIA.md`).
 - **Perfil**: el ícono del jugador es la cabecita de su ovejita sobre un color que elige; se cambian nombre, nombre de la ovejita y color.

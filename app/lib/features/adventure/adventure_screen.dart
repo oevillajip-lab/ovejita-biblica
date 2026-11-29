@@ -7,11 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
-import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
-import '../bible/bible_reader_screen.dart';
-import '../bible/bible_repository.dart';
+import '../stop_games/stop_game_screen.dart';
 import 'adventure_map.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
@@ -88,113 +86,21 @@ class _AdventureScreenState extends State<AdventureScreen>
   Future<void> _openStop(AdventureMap map, int zoneIndex, int stopIndex) async {
     final prefs = AppScope.of(context).preferences;
     final global = map.firstStopIndex(zoneIndex) + stopIndex;
-    final done = prefs.mapStopsDone;
-    final stop = map.zones[zoneIndex].stops[stopIndex];
-    final repo = BibleRepository();
-    final book = await repo.book(stop.bookId);
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '${map.zones[zoneIndex].name} · Parada ${stopIndex + 1}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                stop.title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              if (book != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  '${book.name} ${stop.chapter}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              if (global > done)
-                const Text(
-                  'Completa la parada anterior para abrir esta.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
-                )
-              else ...[
-                if (book != null)
-                  AppButton(
-                    label: 'Leer la historia',
-                    color: PlayfulColors.blue,
-                    icon: const Icon(Icons.menu_book_rounded),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => BibleReaderScreen(
-                            repository: repo,
-                            book: book,
-                            chapter: stop.chapter,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                const SizedBox(height: 12),
-                if (global == done)
-                  AppButton(
-                    label: '¡Listo! Ya la leí',
-                    color: PlayfulColors.green,
-                    icon: const Icon(Icons.check_rounded),
-                    onPressed: () {
-                      prefs.setMapStopsDone(done + 1);
-                      Navigator.pop(context);
-                    },
-                  )
-                else
-                  const Text(
-                    '¡Ya completaste esta parada!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2E7D32),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Pronto cada parada tendrá su historia animada y un minijuego.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ],
-          ),
+    if (global > prefs.mapStopsDone) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Completa la parada anterior para abrir esta.'),
+        ),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StopGameScreen(
+          zone: map.zones[zoneIndex],
+          zoneNumber: zoneIndex + 1,
+          stopIndex: stopIndex,
+          globalIndex: global,
         ),
       ),
     );

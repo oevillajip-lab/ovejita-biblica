@@ -38,6 +38,16 @@ flutter:
     - assets/biblia/vbl/
     - assets/mapa/
     - assets/accesorios/
+    - assets/juegos/animales/
+    - assets/juegos/mar/
+    - assets/juegos/comida/
+    - assets/juegos/obstaculos/
+    - assets/juegos/objetos/
+    - assets/juegos/premios/
+    - assets/juegos/arca/
+    - assets/juegos/fondos/
+    - assets/juegos/carrera/ovejita/
+    - assets/juegos/carrera/ovejito/
     - assets/accesorios/cabeza/
     - assets/accesorios/ojos/
     - assets/accesorios/cuello/

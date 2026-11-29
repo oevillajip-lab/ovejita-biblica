@@ -10,9 +10,17 @@ class MapStop {
     required this.chapter,
     required this.x,
     required this.y,
+    this.summary = '',
+    this.kidsGame = const {},
   });
 
   final String title;
+
+  /// Una frase que cuenta lo que pasa (se muestra antes del juego).
+  final String summary;
+
+  /// Juego para niños: { tipo: elegir | atrapar | carrera, ... }.
+  final Map<String, dynamic> kidsGame;
 
   /// Libro y capítulo para leer la historia (códigos de la Biblia de la app).
   final String bookId;
@@ -28,6 +36,25 @@ class MapStop {
     chapter: (j['capitulo'] as num).toInt(),
     x: (j['x'] as num).toDouble(),
     y: (j['y'] as num).toDouble(),
+    summary: j['resumen'] as String? ?? '',
+    kidsGame: Map<String, dynamic>.from((j['ninos'] as Map?) ?? const {}),
+  );
+}
+
+/// Pregunta de una zona (para jóvenes y adultos).
+class ZoneQuestion {
+  const ZoneQuestion(this.question, this.options, this.correct, this.reference);
+
+  final String question;
+  final List<String> options;
+  final int correct;
+  final String reference;
+
+  factory ZoneQuestion.fromJson(Map<String, dynamic> j) => ZoneQuestion(
+    j['pregunta'] as String,
+    (j['opciones'] as List).cast<String>(),
+    (j['correcta'] as num).toInt(),
+    j['cita'] as String? ?? '',
   );
 }
 
@@ -43,7 +70,15 @@ class MapZone {
     required this.height,
     required this.stops,
     this.pin,
+    this.questions = const [],
+    this.pairs = const [],
   });
+
+  /// Preguntas de la zona (jóvenes y adultos).
+  final List<ZoneQuestion> questions;
+
+  /// Pares para "unir con flecha": (izquierda, derecha).
+  final List<(String, String)> pairs;
 
   final String id;
   final String name;
@@ -70,6 +105,14 @@ class MapZone {
     stops: [
       for (final s in j['paradas'] as List)
         MapStop.fromJson(Map<String, dynamic>.from(s as Map)),
+    ],
+    questions: [
+      for (final q in (j['preguntas'] as List?) ?? const [])
+        ZoneQuestion.fromJson(Map<String, dynamic>.from(q as Map)),
+    ],
+    pairs: [
+      for (final p in (j['parejas'] as List?) ?? const [])
+        ((p as Map)['a'] as String, p['b'] as String),
     ],
     pin: j['general'] == null
         ? null

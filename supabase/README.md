@@ -23,6 +23,8 @@ La URL y la clave publicable (`sb_publishable_...`) vienen cargadas por defecto 
 | `20261129030000_economia_y_misiones.sql` | Pasos (`player_progress`), Espigas y Talentos (`wallets`), hambre y `feed_mascot`, misiones diarias (`get_daily_missions`, `claim_mission`); `answer_trivia` da Pasos y Espigas |
 | `20261129040000_ruleta.sql` | Categorías de preguntas, preguntas nuevas y `get_trivia_question` para la ruleta |
 | `20261129050000_perfil.sql` | Color del ícono del jugador (`profiles.avatar_color`) |
+| `20261129060000_sin_repetir_y_mapa.sql` | Preguntas sin repetir (`trivia_seen`), 30 preguntas nuevas, avance del mapa (`map_progress`, `complete_stop`) |
+| `20261129070000_cambiar_personaje.sql` | Cambiar entre ovejita y ovejito (solo personajes elegibles) |
 
 Los datos iniciales de `seed.sql` también están cargados.
 

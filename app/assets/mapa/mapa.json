@@ -14,42 +14,127 @@
      "libro": "GEN",
      "capitulo": 1,
      "x": 0.5,
-     "y": 0.9383
+     "y": 0.9383,
+     "resumen": "Al principio todo estaba oscuro. Dios dijo: «¡Que haya luz!», y hubo luz.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las estrellas de luz!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2C3E7A"
+     }
     },
     {
      "titulo": "El cielo y las aguas",
      "libro": "GEN",
      "capitulo": 1,
      "x": 0.2548,
-     "y": 0.743
+     "y": 0.743,
+     "resumen": "Dios separó el cielo de las aguas.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta las gotas de agua!",
+      "buenos": [
+       "premios/gota"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "La tierra y las plantas",
      "libro": "GEN",
      "capitulo": 1,
      "x": 0.7106,
-     "y": 0.5791
+     "y": 0.5791,
+     "resumen": "Dios hizo la tierra seca y la llenó de plantas y árboles con fruta.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las frutas!",
+      "buenos": [
+       "comida/manzana",
+       "comida/uvas",
+       "comida/granada",
+       "comida/higo"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "El sol, la luna y las estrellas",
      "libro": "GEN",
      "capitulo": 1,
      "x": 0.737,
-     "y": 0.4247
+     "y": 0.4247,
+     "resumen": "Dios puso el sol para el día, y la luna y las estrellas para la noche.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca las estrellas",
+      "correctos": [
+       "premios/estrella",
+       "objetos/estrella-belen"
+      ],
+      "otros": [
+       "premios/corazon",
+       "premios/gota",
+       "comida/manzana",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Peces, aves y animales",
      "libro": "GEN",
      "capitulo": 1,
      "x": 0.2665,
-     "y": 0.3437
+     "y": 0.3437,
+     "resumen": "Dios llenó el mar de peces, el cielo de aves y la tierra de animales.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "¿Quién vive en el agua? Toca los peces",
+      "correctos": [
+       "mar/pez-naranja",
+       "mar/pez-azul"
+      ],
+      "otros": [
+       "animales/oso",
+       "animales/conejo",
+       "animales/caballo",
+       "animales/zorro",
+       "animales/tortuga"
+      ]
+     }
     },
     {
      "titulo": "Adán y Eva en el jardín",
      "libro": "GEN",
      "capitulo": 2,
      "x": 0.5,
-     "y": 0.2454
+     "y": 0.2454,
+     "resumen": "Dios formó a Adán y a Eva y los puso a cuidar el jardín del Edén.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre por el jardín y junta espigas!",
+      "fondo": "assets/juegos/fondos/carrera-eden.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco",
+       "obstaculos/arbusto-espinas"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     }
    ],
    "general": {
@@ -58,7 +143,97 @@
     "y": 0.1914,
     "etiqueta": "Edén",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué creó Dios el primer día?",
+     "opciones": [
+      "La luz",
+      "Los animales",
+      "Los peces",
+      "Las personas"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 1:3-5"
+    },
+    {
+     "pregunta": "¿En cuántos días creó Dios todo?",
+     "opciones": [
+      "Tres",
+      "Seis, y el séptimo descansó",
+      "Diez",
+      "Cuarenta"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 2:2"
+    },
+    {
+     "pregunta": "¿Cómo se llamaba el jardín donde Dios puso a Adán?",
+     "opciones": [
+      "Getsemaní",
+      "Edén",
+      "Canaán",
+      "Sinaí"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 2:8"
+    },
+    {
+     "pregunta": "¿De qué formó Dios a Adán?",
+     "opciones": [
+      "Del agua",
+      "Del polvo de la tierra",
+      "De una roca",
+      "De una nube"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 2:7"
+    },
+    {
+     "pregunta": "¿Qué trabajo le dio Dios a Adán en el jardín?",
+     "opciones": [
+      "Construir una ciudad",
+      "Cuidar y cultivar el jardín",
+      "Pescar",
+      "Cuidar ovejas"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 2:15"
+    },
+    {
+     "pregunta": "¿Qué hizo Dios el séptimo día?",
+     "opciones": [
+      "Creó el mar",
+      "Descansó",
+      "Creó las aves",
+      "Creó la luna"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 2:2-3"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Día 1",
+     "b": "La luz"
+    },
+    {
+     "a": "Día 2",
+     "b": "El cielo"
+    },
+    {
+     "a": "Día 3",
+     "b": "Las plantas"
+    },
+    {
+     "a": "Día 4",
+     "b": "El sol y la luna"
+    },
+    {
+     "a": "Día 6",
+     "b": "Los animales y las personas"
+    }
+   ]
   },
   {
    "id": "diluvio",
@@ -73,42 +248,127 @@
      "libro": "GEN",
      "capitulo": 6,
      "x": 0.5,
-     "y": 0.9444
+     "y": 0.9444,
+     "resumen": "Dios le pidió a Noé que construyera un arca, y Noé obedeció.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre a ayudar a Noé!",
+      "fondo": "assets/juegos/fondos/carrera-eden.webp",
+      "obstaculos": [
+       "obstaculos/tronco",
+       "obstaculos/piedra",
+       "obstaculos/cerca"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Construyendo el arca",
      "libro": "GEN",
      "capitulo": 6,
      "x": 0.2275,
-     "y": 0.7929
+     "y": 0.7929,
+     "resumen": "Noé y su familia trabajaron mucho construyendo el arca de madera.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta la madera para el arca!",
+      "buenos": [
+       "obstaculos/tronco",
+       "obstaculos/rama"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Los animales entran al arca",
      "libro": "GEN",
      "capitulo": 7,
      "x": 0.7929,
-     "y": 0.7645
+     "y": 0.7645,
+     "resumen": "Los animales entraron al arca de dos en dos: macho y hembra.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "¡Sube a los leones al arca!",
+      "correctos": [
+       "animales/leon",
+       "animales/leona"
+      ],
+      "otros": [
+       "animales/oso",
+       "animales/jirafa",
+       "animales/caballo",
+       "animales/oveja"
+      ]
+     }
     },
     {
      "titulo": "La lluvia y el arca flota",
      "libro": "GEN",
      "capitulo": 7,
      "x": 0.3856,
-     "y": 0.5221
+     "y": 0.5221,
+     "resumen": "Llovió cuarenta días y cuarenta noches, y el arca flotaba sobre el agua.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "¡Rápido, que suban los elefantes!",
+      "correctos": [
+       "animales/elefante",
+       "animales/elefanta"
+      ],
+      "otros": [
+       "animales/camello",
+       "animales/vaca",
+       "animales/osa",
+       "animales/conejo"
+      ]
+     }
     },
     {
      "titulo": "La paloma y la ramita",
      "libro": "GEN",
      "capitulo": 8,
      "x": 0.2409,
-     "y": 0.3395
+     "y": 0.3395,
+     "resumen": "Noé soltó una paloma y volvió con una ramita de olivo: ¡la tierra se secaba!",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la paloma con la ramita",
+      "correctos": [
+       "animales/paloma-volando"
+      ],
+      "otros": [
+       "animales/cuervo",
+       "animales/gorrion",
+       "animales/codorniz",
+       "animales/mariposa"
+      ]
+     }
     },
     {
      "titulo": "El arco iris: una promesa",
      "libro": "GEN",
      "capitulo": 9,
      "x": 0.4987,
-     "y": 0.2327
+     "y": 0.2327,
+     "resumen": "Dios puso el arco iris en el cielo como señal de su promesa.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta los corazones de la promesa!",
+      "buenos": [
+       "premios/corazon",
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     }
    ],
    "general": {
@@ -117,7 +377,97 @@
     "y": 0.0598,
     "etiqueta": "Ararat",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Cuántos días llovió durante el diluvio?",
+     "opciones": [
+      "7",
+      "12",
+      "40",
+      "100"
+     ],
+     "correcta": 2,
+     "cita": "Génesis 7:12"
+    },
+    {
+     "pregunta": "¿Cómo entraron los animales al arca?",
+     "opciones": [
+      "De a uno",
+      "De dos en dos",
+      "De a diez",
+      "Todos juntos sin orden"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 7:9"
+    },
+    {
+     "pregunta": "¿Qué ave volvió con una hoja de olivo?",
+     "opciones": [
+      "Un cuervo",
+      "Una paloma",
+      "Un águila",
+      "Un gorrión"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 8:11"
+    },
+    {
+     "pregunta": "¿Sobre qué montes se detuvo el arca?",
+     "opciones": [
+      "Sinaí",
+      "Carmelo",
+      "Ararat",
+      "Sion"
+     ],
+     "correcta": 2,
+     "cita": "Génesis 8:4"
+    },
+    {
+     "pregunta": "¿Qué señal puso Dios como promesa de no volver a destruir la tierra con agua?",
+     "opciones": [
+      "Una estrella",
+      "El arco iris",
+      "Una nube",
+      "Un trueno"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 9:13"
+    },
+    {
+     "pregunta": "¿De qué madera mandó Dios hacer el arca?",
+     "opciones": [
+      "Cedro",
+      "Madera resinosa (gofer)",
+      "Olivo",
+      "Roble"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 6:14"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Noé",
+     "b": "Construyó el arca"
+    },
+    {
+     "a": "La paloma",
+     "b": "Trajo una hoja de olivo"
+    },
+    {
+     "a": "El cuervo",
+     "b": "Salió y no volvió"
+    },
+    {
+     "a": "El arco iris",
+     "b": "Señal de la promesa"
+    },
+    {
+     "a": "Ararat",
+     "b": "Donde se detuvo el arca"
+    }
+   ]
   },
   {
    "id": "abraham",
@@ -132,42 +482,127 @@
      "libro": "GEN",
      "capitulo": 12,
      "x": 0.5,
-     "y": 0.9
+     "y": 0.9,
+     "resumen": "Dios le dijo a Abraham que dejara su tierra y fuera a donde Él le mostraría.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Viaja con Abraham por el desierto!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/cactus",
+       "obstaculos/piedra",
+       "obstaculos/arbusto-espinas"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "El viaje a Canaán",
      "libro": "GEN",
      "capitulo": 12,
      "x": 0.7448,
-     "y": 0.7498
+     "y": 0.7498,
+     "resumen": "Abraham viajó con su familia, sus ovejas y sus camellos.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca los camellos de Abraham",
+      "correctos": [
+       "animales/camello",
+       "animales/camella"
+      ],
+      "otros": [
+       "animales/caballo",
+       "animales/burro",
+       "animales/vaca",
+       "animales/oso"
+      ]
+     }
     },
     {
      "titulo": "Cuenta las estrellas",
      "libro": "GEN",
      "capitulo": 15,
      "x": 0.3024,
-     "y": 0.6116
+     "y": 0.6116,
+     "resumen": "Dios le mostró el cielo: «Tu familia será tan grande como las estrellas».",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Cuenta las estrellas atrapándolas!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2C3E7A"
+     }
     },
     {
      "titulo": "Visitas en la tienda",
      "libro": "GEN",
      "capitulo": 18,
      "x": 0.7569,
-     "y": 0.3868
+     "y": 0.3868,
+     "resumen": "Abraham recibió con amor a tres visitantes y les dio de comer.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta comida para los visitantes!",
+      "buenos": [
+       "comida/pan",
+       "comida/uvas",
+       "comida/datiles",
+       "comida/higo"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Nace Isaac",
      "libro": "GEN",
      "capitulo": 21,
      "x": 0.3046,
-     "y": 0.218
+     "y": 0.218,
+     "resumen": "Dios cumplió su promesa: Abraham y Sara tuvieron un hijo, Isaac.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca las ovejas de la familia",
+      "correctos": [
+       "animales/oveja",
+       "animales/carnero"
+      ],
+      "otros": [
+       "animales/conejo",
+       "animales/zorro",
+       "animales/tortuga",
+       "animales/ardilla"
+      ]
+     }
     },
     {
      "titulo": "Rebeca junto al pozo",
      "libro": "GEN",
      "capitulo": 24,
      "x": 0.5004,
-     "y": 0.0786
+     "y": 0.0786,
+     "resumen": "Rebeca le dio agua al siervo de Abraham y a sus camellos.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta agua para los camellos!",
+      "buenos": [
+       "premios/gota",
+       "comida/cantaro"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     }
    ],
    "general": {
@@ -176,7 +611,97 @@
     "y": 0.326,
     "etiqueta": "Ur (Abraham)",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿De qué ciudad salió Abraham?",
+     "opciones": [
+      "Ur de los caldeos",
+      "Egipto",
+      "Jericó",
+      "Babilonia"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 11:31"
+    },
+    {
+     "pregunta": "¿Cómo se llamaba la esposa de Abraham?",
+     "opciones": [
+      "Rebeca",
+      "Sara",
+      "Raquel",
+      "Lea"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 17:15"
+    },
+    {
+     "pregunta": "¿Qué le pidió Dios a Abraham que contara para entender su promesa?",
+     "opciones": [
+      "La arena",
+      "Las estrellas",
+      "Las ovejas",
+      "Los árboles"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 15:5"
+    },
+    {
+     "pregunta": "¿Cómo se llamó el hijo de Abraham y Sara?",
+     "opciones": [
+      "Ismael",
+      "Isaac",
+      "Jacob",
+      "José"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 21:3"
+    },
+    {
+     "pregunta": "¿Qué edad tenía Abraham cuando nació Isaac?",
+     "opciones": [
+      "50",
+      "75",
+      "100",
+      "120"
+     ],
+     "correcta": 2,
+     "cita": "Génesis 21:5"
+    },
+    {
+     "pregunta": "¿Dónde encontró el siervo de Abraham a Rebeca?",
+     "opciones": [
+      "En un pozo de agua",
+      "En el templo",
+      "En el mercado",
+      "En una montaña"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 24:15-16"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Abraham",
+     "b": "Salió de Ur"
+    },
+    {
+     "a": "Sara",
+     "b": "Madre de Isaac"
+    },
+    {
+     "a": "Isaac",
+     "b": "Hijo de la promesa"
+    },
+    {
+     "a": "Rebeca",
+     "b": "Dio agua a los camellos"
+    },
+    {
+     "a": "Las estrellas",
+     "b": "Así de grande sería su familia"
+    }
+   ]
   },
   {
    "id": "egipto",
@@ -191,42 +716,125 @@
      "libro": "GEN",
      "capitulo": 37,
      "x": 0.5,
-     "y": 0.9565
+     "y": 0.9565,
+     "resumen": "José tenía sueños que venían de Dios.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las estrellas del sueño!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2C3E7A"
+     }
     },
     {
      "titulo": "La túnica de colores",
      "libro": "GEN",
      "capitulo": 37,
      "x": 0.7444,
-     "y": 0.6667
+     "y": 0.6667,
+     "resumen": "Su papá Jacob le regaló una túnica de muchos colores.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la túnica de colores",
+      "correctos": [
+       "objetos/tunica"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/tablas",
+       "objetos/lampara"
+      ]
+     }
     },
     {
      "titulo": "José en Egipto",
      "libro": "GEN",
      "capitulo": 39,
      "x": 0.4779,
-     "y": 0.515
+     "y": 0.515,
+     "resumen": "Sus hermanos lo vendieron, pero Dios estaba con José en Egipto.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Cruza el desierto hasta Egipto!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/cactus",
+       "obstaculos/piedra",
+       "obstaculos/zanja"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Los sueños del faraón",
      "libro": "GEN",
      "capitulo": 41,
      "x": 0.7162,
-     "y": 0.3153
+     "y": 0.3153,
+     "resumen": "José explicó los sueños del faraón: vacas gordas y vacas flacas.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la vaca y el toro del sueño",
+      "correctos": [
+       "animales/vaca",
+       "animales/toro"
+      ],
+      "otros": [
+       "animales/camello",
+       "animales/caballo",
+       "animales/oveja",
+       "animales/burro"
+      ]
+     }
     },
     {
      "titulo": "Graneros llenos",
      "libro": "GEN",
      "capitulo": 41,
      "x": 0.3224,
-     "y": 0.148
+     "y": 0.148,
+     "resumen": "José guardó trigo en los graneros para los años sin cosecha.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Llena los graneros de trigo!",
+      "buenos": [
+       "premios/espigas"
+      ],
+      "malos": [
+       "obstaculos/piedra",
+       "obstaculos/cantaro-roto"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "José perdona a sus hermanos",
      "libro": "GEN",
      "capitulo": 45,
      "x": 0.5004,
-     "y": 0.0191
+     "y": 0.0191,
+     "resumen": "José perdonó a sus hermanos y abrazó a toda su familia.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta los corazones del perdón!",
+      "buenos": [
+       "premios/corazon",
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     }
    ],
    "general": {
@@ -235,7 +843,97 @@
     "y": 0.4575,
     "etiqueta": "Egipto",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué le regaló Jacob a José?",
+     "opciones": [
+      "Una espada",
+      "Una túnica de colores",
+      "Un anillo",
+      "Un camello"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 37:3"
+    },
+    {
+     "pregunta": "¿Por cuántas monedas de plata vendieron a José?",
+     "opciones": [
+      "10",
+      "20",
+      "30",
+      "40"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 37:28"
+    },
+    {
+     "pregunta": "¿Qué soñó el faraón?",
+     "opciones": [
+      "Siete vacas gordas y siete flacas",
+      "Doce estrellas",
+      "Una escalera",
+      "Un río de oro"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 41:1-4"
+    },
+    {
+     "pregunta": "¿Qué cargo le dio el faraón a José?",
+     "opciones": [
+      "Soldado",
+      "Gobernador de Egipto",
+      "Sacerdote",
+      "Panadero"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 41:41"
+    },
+    {
+     "pregunta": "¿Por qué los hermanos de José fueron a Egipto?",
+     "opciones": [
+      "A pasear",
+      "A comprar alimento por el hambre",
+      "A buscar a José",
+      "A vender ovejas"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 42:1-3"
+    },
+    {
+     "pregunta": "¿Qué hizo José cuando se dio a conocer a sus hermanos?",
+     "opciones": [
+      "Los castigó",
+      "Los perdonó y lloró con ellos",
+      "Los echó",
+      "Se escondió"
+     ],
+     "correcta": 1,
+     "cita": "Génesis 45:1-15"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "José",
+     "b": "Explicaba sueños"
+    },
+    {
+     "a": "Jacob",
+     "b": "Regaló la túnica"
+    },
+    {
+     "a": "El faraón",
+     "b": "Soñó con vacas"
+    },
+    {
+     "a": "Los graneros",
+     "b": "Guardaban el trigo"
+    },
+    {
+     "a": "Los hermanos",
+     "b": "Fueron perdonados"
+    }
+   ]
   },
   {
    "id": "sinai",
@@ -250,49 +948,147 @@
      "libro": "EXO",
      "capitulo": 2,
      "x": 0.4987,
-     "y": 0.8956
+     "y": 0.8956,
+     "resumen": "La mamá de Moisés lo puso en una canasta en el río para salvarlo.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre por la orilla del río!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/charco",
+       "obstaculos/piedra",
+       "obstaculos/rama"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "La zarza ardiente",
      "libro": "EXO",
      "capitulo": 3,
      "x": 0.5004,
-     "y": 0.7731
+     "y": 0.7731,
+     "resumen": "Dios le habló a Moisés desde una zarza que ardía sin quemarse.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las chispas de luz!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#5A3A1E"
+     }
     },
     {
      "titulo": "Las plagas de Egipto",
      "libro": "EXO",
      "capitulo": 7,
      "x": 0.5078,
-     "y": 0.6314
+     "y": 0.6314,
+     "resumen": "Dios envió señales a Egipto para que el faraón dejara ir a su pueblo.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta estrellas y esquiva las piedras!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra",
+       "obstaculos/roca"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "La salida de Egipto",
      "libro": "EXO",
      "capitulo": 12,
      "x": 0.2708,
-     "y": 0.5247
+     "y": 0.5247,
+     "resumen": "El pueblo salió de Egipto con sus ovejas y sus vacas.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca las ovejas del pueblo",
+      "correctos": [
+       "animales/oveja",
+       "animales/carnero"
+      ],
+      "otros": [
+       "animales/leon",
+       "animales/zorro",
+       "animales/oso",
+       "animales/jirafa"
+      ]
+     }
     },
     {
      "titulo": "El mar se abre",
      "libro": "EXO",
      "capitulo": 14,
      "x": 0.7699,
-     "y": 0.4579
+     "y": 0.4579,
+     "resumen": "Dios abrió el mar y el pueblo pasó por tierra seca.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Cruza el mar por tierra seca!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/ola",
+       "obstaculos/piedra",
+       "obstaculos/charco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Agua de la roca",
      "libro": "EXO",
      "capitulo": 17,
      "x": 0.3211,
-     "y": 0.3901
+     "y": 0.3901,
+     "resumen": "En el desierto, Dios dio agua de una roca.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta el agua de la roca!",
+      "buenos": [
+       "premios/gota",
+       "comida/cantaro"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Los Diez Mandamientos",
      "libro": "EXO",
      "capitulo": 20,
      "x": 0.5065,
-     "y": 0.3558
+     "y": 0.3558,
+     "resumen": "Dios le dio a Moisés sus mandamientos escritos en tablas de piedra.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca las tablas de piedra",
+      "correctos": [
+       "objetos/tablas"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/lampara",
+       "objetos/pesebre"
+      ]
+     }
     }
    ],
    "general": {
@@ -301,7 +1097,97 @@
     "y": 0.5114,
     "etiqueta": "Monte Sinaí",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Dónde pusieron al bebé Moisés?",
+     "opciones": [
+      "En una cueva",
+      "En una canasta en el río",
+      "En un barco",
+      "En el palacio"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 2:3"
+    },
+    {
+     "pregunta": "¿Desde dónde le habló Dios a Moisés?",
+     "opciones": [
+      "Desde una nube",
+      "Desde una zarza que ardía",
+      "Desde el mar",
+      "Desde una cueva"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 3:2-4"
+    },
+    {
+     "pregunta": "¿Cuántas plagas envió Dios sobre Egipto?",
+     "opciones": [
+      "3",
+      "7",
+      "10",
+      "12"
+     ],
+     "correcta": 2,
+     "cita": "Éxodo 7-12"
+    },
+    {
+     "pregunta": "¿Qué abrió Dios para que el pueblo escapara?",
+     "opciones": [
+      "Una montaña",
+      "El mar",
+      "Un muro",
+      "Un río de fuego"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 14:21-22"
+    },
+    {
+     "pregunta": "¿Qué salió de la roca cuando Moisés la golpeó?",
+     "opciones": [
+      "Fuego",
+      "Agua",
+      "Miel",
+      "Oro"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 17:6"
+    },
+    {
+     "pregunta": "¿En qué monte recibió Moisés los mandamientos?",
+     "opciones": [
+      "Ararat",
+      "Sinaí",
+      "Carmelo",
+      "de los Olivos"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 19-20"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "La canasta",
+     "b": "Salvó al bebé Moisés"
+    },
+    {
+     "a": "La zarza",
+     "b": "Ardía sin quemarse"
+    },
+    {
+     "a": "El mar Rojo",
+     "b": "Se abrió en dos"
+    },
+    {
+     "a": "La roca",
+     "b": "Dio agua"
+    },
+    {
+     "a": "Las tablas",
+     "b": "Los mandamientos"
+    }
+   ]
   },
   {
    "id": "desierto",
@@ -316,42 +1202,127 @@
      "libro": "EXO",
      "capitulo": 16,
      "x": 0.4822,
-     "y": 0.8729
+     "y": 0.8729,
+     "resumen": "Cada mañana Dios mandaba maná del cielo para comer.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa el maná del cielo!",
+      "buenos": [
+       "comida/mana",
+       "premios/mana"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Las codornices",
      "libro": "EXO",
      "capitulo": 16,
      "x": 0.7335,
-     "y": 0.75
+     "y": 0.75,
+     "resumen": "Dios también mandó codornices para que el pueblo comiera.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la codorniz",
+      "correctos": [
+       "animales/codorniz"
+      ],
+      "otros": [
+       "animales/paloma",
+       "animales/cuervo",
+       "animales/gorrion",
+       "animales/mariposa"
+      ]
+     }
     },
     {
      "titulo": "La nube que guía",
      "libro": "NUM",
      "capitulo": 9,
      "x": 0.312,
-     "y": 0.6318
+     "y": 0.6318,
+     "resumen": "Una nube de día y fuego de noche guiaban al pueblo.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Sigue a la nube por el desierto!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/cactus",
+       "obstaculos/piedra",
+       "obstaculos/arbusto-espinas"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "El tabernáculo",
      "libro": "EXO",
      "capitulo": 40,
      "x": 0.7851,
-     "y": 0.5082
+     "y": 0.5082,
+     "resumen": "El pueblo armó una tienda especial para adorar a Dios: el tabernáculo.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la lámpara del tabernáculo",
+      "correctos": [
+       "objetos/lampara"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/tablas",
+       "objetos/pesebre"
+      ]
+     }
     },
     {
      "titulo": "Los doce espías",
      "libro": "NUM",
      "capitulo": 13,
      "x": 0.3146,
-     "y": 0.3517
+     "y": 0.3517,
+     "resumen": "Doce espías exploraron Canaán y volvieron con uvas enormes.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta las frutas de Canaán!",
+      "buenos": [
+       "comida/uvas",
+       "comida/granada",
+       "comida/higo"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "La serpiente de bronce",
      "libro": "NUM",
      "capitulo": 21,
      "x": 0.5321,
-     "y": 0.2783
+     "y": 0.2783,
+     "resumen": "Dios cuidó a su pueblo cuando miraban la serpiente de bronce.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la serpiente",
+      "correctos": [
+       "animales/serpiente"
+      ],
+      "otros": [
+       "animales/tortuga",
+       "animales/zorro",
+       "animales/conejo",
+       "animales/ardilla"
+      ]
+     }
     }
    ],
    "general": {
@@ -360,7 +1331,97 @@
     "y": 0.4396,
     "etiqueta": "Desierto",
     "lado": "left"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué comida enviaba Dios cada mañana en el desierto?",
+     "opciones": [
+      "Pan de trigo",
+      "Maná",
+      "Peces",
+      "Frutas"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 16:14-15"
+    },
+    {
+     "pregunta": "¿Qué aves envió Dios para que el pueblo comiera carne?",
+     "opciones": [
+      "Palomas",
+      "Codornices",
+      "Gallinas",
+      "Patos"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 16:13"
+    },
+    {
+     "pregunta": "¿Qué guiaba al pueblo de día?",
+     "opciones": [
+      "Una estrella",
+      "Una columna de nube",
+      "Un ángel visible",
+      "Un río"
+     ],
+     "correcta": 1,
+     "cita": "Éxodo 13:21"
+    },
+    {
+     "pregunta": "¿Cuántos espías fueron a explorar Canaán?",
+     "opciones": [
+      "2",
+      "7",
+      "12",
+      "40"
+     ],
+     "correcta": 2,
+     "cita": "Números 13"
+    },
+    {
+     "pregunta": "¿Qué dos espías confiaron en Dios?",
+     "opciones": [
+      "Moisés y Aarón",
+      "Josué y Caleb",
+      "David y Saúl",
+      "Pedro y Juan"
+     ],
+     "correcta": 1,
+     "cita": "Números 14:6-9"
+    },
+    {
+     "pregunta": "¿Cuántos años anduvo el pueblo por el desierto?",
+     "opciones": [
+      "7",
+      "12",
+      "40",
+      "70"
+     ],
+     "correcta": 2,
+     "cita": "Números 14:33-34"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "El maná",
+     "b": "Comida del cielo"
+    },
+    {
+     "a": "La nube",
+     "b": "Guiaba de día"
+    },
+    {
+     "a": "El tabernáculo",
+     "b": "Tienda para adorar"
+    },
+    {
+     "a": "Josué y Caleb",
+     "b": "Confiaron en Dios"
+    },
+    {
+     "a": "La serpiente de bronce",
+     "b": "Sanaba al mirarla"
+    }
+   ]
   },
   {
    "id": "jerico",
@@ -375,35 +1436,106 @@
      "libro": "JOS",
      "capitulo": 1,
      "x": 0.3375,
-     "y": 0.9022
+     "y": 0.9022,
+     "resumen": "Dios le dijo a Josué: «Sé fuerte y valiente, yo estoy contigo».",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Sé valiente y corre!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/cactus",
+       "obstaculos/roca"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Rahab y los espías",
      "libro": "JOS",
      "capitulo": 2,
      "x": 0.7132,
-     "y": 0.663
+     "y": 0.663,
+     "resumen": "Rahab escondió a los espías en el techo de su casa.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta las monedas y esquiva las piedras!",
+      "buenos": [
+       "premios/moneda",
+       "premios/monedas"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Cruzando el Jordán",
      "libro": "JOS",
      "capitulo": 3,
      "x": 0.2851,
-     "y": 0.5464
+     "y": 0.5464,
+     "resumen": "Dios detuvo el río Jordán y el pueblo cruzó caminando.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Cruza el río Jordán!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/ola",
+       "obstaculos/piedra",
+       "obstaculos/charco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "Siete vueltas a la ciudad",
      "libro": "JOS",
      "capitulo": 6,
      "x": 0.4926,
-     "y": 0.4136
+     "y": 0.4136,
+     "resumen": "Durante siete días dieron vueltas a la ciudad de Jericó.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la trompeta",
+      "correctos": [
+       "objetos/trompeta"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/honda",
+       "objetos/tablas",
+       "objetos/lampara",
+       "objetos/pesebre"
+      ]
+     }
     },
     {
      "titulo": "¡Las murallas caen!",
      "libro": "JOS",
      "capitulo": 6,
      "x": 0.5009,
-     "y": 0.1068
+     "y": 0.1068,
+     "resumen": "Tocaron las trompetas, gritaron, ¡y las murallas cayeron!",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta estrellas y esquiva los ladrillos!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/ladrillos",
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     }
    ],
    "general": {
@@ -412,7 +1544,97 @@
     "y": 0.4127,
     "etiqueta": "Jericó",
     "lado": "right"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Quién guió al pueblo después de Moisés?",
+     "opciones": [
+      "Aarón",
+      "Josué",
+      "Caleb",
+      "Samuel"
+     ],
+     "correcta": 1,
+     "cita": "Josué 1:1-2"
+    },
+    {
+     "pregunta": "¿Quién escondió a los espías en Jericó?",
+     "opciones": [
+      "Débora",
+      "Rahab",
+      "Ester",
+      "Rut"
+     ],
+     "correcta": 1,
+     "cita": "Josué 2"
+    },
+    {
+     "pregunta": "¿Qué río cruzó el pueblo para entrar en Canaán?",
+     "opciones": [
+      "Nilo",
+      "Jordán",
+      "Éufrates",
+      "Tigris"
+     ],
+     "correcta": 1,
+     "cita": "Josué 3"
+    },
+    {
+     "pregunta": "¿Cuántas vueltas dieron a Jericó el séptimo día?",
+     "opciones": [
+      "1",
+      "3",
+      "7",
+      "12"
+     ],
+     "correcta": 2,
+     "cita": "Josué 6:15"
+    },
+    {
+     "pregunta": "¿Qué instrumentos tocaron los sacerdotes?",
+     "opciones": [
+      "Arpas",
+      "Trompetas",
+      "Tambores",
+      "Flautas"
+     ],
+     "correcta": 1,
+     "cita": "Josué 6:4"
+    },
+    {
+     "pregunta": "¿Qué pasó con las murallas de Jericó?",
+     "opciones": [
+      "Las quemaron",
+      "Cayeron",
+      "Las rompieron con martillos",
+      "No pasó nada"
+     ],
+     "correcta": 1,
+     "cita": "Josué 6:20"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Josué",
+     "b": "Nuevo líder del pueblo"
+    },
+    {
+     "a": "Rahab",
+     "b": "Escondió a los espías"
+    },
+    {
+     "a": "El Jordán",
+     "b": "Se detuvo para cruzar"
+    },
+    {
+     "a": "Las trompetas",
+     "b": "Sonaron siete días"
+    },
+    {
+     "a": "Las murallas",
+     "b": "Cayeron al gritar"
+    }
+   ]
   },
   {
    "id": "david",
@@ -427,35 +1649,107 @@
      "libro": "1SA",
      "capitulo": 16,
      "x": 0.5035,
-     "y": 0.9404
+     "y": 0.9404,
+     "resumen": "David cuidaba las ovejas de su papá y las protegía.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Junta las ovejas de David",
+      "correctos": [
+       "animales/oveja",
+       "animales/carnero"
+      ],
+      "otros": [
+       "animales/leon",
+       "animales/oso",
+       "animales/zorro",
+       "animales/ciervo"
+      ]
+     }
     },
     {
      "titulo": "David y Goliat",
      "libro": "1SA",
      "capitulo": 17,
      "x": 0.6205,
-     "y": 0.74
+     "y": 0.74,
+     "resumen": "Con una honda y una piedra, y confiando en Dios, David venció a Goliat.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la honda de David",
+      "correctos": [
+       "objetos/honda"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/tablas",
+       "objetos/lampara",
+       "objetos/pesebre"
+      ]
+     }
     },
     {
      "titulo": "David y Jonatán",
      "libro": "1SA",
      "capitulo": 18,
      "x": 0.792,
-     "y": 0.6017
+     "y": 0.6017,
+     "resumen": "Jonatán fue el mejor amigo de David.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta los corazones de la amistad!",
+      "buenos": [
+       "premios/corazon",
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "David, rey de Israel",
      "libro": "2SA",
      "capitulo": 5,
      "x": 0.2149,
-     "y": 0.5123
+     "y": 0.5123,
+     "resumen": "David llegó a ser rey y tocaba el arpa para alabar a Dios.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca el arpa del rey David",
+      "correctos": [
+       "objetos/arpa"
+      ],
+      "otros": [
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/tablas",
+       "objetos/lampara",
+       "objetos/pesebre"
+      ]
+     }
     },
     {
      "titulo": "Salomón construye el templo",
      "libro": "1KI",
      "capitulo": 6,
      "x": 0.2487,
-     "y": 0.3452
+     "y": 0.3452,
+     "resumen": "Salomón, hijo de David, construyó el templo de Dios.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta el oro para el templo!",
+      "buenos": [
+       "premios/moneda",
+       "premios/monedas",
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     }
    ],
    "general": {
@@ -464,7 +1758,97 @@
     "y": 0.4844,
     "etiqueta": "Jerusalén",
     "lado": "left"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué trabajo tenía David de joven?",
+     "opciones": [
+      "Pescador",
+      "Pastor de ovejas",
+      "Carpintero",
+      "Soldado"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 16:11"
+    },
+    {
+     "pregunta": "¿Con qué venció David a Goliat?",
+     "opciones": [
+      "Con una espada",
+      "Con una honda y una piedra",
+      "Con un arco",
+      "Con una lanza"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 17:49-50"
+    },
+    {
+     "pregunta": "¿Quién era el mejor amigo de David?",
+     "opciones": [
+      "Saúl",
+      "Jonatán",
+      "Absalón",
+      "Natán"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 18:1-3"
+    },
+    {
+     "pregunta": "¿Qué instrumento tocaba David?",
+     "opciones": [
+      "Trompeta",
+      "Arpa",
+      "Tambor",
+      "Flauta"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 16:23"
+    },
+    {
+     "pregunta": "¿Quién construyó el templo de Jerusalén?",
+     "opciones": [
+      "David",
+      "Salomón",
+      "Saúl",
+      "Samuel"
+     ],
+     "correcta": 1,
+     "cita": "1 Reyes 6"
+    },
+    {
+     "pregunta": "¿Qué profeta ungió a David como rey?",
+     "opciones": [
+      "Elías",
+      "Samuel",
+      "Isaías",
+      "Natán"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 16:13"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "David",
+     "b": "Venció a Goliat"
+    },
+    {
+     "a": "Goliat",
+     "b": "El gigante filisteo"
+    },
+    {
+     "a": "Jonatán",
+     "b": "Amigo de David"
+    },
+    {
+     "a": "Samuel",
+     "b": "Ungió a David"
+    },
+    {
+     "a": "Salomón",
+     "b": "Construyó el templo"
+    }
+   ]
   },
   {
    "id": "belen",
@@ -479,35 +1863,105 @@
      "libro": "LUK",
      "capitulo": 1,
      "x": 0.4939,
-     "y": 0.8962
+     "y": 0.8962,
+     "resumen": "El ángel Gabriel le dijo a María que tendría un bebé: Jesús.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa la luz del ángel!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#E9DDF7"
+     }
     },
     {
      "titulo": "Camino a Belén",
      "libro": "LUK",
      "capitulo": 2,
      "x": 0.7539,
-     "y": 0.7669
+     "y": 0.7669,
+     "resumen": "María y José viajaron a Belén; ella iba en un burrito.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca el burrito de María",
+      "correctos": [
+       "animales/burro"
+      ],
+      "otros": [
+       "animales/caballo",
+       "animales/camello",
+       "animales/vaca",
+       "animales/oveja"
+      ]
+     }
     },
     {
      "titulo": "Nace Jesús",
      "libro": "LUK",
      "capitulo": 2,
      "x": 0.2383,
-     "y": 0.625
+     "y": 0.625,
+     "resumen": "Jesús nació en Belén y lo acostaron en un pesebre.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca el pesebre",
+      "correctos": [
+       "objetos/pesebre"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/tablas",
+       "objetos/lampara"
+      ]
+     }
     },
     {
      "titulo": "Los pastores y los ángeles",
      "libro": "LUK",
      "capitulo": 2,
      "x": 0.6369,
-     "y": 0.4703
+     "y": 0.4703,
+     "resumen": "Los ángeles les anunciaron la buena noticia a los pastores.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca las ovejas de los pastores",
+      "correctos": [
+       "animales/oveja",
+       "animales/carnero"
+      ],
+      "otros": [
+       "animales/vaca",
+       "animales/burro",
+       "animales/camello",
+       "animales/conejo"
+      ]
+     }
     },
     {
      "titulo": "Los sabios y la estrella",
      "libro": "MAT",
      "capitulo": 2,
      "x": 0.4463,
-     "y": 0.3623
+     "y": 0.3623,
+     "resumen": "Unos sabios siguieron la estrella y le llevaron regalos a Jesús.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Sigue la estrella y junta estrellas!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/cactus",
+       "obstaculos/piedra"
+      ],
+      "premios": [
+       "premios/estrella",
+       "premios/moneda"
+      ]
+     }
     }
    ],
    "general": {
@@ -516,7 +1970,97 @@
     "y": 0.6639,
     "etiqueta": "Belén",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué ángel le anunció a María que sería la madre de Jesús?",
+     "opciones": [
+      "Miguel",
+      "Gabriel",
+      "Rafael",
+      "Uriel"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 1:26-31"
+    },
+    {
+     "pregunta": "¿En qué pueblo nació Jesús?",
+     "opciones": [
+      "Nazaret",
+      "Belén",
+      "Jerusalén",
+      "Capernaúm"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 2:4-7"
+    },
+    {
+     "pregunta": "¿Dónde acostaron a Jesús al nacer?",
+     "opciones": [
+      "En una cuna",
+      "En un pesebre",
+      "En una cama",
+      "En un barco"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 2:7"
+    },
+    {
+     "pregunta": "¿A quiénes anunciaron primero los ángeles el nacimiento?",
+     "opciones": [
+      "A los sacerdotes",
+      "A los pastores",
+      "A los reyes",
+      "A los soldados"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 2:8-11"
+    },
+    {
+     "pregunta": "¿Qué siguieron los sabios para encontrar a Jesús?",
+     "opciones": [
+      "Un río",
+      "Una estrella",
+      "Un ángel",
+      "Un mapa"
+     ],
+     "correcta": 1,
+     "cita": "Mateo 2:9"
+    },
+    {
+     "pregunta": "¿Qué regalos llevaron los sabios?",
+     "opciones": [
+      "Pan y vino",
+      "Oro, incienso y mirra",
+      "Plata y telas",
+      "Corderos"
+     ],
+     "correcta": 1,
+     "cita": "Mateo 2:11"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Gabriel",
+     "b": "Visitó a María"
+    },
+    {
+     "a": "María",
+     "b": "Madre de Jesús"
+    },
+    {
+     "a": "Los pastores",
+     "b": "Oyeron a los ángeles"
+    },
+    {
+     "a": "Los sabios",
+     "b": "Siguieron la estrella"
+    },
+    {
+     "a": "El pesebre",
+     "b": "Cuna de Jesús"
+    }
+   ]
   },
   {
    "id": "galilea",
@@ -531,42 +2075,127 @@
      "libro": "MAT",
      "capitulo": 4,
      "x": 0.8111,
-     "y": 0.8608
+     "y": 0.8608,
+     "resumen": "Jesús invitó a Pedro y a Andrés: «Síganme».",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre por la orilla con Jesús!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/charco",
+       "obstaculos/rama"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "La pesca milagrosa",
      "libro": "LUK",
      "capitulo": 5,
      "x": 0.753,
-     "y": 0.7153
+     "y": 0.7153,
+     "resumen": "Jesús les dijo dónde echar la red, ¡y se llenó de peces!",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa los peces con la red!",
+      "buenos": [
+       "mar/pez-naranja",
+       "mar/pez-azul",
+       "mar/pez-amarillo",
+       "mar/pez-verde",
+       "mar/pez-rosado"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Jesús calma la tormenta",
      "libro": "MAR",
      "capitulo": 4,
      "x": 0.2942,
-     "y": 0.5309
+     "y": 0.5309,
+     "resumen": "Jesús dijo: «¡Calma!», y el viento y las olas se calmaron.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Salta las olas de la tormenta!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/ola",
+       "obstaculos/charco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
     },
     {
      "titulo": "El sermón del monte",
      "libro": "MAT",
      "capitulo": 5,
      "x": 0.7626,
-     "y": 0.4177
+     "y": 0.4177,
+     "resumen": "Jesús enseñó a la gente a amar a Dios y a los demás.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta los corazones!",
+      "buenos": [
+       "premios/corazon",
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "Panes y peces",
      "libro": "JOH",
      "capitulo": 6,
      "x": 0.2812,
-     "y": 0.3244
+     "y": 0.3244,
+     "resumen": "Con cinco panes y dos peces, Jesús alimentó a miles de personas.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca los panes y los peces",
+      "correctos": [
+       "comida/panes-y-peces",
+       "comida/pan"
+      ],
+      "otros": [
+       "comida/manzana",
+       "comida/uvas",
+       "comida/granada",
+       "comida/higo"
+      ]
+     }
     },
     {
      "titulo": "Jesús camina sobre el agua",
      "libro": "MAT",
      "capitulo": 14,
      "x": 0.4952,
-     "y": 0.249
+     "y": 0.249,
+     "resumen": "Jesús caminó sobre el agua hacia sus amigos.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta las estrellas sobre el lago!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/ola"
+      ],
+      "fondo": "#1F5D8C"
+     }
     }
    ],
    "general": {
@@ -575,7 +2204,97 @@
     "y": 0.1495,
     "etiqueta": "Galilea",
     "lado": "left"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué trabajo tenían Pedro y Andrés?",
+     "opciones": [
+      "Pastores",
+      "Pescadores",
+      "Carpinteros",
+      "Cobradores"
+     ],
+     "correcta": 1,
+     "cita": "Mateo 4:18"
+    },
+    {
+     "pregunta": "¿Qué pasó cuando echaron la red donde dijo Jesús?",
+     "opciones": [
+      "No pescaron nada",
+      "Se llenó de peces",
+      "Se rompió el barco",
+      "Se fueron a dormir"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 5:6"
+    },
+    {
+     "pregunta": "¿Qué hizo Jesús durante la tormenta en el lago?",
+     "opciones": [
+      "Se escondió",
+      "Calmó el viento y las olas",
+      "Remó más fuerte",
+      "Saltó al agua"
+     ],
+     "correcta": 1,
+     "cita": "Marcos 4:39"
+    },
+    {
+     "pregunta": "¿Cuántos panes y peces había para la multitud?",
+     "opciones": [
+      "5 panes y 2 peces",
+      "7 panes y 3 peces",
+      "2 panes y 5 peces",
+      "12 panes y 12 peces"
+     ],
+     "correcta": 0,
+     "cita": "Juan 6:9"
+    },
+    {
+     "pregunta": "¿Cuántas canastas sobraron?",
+     "opciones": [
+      "2",
+      "5",
+      "7",
+      "12"
+     ],
+     "correcta": 3,
+     "cita": "Juan 6:13"
+    },
+    {
+     "pregunta": "¿Qué discípulo caminó un momento sobre el agua?",
+     "opciones": [
+      "Juan",
+      "Pedro",
+      "Andrés",
+      "Tomás"
+     ],
+     "correcta": 1,
+     "cita": "Mateo 14:29"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Pedro y Andrés",
+     "b": "Pescadores"
+    },
+    {
+     "a": "La red",
+     "b": "Se llenó de peces"
+    },
+    {
+     "a": "La tormenta",
+     "b": "Jesús la calmó"
+    },
+    {
+     "a": "5 panes y 2 peces",
+     "b": "Alimentaron a miles"
+    },
+    {
+     "a": "Pedro",
+     "b": "Caminó sobre el agua"
+    }
+   ]
   },
   {
    "id": "pascua",
@@ -590,35 +2309,99 @@
      "libro": "LUK",
      "capitulo": 19,
      "x": 0.4798,
-     "y": 0.9581
+     "y": 0.9581,
+     "resumen": "La gente recibió a Jesús en Jerusalén con ramas de palmera.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta las ramas de palmera!",
+      "buenos": [
+       "objetos/palmera"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "La última cena",
      "libro": "LUK",
      "capitulo": 22,
      "x": 0.2921,
-     "y": 0.5419
+     "y": 0.5419,
+     "resumen": "Jesús compartió el pan con sus amigos en la última cena.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca el pan",
+      "correctos": [
+       "comida/pan"
+      ],
+      "otros": [
+       "comida/manzana",
+       "comida/uvas",
+       "comida/higo",
+       "comida/granada"
+      ]
+     }
     },
     {
      "titulo": "En el huerto de los olivos",
      "libro": "LUK",
      "capitulo": 22,
      "x": 0.751,
-     "y": 0.4273
+     "y": 0.4273,
+     "resumen": "Jesús oró a su Padre en el huerto de los olivos.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la rama de olivo",
+      "correctos": [
+       "comida/olivo"
+      ],
+      "otros": [
+       "comida/datiles",
+       "comida/uvas",
+       "comida/higo",
+       "comida/brote"
+      ]
+     }
     },
     {
      "titulo": "La cruz",
      "libro": "LUK",
      "capitulo": 23,
      "x": 0.2886,
-     "y": 0.3291
+     "y": 0.3291,
+     "resumen": "Jesús dio su vida en la cruz por amor a nosotros.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "Junta los corazones: Jesús nos ama",
+      "buenos": [
+       "premios/corazon"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#BFE6F7"
+     }
     },
     {
      "titulo": "¡Jesús resucitó!",
      "libro": "LUK",
      "capitulo": 24,
      "x": 0.4937,
-     "y": 0.2454
+     "y": 0.2454,
+     "resumen": "¡La tumba estaba vacía: Jesús resucitó!",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa la luz! ¡Jesús vive!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#FFF2C4"
+     }
     }
    ],
    "general": {
@@ -627,7 +2410,97 @@
     "y": 0.5682,
     "etiqueta": "La cruz y la tumba vacía",
     "lado": "right"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Con qué recibió la gente a Jesús en Jerusalén?",
+     "opciones": [
+      "Con flores",
+      "Con ramas de palmera",
+      "Con antorchas",
+      "Con trompetas"
+     ],
+     "correcta": 1,
+     "cita": "Juan 12:13"
+    },
+    {
+     "pregunta": "¿Qué compartió Jesús con sus discípulos en la última cena?",
+     "opciones": [
+      "Pescado",
+      "Pan y vino",
+      "Frutas",
+      "Miel"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 22:19-20"
+    },
+    {
+     "pregunta": "¿Dónde oró Jesús antes de ser arrestado?",
+     "opciones": [
+      "En el templo",
+      "En el huerto de Getsemaní",
+      "En Belén",
+      "En el lago"
+     ],
+     "correcta": 1,
+     "cita": "Mateo 26:36"
+    },
+    {
+     "pregunta": "¿Qué día resucitó Jesús?",
+     "opciones": [
+      "Al primer día",
+      "Al tercer día",
+      "Al séptimo día",
+      "A los cuarenta días"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 24:7"
+    },
+    {
+     "pregunta": "¿Quiénes encontraron primero la tumba vacía?",
+     "opciones": [
+      "Los soldados",
+      "Unas mujeres",
+      "Los sacerdotes",
+      "Pilato"
+     ],
+     "correcta": 1,
+     "cita": "Lucas 24:1-3"
+    },
+    {
+     "pregunta": "¿Qué gritaba la gente al recibir a Jesús?",
+     "opciones": [
+      "¡Hosanna!",
+      "¡Aleluya!",
+      "¡Amén!",
+      "¡Maranata!"
+     ],
+     "correcta": 0,
+     "cita": "Juan 12:13"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Las palmas",
+     "b": "Recibieron a Jesús"
+    },
+    {
+     "a": "La última cena",
+     "b": "Pan y vino"
+    },
+    {
+     "a": "Getsemaní",
+     "b": "Jesús oró"
+    },
+    {
+     "a": "La cruz",
+     "b": "Jesús dio su vida"
+    },
+    {
+     "a": "La tumba vacía",
+     "b": "¡Jesús resucitó!"
+    }
+   ]
   },
   {
    "id": "pablo",
