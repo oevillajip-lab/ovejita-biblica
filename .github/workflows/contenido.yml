@@ -48,8 +48,8 @@ jobs:
           python scripts/sync_contenido.py pub/accesorios > contenido.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f contenido.sql
           echo "### Contenido sincronizado" >> "$GITHUB_STEP_SUMMARY"
-          grep -c "into public.stories" contenido.sql | xargs -I{} echo "- Historias: {}" >> "$GITHUB_STEP_SUMMARY"
-          grep -c "into public.accessory_catalog" contenido.sql | xargs -I{} echo "- Accesorios de la carpeta: {}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Historias: $(grep -c "into public.stories" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Accesorios de la carpeta: $(grep -c "into public.accessory_catalog" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar imágenes de accesorios
         run: |
