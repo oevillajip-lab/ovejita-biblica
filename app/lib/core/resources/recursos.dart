@@ -55,10 +55,14 @@ class Recurso {
     'orden': orden,
   };
 
-  /// Nombre del archivo en el teléfono.
+  /// Nombre del archivo en el teléfono, con la extensión de lo que de
+  /// verdad se publicó (las imágenes llegan en WebP aunque la clave diga
+  /// .png).
   String get nombreLocal {
-    final punto = clave.lastIndexOf('.');
-    return punto < 0 ? hash : '$hash${clave.substring(punto)}';
+    final ruta = Uri.tryParse(url)?.path ?? clave;
+    final archivo = ruta.substring(ruta.lastIndexOf('/') + 1);
+    final punto = archivo.lastIndexOf('.');
+    return punto < 0 ? hash : '$hash${archivo.substring(punto)}';
   }
 }
 
@@ -367,8 +371,13 @@ class Recursos extends ChangeNotifier {
     progreso.value = RecursosProgreso(listos, total);
   }
 
-  /// Descarga de a uno, en orden, lo que falta de los grupos activos. Lo
-  /// que falla se reintenta más tarde, sin frenar al resto.
+  /// Cuántos archivos se bajan a la vez (bajar de a uno hacía la primera
+  /// descarga muy lenta: cientos de archivos chicos, uno detrás de otro).
+  static const _simultaneas = 6;
+
+  /// Descarga lo que falta de los grupos activos, varios a la vez y
+  /// empezando por lo más importante (orden). Lo que falla se reintenta más
+  /// tarde, sin frenar al resto.
   Future<void> _cola() async {
     if (_colaActiva || _dir == null) return;
     _colaActiva = true;
@@ -385,12 +394,20 @@ class Recursos extends ChangeNotifier {
                 .toList()
               ..sort((a, b) => a.orden.compareTo(b.orden));
         if (faltan.isEmpty) break;
-        for (final r in faltan) {
-          if (await obtener(r.clave) == null) {
-            _fallidos.add(r.clave);
-            fallaron = true;
+        var siguiente = 0;
+        Future<void> trabajador() async {
+          while (siguiente < faltan.length) {
+            final r = faltan[siguiente++];
+            if (await obtener(r.clave) == null) {
+              _fallidos.add(r.clave);
+              fallaron = true;
+            }
           }
         }
+
+        await Future.wait([
+          for (var i = 0; i < _simultaneas; i++) trabajador(),
+        ]);
       }
     } finally {
       _colaActiva = false;

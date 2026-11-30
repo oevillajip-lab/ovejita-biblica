@@ -13,13 +13,16 @@
 - contenido/recursos/<ruta> -> tabla recursos: imágenes y archivos de armado
   del juego (personajes, ovejitas, escenas, mapas, juegos). La ruta dentro de
   recursos/ es la clave que usa el juego (recursos/assets/personajes/x.png ->
-  'assets/personajes/x.png'). Se publican tal cual en Cloudflare R2; lo que
-  se borra de la carpeta se borra de la tabla y del bucket.
+  'assets/personajes/x.png'). Las imágenes PNG/JPG se publican convertidas
+  a WebP (unas 5 veces más livianas, misma imagen) con la misma clave, así
+  el juego las baja rápido sin cambiar ningún nombre; lo demás va tal cual.
+  Lo que se borra de la carpeta se borra de la tabla y del bucket.
 
 Escribe el SQL en stdout, deja en la carpeta que se le pase exactamente los
 archivos que hay que publicar y actualiza contenido/accesorios.json.
 """
 import hashlib
+import io
 import json
 import os
 import re
@@ -174,6 +177,23 @@ def orden_de(clave):
     return 100
 
 
+def para_publicar(clave, datos):
+    """(bytes, sufijo) que se publican: PNG y JPG van como WebP si así
+    pesan menos (el juego reconoce el formato por el contenido, no por el
+    nombre); el resto tal cual."""
+    ext = clave.rsplit('.', 1)[-1].lower()
+    if ext not in ('png', 'jpg', 'jpeg'):
+        return datos, ''
+    im = Image.open(io.BytesIO(datos))
+    buf = io.BytesIO()
+    if ext == 'png':
+        im.save(buf, 'WEBP', quality=92, alpha_quality=100, method=4)
+    else:
+        im.convert('RGB').save(buf, 'WEBP', quality=85, method=4)
+    webp = buf.getvalue()
+    return (webp, '.webp') if len(webp) < len(datos) else (datos, '')
+
+
 rec_base = os.path.join(CONT, 'recursos')
 claves = []
 for raiz, dirs, files in os.walk(rec_base):
@@ -183,16 +203,17 @@ for raiz, dirs, files in os.walk(rec_base):
             continue
         origen = os.path.join(raiz, f)
         clave = os.path.relpath(origen, rec_base).replace(os.sep, '/')
-        datos = open(origen, 'rb').read()
+        datos, sufijo = para_publicar(clave, open(origen, 'rb').read())
         h = hashlib.sha1(datos).hexdigest()
-        destino = os.path.join(REC_DIR, clave)
+        publicado = clave + sufijo
+        destino = os.path.join(REC_DIR, publicado)
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         with open(destino, 'wb') as fh:
             fh.write(datos)
         claves.append(clave)
         out.append(
             'insert into public.recursos (clave, url, hash, bytes, grupo, orden, updated_at) values '
-            f"({q(clave)}, {q(f'{R2}/recursos/{clave}?v={h[:12]}')}, {q(h)}, {len(datos)}, "
+            f"({q(clave)}, {q(f'{R2}/recursos/{publicado}?v={h[:12]}')}, {q(h)}, {len(datos)}, "
             f"{q(grupo_de(clave))}, {orden_de(clave)}, now()) "
             'on conflict (clave) do update set url = excluded.url, hash = excluded.hash, bytes = excluded.bytes, '
             'grupo = excluded.grupo, orden = excluded.orden, updated_at = now() '
