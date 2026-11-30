@@ -20,6 +20,7 @@ import '../../core/profile/age_group.dart';
 import 'picture_question.dart';
 import 'roulette_category.dart';
 import 'roulette_wheel.dart';
+import '../../core/mascot/reacciones.dart';
 
 /// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
@@ -682,7 +683,7 @@ class _Finished extends StatelessWidget {
         Center(
           child: MascotAvatar(
             characterId: characterId,
-            mood: won ? MascotMood.celebrating : MascotMood.sad,
+            mood: Reacciones.porEstrellas(won ? 3 : 0),
             size: 190,
           ),
         ),

@@ -13,19 +13,13 @@ void main() {
   final fichas = _json('recursos/assets/album/fichas.json');
   final datos = AlbumDatos.desdeJson(album, fichas);
 
-  test('el álbum trae sus imágenes y sus pestañas', () {
-    for (final img in [datos.tapa, datos.pagina, datos.marco]) {
-      expect(
-        File('../contenido/recursos/$img').existsSync(),
-        isTrue,
-        reason: img,
-      );
-    }
+  test('el álbum trae sus pestañas', () {
     expect(
       datos.pestanas.map((p) => p.tipo),
       containsAll(['personajes', 'historias', 'accesorios', 'numeros']),
     );
     expect(datos.porPagina, greaterThan(0));
+    expect(datos.columnas, greaterThan(0));
   });
 
   test('cada personaje y cada accesorio tiene su ficha', () {
@@ -42,10 +36,5 @@ void main() {
     for (final id in accesorios) {
       expect(datos.accesorios[id], isNotEmpty, reason: id);
     }
-  });
-
-  test('los colores de las pestañas se leen', () {
-    expect(AlbumDatos.colorDeTexto('#E39B2E').toARGB32(), 0xFFE39B2E);
-    expect(AlbumDatos.colorDeTexto('roto').toARGB32(), 0xFFC9A54C);
   });
 }

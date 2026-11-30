@@ -47,7 +47,11 @@ class StoryCatalog {
       } else {
         unawaited(_refresh(prefs));
       }
-    } catch (_) {}
+    } on Object catch (error) {
+      // Sin lo guardado ni el servidor se sigue con lo que haya; queda
+      // anotado para saber por qué.
+      debugPrint('Historias: no se pudieron leer ($error)');
+    }
   }
 
   static Future<void> _refresh(SharedPreferences prefs) async {
@@ -58,7 +62,10 @@ class StoryCatalog {
           .order('sort');
       await prefs.setString(_prefsKey, jsonEncode(rows));
       _server = _parse(rows);
-    } catch (_) {}
+    } on Object catch (error) {
+      // Sin conexión quedan las guardadas; se actualiza la próxima vez.
+      debugPrint('Historias: no se pudieron actualizar ($error)');
+    }
   }
 
   static List<Historia> _parse(List rows) => [

@@ -37,6 +37,7 @@ import 'games/game_common.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
+import '../../core/mascot/reacciones.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -656,7 +657,7 @@ class _Between extends StatelessWidget {
           Center(
             child: MascotAvatar(
               characterId: characterId,
-              mood: lastStars >= 2 ? MascotMood.celebrating : MascotMood.happy,
+              mood: Reacciones.porEstrellas(lastStars),
               size: box.maxWidth * 0.42,
             ),
           ),
@@ -870,7 +871,8 @@ class _Result extends StatelessWidget {
           Center(
             child: MascotAvatar(
               characterId: characterId,
-              mood: MascotMood.celebrating,
+              // Triste si perdió, feliz si ganó, sorprendida si fue perfecto.
+              mood: Reacciones.porEstrellas(stars),
               size: box.maxWidth * 0.45,
             ),
           ),

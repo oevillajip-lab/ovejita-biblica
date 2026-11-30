@@ -21,6 +21,7 @@ import 'core/accessories/accessory_catalog.dart';
 import 'core/content/personajes.dart';
 import 'core/content/juegos_datos.dart';
 import 'features/offline/sin_conexion_screen.dart';
+import 'core/mascot/reacciones.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -63,7 +64,11 @@ class _OviAppState extends State<OviApp> {
     await state.start();
     // Personajes, escenas y dibujos de los juegos (del servidor) antes de
     // mostrar el juego.
-    await Future.wait([Personajes.load(), JuegosDatos.load()]);
+    await Future.wait([
+      Personajes.load(),
+      JuegosDatos.load(),
+      Reacciones.load(),
+    ]);
     state.addListener(_desbloqueados);
     if (mounted) setState(() => _state = state);
     _desbloqueados();

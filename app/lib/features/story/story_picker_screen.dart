@@ -179,13 +179,17 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Text(
-                open ? h.titulo : '???',
+                // Bloqueada: el nombre igual se ve, apagado (todavía no se
+                // descubrió).
+                h.titulo,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
-                  color: Color(0xFF3E2723),
+                  color: open
+                      ? const Color(0xFF3E2723)
+                      : const Color(0xFF9E958A),
                 ),
               ),
             ),

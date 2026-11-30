@@ -25,6 +25,7 @@ import 'profile/profile_repository.dart';
 import 'progress/player_level.dart';
 import 'resources/recursos.dart';
 import 'settings/app_preferences.dart';
+import 'mascot/reacciones.dart';
 
 /// En qué punto está el jugador. Decide qué pantalla se muestra.
 enum AppStage {
@@ -177,7 +178,11 @@ class AppState extends ChangeNotifier {
       await Recursos.instance.actualizar();
       // Personajes, escenas y datos de los juegos, que antes no se pudieron
       // leer, antes de entrar.
-      await Future.wait([Personajes.load(), JuegosDatos.load()]);
+      await Future.wait([
+        Personajes.load(),
+        JuegosDatos.load(),
+        Reacciones.load(),
+      ]);
       await start();
       return;
     }

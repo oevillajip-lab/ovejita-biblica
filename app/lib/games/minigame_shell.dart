@@ -15,6 +15,7 @@ import '../core/ui/rewards.dart';
 import '../features/mascot/mascot_avatar.dart';
 import '../features/stop_games/games/game_common.dart';
 import '../core/ui/aviso_conexion.dart';
+import '../core/mascot/reacciones.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -232,9 +233,7 @@ class _MinigameShellState extends State<MinigameShell> {
                         Center(
                           child: MascotAvatar(
                             characterId: characterId,
-                            mood: _stars >= 2
-                                ? MascotMood.celebrating
-                                : MascotMood.happy,
+                            mood: Reacciones.porEstrellas(_stars),
                             size: box.maxWidth * 0.42,
                           ),
                         ),

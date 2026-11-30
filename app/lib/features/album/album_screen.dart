@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
@@ -18,11 +19,52 @@ import '../story/story_watch_screen.dart';
 import 'album_datos.dart';
 import 'descubiertos.dart';
 
-/// Álbum bíblico como un libro: se abre desde la tapa, tiene pestañas
-/// (personajes, historias, accesorios, números) y páginas que se pasan con
-/// Anterior / Siguiente. Lo que se tiene es una figurita; lo que falta, un
-/// hueco con candado. Tocar una figurita abre su ficha, y desde ahí se pasa
-/// de una a otra con flechas. El diseño viene de assets/album/album.json.
+/// Colores del álbum según el diseño activo: el normal (blanco y dorado,
+/// como el armario) o el de niños (colores vivos con contorno). Siempre
+/// letra oscura sobre fondo claro y clara sobre fondo oscuro.
+class _Estilo {
+  const _Estilo(this.ninos);
+
+  final bool ninos;
+
+  static const _coloresNinos = [
+    PlayfulColors.blue,
+    PlayfulColors.yellow,
+    PlayfulColors.green,
+    PlayfulColors.purple,
+  ];
+
+  /// Color propio de cada pestaña.
+  Color acento(int pestana) =>
+      ninos ? _coloresNinos[pestana % _coloresNinos.length] : AppColors.gold;
+
+  /// Texto sobre el acento: en niños los colores son claros (letra
+  /// oscura); el dorado lleva letra blanca, como el resto del juego.
+  Color sobreAcento(int pestana) =>
+      ninos ? PlayfulColors.outline : Colors.white;
+
+  Color get hoja => ninos ? const Color(0xFFFFFBF0) : Colors.white;
+  Color get borde => ninos ? PlayfulColors.outline : AppColors.goldSoft;
+  double get anchoBorde => ninos ? 3 : 1.5;
+  Color get texto => ninos ? PlayfulColors.outline : AppColors.textPrimary;
+  Color get textoSuave =>
+      ninos ? const Color(0xFF5E564E) : AppColors.textSecondary;
+  Color get hueco => ninos ? const Color(0xFFEFE8D8) : const Color(0xFFF3F0EA);
+  Color get bordeHueco =>
+      ninos ? const Color(0xFFCFC4AE) : const Color(0xFFE3DED3);
+  Color get candado =>
+      ninos ? const Color(0xFFA89D88) : const Color(0xFFBDB8AD);
+  Color figurita(int pestana) => ninos
+      ? Color.lerp(acento(pestana), Colors.white, 0.78)!
+      : AppColors.surface;
+}
+
+/// Álbum bíblico: pestañas arriba (personajes, historias, accesorios,
+/// números) con su contador, y páginas que se pasan con Anterior /
+/// Siguiente. Lo que se tiene es una figurita; lo que falta, un hueco con
+/// candado (las historias muestran su nombre apagado). Tocar una figurita
+/// abre su ficha, y desde ahí se pasa de una a otra con flechas. El armado
+/// y los textos vienen de assets/album/.
 class AlbumScreen extends StatefulWidget {
   const AlbumScreen({super.key});
 
@@ -32,13 +74,13 @@ class AlbumScreen extends StatefulWidget {
 
 typedef _Datos = (AdventureMap, AccessoryCatalog, AlbumDatos);
 
-class _AlbumScreenState extends State<AlbumScreen>
-    with SingleTickerProviderStateMixin {
+class _AlbumScreenState extends State<AlbumScreen> {
   late final Future<_Datos> _data =
       Future.wait([
         AdventureMap.load(),
         AccessoryCatalog.load(),
         AlbumDatos.load(),
+        StoryCatalog.load(),
       ]).then(
         (r) => (
           r[0] as AdventureMap,
@@ -47,11 +89,6 @@ class _AlbumScreenState extends State<AlbumScreen>
         ),
       );
 
-  late final AnimationController _tapa = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 650),
-  );
-  bool _abierto = false;
   int _tab = 0;
   int _pagina = 0;
   PageController _paginas = PageController();
@@ -63,7 +100,7 @@ class _AlbumScreenState extends State<AlbumScreen>
       (_) {},
       onError: (Object error) async {
         // Sin los datos del álbum (por ejemplo, sin conexión la primera
-        // vez) no se muestra un libro vacío: aviso y se vuelve.
+        // vez) no se muestra un álbum vacío: aviso y se vuelve.
         debugPrint('Álbum: no se pudo abrir ($error)');
         if (mounted) await mostrarAvisoConexion(context);
         if (mounted) Navigator.of(context).maybePop();
@@ -73,14 +110,8 @@ class _AlbumScreenState extends State<AlbumScreen>
 
   @override
   void dispose() {
-    _tapa.dispose();
     _paginas.dispose();
     super.dispose();
-  }
-
-  Future<void> _abrir() async {
-    await _tapa.forward();
-    if (mounted) setState(() => _abierto = true);
   }
 
   void _elegirPestana(int i) {
@@ -102,6 +133,7 @@ class _AlbumScreenState extends State<AlbumScreen>
 
   @override
   Widget build(BuildContext context) {
+    final estilo = _Estilo(AppStyleData.of(context).isPlayful);
     return Scaffold(
       body: AppBackground(
         showHills: false,
@@ -117,17 +149,7 @@ class _AlbumScreenState extends State<AlbumScreen>
                     if (d == null) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final app = AppScope.of(context);
-                    final found = personajesDescubiertos(d.$1, app.stopsDone);
-                    return _abierto
-                        ? _libro(d, found)
-                        : _Tapa(
-                            datos: d.$3,
-                            giro: _tapa,
-                            tiene: found.length,
-                            total: personajes.length,
-                            onAbrir: _abrir,
-                          );
+                    return _album(d, estilo);
                   },
                 ),
               ),
@@ -138,18 +160,33 @@ class _AlbumScreenState extends State<AlbumScreen>
     );
   }
 
-  Widget _libro(_Datos d, Set<String> found) {
-    final datos = d.$3;
+  Widget _album(_Datos d, _Estilo estilo) {
+    final (map, catalog, datos) = d;
+    final app = AppScope.of(context);
+    final found = personajesDescubiertos(map, app.stopsDone);
+    final stops = {for (final z in map.zones) z.id: z.stops.length};
+    final owned = app.ownedAccessories;
+    final historiasAbiertas = StoryCatalog.all
+        .where((h) => StoryCatalog.isUnlocked(h, stops, app.stopsDone))
+        .length;
     final tab = _tab.clamp(0, datos.pestanas.length - 1);
-    final pestana = datos.pestanas[tab];
-    final hechas = _paginasDe(pestana, d, found);
+    // Contador de cada pestaña ("5/59"); números no lleva.
+    String? cuenta(String tipo) => switch (tipo) {
+      'personajes' => '${found.length}/${personajes.length}',
+      'historias' => '$historiasAbiertas/${StoryCatalog.all.length}',
+      'accesorios' =>
+        '${catalog.items.where((a) => (owned[a.id] ?? 0) > 0).length}'
+            '/${catalog.items.length}',
+      _ => null,
+    };
+    final hechas = _paginasDe(datos.pestanas[tab], tab, d, found, estilo);
     // Nunca una página en blanco: si no hay nada que mostrar, se dice.
     final paginas = hechas.isNotEmpty
         ? hechas
         : [
-            const Center(
+            Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
                   'Todavía no hay nada aquí. ¡Sigue jugando para llenar '
                   'esta parte del álbum!',
@@ -157,7 +194,7 @@ class _AlbumScreenState extends State<AlbumScreen>
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF6B5A44),
+                    color: estilo.textoSuave,
                   ),
                 ),
               ),
@@ -165,71 +202,95 @@ class _AlbumScreenState extends State<AlbumScreen>
           ];
     return Column(
       children: [
-        _Pestanas(
-          pestanas: datos.pestanas,
-          elegida: tab,
-          onElegir: _elegirPestana,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+          child: Row(
+            children: [
+              for (final (i, p) in datos.pestanas.indexed)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: i == 0 ? 0 : 4,
+                      right: i == datos.pestanas.length - 1 ? 0 : 4,
+                    ),
+                    child: _BotonPestana(
+                      nombre: p.nombre,
+                      cuenta: cuenta(p.tipo),
+                      elegida: i == tab,
+                      estilo: estilo,
+                      indice: i,
+                      onTap: () => _elegirPestana(i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         Expanded(
           child: Container(
-            margin: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+            margin: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: pestana.color, width: 4),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x33000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
+              color: estilo.hoja,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: estilo.borde, width: estilo.anchoBorde),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Stack(
+              borderRadius: BorderRadius.circular(22),
+              // El pie va dentro de la hoja clara: se lee igual con el
+              // cielo de día o de noche detrás.
+              child: Column(
                 children: [
-                  Positioned.fill(
-                    child: GameImage(datos.pagina, fit: BoxFit.fill),
+                  Expanded(
+                    child: PageView(
+                      controller: _paginas,
+                      onPageChanged: (p) => setState(() => _pagina = p),
+                      children: paginas,
+                    ),
                   ),
-                  PageView(
-                    controller: _paginas,
-                    onPageChanged: (p) => setState(() => _pagina = p),
-                    children: paginas,
+                  _Pie(
+                    pagina: _pagina,
+                    total: paginas.length,
+                    color: estilo.ninos ? estilo.texto : estilo.acento(tab),
+                    textoSuave: estilo.textoSuave,
+                    onIr: _irA,
                   ),
                 ],
               ),
             ),
           ),
         ),
-        _Pie(
-          pagina: _pagina,
-          total: paginas.length,
-          color: pestana.color,
-          onIr: _irA,
-        ),
+        const SizedBox(height: 10),
       ],
     );
   }
 
-  List<Widget> _paginasDe(PestanaAlbum p, _Datos d, Set<String> found) {
+  List<Widget> _paginasDe(
+    PestanaAlbum p,
+    int tab,
+    _Datos d,
+    Set<String> found,
+    _Estilo estilo,
+  ) {
     final (map, catalog, datos) = d;
     final app = AppScope.of(context);
     List<List<T>> trozos<T>(List<T> l) => [
       for (var i = 0; i < l.length; i += datos.porPagina)
         l.sublist(i, math.min(i + datos.porPagina, l.length)),
     ];
+    final filas = (datos.porPagina / datos.columnas).ceil();
     switch (p.tipo) {
       case 'personajes':
         final porId = {for (final x in personajes) x.id: x};
-        // Las fichas que se pueden recorrer: solo las desbloqueadas.
+        // En el orden de la aventura: zona por zona.
+        final orden = [for (final z in map.zones) ...?personajesPorZona[z.id]];
         final fichas = [
-          for (final x in personajes)
-            if (found.contains(x.id))
+          for (final id in orden)
+            if (found.contains(id) && porId[id] != null)
               _Ficha(
-                x.imagen,
-                x.nombre,
-                datos.personajes[x.id]?.texto ?? '',
-                datos.personajes[x.id]?.cita,
+                porId[id]!.imagen,
+                porId[id]!.nombre,
+                datos.personajes[id]?.texto ?? '',
+                datos.personajes[id]?.cita,
               ),
         ];
         final indice = {for (final (i, f) in fichas.indexed) f.imagen: i};
@@ -241,9 +302,10 @@ class _AlbumScreenState extends State<AlbumScreen>
                   titulo: z.name,
                   tiene: personajesPorZona[z.id]!.where(found.contains).length,
                   total: personajesPorZona[z.id]!.length,
-                  marco: datos.marco,
                   columnas: datos.columnas,
-                  filas: (datos.porPagina / datos.columnas).ceil(),
+                  filas: filas,
+                  estilo: estilo,
+                  tab: tab,
                   figuritas: [
                     for (final id in ids)
                       if (porId[id] case final x?)
@@ -251,14 +313,20 @@ class _AlbumScreenState extends State<AlbumScreen>
                           imagen: x.imagen,
                           nombre: x.nombre,
                           tiene: found.contains(id),
-                          onTap: () =>
-                              _verFichas(fichas, indice[x.imagen] ?? 0),
+                          onTap: () => _verFichas(
+                            fichas,
+                            indice[x.imagen] ?? 0,
+                            estilo,
+                            tab,
+                          ),
                         ),
                   ],
                 ),
         ];
       case 'historias':
         final stops = {for (final z in map.zones) z.id: z.stops.length};
+        bool abierta(Historia h) =>
+            StoryCatalog.isUnlocked(h, stops, app.stopsDone);
         return [
           for (final z in map.zones)
             if (StoryCatalog.ofZone(z.id).isNotEmpty)
@@ -266,48 +334,61 @@ class _AlbumScreenState extends State<AlbumScreen>
                 _PaginaHistorias(
                   titulo: z.name,
                   historias: hs,
-                  tiene: StoryCatalog.ofZone(z.id)
-                      .where(
-                        (h) => StoryCatalog.isUnlocked(h, stops, app.stopsDone),
-                      )
-                      .length,
-                  abierta: (h) =>
-                      StoryCatalog.isUnlocked(h, stops, app.stopsDone),
+                  tiene: StoryCatalog.ofZone(z.id).where(abierta).length,
+                  total: StoryCatalog.ofZone(z.id).length,
+                  abierta: abierta,
+                  estilo: estilo,
+                  tab: tab,
                 ),
         ];
       case 'accesorios':
         final owned = app.ownedAccessories;
         bool tiene(String id) => (owned[id] ?? 0) > 0;
+        // En el orden en que se consiguen: primero los libres y después
+        // los de cada zona (dentro de cada una, como vienen).
+        final ordenados = [for (final (i, a) in catalog.items.indexed) (i, a)]
+          ..sort((x, y) {
+            final z = x.$2.zone.compareTo(y.$2.zone);
+            return z != 0 ? z : x.$1.compareTo(y.$1);
+          });
+        final items = [for (final (_, a) in ordenados) a];
         final fichas = [
-          for (final a in catalog.items)
-            if (tiene(a.id))
-              _Ficha(a.image, a.name, datos.accesorios[a.id] ?? '', null),
+          for (final s in catalog.slots)
+            for (final a in items)
+              if (a.slot == s.id && tiene(a.id))
+                _Ficha(a.image, a.name, datos.accesorios[a.id] ?? '', null),
         ];
         final indice = {for (final (i, f) in fichas.indexed) f.imagen: i};
         return [
           for (final s in catalog.slots)
-            if (catalog.items.any((a) => a.slot == s.id))
-              for (final items in trozos([
-                for (final a in catalog.items)
+            if (items.any((a) => a.slot == s.id))
+              for (final grupo in trozos([
+                for (final a in items)
                   if (a.slot == s.id) a,
               ]))
                 _PaginaFiguritas(
                   titulo: s.name,
-                  tiene: catalog.items
+                  tiene: items
                       .where((a) => a.slot == s.id && tiene(a.id))
                       .length,
-                  total: catalog.items.where((a) => a.slot == s.id).length,
-                  marco: datos.marco,
+                  total: items.where((a) => a.slot == s.id).length,
                   columnas: datos.columnas,
-                  filas: (datos.porPagina / datos.columnas).ceil(),
+                  filas: filas,
+                  estilo: estilo,
+                  tab: tab,
                   figuritas: [
-                    for (final a in items)
+                    for (final a in grupo)
                       _Figurita(
                         imagen: a.image,
                         nombre: a.name,
                         tiene: tiene(a.id),
                         cantidad: owned[a.id] ?? 0,
-                        onTap: () => _verFichas(fichas, indice[a.image] ?? 0),
+                        onTap: () => _verFichas(
+                          fichas,
+                          indice[a.image] ?? 0,
+                          estilo,
+                          tab,
+                        ),
                       ),
                   ],
                 ),
@@ -320,215 +401,94 @@ class _AlbumScreenState extends State<AlbumScreen>
             accesorios: app.ownedAccessories.values.where((n) => n > 0).length,
             totalAccesorios: catalog.items.length,
             totalParadas: map.zones.fold(0, (s, z) => s + z.stops.length),
+            estilo: estilo,
           ),
         ];
     }
   }
 
-  void _verFichas(List<_Ficha> fichas, int inicial) {
+  void _verFichas(List<_Ficha> fichas, int inicial, _Estilo estilo, int tab) {
     if (fichas.isEmpty) return;
     showDialog<void>(
       context: context,
-      builder: (_) => _VisorFichas(fichas: fichas, inicial: inicial),
-    );
-  }
-}
-
-/// Tapa del libro: al tocarla gira como una tapa que se abre.
-class _Tapa extends StatelessWidget {
-  const _Tapa({
-    required this.datos,
-    required this.giro,
-    required this.tiene,
-    required this.total,
-    required this.onAbrir,
-  });
-
-  final AlbumDatos datos;
-  final Animation<double> giro;
-  final int tiene;
-  final int total;
-  final VoidCallback onAbrir;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: AspectRatio(
-          aspectRatio: 0.75,
-          child: AnimatedBuilder(
-            animation: giro,
-            builder: (context, child) => Transform(
-              alignment: Alignment.centerLeft,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateY(-math.pi / 2 * Curves.easeIn.transform(giro.value)),
-              child: child,
-            ),
-            child: GestureDetector(
-              onTap: onAbrir,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x55000000),
-                      blurRadius: 18,
-                      offset: Offset(6, 8),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      GameImage(datos.tapa, fit: BoxFit.cover),
-                      Align(
-                        alignment: const Alignment(0, -0.62),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
-                          child: Text(
-                            datos.titulo,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFFF6D98B),
-                              shadows: [
-                                Shadow(
-                                  color: Color(0x99000000),
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Align(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$tiene',
-                              style: const TextStyle(
-                                fontSize: 46,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFFF6D98B),
-                              ),
-                            ),
-                            Text(
-                              'de $total personajes',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFFF6D98B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: const Alignment(0, 0.78),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 22,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF6D98B),
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.menu_book_rounded,
-                                color: Color(0xFF6B3E1E),
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Toca para abrir',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF6B3E1E),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      builder: (_) => _VisorFichas(
+        fichas: fichas,
+        inicial: inicial,
+        estilo: estilo,
+        tab: tab,
       ),
     );
   }
 }
 
-/// Pestañas del libro, como señaladores de colores.
-class _Pestanas extends StatelessWidget {
-  const _Pestanas({
-    required this.pestanas,
+/// Botón de pestaña con su contador, como los botones del juego.
+class _BotonPestana extends StatelessWidget {
+  const _BotonPestana({
+    required this.nombre,
+    required this.cuenta,
     required this.elegida,
-    required this.onElegir,
+    required this.estilo,
+    required this.indice,
+    required this.onTap,
   });
 
-  final List<PestanaAlbum> pestanas;
-  final int elegida;
-  final ValueChanged<int> onElegir;
+  final String nombre;
+  final String? cuenta;
+  final bool elegida;
+  final _Estilo estilo;
+  final int indice;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final (i, p) in pestanas.indexed)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onElegir(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  height: i == elegida ? 48 : 38,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == elegida
-                        ? p.color
-                        : Color.lerp(p.color, Colors.white, 0.55),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(14),
-                    ),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        p.nombre,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: i == elegida
-                              ? Colors.white
-                              : const Color(0xFF5B5248),
-                        ),
-                      ),
+    final fondo = elegida ? estilo.acento(indice) : estilo.hoja;
+    final letra = elegida ? estilo.sobreAcento(indice) : estilo.texto;
+    return Material(
+      color: fondo,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: estilo.ninos
+              ? PlayfulColors.outline
+              : (elegida ? AppColors.gold : AppColors.goldSoft),
+          width: estilo.ninos ? 2.5 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: SizedBox(
+          height: 58,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    nombre,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: letra,
                     ),
                   ),
                 ),
-              ),
+                if (cuenta != null)
+                  Text(
+                    cuenta!,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: letra,
+                    ),
+                  ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -540,12 +500,14 @@ class _Pie extends StatelessWidget {
     required this.pagina,
     required this.total,
     required this.color,
+    required this.textoSuave,
     required this.onIr,
   });
 
   final int pagina;
   final int total;
   final Color color;
+  final Color textoSuave;
   final ValueChanged<int> onIr;
 
   @override
@@ -579,7 +541,7 @@ class _Pie extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
       child: Row(
         children: [
           boton(
@@ -591,10 +553,7 @@ class _Pie extends StatelessWidget {
             child: Text(
               total <= 1 ? '' : 'Página ${pagina + 1} de $total',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w800, color: textoSuave),
             ),
           ),
           boton(
@@ -610,38 +569,48 @@ class _Pie extends StatelessWidget {
 }
 
 class _Encabezado extends StatelessWidget {
-  const _Encabezado({required this.titulo, required this.cuenta});
+  const _Encabezado({
+    required this.titulo,
+    required this.cuenta,
+    required this.estilo,
+    required this.tab,
+  });
 
   final String titulo;
   final String cuenta;
+  final _Estilo estilo;
+  final int tab;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
       child: Row(
         children: [
           Expanded(
             child: Text(
               titulo,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF4A3A28),
+                color: estilo.texto,
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0x1A6B3E1E),
-              borderRadius: BorderRadius.circular(12),
+              color: estilo.acento(tab),
+              borderRadius: BorderRadius.circular(14),
+              border: estilo.ninos
+                  ? Border.all(color: PlayfulColors.outline, width: 2)
+                  : null,
             ),
             child: Text(
               cuenta,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF6B3E1E),
+                color: estilo.sobreAcento(tab),
               ),
             ),
           ),
@@ -656,28 +625,35 @@ class _PaginaFiguritas extends StatelessWidget {
     required this.titulo,
     required this.tiene,
     required this.total,
-    required this.marco,
     required this.columnas,
     required this.filas,
+    required this.estilo,
+    required this.tab,
     required this.figuritas,
   });
 
   final String titulo;
   final int tiene;
   final int total;
-  final String marco;
   final int columnas;
 
   /// Filas de una página llena: las figuritas tienen siempre el mismo
   /// tamaño y ocupan la página (aunque la zona tenga pocas).
   final int filas;
+  final _Estilo estilo;
+  final int tab;
   final List<_Figurita> figuritas;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _Encabezado(titulo: titulo, cuenta: '$tiene/$total'),
+        _Encabezado(
+          titulo: titulo,
+          cuenta: '$tiene/$total',
+          estilo: estilo,
+          tab: tab,
+        ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
@@ -694,7 +670,7 @@ class _PaginaFiguritas extends StatelessWidget {
                 childAspectRatio: alto <= 0 ? 0.78 : ancho / alto,
                 children: [
                   for (final f in figuritas)
-                    _FiguritaVista(figurita: f, marco: marco),
+                    _FiguritaVista(figurita: f, estilo: estilo, tab: tab),
                 ],
               );
             },
@@ -721,76 +697,95 @@ class _Figurita {
   final int cantidad;
 }
 
-/// Figurita pegada (con su nombre) o hueco apagado con candado.
+/// Figurita con su nombre, o hueco apagado solo con candado.
 class _FiguritaVista extends StatelessWidget {
-  const _FiguritaVista({required this.figurita, required this.marco});
+  const _FiguritaVista({
+    required this.figurita,
+    required this.estilo,
+    required this.tab,
+  });
 
   final _Figurita figurita;
-  final String marco;
+  final _Estilo estilo;
+  final int tab;
 
   @override
   Widget build(BuildContext context) {
     final f = figurita;
+    final forma = BorderRadius.circular(18);
     if (!f.tiene) {
       return Container(
         decoration: BoxDecoration(
-          color: const Color(0x14000000),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x22000000), width: 2),
+          color: estilo.hueco,
+          borderRadius: forma,
+          border: Border.all(color: estilo.bordeHueco, width: 2),
         ),
-        child: const Center(
-          child: Icon(Icons.lock_rounded, size: 30, color: Color(0x40000000)),
+        child: Center(
+          child: Icon(Icons.lock_rounded, size: 34, color: estilo.candado),
         ),
       );
     }
-    return GestureDetector(
-      onTap: f.onTap,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameImage(marco, fit: BoxFit.fill),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-            child: Column(
-              children: [
-                Expanded(child: GameImage(f.imagen)),
-                const SizedBox(height: 2),
-                Text(
-                  f.nombre,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.1,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
+    return Material(
+      color: estilo.figurita(tab),
+      shape: RoundedRectangleBorder(
+        borderRadius: forma,
+        side: BorderSide(
+          color: estilo.ninos ? PlayfulColors.outline : AppColors.goldSoft,
+          width: estilo.ninos ? 2.5 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: forma,
+        onTap: f.onTap,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+              child: Column(
+                children: [
+                  Expanded(child: GameImage(f.imagen)),
+                  const SizedBox(height: 4),
+                  Text(
+                    f.nombre,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.1,
+                      fontWeight: FontWeight.w900,
+                      color: estilo.texto,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (f.cantidad > 1)
-            Align(
-              alignment: Alignment.topRight,
-              child: Container(
-                margin: const EdgeInsets.all(6),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: PlayfulColors.orange,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'x${f.cantidad}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+            if (f.cantidad > 1)
+              Align(
+                alignment: Alignment.topRight,
+                child: Container(
+                  margin: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: estilo.acento(tab),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'x${f.cantidad}',
+                    style: TextStyle(
+                      color: estilo.sobreAcento(tab),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -801,20 +796,30 @@ class _PaginaHistorias extends StatelessWidget {
     required this.titulo,
     required this.historias,
     required this.tiene,
+    required this.total,
     required this.abierta,
+    required this.estilo,
+    required this.tab,
   });
 
   final String titulo;
   final List<Historia> historias;
   final int tiene;
+  final int total;
   final bool Function(Historia) abierta;
+  final _Estilo estilo;
+  final int tab;
 
   @override
   Widget build(BuildContext context) {
-    final total = StoryCatalog.ofZone(historias.first.zona).length;
     return Column(
       children: [
-        _Encabezado(titulo: titulo, cuenta: '$tiene/$total'),
+        _Encabezado(
+          titulo: titulo,
+          cuenta: '$tiene/$total',
+          estilo: estilo,
+          tab: tab,
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -822,65 +827,94 @@ class _PaginaHistorias extends StatelessWidget {
               for (final h in historias)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: abierta(h)
-                      ? Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: const BorderSide(
-                                color: Color(0xFFE8C77A),
-                                width: 2,
-                              ),
-                            ),
-                            leading: const Icon(
-                              Icons.auto_stories_rounded,
-                              color: AppColors.gold,
-                            ),
-                            title: Text(
-                              h.titulo,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            trailing: const Icon(
-                              Icons.play_circle_fill_rounded,
-                              color: AppColors.gold,
-                            ),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => StoryWatchScreen(
-                                  historia: h,
-                                  reward: false,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: const Color(0x14000000),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: const Color(0x22000000),
-                              width: 2,
-                            ),
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Icons.lock_rounded,
-                              color: Color(0x40000000),
-                            ),
-                          ),
-                        ),
+                  child: _FilaHistoria(
+                    historia: h,
+                    abierta: abierta(h),
+                    estilo: estilo,
+                    tab: tab,
+                  ),
                 ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Historia abierta (se puede ver) o cerrada: su nombre apagado con
+/// candado, como algo que todavía no se descubrió.
+class _FilaHistoria extends StatelessWidget {
+  const _FilaHistoria({
+    required this.historia,
+    required this.abierta,
+    required this.estilo,
+    required this.tab,
+  });
+
+  final Historia historia;
+  final bool abierta;
+  final _Estilo estilo;
+  final int tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final forma = BorderRadius.circular(16);
+    return Material(
+      color: abierta ? estilo.figurita(tab) : estilo.hueco,
+      shape: RoundedRectangleBorder(
+        borderRadius: forma,
+        side: BorderSide(
+          color: abierta
+              ? (estilo.ninos ? PlayfulColors.outline : AppColors.goldSoft)
+              : estilo.bordeHueco,
+          width: abierta && estilo.ninos ? 2.5 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: forma,
+        onTap: abierta
+            ? () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      StoryWatchScreen(historia: historia, reward: false),
+                ),
+              )
+            : () => showGameToast(
+                context,
+                'Sigue avanzando en el mapa para descubrir esta historia.',
+              ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            children: [
+              Icon(
+                abierta ? Icons.auto_stories_rounded : Icons.lock_rounded,
+                color: abierta
+                    ? (estilo.ninos ? estilo.texto : AppColors.gold)
+                    : estilo.candado,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  historia.titulo,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: abierta ? estilo.texto : estilo.candado,
+                  ),
+                ),
+              ),
+              if (abierta)
+                Icon(
+                  Icons.play_circle_fill_rounded,
+                  size: 28,
+                  color: estilo.ninos ? estilo.texto : AppColors.gold,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -892,6 +926,7 @@ class _PaginaNumeros extends StatelessWidget {
     required this.accesorios,
     required this.totalAccesorios,
     required this.totalParadas,
+    required this.estilo,
   });
 
   final int personajes;
@@ -899,6 +934,7 @@ class _PaginaNumeros extends StatelessWidget {
   final int accesorios;
   final int totalAccesorios;
   final int totalParadas;
+  final _Estilo estilo;
 
   @override
   Widget build(BuildContext context) {
@@ -929,35 +965,40 @@ class _PaginaNumeros extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (final (icon, label, value) in rows)
+        for (final (i, (icon, label, value)) in rows.indexed)
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xCCFFFFFF),
+              color: estilo.figurita(i),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEBDDB8), width: 1.5),
+              border: Border.all(
+                color: estilo.ninos
+                    ? PlayfulColors.outline
+                    : AppColors.goldSoft,
+                width: estilo.ninos ? 2 : 1.5,
+              ),
             ),
             child: Row(
               children: [
-                Icon(icon, color: const Color(0xFFB4541E)),
+                Icon(icon, color: estilo.ninos ? estilo.texto : AppColors.gold),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
-                      color: AppColors.textPrimary,
+                      color: estilo.texto,
                     ),
                   ),
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 17,
-                    color: AppColors.textPrimary,
+                    color: estilo.texto,
                   ),
                 ),
               ],
@@ -978,13 +1019,21 @@ class _Ficha {
   final String? cita;
 }
 
-/// Ficha abierta: dibujo grande, nombre y su historia. Con las flechas (o
-/// deslizando) se pasa a la anterior o a la siguiente sin cerrar.
+/// Ficha abierta con el diseño de los avisos del juego: dibujo grande en su
+/// recuadro, nombre, cita y su historia. Con las flechas (o deslizando) se
+/// pasa a la anterior o a la siguiente sin cerrar.
 class _VisorFichas extends StatefulWidget {
-  const _VisorFichas({required this.fichas, required this.inicial});
+  const _VisorFichas({
+    required this.fichas,
+    required this.inicial,
+    required this.estilo,
+    required this.tab,
+  });
 
   final List<_Ficha> fichas;
   final int inicial;
+  final _Estilo estilo;
+  final int tab;
 
   @override
   State<_VisorFichas> createState() => _VisorFichasState();
@@ -1008,34 +1057,69 @@ class _VisorFichasState extends State<_VisorFichas> {
 
   @override
   Widget build(BuildContext context) {
+    final e = widget.estilo;
     final n = widget.fichas.length;
-    Widget flecha(IconData icon, int? destino) => IconButton.filled(
-      onPressed: destino == null ? null : () => _ir(destino),
-      icon: Icon(icon, size: 30),
-      style: IconButton.styleFrom(
-        backgroundColor: AppColors.gold,
-        disabledBackgroundColor: const Color(0xFFE8E3D8),
-        foregroundColor: Colors.white,
-        disabledForegroundColor: const Color(0xFFBDB8AD),
-      ),
-    );
+    final acento = e.acento(widget.tab);
+    Widget redondo(IconData icon, VoidCallback? onTap, {double size = 52}) {
+      final activo = onTap != null;
+      return Material(
+        color: activo
+            ? (e.ninos ? acento : AppColors.gold)
+            : const Color(0xFFF1EEE7),
+        shape: CircleBorder(
+          side: e.ninos
+              ? BorderSide(
+                  color: activo
+                      ? PlayfulColors.outline
+                      : const Color(0xFFD6CFC2),
+                  width: 2.5,
+                )
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(
+              icon,
+              size: size * 0.6,
+              color: activo
+                  ? e.sobreAcento(widget.tab)
+                  : const Color(0xFFBDB8AD),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 40),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
       child: Container(
-        constraints: const BoxConstraints(maxHeight: 620),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFBF0),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xFFE8C77A), width: 4),
-        ),
+        constraints: const BoxConstraints(maxHeight: 640),
+        decoration: gameCardDecoration(e.ninos),
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 0),
+              child: Row(
+                children: [
+                  Text(
+                    '${_i + 1} de $n',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: e.textoSuave,
+                    ),
+                  ),
+                  const Spacer(),
+                  redondo(
+                    Icons.close_rounded,
+                    () => Navigator.of(context).pop(),
+                    size: 40,
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -1045,40 +1129,84 @@ class _VisorFichasState extends State<_VisorFichas> {
                 children: [
                   for (final f in widget.fichas)
                     SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
                       child: Column(
                         children: [
-                          SizedBox(height: 210, child: GameImage(f.imagen)),
-                          const SizedBox(height: 10),
+                          Container(
+                            height: 220,
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: e.figurita(widget.tab),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: e.ninos
+                                    ? PlayfulColors.outline
+                                    : AppColors.goldSoft,
+                                width: e.ninos ? 2.5 : 1.5,
+                              ),
+                            ),
+                            child: GameImage(f.imagen),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             f.nombre,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 24,
+                            style: TextStyle(
+                              fontSize: 26,
                               fontWeight: FontWeight.w900,
-                              color: AppColors.textPrimary,
+                              color: e.texto,
                             ),
                           ),
                           if (f.cita != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              f.cita!,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.gold,
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: e.ninos
+                                    ? PlayfulColors.yellow
+                                    : AppColors.goldSoft,
+                                borderRadius: BorderRadius.circular(12),
+                                border: e.ninos
+                                    ? Border.all(
+                                        color: PlayfulColors.outline,
+                                        width: 2,
+                                      )
+                                    : null,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 16,
+                                    color: e.texto,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    f.cita!,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: e.texto,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
                           Text(
                             f.texto,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16.5,
+                            style: TextStyle(
+                              fontSize: 17,
                               height: 1.4,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: e.texto,
                             ),
                           ),
                         ],
@@ -1088,23 +1216,17 @@ class _VisorFichasState extends State<_VisorFichas> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
               child: Row(
                 children: [
-                  flecha(Icons.chevron_left_rounded, _i > 0 ? _i - 1 : null),
-                  Expanded(
-                    child: Text(
-                      '${_i + 1} de $n',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                  redondo(
+                    Icons.chevron_left_rounded,
+                    _i > 0 ? () => _ir(_i - 1) : null,
                   ),
-                  flecha(
+                  const Spacer(),
+                  redondo(
                     Icons.chevron_right_rounded,
-                    _i < n - 1 ? _i + 1 : null,
+                    _i < n - 1 ? () => _ir(_i + 1) : null,
                   ),
                 ],
               ),

@@ -14,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'trivia_repository.dart';
+import '../../core/mascot/reacciones.dart';
 
 /// Colores de las 4 respuestas (sin verde ni rojo, que indican acierto y error).
 const _answerColors = [
@@ -717,13 +718,10 @@ class _Results extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final good = correct * 2 >= total;
     final stars = total == 0 ? 0 : (correct * 3 / total).round();
     return _Message(
       characterId: characterId,
-      mood: good || newLevel != null
-          ? MascotMood.celebrating
-          : MascotMood.happy,
+      mood: Reacciones.porEstrellas(stars),
       text: [
         if (newLevel != null) '¡Ahora eres $levelName!',
         '$correct de $total correctas',

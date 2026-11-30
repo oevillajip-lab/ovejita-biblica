@@ -1,16 +1,12 @@
 {
- "_ayuda": "Diseño del álbum (todo se cambia sin compilar). tapa/pagina/marco: imágenes de esta carpeta. titulo: lo que se escribe en la tapa. por_pagina: figuritas por página; columnas: cuántas por fila (se agrandan para llenar la página). pestanas: orden, nombre y color de cada pestaña; tipos: personajes (una página por zona del mapa), historias (una página por zona), accesorios (una página por lugar), numeros. aviso_descubrir: título del aviso cuando aparecen personajes nuevos en una historia.",
- "tapa": "assets/album/tapa.jpg",
- "pagina": "assets/album/pagina.jpg",
- "marco": "assets/album/marco.png",
- "titulo": "Mi álbum bíblico",
+ "_ayuda": "Álbum (se cambia sin compilar). por_pagina: figuritas por página; columnas: cuántas por fila (se agrandan para llenar la página). pestanas: orden y nombre de cada pestaña; tipos: personajes (una página por zona del mapa), historias (una página por zona), accesorios (una página por lugar, primero los libres y después los de cada zona), numeros. aviso_descubrir: título del aviso cuando aparecen personajes nuevos en una historia. Los colores salen del diseño del juego (normal o niños).",
  "por_pagina": 6,
  "columnas": 2,
  "aviso_descubrir": "¡Descubriste nuevos personajes de la Biblia!",
  "pestanas": [
-  {"tipo": "personajes", "nombre": "Personajes", "color": "#E39B2E"},
-  {"tipo": "historias", "nombre": "Historias", "color": "#4F8FD1"},
-  {"tipo": "accesorios", "nombre": "Accesorios", "color": "#5AAE5A"},
-  {"tipo": "numeros", "nombre": "Mis números", "color": "#B565A7"}
+  {"tipo": "personajes", "nombre": "Personajes"},
+  {"tipo": "historias", "nombre": "Historias"},
+  {"tipo": "accesorios", "nombre": "Accesorios"},
+  {"tipo": "numeros", "nombre": "Mis números"}
  ]
 }

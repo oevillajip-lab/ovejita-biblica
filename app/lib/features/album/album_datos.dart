@@ -1,17 +1,14 @@
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/resources/recursos.dart';
 
-/// Una pestaña del álbum (orden, nombre y color vienen de album.json).
+/// Una pestaña del álbum (orden y nombre vienen de album.json).
 class PestanaAlbum {
-  const PestanaAlbum(this.tipo, this.nombre, this.color);
+  const PestanaAlbum(this.tipo, this.nombre);
 
   /// personajes, historias, accesorios o numeros.
   final String tipo;
   final String nombre;
-  final Color color;
 }
 
 /// Texto de la ficha de un personaje.
@@ -24,14 +21,11 @@ class FichaPersonaje {
   final String? cita;
 }
 
-/// Diseño y textos del álbum, del servidor (assets/album/album.json y
-/// fichas.json): imágenes, pestañas y fichas se cambian sin compilar.
+/// Armado y textos del álbum, del servidor (assets/album/album.json y
+/// fichas.json): pestañas, páginas y fichas se cambian sin compilar. Los
+/// colores salen del diseño del juego (normal o niños).
 class AlbumDatos {
   const AlbumDatos({
-    required this.tapa,
-    required this.pagina,
-    required this.marco,
-    required this.titulo,
     required this.porPagina,
     required this.columnas,
     required this.avisoDescubrir,
@@ -40,10 +34,6 @@ class AlbumDatos {
     required this.accesorios,
   });
 
-  final String tapa;
-  final String pagina;
-  final String marco;
-  final String titulo;
   final int porPagina;
 
   /// Figuritas por fila (se agrandan para llenar la página).
@@ -76,22 +66,14 @@ class AlbumDatos {
     Map<String, dynamic> a,
     Map<String, dynamic> f,
   ) => AlbumDatos(
-    tapa: a['tapa'] as String,
-    pagina: a['pagina'] as String,
-    marco: a['marco'] as String,
-    titulo: a['titulo'] as String? ?? 'Mi álbum',
-    porPagina: (a['por_pagina'] as num?)?.toInt() ?? 6,
+    porPagina: ((a['por_pagina'] as num?)?.toInt() ?? 6).clamp(1, 12),
     columnas: ((a['columnas'] as num?)?.toInt() ?? 2).clamp(1, 4),
     avisoDescubrir:
         a['aviso_descubrir'] as String? ??
         '¡Descubriste nuevos personajes de la Biblia!',
     pestanas: [
       for (final p in a['pestanas'] as List)
-        PestanaAlbum(
-          (p as Map)['tipo'] as String,
-          p['nombre'] as String,
-          colorDeTexto(p['color'] as String?),
-        ),
+        PestanaAlbum((p as Map)['tipo'] as String, p['nombre'] as String),
     ],
     personajes: {
       for (final e
@@ -107,13 +89,4 @@ class AlbumDatos {
         .cast<String, dynamic>()
         .map((k, v) => MapEntry(k, v as String)),
   );
-
-  /// "#RRGGBB" → color (dorado si no se entiende).
-  static Color colorDeTexto(String? hex) {
-    final limpio = hex?.replaceFirst('#', '');
-    final n = limpio == null || limpio.length != 6
-        ? null
-        : int.tryParse(limpio, radix: 16);
-    return n == null ? const Color(0xFFC9A54C) : Color(0xFF000000 | n);
-  }
 }

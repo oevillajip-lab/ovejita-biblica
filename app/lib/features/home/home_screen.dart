@@ -41,6 +41,8 @@ import '../../core/resources/recursos.dart';
 import '../../core/resources/recursos_barra.dart';
 import '../../core/ui/rewards.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/mascot/reacciones.dart';
+import '../mascot/gestos_ventana.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -56,7 +58,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   MascotMood? _mood = MascotMood.greeting;
-  bool _talking = false;
+
+  /// De noche aparece dormida (reacciones.json) hasta que la tocas, le das
+  /// de comer o entras a jugar.
+  bool _dormida = false;
+  late final AppLifecycleListener _vida;
   bool _feeding = false;
   int _claimable = 0;
   Timer? _moodTimer;
@@ -65,7 +71,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
-    _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
+    _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
+    if (Reacciones.esHoraDeDormir(DateTime.now())) {
+      _dormida = true;
+      _mood = null;
+    } else {
+      _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
+    }
     _loadMissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUpdate();
@@ -123,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final p = widget.state.premiosRecibidos.value;
     if (p == null || !mounted) return;
     widget.state.premiosRecibidos.value = null;
+    _despertar(conCara: false);
     _setMoodFor(MascotMood.celebrating, const Duration(seconds: 3));
     await showGameDialog(
       context,
@@ -145,6 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
+    _vida.dispose();
     _moodTimer?.cancel();
     super.dispose();
   }
@@ -158,11 +172,30 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// Expresión de siempre: con hambre si la panza está vacía.
-  MascotMood _restingMood(Mascot mascot) =>
-      mascot.hungerNow >= Mascot.hungryFrom
+  /// Expresión de siempre: dormida de noche, con hambre si la panza está
+  /// vacía.
+  MascotMood _restingMood(Mascot mascot) => _dormida
+      ? MascotMood.sleeping
+      : mascot.hungerNow >= Mascot.hungryFrom
       ? MascotMood.hungry
       : MascotMood.idle;
+
+  /// Cada vez que se vuelve al juego de noche, la encuentra dormida.
+  void _dormirSiEsDeNoche() {
+    if (!mounted || !Reacciones.esHoraDeDormir(DateTime.now())) return;
+    _moodTimer?.cancel();
+    setState(() {
+      _dormida = true;
+      _mood = null;
+    });
+  }
+
+  /// La despierta (se sorprende un momento) si estaba dormida.
+  void _despertar({bool conCara = true}) {
+    if (!_dormida) return;
+    setState(() => _dormida = false);
+    if (conCara) _setMoodFor(Reacciones.despierta, const Duration(seconds: 2));
+  }
 
   Future<void> _loadMissions() async {
     try {
@@ -174,6 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _feed() async {
+    _despertar(conCara: false);
     setState(() => _feeding = true);
     final error = await widget.state.feedMascot();
     if (!mounted) return;
@@ -192,56 +226,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Gestos de la ovejita: se elige uno para verlo (opcional).
+  /// Gestos: ventana con la ovejita para probarlos uno por uno.
   Future<void> _showMoods() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Gestos de tu ovejita',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final mood in MascotMood.values)
-                    ActionChip(
-                      label: Text(mood.label),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _setMoodFor(mood, const Duration(seconds: 4));
-                      },
-                    ),
-                  ActionChip(
-                    label: const Text('Hablar'),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      setState(() => _talking = true);
-                      Timer(const Duration(seconds: 3), () {
-                        if (mounted) setState(() => _talking = false);
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    _despertar(conCara: false);
+    await mostrarGestos(context, widget.state.mascot!);
   }
 
   /// Abre una sección. Antes se fija que esté todo lo necesario: si hace
@@ -263,6 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     if (recursos && !await asegurarRecursos(context)) return;
     if (!mounted) return;
+    _despertar(conCara: false);
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted) {
@@ -381,14 +370,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           children: [
                             GestureDetector(
-                              onTap: () => _setMoodFor(
-                                MascotMood.happy,
-                                const Duration(seconds: 2),
-                              ),
+                              // Dormida: se despierta sorprendida. Despierta:
+                              // se pone contenta.
+                              onTap: () => _dormida
+                                  ? _despertar()
+                                  : _setMoodFor(
+                                      MascotMood.happy,
+                                      const Duration(seconds: 2),
+                                    ),
                               child: MascotAvatar(
                                 characterId: mascot.characterId,
                                 mood: _mood ?? _restingMood(mascot),
-                                talking: _talking,
                                 accessories: mascot.equippedAccessories,
                                 size: box.maxWidth * 0.48,
                               ),
