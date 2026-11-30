@@ -1,0 +1,116 @@
+// Envía notificaciones (Firebase Cloud Messaging v1) cuando un jugador hace
+// algo que le importa a otro: le toca jugar un duelo, terminó un duelo, le
+// pidieron amistad o se la aceptaron. Verifica en la base que el evento sea
+// real antes de avisar. La clave de Firebase está en el secreto
+// FCM_SERVICE_ACCOUNT (nunca en la app).
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { importPKCS8, SignJWT } from "npm:jose@5";
+
+const url = Deno.env.get("SUPABASE_URL")!;
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+type Sa = { project_id: string; client_email: string; private_key: string };
+let cachedToken: { value: string; exp: number } | null = null;
+
+async function accessToken(sa: Sa): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedToken && cachedToken.exp > now + 60) return cachedToken.value;
+  const key = await importPKCS8(sa.private_key, "RS256");
+  const jwt = await new SignJWT({ scope: "https://www.googleapis.com/auth/firebase.messaging" })
+    .setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setIssuer(sa.client_email)
+    .setAudience("https://oauth2.googleapis.com/token")
+    .setIssuedAt(now)
+    .setExpirationTime(now + 3600)
+    .sign(key);
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+  const data = await res.json();
+  cachedToken = { value: data.access_token, exp: now + (data.expires_in ?? 3600) };
+  return cachedToken.value;
+}
+
+async function sendTo(userId: string, title: string, body: string, data: Record<string, string>) {
+  const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
+  if (!raw) return { sent: 0, reason: "no_fcm_secret" };
+  const sa = JSON.parse(raw) as Sa;
+  const { data: rows } = await admin.from("push_tokens").select("token").eq("user_id", userId);
+  if (!rows?.length) return { sent: 0, reason: "no_tokens" };
+  const token = await accessToken(sa);
+  let sent = 0;
+  for (const r of rows) {
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          token: r.token,
+          notification: { title, body },
+          data,
+          android: { priority: "HIGH", notification: { sound: "default" } },
+        },
+      }),
+    });
+    if (res.ok) {
+      sent++;
+    } else if (res.status === 404 || res.status === 400) {
+      const err = await res.text();
+      if (err.includes("UNREGISTERED") || err.includes("INVALID_ARGUMENT")) {
+        await admin.from("push_tokens").delete().eq("token", r.token);
+      }
+    }
+  }
+  return { sent };
+}
+
+async function nameOf(userId: string): Promise<string> {
+  const { data: p } = await admin.from("profiles").select("display_name").eq("user_id", userId).maybeSingle();
+  const { data: m } = await admin.from("mascots").select("name").eq("user_id", userId).maybeSingle();
+  return (p?.display_name?.trim() || m?.name || "Un amigo").slice(0, 24);
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("ok");
+  const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+  const { data: auth } = await admin.auth.getUser(jwt);
+  const me = auth?.user?.id;
+  if (!me) return Response.json({ ok: false }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const myName = await nameOf(me);
+
+  if (body.type === "duel" && body.duel_id) {
+    const { data: d } = await admin.from("duels").select("*").eq("id", body.duel_id).maybeSingle();
+    if (!d || (d.challenger !== me && d.opponent !== me)) return Response.json({ ok: false });
+    const rival = d.challenger === me ? d.opponent : d.challenger;
+    if (d.status === "done") {
+      const mine = d.challenger === me ? d.challenger_score : d.opponent_score;
+      const theirs = d.challenger === me ? d.opponent_score : d.challenger_score;
+      const msg = theirs > mine ? `¡Ganaste ${theirs} a ${mine}!` : theirs === mine ? `Empataron ${theirs} a ${mine}.` : `Ganó ${myName} ${mine} a ${theirs}.`;
+      return Response.json(await sendTo(rival, `Duelo con ${myName} terminado`, msg, { type: "duel_done", duel_id: String(d.id) }));
+    }
+    const rivalPending = d.challenger === me ? d.opponent_answers === null : d.challenger_answers === null;
+    if (!rivalPending) return Response.json({ ok: false });
+    return Response.json(await sendTo(rival, `${myName} te desafió`, "¡Te toca jugar tu turno del duelo de preguntas!", { type: "duel_turn", duel_id: String(d.id) }));
+  }
+
+  if ((body.type === "friend_request" || body.type === "friend_accepted") && body.to) {
+    const { data: f } = await admin.from("friendships").select("*")
+      .or(`and(requester.eq.${me},addressee.eq.${body.to}),and(requester.eq.${body.to},addressee.eq.${me})`)
+      .maybeSingle();
+    if (!f) return Response.json({ ok: false });
+    if (body.type === "friend_request" && f.status === "pending" && f.requester === me) {
+      return Response.json(await sendTo(body.to, "Nueva solicitud de amistad", `${myName} quiere ser tu amigo en Ovi.`, { type: "friend_request" }));
+    }
+    if (body.type === "friend_accepted" && f.status === "accepted") {
+      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `${myName} y vos ya son amigos. ¡Desafialo a un duelo!`, { type: "friend_accepted" }));
+    }
+  }
+  return Response.json({ ok: false });
+});

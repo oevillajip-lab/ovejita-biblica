@@ -23,6 +23,7 @@ import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
 import '../../core/content/story_catalog.dart';
+import '../../core/push/push_service.dart';
 import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
 import '../story/story_picker_screen.dart';
@@ -65,6 +66,34 @@ class _HomeScreenState extends State<HomeScreen> {
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
       unawaited(StoryCatalog.load());
+      unawaited(
+        PushService.start(
+          onOpen: (data) {
+            if (!mounted) return;
+            final t = '${data['type'] ?? ''}';
+            if (t.startsWith('duel') || t.startsWith('friend')) {
+              _open(const PlayersScreen());
+            }
+          },
+          onForeground: (title, body, data) {
+            if (!mounted || title.isEmpty) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  body.isEmpty ? title : '$title\n$body',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                action: '${data['type'] ?? ''}'.isEmpty
+                    ? null
+                    : SnackBarAction(
+                        label: 'Ver',
+                        onPressed: () => _open(const PlayersScreen()),
+                      ),
+              ),
+            );
+          },
+        ),
+      );
     });
   }
 

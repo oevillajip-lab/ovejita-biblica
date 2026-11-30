@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
+import '../../core/push/push_service.dart';
 import 'duel_screen.dart';
 
 /// Amigos y jugadores: quiénes tienen el juego (ícono, nombre, nivel y si
@@ -129,6 +132,12 @@ class _PlayersScreenState extends State<PlayersScreen> {
         .rpc<dynamic>('send_friend_request', params: {'p_to': p.pid});
     final friend = (r is Map ? r['friend'] : null) as String?;
     setState(() => p.friend = friend ?? 'sent');
+    unawaited(
+      PushService.notify(
+        p.friend == 'friends' ? 'friend_accepted' : 'friend_request',
+        {'to': p.pid},
+      ),
+    );
     _say(
       p.friend == 'friends'
           ? '¡Ahora son amigos!'
@@ -142,6 +151,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
       params: {'p_from': p.pid, 'p_accept': accept},
     );
     setState(() => p.friend = accept ? 'friends' : 'none');
+    if (accept) {
+      unawaited(PushService.notify('friend_accepted', {'to': p.pid}));
+    }
   });
 
   Future<void> _challenge(_Player p) => _act(p, () async {

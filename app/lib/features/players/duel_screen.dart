@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/push/push_service.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
 
@@ -90,9 +91,13 @@ class _DuelScreenState extends State<DuelScreen> {
         },
       );
       if (!mounted) return;
+      final res = r is Map ? Map<String, dynamic>.from(r) : {'ok': false};
+      if (res['ok'] == true) {
+        unawaited(PushService.notify('duel', {'duel_id': widget.duelId}));
+      }
       setState(() {
         _sending = false;
-        _result = r is Map ? Map<String, dynamic>.from(r) : {'ok': false};
+        _result = res;
       });
     } catch (_) {
       if (mounted) {

@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// El archivo de Firebase lo crea la compilación desde un secreto de GitHub;
+// sin él, el juego se compila igual (sin notificaciones).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.ovejitabiblica.ovejita_biblica"
     compileSdk = flutter.compileSdkVersion
