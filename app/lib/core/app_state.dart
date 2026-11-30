@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'mascot/mascot.dart';
 import 'mascot/mascot_repository.dart';
+import 'offline/lamparas.dart';
 import 'offline/partidas_pendientes.dart';
 import 'offline/sesion_guardada.dart';
 
@@ -372,8 +373,7 @@ class AppState extends ChangeNotifier {
   static const lampRefill = Duration(minutes: 30);
 
   String? _slot;
-  int _lampsBase = lampsMax;
-  DateTime _lampsSince = DateTime.now();
+  final _lamparas = Lamparas(maximo: lampsMax, recarga: lampRefill.inSeconds);
   int _stopsDone = 0;
   int _zonesUnlocked = 1;
   bool _bibleReadToday = false;
@@ -383,20 +383,13 @@ class AppState extends ChangeNotifier {
 
   /// Lámparas disponibles, contando las que se recargaron desde la última
   /// respuesta del servidor (el servidor hace la misma cuenta).
-  int get lamps {
-    if (_lampsBase >= lampsMax) return _lampsBase;
-    final gained =
-        DateTime.now().difference(_lampsSince).inSeconds ~/
-        lampRefill.inSeconds;
-    return (_lampsBase + gained).clamp(0, lampsMax);
-  }
+  /// La recarga usa un reloj que no cambia con la hora del teléfono.
+  int get lamps => _lamparas.cantidad;
 
   /// Tiempo hasta la próxima Lámpara, o null si están llenas.
   Duration? get nextLampIn {
-    if (lamps >= lampsMax) return null;
-    final passed =
-        DateTime.now().difference(_lampsSince).inSeconds % lampRefill.inSeconds;
-    return Duration(seconds: lampRefill.inSeconds - passed);
+    final s = _lamparas.proxima;
+    return s == null ? null : Duration(seconds: s);
   }
 
   /// Paradas del mapa completadas, en orden.
@@ -411,33 +404,7 @@ class AppState extends ChangeNotifier {
   void _applyLamps(Map<String, dynamic> data) {
     final l = (data['lamps'] as num?)?.toInt();
     if (l == null) return;
-    _lampsBase = l;
-    final next = (data['next_lamp_in'] as num?)?.toInt();
-    _lampsSince = next == null
-        ? DateTime.now()
-        : DateTime.now().subtract(
-            Duration(seconds: lampRefill.inSeconds - next),
-          );
-    _guardarLamparas();
-  }
-
-  /// Gasta una Lámpara en el teléfono (jugando sin conexión). Lo que ya se
-  /// recargó pasa a la base y el tiempo de la próxima sigue corriendo, así
-  /// no se cuenta dos veces.
-  void _gastarLampara() {
-    final now = DateTime.now();
-    if (_lampsBase >= lampsMax) {
-      _lampsBase = lampsMax - 1;
-      _lampsSince = now;
-    } else {
-      final gained =
-          now.difference(_lampsSince).inSeconds ~/ lampRefill.inSeconds;
-      final base = (_lampsBase + gained).clamp(0, lampsMax);
-      _lampsSince = base >= lampsMax
-          ? now
-          : _lampsSince.add(lampRefill * gained);
-      _lampsBase = base - 1;
-    }
+    _lamparas.delServidor(l, (data['next_lamp_in'] as num?)?.toInt());
     _guardarLamparas();
   }
 
@@ -446,25 +413,7 @@ class AppState extends ChangeNotifier {
   void _guardarLamparas() {
     final user = auth.currentUser;
     if (user == null) return;
-    unawaited(
-      SesionGuardada.merge(user.id, {
-        'lamparas': {
-          'base': _lampsBase,
-          'desde': _lampsSince.toUtc().toIso8601String(),
-        },
-      }),
-    );
-  }
-
-  void _restaurarLamparas(Object? guardado) {
-    if (guardado is! Map) return;
-    final base = (guardado['base'] as num?)?.toInt();
-    final desde = DateTime.tryParse(guardado['desde'] as String? ?? '');
-    if (base == null || desde == null) return;
-    _lampsBase = base.clamp(0, lampsMax);
-    // Si el reloj del teléfono se atrasó, se cuenta desde ahora.
-    final now = DateTime.now();
-    _lampsSince = desde.isAfter(now) ? now : desde.toLocal();
+    unawaited(SesionGuardada.merge(user.id, {'lamparas': _lamparas.guardar()}));
   }
 
   /// Lee del servidor todo lo de la partida actual.
@@ -609,7 +558,8 @@ class AppState extends ChangeNotifier {
             'Te quedaste sin Lámparas. La próxima se enciende en $minutes min.',
       );
     }
-    _gastarLampara();
+    _lamparas.gastar();
+    _guardarLamparas();
     final id = -(++_localPlayIds);
     _playStarted[id] = DateTime.now();
     _playKind[id] = kind;
@@ -1024,7 +974,7 @@ class AppState extends ChangeNotifier {
     final save = saved?['save'];
     if (save is Map) _applySave(Map<String, dynamic>.from(save));
     // Después del último dato del servidor: lo gastado sin conexión.
-    _restaurarLamparas(saved?['lamparas']);
+    _lamparas.restaurar(saved?['lamparas']);
     final acc = saved?['accesorios'];
     if (acc is Map) _applyAccessories(Map<String, dynamic>.from(acc));
     final mg = saved?['minijuegos'];
