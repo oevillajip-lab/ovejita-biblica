@@ -90,3 +90,11 @@ jobs:
             --title "Ovi $NOMBRE ($NUMERO)"
           echo "Publicada Ovi $NOMBRE (compilación $NUMERO)."
           echo "### Publicada Ovi $NOMBRE (compilación $NUMERO)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar a los jugadores (notificación)
+        run: |
+          set -euo pipefail
+          r=$(curl -sS -X POST "https://vpsalqovbrxzeubajsid.supabase.co/functions/v1/aviso-version")
+          echo "Respuesta: $r"
+          echo "$r" | grep -q '"ok":true' || { echo "No se pudo avisar."; exit 1; }
+          echo "- Aviso enviado: $r" >> "$GITHUB_STEP_SUMMARY"
