@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/content/historias.dart';
+import '../../core/content/story_catalog.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
@@ -48,7 +49,9 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
         acc += z.stops.length;
         if (acc > done) break;
       }
-      final pool = historias.where((h) => reached.contains(h.zona)).toList();
+      final pool = StoryCatalog.all
+          .where((h) => reached.contains(h.zona))
+          .toList();
       final list = pool.isEmpty ? historias.take(1).toList() : pool;
       setState(() => _h = list[math.Random().nextInt(list.length)]);
     });

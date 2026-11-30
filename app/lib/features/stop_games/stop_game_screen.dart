@@ -18,6 +18,7 @@ import '../bible/bible_reader_screen.dart';
 import '../bible/bible_repository.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/content/historias.dart';
+import '../../core/content/story_catalog.dart';
 import '../../games/mas_juegos.dart';
 import '../story/story_player.dart';
 import 'games/bloques_game.dart';
@@ -96,6 +97,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
   Map<String, dynamic>? _reward;
   bool _saving = false;
   int _round = 0;
+  Future<Historia>? _story;
 
   MapStop get _stop => widget.zone.stops[widget.stopIndex];
 
@@ -372,15 +374,22 @@ class _StopGameScreenState extends State<StopGameScreen> {
           onFinish: _testDone,
         );
       case _Kind.historia:
-        final h = historias.firstWhere(
-          (h) => h.zona == widget.zone.id,
-          orElse: () => historias.first,
-        );
-        return StoryPlayer(
+        // Una historia distinta en cada parada (primero las no vistas).
+        _story ??= StoryCatalog.pickFor(widget.zone.id, widget.globalIndex);
+        return FutureBuilder<Historia>(
           key: key,
-          historia: h,
-          minSeconds: 3,
-          onFinish: () => _testDone(3),
+          future: _story,
+          builder: (context, snap) {
+            final h = snap.data;
+            if (h == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return StoryPlayer(
+              historia: h,
+              minSeconds: 3,
+              onFinish: () => _testDone(3),
+            );
+          },
         );
       case _Kind.accion:
         final cfg = _zoneAction;

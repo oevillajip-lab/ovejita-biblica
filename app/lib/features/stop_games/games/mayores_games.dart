@@ -250,7 +250,27 @@ class OrdenarGame extends StatefulWidget {
 
 class _OrdenarGameState extends State<OrdenarGame> {
   late final List<String> _items = _shuffled();
+  int? _picked;
   int _tries = 0;
+
+  void _tap(int i) {
+    if (_over) return;
+    setState(() {
+      _ok = null;
+      final p = _picked;
+      if (p == null) {
+        _picked = i;
+      } else {
+        if (p != i) {
+          final t = _items[p];
+          _items[p] = _items[i];
+          _items[i] = t;
+        }
+        _picked = null;
+      }
+    });
+  }
+
   bool? _ok;
   bool _over = false;
 
@@ -299,52 +319,65 @@ class _OrdenarGameState extends State<OrdenarGame> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const GamePrompt('Ordena los hechos: el primero arriba'),
+        const GamePrompt(
+          'Toca dos hechos para cambiarlos de lugar: el primero arriba',
+        ),
         GameClock(seconds: widget.seconds, running: !_over, onEnd: _timeUp),
         Expanded(
-          child: ReorderableListView(
+          // Tocar uno lo elige; tocar otro los cambia de lugar (solo esos dos).
+          child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            onReorderItem: (a, b) => setState(() {
-              _items.insert(b, _items.removeAt(a));
-              _ok = null;
-            }),
             children: [
               for (var i = 0; i < _items.length; i++)
                 Padding(
                   key: ValueKey(_items[i]),
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _Card(
-                    color: _ok == null
-                        ? Colors.white
-                        : (_items[i] == widget.events[i]
-                              ? const Color(0xFFDFF5D8)
-                              : const Color(0xFFFDE0DE)),
-                    child: Row(
-                      children: [
-                        Text(
-                          '${i + 1}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.gold,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _items[i],
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _tap(i),
+                    child: AnimatedScale(
+                      scale: _picked == i ? 1.03 : 1,
+                      duration: const Duration(milliseconds: 120),
+                      child: _Card(
+                        color: _picked == i
+                            ? const Color(0xFFFFF1C2)
+                            : _ok == null
+                            ? Colors.white
+                            : (_items[i] == widget.events[i]
+                                  ? const Color(0xFFDFF5D8)
+                                  : const Color(0xFFFDE0DE)),
+                        child: Row(
+                          children: [
+                            Text(
+                              '${i + 1}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.gold,
+                                fontSize: 18,
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _items[i],
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              _picked == i
+                                  ? Icons.touch_app_rounded
+                                  : Icons.swap_vert_rounded,
+                              color: _picked == i
+                                  ? AppColors.gold
+                                  : AppColors.textSecondary,
+                            ),
+                          ],
                         ),
-                        const Icon(
-                          Icons.drag_handle_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

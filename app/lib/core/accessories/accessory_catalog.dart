@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Un accesorio del armario (gorro, gafas, bufanda...).
 class Accessory {
@@ -80,6 +83,12 @@ class AccessoryCatalog {
   /// Ya cargado (o null si todavía no).
   static AccessoryCatalog? get cached => _cache;
 
+  static const _prefsKey = 'accessory_catalog_v1';
+
+  /// Carga el catálogo. Los accesorios vienen del servidor (tabla
+  /// accessory_catalog) y quedan guardados en el teléfono: se usa lo guardado
+  /// al instante y se actualiza en segundo plano. Sin servidor ni copia, usa
+  /// el JSON que trae el juego.
   static Future<AccessoryCatalog> load({AssetBundle? bundle}) async {
     if (_cache != null) return _cache!;
     final raw = jsonDecode(
@@ -87,15 +96,55 @@ class AccessoryCatalog {
         'assets/accesorios/accesorios.json',
       ),
     ) as Map<String, dynamic>;
-    return _cache = AccessoryCatalog(
-      [
-        for (final s in raw['lugares'] as List)
-          AccessorySlot(s['id'] as String, s['nombre'] as String),
-      ],
-      [
-        for (final a in raw['accesorios'] as List)
-          Accessory.fromJson(Map<String, dynamic>.from(a as Map)),
-      ],
-    );
+    final slots = [
+      for (final s in raw['lugares'] as List)
+        AccessorySlot(s['id'] as String, s['nombre'] as String),
+    ];
+    var items = [
+      for (final a in raw['accesorios'] as List)
+        Accessory.fromJson(Map<String, dynamic>.from(a as Map)),
+    ];
+    if (bundle == null) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final saved = prefs.getString(_prefsKey);
+        if (saved != null) {
+          items = _parse(jsonDecode(saved) as List);
+          unawaited(_refresh(slots, prefs));
+        } else {
+          final fresh = await _fetch().timeout(const Duration(seconds: 4));
+          if (fresh != null) {
+            await prefs.setString(_prefsKey, jsonEncode(fresh));
+            items = _parse(fresh);
+          }
+        }
+      } catch (_) {}
+    }
+    return _cache = AccessoryCatalog(slots, items);
+  }
+
+  static List<Accessory> _parse(List rows) => [
+    for (final r in rows)
+      Accessory.fromJson(Map<String, dynamic>.from(r as Map)),
+  ];
+
+  static Future<List<dynamic>?> _fetch() async {
+    final rows = await Supabase.instance.client
+        .from('accessory_catalog')
+        .select('id, nombre, lugar, imagen, ancho, alto, x, y, w, zona')
+        .order('sort');
+    return rows.isEmpty ? null : rows;
+  }
+
+  static Future<void> _refresh(
+    List<AccessorySlot> slots,
+    SharedPreferences prefs,
+  ) async {
+    try {
+      final fresh = await _fetch();
+      if (fresh == null) return;
+      await prefs.setString(_prefsKey, jsonEncode(fresh));
+      _cache = AccessoryCatalog(slots, _parse(fresh));
+    } catch (_) {}
   }
 }

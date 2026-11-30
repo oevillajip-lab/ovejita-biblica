@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
 import '../../core/content/historias.dart';
+import '../../core/content/story_catalog.dart';
 import '../../core/content/personajes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -170,7 +171,7 @@ class _Characters extends StatelessWidget {
                   ),
                 ),
                 if (personajesPorZona[z.id]!.any(found.contains))
-                  for (final h in historias.where((h) => h.zona == z.id))
+                  for (final h in StoryCatalog.ofZone(z.id))
                     TextButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -268,9 +269,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final img = asset
-        ? Image.asset(image, fit: BoxFit.contain)
-        : GameImage(image);
+    final img = asset ? GameImage(image) : GameImage(image);
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(

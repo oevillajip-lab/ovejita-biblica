@@ -60,8 +60,10 @@ class _BloquesGameState extends State<BloquesGame> {
     (_) => List.filled(cols, -1),
   );
   late final int _lvl = widget.startLevel;
-  late final int _goal = math.min(25, 3 + _lvl + widget.level);
-  late final int _seconds = 120 + widget.level * 10;
+  // Partida de 1 minuto: desde el segundo 20 las piezas caen cada vez más
+  // rápido.
+  late final int _goal = math.min(10, 2 + _lvl ~/ 2 + widget.level);
+  static const _seconds = 60;
   final _rnd = math.Random();
   List<(int, int)> _piece = const [];
   int _color = 0, _px = 0, _py = 0, _lines = 0;
@@ -75,7 +77,8 @@ class _BloquesGameState extends State<BloquesGame> {
 
   double get _step {
     final base = 0.75 / difficulty(widget.level, _lvl);
-    return math.max(0.12, base - _lines * 0.012);
+    final rush = math.max(0.0, _elapsed - 20) * 0.014;
+    return math.max(0.08, base - _lines * 0.012 - rush);
   }
 
   @override

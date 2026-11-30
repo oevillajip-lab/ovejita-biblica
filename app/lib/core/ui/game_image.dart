@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,18 @@ class GameImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Imágenes del servidor (por ejemplo accesorios nuevos): se descargan una
+    // vez y quedan guardadas en el teléfono.
+    if (asset.startsWith('http')) {
+      return CachedNetworkImage(
+        imageUrl: asset,
+        fit: fit,
+        filterQuality: filterQuality,
+        fadeInDuration: Duration.zero,
+        placeholder: (_, _) => const SizedBox.shrink(),
+        errorWidget: (_, _, _) => const SizedBox.shrink(),
+      );
+    }
     if (isVector(asset)) {
       return SvgPicture.asset(asset, fit: fit, semanticsLabel: semanticLabel);
     }

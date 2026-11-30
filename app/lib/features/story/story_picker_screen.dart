@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/content/historias.dart';
+import '../../core/content/story_catalog.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
@@ -52,7 +53,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
     final reached = _reached;
     final open = reached == null
         ? 0
-        : historias.where((h) => reached.contains(h.zona)).length;
+        : StoryCatalog.all.where((h) => reached.contains(h.zona)).length;
     return Scaffold(
       body: AppBackground(
         showHills: false,
@@ -81,8 +82,8 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          open < historias.length
-                              ? 'Descubriste $open de ${historias.length}. '
+                          open < StoryCatalog.all.length
+                              ? 'Descubriste $open de ${StoryCatalog.all.length}. '
                                     '¡Avanza en la Aventura para descubrir más!'
                               : '¡Descubriste todas las historias!',
                           style: const TextStyle(
@@ -104,7 +105,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                         crossAxisSpacing: 12,
                         childAspectRatio: 0.92,
                         children: [
-                          for (final h in historias)
+                          for (final h in StoryCatalog.all)
                             _card(h, reached.contains(h.zona)),
                         ],
                       ),

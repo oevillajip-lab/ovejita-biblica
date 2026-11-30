@@ -22,6 +22,7 @@ import '../../core/ui/player_avatar.dart';
 import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
+import '../../core/content/story_catalog.dart';
 import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
 import '../story/story_picker_screen.dart';
@@ -63,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _checkUpdate();
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
+      unawaited(StoryCatalog.load());
     });
   }
 
@@ -332,6 +334,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     onFeed: _feed,
                   ),
                   const SizedBox(height: 14),
+                  // Amigos bien a la vista: jugadores, solicitudes y duelos.
+                  AppButton(
+                    label: 'Amigos y duelos',
+                    color: PlayfulColors.blue,
+                    icon: const Icon(Icons.groups_rounded),
+                    onPressed: () => _open(const PlayersScreen()),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -366,14 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  AppButton(
-                    label: 'Ver jugadores',
-                    color: PlayfulColors.blue,
-                    compact: true,
-                    icon: const Icon(Icons.groups_rounded),
-                    onPressed: () => _open(const PlayersScreen()),
-                  ),
+
                   const SizedBox(height: 22),
                   SceneText(
                     playful ? 'MODOS DE JUEGO' : 'Modos de juego',
