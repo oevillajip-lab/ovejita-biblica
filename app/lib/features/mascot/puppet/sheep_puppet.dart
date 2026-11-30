@@ -397,7 +397,20 @@ class _SheepPuppetState extends State<SheepPuppet>
         ? _chewFrames[_mouthFrame % _chewFrames.length]
         : look.mouth;
 
+    // Lo tapado por un accesorio puesto (por ejemplo, ojos bajo las gafas)
+    // no se dibuja.
+    final catalog = AccessoryCatalog.cached;
+    final worn = {
+      for (final id in widget.accessories.values)
+        if (catalog?.byId(id) case final a?) '@acc:${a.slot}',
+    };
+    final covered = {
+      for (final e in rig.covers.entries)
+        if (worn.contains(e.key)) ...e.value,
+    };
+
     Iterable<Widget> special(String what) sync* {
+      if (covered.contains(what)) return;
       if (what == '@ojos') {
         yield _facePart(
           rig,
@@ -438,7 +451,7 @@ class _SheepPuppetState extends State<SheepPuppet>
           ?bone(item.substring(1), open)
         else if (item.startsWith('@'))
           ...special(item)
-        else
+        else if (!covered.contains(item))
           ?piece(item),
     ];
 

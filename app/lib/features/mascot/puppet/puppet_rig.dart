@@ -123,6 +123,7 @@ class PuppetRig {
     required this.mouth,
     required this.symbol,
     this.symbolSwap = const {},
+    this.covers = const {},
     this.brows,
     this.headWoolReplacement,
     this.format = 'png',
@@ -141,6 +142,10 @@ class PuppetRig {
   /// Símbolos que este personaje cambia por otros (por ejemplo, el
   /// carnerito usa brillos en lugar de corazón).
   final Map<String, String> symbolSwap;
+
+  /// Lo que tapa cada lugar de accesorio cuando tiene algo puesto (`tapa`
+  /// de armado.json): por ejemplo, con gafas no se dibujan ojos ni cejas.
+  final Map<String, Set<String>> covers;
   final String faceFolder;
   final String mouthsFolder;
   final String symbolsFolder;
@@ -254,6 +259,11 @@ class PuppetRig {
           ),
       },
       drawOrder: (armado['dibujo'] as List).cast<String>(),
+      covers: {
+        ...?(armado['tapa'] as Map<String, dynamic>?)?.map(
+          (k, v) => MapEntry(k, (v as List).cast<String>().toSet()),
+        ),
+      },
       symbolSwap: {
         ...?(rig['cambia_simbolos'] as Map<String, dynamic>?)?.map(
           (k, v) => MapEntry(k, v as String),

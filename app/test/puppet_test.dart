@@ -46,6 +46,25 @@ void main() {
     }
   });
 
+  test('lo que tapa un accesorio existe en el armado', () async {
+    final rig = await PuppetRig.load('ovejita');
+    final piezas = {for (final l in rig.layers) l.id};
+    final lugares = {for (final d in rig.skeleton.values) ...d.draw}
+      ..addAll(rig.drawOrder);
+    // Con gafas no se dibujan ojos ni cejas.
+    expect(rig.covers['@acc:ojos'], containsAll(['@ojos', '@cejas']));
+    for (final e in rig.covers.entries) {
+      expect(lugares, contains(e.key), reason: e.key);
+      for (final t in e.value) {
+        expect(
+          {'@ojos', '@cejas', '@boca'}.contains(t) || piezas.contains(t),
+          isTrue,
+          reason: t,
+        );
+      }
+    }
+  });
+
   for (final id in ['ovejita', 'ovejito']) {
     test('$id: todas las piezas que usa cada expresión existen', () async {
       final rig = await PuppetRig.load(id);

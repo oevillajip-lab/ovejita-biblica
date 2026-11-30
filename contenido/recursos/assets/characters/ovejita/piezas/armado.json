@@ -200,5 +200,7 @@
     "oreja-der"
    ]
   }
- }
+ },
+ "tapa_ayuda": "Lugar de accesorio -> lo que no se dibuja cuando ese lugar tiene algo puesto (@ojos, @cejas, @boca o una pieza). Ej.: con gafas no se ven ojos ni cejas.",
+ "tapa": {"@acc:ojos": ["@ojos", "@cejas"]}
 }
