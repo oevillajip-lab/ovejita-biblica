@@ -337,6 +337,9 @@ class _SheepPuppetState extends State<SheepPuppet>
     final body = <Widget>[];
     final head = <Widget>[];
     Widget? shadow;
+    // Dónde va la lana de la cabeza: las cejas se dibujan justo debajo, así
+    // el flequillo las tapa en lugar de que queden pegadas encima.
+    int? woolAt;
 
     for (final layer in rig.layers) {
       if (layer.onlyFor != null && layer.onlyFor != rig.characterId) continue;
@@ -364,6 +367,7 @@ class _SheepPuppetState extends State<SheepPuppet>
           ]),
         );
       } else if (id == 'lana-cabeza' && rig.headWoolReplacement != null) {
+        woolAt = head.length;
         final size = rig.faceSizes['mechon'] ?? layer.rect.size;
         final w = layer.rect.width;
         head.add(
@@ -377,6 +381,7 @@ class _SheepPuppetState extends State<SheepPuppet>
           ),
         );
       } else {
+        if (id == 'lana-cabeza') woolAt = head.length;
         head.add(piece(layer));
       }
     }
@@ -395,7 +400,8 @@ class _SheepPuppetState extends State<SheepPuppet>
     if (rig.hasBrows &&
         browName != null &&
         rig.faceSizes.containsKey('cejas-$browName')) {
-      head.add(
+      head.insert(
+        woolAt ?? head.length,
         _facePart(
           rig,
           rig.face('cejas-$browName'),

@@ -1,46 +1,38 @@
 {
-  "cejas-normal": [
-    473,
-    66
-  ],
-  "cejas-sorpresa": [
-    458,
-    110
-  ],
-  "cejas-tristes": [
-    413,
-    104
-  ],
-  "mechon": [
-    595,
-    341
-  ],
-  "ojos-abiertos": [
-    381,
-    134
-  ],
-  "ojos-cerrados": [
-    421,
-    66
-  ],
-  "ojos-decididos": [
-    399,
-    182
-  ],
-  "ojos-dormidos": [
-    440,
-    176
-  ],
-  "ojos-felices": [
-    427,
-    82
-  ],
-  "ojos-sorprendidos": [
-    421,
-    168
-  ],
-  "ojos-tristes": [
-    406,
-    180
-  ]
+ "cejas-normal": [
+  298,
+  110
+ ],
+ "cejas-sorpresa": [
+  340,
+  110
+ ],
+ "cejas-tristes": [
+  326,
+  110
+ ],
+ "mechon": [
+  628,
+  367
+ ],
+ "ojos-abiertos": [
+  357,
+  148
+ ],
+ "ojos-cerrados": [
+  357,
+  71
+ ],
+ "ojos-felices": [
+  351,
+  85
+ ],
+ "ojos-sorprendidos": [
+  329,
+  148
+ ],
+ "ojos-tristes": [
+  324,
+  246
+ ]
 }

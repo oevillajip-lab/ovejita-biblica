@@ -31,7 +31,11 @@ jobs:
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       BUCKET: s3://ovi-recursos
     steps:
+      # Siempre lo último de main: si otra corrida acaba de ordenar
+      # accesorios.json, se parte de esa versión.
       - uses: actions/checkout@v6
+        with:
+          ref: main
 
       - name: Preparar
         run: |

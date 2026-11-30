@@ -40,12 +40,12 @@
     "mouths_folder": "assets/characters/comun/bocas",
     "symbols_folder": "assets/characters/comun/simbolos",
     "eyes": {
-      "center_y": 440,
-      "scale": 1.1111
+      "center_y": 414,
+      "scale": 1
     },
     "mouth": {
-      "center_y": 540,
-      "scale": 0.8
+      "center_y": 518,
+      "scale": 1
     },
     "brows": null,
     "head_wool_replacement": null,

@@ -88,7 +88,9 @@ def archivos(lugar):
     base = os.path.join(CONT, 'accesorios', lugar)
     if not os.path.isdir(base):
         return
-    for raiz, _, files in os.walk(base):
+    for raiz, dirs, files in os.walk(base):
+        # Orden fijo: el manifiesto sale igual en cualquier máquina.
+        dirs.sort()
         partes = [p.lower() for p in os.path.relpath(raiz, base).split(os.sep) if p != '.']
         zona = None
         if partes and partes[0] == 'bloqueados':
@@ -174,7 +176,8 @@ def orden_de(clave):
 
 rec_base = os.path.join(CONT, 'recursos')
 claves = []
-for raiz, _, files in os.walk(rec_base):
+for raiz, dirs, files in os.walk(rec_base):
+    dirs.sort()
     for f in sorted(files):
         if f.startswith('.') or f.lower().endswith('.md'):
             continue

@@ -40,16 +40,16 @@
     "mouths_folder": "assets/characters/comun/bocas",
     "symbols_folder": "assets/characters/comun/simbolos",
     "eyes": {
-      "center_y": 440,
-      "scale": 1.0499
+      "center_y": 436,
+      "scale": 1
     },
     "mouth": {
       "center_y": 540,
-      "scale": 0.8
+      "scale": 1
     },
     "brows": {
-      "center_y": 355,
-      "scale": 1.0499
+      "center_y": 300,
+      "scale": 1
     },
     "head_wool_replacement": "assets/characters/ovejito/cara/mechon.png",
     "symbol": {

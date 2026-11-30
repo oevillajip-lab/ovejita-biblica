@@ -1,50 +1,50 @@
 {
-  "brazo-der": [
-    246,
-    260
-  ],
-  "brazo-izq": [
-    246,
-    260
-  ],
-  "cabeza": [
-    726,
-    591
-  ],
-  "cuerpo-lana": [
-    534,
-    452
-  ],
-  "lana-cabeza": [
-    597,
-    313
-  ],
-  "mejilla-der": [
-    131,
-    85
-  ],
-  "mejilla-izq": [
-    131,
-    85
-  ],
-  "oreja-der": [
-    268,
-    236
-  ],
-  "oreja-izq": [
-    267,
-    236
-  ],
-  "pierna-der": [
-    192,
-    318
-  ],
-  "pierna-izq": [
-    193,
-    319
-  ],
-  "sombra": [
-    361,
-    105
-  ]
+ "brazo-der": [
+  289,
+  308
+ ],
+ "brazo-izq": [
+  289,
+  308
+ ],
+ "cabeza": [
+  772,
+  535
+ ],
+ "cuerpo-lana": [
+  521,
+  437
+ ],
+ "lana-cabeza": [
+  628,
+  355
+ ],
+ "mejilla-der": [
+  100,
+  58
+ ],
+ "mejilla-izq": [
+  100,
+  58
+ ],
+ "oreja-der": [
+  301,
+  235
+ ],
+ "oreja-izq": [
+  301,
+  235
+ ],
+ "pierna-der": [
+  176,
+  328
+ ],
+ "pierna-izq": [
+  176,
+  328
+ ],
+ "sombra": [
+  361,
+  105
+ ]
 }

@@ -1,26 +1,26 @@
 {
-  "abierta-chica": [
-    168,
-    141
-  ],
-  "abierta-grande": [
-    189,
-    181
-  ],
-  "masticando": [
-    178,
-    118
-  ],
-  "o": [
-    94,
-    148
-  ],
-  "sonrisa": [
-    168,
-    91
-  ],
-  "triste": [
-    140,
-    119
-  ]
+ "abierta-chica": [
+  118,
+  102
+ ],
+ "abierta-grande": [
+  115,
+  117
+ ],
+ "masticando": [
+  138,
+  91
+ ],
+ "o": [
+  69,
+  117
+ ],
+ "sonrisa": [
+  129,
+  71
+ ],
+ "triste": [
+  131,
+  108
+ ]
 }
