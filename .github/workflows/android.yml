@@ -32,9 +32,9 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -103,7 +103,7 @@ jobs:
           --build-number=${{ steps.version.outputs.numero }}
 
       - name: Guardar el APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ovi-apk-${{ steps.version.outputs.nombre }}-${{ steps.version.outputs.numero }}
           path: app/build/app/outputs/flutter-apk/app-release.apk

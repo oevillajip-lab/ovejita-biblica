@@ -24,7 +24,7 @@ jobs:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       GH_TOKEN: ${{ secrets.GH_PAT_RELEASES }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Preparar
         run: |

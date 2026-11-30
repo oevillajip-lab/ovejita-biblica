@@ -22,6 +22,7 @@ import '../../core/ui/player_avatar.dart';
 import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
+import '../../core/accessories/accessory_catalog.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/push/push_service.dart';
 import '../adventure/adventure_map.dart';
@@ -66,6 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
       unawaited(StoryCatalog.load());
+      // Accesorios: lista del servidor e imágenes en segundo plano.
+      unawaited(AccessoryCatalog.load());
       unawaited(
         PushService.start(
           onOpen: (data) {

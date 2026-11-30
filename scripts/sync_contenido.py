@@ -67,19 +67,19 @@ manifest = {m['id']: m for m in json.load(open(man_path, encoding='utf-8'))} if 
 vistos = []
 reglas = []  # (id, zona o None, activo)
 def archivos(lugar):
-    """(ruta, zona por carpeta): lugar/ = gratis, lugar/bloqueados/ = premio
-    de la última zona (y sorpresa al completar cualquier zona),
-    lugar/zona-3/ = premio de la zona 3."""
+    """(ruta, zona): lugar/ = libre; lugar/bloqueados/zona-3/ = se gana al
+    completar la zona 3; lugar/bloqueados/ (sin zona) = se gana al terminar
+    el mapa o de sorpresa al completar cualquier zona."""
     base = os.path.join(CONT, 'accesorios', lugar)
     if not os.path.isdir(base):
         return
     for raiz, _, files in os.walk(base):
-        sub = os.path.relpath(raiz, base).split(os.sep)[0].lower()
+        partes = [p.lower() for p in os.path.relpath(raiz, base).split(os.sep) if p != '.']
         zona = None
-        if sub == 'bloqueados':
+        if partes and partes[0] == 'bloqueados':
             zona = 11
-        elif re.match(r'zona-?(\d+)', sub):
-            zona = int(re.match(r'zona-?(\d+)', sub).group(1))
+            if len(partes) > 1 and re.match(r'zona-?(\d+)$', partes[1]):
+                zona = int(re.match(r'zona-?(\d+)$', partes[1]).group(1))
         for f in sorted(files):
             if f.lower().endswith('.png'):
                 yield os.path.join(raiz, f), zona

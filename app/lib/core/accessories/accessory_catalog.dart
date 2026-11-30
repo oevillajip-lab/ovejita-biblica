@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -85,10 +86,11 @@ class AccessoryCatalog {
 
   static const _prefsKey = 'accessory_catalog_v1';
 
-  /// Carga el catálogo. Los accesorios vienen del servidor (tabla
-  /// accessory_catalog) y quedan guardados en el teléfono: se usa lo guardado
-  /// al instante y se actualiza en segundo plano. Sin servidor ni copia, usa
-  /// el JSON que trae el juego.
+  /// Carga el catálogo. Los accesorios viven en el servidor (tabla
+  /// accessory_catalog, con las imágenes en el repositorio público) y quedan
+  /// guardados en el teléfono: se usa lo guardado al instante y se actualiza
+  /// en segundo plano. Las imágenes se descargan apenas se carga la lista,
+  /// sin esperar a abrir el Armario. El JSON del juego solo trae los lugares.
   static Future<AccessoryCatalog> load({AssetBundle? bundle}) async {
     if (_cache != null) return _cache!;
     final raw = jsonDecode(
@@ -110,12 +112,14 @@ class AccessoryCatalog {
         final saved = prefs.getString(_prefsKey);
         if (saved != null) {
           items = _parse(jsonDecode(saved) as List);
+          unawaited(_prefetch(items));
           unawaited(_refresh(slots, prefs));
         } else {
           final fresh = await _fetch().timeout(const Duration(seconds: 4));
           if (fresh != null) {
             await prefs.setString(_prefsKey, jsonEncode(fresh));
             items = _parse(fresh);
+            unawaited(_prefetch(items));
           }
         }
       } catch (_) {}
@@ -144,7 +148,23 @@ class AccessoryCatalog {
       final fresh = await _fetch();
       if (fresh == null) return;
       await prefs.setString(_prefsKey, jsonEncode(fresh));
-      _cache = AccessoryCatalog(slots, _parse(fresh));
+      final items = _parse(fresh);
+      _cache = AccessoryCatalog(slots, items);
+      await _prefetch(items);
     } catch (_) {}
+  }
+
+  /// Descarga en segundo plano las imágenes de todos los accesorios (los
+  /// bloqueados también, porque su silueta sale de la misma imagen). Las
+  /// que ya están guardadas no se vuelven a bajar.
+  static Future<void> _prefetch(List<Accessory> items) async {
+    final cache = DefaultCacheManager();
+    for (final a in items) {
+      if (!a.image.startsWith('http')) continue;
+      try {
+        final hit = await cache.getFileFromCache(a.image);
+        if (hit == null) await cache.downloadFile(a.image);
+      } catch (_) {}
+    }
   }
 }

@@ -21,7 +21,7 @@ jobs:
     env:
       PROYECTO: vpsalqovbrxzeubajsid
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Subir el logo para los correos
         env:
