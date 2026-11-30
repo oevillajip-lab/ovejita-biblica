@@ -187,7 +187,7 @@ def para_publicar(clave, datos):
     im = Image.open(io.BytesIO(datos))
     buf = io.BytesIO()
     if ext == 'png':
-        im.save(buf, 'WEBP', quality=92, alpha_quality=100, method=4)
+        im.save(buf, 'WEBP', quality=95, alpha_quality=100, method=4)
     else:
         im.convert('RGB').save(buf, 'WEBP', quality=85, method=4)
     webp = buf.getvalue()
