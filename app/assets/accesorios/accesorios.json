@@ -493,6 +493,102 @@
    "y": 789,
    "w": 323,
    "zona": 9
+  },
+  {
+   "id": "gorro-ovi",
+   "nombre": "Gorrito OVI",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorro-ovi.png",
+   "ancho": 518,
+   "alto": 288,
+   "x": 457,
+   "y": 230,
+   "w": 650,
+   "zona": 0
+  },
+  {
+   "id": "gorro-lana",
+   "nombre": "Gorro de lana",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorro-lana.png",
+   "ancho": 515,
+   "alto": 313,
+   "x": 450,
+   "y": 215,
+   "w": 651,
+   "zona": 9
+  },
+  {
+   "id": "gorra",
+   "nombre": "Gorra",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/gorra.png",
+   "ancho": 460,
+   "alto": 282,
+   "x": 463,
+   "y": 217,
+   "w": 577,
+   "zona": 10
+  },
+  {
+   "id": "panuelo-pastor",
+   "nombre": "Pañuelo de pastor",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/panuelo-pastor.png",
+   "ancho": 640,
+   "alto": 500,
+   "x": 457,
+   "y": 395,
+   "w": 780,
+   "zona": 3
+  },
+  {
+   "id": "bufanda-rayas",
+   "nombre": "Bufanda a rayas",
+   "lugar": "cuello",
+   "imagen": "assets/accesorios/cuello/bufanda-rayas.png",
+   "ancho": 430,
+   "alto": 280,
+   "x": 455,
+   "y": 735,
+   "w": 470,
+   "zona": 0
+  },
+  {
+   "id": "chaqueta",
+   "nombre": "Chaleco rojo",
+   "lugar": "cuerpo",
+   "imagen": "assets/accesorios/cuerpo/chaqueta.png",
+   "ancho": 389,
+   "alto": 298,
+   "x": 460,
+   "y": 850,
+   "w": 560,
+   "zona": 11
+  },
+  {
+   "id": "cantimplora",
+   "nombre": "Cantimplora",
+   "lugar": "mano",
+   "imagen": "assets/accesorios/mano/cantimplora.png",
+   "ancho": 449,
+   "alto": 378,
+   "x": 540,
+   "y": 870,
+   "w": 520,
+   "zona": 6
+  },
+  {
+   "id": "corona-olivo",
+   "nombre": "Corona de olivo",
+   "lugar": "cabeza",
+   "imagen": "assets/accesorios/cabeza/corona-olivo.png",
+   "ancho": 534,
+   "alto": 182,
+   "x": 455,
+   "y": 175,
+   "w": 620,
+   "zona": 2
   }
  ]
 }
