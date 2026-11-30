@@ -2,15 +2,16 @@
 
 - contenido/historias.json  -> tabla stories (lo que se borra del JSON se apaga)
 - contenido/accesorios/<lugar>/<id>.png -> tabla accessory_catalog, con la
-  imagen publicada en el repositorio público de actualizaciones.
-- contenido/accesorios.json (opcional) ajusta cada accesorio:
-  {"id": "...", "nombre": "...", "zona": 3, "x": 450, "y": 220, "w": 600,
-   "activo": true}
-  Sin "zona" el accesorio es gratis para todos; con "zona": N es premio de
-  esa zona del mapa. "activo": false lo apaga (sirve también para los que
-  vienen con el juego).
+  imagen publicada en el repositorio público de actualizaciones. La carpeta
+  decide el premio: <lugar>/ libre, <lugar>/bloqueados/zona-N/ se gana al
+  completar la zona N, <lugar>/bloqueados/ se gana al terminar el mapa.
+- contenido/accesorios.json ajusta nombre y posición de cada accesorio
+  ({"id", "nombre", "x", "y", "w"} y "activo": false para apagarlo sin
+  borrarlo). Se reescribe solo: entra cada imagen nueva con sus valores y
+  sale cada imagen borrada.
 
-Escribe el SQL en stdout y copia las imágenes a la carpeta que se le pase.
+Escribe el SQL en stdout, deja en la carpeta que se le pase exactamente las
+imágenes que existen y actualiza contenido/accesorios.json.
 """
 import hashlib
 import json
@@ -65,7 +66,7 @@ if os.path.exists(hist_path):
 man_path = os.path.join(CONT, 'accesorios.json')
 manifest = {m['id']: m for m in json.load(open(man_path, encoding='utf-8'))} if os.path.exists(man_path) else {}
 vistos = []
-reglas = []  # (id, zona o None, activo)
+nuevo_manifest = []
 def archivos(lugar):
     """(ruta, zona): lugar/ = libre; lugar/bloqueados/zona-3/ = se gana al
     completar la zona 3; lugar/bloqueados/ (sin zona) = se gana al terminar
@@ -90,8 +91,6 @@ for lugar in LUGARES:
         f = os.path.basename(ruta)
         aid = slug(os.path.splitext(f)[0])
         m = manifest.get(aid, {})
-        if zona_carpeta and 'zona' not in m:
-            m = {**m, 'zona': zona_carpeta}
         im = Image.open(ruta).convert('RGBA')
         caja = im.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox()
         if caja:
@@ -105,9 +104,12 @@ for lugar in LUGARES:
         x, y, w = m.get('x', x), m.get('y', y), m.get('w', w)
         nombre = m.get('nombre') or aid.replace('-', ' ').capitalize()
         activo = m.get('activo', True)
-        zona = m.get('zona')
+        zona = zona_carpeta
         vistos.append(aid)
-        reglas.append((aid, zona, activo))
+        fila = {'id': aid, 'nombre': nombre, 'x': x, 'y': y, 'w': w}
+        if not activo:
+            fila['activo'] = False
+        nuevo_manifest.append(fila)
         out.append(
             'insert into public.accessory_catalog (id, nombre, lugar, imagen, ancho, alto, x, y, w, zona, enabled, sort, origen, updated_at) values '
             f"({q(aid)}, {q(nombre[:40])}, {q(lugar)}, {q(f'{URL}/{lugar}/{aid}.png?v={version}')}, {im.width}, {im.height}, "
@@ -119,31 +121,28 @@ for lugar in LUGARES:
 # Los que vinieron de la carpeta y ya no están: se apagan.
 lista = ', '.join(q(x) for x in vistos) or "''"
 out.append(f"update public.accessory_catalog set enabled = false where origen = 'contenido' and id not in ({lista});")
-# Ajustes del manifiesto para los que vienen con el juego (por ejemplo apagarlos).
-for aid, m in manifest.items():
-    if aid in vistos:
-        continue
-    if 'activo' in m:
-        out.append(f"update public.accessory_catalog set enabled = {str(bool(m['activo'])).lower()} where id = {q(aid)};")
-        reglas.append((aid, m.get('zona'), m['activo']))
+# Imágenes publicadas de accesorios que ya no están en la carpeta: se borran.
+for raiz, _, files in os.walk(PUB_DIR):
+    for f in files:
+        if f.endswith('.png') and os.path.splitext(f)[0] not in vistos:
+            os.remove(os.path.join(raiz, f))
 
-# Premios: gratis (sin zona) o de una zona; los apagados salen de las listas.
-for aid, zona, activo in reglas:
-    out.append(f"""
-update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{{free}}',
-  coalesce((select jsonb_agg(x) from jsonb_array_elements(c.value -> 'free') x where x #>> '{{}}' <> {q(aid)}), '[]'::jsonb)),
-  '{{zones}}', coalesce((select jsonb_agg(coalesce((select jsonb_agg(x order by xi) from jsonb_array_elements(z) with ordinality t(x, xi)
-    where x #>> '{{}}' <> {q(aid)}), '[]'::jsonb) order by zi) from jsonb_array_elements(c.value -> 'zones') with ordinality s(z, zi)), '[]'::jsonb))
+# El manifiesto queda con una fila por imagen, sin restos de las borradas.
+with open(man_path, 'w', encoding='utf-8') as fh:
+    fh.write('[\n' + ',\n'.join(' ' + json.dumps(m, ensure_ascii=False) for m in nuevo_manifest) + '\n]\n')
+
+# Premios: las listas se arman de nuevo con lo que está encendido en el
+# catálogo (zona 0 = libre, zona N = se gana al completar la zona N). Así lo
+# que se borra o se apaga sale solo de las listas.
+out.append("""
+update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{free}',
+  (select coalesce(jsonb_agg(a.id order by a.sort, a.id), '[]'::jsonb)
+     from public.accessory_catalog a where a.enabled and a.zona = 0)),
+  '{zones}', (select coalesce(jsonb_agg(
+      (select coalesce(jsonb_agg(a.id order by a.sort, a.id), '[]'::jsonb)
+         from public.accessory_catalog a where a.enabled and a.zona = n) order by n), '[]'::jsonb)
+     from generate_series(1, jsonb_array_length(c.value -> 'zones')) n))
 where c.key = 'accessories';""")
-    if not activo:
-        continue
-    if zona:
-        out.append(f"""update public.app_config c set value = jsonb_set(c.value, array['zones', '{int(zona) - 1}'],
-  (c.value #> array['zones', '{int(zona) - 1}']) || to_jsonb({q(aid)}::text)) where c.key = 'accessories'
-  and jsonb_array_length(c.value -> 'zones') >= {int(zona)};""")
-    else:
-        out.append(f"""update public.app_config c set value = jsonb_set(c.value, '{{free}}',
-  (c.value -> 'free') || to_jsonb({q(aid)}::text)) where c.key = 'accessories';""")
 
 out.append('commit;')
 print('\n'.join(out))

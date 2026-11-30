@@ -26,16 +26,16 @@ Zonas: 1 Edén, 2 Diluvio, 3 Abraham, 4 Egipto, 5 Sinaí, 6 Desierto,
 7 Jericó, 8 David, 9 Belén, 10 Galilea, 11 Pascua.
 
 Para pasar un accesorio de bloqueado a libre (o al revés), movelo de carpeta.
-Si borrás la imagen, el accesorio se apaga.
+Si borrás la imagen, el accesorio desaparece del juego y de todas las listas.
 
-Opcional, en `accesorios.json`: otro nombre, la posición sobre la ovejita
-o apagar uno.
+`accesorios.json` **se ordena solo**: cada imagen nueva entra con su nombre y
+posición, y cada imagen borrada sale. No hace falta tocarlo para agregar ni
+para borrar. Editalo solo para cambiar el nombre, la posición sobre la ovejita
+o apagar un accesorio sin borrarlo:
 
 ```json
-[
-  {"id": "gorro-azul", "nombre": "Gorro de invierno", "x": 455, "y": 215, "w": 640},
-  {"id": "corona", "activo": false}
-]
+ {"id": "gorro-azul", "nombre": "Gorro de invierno", "x": 455, "y": 215, "w": 640},
+ {"id": "corona", "nombre": "Corona", "x": 455, "y": 190, "w": 560, "activo": false}
 ```
 
 ## Historias

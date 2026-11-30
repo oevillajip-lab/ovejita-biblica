@@ -16,6 +16,9 @@ concurrency:
   group: contenido
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   sincronizar:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -54,7 +57,15 @@ jobs:
       - name: Publicar imágenes de accesorios
         run: |
           cd pub
-          git add accesorios
+          git add -A accesorios
           if git diff --cached --quiet; then echo "Sin imágenes nuevas"; exit 0; fi
           git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Accesorios desde contenido/"
+          git push -q origin main
+
+      - name: Ordenar accesorios.json
+        run: |
+          git add contenido/accesorios.json
+          if git diff --cached --quiet; then echo "accesorios.json ya está ordenado"; exit 0; fi
+          git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Ordenar contenido/accesorios.json"
+          git pull -q --rebase origin main
           git push -q origin main
