@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -77,6 +78,8 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
       Navigator.of(context).maybePop();
       return;
     }
+    // Lo que ya vio queda en el álbum (la historia y sus personajes).
+    unawaited(StoryCatalog.markSeen(h));
     setState(() {
       _h = h;
       _openedAt = DateTime.now();

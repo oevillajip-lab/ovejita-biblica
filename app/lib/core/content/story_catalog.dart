@@ -99,16 +99,16 @@ class StoryCatalog {
     }
   }
 
+  /// Anota que ya la vio: la historia y sus personajes quedan en el álbum.
   static Future<void> markSeen(Historia h) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final seen = prefs.getStringList(_seenKey)?.toList() ?? <String>[];
-      final key = '${h.zona}|${h.titulo}';
-      seen.remove(key);
-      seen.add(key);
-      _seen = seen.toSet();
-      await prefs.setStringList(_seenKey, seen);
-    } catch (_) {}
+    final key = '${h.zona}|${h.titulo}';
+    _seen = {..._seen, key};
+    final prefs = await SharedPreferences.getInstance();
+    final seen = prefs.getStringList(_seenKey)?.toList() ?? <String>[];
+    seen.remove(key);
+    seen.add(key);
+    _seen = seen.toSet();
+    await prefs.setStringList(_seenKey, seen);
   }
 
   /// ¿Ya está desbloqueada? Las historias de cada zona se abren de a una

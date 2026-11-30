@@ -19,6 +19,12 @@ class Historia {
   final String fondo;
   final List<Momento> momentos;
 
+  /// Personajes que aparecen hablando en la historia.
+  Set<String> get personajes => {
+    for (final m in momentos)
+      if (m.quien != null) m.quien!,
+  };
+
   /// Todo lo que se dibuja en la historia: fondos y personajes. Sin esto en
   /// el teléfono no se muestra (nunca una escena vacía).
   Set<String> get recursos => {

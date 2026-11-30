@@ -43,6 +43,12 @@ class _AlbumScreenState extends State<AlbumScreen> {
       }
       start += n;
     }
+    // Quien aparece en una historia ya abierta también queda descubierto:
+    // si ya lo vio, no puede seguir con candado.
+    final stops = {for (final z in map.zones) z.id: z.stops.length};
+    for (final h in StoryCatalog.all) {
+      if (StoryCatalog.isUnlocked(h, stops, done)) out.addAll(h.personajes);
+    }
     return out;
   }
 
@@ -227,34 +233,47 @@ class _StoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cerrada: solo un candado apagado; el título aparece al abrirla.
+    if (!unlocked) {
+      return GestureDetector(
+        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Sigue avanzando en esta zona del mapa para descubrirla.',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ),
+        child: Container(
+          width: 52,
+          height: 40,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1EFEA),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFDDD8CC), width: 1.5),
+          ),
+          child: const Icon(
+            Icons.lock_rounded,
+            size: 18,
+            color: Color(0xFFBDB8AD),
+          ),
+        ),
+      );
+    }
     return ActionChip(
-      avatar: Icon(
-        unlocked ? Icons.auto_stories_rounded : Icons.lock_rounded,
-        size: 18,
-        color: unlocked ? AppColors.gold : AppColors.textSecondary,
-      ),
+      avatar: Icon(Icons.auto_stories_rounded, size: 18, color: AppColors.gold),
       label: Text(
-        unlocked ? historia.titulo : '???',
-        style: TextStyle(
+        historia.titulo,
+        style: const TextStyle(
           fontWeight: FontWeight.w800,
-          color: unlocked ? AppColors.textPrimary : AppColors.textSecondary,
+          color: AppColors.textPrimary,
         ),
       ),
-      onPressed: unlocked
-          ? () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) =>
-                    StoryWatchScreen(historia: historia, reward: false),
-              ),
-            )
-          : () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Sigue avanzando en esta zona del mapa para descubrirla.',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => StoryWatchScreen(historia: historia, reward: false),
+        ),
+      ),
     );
   }
 }
@@ -316,7 +335,7 @@ class _Card extends StatelessWidget {
   final bool unlocked;
   final int count;
 
-  /// Bloqueado muestra "???" en lugar del nombre (personajes).
+  /// Bloqueado no muestra el nombre (personajes): solo el candado.
   final bool secretName;
 
   @override
@@ -342,8 +361,8 @@ class _Card extends StatelessWidget {
                     : const Center(
                         child: Icon(
                           Icons.lock_rounded,
-                          color: AppColors.textPrimary,
-                          size: 26,
+                          color: Color(0xFFBDB8AD),
+                          size: 30,
                         ),
                       ),
                 if (count > 1)
@@ -371,18 +390,22 @@ class _Card extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            unlocked || !secretName ? name : '???',
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w800,
-              color: unlocked ? AppColors.textPrimary : const Color(0xFF6D6A63),
+          if (unlocked || !secretName) ...[
+            const SizedBox(height: 4),
+            Text(
+              name,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: unlocked
+                    ? AppColors.textPrimary
+                    : const Color(0xFF6D6A63),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
