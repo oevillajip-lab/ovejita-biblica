@@ -15,6 +15,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import 'story_player.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../album/descubiertos.dart';
 
 /// Mini historia con dibujos. Para los que todavía no leen (3 a 6 años) vale
 /// como "leer un capítulo": al terminarla gana una Lámpara (una vez por día).
@@ -87,6 +88,9 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
   }
 
   Future<void> _finish() async {
+    final h = _h;
+    if (h != null) await avisarPersonajesNuevos(context, h);
+    if (!mounted) return;
     var premio = PremioLectura.ninguno;
     if (widget.reward) {
       premio = await AppScope.of(context).readBibleChapter(openedAt: _openedAt);

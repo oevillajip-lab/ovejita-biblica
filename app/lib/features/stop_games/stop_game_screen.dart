@@ -36,6 +36,7 @@ import 'games/rompecabezas_game.dart';
 import 'games/game_common.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../album/descubiertos.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -409,7 +410,11 @@ class _StopGameScreenState extends State<StopGameScreen> {
             return StoryPlayer(
               historia: h,
               minSeconds: 3,
-              onFinish: () => _testDone(3),
+              onFinish: () async {
+                // Personajes nuevos en la historia: aviso antes de seguir.
+                await avisarPersonajesNuevos(context, h);
+                if (mounted) _testDone(3);
+              },
             );
           },
         );
