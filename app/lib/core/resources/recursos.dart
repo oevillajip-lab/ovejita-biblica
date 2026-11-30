@@ -164,6 +164,37 @@ class Recursos extends ChangeNotifier {
     unawaited(_cola());
   }
 
+  /// Vuelve a pedir la lista al servidor y sigue descargando (por ejemplo,
+  /// cuando vuelve la conexión).
+  Future<void> actualizar() async {
+    if (_carpeta != null || _dir == null) return;
+    final nuevo = await _traer();
+    if (nuevo != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _prefsKey,
+        jsonEncode([for (final r in nuevo) r.toJson()]),
+      );
+      _usar(nuevo);
+      await _limpiar();
+    }
+    _fallidos.clear();
+    _reintentos = 0;
+    unawaited(_cola());
+  }
+
+  /// Hay en el teléfono todo lo de los grupos activos (y la lista del
+  /// servidor, al menos una vez).
+  bool get completo =>
+      _carpeta != null || (_manifiesto.isNotEmpty && progreso.value.completo);
+
+  /// Todas estas rutas están en el teléfono (o vienen en el APK).
+  bool tiene(Iterable<String> claves) =>
+      _carpeta != null ||
+      claves.every(
+        (c) => !_manifiesto.containsKey(c) || _listos.containsKey(c),
+      );
+
   /// Suma grupos desbloqueados (por ejemplo 'zona-3') y los descarga.
   void desbloquear(Iterable<String> grupos) {
     final antes = _grupos.length;

@@ -9,6 +9,7 @@ Aquí van las operaciones que **no puede decidir el teléfono**, porque usan la 
 | `grant-steps` | Sumar Pasos al terminar un reto o minijuego, con límites diarios para evitar trampas | Pendiente |
 | `feed-mascot` | Alimentar a la mascota (descuenta comida, baja el hambre) | Pendiente |
 | `submit-duel-answer` | Validar la respuesta de un duelo y pasar el turno | Pendiente |
+| `alertas` | Avisa por push, solo al administrador (`admin_config`), las posibles trampas que detecta `sync_offline`. La llama GitHub Actions cada 15 minutos (`alertas.yml`), que además manda el correo con `scripts/avisar_trampas.py` | Activa |
 | `send-turn-notification` | Avisar por push al rival que le toca | Pendiente |
 
 Cada función va en su propia carpeta: `functions/grant-steps/index.ts`.

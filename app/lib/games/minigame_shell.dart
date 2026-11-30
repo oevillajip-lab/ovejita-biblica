@@ -14,6 +14,7 @@ import '../core/ui/nav_buttons.dart';
 import '../core/ui/rewards.dart';
 import '../features/mascot/mascot_avatar.dart';
 import '../features/stop_games/games/game_common.dart';
+import '../core/ui/aviso_conexion.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -279,26 +280,31 @@ class _MinigameShellState extends State<MinigameShell> {
                                               '${_reward!['level']}',
                                         ),
                                       ),
-                                    RewardRow(
-                                      steps:
-                                          (_reward?['steps_awarded'] as num?)
-                                              ?.toInt() ??
-                                          0,
-                                      espigas:
-                                          (_reward?['espigas_awarded'] as num?)
-                                              ?.toInt() ??
-                                          0,
-                                      talentos:
-                                          (_reward?['talentos_awarded'] as num?)
-                                              ?.toInt() ??
-                                          0,
-                                      lamps:
-                                          (_reward?['lamps_awarded'] as num?)
-                                              ?.toInt() ??
-                                          0,
-                                      alignment: MainAxisAlignment.center,
-                                      size: 22,
-                                    ),
+                                    if (_reward?['pending'] == true)
+                                      const PremioPendienteAviso()
+                                    else
+                                      RewardRow(
+                                        steps:
+                                            (_reward?['steps_awarded'] as num?)
+                                                ?.toInt() ??
+                                            0,
+                                        espigas:
+                                            (_reward?['espigas_awarded']
+                                                    as num?)
+                                                ?.toInt() ??
+                                            0,
+                                        talentos:
+                                            (_reward?['talentos_awarded']
+                                                    as num?)
+                                                ?.toInt() ??
+                                            0,
+                                        lamps:
+                                            (_reward?['lamps_awarded'] as num?)
+                                                ?.toInt() ??
+                                            0,
+                                        alignment: MainAxisAlignment.center,
+                                        size: 22,
+                                      ),
                                   ],
                                 ),
                         ),

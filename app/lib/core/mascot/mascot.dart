@@ -65,6 +65,17 @@ class Mascot {
     );
   }
 
+  /// Copia completa para guardar en el teléfono (jugar sin conexión).
+  Map<String, dynamic> toCacheRow() => {
+    'user_id': userId,
+    'character_id': characterId,
+    'name': name,
+    'equipped_accessories': equippedAccessories,
+    'hunger': hunger,
+    'last_fed_at': lastFedAt?.toIso8601String(),
+    'created_at': createdAt?.toIso8601String(),
+  };
+
   /// Campos que la app puede crear. `hunger` y `last_fed_at` los maneja el servidor.
   Map<String, dynamic> toInsertRow() => {
     'user_id': userId,

@@ -20,6 +20,7 @@ import 'core/resources/recursos.dart';
 import 'core/accessories/accessory_catalog.dart';
 import 'core/content/personajes.dart';
 import 'core/content/juegos_datos.dart';
+import 'features/offline/sin_conexion_screen.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -122,6 +123,7 @@ class _OviAppState extends State<OviApp> {
             : switch (state.stage) {
                 AppStage.signedOut => WelcomeScreen(state: state),
                 AppStage.onboarding => OnboardingScreen(state: state),
+                AppStage.sinConexion => SinConexionScreen(state: state),
                 _ => HomeScreen(state: state),
               },
       ),

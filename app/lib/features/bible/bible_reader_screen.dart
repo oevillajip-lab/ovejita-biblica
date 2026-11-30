@@ -6,6 +6,7 @@ import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_dialog.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import 'bible_repository.dart';
 
@@ -76,11 +77,14 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     if (DateTime.now().difference(_openedAt) < _readTime || !_atEnd) return;
     _granted = true;
     _readTimer?.cancel();
-    final gotLamp = await AppScope.of(context).readBibleChapter();
-    if (!mounted || !gotLamp) return;
+    final premio = await AppScope.of(context)
+        .readBibleChapter(openedAt: _openedAt);
+    if (!mounted || premio == PremioLectura.ninguno) return;
     showGameToast(
       context,
-      '¡Leíste un capítulo! Ganaste una Lámpara.',
+      premio == PremioLectura.lampara
+          ? '¡Leíste un capítulo! Ganaste una Lámpara.'
+          : '¡Leíste un capítulo! Tu Lámpara llega cuando haya conexión.',
       icon: const LamparaIcon(size: 36),
     );
   }

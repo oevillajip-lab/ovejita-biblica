@@ -39,6 +39,8 @@ import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/resources/recursos_barra.dart';
+import '../../core/ui/rewards.dart';
+import '../../core/ui/aviso_conexion.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -62,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    widget.state.premiosRecibidos.addListener(_premiosLlegaron);
     _setMoodFor(MascotMood.greeting, const Duration(seconds: 3));
     _loadMissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -77,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (!mounted) return;
             final t = '${data['type'] ?? ''}';
             if (t.startsWith('duel') || t.startsWith('friend')) {
-              _open(const PlayersScreen());
+              _open(const PlayersScreen(), conexion: true);
             }
           },
           onForeground: (title, body, data) {
@@ -92,7 +95,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? null
                     : SnackBarAction(
                         label: 'Ver',
-                        onPressed: () => _open(const PlayersScreen()),
+                        onPressed: () =>
+                            _open(const PlayersScreen(), conexion: true),
                       ),
               ),
             );
@@ -114,8 +118,33 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {}
   }
 
+  /// Al volver la conexión: los premios de lo que se jugó sin internet.
+  Future<void> _premiosLlegaron() async {
+    final p = widget.state.premiosRecibidos.value;
+    if (p == null || !mounted) return;
+    widget.state.premiosRecibidos.value = null;
+    _setMoodFor(MascotMood.celebrating, const Duration(seconds: 3));
+    await showGameDialog(
+      context,
+      title: '¡Llegaron tus premios!',
+      message: p.partidas == 1
+          ? 'Lo que ganaste jugando sin conexión ya es tuyo.'
+          : 'Lo que ganaste en ${p.partidas} partidas sin conexión ya es tuyo.',
+      picture: RewardRow(
+        steps: p.steps,
+        espigas: p.espigas,
+        talentos: p.talentos,
+        lamps: p.lamps,
+        alignment: MainAxisAlignment.center,
+        size: 24,
+      ),
+      confirmLabel: '¡Genial!',
+    );
+  }
+
   @override
   void dispose() {
+    widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
     _moodTimer?.cancel();
     super.dispose();
   }
@@ -215,7 +244,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _open(Widget screen) async {
+  /// Abre una sección. Antes se fija que esté todo lo necesario: si hace
+  /// falta conexión ([conexion]) o recursos que no se descargaron
+  /// ([recursos]), avisa en lugar de abrir algo a medias.
+  Future<void> _open(
+    Widget screen, {
+    bool recursos = true,
+    bool conexion = false,
+  }) async {
+    if (conexion && widget.state.offline) {
+      await mostrarAvisoConexion(
+        context,
+        mensaje:
+            'Esto se juega con conexión a internet. Mientras tanto, puedes '
+            'seguir con la aventura y los minijuegos.',
+      );
+      return;
+    }
+    if (recursos && !await asegurarRecursos(context)) return;
+    if (!mounted) return;
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted) {
@@ -258,7 +305,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: 'Mi perfil',
                         button: true,
                         child: GestureDetector(
-                          onTap: () => _open(ProfileScreen(state: state)),
+                          onTap: () => _open(
+                            ProfileScreen(state: state),
+                            recursos: false,
+                          ),
                           child: PlayerAvatar(
                             characterId: mascot.characterId,
                             colorId: state.profile?.avatarColor,
@@ -278,7 +328,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       _RoundButton(
                         icon: Icons.settings_outlined,
                         tooltip: 'Ajustes',
-                        onTap: () => _open(SettingsScreen(state: state)),
+                        onTap: () => _open(
+                          SettingsScreen(state: state),
+                          recursos: false,
+                        ),
                       ),
                     ],
                   ),
@@ -302,6 +355,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   // Recursos del juego que faltan descargar.
                   const RecursosBarra(),
+                  if (state.offline)
+                    _SinConexionChip(pending: state.pendingCount),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -375,7 +430,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: 'Amigos y duelos',
                     color: PlayfulColors.blue,
                     icon: const Icon(Icons.groups_rounded),
-                    onPressed: () => _open(const PlayersScreen()),
+                    onPressed: () =>
+                        _open(const PlayersScreen(), conexion: true),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -389,7 +445,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: PlayfulColors.orange,
                               compact: true,
                               icon: const Icon(Icons.flag_rounded),
-                              onPressed: () => _open(const MissionsScreen()),
+                              onPressed: () =>
+                                  _open(const MissionsScreen(), conexion: true),
                             ),
                             if (_claimable > 0)
                               Positioned(
@@ -407,7 +464,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: PlayfulColors.purple,
                           compact: true,
                           icon: const Icon(Icons.emoji_events_rounded),
-                          onPressed: () => _open(const AchievementsScreen()),
+                          onPressed: () =>
+                              _open(const AchievementsScreen(), conexion: true),
                         ),
                       ),
                     ],
@@ -442,7 +500,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           subtitle: 'Gira y encuentra',
                           icon: Icons.casino_rounded,
                           color: PlayfulColors.red,
-                          onTap: () => _open(const RouletteScreen()),
+                          onTap: () =>
+                              _open(const RouletteScreen(), conexion: true),
                         ),
                       if (trivia != null) ...[
                         _ModeTile(
@@ -450,7 +509,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           subtitle: 'Gira y gana las 5',
                           icon: Icons.casino_rounded,
                           color: PlayfulColors.red,
-                          onTap: () => _open(const RouletteScreen()),
+                          onTap: () =>
+                              _open(const RouletteScreen(), conexion: true),
                         ),
                         _ModeTile(
                           title: trivia.displayName,
@@ -465,6 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     config.games[trivia.id]?.config ?? const {},
                               ),
                             ),
+                            conexion: true,
                           ),
                         ),
                       ],
@@ -473,7 +534,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         subtitle: 'Leer la Palabra',
                         icon: Icons.menu_book_rounded,
                         color: PlayfulColors.green,
-                        onTap: () => _open(const BibleScreen()),
+                        onTap: () =>
+                            _open(const BibleScreen(), recursos: false),
                       ),
                     ],
                   ),
@@ -1194,6 +1256,49 @@ class _SideButton extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Aviso suave de que se está jugando sin conexión (y cuántas partidas
+/// esperan para mandarse).
+class _SinConexionChip extends StatelessWidget {
+  const _SinConexionChip({required this.pending});
+
+  final int pending;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF4FF),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFB9D7F5), width: 2),
+        ),
+        child: Row(
+          children: [
+            const SinConexionDibujo(size: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                pending == 0
+                    ? 'Estás jugando sin conexión.'
+                    : pending == 1
+                    ? 'Sin conexión: 1 premio te espera al conectarte.'
+                    : 'Sin conexión: $pending premios te esperan al conectarte.',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),

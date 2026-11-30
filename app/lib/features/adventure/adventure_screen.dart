@@ -14,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../stop_games/stop_game_screen.dart';
 import 'adventure_map.dart';
+import '../../core/ui/aviso_conexion.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
 /// zona por zona. Cada parada es una historia; al completarla se abre la
@@ -89,6 +90,16 @@ class _AdventureScreenState extends State<AdventureScreen>
   /// Pregunta si quiere abrir la zona con Talentos y la abre.
   Future<bool> _askUnlock(MapZone zone) async {
     final app = AppScope.of(context);
+    // Abrir una zona se cobra en el servidor: sin conexión, solo el aviso.
+    if (app.offline) {
+      await mostrarAvisoConexion(
+        context,
+        mensaje:
+            'Abrir una zona nueva necesita internet. Mientras tanto puedes '
+            'seguir jugando lo que ya tienes abierto.',
+      );
+      return false;
+    }
     final coins = app.config.economy.coins;
     final enough = app.talentos >= 5;
     final ok = await showGameDialog(
@@ -122,6 +133,8 @@ class _AdventureScreenState extends State<AdventureScreen>
       showGameToast(context, 'Completa la parada anterior para abrir esta.');
       return;
     }
+    // Nada a medias: la parada se abre con todos sus dibujos en el teléfono.
+    if (!await asegurarRecursos(context) || !mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => StopGameScreen(

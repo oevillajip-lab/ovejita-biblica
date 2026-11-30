@@ -35,6 +35,7 @@ import 'games/memoria_game.dart';
 import 'games/rompecabezas_game.dart';
 import 'games/game_common.dart';
 import '../../core/content/juegos_datos.dart';
+import '../../core/ui/aviso_conexion.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -94,6 +95,19 @@ class _StopGameScreenState extends State<StopGameScreen> {
   bool _saving = false;
   int _round = 0;
   Future<Historia?>? _story;
+  bool _saliendo = false;
+
+  /// La historia se muestra solo con todos sus dibujos en el teléfono. Si
+  /// falta algo y no se puede bajar, ya se avisó: se sale de la parada.
+  Future<Historia?> _conRecursos(Historia? h) async {
+    if (h == null || !mounted) return h;
+    if (await asegurarRecursos(context, claves: h.recursos)) return h;
+    if (mounted) {
+      setState(() => _saliendo = true);
+      Navigator.of(context).maybePop();
+    }
+    return null;
+  }
 
   MapStop get _stop => widget.zone.stops[widget.stopIndex];
 
@@ -372,7 +386,10 @@ class _StopGameScreenState extends State<StopGameScreen> {
         );
       case _Kind.historia:
         // Una historia distinta en cada parada (primero las no vistas).
-        _story ??= StoryCatalog.pickFor(widget.zone.id, widget.globalIndex);
+        _story ??= StoryCatalog.pickFor(
+          widget.zone.id,
+          widget.globalIndex,
+        ).then(_conRecursos);
         return FutureBuilder<Historia?>(
           key: key,
           future: _story,
@@ -380,6 +397,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
             if (snap.connectionState != ConnectionState.done) {
               return const Center(child: CircularProgressIndicator());
             }
+            if (_saliendo) return const SizedBox.shrink();
             final h = snap.data;
             if (h == null) {
               // Zona sin historias: la parada sigue con lo demás.
@@ -898,7 +916,9 @@ class _Result extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      if (stars > 0 &&
+                      if (reward!['pending'] == true && stars > 0)
+                        const PremioPendienteAviso()
+                      else if (stars > 0 &&
                           reward!['first_time'] != true &&
                           n('steps_awarded') == 0)
                         const Text(
@@ -906,13 +926,14 @@ class _Result extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
-                      RewardRow(
-                        steps: n('steps_awarded'),
-                        espigas: n('espigas_awarded'),
-                        talentos: n('talentos_awarded'),
-                        alignment: MainAxisAlignment.center,
-                        size: 22,
-                      ),
+                      if (reward!['pending'] != true)
+                        RewardRow(
+                          steps: n('steps_awarded'),
+                          espigas: n('espigas_awarded'),
+                          talentos: n('talentos_awarded'),
+                          alignment: MainAxisAlignment.center,
+                          size: 22,
+                        ),
                     ],
                   ),
           ),

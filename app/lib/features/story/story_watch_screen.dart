@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/app_state.dart';
 import '../../core/content/historias.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/theme/app_style.dart';
@@ -12,6 +13,7 @@ import '../../core/ui/economy_icons.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import 'story_player.dart';
+import '../../core/ui/aviso_conexion.dart';
 
 /// Mini historia con dibujos. Para los que todavía no leen (3 a 6 años) vale
 /// como "leer un capítulo": al terminarla gana una Lámpara (una vez por día).
@@ -29,13 +31,15 @@ class StoryWatchScreen extends StatefulWidget {
 class _StoryWatchScreenState extends State<StoryWatchScreen> {
   Historia? _h;
   bool _done = false;
-  bool _gotLamp = false;
+  PremioLectura _premio = PremioLectura.ninguno;
+  DateTime _openedAt = DateTime.now();
 
   @override
   void initState() {
     super.initState();
-    if (widget.historia != null) {
-      _h = widget.historia;
+    final dada = widget.historia;
+    if (dada != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _mostrar(dada));
       return;
     }
     Future.wait([AdventureMap.load(), StoryCatalog.load()]).then((r) {
@@ -60,17 +64,34 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
         Navigator.of(context).maybePop();
         return;
       }
-      setState(() => _h = list[math.Random().nextInt(list.length)]);
+      _mostrar(list[math.Random().nextInt(list.length)]);
+    });
+  }
+
+  /// Muestra la historia solo con todos sus dibujos en el teléfono; si falta
+  /// algo y no se puede bajar, ya se avisó y se vuelve atrás.
+  Future<void> _mostrar(Historia h) async {
+    final ok = await asegurarRecursos(context, claves: h.recursos);
+    if (!mounted) return;
+    if (!ok) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() {
+      _h = h;
+      _openedAt = DateTime.now();
     });
   }
 
   Future<void> _finish() async {
-    var got = false;
-    if (widget.reward) got = await AppScope.of(context).readBibleChapter();
+    var premio = PremioLectura.ninguno;
+    if (widget.reward) {
+      premio = await AppScope.of(context).readBibleChapter(openedAt: _openedAt);
+    }
     if (mounted) {
       setState(() {
         _done = true;
-        _gotLamp = got;
+        _premio = premio;
       });
     }
   }
@@ -115,10 +136,21 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         if (widget.reward)
-                                          LamparaIcon(size: 110, lit: _gotLamp),
+                                          LamparaIcon(
+                                            size: 110,
+                                            lit:
+                                                _premio !=
+                                                PremioLectura.ninguno,
+                                          ),
+                                        if (_premio == PremioLectura.pendiente)
+                                          const Padding(
+                                            padding: EdgeInsets.only(top: 12),
+                                            child: PremioPendienteAviso(),
+                                          ),
                                         const SizedBox(height: 12),
                                         AppButton(
-                                          label: _gotLamp
+                                          label:
+                                              _premio == PremioLectura.lampara
                                               ? '¡Gané una Lámpara!'
                                               : 'Volver',
                                           color: PlayfulColors.green,

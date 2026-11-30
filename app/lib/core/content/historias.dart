@@ -18,4 +18,14 @@ class Historia {
   final String titulo;
   final String fondo;
   final List<Momento> momentos;
+
+  /// Todo lo que se dibuja en la historia: fondos y personajes. Sin esto en
+  /// el teléfono no se muestra (nunca una escena vacía).
+  Set<String> get recursos => {
+    fondo,
+    for (final m in momentos) ...[
+      if (m.fondo != null) m.fondo!,
+      if (m.quien != null) 'assets/personajes/${m.quien}.png',
+    ],
+  };
 }

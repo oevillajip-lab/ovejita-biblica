@@ -1,0 +1,41 @@
+# Avisa al administrador de posibles trampas (partidas sin conexión
+# rechazadas, saldos tocados): notificación al teléfono de su cuenta y
+# correo con el detalle. Corre cada 15 minutos; si no hay alertas no hace
+# nada.
+#
+# Secretos: SUPABASE_DB_URL, SMTP_USER, SMTP_PASS (opcionales SMTP_HOST,
+# SMTP_PORT, SMTP_SENDER).
+name: Alertas de trampa
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: alertas
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Preparar
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Notificación al teléfono del administrador
+        run: |
+          curl -sS --fail-with-body -X POST \
+            https://vpsalqovbrxzeubajsid.supabase.co/functions/v1/alertas
+
+      - name: Correo con el detalle
+        run: python scripts/avisar_trampas.py
