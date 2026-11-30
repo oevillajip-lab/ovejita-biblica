@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/resources/recursos.dart';
 
 /// Pieza de un muñeco armado por partes (rig.json): posición en el lienzo,
 /// tamaño y punto de giro (0 a 1 dentro de la pieza).
@@ -63,7 +64,7 @@ class RigLibrary {
 
   static Future<RigLibrary> load(String folder) => _cache[folder] ??= () async {
     final raw = jsonDecode(
-      await rootBundle.loadString('$folder/rig.json'),
+      await Recursos.instance.texto('$folder/rig.json'),
     ) as Map<String, dynamic>;
     final rigs = <String, Rig>{};
     raw.forEach((name, v) {
@@ -111,8 +112,10 @@ class RigPuppet extends StatelessWidget {
           child: Transform.rotate(
             angle: p.rot + (pose?.rot ?? 0),
             alignment: Alignment(p.px * 2 - 1, p.py * 2 - 1),
-            child: Image.asset(
-              '${library.folder}/${pose?.img ?? p.img}.png',
+            child: Image(
+              image: Recursos.instance.imagen(
+                '${library.folder}/${pose?.img ?? p.img}.png',
+              ),
               fit: BoxFit.fill,
               gaplessPlayback: true,
               filterQuality: FilterQuality.medium,

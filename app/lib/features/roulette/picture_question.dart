@@ -6,6 +6,7 @@ import '../../core/content/personajes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/resources/recursos.dart';
 
 /// Personajes fáciles de reconocer para los más chicos (3 a 6 años).
 const _kidsIds = [
@@ -163,7 +164,12 @@ class _PictureOption extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(child: Image.asset(p.imagen, fit: BoxFit.contain)),
+              Expanded(
+                child: Image(
+                  image: Recursos.instance.imagen(p.imagen),
+                  fit: BoxFit.contain,
+                ),
+              ),
               if (state == 1 || state == 2)
                 Icon(
                   state == 1

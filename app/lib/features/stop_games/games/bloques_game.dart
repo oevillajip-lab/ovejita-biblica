@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game_common.dart';
 import 'game_kit.dart';
+import '../../../core/resources/recursos.dart';
 
 /// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
 /// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
@@ -256,7 +257,10 @@ class _BloquesGameState extends State<BloquesGame> {
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset('$mundo/fondo-muro.jpg', fit: BoxFit.cover),
+          child: Image(
+            image: Recursos.instance.imagen('$mundo/fondo-muro.jpg'),
+            fit: BoxFit.cover,
+          ),
         ),
         Column(
           children: [

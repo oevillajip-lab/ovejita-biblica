@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../resources/recursos.dart';
+
 /// Imagen del juego que acepta raster (PNG, JPG, WEBP) o vector (SVG).
 ///
 /// Todas las ilustraciones pasan por aquí, así que para cambiar una imagen
@@ -41,8 +43,11 @@ class GameImage extends StatelessWidget {
     if (isVector(asset)) {
       return SvgPicture.asset(asset, fit: fit, semanticsLabel: semanticLabel);
     }
-    return Image.asset(
-      asset,
+    return Image(
+      image: Recursos.instance.imagen(asset),
+      // Si todavía no se pudo descargar, no muestra nada (aparece al
+      // reintentar).
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
       fit: fit,
       semanticLabel: semanticLabel,
       gaplessPlayback: true,

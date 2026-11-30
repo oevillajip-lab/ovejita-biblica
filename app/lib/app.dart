@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +16,8 @@ import 'features/auth/welcome_screen.dart';
 import 'features/cover/cover_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'core/resources/recursos.dart';
+import 'core/accessories/accessory_catalog.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -41,6 +47,9 @@ class _OviAppState extends State<OviApp> {
       url: Env.supabaseUrl,
       publishableKey: Env.supabasePublishableKey,
     );
+    // Imágenes y armados del juego: lista del servidor y descarga en segundo
+    // plano desde ya.
+    unawaited(Recursos.instance.iniciar());
     final client = Supabase.instance.client;
     final config = await RemoteConfigService(client).load();
     final state = AppState(
@@ -49,8 +58,30 @@ class _OviAppState extends State<OviApp> {
       preferences: widget.preferences,
     );
     await state.start();
+    state.addListener(_desbloqueados);
     if (mounted) setState(() => _state = state);
+    _desbloqueados();
   }
+
+  /// Lo desbloqueado se descarga apenas se gana: el mapa de cada zona y los
+  /// accesorios del jugador.
+  void _desbloqueados() {
+    final state = _state;
+    if (state == null) return;
+    Recursos.instance.desbloquear([
+      for (var z = 1; z <= state.zonesUnlocked; z++) 'zona-$z',
+    ]);
+    final owned = {
+      for (final e in state.ownedAccessories.entries)
+        if (e.value > 0) e.key,
+    };
+    if (!setEquals(owned, _accesoriosBajados)) {
+      _accesoriosBajados = owned;
+      unawaited(AccessoryCatalog.prefetchOwned(owned));
+    }
+  }
+
+  Set<String>? _accesoriosBajados;
 
   /// Mientras se conecta no hay estado; este aviso vacío ocupa su lugar para
   /// que el árbol de widgets sea siempre el mismo y la animación de la
@@ -65,6 +96,7 @@ class _OviAppState extends State<OviApp> {
 
   @override
   void dispose() {
+    _state?.removeListener(_desbloqueados);
     _idle.dispose();
     super.dispose();
   }

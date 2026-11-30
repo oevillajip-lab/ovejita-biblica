@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/resources/recursos.dart';
+
 /// Piezas comunes de los minijuegos animados.
 
 const mundo = 'assets/juegos/mundo';
@@ -12,8 +14,8 @@ Widget spr(
   double? h,
   BoxFit fit = BoxFit.contain,
   String dir = mundo,
-}) => Image.asset(
-  '$dir/$name.png',
+}) => Image(
+  image: Recursos.instance.imagen('$dir/$name.png'),
   width: w,
   height: h,
   fit: fit,
@@ -174,7 +176,10 @@ class GameIntro extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: 0.85,
-              child: Image.asset(background!, fit: BoxFit.cover),
+              child: Image(
+                image: Recursos.instance.imagen(background!),
+                fit: BoxFit.cover,
+              ),
             ),
           ),
         SingleChildScrollView(

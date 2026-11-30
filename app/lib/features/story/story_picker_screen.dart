@@ -7,6 +7,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import 'story_watch_screen.dart';
+import '../../core/resources/recursos.dart';
 
 /// Elegir historia: se ven todas; las de zonas ya alcanzadas en la aventura
 /// se pueden mirar, las demás quedan con candado e invitan a avanzar.
@@ -115,7 +116,10 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
   }
 
   Widget _card(Historia h, bool open) {
-    Widget img = Image.asset(h.fondo, fit: BoxFit.cover, cacheWidth: 400);
+    Widget img = Image(
+      image: ResizeImage(Recursos.instance.imagen(h.fondo), width: 400),
+      fit: BoxFit.cover,
+    );
     if (!open) {
       img = ColorFiltered(
         colorFilter: const ColorFilter.matrix([

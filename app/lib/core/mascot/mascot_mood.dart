@@ -11,6 +11,7 @@ enum MascotMood {
   thinking('Pensando'),
   sleeping('Durmiendo'),
   surprised('Sorprendida'),
+  scared('Asustada'),
   wrongAnswer('¡Uy!'),
   greeting('Saludando'),
   playing('Jugando');

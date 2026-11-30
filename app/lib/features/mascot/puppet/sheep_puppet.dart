@@ -1,19 +1,25 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/accessories/accessory_catalog.dart';
-import '../../../core/ui/game_image.dart';
-
 import '../../../core/mascot/mascot_mood.dart';
+import '../../../core/ui/game_image.dart';
 import 'mood_look.dart';
+import 'puppet_pose.dart';
 import 'puppet_rig.dart';
+import '../../../core/resources/recursos.dart';
 
-/// El personaje armado por capas y animado: respira, parpadea, mueve las
-/// orejas, salta, levanta los brazos, saluda, mastica y habla, según el
-/// estado de ánimo. Funciona con cualquier personaje que tenga su carpeta
-/// con `character.json` y sus piezas (ovejita, ovejito...).
+/// El personaje armado con un esqueleto y animado: respira, mece la cabeza,
+/// mueve las orejas, salta con estiramiento, levanta los brazos, saluda,
+/// tiembla, mastica y habla, según el estado de ánimo. Cada accesorio va
+/// enganchado a su hueso (sombrero y gafas a la cabeza, ropa al cuerpo, lo
+/// de la mano al brazo), así que acompaña cada movimiento.
+///
+/// Funciona con cualquier personaje que tenga su carpeta con
+/// `character.json` y sus piezas (ovejita, ovejito...).
 class SheepPuppet extends StatefulWidget {
   const SheepPuppet({
     super.key,
@@ -41,11 +47,28 @@ class SheepPuppet extends StatefulWidget {
 }
 
 class _SheepPuppetState extends State<SheepPuppet>
-    with TickerProviderStateMixin {
-  late final AnimationController _breathe;
-  late final AnimationController _bounce;
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  final _frame = ValueNotifier<int>(0);
   Future<PuppetRig>? _rig;
   bool _precached = false;
+
+  /// Movimiento actual: se acerca de a poco al de la emoción elegida.
+  PuppetPose _pose = const PuppetPose();
+  Duration _last = Duration.zero;
+
+  // Fases de cada ritmo (en vueltas). Se acumulan para que al cambiar la
+  // velocidad no haya saltos.
+  double _breathPhase = 0;
+  double _bouncePhase = 0;
+  double _swayPhase = 0;
+  double _time = 0;
+
+  // Movimiento suelto de una oreja: cuándo empezó y cuál.
+  final _rnd = math.Random();
+  double _nextFlick = 3;
+  double _flickStart = -10;
+  bool _flickLeft = true;
 
   Timer? _blinkTimer;
   bool _blinking = false;
@@ -68,10 +91,10 @@ class _SheepPuppetState extends State<SheepPuppet>
   @override
   void initState() {
     super.initState();
-    _breathe = AnimationController(vsync: this);
-    _bounce = AnimationController(vsync: this);
+    _pose = _look.pose;
+    _ticker = createTicker(_tick)..start();
     _rig = _loadAll(widget.characterId);
-    _applyMood();
+    _applyMouth();
     _scheduleBlink();
   }
 
@@ -82,24 +105,30 @@ class _SheepPuppetState extends State<SheepPuppet>
       _rig = _loadAll(widget.characterId);
       _precached = false;
     }
-    if (old.mood != widget.mood || old.talking != widget.talking) _applyMood();
+    if (old.mood != widget.mood || old.talking != widget.talking) {
+      _applyMouth();
+    }
   }
 
-  void _applyMood() {
-    final look = _look;
-    _breathe
-      ..duration = Duration(milliseconds: (look.breatheSeconds * 1000).round())
-      ..repeat();
-    if (look.bounce > 0) {
-      _bounce
-        ..duration = Duration(milliseconds: (look.bounceSeconds * 1000).round())
-        ..repeat();
-    } else {
-      _bounce
-        ..stop()
-        ..value = 0;
+  void _tick(Duration elapsed) {
+    final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.1);
+    _last = elapsed;
+    _time += dt;
+    // Pasa de una emoción a otra en un cuarto de segundo, sin saltos.
+    _pose = PuppetPose.lerp(_pose, _look.pose, 1 - math.exp(-dt / 0.25));
+    _breathPhase += _pose.breathHz * dt;
+    _bouncePhase += _pose.bounceHz * dt;
+    _swayPhase += _pose.swayHz * dt;
+    if (_time >= _nextFlick) {
+      _flickStart = _time;
+      _flickLeft = _rnd.nextBool();
+      _nextFlick = _time + 3.5 + _rnd.nextDouble() * 4.5;
     }
+    _frame.value++;
+  }
 
+  void _applyMouth() {
+    final look = _look;
     _mouthTimer?.cancel();
     _mouthFrame = 0;
     if (widget.talking || look.chewing) {
@@ -114,7 +143,7 @@ class _SheepPuppetState extends State<SheepPuppet>
 
   void _scheduleBlink() {
     _blinkTimer?.cancel();
-    final wait = 2200 + math.Random().nextInt(2800);
+    final wait = 2200 + _rnd.nextInt(2800);
     _blinkTimer = Timer(Duration(milliseconds: wait), () {
       if (!mounted) return;
       setState(() => _blinking = true);
@@ -131,8 +160,8 @@ class _SheepPuppetState extends State<SheepPuppet>
   void dispose() {
     _blinkTimer?.cancel();
     _mouthTimer?.cancel();
-    _breathe.dispose();
-    _bounce.dispose();
+    _ticker.dispose();
+    _frame.dispose();
     super.dispose();
   }
 
@@ -140,7 +169,9 @@ class _SheepPuppetState extends State<SheepPuppet>
     if (_precached) return;
     _precached = true;
     for (final asset in rig.allAssets) {
-      if (!GameImage.isVector(asset)) precacheImage(AssetImage(asset), context);
+      if (!GameImage.isVector(asset)) {
+        precacheImage(Recursos.instance.imagen(asset), context);
+      }
     }
   }
 
@@ -162,9 +193,9 @@ class _SheepPuppetState extends State<SheepPuppet>
           child: FittedBox(
             child: SizedBox.fromSize(
               size: rig.canvas,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_breathe, _bounce]),
-                builder: (context, _) => _buildFrame(rig),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _frame,
+                builder: (context, _, _) => _buildFrame(rig),
               ),
             ),
           ),
@@ -182,13 +213,13 @@ class _SheepPuppetState extends State<SheepPuppet>
     return results.first as PuppetRig;
   }
 
-  /// Accesorios puestos que hay que dibujar en un lugar.
-  List<Widget> _accessories(bool Function(Accessory a) where) {
+  /// Accesorios puestos de un lugar, en coordenadas del lienzo.
+  List<Widget> _accessories(String slot) {
     final catalog = AccessoryCatalog.cached;
     if (catalog == null || widget.accessories.isEmpty) return const [];
     return [
       for (final id in widget.accessories.values)
-        if (catalog.byId(id) case final a? when where(a))
+        if (catalog.byId(id) case final a? when a.slot == slot)
           Positioned.fromRect(
             rect: Rect.fromCenter(
               center: Offset(a.x, a.y),
@@ -200,88 +231,159 @@ class _SheepPuppetState extends State<SheepPuppet>
     ];
   }
 
+  /// Gira y escala alrededor de un punto, y después desplaza.
+  static Matrix4 _around(
+    Offset pivot, {
+    double angle = 0,
+    double scaleX = 1,
+    double scaleY = 1,
+    Offset move = Offset.zero,
+  }) => Matrix4.identity()
+    ..translateByDouble(pivot.dx + move.dx, pivot.dy + move.dy, 0, 1)
+    ..rotateZ(angle)
+    ..scaleByDouble(scaleX, scaleY, 1, 1)
+    ..translateByDouble(-pivot.dx, -pivot.dy, 0, 1);
+
+  /// Un hueso: sus piezas se mueven juntas con la transformación dada.
+  static Widget _bone(Matrix4 m, List<Widget> children) => Positioned.fill(
+    child: Transform(
+      transform: m,
+      child: Stack(clipBehavior: Clip.none, children: children),
+    ),
+  );
+
   Widget _buildFrame(PuppetRig rig) {
     final look = _look;
-    final breath = math.sin(_breathe.value * 2 * math.pi);
-    final jump = look.bounce * math.sin(_bounce.value * math.pi).abs();
-    final bodyLift = -jump + breath * 3;
+    final p = _pose;
+    final b = rig.bones;
+    const tau = 2 * math.pi;
 
-    final lower = <Widget>[];
-    final upper = <Widget>[];
+    final breath = math.sin(_breathPhase * tau);
+    final sway = math.sin(_swayPhase * tau);
+    final swayVel = math.cos(_swayPhase * tau);
 
-    var behindAdded = false;
+    // Salto: sube y baja; se estira en el aire y se aplasta al tocar el piso.
+    final hop = _bouncePhase % 1;
+    final lift = p.bounce * math.sin(math.pi * hop);
+    final hopVel = math.cos(math.pi * hop); // + subiendo, − bajando
+    final hopStrength = (p.bounce / 55).clamp(0.0, 1.0);
+    final contact = math.min(hop, 1 - hop);
+    final squash =
+        hopStrength *
+        (0.05 * hopVel.abs() - 0.11 * math.exp(-math.pow(contact / 0.06, 2)));
+    final rootScaleY = 1 + squash;
+    final rootScaleX = 1 - squash * 0.6;
+    final trembleX = p.tremble * math.sin(_time * tau * 14);
+
+    // Cuerpo: respira desde la cadera y se encoge si tiene miedo o pena.
+    final crouch = 1 - 0.05 * p.crouch;
+    final bodyM = _around(
+      b.hips,
+      angle: p.bodyLean + sway * p.headSway * 0.25,
+      scaleX: (1 - p.breathDepth * 0.5 * breath) * (1 + 0.02 * p.crouch),
+      scaleY: (1 + p.breathDepth * breath) * crouch,
+    );
+
+    // Cabeza: inclinada, meciéndose, acompaña la respiración con un poco de
+    // retraso y, si hace falta, niega.
+    final shake = p.headShake * math.sin(_time * tau * 2.2);
+    final headM = _around(
+      b.neck,
+      angle: p.headTilt + p.headSway * sway + shake,
+      move: Offset(
+        0,
+        p.headDrop + 3 * math.sin(_breathPhase * tau - 0.7) - lift * 0.04,
+      ),
+    );
+
+    // Orejas: caen o se paran según el ánimo, rebotan con el salto, se
+    // atrasan un poco cuando la cabeza se mece y de vez en cuando se mueven
+    // solas.
+    double earAngle(bool left) {
+      final side = left ? -1.0 : 1.0;
+      final flickT = (_time - _flickStart) / 0.32;
+      final flick = (flickT >= 0 && flickT <= 1 && left == _flickLeft)
+          ? p.earFlicks * 0.22 * math.sin(math.pi * flickT)
+          : 0.0;
+      return side * (p.earsDroop * 0.38) +
+          side * 0.2 * hopStrength * hopVel +
+          side * 0.025 * breath -
+          0.6 * p.headSway * swayVel -
+          side * flick;
+    }
+
+    // Brazos: levantados o pegados al cuerpo, se balancean con el salto.
+    // El derecho saluda o lleva la mano al mentón.
+    double armAngle(bool left) {
+      final side = left ? 1.0 : -1.0;
+      final base =
+          p.armsUp * 0.95 + 0.035 * breath - 0.18 * hopStrength * hopVel;
+      var angle = side * base;
+      if (!left) {
+        angle -= p.armRightUp * 1.1;
+        final waving = -1.0 + math.sin(_time * tau * 1.6) * 0.3;
+        angle = angle + (waving - angle) * p.wave;
+      }
+      return angle;
+    }
+
+    Matrix4 armM(bool left) =>
+        _around(left ? b.shoulderLeft : b.shoulderRight, angle: armAngle(left));
+
+    Widget piece(RigLayer layer) =>
+        Positioned.fromRect(rect: layer.rect, child: _img(rig.piece(layer.id)));
+
+    final legs = <Widget>[];
+    final body = <Widget>[];
+    final head = <Widget>[];
+    Widget? shadow;
+
     for (final layer in rig.layers) {
       if (layer.onlyFor != null && layer.onlyFor != rig.characterId) continue;
-      final isLowerLayer =
-          layer.id == 'sombra' || layer.id.startsWith('pierna');
-      if (!isLowerLayer && !behindAdded) {
-        // Mochila y capa van detrás de brazos y cuerpo.
-        upper.addAll(_accessories((a) => a.behind));
-        behindAdded = true;
-      }
-      final isLower = layer.id == 'sombra' || layer.id.startsWith('pierna');
-      Widget child;
-
-      if (layer.id == 'lana-cabeza' && rig.headWoolReplacement != null) {
+      final id = layer.id;
+      if (id == 'sombra') {
+        // La sombra se queda en el piso y se achica cuando salta.
+        final s = 1 - (lift / 300).clamp(0.0, 0.4);
+        shadow = Positioned.fromRect(
+          rect: layer.rect,
+          child: Transform.scale(scale: s, child: _img(rig.piece(id))),
+        );
+      } else if (id.startsWith('pierna')) {
+        legs.add(piece(layer));
+      } else if (id.startsWith('brazo')) {
+        body.add(_bone(armM(id.endsWith('izq')), [piece(layer)]));
+      } else if (id == 'cuerpo-lana') {
+        body.add(piece(layer));
+        // La ropa va sobre el cuerpo y debajo de la cabeza.
+        body.addAll(_accessories('cuerpo'));
+      } else if (id.startsWith('oreja')) {
+        final left = id.endsWith('izq');
+        head.add(
+          _bone(_around(left ? b.earLeft : b.earRight, angle: earAngle(left)), [
+            piece(layer),
+          ]),
+        );
+      } else if (id == 'lana-cabeza' && rig.headWoolReplacement != null) {
         final size = rig.faceSizes['mechon'] ?? layer.rect.size;
         final w = layer.rect.width;
-        final rect = Rect.fromCenter(
-          center: layer.rect.center.translate(0, -14),
-          width: w,
-          height: w * size.height / size.width,
-        );
-        upper.add(
+        head.add(
           Positioned.fromRect(
-            rect: rect,
+            rect: Rect.fromCenter(
+              center: layer.rect.center.translate(0, -14),
+              width: w,
+              height: w * size.height / size.width,
+            ),
             child: _img(rig.headWoolReplacement!),
           ),
         );
-        continue;
-      }
-
-      child = _img(rig.piece(layer.id));
-
-      if (layer.id == 'sombra') {
-        // La sombra se achica cuando salta.
-        final scale = 1 - (jump / 300).clamp(0.0, 0.4);
-        child = Transform.scale(scale: scale, child: child);
-      } else if (layer.id.startsWith('oreja')) {
-        final left = layer.id.endsWith('izq');
-        final angle =
-            (left ? -1 : 1) * (look.earsDroop * 0.35) +
-            breath * 0.04 * (left ? 1 : -1);
-        child = Transform.rotate(
-          angle: angle,
-          alignment: left ? Alignment.centerRight : Alignment.centerLeft,
-          child: child,
-        );
-      } else if (layer.id.startsWith('brazo')) {
-        final left = layer.id.endsWith('izq');
-        var angle = (left ? 1 : -1) * look.armsUp * 0.95 + breath * 0.03;
-        if (look.wave && !left) {
-          angle = -1.0 + math.sin(_breathe.value * 2 * math.pi * 4) * 0.3;
-        }
-        child = Transform.rotate(
-          angle: angle,
-          alignment: left ? Alignment.topRight : Alignment.topLeft,
-          child: child,
-        );
-      }
-
-      (isLower ? lower : upper).add(
-        Positioned.fromRect(rect: layer.rect, child: child),
-      );
-      // La ropa y lo del cuello van sobre el cuerpo y DEBAJO de la cabeza,
-      // así nunca tapan la cara.
-      if (layer.id == 'cuerpo-lana') {
-        upper.addAll(_accessories((a) => a.slot == 'cuerpo'));
-        upper.addAll(_accessories((a) => a.slot == 'cuello'));
+      } else {
+        head.add(piece(layer));
       }
     }
 
     // Cara.
     final eyes = _blinking && look.blinks ? 'cerrados' : look.eyes;
-    upper.add(
+    head.add(
       _facePart(
         rig,
         rig.face('ojos-$eyes'),
@@ -289,12 +391,11 @@ class _SheepPuppetState extends State<SheepPuppet>
         rig.eyes,
       ),
     );
-
     final browName = look.brows;
     if (rig.hasBrows &&
         browName != null &&
         rig.faceSizes.containsKey('cejas-$browName')) {
-      upper.add(
+      head.add(
         _facePart(
           rig,
           rig.face('cejas-$browName'),
@@ -303,34 +404,34 @@ class _SheepPuppetState extends State<SheepPuppet>
         ),
       );
     }
-
     final mouth = widget.talking
         ? _talkFrames[_mouthFrame % _talkFrames.length]
         : look.chewing
         ? _chewFrames[_mouthFrame % _chewFrames.length]
         : look.mouth;
-    upper.add(
+    head.add(
       _facePart(rig, rig.mouthAsset(mouth), rig.mouthSizes[mouth], rig.mouth),
     );
+    // Gafas y sombreros, pegados a la cabeza.
+    head.addAll(_accessories('ojos'));
+    head.addAll(_accessories('cabeza'));
 
-    // Gafas, sombreros y lo que lleva en la mano, encima de todo.
-    upper.addAll(_accessories((a) => a.slot == 'ojos'));
-    upper.addAll(_accessories((a) => a.slot == 'cabeza' || a.slot == 'mano'));
-
-    // Símbolo flotante: sube y baja; el "Zzz" además se desvanece al subir.
+    // Símbolo flotante: acompaña a la cabeza; el "Zzz" sube y se desvanece.
     // El carnerito no lleva corazón: usa brillos en su lugar.
     final symbol = look.symbol == 'corazon' && widget.characterId == 'ovejito'
         ? 'brillos'
         : look.symbol;
     Widget? symbolWidget;
     if (symbol != null && rig.symbolSizes.containsKey(symbol)) {
-      final t = _breathe.value;
-      final float = symbol == 'zzz' ? -t * 40 : math.sin(t * 2 * math.pi) * 10;
-      final opacity = symbol == 'zzz' ? (1 - t).clamp(0.2, 1.0) : 1.0;
+      final t = (_time * 0.3) % 1;
+      final float = symbol == 'zzz'
+          ? -t * 60
+          : math.sin(_time * tau * 0.5) * 10;
+      final opacity = symbol == 'zzz' ? (1 - t).clamp(0.0, 1.0) : 1.0;
       symbolWidget = Opacity(
         opacity: opacity,
         child: Transform.translate(
-          offset: Offset(0, float - jump),
+          offset: Offset(trembleX, float - lift + p.headDrop * 0.5),
           child: Stack(
             children: [
               _facePart(
@@ -345,16 +446,31 @@ class _SheepPuppetState extends State<SheepPuppet>
       );
     }
 
+    final rootM = _around(
+      b.feet,
+      scaleX: rootScaleX,
+      scaleY: rootScaleY,
+      move: Offset(trembleX, -lift),
+    );
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ...lower,
-        Positioned.fill(
-          child: Transform.translate(
-            offset: Offset(0, bodyLift),
-            child: Stack(clipBehavior: Clip.none, children: upper),
-          ),
-        ),
+        ?shadow,
+        _bone(rootM, [
+          ...legs,
+          _bone(bodyM, [
+            // Mochila y capa, detrás de brazos y cuerpo.
+            ..._accessories('espalda'),
+            ...body,
+            // Bufandas y pañuelos: detrás de la cabeza, con la parte de
+            // atrás de la vuelta escondida bajo el mentón.
+            ..._accessories('cuello'),
+            _bone(headM, head),
+            // Lo de la mano, enganchado al brazo derecho y por encima.
+            _bone(armM(false), _accessories('mano')),
+          ]),
+        ]),
         if (symbolWidget != null) Positioned.fill(child: symbolWidget),
       ],
     );

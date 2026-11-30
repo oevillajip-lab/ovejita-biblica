@@ -9,6 +9,7 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/resources/recursos.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
 /// aparecen con un saltito y hablan con un globito. Avanza tocando o solo,
@@ -114,7 +115,10 @@ class _StoryPlayerState extends State<StoryPlayer> {
                   child: Opacity(
                     key: ValueKey(bg),
                     opacity: 0.45,
-                    child: Image.asset(bg, fit: BoxFit.cover),
+                    child: Image(
+                      image: Recursos.instance.imagen(bg),
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
@@ -153,8 +157,10 @@ class _StoryPlayerState extends State<StoryPlayer> {
                               duration: const Duration(milliseconds: 300),
                               scale: speaker == id ? 1.08 : 0.92,
                               alignment: Alignment.bottomCenter,
-                              child: Image.asset(
-                                'assets/personajes/$id.png',
+                              child: Image(
+                                image: Recursos.instance.imagen(
+                                  'assets/personajes/$id.png',
+                                ),
                                 fit: BoxFit.contain,
                               ),
                             ),

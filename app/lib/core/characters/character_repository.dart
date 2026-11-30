@@ -1,15 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
-
 import 'character_definition.dart';
+import '../resources/recursos.dart';
 
-/// Carga la ficha de un personaje desde sus assets.
+/// Carga la ficha de un personaje (del servidor o del teléfono).
 class CharacterRepository {
   const CharacterRepository();
 
   Future<CharacterDefinition> load(String id) async {
-    final raw = await rootBundle.loadString(
+    final raw = await Recursos.instance.texto(
       'assets/characters/$id/character.json',
     );
     return CharacterDefinition.fromJson(

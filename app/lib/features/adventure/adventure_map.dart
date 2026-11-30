@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import '../../core/resources/recursos.dart';
 
 /// Una parada del mapa: una historia de la Biblia.
 class MapStop {
@@ -280,14 +281,14 @@ class AdventureMap {
     final map = await load();
     if (!context.mounted) return;
     for (final v in map.maps.values) {
-      unawaited(precacheImage(AssetImage(v.image), context));
+      unawaited(precacheImage(Recursos.instance.imagen(v.image), context));
     }
   }
 
   static Future<AdventureMap> load({AssetBundle? bundle}) async {
     if (_cache != null) return _cache!;
     final raw = jsonDecode(
-      await (bundle ?? rootBundle).loadString('assets/mapa/mapa.json'),
+      await Recursos.instance.texto('assets/mapa/mapa.json', bundle: bundle),
     ) as Map<String, dynamic>;
     return _cache = AdventureMap(
       [

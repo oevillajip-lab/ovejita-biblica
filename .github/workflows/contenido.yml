@@ -1,6 +1,6 @@
 # Sube a Supabase lo que hay en la carpeta contenido/ (historias y
-# accesorios) sin compilar el APK. Las imágenes de accesorios se publican en
-# el repositorio público de actualizaciones para que el juego las descargue.
+# accesorios) sin compilar el APK. Las imágenes de accesorios y recursos se
+# publican en Cloudflare R2 para que el juego las descargue.
 name: Contenido
 
 on:
@@ -25,7 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      GH_TOKEN: ${{ secrets.GH_PAT_RELEASES }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      BUCKET: s3://ovi-recursos
     steps:
       - uses: actions/checkout@v6
 
@@ -34,33 +38,26 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
           pip install --quiet pillow
 
-      - name: Traer el repositorio público
-        run: |
-          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/oevillajip-lab/ovejita-actualizaciones.git" pub
-
       - name: Generar y aplicar
         run: |
           set -euo pipefail
           # Espera a que existan las tablas (si la migración corre a la vez).
           for i in $(seq 1 30); do
-            ok=$(psql "$DB_URL" -qtAX -c "select to_regclass('public.stories') is not null and to_regclass('public.accessory_catalog') is not null")
+            ok=$(psql "$DB_URL" -qtAX -c "select to_regclass('public.stories') is not null and to_regclass('public.accessory_catalog') is not null and to_regclass('public.recursos') is not null")
             [ "$ok" = "t" ] && break
             sleep 10
           done
-          mkdir -p pub/accesorios
-          python scripts/sync_contenido.py pub/accesorios > contenido.sql
+          python scripts/sync_contenido.py subir > contenido.sql
+          # Primero se suben los archivos (así las direcciones nuevas ya
+          # existen), después se actualiza la lista y al final se borra del
+          # bucket lo que ya no está en la carpeta.
+          aws s3 sync subir "$BUCKET" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f contenido.sql
+          aws s3 sync subir "$BUCKET" --endpoint-url "$R2_ENDPOINT" --delete --only-show-errors
           echo "### Contenido sincronizado" >> "$GITHUB_STEP_SUMMARY"
           echo "- Historias: $(grep -c "into public.stories" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Accesorios de la carpeta: $(grep -c "into public.accessory_catalog" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Publicar imágenes de accesorios
-        run: |
-          cd pub
-          git add -A accesorios
-          if git diff --cached --quiet; then echo "Sin imágenes nuevas"; exit 0; fi
-          git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Accesorios desde contenido/"
-          git push -q origin main
+          echo "- Recursos: $(grep -c "into public.recursos" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Ordenar accesorios.json
         run: |

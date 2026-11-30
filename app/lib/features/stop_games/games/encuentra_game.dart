@@ -8,6 +8,7 @@ import '../../../core/content/personajes.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import '../../../core/resources/recursos.dart';
 
 /// ¿Dónde está la ovejita? (Lucas 2:41-52: Jesús se quedó en el templo y
 /// María y José lo buscaron). Cada escena se arma sola: fondo de una zona y
@@ -342,7 +343,13 @@ class _EncuentraGameState extends State<EncuentraGame> {
                   );
                 }
                 children.add(
-                  place(it, Image.asset(it.path, fit: BoxFit.contain)),
+                  place(
+                    it,
+                    Image(
+                      image: Recursos.instance.imagen(it.path),
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 );
               }
               return GestureDetector(
@@ -357,7 +364,10 @@ class _EncuentraGameState extends State<EncuentraGame> {
                           opacity: 0.55,
                           child: Transform.scale(
                             scale: 1.08,
-                            child: Image.asset(_bg, fit: BoxFit.cover),
+                            child: Image(
+                              image: Recursos.instance.imagen(_bg),
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),

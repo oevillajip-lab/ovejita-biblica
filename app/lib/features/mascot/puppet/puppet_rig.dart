@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../../../core/resources/recursos.dart';
+
 /// Una pieza del cuerpo con su posición en el lienzo.
 class RigLayer {
   const RigLayer({required this.id, required this.rect, this.onlyFor});
@@ -39,6 +41,52 @@ class FaceSlot {
   }
 }
 
+/// Puntos de giro del esqueleto, en el lienzo: de dónde se dobla cada
+/// parte. Vienen de `huesos` en `piezas/armado.json`.
+class RigBones {
+  const RigBones({
+    required this.feet,
+    required this.hips,
+    required this.neck,
+    required this.shoulderLeft,
+    required this.shoulderRight,
+    required this.earLeft,
+    required this.earRight,
+  });
+
+  /// Apoyo en el piso: desde acá se aplasta y estira al saltar.
+  final Offset feet;
+
+  /// Cadera: el cuerpo respira y se inclina desde acá.
+  final Offset hips;
+
+  /// Cuello: la cabeza gira desde acá.
+  final Offset neck;
+  final Offset shoulderLeft;
+  final Offset shoulderRight;
+
+  /// Donde se pega cada oreja a la cabeza.
+  final Offset earLeft;
+  final Offset earRight;
+
+  static RigBones fromJson(Map<String, dynamic> j, double offsetY) {
+    Offset p(String k) {
+      final v = (j[k] as List<dynamic>).cast<num>();
+      return Offset(v[0].toDouble(), v[1].toDouble() + offsetY);
+    }
+
+    return RigBones(
+      feet: p('pies'),
+      hips: p('cadera'),
+      neck: p('cuello'),
+      shoulderLeft: p('hombro-izq'),
+      shoulderRight: p('hombro-der'),
+      earLeft: p('oreja-izq'),
+      earRight: p('oreja-der'),
+    );
+  }
+}
+
 /// Todo lo necesario para armar un personaje por capas: piezas del cuerpo,
 /// carpetas de la cara y dónde va cada cosa. Se arma a partir de
 /// `character.json`, `piezas/armado.json` y los `partes.json` de cada carpeta,
@@ -49,6 +97,7 @@ class PuppetRig {
     required this.canvas,
     required this.piecesFolder,
     required this.layers,
+    required this.bones,
     required this.faceFolder,
     required this.mouthsFolder,
     required this.symbolsFolder,
@@ -67,6 +116,7 @@ class PuppetRig {
   final Size canvas;
   final String piecesFolder;
   final List<RigLayer> layers;
+  final RigBones bones;
   final String faceFolder;
   final String mouthsFolder;
   final String symbolsFolder;
@@ -118,7 +168,8 @@ class PuppetRig {
 
   static Future<PuppetRig> _load(String characterId, AssetBundle bundle) async {
     Future<Map<String, dynamic>> json(String path) async =>
-        jsonDecode(await bundle.loadString(path)) as Map<String, dynamic>;
+        jsonDecode(await Recursos.instance.texto(path, bundle: bundle))
+            as Map<String, dynamic>;
     Future<Map<String, Size>> sizes(String folder) async {
       final data = await json('$folder/partes.json');
       return data.map((k, v) {
@@ -163,6 +214,10 @@ class PuppetRig {
       ),
       piecesFolder: piecesFolder,
       layers: layers,
+      bones: RigBones.fromJson(
+        armado['huesos'] as Map<String, dynamic>,
+        offsetY,
+      ),
       faceFolder: faceFolder,
       mouthsFolder: mouthsFolder,
       symbolsFolder: symbolsFolder,

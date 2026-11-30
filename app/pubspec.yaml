@@ -33,38 +33,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Solo lo de la interfaz va en el APK. Personajes, ovejitas, escenas,
+  # mapas y juegos viven en el servidor (contenido/recursos) y se descargan
+  # en segundo plano.
   assets:
-    - assets/characters/ovejita/
-    - assets/characters/ovejita/piezas/
-    - assets/characters/ovejita/cara/
-    - assets/characters/ovejito/
-    - assets/characters/ovejito/cara/
-    - assets/characters/comun/bocas/
-    - assets/characters/comun/simbolos/
     - assets/icons/
     - assets/branding/logo.png
     - assets/biblia/vbl/
-    - assets/mapa/
     - assets/accesorios/
-    - assets/juegos/animales/
-    - assets/juegos/mar/
-    - assets/juegos/comida/
-    - assets/juegos/obstaculos/
-    - assets/juegos/objetos/
     - assets/juegos/premios/
-    - assets/juegos/arca/
-    - assets/juegos/fondos/
-    - assets/juegos/honda/
-    - assets/juegos/mundo/
     - assets/juegos/iconos/
-    - assets/juegos/lado/
-    - assets/juegos/viaje/
-    - assets/juegos/figura/
-    - assets/juegos/carrera/ovejita/
-    - assets/juegos/carrera/ovejito/
-    - assets/mapa/zonas/
-    - assets/personajes/
-    - assets/escenas/
+    - assets/juegos/objetos/lampara.png
 
   fonts:
     - family: Roboto

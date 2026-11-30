@@ -3,20 +3,22 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/resources/recursos.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 
 /// Todos los dibujos de los juegos que sirven para cartas de memoria.
-/// Se leen de la lista de archivos de la app, así un dibujo nuevo aparece
-/// solo en el juego.
+/// Se leen de la lista de archivos del servidor y de la app, así un dibujo
+/// nuevo aparece solo en el juego.
 Future<List<String>> memoryPictures() async {
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
   final folders = RegExp(
     r'^assets/juegos/(animales|mar|comida|objetos|premios)/[^/]+\.(png|webp|svg)$',
   );
-  return manifest.listAssets().where(folders.hasMatch).toList()..sort();
+  final todas = {...manifest.listAssets(), ...await Recursos.instance.claves()};
+  return todas.where(folders.hasMatch).toList()..sort();
 }
 
 /// Memoria: se dan vuelta dos cartas; si son iguales quedan a la vista.

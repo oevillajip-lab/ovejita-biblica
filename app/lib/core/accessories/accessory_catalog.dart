@@ -89,8 +89,8 @@ class AccessoryCatalog {
   /// Carga el catálogo. Los accesorios viven en el servidor (tabla
   /// accessory_catalog, con las imágenes en el repositorio público) y quedan
   /// guardados en el teléfono: se usa lo guardado al instante y se actualiza
-  /// en segundo plano. Las imágenes se descargan apenas se carga la lista,
-  /// sin esperar a abrir el Armario. El JSON del juego solo trae los lugares.
+  /// en segundo plano. Las imágenes las baja [prefetchOwned]. El JSON del
+  /// juego solo trae los lugares.
   static Future<AccessoryCatalog> load({AssetBundle? bundle}) async {
     if (_cache != null) return _cache!;
     final raw = jsonDecode(
@@ -112,14 +112,12 @@ class AccessoryCatalog {
         final saved = prefs.getString(_prefsKey);
         if (saved != null) {
           items = _parse(jsonDecode(saved) as List);
-          unawaited(_prefetch(items));
           unawaited(_refresh(slots, prefs));
         } else {
           final fresh = await _fetch().timeout(const Duration(seconds: 4));
           if (fresh != null) {
             await prefs.setString(_prefsKey, jsonEncode(fresh));
             items = _parse(fresh);
-            unawaited(_prefetch(items));
           }
         }
       } catch (_) {}
@@ -150,13 +148,21 @@ class AccessoryCatalog {
       await prefs.setString(_prefsKey, jsonEncode(fresh));
       final items = _parse(fresh);
       _cache = AccessoryCatalog(slots, items);
-      await _prefetch(items);
     } catch (_) {}
   }
 
-  /// Descarga en segundo plano las imágenes de todos los accesorios (los
-  /// bloqueados también, porque su silueta sale de la misma imagen). Las
-  /// que ya están guardadas no se vuelven a bajar.
+  /// Descarga en segundo plano las imágenes de los accesorios libres y de
+  /// los que el jugador ya ganó. Los bloqueados se muestran con candado y se
+  /// bajan recién al ganarlos. Las que ya están guardadas no se vuelven a
+  /// bajar.
+  static Future<void> prefetchOwned(Set<String> owned) async {
+    final catalog = await load();
+    await _prefetch([
+      for (final a in catalog.items)
+        if (a.zone == 0 || owned.contains(a.id)) a,
+    ]);
+  }
+
   static Future<void> _prefetch(List<Accessory> items) async {
     final cache = DefaultCacheManager();
     for (final a in items) {

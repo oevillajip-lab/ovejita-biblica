@@ -7,6 +7,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import '../../../core/resources/recursos.dart';
 
 /// Arma la figura: un rompecabezas en movimiento. Las piezas pasan por una
 /// cinta y hay que tocar justo cuando la correcta queda sobre el molde.
@@ -235,8 +236,8 @@ class _FiguraGameState extends State<FiguraGame>
           maxHeight: h,
           child: Transform.translate(
             offset: _animal ? Offset(-i * pw, 0) : Offset(0, -i * ph),
-            child: Image.asset(
-              f.path,
+            child: Image(
+              image: Recursos.instance.imagen(f.path),
               width: w,
               height: h,
               fit: BoxFit.contain,
@@ -291,7 +292,10 @@ class _FiguraGameState extends State<FiguraGame>
               Color(0x55000000),
               BlendMode.srcIn,
             ),
-            child: Image.asset(_target!.path, fit: BoxFit.contain),
+            child: Image(
+              image: Recursos.instance.imagen(_target!.path),
+              fit: BoxFit.contain,
+            ),
           ),
         ),
       // Divisiones del molde.

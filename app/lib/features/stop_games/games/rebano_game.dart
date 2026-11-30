@@ -8,6 +8,7 @@ import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
+import '../../../core/resources/recursos.dart';
 
 /// Junta tu rebaño (Lucas 15:4-6). Tocas el campo y tu ovejita corre hasta
 /// ahí. Aparecen ovejas por un ratito: tócalas a tiempo y tu ovejita va a
@@ -447,7 +448,11 @@ class _RebanoGameState extends State<RebanoGame>
               w * 0.1,
               p.kind == 'espiga'
                   ? spr('premio-espiga', dir: 'assets/juegos/honda')
-                  : Image.asset('assets/juegos/objetos/lampara.png'),
+                  : Image(
+                      image: Recursos.instance.imagen(
+                        'assets/juegos/objetos/lampara.png',
+                      ),
+                    ),
             ),
           ));
         }

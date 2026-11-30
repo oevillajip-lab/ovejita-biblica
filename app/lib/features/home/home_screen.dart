@@ -37,6 +37,8 @@ import '../mascot/mascot_avatar.dart';
 import '../missions/missions_repository.dart';
 import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';
+import '../../core/resources/recursos.dart';
+import '../../core/resources/recursos_barra.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -67,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
       unawaited(StoryCatalog.load());
-      // Accesorios: lista del servidor e imágenes en segundo plano.
+      // Accesorios: lista del servidor (las imágenes se bajan al ganarlos).
       unawaited(AccessoryCatalog.load());
       unawaited(
         PushService.start(
@@ -298,6 +300,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       _LampCounter(state: state),
                     ],
                   ),
+                  // Recursos del juego que faltan descargar.
+                  const RecursosBarra(),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -569,8 +573,8 @@ class _MiniGameTile extends StatelessWidget {
                   if (cover != null)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: Image.asset(
-                        'assets/juegos/$cover',
+                      child: Image(
+                        image: Recursos.instance.imagen('assets/juegos/$cover'),
                         fit: BoxFit.cover,
                         width: double.infinity,
                         height: double.infinity,

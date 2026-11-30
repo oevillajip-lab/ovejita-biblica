@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import 'game_common.dart';
+import '../../../core/resources/recursos.dart';
 
 /// Rompecabezas: la imagen está cortada en piezas mezcladas. Se toca una
 /// pieza y después otra para cambiarlas de lugar. Las que quedan en su lugar
@@ -61,7 +62,7 @@ class _RompecabezasGameState extends State<RompecabezasGame> {
   }
 
   Future<void> _load() async {
-    final provider = AssetImage(widget.image);
+    final provider = Recursos.instance.imagen(widget.image);
     final stream = provider.resolve(ImageConfiguration.empty);
     final done = Completer<ui.Image>();
     late ImageStreamListener listener;

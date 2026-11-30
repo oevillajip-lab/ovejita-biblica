@@ -2,7 +2,7 @@
 
 - contenido/historias.json  -> tabla stories (lo que se borra del JSON se apaga)
 - contenido/accesorios/<lugar>/<id>.png -> tabla accessory_catalog, con la
-  imagen publicada en el repositorio público de actualizaciones. La carpeta
+  imagen publicada en Cloudflare R2. La carpeta
   decide el premio: <lugar>/ libre, <lugar>/bloqueados/zona-N/ se gana al
   completar la zona N, <lugar>/bloqueados/ se gana al terminar el mapa.
 - contenido/accesorios.json ajusta nombre y posición de cada accesorio
@@ -10,8 +10,14 @@
   borrarlo). Se reescribe solo: entra cada imagen nueva con sus valores y
   sale cada imagen borrada.
 
-Escribe el SQL en stdout, deja en la carpeta que se le pase exactamente las
-imágenes que existen y actualiza contenido/accesorios.json.
+- contenido/recursos/<ruta> -> tabla recursos: imágenes y archivos de armado
+  del juego (personajes, ovejitas, escenas, mapas, juegos). La ruta dentro de
+  recursos/ es la clave que usa el juego (recursos/assets/personajes/x.png ->
+  'assets/personajes/x.png'). Se publican tal cual en Cloudflare R2; lo que
+  se borra de la carpeta se borra de la tabla y del bucket.
+
+Escribe el SQL en stdout, deja en la carpeta que se le pase exactamente los
+archivos que hay que publicar y actualiza contenido/accesorios.json.
 """
 import hashlib
 import json
@@ -23,11 +29,19 @@ from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONT = os.path.join(RAIZ, 'contenido')
-PUB_DIR = sys.argv[1]  # carpeta "accesorios" del repositorio público
-URL = 'https://raw.githubusercontent.com/oevillajip-lab/ovejita-actualizaciones/main/accesorios'
+# Carpeta donde se preparan los archivos para Cloudflare R2 (vacía en cada
+# corrida): <dir>/accesorios/... y <dir>/recursos/... La tarea Contenido la
+# sube al bucket y borra del bucket lo que ya no está.
+SUBIR = sys.argv[1]
+R2 = 'https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev'
+PUB_DIR = os.path.join(SUBIR, 'accesorios')
+URL = R2 + '/accesorios'
+REC_DIR = os.path.join(SUBIR, 'recursos')
+os.makedirs(PUB_DIR, exist_ok=True)
+os.makedirs(REC_DIR, exist_ok=True)
 LUGARES = ['cabeza', 'ojos', 'cuello', 'cuerpo', 'espalda', 'mano']
 POS = {  # posición y ancho por defecto en el lienzo de la ovejita (900x1260)
-    'cabeza': (455, 215, 640), 'ojos': (450, 440, 520), 'cuello': (455, 760, 440),
+    'cabeza': (455, 215, 640), 'ojos': (450, 440, 520), 'cuello': (455, 720, 330),
     'cuerpo': (460, 855, 580), 'espalda': (462, 800, 720), 'mano': (830, 900, 230),
 }
 
@@ -121,12 +135,6 @@ for lugar in LUGARES:
 # Los que vinieron de la carpeta y ya no están: se apagan.
 lista = ', '.join(q(x) for x in vistos) or "''"
 out.append(f"update public.accessory_catalog set enabled = false where origen = 'contenido' and id not in ({lista});")
-# Imágenes publicadas de accesorios que ya no están en la carpeta: se borran.
-for raiz, _, files in os.walk(PUB_DIR):
-    for f in files:
-        if f.endswith('.png') and os.path.splitext(f)[0] not in vistos:
-            os.remove(os.path.join(raiz, f))
-
 # El manifiesto queda con una fila por imagen, sin restos de las borradas.
 with open(man_path, 'w', encoding='utf-8') as fh:
     fh.write('[\n' + ',\n'.join(' ' + json.dumps(m, ensure_ascii=False) for m in nuevo_manifest) + '\n]\n')
@@ -144,5 +152,51 @@ update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{free}',
      from generate_series(1, jsonb_array_length(c.value -> 'zones')) n))
 where c.key = 'accessories';""")
 
+# ---- Recursos
+def grupo_de(clave):
+    """Los mapas de cada zona se bajan al desbloquearla (la 1 ya viene)."""
+    m = re.match(r'assets/mapa/zonas/(\d+)-', clave)
+    if m and int(m.group(1)) > 1:
+        return f'zona-{int(m.group(1))}'
+    return 'base'
+
+
+def orden_de(clave):
+    """Qué se baja primero: armados, la ovejita, el mapa y después el resto."""
+    if clave.endswith('.json'):
+        return 0
+    for prefijo, n in (('assets/characters/', 10), ('assets/mapa/', 20),
+                       ('assets/escenas/', 30), ('assets/personajes/', 40)):
+        if clave.startswith(prefijo):
+            return n
+    return 100
+
+
+rec_base = os.path.join(CONT, 'recursos')
+claves = []
+for raiz, _, files in os.walk(rec_base):
+    for f in sorted(files):
+        if f.startswith('.') or f.lower().endswith('.md'):
+            continue
+        origen = os.path.join(raiz, f)
+        clave = os.path.relpath(origen, rec_base).replace(os.sep, '/')
+        datos = open(origen, 'rb').read()
+        h = hashlib.sha1(datos).hexdigest()
+        destino = os.path.join(REC_DIR, clave)
+        os.makedirs(os.path.dirname(destino), exist_ok=True)
+        with open(destino, 'wb') as fh:
+            fh.write(datos)
+        claves.append(clave)
+        out.append(
+            'insert into public.recursos (clave, url, hash, bytes, grupo, orden, updated_at) values '
+            f"({q(clave)}, {q(f'{R2}/recursos/{clave}?v={h[:12]}')}, {q(h)}, {len(datos)}, "
+            f"{q(grupo_de(clave))}, {orden_de(clave)}, now()) "
+            'on conflict (clave) do update set url = excluded.url, hash = excluded.hash, bytes = excluded.bytes, '
+            'grupo = excluded.grupo, orden = excluded.orden, updated_at = now() '
+            'where public.recursos.hash is distinct from excluded.hash '
+            'or public.recursos.grupo is distinct from excluded.grupo '
+            'or public.recursos.orden is distinct from excluded.orden;')
+lista = ', '.join(q(x) for x in claves) or "''"
+out.append(f'delete from public.recursos where clave not in ({lista});')
 out.append('commit;')
 print('\n'.join(out))

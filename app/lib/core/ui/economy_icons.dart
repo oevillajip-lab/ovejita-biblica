@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_style.dart';
+import '../resources/recursos.dart';
 
 /// Íconos dibujados de la economía, con el mismo contorno marrón de los
 /// personajes. Si más adelante hay ilustraciones, se reemplazan aquí.
@@ -18,8 +19,8 @@ class LamparaIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      'assets/juegos/objetos/lampara.png',
+    final image = Image(
+      image: Recursos.instance.imagen('assets/juegos/objetos/lampara.png'),
       width: size,
       height: size,
       fit: BoxFit.contain,

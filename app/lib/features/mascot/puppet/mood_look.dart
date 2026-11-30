@@ -1,4 +1,5 @@
 import '../../../core/mascot/mascot_mood.dart';
+import 'puppet_pose.dart';
 
 /// Cómo se ve y se mueve el personaje en cada estado de ánimo.
 /// Los nombres de ojos, bocas, cejas y símbolos son los archivos PNG de las
@@ -9,12 +10,7 @@ class MoodLook {
     required this.mouth,
     this.brows = 'normal',
     this.symbol,
-    this.bounce = 0,
-    this.bounceSeconds = 0.9,
-    this.armsUp = 0,
-    this.wave = false,
-    this.earsDroop = 0,
-    this.breatheSeconds = 2.6,
+    this.pose = const PuppetPose(),
     this.blinks = true,
     this.chewing = false,
   });
@@ -26,116 +22,189 @@ class MoodLook {
   final String mouth;
 
   /// Cejas: archivo `cejas-<nombre>.png` (solo personajes con cejas).
-  /// `null` = sin cejas aparte, porque
-  /// esos ojos ya traen las cejas dibujadas.
+  /// `null` = sin cejas aparte, porque esos ojos ya traen las cejas dibujadas.
   final String? brows;
 
   /// Símbolo flotante sobre la cabeza.
   final String? symbol;
 
-  /// Altura del salto en unidades del lienzo (0 = no salta).
-  final double bounce;
-  final double bounceSeconds;
-
-  /// Cuánto levanta los brazos (0 a 1).
-  final double armsUp;
-
-  /// Saluda con el brazo derecho.
-  final bool wave;
-
-  /// Cuánto bajan las orejas (0 a 1).
-  final double earsDroop;
-
-  /// Duración de una respiración completa.
-  final double breatheSeconds;
+  /// Movimiento del esqueleto.
+  final PuppetPose pose;
 
   final bool blinks;
   final bool chewing;
 
   static MoodLook of(MascotMood mood) => switch (mood) {
+    // Tranquila: respira, mece apenas la cabeza y mueve una oreja de vez en
+    // cuando.
     MascotMood.idle => const MoodLook(eyes: 'abiertos', mouth: 'sonrisa'),
     MascotMood.happy => const MoodLook(
       eyes: 'felices',
       mouth: 'abierta-grande',
       symbol: 'corazon',
-      bounce: 22,
       blinks: false,
+      pose: PuppetPose(
+        bounce: 22,
+        bounceHz: 1.1,
+        headTilt: 0.08,
+        headSway: 0.06,
+        swayHz: 0.55,
+        armsUp: 0.15,
+        earsDroop: -0.1,
+      ),
     ),
     MascotMood.celebrating => const MoodLook(
       eyes: 'felices',
       mouth: 'abierta-grande',
       symbol: 'brillos',
-      bounce: 55,
-      bounceSeconds: 0.7,
-      armsUp: 1,
       blinks: false,
+      pose: PuppetPose(
+        bounce: 55,
+        bounceHz: 1.45,
+        headSway: 0.07,
+        swayHz: 0.7,
+        armsUp: 1,
+        earsDroop: -0.2,
+        earFlicks: 0,
+      ),
     ),
     MascotMood.sad => const MoodLook(
       eyes: 'tristes',
       mouth: 'triste',
       brows: null,
-      earsDroop: 1,
-      breatheSeconds: 3.4,
       blinks: false,
+      pose: PuppetPose(
+        breathHz: 0.27,
+        breathDepth: 0.018,
+        headDrop: 22,
+        headTilt: -0.07,
+        headSway: 0.02,
+        swayHz: 0.13,
+        crouch: 0.4,
+        earsDroop: 1,
+        armsUp: -0.08,
+        earFlicks: 0,
+      ),
     ),
     MascotMood.hungry => const MoodLook(
       eyes: 'tristes',
       mouth: 'abierta-chica',
       brows: null,
       symbol: 'gota',
-      earsDroop: 0.5,
       blinks: false,
+      pose: PuppetPose(
+        headDrop: 8,
+        headTilt: 0.06,
+        earsDroop: 0.5,
+        crouch: 0.2,
+        earFlicks: 0.4,
+      ),
     ),
     MascotMood.eating => const MoodLook(
       eyes: 'felices',
       mouth: 'masticando',
       blinks: false,
       chewing: true,
+      pose: PuppetPose(headDrop: 6, headSway: 0.05, swayHz: 0.9),
     ),
+    // Pensando: cabeza de costado y la mano hacia el mentón.
     MascotMood.thinking => const MoodLook(
       eyes: 'abiertos',
       mouth: 'o',
       symbol: 'pregunta',
+      pose: PuppetPose(
+        headTilt: -0.13,
+        headSway: 0.02,
+        swayHz: 0.15,
+        armRightUp: 0.55,
+      ),
     ),
+    // Dormida: respira hondo y lento, la cabeza se va de costado.
     MascotMood.sleeping => const MoodLook(
       eyes: 'cerrados',
       mouth: 'sonrisa',
       brows: null,
       symbol: 'zzz',
-      breatheSeconds: 4,
       blinks: false,
+      pose: PuppetPose(
+        breathHz: 0.24,
+        breathDepth: 0.03,
+        headTilt: 0.17,
+        headDrop: 16,
+        headSway: 0.015,
+        swayHz: 0.12,
+        earsDroop: 0.55,
+        crouch: 0.3,
+        earFlicks: 0,
+      ),
     ),
     MascotMood.surprised => const MoodLook(
       eyes: 'sorprendidos',
       mouth: 'o',
       brows: 'sorpresa',
       symbol: 'exclamacion',
-      bounce: 18,
-      bounceSeconds: 0.5,
       blinks: false,
+      pose: PuppetPose(
+        bounce: 18,
+        bounceHz: 2,
+        headDrop: -6,
+        earsDroop: -0.45,
+        armsUp: 0.35,
+        earFlicks: 0,
+      ),
     ),
+    // Asustada: tiembla, se encoge, orejas abajo y brazos pegados.
+    MascotMood.scared => const MoodLook(
+      eyes: 'sorprendidos',
+      mouth: 'abierta-chica',
+      brows: 'sorpresa',
+      symbol: 'gota',
+      pose: PuppetPose(
+        breathHz: 0.9,
+        breathDepth: 0.02,
+        tremble: 2.5,
+        crouch: 1,
+        headDrop: 12,
+        headSway: 0,
+        earsDroop: 0.8,
+        armsUp: -0.3,
+        earFlicks: 0,
+      ),
+    ),
+    // ¡Uy!: niega con la cabeza.
     MascotMood.wrongAnswer => const MoodLook(
       eyes: 'tristes',
       mouth: 'abierta-chica',
       brows: null,
       symbol: 'gota',
-      earsDroop: 0.6,
       blinks: false,
+      pose: PuppetPose(
+        headShake: 0.09,
+        headDrop: 10,
+        headSway: 0,
+        earsDroop: 0.6,
+        earFlicks: 0,
+      ),
     ),
     MascotMood.greeting => const MoodLook(
       eyes: 'felices',
       mouth: 'abierta-chica',
-      wave: true,
       blinks: false,
+      pose: PuppetPose(headTilt: 0.1, headSway: 0.05, swayHz: 0.5, wave: 1),
     ),
     MascotMood.playing => const MoodLook(
       eyes: 'felices',
       mouth: 'abierta-grande',
       symbol: 'notas',
-      bounce: 30,
-      bounceSeconds: 0.6,
-      armsUp: 0.5,
       blinks: false,
+      pose: PuppetPose(
+        bounce: 30,
+        bounceHz: 1.65,
+        headSway: 0.08,
+        swayHz: 0.82,
+        armsUp: 0.5,
+        earsDroop: -0.1,
+      ),
     ),
   };
 }

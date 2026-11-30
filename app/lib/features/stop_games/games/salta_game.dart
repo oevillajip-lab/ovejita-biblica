@@ -8,6 +8,7 @@ import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
+import '../../../core/resources/recursos.dart';
 
 /// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20). La ovejita rebota sola
 /// en las nubes y piedras; con el dedo la mueves a los costados. Las nubes
@@ -288,7 +289,10 @@ class _SaltaGameState extends State<SaltaGame>
                 top: bgTop,
                 width: w,
                 height: bgH,
-                child: Image.asset('$mundo/fondo-monte.jpg', fit: BoxFit.fill),
+                child: Image(
+                  image: Recursos.instance.imagen('$mundo/fondo-monte.jpg'),
+                  fit: BoxFit.fill,
+                ),
               ),
               for (final p in _plats)
                 if (sy(p.y) > -60 && sy(p.y) < h + 60)

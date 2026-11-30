@@ -9,6 +9,7 @@ import '../../mascot/mascot_avatar.dart';
 import 'game_common.dart';
 import 'game_kit.dart';
 import 'rig_puppet.dart';
+import '../../../core/resources/recursos.dart';
 
 const _dir = 'assets/juegos/honda';
 
@@ -584,8 +585,8 @@ class _HondaGameState extends State<HondaGame>
     double? w,
     double? h,
     BoxFit fit = BoxFit.contain,
-  }) => Image.asset(
-    '$_dir/$name.png',
+  }) => Image(
+    image: Recursos.instance.imagen('$_dir/$name.png'),
     width: w,
     height: h,
     fit: fit,
@@ -757,8 +758,10 @@ class _HondaGameState extends State<HondaGame>
                   child: Stack(
                     children: [
                       Positioned.fill(
-                        child: Image.asset(
-                          '$_dir/fondo-valle-ela.jpg',
+                        child: Image(
+                          image: Recursos.instance.imagen(
+                            '$_dir/fondo-valle-ela.jpg',
+                          ),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -895,7 +898,10 @@ class _HondaGameState extends State<HondaGame>
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset('$_dir/fondo-valle-ela.jpg', fit: BoxFit.cover),
+          child: Image(
+            image: Recursos.instance.imagen('$_dir/fondo-valle-ela.jpg'),
+            fit: BoxFit.cover,
+          ),
         ),
         SingleChildScrollView(
           padding: const EdgeInsets.all(16),

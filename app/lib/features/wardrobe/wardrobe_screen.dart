@@ -292,18 +292,9 @@ class _ItemTile extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Opacity(
-                      opacity: count > 0 ? 1 : 0.25,
-                      child: count > 0
-                          ? GameImage(item.image)
-                          : ColorFiltered(
-                              colorFilter: const ColorFilter.mode(
-                                Colors.black,
-                                BlendMode.srcIn,
-                              ),
-                              child: GameImage(item.image),
-                            ),
-                    ),
+                    // Bloqueado: solo el candado. La imagen se descarga
+                    // cuando se gana.
+                    if (count > 0) GameImage(item.image),
                     if (count <= 0)
                       const Center(
                         child: Icon(

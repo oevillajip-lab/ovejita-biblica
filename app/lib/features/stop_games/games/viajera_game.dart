@@ -8,6 +8,7 @@ import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
+import '../../../core/resources/recursos.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
 /// con ← →, salta (doble salto) y tira piedritas que rompen cántaros y
@@ -397,7 +398,11 @@ class _ViajeraGameState extends State<ViajeraGame>
           top: top,
           width: tileW + 1,
           height: height,
-          child: Image.asset(img, fit: BoxFit.fill, gaplessPlayback: true),
+          child: Image(
+            image: Recursos.instance.imagen(img),
+            fit: BoxFit.fill,
+            gaplessPlayback: true,
+          ),
         ),
     ];
   }
@@ -447,8 +452,10 @@ class _ViajeraGameState extends State<ViajeraGame>
                       top: 0,
                       width: gw + 1,
                       height: gh,
-                      child: Image.asset(
-                        '$_viaje/base-$_base.png',
+                      child: Image(
+                        image: Recursos.instance.imagen(
+                          '$_viaje/base-$_base.png',
+                        ),
                         fit: BoxFit.fill,
                         gaplessPlayback: true,
                       ),

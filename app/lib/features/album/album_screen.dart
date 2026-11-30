@@ -206,7 +206,7 @@ class _Characters extends StatelessWidget {
                     image: byId[id]!.imagen,
                     name: byId[id]!.nombre,
                     unlocked: found.contains(id),
-                    asset: true,
+                    secretName: true,
                   ),
               ],
             ),
@@ -308,18 +308,19 @@ class _Card extends StatelessWidget {
     required this.name,
     required this.unlocked,
     this.count = 0,
-    this.asset = false,
+    this.secretName = false,
   });
 
   final String image;
   final String name;
   final bool unlocked;
   final int count;
-  final bool asset;
+
+  /// Bloqueado muestra "???" en lugar del nombre (personajes).
+  final bool secretName;
 
   @override
   Widget build(BuildContext context) {
-    final img = asset ? GameImage(image) : GameImage(image);
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
@@ -337,15 +338,12 @@ class _Card extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 unlocked
-                    ? img
-                    : Opacity(
-                        opacity: 0.22,
-                        child: ColorFiltered(
-                          colorFilter: const ColorFilter.mode(
-                            Colors.black,
-                            BlendMode.srcIn,
-                          ),
-                          child: img,
+                    ? GameImage(image)
+                    : const Center(
+                        child: Icon(
+                          Icons.lock_rounded,
+                          color: AppColors.textPrimary,
+                          size: 26,
                         ),
                       ),
                 if (count > 1)
@@ -375,7 +373,7 @@ class _Card extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            unlocked ? name : (asset ? '???' : name),
+            unlocked || !secretName ? name : '???',
             maxLines: 2,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,

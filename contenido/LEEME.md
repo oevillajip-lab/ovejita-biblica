@@ -38,6 +38,31 @@ o apagar un accesorio sin borrarlo:
  {"id": "corona", "nombre": "Corona", "x": 455, "y": 190, "w": 560, "activo": false}
 ```
 
+## Recursos (personajes, ovejitas, escenas, mapas y juegos)
+
+Todas las imágenes del juego (menos íconos, monedas y logo) viven en
+`recursos/`, con la misma ruta que usa el juego:
+
+| Carpeta | Qué hay |
+|---|---|
+| `recursos/assets/characters/` | Ovejita y carnerito en piezas, caras, bocas y símbolos, con sus archivos de armado (`character.json`, `armado.json`, `partes.json`). |
+| `recursos/assets/personajes/` | Personajes bíblicos. |
+| `recursos/assets/escenas/` | Fondos de historias. |
+| `recursos/assets/mapa/` | Mapa general, Canaán, las zonas y `mapa.json` (paradas). |
+| `recursos/assets/juegos/` | Dibujos y fondos de los juegos (y sus `rig.json`). |
+
+**Para cambiar una imagen:** subí la nueva con el mismo nombre y en la misma
+carpeta. **Para agregar:** subila donde corresponda. **Para quitar:** borrala.
+La tarea Contenido la publica, actualiza la lista del servidor y borra lo que
+ya no está; cada teléfono baja solo lo nuevo y borra lo viejo. No hace falta
+compilar.
+
+Si una pieza nueva cambia de tamaño o de lugar (por ejemplo las piezas de la
+ovejita), actualizá también su archivo de armado en la misma carpeta.
+
+Al instalar, el juego descarga todo en segundo plano (con una barrita en el
+inicio). Los mapas de cada zona se bajan cuando se desbloquea esa zona.
+
 ## Historias
 
 Están en `historias.json`. Cada historia tiene `zona`, `titulo`, `fondo` y

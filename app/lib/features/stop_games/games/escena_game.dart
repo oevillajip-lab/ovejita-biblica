@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/content/personajes.dart';
 import 'game_common.dart';
+import '../../../core/resources/recursos.dart';
 
 /// Una escena para armar arrastrando a cada personaje a su lugar.
 class Escena {
@@ -144,8 +145,10 @@ class _EscenaGameState extends State<EscenaGame> {
                         Positioned.fill(
                           child: Opacity(
                             opacity: 0.5,
-                            child: Image.asset(
-                              widget.escena.fondo,
+                            child: Image(
+                              image: Recursos.instance.imagen(
+                                widget.escena.fondo,
+                              ),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -175,8 +178,10 @@ class _EscenaGameState extends State<EscenaGame> {
                                           Colors.black,
                                           BlendMode.srcIn,
                                         ),
-                                        child: Image.asset(
-                                          'assets/personajes/$id.png',
+                                        child: Image(
+                                          image: Recursos.instance.imagen(
+                                            'assets/personajes/$id.png',
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -204,7 +209,11 @@ class _EscenaGameState extends State<EscenaGame> {
                     feedback: SizedBox(
                       width: 110,
                       height: 110,
-                      child: Image.asset('assets/personajes/$id.png'),
+                      child: Image(
+                        image: Recursos.instance.imagen(
+                          'assets/personajes/$id.png',
+                        ),
+                      ),
                     ),
                     childWhenDragging: const SizedBox(width: 86),
                     child: Container(
@@ -221,7 +230,11 @@ class _EscenaGameState extends State<EscenaGame> {
                       child: Column(
                         children: [
                           Expanded(
-                            child: Image.asset('assets/personajes/$id.png'),
+                            child: Image(
+                              image: Recursos.instance.imagen(
+                                'assets/personajes/$id.png',
+                              ),
+                            ),
                           ),
                           Text(
                             _name(id),
@@ -256,6 +269,6 @@ class _PopImage extends StatelessWidget {
     duration: const Duration(milliseconds: 400),
     curve: Curves.easeOutBack,
     builder: (context, s, c) => Transform.scale(scale: s, child: c),
-    child: Image.asset(path),
+    child: Image(image: Recursos.instance.imagen(path)),
   );
 }
