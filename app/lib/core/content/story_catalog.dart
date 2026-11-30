@@ -59,7 +59,7 @@ class StoryCatalog {
       final rows = await Supabase.instance.client
           .from('stories')
           .select('zona, titulo, fondo, momentos')
-          .order('sort');
+          .order('sort', ascending: true);
       await prefs.setString(_prefsKey, jsonEncode(rows));
       _server = _parse(rows);
     } on Object catch (error) {

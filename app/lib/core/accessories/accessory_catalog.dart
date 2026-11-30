@@ -134,7 +134,7 @@ class AccessoryCatalog {
     final rows = await Supabase.instance.client
         .from('accessory_catalog')
         .select('id, nombre, lugar, imagen, ancho, alto, x, y, w, zona')
-        .order('sort');
+        .order('sort', ascending: true);
     return rows.isEmpty ? null : rows;
   }
 

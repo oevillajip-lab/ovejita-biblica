@@ -96,15 +96,50 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
               Expanded(
                 child: map == null
                     ? const Center(child: CircularProgressIndicator())
-                    : GridView.count(
-                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.92,
-                        children: [
-                          for (final h in StoryCatalog.all)
-                            _card(h, StoryCatalog.isUnlocked(h, stops, done)),
+                    : CustomScrollView(
+                        slivers: [
+                          // Por zona, en el orden de la aventura, cada una
+                          // con su título y cuántas se descubrieron.
+                          for (final z in map.zones)
+                            if (StoryCatalog.ofZone(z.id).isNotEmpty) ...[
+                              SliverToBoxAdapter(
+                                child: _TituloZona(
+                                  nombre: z.name,
+                                  abiertas: StoryCatalog.ofZone(z.id)
+                                      .where(
+                                        (h) => StoryCatalog.isUnlocked(
+                                          h,
+                                          stops,
+                                          done,
+                                        ),
+                                      )
+                                      .length,
+                                  total: StoryCatalog.ofZone(z.id).length,
+                                ),
+                              ),
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  6,
+                                ),
+                                sliver: SliverGrid.count(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: 0.92,
+                                  children: [
+                                    for (final h in StoryCatalog.ofZone(z.id))
+                                      _card(
+                                        h,
+                                        StoryCatalog.isUnlocked(h, stops, done),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          const SliverToBoxAdapter(child: SizedBox(height: 16)),
                         ],
                       ),
               ),
@@ -116,21 +151,6 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
   }
 
   Widget _card(Historia h, bool open) {
-    Widget img = Image(
-      image: ResizeImage(Recursos.instance.imagen(h.fondo), width: 400),
-      fit: BoxFit.cover,
-    );
-    if (!open) {
-      img = ColorFiltered(
-        colorFilter: const ColorFilter.matrix([
-          0.33, 0.33, 0.33, 0, 0, //
-          0.33, 0.33, 0.33, 0, 0,
-          0.33, 0.33, 0.33, 0, 0,
-          0, 0, 0, 0.55, 0,
-        ]),
-        child: img,
-      );
-    }
     return GestureDetector(
       onTap: open
           ? () => Navigator.of(context).push(
@@ -141,9 +161,12 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
           : _locked,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: open ? Colors.white : const Color(0xFFF1ECE3),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFF5D4037), width: 3),
+          border: Border.all(
+            color: open ? const Color(0xFF5D4037) : const Color(0xFFBFB3A3),
+            width: 3,
+          ),
           boxShadow: const [
             BoxShadow(
               color: Color(0x33000000),
@@ -157,40 +180,96 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  img,
-                  if (!open)
-                    const Center(
-                      child: CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Color(0xCC3E2723),
-                        child: Icon(
-                          Icons.lock_rounded,
-                          color: Colors.white,
-                          size: 26,
-                        ),
+              // Abierta: su escena. Cerrada: solo el candado (no hace falta
+              // tener descargada la imagen de una zona que no se abrió).
+              child: open
+                  ? Image(
+                      image: ResizeImage(
+                        Recursos.instance.imagen(h.fondo),
+                        width: 400,
+                      ),
+                      fit: BoxFit.cover,
+                    )
+                  : const Center(
+                      child: Icon(
+                        Icons.lock_rounded,
+                        color: Color(0xFFA89D88),
+                        size: 40,
                       ),
                     ),
-                ],
+            ),
+            // Siempre el lugar de dos renglones: todas las tarjetas parejas.
+            SizedBox(
+              height: 52,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    h.titulo,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      height: 1.15,
+                      color: open
+                          ? const Color(0xFF3E2723)
+                          : const Color(0xFF8F8576),
+                    ),
+                  ),
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Título de una zona en la lista: en su propia etiqueta clara, así se lee
+/// igual con el cielo de día o de noche detrás.
+class _TituloZona extends StatelessWidget {
+  const _TituloZona({
+    required this.nombre,
+    required this.abiertas,
+    required this.total,
+  });
+
+  final String nombre;
+  final int abiertas;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xF2FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFF5D4037), width: 2),
+        ),
+        child: Row(
+          children: [
+            Expanded(
               child: Text(
-                // Bloqueada: el nombre igual se ve, apagado (todavía no se
-                // descubrió).
-                h.titulo,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: TextStyle(
+                nombre,
+                style: const TextStyle(
+                  fontSize: 17,
                   fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                  color: open
-                      ? const Color(0xFF3E2723)
-                      : const Color(0xFF9E958A),
+                  color: Color(0xFF3E2723),
                 ),
+              ),
+            ),
+            Text(
+              '$abiertas/$total',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF6D4C41),
               ),
             ),
           ],

@@ -311,7 +311,7 @@ class Recursos extends ChangeNotifier {
         final filas = await Supabase.instance.client
             .from('recursos')
             .select('clave, url, hash, bytes, grupo, orden')
-            .order('clave')
+            .order('clave', ascending: true)
             .range(desde, desde + pagina - 1)
             .timeout(const Duration(seconds: 10));
         todos.addAll(_leer(filas));

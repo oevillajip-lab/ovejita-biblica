@@ -460,7 +460,7 @@ class _BotonPestana extends StatelessWidget {
         child: SizedBox(
           height: 58,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -470,21 +470,28 @@ class _BotonPestana extends StatelessWidget {
                     nombre,
                     maxLines: 1,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w900,
                       color: letra,
                     ),
                   ),
                 ),
-                if (cuenta != null)
-                  Text(
-                    cuenta!,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: letra,
-                    ),
-                  ),
+                const SizedBox(height: 2),
+                // Segundo renglón siempre: el contador, o un ícono si la
+                // pestaña no cuenta nada (así todas quedan parejas).
+                SizedBox(
+                  height: 18,
+                  child: cuenta != null
+                      ? Text(
+                          cuenta!,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: letra,
+                          ),
+                        )
+                      : Icon(Icons.bar_chart_rounded, size: 18, color: letra),
+                ),
               ],
             ),
           ),
