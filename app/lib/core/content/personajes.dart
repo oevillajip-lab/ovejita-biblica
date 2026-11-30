@@ -1,78 +1,79 @@
-/// Personajes bíblicos del álbum. La imagen va sin texto y el nombre se
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../resources/recursos.dart';
+
+/// Un personaje bíblico del álbum. La imagen va sin texto y el nombre se
 /// dibuja aparte como texto real (editable).
 class Personaje {
-  const Personaje(this.id, this.nombre);
+  const Personaje(this.id, this.nombre, {this.zona, this.paraChicos = false});
+
   final String id;
   final String nombre;
+
+  /// Zona del mapa donde se descubre.
+  final String? zona;
+
+  /// Aparece en las preguntas con dibujos para los más chicos (3 a 6 años).
+  final bool paraChicos;
+
   String get imagen => 'assets/personajes/$id.png';
 }
 
-const personajes = <Personaje>[
-  Personaje('adan', 'Adán'),
-  Personaje('eva', 'Eva'),
-  Personaje('serpiente', 'La serpiente'),
-  Personaje('noe', 'Noé'),
-  Personaje('esposa_noe', 'Esposa de Noé'),
-  Personaje('abraham', 'Abraham'),
-  Personaje('sara', 'Sara'),
-  Personaje('isaac', 'Isaac'),
-  Personaje('jacob', 'Jacob'),
-  Personaje('jose', 'José'),
-  Personaje('jose_gobernador', 'José gobernador'),
-  Personaje('moises_bebe', 'Moisés bebé'),
-  Personaje('moises', 'Moisés'),
-  Personaje('moises_tablas', 'Moisés con las tablas'),
-  Personaje('aaron', 'Aarón'),
-  Personaje('josue', 'Josué'),
-  Personaje('debora', 'Débora'),
-  Personaje('sanson', 'Sansón'),
-  Personaje('rut', 'Rut'),
-  Personaje('samuel_nino', 'Samuel niño'),
-  Personaje('david_nino', 'David niño'),
-  Personaje('goliat', 'Goliat'),
-  Personaje('salomon', 'Rey Salomón'),
-  Personaje('elias', 'Elías'),
-  Personaje('isaias', 'Isaías'),
-  Personaje('daniel', 'Daniel'),
-  Personaje('jonas', 'Jonás'),
-  Personaje('ester', 'Reina Ester'),
-  Personaje('nehemias', 'Nehemías'),
-  Personaje('angel_gabriel', 'Ángel Gabriel'),
-  Personaje('maria', 'María'),
-  Personaje('jose_esposo_de_maria', 'José, esposo de María'),
-  Personaje('angel_cantor', 'Ángel cantor'),
-  Personaje('pastor_belen', 'Pastor de Belén'),
-  Personaje('jesus_bebe', 'Jesús bebé'),
-  Personaje('sabio_oro', 'Sabio con oro'),
-  Personaje('sabio_incienso', 'Sabio con incienso'),
-  Personaje('sabio_mirra', 'Sabio con mirra'),
-  Personaje('jesus_nino', 'Jesús niño'),
-  Personaje('juan_bautista', 'Juan el Bautista'),
-  Personaje('jesus', 'Jesús'),
-  Personaje('pedro', 'Pedro'),
-  Personaje('andres', 'Andrés'),
-  Personaje('santiago_zebedeo', 'Santiago, hijo de Zebedeo'),
-  Personaje('juan', 'Juan'),
-  Personaje('felipe', 'Felipe'),
-  Personaje('bartolome', 'Bartolomé (Natanael)'),
-  Personaje('mateo', 'Mateo'),
-  Personaje('tomas', 'Tomás'),
-  Personaje('santiago_alfeo', 'Santiago, hijo de Alfeo'),
-  Personaje('tadeo', 'Judas Tadeo'),
-  Personaje('simon_zelote', 'Simón el Zelote'),
-  Personaje('marta', 'Marta'),
-  Personaje('maria_de_betania', 'María de Betania'),
-  Personaje('lazaro', 'Lázaro'),
-  Personaje('zaqueo', 'Zaqueo'),
-  Personaje('jesus_resucitado', 'Jesús resucitado'),
-  Personaje('matias', 'Matías'),
-  Personaje('pablo', 'Pablo'),
-];
+/// Personajes y escenas del juego. Viven en el servidor
+/// (contenido/recursos/assets/personajes/personajes.json y
+/// assets/escenas/escenas.json): se agregan o cambian sin compilar.
+class Personajes {
+  Personajes._();
 
-/// Escenas completas (rompecabezas, historias, fondos).
-const escenas = {
-  'creacion': 'La creación',
-  'eden': 'El jardín del Edén',
-  'arca_noe': 'El arca de Noé',
-  'babel': 'La torre de Babel',
-};
+  static List<Personaje> _lista = const [];
+  static Map<String, String> _escenas = const {};
+  static Future<void>? _cargando;
+
+  /// Lee las listas (una vez; si falla, se reintenta en la próxima llamada).
+  static Future<void> load() => _cargando ??= _leer();
+
+  static Future<void> _leer() async {
+    try {
+      final p = jsonDecode(
+        await Recursos.instance.texto('assets/personajes/personajes.json'),
+      ) as Map<String, dynamic>;
+      _lista = [
+        for (final x in p['personajes'] as List)
+          Personaje(
+            (x as Map)['id'] as String,
+            x['nombre'] as String,
+            zona: x['zona'] as String?,
+            paraChicos: x['chicos'] as bool? ?? false,
+          ),
+      ];
+      final e = jsonDecode(
+        await Recursos.instance.texto('assets/escenas/escenas.json'),
+      ) as Map<String, dynamic>;
+      _escenas = {
+        for (final x in (e['escenas'] as Map<String, dynamic>).entries)
+          x.key: x.value as String,
+      };
+    } catch (error) {
+      debugPrint('Personajes: no se pudieron leer ($error)');
+      _cargando = null;
+    }
+  }
+}
+
+/// Todos los personajes del álbum, en orden.
+List<Personaje> get personajes => Personajes._lista;
+
+/// Personajes que se descubren en cada zona del mapa, en orden.
+Map<String, List<String>> get personajesPorZona {
+  final porZona = <String, List<String>>{};
+  for (final p in Personajes._lista) {
+    final zona = p.zona;
+    if (zona != null) (porZona[zona] ??= []).add(p.id);
+  }
+  return porZona;
+}
+
+/// Escenas completas (rompecabezas): id del archivo y nombre.
+Map<String, String> get escenas => Personajes._escenas;

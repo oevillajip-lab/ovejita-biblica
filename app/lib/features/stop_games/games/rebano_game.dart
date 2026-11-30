@@ -9,6 +9,7 @@ import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/content/juegos_datos.dart';
 
 /// Junta tu rebaño (Lucas 15:4-6). Tocas el campo y tu ovejita corre hasta
 /// ahí. Aparecen ovejas por un ratito: tócalas a tiempo y tu ovejita va a
@@ -263,9 +264,13 @@ class _RebanoGameState extends State<RebanoGame>
       );
       final r = _rnd.nextDouble();
       if (r < 0.7) {
-        const colors = ['', '', 'crema', 'gris'];
+        final colors = JuegosDatos.lista('rebano.colores_de_oveja');
         _sheep.add(
-          _Sheep(pos, colors[_rnd.nextInt(4)], (3.2 / _diff).clamp(1.4, 4)),
+          _Sheep(
+            pos,
+            colors.isEmpty ? '' : colors[_rnd.nextInt(colors.length)],
+            (3.2 / _diff).clamp(1.4, 4),
+          ),
         );
       } else if (r < 0.985) {
         _pops.add(_Pop('espiga', pos, 2.5));

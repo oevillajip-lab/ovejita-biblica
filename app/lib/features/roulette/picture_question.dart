@@ -8,36 +8,18 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/resources/recursos.dart';
 
-/// Personajes fáciles de reconocer para los más chicos (3 a 6 años).
-const _kidsIds = [
-  'adan',
-  'eva',
-  'noe',
-  'abraham',
-  'jose',
-  'moises_bebe',
-  'moises',
-  'david_nino',
-  'goliat',
-  'daniel',
-  'jonas',
-  'ester',
-  'maria',
-  'jesus_bebe',
-  'angel_gabriel',
-  'pastor_belen',
-  'sabio_oro',
-  'jesus',
-  'pedro',
-  'zaqueo',
-];
-
 /// Pregunta con dibujos: "¿Dónde está Noé?" y tres personajes para tocar.
 /// Devuelve true si acertó.
 class PictureQuestionPage extends StatefulWidget {
   const PictureQuestionPage({super.key, required this.color});
 
   final Color color;
+
+  /// Hay al menos tres personajes para chicos (la lista viene del servidor).
+  static Future<bool> available() async {
+    await Personajes.load();
+    return personajes.where((p) => p.paraChicos).length >= 3;
+  }
 
   @override
   State<PictureQuestionPage> createState() => _PictureQuestionPageState();
@@ -52,8 +34,7 @@ class _PictureQuestionPageState extends State<PictureQuestionPage> {
   @override
   void initState() {
     super.initState();
-    final pool = personajes.where((p) => _kidsIds.contains(p.id)).toList()
-      ..shuffle(_rnd);
+    final pool = personajes.where((p) => p.paraChicos).toList()..shuffle(_rnd);
     _options = pool.take(3).toList();
     _answer = _options[_rnd.nextInt(3)];
   }

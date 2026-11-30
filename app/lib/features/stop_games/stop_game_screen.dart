@@ -34,15 +34,11 @@ import 'games/mayores_games.dart';
 import 'games/memoria_game.dart';
 import 'games/rompecabezas_game.dart';
 import 'games/game_common.dart';
+import '../../core/content/juegos_datos.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
 /// Una de las pruebas de la parada.
-/// Escenas ilustradas completas para los rompecabezas de cada zona.
-const _sceneImages = {
-  'eden': ['assets/escenas/creacion.jpg', 'assets/escenas/eden.jpg'],
-  'diluvio': ['assets/escenas/arca_noe.jpg', 'assets/escenas/babel.jpg'],
-};
 
 enum _Kind {
   own,
@@ -97,7 +93,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
   Map<String, dynamic>? _reward;
   bool _saving = false;
   int _round = 0;
-  Future<Historia>? _story;
+  Future<Historia?>? _story;
 
   MapStop get _stop => widget.zone.stops[widget.stopIndex];
 
@@ -266,14 +262,15 @@ class _StopGameScreenState extends State<StopGameScreen> {
     for (final st in widget.zone.stops) {
       if (st.kidsGame['tipo'] == 'carrera') return st.kidsGame;
     }
-    const fondos = ['eden', 'desierto', 'galilea'];
-    final f = fondos[widget.zoneNumber % fondos.length];
+    // Carrera por defecto (contenido/recursos/assets/juegos/juegos.json).
+    final fondos = JuegosDatos.lista('carrera_por_defecto.fondos');
+    final f = fondos.isEmpty ? '' : fondos[widget.zoneNumber % fondos.length];
     return {
       'tipo': 'carrera',
-      'pedido': '¡Corre y junta espigas!',
+      'pedido': JuegosDatos.texto('carrera_por_defecto.pedido') ?? '',
       'fondo': 'assets/juegos/fondos/carrera-$f.webp',
-      'obstaculos': ['obstaculos/piedra', 'obstaculos/tronco'],
-      'premios': ['premios/espigas', 'premios/moneda'],
+      'obstaculos': JuegosDatos.lista('carrera_por_defecto.obstaculos'),
+      'premios': JuegosDatos.lista('carrera_por_defecto.premios'),
     };
   }
 
@@ -361,7 +358,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
       case _Kind.honda:
         return HondaGame(key: key, level: _level(s), onFinish: _testDone);
       case _Kind.escena:
-        final e = escenasParaArmar[widget.zone.id];
+        final e = escenaParaArmar(widget.zone.id);
         if (e == null) {
           return _level(s) == 0
               ? OvejaGame(key: key, level: 0, onFinish: _testDone)
@@ -376,13 +373,20 @@ class _StopGameScreenState extends State<StopGameScreen> {
       case _Kind.historia:
         // Una historia distinta en cada parada (primero las no vistas).
         _story ??= StoryCatalog.pickFor(widget.zone.id, widget.globalIndex);
-        return FutureBuilder<Historia>(
+        return FutureBuilder<Historia?>(
           key: key,
           future: _story,
           builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
             final h = snap.data;
             if (h == null) {
-              return const Center(child: CircularProgressIndicator());
+              // Zona sin historias: la parada sigue con lo demás.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _testDone(3);
+              });
+              return const SizedBox.shrink();
             }
             return StoryPlayer(
               historia: h,
@@ -404,8 +408,10 @@ class _StopGameScreenState extends State<StopGameScreen> {
           onFinish: _testDone,
         );
       case _Kind.rompecabezas:
-        final scenes = _sceneImages[widget.zone.id];
-        if (scenes != null) {
+        final scenes = JuegosDatos.lista(
+          'rompecabezas_por_zona.${widget.zone.id}',
+        );
+        if (scenes.isNotEmpty) {
           return RompecabezasGame(
             key: key,
             image: scenes[widget.stopIndex % scenes.length],

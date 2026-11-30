@@ -1,5 +1,5 @@
-# Compila el APK de Android en cada cambio que llega a main (o a mano desde
-# la pestaña Actions).
+# Compila el APK de Android SOLO a mano, desde la pestaña Actions (botón
+# "Run workflow"). Subir cambios nunca compila por sí solo.
 #
 # Versión: la siguiente a la publicada (si la publicada es 1.0.0, todas las
 # pruebas salen como 1.0.1 hasta que se publique una). El número de
@@ -14,11 +14,6 @@
 name: Android (APK de prueba)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 concurrency:
@@ -115,9 +110,10 @@ jobs:
           FIRMA: ${{ secrets.ANDROID_SIGNING_SEED }}
           NOMBRE: ${{ steps.version.outputs.nombre }}
           NUMERO: ${{ steps.version.outputs.numero }}
-          MENSAJE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
+          # Título del último cambio incluido (la compilación es a mano).
+          MENSAJE="$(git log -1 --pretty=%s)"
           if [ -z "${GH_TOKEN}" ] || [ -z "${FIRMA}" ]; then
             echo "Falta GH_PAT_RELEASES o ANDROID_SIGNING_SEED: no se sube."
             exit 0
@@ -126,7 +122,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "$ARCHIVO"
           HUELLA=$(sha256sum "$ARCHIVO" | cut -d' ' -f1)
           printf 'Prueba de Ovi %s (compilación %s).\n\nsha256: %s\n\n%s\n' \
-            "$NOMBRE" "$NUMERO" "$HUELLA" "${MENSAJE%%$'\n'*}" > notas.txt
+            "$NOMBRE" "$NUMERO" "$HUELLA" "$MENSAJE" > notas.txt
           gh release create "b$NUMERO" "$ARCHIVO" \
             -R oevillajip-lab/ovejita-actualizaciones \
             --title "Ovi $NOMBRE ($NUMERO) · prueba" \

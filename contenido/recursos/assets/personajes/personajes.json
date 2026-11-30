@@ -1,0 +1,320 @@
+{
+ "_ayuda": "Personajes del álbum, en orden. 'zona': id de la zona del mapa donde se descubre. 'chicos': aparece en las preguntas con dibujos para 3 a 6 años. La imagen es assets/personajes/<id>.png en esta misma carpeta.",
+ "personajes": [
+  {
+   "id": "adan",
+   "nombre": "Adán",
+   "zona": "eden",
+   "chicos": true
+  },
+  {
+   "id": "eva",
+   "nombre": "Eva",
+   "zona": "eden",
+   "chicos": true
+  },
+  {
+   "id": "serpiente",
+   "nombre": "La serpiente",
+   "zona": "eden"
+  },
+  {
+   "id": "noe",
+   "nombre": "Noé",
+   "zona": "diluvio",
+   "chicos": true
+  },
+  {
+   "id": "esposa_noe",
+   "nombre": "Esposa de Noé",
+   "zona": "diluvio"
+  },
+  {
+   "id": "abraham",
+   "nombre": "Abraham",
+   "zona": "abraham",
+   "chicos": true
+  },
+  {
+   "id": "sara",
+   "nombre": "Sara",
+   "zona": "abraham"
+  },
+  {
+   "id": "isaac",
+   "nombre": "Isaac",
+   "zona": "abraham"
+  },
+  {
+   "id": "jacob",
+   "nombre": "Jacob",
+   "zona": "abraham"
+  },
+  {
+   "id": "jose",
+   "nombre": "José",
+   "zona": "egipto",
+   "chicos": true
+  },
+  {
+   "id": "jose_gobernador",
+   "nombre": "José gobernador",
+   "zona": "egipto"
+  },
+  {
+   "id": "moises_bebe",
+   "nombre": "Moisés bebé",
+   "zona": "egipto",
+   "chicos": true
+  },
+  {
+   "id": "moises",
+   "nombre": "Moisés",
+   "zona": "sinai",
+   "chicos": true
+  },
+  {
+   "id": "moises_tablas",
+   "nombre": "Moisés con las tablas",
+   "zona": "sinai"
+  },
+  {
+   "id": "aaron",
+   "nombre": "Aarón",
+   "zona": "desierto"
+  },
+  {
+   "id": "josue",
+   "nombre": "Josué",
+   "zona": "desierto"
+  },
+  {
+   "id": "debora",
+   "nombre": "Débora",
+   "zona": "jerico"
+  },
+  {
+   "id": "sanson",
+   "nombre": "Sansón",
+   "zona": "jerico"
+  },
+  {
+   "id": "rut",
+   "nombre": "Rut",
+   "zona": "jerico"
+  },
+  {
+   "id": "samuel_nino",
+   "nombre": "Samuel niño",
+   "zona": "jerico"
+  },
+  {
+   "id": "david_nino",
+   "nombre": "David niño",
+   "zona": "david",
+   "chicos": true
+  },
+  {
+   "id": "goliat",
+   "nombre": "Goliat",
+   "zona": "david",
+   "chicos": true
+  },
+  {
+   "id": "salomon",
+   "nombre": "Rey Salomón",
+   "zona": "david"
+  },
+  {
+   "id": "elias",
+   "nombre": "Elías",
+   "zona": "david"
+  },
+  {
+   "id": "isaias",
+   "nombre": "Isaías",
+   "zona": "david"
+  },
+  {
+   "id": "daniel",
+   "nombre": "Daniel",
+   "zona": "david",
+   "chicos": true
+  },
+  {
+   "id": "jonas",
+   "nombre": "Jonás",
+   "zona": "david",
+   "chicos": true
+  },
+  {
+   "id": "ester",
+   "nombre": "Reina Ester",
+   "zona": "david",
+   "chicos": true
+  },
+  {
+   "id": "nehemias",
+   "nombre": "Nehemías",
+   "zona": "david"
+  },
+  {
+   "id": "angel_gabriel",
+   "nombre": "Ángel Gabriel",
+   "zona": "belen",
+   "chicos": true
+  },
+  {
+   "id": "maria",
+   "nombre": "María",
+   "zona": "belen",
+   "chicos": true
+  },
+  {
+   "id": "jose_esposo_de_maria",
+   "nombre": "José, esposo de María",
+   "zona": "belen"
+  },
+  {
+   "id": "angel_cantor",
+   "nombre": "Ángel cantor",
+   "zona": "belen"
+  },
+  {
+   "id": "pastor_belen",
+   "nombre": "Pastor de Belén",
+   "zona": "belen",
+   "chicos": true
+  },
+  {
+   "id": "jesus_bebe",
+   "nombre": "Jesús bebé",
+   "zona": "belen",
+   "chicos": true
+  },
+  {
+   "id": "sabio_oro",
+   "nombre": "Sabio con oro",
+   "zona": "belen",
+   "chicos": true
+  },
+  {
+   "id": "sabio_incienso",
+   "nombre": "Sabio con incienso",
+   "zona": "belen"
+  },
+  {
+   "id": "sabio_mirra",
+   "nombre": "Sabio con mirra",
+   "zona": "belen"
+  },
+  {
+   "id": "jesus_nino",
+   "nombre": "Jesús niño",
+   "zona": "galilea"
+  },
+  {
+   "id": "juan_bautista",
+   "nombre": "Juan el Bautista",
+   "zona": "galilea"
+  },
+  {
+   "id": "jesus",
+   "nombre": "Jesús",
+   "zona": "galilea",
+   "chicos": true
+  },
+  {
+   "id": "pedro",
+   "nombre": "Pedro",
+   "zona": "galilea",
+   "chicos": true
+  },
+  {
+   "id": "andres",
+   "nombre": "Andrés",
+   "zona": "galilea"
+  },
+  {
+   "id": "santiago_zebedeo",
+   "nombre": "Santiago, hijo de Zebedeo",
+   "zona": "galilea"
+  },
+  {
+   "id": "juan",
+   "nombre": "Juan",
+   "zona": "galilea"
+  },
+  {
+   "id": "felipe",
+   "nombre": "Felipe",
+   "zona": "galilea"
+  },
+  {
+   "id": "bartolome",
+   "nombre": "Bartolomé (Natanael)",
+   "zona": "galilea"
+  },
+  {
+   "id": "mateo",
+   "nombre": "Mateo",
+   "zona": "galilea"
+  },
+  {
+   "id": "tomas",
+   "nombre": "Tomás",
+   "zona": "galilea"
+  },
+  {
+   "id": "santiago_alfeo",
+   "nombre": "Santiago, hijo de Alfeo",
+   "zona": "galilea"
+  },
+  {
+   "id": "tadeo",
+   "nombre": "Judas Tadeo",
+   "zona": "galilea"
+  },
+  {
+   "id": "simon_zelote",
+   "nombre": "Simón el Zelote",
+   "zona": "galilea"
+  },
+  {
+   "id": "marta",
+   "nombre": "Marta",
+   "zona": "galilea"
+  },
+  {
+   "id": "maria_de_betania",
+   "nombre": "María de Betania",
+   "zona": "galilea"
+  },
+  {
+   "id": "lazaro",
+   "nombre": "Lázaro",
+   "zona": "galilea"
+  },
+  {
+   "id": "zaqueo",
+   "nombre": "Zaqueo",
+   "zona": "galilea",
+   "chicos": true
+  },
+  {
+   "id": "jesus_resucitado",
+   "nombre": "Jesús resucitado",
+   "zona": "pascua"
+  },
+  {
+   "id": "matias",
+   "nombre": "Matías",
+   "zona": "pascua"
+  },
+  {
+   "id": "pablo",
+   "nombre": "Pablo",
+   "zona": "pascua"
+  }
+ ]
+}

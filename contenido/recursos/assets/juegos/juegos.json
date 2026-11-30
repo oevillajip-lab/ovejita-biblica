@@ -1,0 +1,254 @@
+{
+ "_ayuda": "Qué dibujos usa cada juego (nombres de archivo sin extensión, en contenido/recursos/assets/juegos/...). Para sumar uno: subir la imagen y agregar el nombre acá. Los tamaños de las imágenes los lee el juego solo. 'escenas_para_armar': por zona, título, fondo y cada personaje con su lugar (x, y de 0 a 1).",
+ "encuentra": {
+  "escondites": [
+   "arbusto",
+   "arbusto-flores",
+   "tinaja",
+   "canasta",
+   "barril",
+   "sacos",
+   "carpa",
+   "palmera",
+   "roca-grande",
+   "puesto",
+   "heno",
+   "carretilla",
+   "carreta",
+   "tinajas"
+  ],
+  "animales": [
+   "burro",
+   "camello",
+   "caballo",
+   "vaca",
+   "gallina",
+   "paloma",
+   "conejo",
+   "cierva",
+   "leon",
+   "oso",
+   "tortuga",
+   "pavo-real",
+   "jirafa",
+   "elefante",
+   "toro",
+   "zorro"
+  ],
+  "comida": [
+   "granada",
+   "higo",
+   "manzana",
+   "pan",
+   "uvas",
+   "cantaro",
+   "olivo",
+   "datiles"
+  ]
+ },
+ "figura": {
+  "animales": [
+   "burro",
+   "caballo",
+   "camello",
+   "carnero",
+   "cierva",
+   "ciervo",
+   "elefante",
+   "leon",
+   "oso",
+   "toro",
+   "vaca",
+   "yegua",
+   "zorro",
+   "oveja"
+  ]
+ },
+ "rompecabezas_por_zona": {
+  "eden": [
+   "assets/escenas/creacion.jpg",
+   "assets/escenas/eden.jpg"
+  ],
+  "diluvio": [
+   "assets/escenas/arca_noe.jpg",
+   "assets/escenas/babel.jpg"
+  ]
+ },
+ "carrera_por_defecto": {
+  "pedido": "¡Corre y junta espigas!",
+  "fondos": [
+   "eden",
+   "desierto",
+   "galilea"
+  ],
+  "obstaculos": [
+   "obstaculos/piedra",
+   "obstaculos/tronco"
+  ],
+  "premios": [
+   "premios/espigas",
+   "premios/moneda"
+  ]
+ },
+ "viajera": {
+  "temas": [
+   "rio",
+   "selva",
+   "desierto",
+   "aldea"
+  ],
+  "pisos": {
+   "selva": {
+    "arriba": 0.34,
+    "suelo": "#4B3527"
+   },
+   "desierto": {
+    "arriba": 0.3,
+    "suelo": "#A9763F"
+   },
+   "aldea": {
+    "arriba": 0.26,
+    "suelo": "#94663D"
+   },
+   "rio": {
+    "arriba": 0.42,
+    "suelo": "#4A3B30"
+   }
+  },
+  "cielos": {
+   "dia": "#52B2E4",
+   "nublado": "#9FB3C3",
+   "noche": "#223A63"
+  },
+  "rompibles": [
+   "caja",
+   "tinaja",
+   "canasta"
+  ]
+ },
+ "rebano": {
+  "colores_de_oveja": [
+   "",
+   "",
+   "crema",
+   "gris"
+  ]
+ },
+ "escenas_para_armar": {
+  "eden": {
+   "titulo": "Arma el jardín del Edén",
+   "fondo": "assets/escenas/eden.jpg",
+   "lugares": [
+    [
+     "adan",
+     0.3,
+     0.55
+    ],
+    [
+     "eva",
+     0.62,
+     0.55
+    ],
+    [
+     "serpiente",
+     0.85,
+     0.75
+    ]
+   ]
+  },
+  "diluvio": {
+   "titulo": "Arma la escena del arca",
+   "fondo": "assets/escenas/arca_noe.jpg",
+   "lugares": [
+    [
+     "noe",
+     0.8,
+     0.62
+    ],
+    [
+     "esposa_noe",
+     0.58,
+     0.66
+    ]
+   ]
+  },
+  "abraham": {
+   "titulo": "Arma la familia de Abraham",
+   "fondo": "assets/mapa/zonas/03-abraham.webp",
+   "lugares": [
+    [
+     "abraham",
+     0.25,
+     0.55
+    ],
+    [
+     "sara",
+     0.5,
+     0.55
+    ],
+    [
+     "isaac",
+     0.75,
+     0.6
+    ]
+   ]
+  },
+  "belen": {
+   "titulo": "Arma el nacimiento de Jesús",
+   "fondo": "assets/mapa/zonas/09-belen.webp",
+   "lugares": [
+    [
+     "jesus_bebe",
+     0.5,
+     0.72
+    ],
+    [
+     "maria",
+     0.3,
+     0.55
+    ],
+    [
+     "jose_esposo_de_maria",
+     0.7,
+     0.55
+    ],
+    [
+     "angel_cantor",
+     0.5,
+     0.2
+    ],
+    [
+     "pastor_belen",
+     0.12,
+     0.62
+    ],
+    [
+     "sabio_oro",
+     0.88,
+     0.62
+    ]
+   ]
+  },
+  "galilea": {
+   "titulo": "Arma la escena junto al lago",
+   "fondo": "assets/mapa/zonas/10-galilea.webp",
+   "lugares": [
+    [
+     "jesus",
+     0.5,
+     0.5
+    ],
+    [
+     "pedro",
+     0.22,
+     0.58
+    ],
+    [
+     "andres",
+     0.78,
+     0.58
+    ]
+   ]
+  }
+ }
+}

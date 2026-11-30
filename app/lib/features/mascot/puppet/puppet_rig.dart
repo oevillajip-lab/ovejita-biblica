@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../../../core/resources/recursos.dart';
+import 'mood_look.dart';
 
 /// Una pieza del cuerpo con su posición en el lienzo.
 class RigLayer {
@@ -87,6 +88,18 @@ class RigBones {
   }
 }
 
+/// Un hueso del esqueleto: cómo se mueve y qué dibuja, de atrás hacia
+/// adelante. En `dibujo`: id de pieza, `#hueso` (hijo), `@ojos`, `@cejas`,
+/// `@boca` o `@acc:<lugar>` (accesorios puestos de ese lugar).
+class RigBoneDef {
+  const RigBoneDef(this.movement, this.draw);
+
+  /// Tipo de movimiento: raiz, cuerpo, cabeza, brazo-izq, brazo-der,
+  /// oreja-izq, oreja-der, sombra o quieto.
+  final String movement;
+  final List<String> draw;
+}
+
 /// Todo lo necesario para armar un personaje por capas: piezas del cuerpo,
 /// carpetas de la cara y dónde va cada cosa. Se arma a partir de
 /// `character.json`, `piezas/armado.json` y los `partes.json` de cada carpeta,
@@ -98,6 +111,8 @@ class PuppetRig {
     required this.piecesFolder,
     required this.layers,
     required this.bones,
+    required this.skeleton,
+    required this.drawOrder,
     required this.faceFolder,
     required this.mouthsFolder,
     required this.symbolsFolder,
@@ -107,6 +122,7 @@ class PuppetRig {
     required this.eyes,
     required this.mouth,
     required this.symbol,
+    this.symbolSwap = const {},
     this.brows,
     this.headWoolReplacement,
     this.format = 'png',
@@ -117,6 +133,14 @@ class PuppetRig {
   final String piecesFolder;
   final List<RigLayer> layers;
   final RigBones bones;
+
+  /// Huesos por nombre y orden general de dibujo (de `piezas/armado.json`).
+  final Map<String, RigBoneDef> skeleton;
+  final List<String> drawOrder;
+
+  /// Símbolos que este personaje cambia por otros (por ejemplo, el
+  /// carnerito usa brillos en lugar de corazón).
+  final Map<String, String> symbolSwap;
   final String faceFolder;
   final String mouthsFolder;
   final String symbolsFolder;
@@ -160,11 +184,15 @@ class PuppetRig {
 
   static final _cache = <String, Future<PuppetRig>>{};
 
+  /// Carga el personaje y la tabla de emociones (las dos del servidor).
   static Future<PuppetRig> load(String characterId, {AssetBundle? bundle}) =>
-      _cache.putIfAbsent(
-        characterId,
-        () => _load(characterId, bundle ?? rootBundle),
-      );
+      _cache.putIfAbsent(characterId, () async {
+        final results = await Future.wait([
+          _load(characterId, bundle ?? rootBundle),
+          MoodLook.load(),
+        ]);
+        return results.first as PuppetRig;
+      });
 
   static Future<PuppetRig> _load(String characterId, AssetBundle bundle) async {
     Future<Map<String, dynamic>> json(String path) async =>
@@ -218,6 +246,19 @@ class PuppetRig {
         armado['huesos'] as Map<String, dynamic>,
         offsetY,
       ),
+      skeleton: {
+        for (final e in (armado['esqueleto'] as Map<String, dynamic>).entries)
+          e.key: RigBoneDef(
+            (e.value as Map)['mov'] as String,
+            ((e.value as Map)['dibujo'] as List).cast<String>(),
+          ),
+      },
+      drawOrder: (armado['dibujo'] as List).cast<String>(),
+      symbolSwap: {
+        ...?(rig['cambia_simbolos'] as Map<String, dynamic>?)?.map(
+          (k, v) => MapEntry(k, v as String),
+        ),
+      },
       faceFolder: faceFolder,
       mouthsFolder: mouthsFolder,
       symbolsFolder: symbolsFolder,

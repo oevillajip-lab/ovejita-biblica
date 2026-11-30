@@ -16,3 +16,11 @@
 - La lógica de economía se valida en el servidor.
 - Contenido (historias, accesorios, preguntas) va por servidor / carpeta
   `contenido/`; se compila solo para cambios de app.
+- REGLA ABSOLUTA: cambiar o agregar imágenes, mapas, personajes, accesorios
+  (y su armado: tamaños, posiciones, orden de capas, emociones) NUNCA
+  requiere compilar el APK. Todo eso vive en `contenido/` y el juego lo lee
+  del servidor. Si algo de contenido quedó en el código, se pasa a datos;
+  jamás se resuelve con una compilación.
+- El APK se compila solo a mano (botón en GitHub) y con confirmación
+  explícita del usuario. Antes de cada subida se dice si toca código de la
+  app.

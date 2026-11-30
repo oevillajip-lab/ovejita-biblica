@@ -56,6 +56,9 @@
       "center_x": 760,
       "center_y": 170,
       "scale": 0.8
+    },
+    "cambia_simbolos": {
+      "corazon": "brillos"
     }
   }
 }

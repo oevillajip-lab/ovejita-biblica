@@ -8,6 +8,8 @@ import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/content/juegos_datos.dart';
+import '../../../core/content/personajes.dart';
 
 /// Arma la figura: un rompecabezas en movimiento. Las piezas pasan por una
 /// cinta y hay que tocar justo cuando la correcta queda sobre el molde.
@@ -34,24 +36,6 @@ class FiguraGame extends StatefulWidget {
 }
 
 const _dir = 'assets/juegos/figura';
-
-const _people = [
-  'aaron', 'abraham', 'adan', 'andres', 'angel_cantor', 'angel_gabriel', //
-  'bartolome', 'daniel', 'david_nino', 'debora', 'elias', 'esposa_noe',
-  'ester', 'eva', 'felipe', 'goliat', 'isaac', 'isaias', 'jacob', 'jesus',
-  'jesus_nino', 'jesus_resucitado', 'jonas', 'jose', 'jose_esposo_de_maria',
-  'jose_gobernador', 'josue', 'juan', 'juan_bautista', 'lazaro', 'maria',
-  'maria_de_betania', 'marta', 'mateo', 'matias', 'moises', 'moises_tablas',
-  'nehemias', 'noe', 'pablo', 'pastor_belen', 'pedro', 'rut',
-  'sabio_incienso', 'sabio_mirra', 'sabio_oro', 'salomon', 'samuel_nino',
-  'sanson', 'santiago_alfeo', 'santiago_zebedeo', 'sara', 'simon_zelote',
-  'tadeo', 'tomas', 'zaqueo',
-];
-
-const _animals = [
-  'burro', 'caballo', 'camello', 'carnero', 'cierva', 'ciervo', //
-  'elefante', 'leon', 'oso', 'toro', 'vaca', 'yegua', 'zorro', 'oveja',
-];
 
 /// Figura: imagen recortada y su proporción ancho/alto.
 class _Fig {
@@ -118,7 +102,15 @@ class _FiguraGameState extends State<FiguraGame>
 
   /// Cinta de la parte actual: la correcta (si ya hay figura) y otras.
   void _fillBelt() {
-    final pool = [...(_animal ? _animals : _people)]..shuffle(_rnd);
+    // Personajes del álbum que tienen figura, o animales del archivo de
+    // juegos (todo del servidor).
+    final pool = _animal
+        ? [...JuegosDatos.lista('figura.animales')]
+        : [
+            for (final p in personajes)
+              if (Recursos.instance.existe('$_dir/p-${p.id}.webp')) p.id,
+          ];
+    pool.shuffle(_rnd);
     final n = 5 + math.min(3, widget.startLevel ~/ 2).toInt();
     final picks = pool.take(n).map(_fig).toList();
     final t = _target;

@@ -330,103 +330,128 @@ class _SheepPuppetState extends State<SheepPuppet>
     Matrix4 armM(bool left) =>
         _around(left ? b.shoulderLeft : b.shoulderRight, angle: armAngle(left));
 
-    Widget piece(RigLayer layer) =>
-        Positioned.fromRect(rect: layer.rect, child: _img(rig.piece(layer.id)));
+    Matrix4 earM(bool left) =>
+        _around(left ? b.earLeft : b.earRight, angle: earAngle(left));
 
-    final legs = <Widget>[];
-    final body = <Widget>[];
-    final head = <Widget>[];
-    Widget? shadow;
-    // Dónde va la lana de la cabeza: las cejas se dibujan justo debajo, así
-    // el flequillo las tapa en lugar de que queden pegadas encima.
-    int? woolAt;
+    final rootM = _around(
+      b.feet,
+      scaleX: rootScaleX,
+      scaleY: rootScaleY,
+      move: Offset(trembleX, -lift),
+    );
 
-    for (final layer in rig.layers) {
-      if (layer.onlyFor != null && layer.onlyFor != rig.characterId) continue;
-      final id = layer.id;
-      if (id == 'sombra') {
-        // La sombra se queda en el piso y se achica cuando salta.
-        final s = 1 - (lift / 300).clamp(0.0, 0.4);
-        shadow = Positioned.fromRect(
-          rect: layer.rect,
-          child: Transform.scale(scale: s, child: _img(rig.piece(id))),
-        );
-      } else if (id.startsWith('pierna')) {
-        legs.add(piece(layer));
-      } else if (id.startsWith('brazo')) {
-        body.add(_bone(armM(id.endsWith('izq')), [piece(layer)]));
-      } else if (id == 'cuerpo-lana') {
-        body.add(piece(layer));
-        // La ropa va sobre el cuerpo y debajo de la cabeza.
-        body.addAll(_accessories('cuerpo'));
-      } else if (id.startsWith('oreja')) {
-        final left = id.endsWith('izq');
-        head.add(
-          _bone(_around(left ? b.earLeft : b.earRight, angle: earAngle(left)), [
-            piece(layer),
-          ]),
-        );
-      } else if (id == 'lana-cabeza' && rig.headWoolReplacement != null) {
-        woolAt = head.length;
+    // Piezas de este personaje (las que dicen "solo" para otro no van).
+    final layers = {
+      for (final l in rig.layers)
+        if (l.onlyFor == null || l.onlyFor == rig.characterId) l.id: l,
+    };
+
+    // La sombra se queda en el piso y se achica cuando salta.
+    final shadowScale = 1 - (lift / 300).clamp(0.0, 0.4);
+    final shadowCenter = layers['sombra']?.rect.center ?? b.feet;
+
+    Matrix4 movement(String type) => switch (type) {
+      'raiz' => rootM,
+      'cuerpo' => bodyM,
+      'cabeza' => headM,
+      'brazo-izq' => armM(true),
+      'brazo-der' => armM(false),
+      'oreja-izq' => earM(true),
+      'oreja-der' => earM(false),
+      'sombra' => _around(
+        shadowCenter,
+        scaleX: shadowScale,
+        scaleY: shadowScale,
+      ),
+      _ => Matrix4.identity(),
+    };
+
+    Widget? piece(String id) {
+      final layer = layers[id];
+      if (layer == null) return null;
+      // El carnerito cambia la lana de la cabeza por su mechón.
+      if (id == 'lana-cabeza' && rig.headWoolReplacement != null) {
         final size = rig.faceSizes['mechon'] ?? layer.rect.size;
         final w = layer.rect.width;
-        head.add(
-          Positioned.fromRect(
-            rect: Rect.fromCenter(
-              center: layer.rect.center.translate(0, -14),
-              width: w,
-              height: w * size.height / size.width,
-            ),
-            child: _img(rig.headWoolReplacement!),
+        return Positioned.fromRect(
+          rect: Rect.fromCenter(
+            center: layer.rect.center.translate(0, -14),
+            width: w,
+            height: w * size.height / size.width,
           ),
+          child: _img(rig.headWoolReplacement!),
         );
-      } else {
-        if (id == 'lana-cabeza') woolAt = head.length;
-        head.add(piece(layer));
       }
+      return Positioned.fromRect(
+        rect: layer.rect,
+        child: _img(rig.piece(layer.id)),
+      );
     }
 
     // Cara.
     final eyes = _blinking && look.blinks ? 'cerrados' : look.eyes;
-    head.add(
-      _facePart(
-        rig,
-        rig.face('ojos-$eyes'),
-        rig.faceSizes['ojos-$eyes'],
-        rig.eyes,
-      ),
-    );
     final browName = look.brows;
-    if (rig.hasBrows &&
-        browName != null &&
-        rig.faceSizes.containsKey('cejas-$browName')) {
-      head.insert(
-        woolAt ?? head.length,
-        _facePart(
-          rig,
-          rig.face('cejas-$browName'),
-          rig.faceSizes['cejas-$browName'],
-          rig.brows!,
-        ),
-      );
-    }
     final mouth = widget.talking
         ? _talkFrames[_mouthFrame % _talkFrames.length]
         : look.chewing
         ? _chewFrames[_mouthFrame % _chewFrames.length]
         : look.mouth;
-    head.add(
-      _facePart(rig, rig.mouthAsset(mouth), rig.mouthSizes[mouth], rig.mouth),
-    );
-    // Gafas y sombreros, pegados a la cabeza.
-    head.addAll(_accessories('ojos'));
-    head.addAll(_accessories('cabeza'));
+
+    Iterable<Widget> special(String what) sync* {
+      if (what == '@ojos') {
+        yield _facePart(
+          rig,
+          rig.face('ojos-$eyes'),
+          rig.faceSizes['ojos-$eyes'],
+          rig.eyes,
+        );
+      } else if (what == '@cejas') {
+        if (rig.hasBrows &&
+            browName != null &&
+            rig.faceSizes.containsKey('cejas-$browName')) {
+          yield _facePart(
+            rig,
+            rig.face('cejas-$browName'),
+            rig.faceSizes['cejas-$browName'],
+            rig.brows!,
+          );
+        }
+      } else if (what == '@boca') {
+        yield _facePart(
+          rig,
+          rig.mouthAsset(mouth),
+          rig.mouthSizes[mouth],
+          rig.mouth,
+        );
+      } else if (what.startsWith('@acc:')) {
+        yield* _accessories(what.substring(5));
+      }
+    }
+
+    // Arma los huesos según el esqueleto del archivo de armado: cada uno
+    // dibuja sus cosas en el orden indicado. Hueso y lista se llaman entre
+    // sí, por eso el hueso se declara antes.
+    late final Widget? Function(String name, Set<String> open) bone;
+    List<Widget> draw(List<String> items, Set<String> open) => [
+      for (final item in items)
+        if (item.startsWith('#'))
+          ?bone(item.substring(1), open)
+        else if (item.startsWith('@'))
+          ...special(item)
+        else
+          ?piece(item),
+    ];
+
+    bone = (name, open) {
+      final def = rig.skeleton[name];
+      // Un hueso que no existe, o que se contiene a sí mismo, no se dibuja.
+      if (def == null || open.contains(name)) return null;
+      return _bone(movement(def.movement), draw(def.draw, {...open, name}));
+    };
 
     // Símbolo flotante: acompaña a la cabeza; el "Zzz" sube y se desvanece.
-    // El carnerito no lleva corazón: usa brillos en su lugar.
-    final symbol = look.symbol == 'corazon' && widget.characterId == 'ovejito'
-        ? 'brillos'
-        : look.symbol;
+    // Cada personaje puede cambiar un símbolo por otro (character.json).
+    final symbol = rig.symbolSwap[look.symbol] ?? look.symbol;
     Widget? symbolWidget;
     if (symbol != null && rig.symbolSizes.containsKey(symbol)) {
       final t = (_time * 0.3) % 1;
@@ -452,31 +477,10 @@ class _SheepPuppetState extends State<SheepPuppet>
       );
     }
 
-    final rootM = _around(
-      b.feet,
-      scaleX: rootScaleX,
-      scaleY: rootScaleY,
-      move: Offset(trembleX, -lift),
-    );
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ?shadow,
-        _bone(rootM, [
-          ...legs,
-          _bone(bodyM, [
-            // Mochila y capa, detrás de brazos y cuerpo.
-            ..._accessories('espalda'),
-            ...body,
-            // Bufandas y pañuelos: detrás de la cabeza, con la parte de
-            // atrás de la vuelta escondida bajo el mentón.
-            ..._accessories('cuello'),
-            _bone(headM, head),
-            // Lo de la mano, enganchado al brazo derecho y por encima.
-            _bone(armM(false), _accessories('mano')),
-          ]),
-        ]),
+        ...draw(rig.drawOrder, const {}),
         if (symbolWidget != null) Positioned.fill(child: symbolWidget),
       ],
     );

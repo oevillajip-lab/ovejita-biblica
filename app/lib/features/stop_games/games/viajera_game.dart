@@ -9,6 +9,7 @@ import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/content/juegos_datos.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
 /// con ← →, salta (doble salto) y tira piedritas que rompen cántaros y
@@ -61,37 +62,12 @@ class _Stone {
 
 const _ground = 0.8;
 
-/// Cuánto del alto de cada piso queda por encima de la línea del suelo
-/// (brotes, juncos), para que los pies apoyen sobre el pasto.
-const _baseTop = {'selva': 0.34, 'desierto': 0.3, 'aldea': 0.26, 'rio': 0.42};
-const _baseAspect = {
-  'selva': 658 / 166,
-  'desierto': 658 / 146,
-  'aldea': 660 / 144,
-  'rio': 1004 / 183,
-};
-const _fondoAspect = {
-  'selva': 656 / 245,
-  'desierto': 746 / 155,
-  'aldea': 1306 / 149,
-  'rio': 682 / 162,
-};
-const _cieloAspect = {
-  'dia': 1096 / 250,
-  'nublado': 1316 / 236,
-  'noche': 1328 / 245,
-};
-const _skyTop = {
-  'dia': Color(0xFF52B2E4),
-  'nublado': Color(0xFF9FB3C3),
-  'noche': Color(0xFF223A63),
-};
-const _soil = {
-  'selva': Color(0xFF4B3527),
-  'desierto': Color(0xFFA9763F),
-  'aldea': Color(0xFF94663D),
-  'rio': Color(0xFF4A3B30),
-};
+/// Color desde '#RRGGBB' (archivo de juegos).
+Color _hex(String? v, Color normal) {
+  if (v == null || v.length != 7 || !v.startsWith('#')) return normal;
+  final n = int.tryParse(v.substring(1), radix: 16);
+  return n == null ? normal : Color(0xFF000000 | n);
+}
 
 class _ViajeraGameState extends State<ViajeraGame>
     with SingleTickerProviderStateMixin {
@@ -120,6 +96,22 @@ class _ViajeraGameState extends State<ViajeraGame>
 
   late final String _fondo, _base, _cielo;
 
+  /// Proporción ancho/alto de cada imagen del escenario: se lee de la imagen
+  /// misma, así un dibujo nuevo con otra forma encaja solo.
+  final Map<String, double> _aspect = {};
+  bool get _ready => _aspect.length == 3;
+
+  // Datos del escenario (contenido/recursos/assets/juegos/juegos.json).
+  Map<String, dynamic> get _piso => Map<String, dynamic>.from(
+    JuegosDatos.mapa('viajera.pisos')[_base] as Map? ?? const {},
+  );
+  double get _baseTop => (_piso['arriba'] as num?)?.toDouble() ?? 0;
+  Color get _soil => _hex(_piso['suelo'] as String?, const Color(0xFF4B3527));
+  Color get _skyTop => _hex(
+    JuegosDatos.mapa('viajera.cielos')[_cielo] as String?,
+    const Color(0xFF52B2E4),
+  );
+
   double get _diff => difficulty(widget.ageLevel, widget.startLevel);
   double get _speed => 0.62 + 0.12 * _diff;
 
@@ -127,8 +119,8 @@ class _ViajeraGameState extends State<ViajeraGame>
   void initState() {
     super.initState();
     final l = widget.startLevel - 1;
-    const temas = ['rio', 'selva', 'desierto', 'aldea'];
-    _fondo = temas[l % 4];
+    final temas = JuegosDatos.lista('viajera.temas');
+    _fondo = temas[l % temas.length];
     _base = switch (_fondo) {
       'desierto' => 'desierto',
       'aldea' => _rnd.nextBool() ? 'aldea' : 'desierto',
@@ -136,10 +128,23 @@ class _ViajeraGameState extends State<ViajeraGame>
       _ => _rnd.nextBool() ? 'rio' : 'selva',
     };
     _cielo = const ['dia', 'nublado', 'noche'][(l + l ~/ 4) % 3];
+    _loadSizes();
     _build();
     if (!widget.showIntro) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _start());
     }
+  }
+
+  Future<void> _loadSizes() async {
+    for (final path in [
+      '$_viaje/cielo-$_cielo.jpg',
+      '$_viaje/fondo-$_fondo.png',
+      '$_viaje/base-$_base.png',
+    ]) {
+      final size = await Recursos.instance.tamano(path);
+      _aspect[path] = size.width / size.height;
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -155,7 +160,7 @@ class _ViajeraGameState extends State<ViajeraGame>
     final maxGap =
         (0.28 + widget.startLevel * 0.02).clamp(0.28, 0.5) *
         (widget.ageLevel == 0 ? 0.8 : 1);
-    const breakables = ['caja', 'tinaja', 'canasta'];
+    final breakables = JuegosDatos.lista('viajera.rompibles');
     while (x < len) {
       final r = _rnd.nextDouble();
       if (r < 0.3) {
@@ -412,12 +417,12 @@ class _ViajeraGameState extends State<ViajeraGame>
     final cam = math.max(-0.2, _px - (w / h) * 0.3);
     double sx(double x) => (x - cam) * h;
 
-    final skyW = h * _cieloAspect[_cielo]!;
+    final skyW = h * _aspect['$_viaje/cielo-$_cielo.jpg']!;
     final fh = h * (_fondo == 'selva' ? 0.5 : 0.36);
-    final fw = fh * _fondoAspect[_fondo]!;
+    final fw = fh * _aspect['$_viaje/fondo-$_fondo.png']!;
     final gh = h * 0.26;
-    final gw = gh * _baseAspect[_base]!;
-    final gTop = _ground * h - gh * _baseTop[_base]!;
+    final gw = gh * _aspect['$_viaje/base-$_base.png']!;
+    final gTop = _ground * h - gh * _baseTop;
     final night = _cielo == 'noche';
 
     final scene = <Widget>[
@@ -465,7 +470,7 @@ class _ViajeraGameState extends State<ViajeraGame>
                     right: 0,
                     top: gh - 2,
                     bottom: 0,
-                    child: ColoredBox(color: _soil[_base]!),
+                    child: ColoredBox(color: _soil),
                   ),
                 ],
               ),
@@ -673,7 +678,7 @@ class _ViajeraGameState extends State<ViajeraGame>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [_skyTop[_cielo]!, _skyTop[_cielo]!, _soil[_base]!],
+              colors: [_skyTop, _skyTop, _soil],
               stops: const [0, 0.45, 0.55],
             ),
           ),
@@ -706,7 +711,12 @@ class _ViajeraGameState extends State<ViajeraGame>
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: SizedBox(width: w - 16, height: boxH, child: _world(c)),
+                child: SizedBox(
+                  width: w - 16,
+                  height: boxH,
+                  // Hasta saber la forma de cada imagen no se dibuja.
+                  child: _ready ? _world(c) : const SizedBox.shrink(),
+                ),
               ),
               const Spacer(),
               // Ovejitas que miran desde abajo, entre los controles.

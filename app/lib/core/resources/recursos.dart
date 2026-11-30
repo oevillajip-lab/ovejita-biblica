@@ -177,6 +177,26 @@ class Recursos extends ChangeNotifier {
   /// La ruta está en el servidor (y no en el APK).
   bool esRemoto(String clave) => _manifiesto.containsKey(clave);
 
+  /// La ruta existe (en el servidor, o en la carpeta de pruebas).
+  bool existe(String clave) {
+    final carpeta = _carpeta;
+    if (carpeta != null) return File('$carpeta/$clave').existsSync();
+    return _manifiesto.containsKey(clave);
+  }
+
+  /// Tamaño natural de una imagen (lee solo el encabezado del archivo).
+  Future<ui.Size> tamano(String clave) async {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(await bytes(clave));
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    final size = ui.Size(
+      descriptor.width.toDouble(),
+      descriptor.height.toDouble(),
+    );
+    descriptor.dispose();
+    buffer.dispose();
+    return size;
+  }
+
   /// Todas las rutas del servidor (por ejemplo, para elegir dibujos al azar
   /// de una carpeta).
   Future<List<String>> claves() async {

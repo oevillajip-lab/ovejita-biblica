@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ovejita_biblica/core/mascot/mascot_mood.dart';
@@ -7,6 +10,41 @@ import 'package:ovejita_biblica/features/mascot/puppet/sheep_puppet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('emociones.json trae todas las emociones del juego', () {
+    final data = jsonDecode(
+      File('../contenido/recursos/assets/characters/emociones.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
+    for (final mood in MascotMood.values) {
+      expect(data.containsKey(mood.name), isTrue, reason: mood.name);
+    }
+  });
+
+  test('el esqueleto solo nombra huesos y piezas que existen', () {
+    final a = jsonDecode(
+      File('../contenido/recursos/assets/characters/ovejita/piezas/armado.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final piezas = {for (final l in a['layers'] as List) (l as Map)['id']};
+    final huesos = (a['esqueleto'] as Map<String, dynamic>);
+    const especiales = {'@ojos', '@cejas', '@boca'};
+    for (final item in [
+      ...(a['dibujo'] as List),
+      for (final h in huesos.values) ...((h as Map)['dibujo'] as List),
+    ]) {
+      final s = item as String;
+      if (s.startsWith('#')) {
+        expect(huesos.containsKey(s.substring(1)), isTrue, reason: s);
+      } else if (s.startsWith('@acc:')) {
+        continue;
+      } else if (s.startsWith('@')) {
+        expect(especiales, contains(s));
+      } else {
+        expect(piezas, contains(s), reason: s);
+      }
+    }
+  });
 
   for (final id in ['ovejita', 'ovejito']) {
     test('$id: todas las piezas que usa cada expresión existen', () async {

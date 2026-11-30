@@ -9,6 +9,8 @@ import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/content/juegos_datos.dart';
+import '../../adventure/adventure_map.dart';
 
 /// ¿Dónde está la ovejita? (Lucas 2:41-52: Jesús se quedó en el templo y
 /// María y José lo buscaron). Cada escena se arma sola: fondo de una zona y
@@ -32,64 +34,6 @@ class EncuentraGame extends StatefulWidget {
   State<EncuentraGame> createState() => _EncuentraGameState();
 }
 
-const _hide = [
-  'arbusto',
-  'arbusto-flores',
-  'tinaja',
-  'canasta',
-  'barril',
-  'sacos',
-  'carpa',
-  'palmera',
-  'roca-grande',
-  'puesto',
-  'heno',
-  'carretilla',
-  'carreta',
-  'tinajas',
-];
-const _animals = [
-  'burro',
-  'camello',
-  'caballo',
-  'vaca',
-  'gallina',
-  'paloma',
-  'conejo',
-  'cierva',
-  'leon',
-  'oso',
-  'tortuga',
-  'pavo-real',
-  'jirafa',
-  'elefante',
-  'toro',
-  'zorro',
-];
-const _food = [
-  'granada',
-  'higo',
-  'manzana',
-  'pan',
-  'uvas',
-  'cantaro',
-  'olivo',
-  'datiles',
-];
-const _zones = [
-  '01-eden',
-  '02-diluvio',
-  '03-abraham',
-  '04-egipto',
-  '05-sinai',
-  '06-desierto',
-  '07-jerico',
-  '08-david',
-  '09-belen',
-  '10-galilea',
-  '11-pascua',
-];
-
 class _Item {
   _Item(this.path, this.x, this.y, this.size, {this.flip = false});
   final String path;
@@ -98,6 +42,13 @@ class _Item {
 }
 
 class _EncuentraGameState extends State<EncuentraGame> {
+  // Dibujos del juego (contenido/recursos/assets/juegos/juegos.json).
+  final _hide = JuegosDatos.lista('encuentra.escondites');
+  final _animals = JuegosDatos.lista('encuentra.animales');
+  final _food = JuegosDatos.lista('encuentra.comida');
+
+  String _pick(List<String> l) => l[_rnd.nextInt(l.length)];
+
   final _rnd = math.Random();
   bool _intro = true, _over = false;
   int _round = 0, _found = 0;
@@ -141,7 +92,11 @@ class _EncuentraGameState extends State<EncuentraGame> {
     _items.clear();
     _misses.clear();
     _foundNow = false;
-    _bg = 'assets/mapa/zonas/${_zones[_rnd.nextInt(_zones.length)]}.webp';
+    // Fondo: el mapa de una zona cualquiera (del archivo del mapa).
+    final fondos = [
+      for (final z in AdventureMap.cached?.zones ?? const <MapZone>[]) ?z.image,
+    ];
+    _bg = fondos.isEmpty ? '' : fondos[_rnd.nextInt(fondos.length)];
     _left = (32 - _lvl * 0.8 - widget.ageLevel * 2).clamp(14, 34).toDouble();
     final count = math.min(48, 14 + _lvl * 3 + widget.ageLevel * 3);
     _oviSize = (0.15 - _lvl * 0.004 - widget.ageLevel * 0.008).clamp(
@@ -169,17 +124,16 @@ class _EncuentraGameState extends State<EncuentraGame> {
             '$mundo/${['oveja-1', 'oveja-crema', 'oveja-gris'][_rnd.nextInt(3)]}.png';
         size = _oviSize * 1.1;
       } else if (k < 0.35) {
-        path = '$mundo/${_hide[_rnd.nextInt(_hide.length)]}.png';
+        path = '$mundo/${_pick(_hide)}.png';
         size = 0.17 + _rnd.nextDouble() * 0.06;
       } else if (k < 0.6) {
-        path =
-            'assets/juegos/animales/${_animals[_rnd.nextInt(_animals.length)]}.png';
+        path = 'assets/juegos/animales/${_pick(_animals)}.png';
         size = 0.13 + _rnd.nextDouble() * 0.05;
       } else if (k < 0.8) {
         path = personajes[_rnd.nextInt(personajes.length)].imagen;
         size = 0.15 + _rnd.nextDouble() * 0.04;
       } else {
-        path = 'assets/juegos/comida/${_food[_rnd.nextInt(_food.length)]}.png';
+        path = 'assets/juegos/comida/${_pick(_food)}.png';
         size = 0.08 + _rnd.nextDouble() * 0.04;
       }
       _items.add(

@@ -41,7 +41,7 @@ os.makedirs(PUB_DIR, exist_ok=True)
 os.makedirs(REC_DIR, exist_ok=True)
 LUGARES = ['cabeza', 'ojos', 'cuello', 'cuerpo', 'espalda', 'mano']
 POS = {  # posición y ancho por defecto en el lienzo de la ovejita (900x1260)
-    'cabeza': (455, 215, 640), 'ojos': (450, 440, 520), 'cuello': (455, 720, 330),
+    'cabeza': (455, 165, 640), 'ojos': (450, 414, 520), 'cuello': (455, 720, 330),
     'cuerpo': (460, 855, 580), 'espalda': (462, 800, 720), 'mano': (830, 900, 230),
 }
 

@@ -120,5 +120,85 @@
    745,
    291
   ]
+ },
+ "esqueleto_ayuda": "Cada hueso dice cómo se mueve ('mov') y qué dibuja, en orden de atrás hacia adelante ('dibujo'): una pieza por su id, '#hueso' para un hueso hijo, '@ojos', '@cejas', '@boca' para la cara y '@acc:<lugar>' para los accesorios puestos de ese lugar. 'dibujo' de arriba es el orden general.",
+ "dibujo": [
+  "#sombra",
+  "#raiz"
+ ],
+ "esqueleto": {
+  "sombra": {
+   "mov": "sombra",
+   "dibujo": [
+    "sombra"
+   ]
+  },
+  "raiz": {
+   "mov": "raiz",
+   "dibujo": [
+    "pierna-izq",
+    "pierna-der",
+    "#cuerpo"
+   ]
+  },
+  "cuerpo": {
+   "mov": "cuerpo",
+   "dibujo": [
+    "@acc:espalda",
+    "#brazo-izq",
+    "#brazo-der",
+    "cuerpo-lana",
+    "@acc:cuerpo",
+    "@acc:cuello",
+    "#cabeza",
+    "#mano-der"
+   ]
+  },
+  "brazo-izq": {
+   "mov": "brazo-izq",
+   "dibujo": [
+    "brazo-izq"
+   ]
+  },
+  "brazo-der": {
+   "mov": "brazo-der",
+   "dibujo": [
+    "brazo-der"
+   ]
+  },
+  "mano-der": {
+   "mov": "brazo-der",
+   "dibujo": [
+    "@acc:mano"
+   ]
+  },
+  "cabeza": {
+   "mov": "cabeza",
+   "dibujo": [
+    "#oreja-izq",
+    "#oreja-der",
+    "cabeza",
+    "@cejas",
+    "lana-cabeza",
+    "mejilla-izq",
+    "mejilla-der",
+    "@ojos",
+    "@boca",
+    "@acc:ojos",
+    "@acc:cabeza"
+   ]
+  },
+  "oreja-izq": {
+   "mov": "oreja-izq",
+   "dibujo": [
+    "oreja-izq"
+   ]
+  },
+  "oreja-der": {
+   "mov": "oreja-der",
+   "dibujo": [
+    "oreja-der"
+   ]
+  }
  }
 }

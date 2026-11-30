@@ -38,7 +38,8 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
       _h = widget.historia;
       return;
     }
-    AdventureMap.load().then((map) {
+    Future.wait([AdventureMap.load(), StoryCatalog.load()]).then((r) {
+      final map = r.first as AdventureMap;
       if (!mounted) return;
       // Historias de las zonas a las que ya llegó.
       final done = AppScope.of(context).stopsDone;
@@ -52,7 +53,13 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
       final pool = StoryCatalog.all
           .where((h) => reached.contains(h.zona))
           .toList();
-      final list = pool.isEmpty ? historias.take(1).toList() : pool;
+      final list = pool.isEmpty ? StoryCatalog.all : pool;
+      if (list.isEmpty) {
+        // Todavía no hay historias en el teléfono (sin conexión la primera
+        // vez): vuelve atrás en lugar de quedarse en blanco.
+        Navigator.of(context).maybePop();
+        return;
+      }
       setState(() => _h = list[math.Random().nextInt(list.length)]);
     });
   }

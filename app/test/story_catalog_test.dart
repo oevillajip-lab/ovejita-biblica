@@ -1,7 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ovejita_biblica/core/content/story_catalog.dart';
 
 void main() {
+  // Las historias del servidor salen de contenido/historias.json.
+  setUpAll(() {
+    StoryCatalog.useRows(
+      jsonDecode(File('../contenido/historias.json').readAsStringSync())
+          as List,
+    );
+  });
+
   // Paradas por zona en el orden del mapa (solo las primeras dos).
   const stops = {'eden': 6, 'diluvio': 6};
 

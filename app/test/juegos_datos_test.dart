@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ovejita_biblica/core/content/juegos_datos.dart';
+
+const _r = '../contenido/recursos/assets/juegos';
+
+void main() {
+  test('cada dibujo que nombra juegos.json existe', () async {
+    await JuegosDatos.load();
+    void existe(String path) =>
+        expect(File(path).existsSync(), isTrue, reason: path);
+    for (final n in JuegosDatos.lista('encuentra.escondites')) {
+      existe('$_r/mundo/$n.png');
+    }
+    for (final n in JuegosDatos.lista('encuentra.animales')) {
+      existe('$_r/animales/$n.png');
+    }
+    for (final n in JuegosDatos.lista('encuentra.comida')) {
+      existe('$_r/comida/$n.png');
+    }
+    for (final n in JuegosDatos.lista('figura.animales')) {
+      existe('$_r/figura/a-$n.webp');
+    }
+    for (final l in JuegosDatos.mapa('rompecabezas_por_zona').values) {
+      for (final p in (l as List).cast<String>()) {
+        existe('../contenido/recursos/$p');
+      }
+    }
+    for (final f in JuegosDatos.lista('carrera_por_defecto.fondos')) {
+      existe('$_r/fondos/carrera-$f.webp');
+    }
+    final pisos = JuegosDatos.mapa('viajera.pisos');
+    for (final t in JuegosDatos.lista('viajera.temas')) {
+      existe('$_r/viaje/fondo-$t.png');
+      expect(pisos.containsKey(t), isTrue, reason: t);
+    }
+    for (final b in pisos.keys) {
+      existe('$_r/viaje/base-$b.png');
+    }
+    for (final e in JuegosDatos.mapa('escenas_para_armar').values) {
+      existe('../contenido/recursos/${(e as Map)['fondo']}');
+      for (final l in e['lugares'] as List) {
+        existe('../contenido/recursos/assets/personajes/${(l as List)[0]}.png');
+      }
+    }
+    for (final c in JuegosDatos.mapa('viajera.cielos').keys) {
+      existe('$_r/viaje/cielo-$c.jpg');
+    }
+  });
+}

@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'historias.dart';
 
-/// Historias del juego: las que trae la app más las que se cargan en el
-/// servidor (tabla stories), así se suman historias nuevas sin compilar.
-/// Lo del servidor queda guardado en el teléfono para abrir al instante.
+/// Historias del juego: viven en el servidor (tabla stories, desde
+/// contenido/historias.json), así se suman o cambian sin compilar. Quedan
+/// guardadas en el teléfono para abrir al instante.
 class StoryCatalog {
   StoryCatalog._();
 
@@ -19,19 +20,20 @@ class StoryCatalog {
   static Set<String> _seen = {};
 
   /// Todas las historias disponibles ahora (sin esperar).
-  static List<Historia> get all {
-    final titles = {for (final h in historias) '${h.zona}|${h.titulo}'};
-    return [
-      ...historias,
-      for (final h in _server)
-        if (!titles.contains('${h.zona}|${h.titulo}')) h,
-    ];
+  static List<Historia> get all => _server;
+
+  /// Para pruebas: usa estas filas (mismo formato que contenido/historias.json).
+  @visibleForTesting
+  static void useRows(List<dynamic> rows) {
+    _server = _parse(rows);
+    _loaded = true;
   }
 
   static List<Historia> ofZone(String zona) =>
       all.where((h) => h.zona == zona).toList();
 
-  /// Lee lo guardado y actualiza desde el servidor en segundo plano.
+  /// Lee lo guardado y actualiza desde el servidor en segundo plano. Si
+  /// todavía no hay nada guardado (primera vez), espera al servidor.
   static Future<void> load() async {
     if (_loaded) return;
     _loaded = true;
@@ -40,7 +42,11 @@ class StoryCatalog {
       final saved = prefs.getString(_prefsKey);
       if (saved != null) _server = _parse(jsonDecode(saved) as List);
       _seen = (prefs.getStringList(_seenKey) ?? const <String>[]).toSet();
-      unawaited(_refresh(prefs));
+      if (saved == null) {
+        await _refresh(prefs);
+      } else {
+        unawaited(_refresh(prefs));
+      }
     } catch (_) {}
   }
 
@@ -73,10 +79,12 @@ class StoryCatalog {
   ];
 
   /// Historia para una parada: primero una de la zona que no haya visto;
-  /// si ya vio todas, va rotando según la parada.
-  static Future<Historia> pickFor(String zona, int stopIndex) async {
+  /// si ya vio todas, va rotando según la parada. null si la zona no tiene
+  /// historias (o todavía no se pudieron traer).
+  static Future<Historia?> pickFor(String zona, int stopIndex) async {
+    await load();
     final list = ofZone(zona);
-    if (list.isEmpty) return historias.first;
+    if (list.isEmpty) return null;
     try {
       final prefs = await SharedPreferences.getInstance();
       final seen = prefs.getStringList(_seenKey) ?? const <String>[];

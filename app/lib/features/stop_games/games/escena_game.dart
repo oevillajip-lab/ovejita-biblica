@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/juegos_datos.dart';
 import '../../../core/content/personajes.dart';
 import 'game_common.dart';
 import '../../../core/resources/recursos.dart';
@@ -18,40 +19,20 @@ class Escena {
   final List<(String, double, double)> lugares;
 }
 
-/// Escenas por zona. El nacimiento (Lucas 2) lo comparten todas las iglesias.
-const escenasParaArmar = <String, Escena>{
-  'eden': Escena('Arma el jardín del Edén', 'assets/escenas/eden.jpg', [
-    ('adan', 0.3, 0.55),
-    ('eva', 0.62, 0.55),
-    ('serpiente', 0.85, 0.75),
-  ]),
-  'diluvio': Escena('Arma la escena del arca', 'assets/escenas/arca_noe.jpg', [
-    ('noe', 0.8, 0.62),
-    ('esposa_noe', 0.58, 0.66),
-  ]),
-  'abraham': Escena(
-    'Arma la familia de Abraham',
-    'assets/mapa/zonas/03-abraham.webp',
-    [('abraham', 0.25, 0.55), ('sara', 0.5, 0.55), ('isaac', 0.75, 0.6)],
-  ),
-  'belen': Escena(
-    'Arma el nacimiento de Jesús',
-    'assets/mapa/zonas/09-belen.webp',
-    [
-      ('jesus_bebe', 0.5, 0.72),
-      ('maria', 0.3, 0.55),
-      ('jose_esposo_de_maria', 0.7, 0.55),
-      ('angel_cantor', 0.5, 0.2),
-      ('pastor_belen', 0.12, 0.62),
-      ('sabio_oro', 0.88, 0.62),
-    ],
-  ),
-  'galilea': Escena(
-    'Arma la escena junto al lago',
-    'assets/mapa/zonas/10-galilea.webp',
-    [('jesus', 0.5, 0.5), ('pedro', 0.22, 0.58), ('andres', 0.78, 0.58)],
-  ),
-};
+/// Escena para armar de una zona (contenido/recursos/assets/juegos/
+/// juegos.json, "escenas_para_armar"); null si la zona no tiene.
+Escena? escenaParaArmar(String zona) {
+  final e = JuegosDatos.mapa('escenas_para_armar')[zona];
+  if (e is! Map) return null;
+  return Escena(e['titulo'] as String, e['fondo'] as String, [
+    for (final l in e['lugares'] as List)
+      (
+        (l as List)[0] as String,
+        (l[1] as num).toDouble(),
+        (l[2] as num).toDouble(),
+      ),
+  ]);
+}
 
 /// Arrastrar cada personaje a su silueta en la escena. Gana más estrellas
 /// cuanto más rápido.

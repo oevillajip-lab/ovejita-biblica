@@ -1,0 +1,180 @@
+{
+ "_ayuda": "Cada emoción: 'ojos' (archivo ojos-<nombre>.png), 'boca' (comun/bocas), 'cejas' (cejas-<nombre>.png, null = sin cejas aparte), 'simbolo' (comun/simbolos, null = ninguno), 'parpadea', 'mastica' y 'movimiento'. Movimiento (lo que falte usa el valor normal): respiraciones (por segundo, 0.38), inflado (0.012), salto (alto, 0), saltos_por_segundo (1.1), cabeza_inclinada (radianes, 0), cabeza_baja (0; negativo la levanta), vaiven (0.035), vaiven_hz (0.21), niega (0), cuerpo_inclinado (0), encogida (0 a 1), temblor (0), orejas_caidas (1 caídas, negativo paradas; 0.05), brazos_arriba (1 arriba, negativo pegados; 0), brazo_derecho_arriba (0), saluda (0 a 1), mueve_orejas (0 a 1; 1).",
+ "idle": {
+  "ojos": "abiertos",
+  "boca": "sonrisa"
+ },
+ "happy": {
+  "ojos": "felices",
+  "boca": "abierta-grande",
+  "simbolo": "corazon",
+  "parpadea": false,
+  "movimiento": {
+   "salto": 22,
+   "saltos_por_segundo": 1.1,
+   "cabeza_inclinada": 0.08,
+   "vaiven": 0.06,
+   "vaiven_hz": 0.55,
+   "brazos_arriba": 0.15,
+   "orejas_caidas": -0.1
+  }
+ },
+ "celebrating": {
+  "ojos": "felices",
+  "boca": "abierta-grande",
+  "simbolo": "brillos",
+  "parpadea": false,
+  "movimiento": {
+   "salto": 55,
+   "saltos_por_segundo": 1.45,
+   "vaiven": 0.07,
+   "vaiven_hz": 0.7,
+   "brazos_arriba": 1,
+   "orejas_caidas": -0.2,
+   "mueve_orejas": 0
+  }
+ },
+ "sad": {
+  "ojos": "tristes",
+  "boca": "triste",
+  "cejas": null,
+  "parpadea": false,
+  "movimiento": {
+   "respiraciones": 0.27,
+   "inflado": 0.018,
+   "cabeza_baja": 22,
+   "cabeza_inclinada": -0.07,
+   "vaiven": 0.02,
+   "vaiven_hz": 0.13,
+   "encogida": 0.4,
+   "orejas_caidas": 1,
+   "brazos_arriba": -0.08,
+   "mueve_orejas": 0
+  }
+ },
+ "hungry": {
+  "ojos": "tristes",
+  "boca": "abierta-chica",
+  "cejas": null,
+  "simbolo": "gota",
+  "parpadea": false,
+  "movimiento": {
+   "cabeza_baja": 8,
+   "cabeza_inclinada": 0.06,
+   "orejas_caidas": 0.5,
+   "encogida": 0.2,
+   "mueve_orejas": 0.4
+  }
+ },
+ "eating": {
+  "ojos": "felices",
+  "boca": "masticando",
+  "parpadea": false,
+  "mastica": true,
+  "movimiento": {
+   "cabeza_baja": 6,
+   "vaiven": 0.05,
+   "vaiven_hz": 0.9
+  }
+ },
+ "thinking": {
+  "ojos": "abiertos",
+  "boca": "o",
+  "simbolo": "pregunta",
+  "movimiento": {
+   "cabeza_inclinada": -0.13,
+   "vaiven": 0.02,
+   "vaiven_hz": 0.15,
+   "brazo_derecho_arriba": 0.55
+  }
+ },
+ "sleeping": {
+  "ojos": "cerrados",
+  "boca": "sonrisa",
+  "cejas": null,
+  "simbolo": "zzz",
+  "parpadea": false,
+  "movimiento": {
+   "respiraciones": 0.24,
+   "inflado": 0.03,
+   "cabeza_inclinada": 0.17,
+   "cabeza_baja": 16,
+   "vaiven": 0.015,
+   "vaiven_hz": 0.12,
+   "orejas_caidas": 0.55,
+   "encogida": 0.3,
+   "mueve_orejas": 0
+  }
+ },
+ "surprised": {
+  "ojos": "sorprendidos",
+  "boca": "o",
+  "cejas": "sorpresa",
+  "simbolo": "exclamacion",
+  "parpadea": false,
+  "movimiento": {
+   "salto": 18,
+   "saltos_por_segundo": 2,
+   "cabeza_baja": -6,
+   "orejas_caidas": -0.45,
+   "brazos_arriba": 0.35,
+   "mueve_orejas": 0
+  }
+ },
+ "scared": {
+  "ojos": "sorprendidos",
+  "boca": "abierta-chica",
+  "cejas": "sorpresa",
+  "simbolo": "gota",
+  "movimiento": {
+   "respiraciones": 0.9,
+   "inflado": 0.02,
+   "temblor": 2.5,
+   "encogida": 1,
+   "cabeza_baja": 12,
+   "vaiven": 0,
+   "orejas_caidas": 0.8,
+   "brazos_arriba": -0.3,
+   "mueve_orejas": 0
+  }
+ },
+ "wrongAnswer": {
+  "ojos": "tristes",
+  "boca": "abierta-chica",
+  "cejas": null,
+  "simbolo": "gota",
+  "parpadea": false,
+  "movimiento": {
+   "niega": 0.09,
+   "cabeza_baja": 10,
+   "vaiven": 0,
+   "orejas_caidas": 0.6,
+   "mueve_orejas": 0
+  }
+ },
+ "greeting": {
+  "ojos": "felices",
+  "boca": "abierta-chica",
+  "parpadea": false,
+  "movimiento": {
+   "cabeza_inclinada": 0.1,
+   "vaiven": 0.05,
+   "vaiven_hz": 0.5,
+   "saluda": 1
+  }
+ },
+ "playing": {
+  "ojos": "felices",
+  "boca": "abierta-grande",
+  "simbolo": "notas",
+  "parpadea": false,
+  "movimiento": {
+   "salto": 30,
+   "saltos_por_segundo": 1.65,
+   "vaiven": 0.08,
+   "vaiven_hz": 0.82,
+   "brazos_arriba": 0.5,
+   "orejas_caidas": -0.1
+  }
+ }
+}

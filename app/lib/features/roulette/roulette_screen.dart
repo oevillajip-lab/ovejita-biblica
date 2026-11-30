@@ -106,7 +106,10 @@ class _RouletteScreenState extends State<RouletteScreen>
   Future<void> _ask(RouletteCategory cat) async {
     setState(() => _stage = _Stage.question);
     final little = AppScope.of(context).ageGroup == AgeGroup.kids3to6;
-    final result = little
+    // Si todavía no llegaron los personajes, va la pregunta común.
+    final pictures = little && await PictureQuestionPage.available();
+    if (!mounted) return;
+    final result = pictures
         ? await Navigator.of(context)
               .push<bool>(
                 MaterialPageRoute(
