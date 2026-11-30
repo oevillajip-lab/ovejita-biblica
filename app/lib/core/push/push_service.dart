@@ -25,12 +25,11 @@ class PushService {
       await Firebase.initializeApp();
       final fm = FirebaseMessaging.instance;
       await fm.requestPermission();
-      // Token clásico de FCM (el que acepta el envío v1 del servidor).
-      // ignore: deprecated_member_use
-      final token = await fm.getToken();
-      if (token != null) await _register(token);
-      // ignore: deprecated_member_use
-      fm.onTokenRefresh.listen(_register);
+      // Registro con el ID de instalación de Firebase (FID): el servidor lo
+      // usa como destino de los avisos. Se escucha antes de registrar.
+      fm.onRegistered.listen(_register);
+      fm.onUnregistered.listen(_unregister);
+      await fm.register();
       FirebaseMessaging.onMessage.listen((m) {
         onForeground(
           m.notification?.title ?? '',
@@ -44,6 +43,15 @@ class PushService {
     } catch (_) {
       // Sin Firebase configurado: el juego sigue sin notificaciones.
     }
+  }
+
+  static Future<void> _unregister(String fid) async {
+    try {
+      await Supabase.instance.client.rpc<dynamic>(
+        'unregister_push_token',
+        params: {'p_token': fid},
+      );
+    } catch (_) {}
   }
 
   static Future<void> _register(String token) async {

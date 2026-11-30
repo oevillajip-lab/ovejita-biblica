@@ -18,13 +18,6 @@ subprojects {
 subprojects {
     project.evaluationDependsOn(":app")
 }
-// El análisis "lint vital" de los complementos (por ejemplo Firebase) falla con
-// esta versión de las herramientas; no afecta al juego, así que se omite.
-subprojects {
-    tasks.configureEach {
-        if (name.startsWith("lintVital")) enabled = false
-    }
-}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

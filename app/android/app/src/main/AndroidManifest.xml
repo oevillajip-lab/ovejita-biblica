@@ -8,6 +8,10 @@
         android:label="OVI: AB"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Notificaciones: registro con el ID de instalación de Firebase (FID). -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

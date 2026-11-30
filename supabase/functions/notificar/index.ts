@@ -51,7 +51,7 @@ async function sendTo(userId: string, title: string, body: string, data: Record<
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         message: {
-          token: r.token,
+          fid: r.token,
           notification: { title, body },
           data,
           android: { priority: "HIGH", notification: { sound: "default" } },
@@ -60,10 +60,13 @@ async function sendTo(userId: string, title: string, body: string, data: Record<
     });
     if (res.ok) {
       sent++;
-    } else if (res.status === 404 || res.status === 400) {
+    } else {
+      // Teléfono dado de baja o ID inválido: se borra para no reintentar.
       const err = await res.text();
-      if (err.includes("UNREGISTERED") || err.includes("INVALID_ARGUMENT")) {
+      if (res.status === 404 || err.includes("UNREGISTERED")) {
         await admin.from("push_tokens").delete().eq("token", r.token);
+      } else {
+        console.error(`FCM ${res.status}: ${err}`);
       }
     }
   }
