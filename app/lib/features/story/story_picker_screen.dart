@@ -18,22 +18,13 @@ class StoryPickerScreen extends StatefulWidget {
 }
 
 class _StoryPickerScreenState extends State<StoryPickerScreen> {
-  Set<String>? _reached;
+  AdventureMap? _map;
 
   @override
   void initState() {
     super.initState();
     AdventureMap.load().then((map) {
-      if (!mounted) return;
-      final done = AppScope.of(context).stopsDone;
-      var acc = 0;
-      final reached = <String>{};
-      for (final z in map.zones) {
-        reached.add(z.id);
-        acc += z.stops.length;
-        if (acc > done) break;
-      }
-      setState(() => _reached = reached);
+      if (mounted) setState(() => _map = map);
     });
   }
 
@@ -41,7 +32,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Juega el modo Aventura para descubrir esta historia.',
+          'Sigue jugando el modo Aventura para descubrir esta historia.',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
@@ -50,10 +41,16 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reached = _reached;
-    final open = reached == null
+    final map = _map;
+    final done = AppScope.of(context).stopsDone;
+    final stops = {
+      for (final z in map?.zones ?? const <MapZone>[]) z.id: z.stops.length,
+    };
+    final open = map == null
         ? 0
-        : StoryCatalog.all.where((h) => reached.contains(h.zona)).length;
+        : StoryCatalog.all
+              .where((h) => StoryCatalog.isUnlocked(h, stops, done))
+              .length;
     return Scaffold(
       body: AppBackground(
         showHills: false,
@@ -61,7 +58,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
           child: Column(
             children: [
               const GameTopBar(title: 'Historias'),
-              if (reached != null)
+              if (map != null)
                 Container(
                   margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                   padding: const EdgeInsets.symmetric(
@@ -96,7 +93,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                   ),
                 ),
               Expanded(
-                child: reached == null
+                child: map == null
                     ? const Center(child: CircularProgressIndicator())
                     : GridView.count(
                         padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
@@ -106,7 +103,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                         childAspectRatio: 0.92,
                         children: [
                           for (final h in StoryCatalog.all)
-                            _card(h, reached.contains(h.zona)),
+                            _card(h, StoryCatalog.isUnlocked(h, stops, done)),
                         ],
                       ),
               ),

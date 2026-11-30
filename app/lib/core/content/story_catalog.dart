@@ -16,6 +16,7 @@ class StoryCatalog {
   static const _seenKey = 'stories_seen_v1';
   static List<Historia> _server = const [];
   static bool _loaded = false;
+  static Set<String> _seen = {};
 
   /// Todas las historias disponibles ahora (sin esperar).
   static List<Historia> get all {
@@ -38,6 +39,7 @@ class StoryCatalog {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_prefsKey);
       if (saved != null) _server = _parse(jsonDecode(saved) as List);
+      _seen = (prefs.getStringList(_seenKey) ?? const <String>[]).toSet();
       unawaited(_refresh(prefs));
     } catch (_) {}
   }
@@ -96,7 +98,35 @@ class StoryCatalog {
       final key = '${h.zona}|${h.titulo}';
       seen.remove(key);
       seen.add(key);
+      _seen = seen.toSet();
       await prefs.setStringList(_seenKey, seen);
     } catch (_) {}
+  }
+
+  /// ¿Ya está desbloqueada? Las historias de cada zona se abren de a una
+  /// según las paradas completadas en esa zona (dato del servidor, así se
+  /// conserva al cambiar de teléfono), o al verla en una parada.
+  ///
+  /// [stopsByZone]: paradas de cada zona, en el orden del mapa.
+  static bool isUnlocked(
+    Historia h,
+    Map<String, int> stopsByZone,
+    int stopsDone,
+  ) {
+    if (_seen.contains('${h.zona}|${h.titulo}')) return true;
+    var start = 0;
+    for (final MapEntry(key: zona, value: n) in stopsByZone.entries) {
+      if (zona == h.zona) {
+        final list = ofZone(zona);
+        final j = list.indexWhere(
+          (x) => x.zona == h.zona && x.titulo == h.titulo,
+        );
+        if (j < 0 || n == 0) return false;
+        final need = start + ((j + 1) * n / list.length).ceil();
+        return stopsDone >= need;
+      }
+      start += n;
+    }
+    return false;
   }
 }

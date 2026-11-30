@@ -118,7 +118,11 @@ class _AlbumScreenState extends State<AlbumScreen> {
                       final app = AppScope.of(context);
                       final found = _discovered(d.$1, app.stopsDone);
                       return switch (_tab) {
-                        0 => _Characters(map: d.$1, found: found),
+                        0 => _Characters(
+                          map: d.$1,
+                          found: found,
+                          stopsDone: app.stopsDone,
+                        ),
                         1 => _Accessories(
                           catalog: d.$2,
                           owned: app.ownedAccessories,
@@ -145,45 +149,49 @@ class _AlbumScreenState extends State<AlbumScreen> {
 }
 
 class _Characters extends StatelessWidget {
-  const _Characters({required this.map, required this.found});
+  const _Characters({
+    required this.map,
+    required this.found,
+    required this.stopsDone,
+  });
 
   final AdventureMap map;
   final Set<String> found;
+  final int stopsDone;
 
   @override
   Widget build(BuildContext context) {
     final byId = {for (final p in personajes) p.id: p};
+    final stops = {for (final z in map.zones) z.id: z.stops.length};
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       children: [
         for (final z in map.zones)
           if ((personajesPorZona[z.id] ?? const []).isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    z.name,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                if (personajesPorZona[z.id]!.any(found.contains))
-                  for (final h in StoryCatalog.ofZone(z.id))
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              StoryWatchScreen(historia: h, reward: false),
-                        ),
-                      ),
-                      icon: const Icon(Icons.auto_stories_rounded),
-                      label: const Text('Ver historia'),
-                    ),
-              ],
+            // Nombre de la zona en su propia fila; debajo, una ficha por
+            // historia (con su título) que se acomoda en varias líneas.
+            Text(
+              z.name,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
             ),
+            if (StoryCatalog.ofZone(z.id).isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final h in StoryCatalog.ofZone(z.id))
+                    _StoryChip(
+                      historia: h,
+                      unlocked: StoryCatalog.isUnlocked(h, stops, stopsDone),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 6),
             GridView.count(
               crossAxisCount: 3,
@@ -205,6 +213,48 @@ class _Characters extends StatelessWidget {
             const SizedBox(height: 16),
           ],
       ],
+    );
+  }
+}
+
+/// Ficha de una historia: con su título si ya se descubrió; con candado si
+/// todavía falta avanzar en esa zona.
+class _StoryChip extends StatelessWidget {
+  const _StoryChip({required this.historia, required this.unlocked});
+
+  final Historia historia;
+  final bool unlocked;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: Icon(
+        unlocked ? Icons.auto_stories_rounded : Icons.lock_rounded,
+        size: 18,
+        color: unlocked ? AppColors.gold : AppColors.textSecondary,
+      ),
+      label: Text(
+        unlocked ? historia.titulo : '???',
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          color: unlocked ? AppColors.textPrimary : AppColors.textSecondary,
+        ),
+      ),
+      onPressed: unlocked
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    StoryWatchScreen(historia: historia, reward: false),
+              ),
+            )
+          : () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Sigue avanzando en esta zona del mapa para descubrirla.',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
     );
   }
 }
