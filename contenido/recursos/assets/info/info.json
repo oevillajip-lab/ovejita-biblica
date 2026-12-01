@@ -1,0 +1,129 @@
+{
+ "_ayuda": "Textos de Ajustes → Información (se cambian sin compilar). 'guia': cada cosa del juego con su dibujo ('icono': ovejita, espiga, talento, pasos, lampara o la ruta de una imagen) y su explicación para niños y para mayores. 'secciones': privacidad, términos, padres y créditos, en párrafos cortos.",
+ "nombre": "Ovi: aventura bíblica",
+ "descripcion": "Un juego para recorrer la Biblia de la mano de tu ovejita: historias, preguntas, minijuegos y desafíos con amigos, desde el Edén hasta los viajes de Pablo.",
+ "edades": "Para toda la familia: desde los más chiquitos hasta los abuelos.",
+ "dedicatoria": {
+  "titulo": "Hecho con amor por OZ",
+  "texto": "Juego desarrollado por Oscar Emmanuel Villa Arce (OZ), para que chicos y grandes conozcan la Palabra jugando. «Jehová es mi pastor; nada me faltará.» Salmo 23:1"
+ },
+ "contacto": [
+  {
+   "nombre": "Información y ayuda",
+   "correo": "ovejitabiblica@gmail.com"
+  },
+  {
+   "nombre": "Creador",
+   "correo": "ozkrv1@gmail.com"
+  }
+ ],
+ "correo_problemas": "ovejitabiblica@gmail.com",
+ "guia": [
+  {
+   "icono": "ovejita",
+   "titulo": "Tu ovejita",
+   "ninos": "¡Es tu amiga! Dale de comer y vístela.",
+   "mayores": "Tu compañera de aventura: la alimentas, la vistes con accesorios y se pone triste si pasa hambre."
+  },
+  {
+   "icono": "espiga",
+   "titulo": "Espigas",
+   "ninos": "Comida para tu ovejita. Las ganas jugando.",
+   "mayores": "La comida de tu ovejita. Se ganan en juegos y misiones; comer cuesta 3 espigas."
+  },
+  {
+   "icono": "talento",
+   "titulo": "Talentos",
+   "ninos": "Monedas para mejorar cosas.",
+   "mayores": "Monedas del juego: con ellas mejoras, por ejemplo, la piedra de la honda."
+  },
+  {
+   "icono": "lampara",
+   "titulo": "Lámparas",
+   "ninos": "Te dejan jugar. ¡Vuelven solas con el tiempo!",
+   "mayores": "Cada partida usa una. Se recarga una cada 30 minutos (hasta 5) y ganas más leyendo la Biblia."
+  },
+  {
+   "icono": "pasos",
+   "titulo": "Pasos y nivel",
+   "ninos": "Con más pasos, subes de nivel.",
+   "mayores": "Todo lo que juegas suma pasos; con ellos subes de nivel."
+  },
+  {
+   "icono": "assets/mapa/zonas/01-eden.webp",
+   "titulo": "Aventura",
+   "ninos": "Recorre el mapa de la Biblia.",
+   "mayores": "El mapa de la Biblia, zona por zona: cada parada es una historia y un juego."
+  },
+  {
+   "icono": "assets/perlas/perla.png",
+   "titulo": "Perlas",
+   "ninos": "¡Muy valiosas! Solo en desafíos.",
+   "mayores": "Solo se ganan en desafíos. Te suben de liga y suman para tu rebaño."
+  },
+  {
+   "icono": "assets/ligas/valientes.png",
+   "titulo": "Ligas y ranking",
+   "ninos": "Gana desafíos y sube.",
+   "mayores": "Corderitos (hasta 11 años) y Valientes (desde 12). Cada 5 perlas, una división: de Pastorcito a Diamante."
+  },
+  {
+   "icono": "assets/rebanos/rango-3.png",
+   "titulo": "Rebaños",
+   "ninos": "Un grupo de amigos que juega junto.",
+   "mayores": "Grupos de hasta 20: se desafían, se mandan mensajes y sus perlas suman para subir de rango."
+  },
+  {
+   "icono": "assets/iconos/sobre.png",
+   "titulo": "Mensajes",
+   "ninos": "Saludos lindos para tus amigos.",
+   "mayores": "Frases de saludo, ánimo y bendición para tu rebaño y tus amigos. No hay chat libre."
+  },
+  {
+   "icono": "assets/iconos/campana.png",
+   "titulo": "Avisos",
+   "ninos": "Aquí ves lo nuevo.",
+   "mayores": "La campanita junta invitaciones, mensajes, amistad y desafíos."
+  }
+ ],
+ "secciones": {
+  "privacidad": {
+   "titulo": "Política de privacidad",
+   "parrafos": [
+    "Ovi: aventura bíblica guarda solo lo necesario para que puedas jugar y guardar tu avance.",
+    "Qué guardamos: tu correo para entrar, el nombre que elijas, tu rango de edad, tu ovejita y tu progreso (pasos, premios, logros, desafíos, amigos y rebaño). Si activas las notificaciones, guardamos un identificador del teléfono para avisarte.",
+    "Para qué: para guardar tu partida, mostrarte a tus amigos y rivales de tu misma edad y avisarte de desafíos y mensajes.",
+    "Con quién: los datos se guardan en servidores de Supabase y las notificaciones se envían con Firebase. No vendemos tus datos ni mostramos publicidad.",
+    "Niños: no hay chat libre; los mensajes son frases ya escritas. Los niños solo ven a otros niños y los mayores a mayores. Cambiar la edad pide el PIN de un adulto.",
+    "Tus derechos: puedes borrar tu cuenta y todos tus datos desde Ajustes → Borrar mi cuenta. Para consultas, escríbenos a ovejitabiblica@gmail.com."
+   ]
+  },
+  "terminos": {
+   "titulo": "Términos de uso",
+   "parrafos": [
+    "Ovi es un juego gratuito para conocer la Biblia jugando.",
+    "Pedimos usarlo con respeto: no hacer trampa ni intentar molestar a otros jugadores. Podemos suspender cuentas que lo hagan.",
+    "Las historias están adaptadas para jugar; no reemplazan la lectura de la Biblia ni la enseñanza de tu iglesia o tu familia.",
+    "El juego puede cambiar y mejorar con el tiempo. Si tienes dudas, escríbenos a ovejitabiblica@gmail.com."
+   ]
+  },
+  "padres": {
+   "titulo": "Para padres",
+   "parrafos": [
+    "El modo niño (hasta 11 años) usa dibujos, textos cortos y juegos sin lectura para los más chiquitos.",
+    "Los niños nunca se cruzan con mayores: amigos, desafíos, rebaños y rankings están separados por edad.",
+    "No hay chat libre: solo frases ya escritas, con un límite por día. Los avisos de mensajes se pueden apagar en Ajustes.",
+    "El PIN de adulto protege el cambio de edad. No hay compras dentro del juego."
+   ]
+  },
+  "creditos": {
+   "titulo": "Créditos",
+   "parrafos": [
+    "Idea, diseño y desarrollo: Oscar Emmanuel Villa Arce (OZ).",
+    "Texto bíblico: Biblia Libre (VBL), de eBible.org, licencia CC BY-SA 4.0.",
+    "Efectos de sonido: Kenney (kenney.nl), licencia CC0, y sonidos propios del juego.",
+    "Tipografías: Fredoka y Roboto (licencias abiertas)."
+   ]
+  }
+ }
+}

@@ -29,6 +29,7 @@ import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
 import '../desafio/desafios_screen.dart';
 import '../desafio/liga.dart';
+import '../avisos/avisos_screen.dart';
 import '../rebano/mensajes.dart';
 import '../rebano/rebano_screen.dart';
 import '../story/story_picker_screen.dart';
@@ -76,9 +77,19 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Mensajes sin leer (el numerito del botón Rebaño).
   SinLeer _sinLeer = const SinLeer();
 
+  /// Avisos sin leer (el numerito de la campanita).
+  int _avisos = 0;
+
   Future<void> _contarMensajes() async {
     final s = await SinLeer.pedir(context);
-    if (mounted) setState(() => _sinLeer = s);
+    if (!mounted) return;
+    final n = await avisosSinLeer(context);
+    if (mounted) {
+      setState(() {
+        _sinLeer = s;
+        _avisos = n;
+      });
+    }
   }
 
   Timer? _moodTimer;
@@ -392,6 +403,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
+                      // La campanita: avisos del juego.
+                      CampanaBoton(
+                        cuenta: _avisos,
+                        onTap: () =>
+                            _open(const AvisosScreen(), recursos: false),
+                      ),
+                      const SizedBox(width: 8),
                       _RoundButton(
                         icon: Icons.settings_outlined,
                         tooltip: 'Ajustes',

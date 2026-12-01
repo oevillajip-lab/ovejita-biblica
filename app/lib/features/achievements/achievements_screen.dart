@@ -99,6 +99,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           .from('trivia_stats')
           .select('answered, correct, best_streak, steps_earned_total')
           .eq('user_id', user.id)
+          // Una fila por partida (niños, jóvenes, adultos): la actual.
+          .eq('slot', state.ageGroup.saveSlot)
           .maybeSingle(),
     );
     if (copia == null) return null;
