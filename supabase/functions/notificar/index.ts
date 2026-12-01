@@ -1,6 +1,6 @@
 // Envía notificaciones (Firebase Cloud Messaging v1) cuando un jugador hace
-// algo que le importa a otro: le toca jugar un duelo, terminó un duelo, le
-// pidieron amistad o se la aceptaron. Verifica en la base que el evento sea
+// algo que le importa a otro: le toca jugar un duelo o un desafío, terminó,
+// lo rechazaron, le pidieron amistad o se la aceptaron. Verifica en la base que el evento sea
 // real antes de avisar. La clave de Firebase está en el secreto
 // FCM_SERVICE_ACCOUNT (nunca en la app).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -101,6 +101,34 @@ Deno.serve(async (req) => {
     const rivalPending = d.challenger === me ? d.opponent_answers === null : d.challenger_answers === null;
     if (!rivalPending) return Response.json({ ok: false });
     return Response.json(await sendTo(rival, `${myName} te desafió`, "¡Te toca jugar tu turno del duelo de preguntas!", { type: "duel_turn", duel_id: String(d.id) }));
+  }
+
+  // Modo desafío (Trivia y Girar): nuevo desafío, resultado o rechazo.
+  if (body.type === "desafio" && body.desafio_id) {
+    const { data: d } = await admin.from("desafios").select("*").eq("id", body.desafio_id).maybeSingle();
+    if (!d || (d.retador !== me && d.rival !== me)) return Response.json({ ok: false });
+    const otro = d.retador === me ? d.rival : d.retador;
+    const juego = d.juego === "girar" ? "¡A girar!" : "Trivia";
+    const datos = { type: "desafio", desafio_id: String(d.id) };
+    if (d.estado === "esperando" && d.retador === me) {
+      return Response.json(await sendTo(otro, `${myName} te desafió a ${juego}`, "¡Te toca jugar! Tienes 24 horas.", datos));
+    }
+    if (d.estado === "rechazado" && d.rival === me) {
+      return Response.json(await sendTo(otro, "Desafío rechazado", `${myName} no aceptó tu desafío de ${juego}.`, datos));
+    }
+    if (d.estado === "terminado") {
+      const mios = d.retador === me ? d.retador_aciertos : d.rival_aciertos;
+      const suyos = d.retador === me ? d.rival_aciertos : d.retador_aciertos;
+      const msg = d.abandono === me
+        ? `${myName} abandonó: ¡ganaste una perla!`
+        : d.empate
+        ? `Empataron ${suyos} a ${mios}.`
+        : d.ganador === otro
+        ? `¡Ganaste ${suyos} a ${mios} y te llevas una perla!`
+        : `Ganó ${myName} ${mios} a ${suyos}.`;
+      return Response.json(await sendTo(otro, `Desafío de ${juego} terminado`, msg, datos));
+    }
+    return Response.json({ ok: false });
   }
 
   if ((body.type === "friend_request" || body.type === "friend_accepted") && body.to) {
