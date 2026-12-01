@@ -43,7 +43,19 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[icon!, const SizedBox(width: 10)],
-              Flexible(child: Text(label, textAlign: TextAlign.center)),
+              // Siempre en una línea: si no entra, la letra se achica un poco
+              // en vez de cortar la palabra en dos renglones.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
             ],
           );
 

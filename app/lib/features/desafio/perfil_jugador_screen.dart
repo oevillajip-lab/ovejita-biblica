@@ -196,12 +196,16 @@ class _Contenido extends StatelessWidget {
           const CopiaGuardadaAviso(),
           const SizedBox(height: 10),
         ],
-        Center(
-          child: MascotAvatar(
-            characterId: (p['personaje'] as String?) ?? 'ovejita',
-            mood: MascotMood.happy,
-            accessories: accesorios ?? const {},
-            size: 190,
+        // Espacio arriba: sombreros y coronas sobresalen de la cabeza.
+        Padding(
+          padding: const EdgeInsets.only(top: 56),
+          child: Center(
+            child: MascotAvatar(
+              characterId: (p['personaje'] as String?) ?? 'ovejita',
+              mood: MascotMood.happy,
+              accessories: accesorios ?? const {},
+              size: 190,
+            ),
           ),
         ),
         SceneText(
