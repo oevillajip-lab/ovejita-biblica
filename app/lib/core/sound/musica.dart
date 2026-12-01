@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
 
 import '../resources/recursos.dart';
+import 'lista_sonidos.dart';
 
 /// Música del juego. Viene instalada (assets/musica/) y el servidor puede
 /// cambiarla sin compilar (sección "musica" de sonidos.json y archivos en
@@ -52,9 +52,7 @@ class Musica {
 
   Future<void> _leer() async {
     try {
-      final d = jsonDecode(
-        await Recursos.instance.texto('assets/sonidos/sonidos.json'),
-      ) as Map<String, dynamic>;
+      final d = await leerListaSonidos();
       final m = Map<String, dynamic>.from(d['musica'] as Map? ?? const {});
       _volumen = ((m['volumen'] as num?)?.toDouble() ?? 0.45).clamp(0, 1);
       _listas = {

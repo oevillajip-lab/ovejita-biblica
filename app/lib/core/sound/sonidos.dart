@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
 import '../resources/recursos.dart';
+import 'lista_sonidos.dart';
 
 /// Ajustes de un sonido (de sonidos.json).
 class AjusteSonido {
@@ -64,14 +64,12 @@ class Sonidos {
     iOS: AudioContextIOS(options: const {AVAudioSessionOptions.mixWithOthers}),
   );
 
-  /// Lee sonidos.json (el del servidor si hay, si no el que trae el juego).
+  /// Lee sonidos.json (el del juego combinado con el del servidor).
   Future<void> cargar() => _cargando ??= _leer();
 
   Future<void> _leer() async {
     try {
-      final d = jsonDecode(
-        await Recursos.instance.texto('assets/sonidos/sonidos.json'),
-      ) as Map<String, dynamic>;
+      final d = await leerListaSonidos();
       _eventos = {
         for (final e in (d['eventos'] as Map<String, dynamic>).entries)
           e.key: AjusteSonido.desdeJson(
