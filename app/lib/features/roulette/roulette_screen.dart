@@ -8,6 +8,9 @@ import '../../core/ui/lamp_toast.dart';
 import '../../core/ui/game_dialog.dart';
 
 import '../../core/app_scope.dart';
+import '../desafio/desafio_repository.dart';
+import '../desafio/desafios_panel.dart';
+import '../desafio/elegir_amigo_screen.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -190,6 +193,12 @@ class _Menu extends StatelessWidget {
 
   final VoidCallback onSolo;
 
+  Future<void> _desafiar(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const ElegirAmigoScreen(juego: JuegoDesafio.girar),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -216,17 +225,17 @@ class _Menu extends StatelessWidget {
             icon: const Icon(Icons.person_rounded),
             onPressed: onSolo,
           ),
-          const SizedBox(height: 14),
-          AppButton(
-            label: 'Buscar rival',
-            color: PlayfulColors.blue,
-            icon: const Icon(Icons.people_alt_rounded),
-            onPressed: () => showGameDialog(
-              context,
-              title: '¡Muy pronto!',
-              message: 'Pronto vas a poder desafiar a amigos y a otros jugadores por turnos.',
+          // Los de 3 a 6 años juegan con dibujos: el desafío es de lectura.
+          if (AppScope.of(context).ageGroup.readsText) ...[
+            const SizedBox(height: 14),
+            AppButton(
+              label: 'Desafiar a un amigo',
+              color: PlayfulColors.blue,
+              icon: const Icon(Icons.people_alt_rounded),
+              onPressed: () => _desafiar(context),
             ),
-          ),
+            const DesafiosPanel(juego: JuegoDesafio.girar),
+          ],
         ],
       ),
     );

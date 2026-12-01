@@ -13,6 +13,9 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/push/push_service.dart';
+import '../desafio/desafios_panel.dart';
+import '../desafio/elegir_amigo_screen.dart';
+import '../desafio/perfil_jugador_screen.dart';
 import 'duel_screen.dart';
 
 /// Amigos y jugadores, en dos pestañas como las del álbum: «Amigos»
@@ -136,6 +139,12 @@ class _PlayersScreenState extends State<PlayersScreen> {
   /// Pestaña elegida: 0 = Amigos, 1 = Jugadores.
   int _tab = 0;
 
+  /// Jugadores en el orden en que se muestran (para pasar de un perfil al
+  /// siguiente).
+  List<_Player> _orden = const [];
+
+  final _desafios = GlobalKey<DesafiosPanelState>();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -230,30 +239,30 @@ class _PlayersScreenState extends State<PlayersScreen> {
     }
   });
 
-  Future<void> _challenge(_Player p) => _act(p, () async {
-    final r = await AppScope.of(context).client
-        .rpc<dynamic>('create_duel', params: {'p_opponent': p.pid});
-    final map = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
-    if (map['ok'] != true) {
-      _say(
-        map['reason'] == 'open_duel'
-            ? 'Ya tienen un duelo sin terminar con ${p.name}.'
-            : 'No se pudo crear el duelo.',
-      );
-      return;
+  /// Desafío nuevo (Trivia o ¡A girar!) a un amigo.
+  Future<void> _challenge(_Player p) async {
+    final id = p.pid;
+    if (id == null) return;
+    await desafiarDesdeAmigos(context, id);
+    if (mounted) {
+      await _reload();
+      await _desafios.currentState?.recargar();
     }
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DuelScreen(
-          duelId: (map['id'] as num).toInt(),
-          rivalName: p.name,
-          questions: map['questions'] as List<dynamic>,
+  }
+
+  /// Abre el perfil del jugador; con las flechas se recorre toda la lista.
+  void _perfil(_Player p) {
+    final ids = [for (final x in _orden) ?x.pid];
+    final i = ids.indexOf(p.pid ?? '');
+    if (i < 0) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PerfilJugadorScreen(jugadores: ids, inicial: i),
         ),
       ),
     );
-    if (mounted) await _reload();
-  });
+  }
 
   Future<void> _playDuel(_Duel d) async {
     try {
@@ -323,6 +332,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         )
                         .toList();
                     final today = players.where((p) => p.activity == 0).length;
+                    _orden = [...requests, ...friends, ...others];
                     return Column(
                       children: [
                         _tabs(friends.length, others.length),
@@ -430,6 +440,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             _title('Solicitudes de amistad'),
             for (final p in requests) _row(p),
           ],
+          DesafiosPanel(key: _desafios),
           if (duels.isNotEmpty) ...[
             _title('Duelos de preguntas'),
             for (final d in duels) _duelRow(d),
@@ -637,7 +648,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
         decoration: _box(e, highlight: p.me),
         child: Row(
           children: [
-            PlayerAvatar(characterId: p.character, colorId: p.color, size: 48),
+            GestureDetector(
+              onTap: () => _perfil(p),
+              child: PlayerAvatar(
+                characterId: p.character,
+                colorId: p.color,
+                size: 48,
+              ),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

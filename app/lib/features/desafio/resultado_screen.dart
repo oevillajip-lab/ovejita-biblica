@@ -1,0 +1,196 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/mascot/mascot_mood.dart';
+import '../../core/sound/sonidos.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_dialog.dart';
+import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/rewards.dart';
+import '../../core/ui/scene_text.dart';
+import '../mascot/mascot_avatar.dart';
+import 'desafio_repository.dart';
+import 'insignia.dart';
+import 'liga.dart';
+
+/// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
+/// que le toca; si terminó, muestra quién ganó, cobra el premio y la barra
+/// de la liga.
+class ResultadoScreen extends StatefulWidget {
+  const ResultadoScreen({super.key, required this.desafio});
+
+  final Desafio desafio;
+
+  @override
+  State<ResultadoScreen> createState() => _ResultadoScreenState();
+}
+
+class _ResultadoScreenState extends State<ResultadoScreen> {
+  bool _listo = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_listo) {
+      _listo = true;
+      unawaited(_alEntrar());
+    }
+  }
+
+  Future<void> _alEntrar() async {
+    final d = widget.desafio;
+    final app = AppScope.of(context);
+    if (!d.terminado) {
+      unawaited(Sonidos.instance.tocar('ganar'));
+      return;
+    }
+    unawaited(
+      Sonidos.instance.tocar(switch (d.resultado) {
+        'gane' => 'perfecto',
+        'perdi' => 'perder',
+        _ => 'ganar',
+      }),
+    );
+    if (_subio(d)) {
+      await Future<void>.delayed(const Duration(milliseconds: 1600));
+      unawaited(Sonidos.instance.tocar('nivel'));
+    }
+    if (d.cobrado) return;
+    try {
+      final r = await DesafioRepository(app.client).cobrar(d.id);
+      if (r != null && mounted) {
+        final nivel = app.applyTotals(r);
+        if (nivel != null) await showLevelUp(context, nivel);
+      }
+    } catch (_) {
+      if (mounted) {
+        showGameToast(context, 'Tu premio llega cuando vuelva la conexión.');
+      }
+    }
+  }
+
+  /// Con la perla de esta partida subió de división.
+  static bool _subio(Desafio d) =>
+      d.premioDe('perla') > 0 &&
+      Liga.dePerlas(d.perlas).paso > Liga.dePerlas(d.perlas - 1).paso;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.desafio;
+    final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
+    final e = EstiloDesafio.de(context);
+    final (String titulo, String detalle, MascotMood cara) = !d.terminado
+        ? (
+            '¡Listo!',
+            'Acertaste ${d.misAciertos}. Ahora le toca a ${d.otroNombre}: '
+                'tiene 24 horas para jugar.',
+            MascotMood.happy,
+          )
+        : switch ((d.resultado, d.abandono)) {
+            (_, 'yo') => (
+              'Abandonaste',
+              'Saliste en medio de la partida y ganó ${d.otroNombre}.',
+              MascotMood.sad,
+            ),
+            (_, 'otro') => (
+              '¡Ganaste!',
+              '${d.otroNombre} abandonó la partida.',
+              MascotMood.celebrating,
+            ),
+            ('gane', _) => (
+              '¡Ganaste!',
+              'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}.',
+              MascotMood.celebrating,
+            ),
+            ('perdi', _) => (
+              'Ganó ${d.otroNombre}',
+              'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}. '
+                  '¡La próxima es tuya!',
+              MascotMood.sad,
+            ),
+            _ => (
+              '¡Empate!',
+              'Los dos acertaron ${d.misAciertos}.',
+              MascotMood.happy,
+            ),
+          };
+    final premio = d.premio;
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              GameTopBar(title: 'Desafío · ${d.juego.nombre}'),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                  children: [
+                    Center(
+                      child: MascotAvatar(
+                        characterId: characterId,
+                        mood: cara,
+                        size: 150,
+                      ),
+                    ),
+                    SceneText(titulo, fontSize: 30),
+                    const SizedBox(height: 6),
+                    SceneText(
+                      detalle,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    if (d.terminado && premio != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: e.tarjeta(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Tu premio', style: e.nombre),
+                            const SizedBox(height: 6),
+                            RewardRow(
+                              espigas: d.premioDe('espigas'),
+                              talentos: d.premioDe('talentos'),
+                              lamps: d.premioDe('lamparas'),
+                            ),
+                            if (d.premioDe('perla') > 0) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                '+${d.premioDe('perla')} perla',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: e.texto,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (d.terminado) ...[
+                      const SizedBox(height: 14),
+                      BarraLiga(perlas: d.perlas, subio: _subio(d)),
+                    ],
+                    const SizedBox(height: 20),
+                    AppButton(
+                      label: 'Volver',
+                      color: PlayfulColors.green,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -14,6 +14,9 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'trivia_repository.dart';
+import '../../features/desafio/desafio_repository.dart';
+import '../../features/desafio/desafios_panel.dart';
+import '../../features/desafio/elegir_amigo_screen.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
@@ -26,7 +29,7 @@ const _answerColors = [
   PlayfulColors.yellow,
 ];
 
-enum _Phase { loading, error, asking, sending, answered, finished }
+enum _Phase { menu, loading, error, asking, sending, answered, finished }
 
 /// Pantalla de la trivia: el personaje hace la pregunta en un globo, hay
 /// barra de progreso, reloj (más largo para niños) y 2 a 4 respuestas.
@@ -45,7 +48,7 @@ class TriviaScreen extends StatefulWidget {
 
 class _TriviaScreenState extends State<TriviaScreen> {
   TriviaRepository? _repo;
-  _Phase _phase = _Phase.loading;
+  _Phase _phase = _Phase.menu;
   List<TriviaQuestion> _questions = const [];
   int _index = 0;
   int? _chosen;
@@ -63,7 +66,6 @@ class _TriviaScreenState extends State<TriviaScreen> {
     if (_repo == null) {
       _repo = TriviaRepository(AppScope.of(context).client);
       unawaited(Musica.instance.entrar('trivia'));
-      _load();
     }
   }
 
@@ -202,6 +204,17 @@ class _TriviaScreenState extends State<TriviaScreen> {
     final state = AppScope.of(context);
     final characterId = state.mascot?.characterId ?? 'ovejita';
     switch (_phase) {
+      case _Phase.menu:
+        return _Menu(
+          characterId: characterId,
+          onSolo: _load,
+          onDesafiar: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const ElegirAmigoScreen(juego: JuegoDesafio.trivia),
+            ),
+          ),
+        );
       case _Phase.loading:
         return const Center(child: CircularProgressIndicator());
       case _Phase.error:
@@ -799,6 +812,56 @@ class _Message extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Al entrar: jugar solo o desafiar a un amigo, con los desafíos de Trivia.
+class _Menu extends StatelessWidget {
+  const _Menu({
+    required this.characterId,
+    required this.onSolo,
+    required this.onDesafiar,
+  });
+
+  final String characterId;
+  final VoidCallback onSolo;
+  final VoidCallback onDesafiar;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
+      children: [
+        Center(
+          child: MascotAvatar(
+            characterId: characterId,
+            mood: MascotMood.thinking,
+            size: 170,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const SceneText(
+          'Responde preguntas de la Biblia y gana Pasos.',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+        const SizedBox(height: 24),
+        AppButton(
+          label: 'Jugar solo',
+          color: PlayfulColors.green,
+          icon: const Icon(Icons.person_rounded),
+          onPressed: onSolo,
+        ),
+        const SizedBox(height: 14),
+        AppButton(
+          label: 'Desafiar a un amigo',
+          color: PlayfulColors.blue,
+          icon: const Icon(Icons.people_alt_rounded),
+          onPressed: onDesafiar,
+        ),
+        const DesafiosPanel(juego: JuegoDesafio.trivia),
+      ],
     );
   }
 }

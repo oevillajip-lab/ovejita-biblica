@@ -95,7 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
           onOpen: (data) {
             if (!mounted) return;
             final t = '${data['type'] ?? ''}';
-            if (t.startsWith('duel') || t.startsWith('friend')) {
+            if (t.startsWith('duel') ||
+                t.startsWith('friend') ||
+                t == 'desafio') {
               _open(const PlayersScreen(), recursos: false);
             }
           },

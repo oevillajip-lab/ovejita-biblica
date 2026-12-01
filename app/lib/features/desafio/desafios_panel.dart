@@ -1,0 +1,256 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
+import '../../core/push/push_service.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_dialog.dart';
+import '../../core/ui/player_avatar.dart';
+import '../../core/ui/scene_text.dart';
+import 'desafio_repository.dart';
+import 'insignia.dart';
+import 'resultado_screen.dart';
+import 'turno_screen.dart';
+
+/// Mis desafíos (de un juego o de todos): los que me tocan, los que
+/// esperan al otro y los resultados. Sin conexión muestra la última copia.
+class DesafiosPanel extends StatefulWidget {
+  const DesafiosPanel({super.key, this.juego, this.titulo = true});
+
+  /// Solo los de este juego (null: todos).
+  final JuegoDesafio? juego;
+  final bool titulo;
+
+  @override
+  State<DesafiosPanel> createState() => DesafiosPanelState();
+}
+
+class DesafiosPanelState extends State<DesafiosPanel> {
+  List<Desafio> _lista = const [];
+  bool _guardada = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cargado == null) unawaited(recargar());
+  }
+
+  Future<void>? _cargado;
+
+  /// Vuelve a pedir la lista (por ejemplo, al volver de jugar).
+  Future<void> recargar() {
+    final app = AppScope.of(context);
+    final repo = DesafioRepository(app.client);
+    return _cargado = CopiaLocal.traer(app, 'desafios', repo.listaCruda).then((
+      copia,
+    ) {
+      if (!mounted || copia == null) return;
+      setState(() {
+        _lista = DesafioRepository.desdeLista(copia.datos)
+            .where((d) => widget.juego == null || d.juego == widget.juego)
+            .toList();
+        _guardada = copia.guardada;
+      });
+    });
+  }
+
+  Future<void> _abrir(Widget pantalla) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => pantalla));
+    if (mounted) await recargar();
+  }
+
+  Future<void> _rechazar(Desafio d) async {
+    final si = await showGameDialog(
+      context,
+      title: '¿Rechazar el desafío?',
+      message: '${d.otroNombre} no gana nada y podrá desafiarte en 6 horas.',
+      confirmLabel: 'Rechazar',
+      cancelLabel: 'Volver',
+    );
+    if (!si || !mounted) return;
+    final repo = DesafioRepository(AppScope.of(context).client);
+    try {
+      if (await repo.rechazar(d.id)) {
+        unawaited(PushService.notify('desafio', {'desafio_id': d.id}));
+      }
+    } catch (_) {
+      if (mounted) showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+    }
+    if (mounted) await recargar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final visibles = _lista
+        .where((d) => d.estado != 'anulado')
+        .take(12)
+        .toList();
+    if (visibles.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.titulo)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+            child: SceneText(
+              playful ? 'DESAFÍOS' : 'Desafíos',
+              fontSize: playful ? 22 : 18,
+              letterSpacing: playful ? 1.5 : 0.3,
+              textAlign: playful ? TextAlign.center : TextAlign.start,
+            ),
+          ),
+        for (final d in visibles)
+          _Fila(
+            d: d,
+            guardada: _guardada,
+            onJugar: () => _abrir(
+              TurnoScreen(
+                desafioId: d.id,
+                juego: d.juego,
+                otroNombre: d.otroNombre,
+              ),
+            ),
+            onRechazar: () => _rechazar(d),
+            onVer: () => _abrir(ResultadoScreen(desafio: d)),
+          ),
+      ],
+    );
+  }
+}
+
+class _Fila extends StatelessWidget {
+  const _Fila({
+    required this.d,
+    required this.guardada,
+    required this.onJugar,
+    required this.onRechazar,
+    required this.onVer,
+  });
+
+  final Desafio d;
+
+  /// Es la copia guardada: sin conexión no se puede jugar ni rechazar.
+  final bool guardada;
+  final VoidCallback onJugar;
+  final VoidCallback onRechazar;
+  final VoidCallback onVer;
+
+  String get _texto {
+    if (d.meToca) {
+      return d.soyRetador
+          ? 'Tu turno contra ${d.otroNombre} quedó sin terminar'
+          : '${d.otroNombre} te desafió a ${d.juego.nombre}';
+    }
+    return switch (d.estado) {
+      'esperando' ||
+      'rival' => 'Esperando a ${d.otroNombre} · acertaste ${d.misAciertos}',
+      'rechazado' =>
+        d.soyRetador
+            ? '${d.otroNombre} no aceptó tu desafío'
+            : 'Rechazaste a ${d.otroNombre}',
+      'vencido' => 'El desafío con ${d.otroNombre} venció sin jugarse',
+      _ => switch (d.resultado) {
+        'gane' => '¡Le ganaste a ${d.otroNombre}!',
+        'perdi' => 'Ganó ${d.otroNombre}',
+        _ => 'Empate con ${d.otroNombre}',
+      },
+    };
+  }
+
+  String? get _detalle {
+    if (d.meToca && !d.soyRetador) {
+      final vence = d.vence;
+      if (vence == null) return d.juego.nombre;
+      final h = vence.difference(DateTime.now()).inMinutes / 60;
+      return h >= 1
+          ? 'Vence en ${h.floor()} h'
+          : 'Vence en ${(h * 60).ceil().clamp(1, 59)} min';
+    }
+    if (d.terminado && d.susAciertos != null) {
+      return '${d.juego.nombre} · ${d.misAciertos} a ${d.susAciertos}';
+    }
+    return d.juego.nombre;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final verResultado = d.terminado && !d.cobrado;
+    Widget? accion;
+    if (!guardada && d.meToca) {
+      accion = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _boton('Jugar', PlayfulColors.orange, onJugar),
+          if (d.puedoRechazar) ...[
+            const SizedBox(height: 6),
+            _boton('Rechazar', PlayfulColors.red, onRechazar),
+          ],
+        ],
+      );
+    } else if (verResultado) {
+      accion = _boton('Ver', PlayfulColors.green, onVer);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: e.tarjeta(destacar: d.meToca || verResultado),
+        child: Row(
+          children: [
+            PlayerAvatar(
+              characterId: d.otroPersonaje,
+              colorId: d.otroColor,
+              size: 44,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _texto,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
+                    ),
+                  ),
+                  if (_detalle != null)
+                    Text(
+                      _detalle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (accion != null) ...[const SizedBox(width: 10), accion],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _boton(String texto, Color color, VoidCallback onTap) => SizedBox(
+    width: 110,
+    child: AppButton(
+      label: texto,
+      color: color,
+      compact: true,
+      onPressed: onTap,
+    ),
+  );
+}
