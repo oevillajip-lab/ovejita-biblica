@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
       return Response.json(await sendTo(body.to, "Nueva solicitud de amistad", `${myName} quiere ser tu amigo en Ovi.`, { type: "friend_request" }));
     }
     if (body.type === "friend_accepted" && f.status === "accepted") {
-      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `${myName} y vos ya son amigos. ¡Desafialo a un duelo!`, { type: "friend_accepted" }));
+      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `${myName} y vos ya son amigos. ¡Desafialo!`, { type: "friend_accepted" }));
     }
   }
   return Response.json({ ok: false });
