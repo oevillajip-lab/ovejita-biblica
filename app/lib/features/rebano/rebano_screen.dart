@@ -19,6 +19,7 @@ import '../../core/ui/scene_text.dart';
 import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/perfil_jugador_screen.dart';
+import '../desafio/perla.dart';
 import 'rebano_datos.dart';
 
 /// Mi rebaño: su rango y sus perlas (las que ganan todos los miembros en
@@ -418,7 +419,8 @@ class _RebanoScreenState extends State<RebanoScreen> {
             titulo: i.nombre,
             detalle:
                 'Te invita ${i.de} · ${i.miembros} '
-                '${i.miembros == 1 ? 'miembro' : 'miembros'} · ${i.perlas} perlas',
+                '${i.miembros == 1 ? 'miembro' : 'miembros'}',
+            extra: PerlaCuenta(i.perlas, size: 20, color: e.texto),
             accion: guardada
                 ? null
                 : Column(
@@ -474,10 +476,15 @@ class _RebanoScreenState extends State<RebanoScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(r.nombre, style: e.nombre),
-                  Text(
-                    '${rango?.nombre ?? 'Rebaño'} · ${r.perlas} perlas'
-                    '${r.puesto == null ? '' : ' · puesto ${r.puesto}'}',
-                    style: e.suave,
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      PerlaCuenta(r.perlas, size: 30, color: e.texto),
+                      if (r.puesto case final puesto?) ...[
+                        const SizedBox(width: 10),
+                        Text('Puesto $puesto', style: e.suave),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -546,10 +553,11 @@ class _RebanoScreenState extends State<RebanoScreen> {
             ],
           ),
           titulo: m.esYo ? '${m.nombre} (tú)' : m.nombre,
-          detalle:
-              '${m.perlas} ${m.perlas == 1 ? 'perla' : 'perlas'}'
-              '${m.esDueno ? ' · pastor' : ''}'
-              '${m.online ? ' · en línea' : ''}',
+          detalle: [
+            if (m.esDueno) 'Pastor',
+            if (m.online) 'En línea',
+          ].join(' · '),
+          extra: PerlaCuenta(m.perlas, size: 20, color: e.texto),
           accion: guardada || m.esYo
               ? null
               : Column(
@@ -629,12 +637,16 @@ class _Tarjeta extends StatelessWidget {
     required this.detalle,
     this.izquierda,
     this.accion,
+    this.extra,
     this.destacar = false,
   });
 
   final String titulo;
   final String detalle;
   final Widget? izquierda;
+
+  /// Debajo del texto (por ejemplo, las perlas).
+  final Widget? extra;
   final Widget? accion;
   final bool destacar;
 
@@ -659,12 +671,14 @@ class _Tarjeta extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: e.nombre,
                   ),
-                  Text(
-                    detalle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: e.suave,
-                  ),
+                  if (detalle.isNotEmpty)
+                    Text(
+                      detalle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: e.suave,
+                    ),
+                  if (extra case final w?) ...[const SizedBox(height: 2), w],
                 ],
               ),
             ),

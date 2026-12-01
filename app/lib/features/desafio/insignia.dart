@@ -5,6 +5,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/scene_text.dart';
 import 'liga.dart';
+import 'perla.dart';
 
 /// Colores y tarjetas de las pantallas del modo desafío, según el diseño
 /// activo (los mismos de Amigos y Misiones): niños con contorno oscuro
@@ -118,10 +119,8 @@ class BarraLiga extends StatelessWidget {
                   subio ? '¡Subiste a ${liga.nombre}!' : liga.nombre,
                   style: e.nombre,
                 ),
-                Text(
-                  '$perlas ${perlas == 1 ? 'perla' : 'perlas'}',
-                  style: e.suave,
-                ),
+                const SizedBox(height: 2),
+                PerlaCuenta(perlas, size: 22, color: e.texto),
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),

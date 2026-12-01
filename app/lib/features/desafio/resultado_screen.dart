@@ -16,6 +16,7 @@ import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
+import 'perla.dart';
 
 /// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
 /// que le toca; si terminó, muestra quién ganó, cobra el premio y la barra
@@ -55,8 +56,15 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
         _ => 'ganar',
       }),
     );
+    // Ganó una perla (y todavía no la cobró): la concha y la perla.
+    if (d.premioDe('perla') > 0 && !d.cobrado) {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      if (!mounted) return;
+      await mostrarPerlaGanada(context);
+      if (!mounted) return;
+    }
     if (_subio(d)) {
-      await Future<void>.delayed(const Duration(milliseconds: 1600));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
       unawaited(Sonidos.instance.tocar('nivel'));
     }
     if (d.cobrado) return;
@@ -171,13 +179,10 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                             ),
                             if (d.premioDe('perla') > 0) ...[
                               const SizedBox(height: 6),
-                              Text(
-                                '+${d.premioDe('perla')} perla',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: e.texto,
-                                ),
+                              PerlaCuenta(
+                                d.premioDe('perla'),
+                                size: 28,
+                                color: e.texto,
                               ),
                             ],
                           ],

@@ -15,6 +15,7 @@ import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
+import 'perla.dart';
 
 /// Perfil de un jugador (de cualquiera, sea o no amigo): su ovejita con
 /// accesorios, pasos, liga del modo desafío y victorias por juego. Con las
@@ -268,13 +269,8 @@ class _Contenido extends StatelessWidget {
                       style: e.suave,
                     ),
                     Text(liga.nombre, style: e.nombre),
-                    Text(
-                      '${liga.perlas} ${liga.perlas == 1 ? 'perla' : 'perlas'}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: e.texto,
-                      ),
-                    ),
+                    const SizedBox(height: 4),
+                    PerlaCuenta(liga.perlas, size: 26, color: e.texto),
                   ],
                 ),
               ),

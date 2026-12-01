@@ -15,7 +15,10 @@ import '../../core/ui/scene_text.dart';
 import '../../core/push/push_service.dart';
 import '../desafio/desafios_panel.dart';
 import '../desafio/elegir_amigo_screen.dart';
+import '../desafio/insignia.dart';
+import '../desafio/liga.dart';
 import '../desafio/perfil_jugador_screen.dart';
+import '../desafio/perla.dart';
 
 /// Amigos y jugadores, en dos pestañas como las del álbum: «Amigos»
 /// (solicitudes, desafíos y mis amigos) y «Jugadores» (quiénes más tienen el
@@ -76,6 +79,7 @@ class _Player {
       color = j['avatar_color'] as String?,
       level = (j['level'] as num?)?.toInt() ?? 1,
       stops = (j['stops_done'] as num?)?.toInt() ?? 0,
+      perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       lastActive = DateTime.tryParse('${j['last_active']}'),
       online = !guardada && j['online'] == true,
       friend = (j['friend'] as String?) ?? (j['is_me'] == true ? 'me' : 'none');
@@ -84,6 +88,9 @@ class _Player {
   final String name, character;
   final String? color;
   final int level, stops;
+
+  /// Perlas de su liga (para mostrar su división).
+  final int perlas;
   final DateTime? lastActive;
 
   /// Tiene el juego abierto ahora (lo dice el servidor).
@@ -664,6 +671,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
+                  ),
+                  // Su división y sus perlas.
+                  Row(
+                    children: [
+                      Insignia(Liga.dePerlas(p.perlas), size: 24),
+                      const SizedBox(width: 6),
+                      PerlaCuenta(p.perlas, size: 18, color: e.texto),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   _presence(p, e),

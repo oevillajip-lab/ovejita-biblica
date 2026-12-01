@@ -15,6 +15,7 @@ import 'desafio_repository.dart';
 import 'desafios_screen.dart';
 import 'insignia.dart';
 import 'liga.dart';
+import 'perla.dart';
 import 'perfil_jugador_screen.dart';
 import '../rebano/rebano_datos.dart';
 import '../rebano/rebano_screen.dart';
@@ -259,14 +260,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        '${f.perlas}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: e.texto,
-                        ),
-                      ),
+                      PerlaCuenta(f.perlas, size: 22, color: e.texto),
                     ],
                   ),
                 ),
@@ -375,14 +369,7 @@ class _Fila extends StatelessWidget {
             const SizedBox(width: 8),
             Insignia(liga, size: 34),
             const SizedBox(width: 6),
-            Text(
-              '${fila.perlas}',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: e.texto,
-              ),
-            ),
+            PerlaCuenta(fila.perlas, size: 22, color: e.texto),
           ],
         ),
       ),

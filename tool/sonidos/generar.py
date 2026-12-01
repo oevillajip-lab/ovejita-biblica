@@ -335,6 +335,34 @@ def grrwaah():
     return p.terminar(cola=0.1, reverb=0.8, mezcla=0.14, maximo=0.85)
 
 
+def wow():
+    """Se gana una perla: «¡wooow!» caricaturesco que sube y baja."""
+    p = Pista(1.2)
+    dur = 0.85
+    v = voz([210, 260, 340, 320, 230], [([300, 420, 760, 720, 360], 90, 1.0),
+                                         ([780, 900, 1180, 1120, 820], 110, 0.75),
+                                         (2700, 240, 0.12)], dur, temblor=0.015)
+    t = np.arange(len(v)) / SR
+    v *= 1 + 0.06 * np.sin(2 * np.pi * 6 * t) * np.minimum(1, t / 0.3)
+    v *= np.minimum(1, t / 0.04) * np.minimum(1, (dur - t) / 0.25)
+    p.poner(v, 0, 0.9)
+    return p.terminar(cola=0.1, reverb=0.9, mezcla=0.15, maximo=1.0)
+
+
+def brillo():
+    """Destello de la perla: campanitas rápidas hacia arriba con chispas."""
+    p = Pista(1.6)
+    for i, n in enumerate([D5, Fs5, A5, D6, Fs5 + 12, A5 + 12]):
+        p.poner(campanilla(nota(n), 0.9), i * 0.06, 0.55 - i * 0.04)
+    t = np.arange(int(0.7 * SR)) / SR
+    chispas = lfilter(*butter(2, [5000 / (SR / 2), 12000 / (SR / 2)], 'band'),
+                      rng.normal(0, 1, len(t)))
+    chispas *= (rng.random(len(t)) < 0.02) * 1.0
+    chispas = lfilter(*butter(1, 9000 / (SR / 2)), chispas) * np.exp(-t / 0.35)
+    p.poner(chispas, 0.05, 0.6)
+    return p.terminar(cola=0.3, reverb=1.4, mezcla=0.3, maximo=1.4)
+
+
 salto = salto_boing
 
 
@@ -344,6 +372,7 @@ if __name__ == '__main__':
                       ('ganar', ganar), ('perder', perder),
                       ('perfecto', fanfarria), ('nivel', nivel),
                       ('pasos', pasos), ('salto', salto),
-                      ('espiga', espiga), ('oh', oh), ('grrwaah', grrwaah)]:
+                      ('espiga', espiga), ('oh', oh), ('grrwaah', grrwaah),
+                      ('perla-wow', wow), ('perla-brillo', brillo)]:
         guardar(f(), f'{carpeta}/{nombre}.wav')
         print('listo', nombre)

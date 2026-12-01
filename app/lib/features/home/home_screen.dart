@@ -427,6 +427,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: PlayfulColors.orange,
                             onTap: _showMoods,
                           ),
+                          const SizedBox(height: 14),
+                          _SideButton(
+                            imagen: 'assets/rebanos/rango-1.png',
+                            label: 'Rebaño',
+                            color: PlayfulColors.green,
+                            onTap: () =>
+                                _open(const RebanoScreen(), recursos: false),
+                          ),
                         ],
                       ),
                       Expanded(
@@ -1348,13 +1356,17 @@ class _LigaBanner extends StatelessWidget {
 /// Botón redondo al costado de la ovejita (Armario, Gestos...).
 class _SideButton extends StatelessWidget {
   const _SideButton({
-    required this.icon,
+    this.icon,
+    this.imagen,
     required this.label,
     required this.color,
     required this.onTap,
-  });
+  }) : assert(icon != null || imagen != null);
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Dibujo del juego en lugar del ícono.
+  final String? imagen;
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -1380,11 +1392,16 @@ class _SideButton extends StatelessWidget {
                   width: playful ? 3 : 1,
                 ),
               ),
-              child: Icon(
-                icon,
-                color: playful ? Colors.white : AppColors.gold,
-                size: 26,
-              ),
+              child: imagen != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: GameImage(imagen!),
+                    )
+                  : Icon(
+                      icon,
+                      color: playful ? Colors.white : AppColors.gold,
+                      size: 26,
+                    ),
             ),
             const SizedBox(height: 4),
             Container(
