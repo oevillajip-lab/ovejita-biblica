@@ -208,3 +208,88 @@ class PremioPendienteAviso extends StatelessWidget {
     );
   }
 }
+
+/// Aviso arriba de una pantalla que se abrió sin conexión: lo que se ve es
+/// lo último guardado en el teléfono. Mismo dibujo y tarjeta que el aviso de
+/// premio pendiente.
+class CopiaGuardadaAviso extends StatelessWidget {
+  const CopiaGuardadaAviso({
+    super.key,
+    this.texto =
+        'Sin conexión: ves lo último guardado. Se actualiza solo cuando '
+        'vuelva internet.',
+  });
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5FAFF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFB9D7F5), width: 2.5),
+      ),
+      child: Row(
+        children: [
+          const SinConexionDibujo(size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              texto,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pantalla que nunca se pudo traer (sin conexión y sin nada guardado):
+/// el dibujo de sin conexión con su explicación, en vez de cargar sin fin.
+class SinCopiaAviso extends StatelessWidget {
+  const SinCopiaAviso({super.key, required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5FAFF),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFB9D7F5), width: 2.5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SinConexionDibujo(),
+              const SizedBox(height: 14),
+              Text(
+                texto,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

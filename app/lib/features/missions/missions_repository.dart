@@ -49,12 +49,16 @@ class MissionsRepository {
 
   final SupabaseClient _client;
 
-  Future<List<DailyMission>> today() async {
-    final data = await _client.rpc('get_daily_missions');
-    return (data as List)
-        .map((e) => DailyMission.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
-  }
+  Future<List<DailyMission>> today() async =>
+      fromRows(await _client.rpc('get_daily_missions'));
+
+  /// La respuesta cruda de `get_daily_missions` (la del servidor o la
+  /// guardada en el teléfono).
+  Future<Object?> todayRows() => _client.rpc<Object?>('get_daily_missions');
+
+  static List<DailyMission> fromRows(Object? data) => (data as List)
+      .map((e) => DailyMission.fromJson(Map<String, dynamic>.from(e as Map)))
+      .toList();
 
   /// Cobra el premio. Devuelve la respuesta del servidor (con los totales)
   /// o null si no se pudo.

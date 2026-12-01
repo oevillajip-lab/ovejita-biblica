@@ -434,7 +434,16 @@ class Recursos extends ChangeNotifier {
         await respuesta.drain<void>();
         throw HttpException('HTTP ${respuesta.statusCode}', uri: pedido.uri);
       }
-      final datos = await consolidateHttpClientResponseBytes(respuesta);
+      // Si se corta internet a mitad de la descarga deja de llegar
+      // información: a los 20 segundos sin nada se da por fallida, en vez
+      // de quedar esperando para siempre.
+      final partes = BytesBuilder(copy: false);
+      await for (final trozo in respuesta.timeout(
+        const Duration(seconds: 20),
+      )) {
+        partes.add(trozo);
+      }
+      final datos = partes.takeBytes();
       if (sha1.convert(datos).toString() != r.hash) {
         throw StateError('El archivo no coincide con su firma');
       }

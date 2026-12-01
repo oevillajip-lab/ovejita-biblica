@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
@@ -62,7 +64,9 @@ class _Estilo {
 }
 
 class _Player {
-  _Player(Map<String, dynamic> j)
+  /// [guardada]: viene de la copia del teléfono, así que no se sabe quién
+  /// está en línea ahora.
+  _Player(Map<String, dynamic> j, {bool guardada = false})
     : pid = j['pid'] as String?,
       name = (j['name'] as String?) ?? 'Jugador',
       character = (j['character_id'] as String?) ?? 'ovejita',
@@ -70,7 +74,7 @@ class _Player {
       level = (j['level'] as num?)?.toInt() ?? 1,
       stops = (j['stops_done'] as num?)?.toInt() ?? 0,
       lastActive = DateTime.tryParse('${j['last_active']}'),
-      online = j['online'] == true,
+      online = !guardada && j['online'] == true,
       friend = (j['friend'] as String?) ?? (j['is_me'] == true ? 'me' : 'none');
 
   final String? pid;
@@ -116,13 +120,17 @@ class _Duel {
 }
 
 class _Data {
-  const _Data(this.players, this.duels);
+  const _Data(this.players, this.duels, {this.guardada = false});
   final List<_Player> players;
   final List<_Duel> duels;
+
+  /// Es la copia guardada en el teléfono (sin conexión).
+  final bool guardada;
 }
 
 class _PlayersScreenState extends State<PlayersScreen> {
-  Future<_Data>? _data;
+  /// null: sin conexión y nunca se guardó la lista.
+  Future<_Data?>? _data;
   final _busy = <String>{};
 
   /// Pestaña elegida: 0 = Amigos, 1 = Jugadores.
@@ -134,16 +142,33 @@ class _PlayersScreenState extends State<PlayersScreen> {
     _data ??= _load();
   }
 
-  Future<_Data> _load() async {
-    final client = AppScope.of(context).client;
-    final rows = await client.rpc<List<dynamic>>('list_players');
-    List<dynamic> duels = const [];
-    try {
-      duels = await client.rpc<List<dynamic>>('list_duels');
-    } catch (_) {}
+  /// Del servidor o, sin conexión, la última copia guardada.
+  Future<_Data?> _load() async {
+    final state = AppScope.of(context);
+    final players = await CopiaLocal.traer(
+      state,
+      'jugadores',
+      () => state.client.rpc<List<dynamic>>('list_players'),
+    );
+    if (players == null) return null;
+    final duels = await CopiaLocal.traer(
+      state,
+      'duelos',
+      () => state.client.rpc<List<dynamic>>('list_duels'),
+      conServidor: !players.guardada,
+    );
+    final playerRows = players.datos as List? ?? const [];
+    final duelRows = duels?.datos as List? ?? const [];
     return _Data(
-      [for (final r in rows) _Player(Map<String, dynamic>.from(r as Map))],
-      [for (final r in duels) _Duel(Map<String, dynamic>.from(r as Map))],
+      [
+        for (final r in playerRows)
+          _Player(
+            Map<String, dynamic>.from(r as Map),
+            guardada: players.guardada,
+          ),
+      ],
+      [for (final r in duelRows) _Duel(Map<String, dynamic>.from(r as Map))],
+      guardada: players.guardada || (duels?.guardada ?? true),
     );
   }
 
@@ -263,7 +288,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             children: [
               const GameTopBar(title: 'Amigos'),
               Expanded(
-                child: FutureBuilder<_Data>(
+                child: FutureBuilder<_Data?>(
                   future: _data,
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done &&
@@ -275,7 +300,15 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         'No se pudo cargar la lista. Revisa tu conexión.',
                       );
                     }
-                    final data = snap.data ?? const _Data([], []);
+                    final data = snap.data;
+                    if (data == null) {
+                      return const SinCopiaAviso(
+                        texto:
+                            'Tus amigos y duelos se descargan la primera vez '
+                            'que entras con conexión. Vuelve cuando tengas '
+                            'internet.',
+                      );
+                    }
                     final players = data.players;
                     final requests = players
                         .where((p) => p.friend == 'received')
@@ -299,8 +332,13 @@ class _PlayersScreenState extends State<PlayersScreen> {
                           child: IndexedStack(
                             index: _tab,
                             children: [
-                              _friendsTab(requests, data.duels, friends),
-                              _playersTab(others, today),
+                              _friendsTab(
+                                requests,
+                                data.duels,
+                                friends,
+                                data.guardada,
+                              ),
+                              _playersTab(others, today, data.guardada),
                             ],
                           ),
                         ),
@@ -380,12 +418,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
     List<_Player> requests,
     List<_Duel> duels,
     List<_Player> friends,
+    bool guardada,
   ) {
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         children: [
+          if (guardada) _offlineNotice(),
           if (requests.isNotEmpty) ...[
             _title('Solicitudes de amistad'),
             for (final p in requests) _row(p),
@@ -409,12 +449,13 @@ class _PlayersScreenState extends State<PlayersScreen> {
     );
   }
 
-  Widget _playersTab(List<_Player> others, int today) {
+  Widget _playersTab(List<_Player> others, int today, bool guardada) {
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         children: [
+          if (guardada) _offlineNotice(),
           _title(
             'Todos los jugadores · $today '
             '${today == 1 ? 'activo' : 'activos'} hoy',
@@ -426,6 +467,16 @@ class _PlayersScreenState extends State<PlayersScreen> {
       ),
     );
   }
+
+  /// Sin conexión: lo que se ve es la copia guardada.
+  Widget _offlineNotice() => const Padding(
+    padding: EdgeInsets.only(bottom: 4),
+    child: CopiaGuardadaAviso(
+      texto:
+          'Sin conexión: ves la última lista guardada. Para agregar amigos '
+          'o jugar duelos hace falta internet.',
+    ),
+  );
 
   /// Título de sección: el texto de escena de inicio («MODOS DE JUEGO» en
   /// niños, «Modos de juego» en el normal).
@@ -519,6 +570,8 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   ),
                   Text(
                     text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -528,8 +581,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 ],
               ),
             ),
-            if (d.myTurn)
+            if (d.myTurn) ...[
+              const SizedBox(width: 10),
               _action('Jugar', PlayfulColors.orange, () => _playDuel(d)),
+            ],
           ],
         ),
       ),
@@ -600,6 +655,8 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   ),
                   Text(
                     'Nivel ${p.level} · ${p.stops} paradas',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -610,7 +667,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 ],
               ),
             ),
-            ?action,
+            if (action != null) ...[const SizedBox(width: 10), action],
           ],
         ),
       ),
@@ -618,11 +675,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
   }
 
   /// Led y texto pequeño: encendido con «En línea» si tiene el juego
-  /// abierto; apagado con «Desconectado» y su última actividad si no.
+  /// abierto; apagado con «Desconectado» si no. El texto se achica con
+  /// puntos suspensivos antes que meterse debajo del botón.
   Widget _presence(_Player p, _Estilo e) {
-    const labels = ['activo hoy', 'activo esta semana', 'hace tiempo'];
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 10,
@@ -639,12 +695,16 @@ class _PlayersScreenState extends State<PlayersScreen> {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          p.online ? 'En línea' : 'Desconectado · ${labels[p.activity]}',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: p.online ? e.texto : AppColors.textSecondary,
+        Flexible(
+          child: Text(
+            p.online ? 'En línea' : 'Desconectado',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: p.online ? e.texto : AppColors.textSecondary,
+            ),
           ),
         ),
       ],

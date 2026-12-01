@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ui/game_dialog.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
@@ -25,6 +27,9 @@ class _MissionsScreenState extends State<MissionsScreen> {
   MissionsRepository? _repo;
   List<DailyMission>? _missions;
   bool _error = false;
+
+  /// Lo que se ve es la copia guardada (sin conexión).
+  bool _guardada = false;
   String? _claiming;
 
   @override
@@ -36,14 +41,23 @@ class _MissionsScreenState extends State<MissionsScreen> {
     }
   }
 
+  /// Del servidor o, sin conexión, la última copia guardada.
   Future<void> _load() async {
     setState(() => _error = false);
-    try {
-      final list = await _repo!.today();
-      if (mounted) setState(() => _missions = list);
-    } catch (_) {
-      if (mounted) setState(() => _error = true);
-    }
+    final copia = await CopiaLocal.traer(
+      AppScope.of(context),
+      'misiones',
+      _repo!.todayRows,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (copia == null) {
+        _error = true;
+      } else {
+        _missions = MissionsRepository.fromRows(copia.datos);
+        _guardada = copia.guardada;
+      }
+    });
   }
 
   Future<void> _claim(DailyMission m) async {
@@ -85,10 +99,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const SceneText(
-                                'No pude traer las misiones.\nRevisa tu conexión.',
+                              const SinCopiaAviso(
+                                texto:
+                                    'Las misiones se descargan la primera vez '
+                                    'que entras con conexión. Vuelve cuando '
+                                    'tengas internet.',
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 8),
                               AppButton(
                                 label: 'Reintentar',
                                 color: PlayfulColors.green,
@@ -105,6 +122,10 @@ class _MissionsScreenState extends State<MissionsScreen> {
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                           children: [
+                            if (_guardada) ...[
+                              const CopiaGuardadaAviso(),
+                              const SizedBox(height: 14),
+                            ],
                             const SceneText(
                               'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
                               fontSize: 17,

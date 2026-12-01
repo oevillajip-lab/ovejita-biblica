@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../resources/recursos.dart';
+import 'aviso_conexion.dart';
 
 /// Imagen del juego que acepta raster (PNG, JPG, WEBP) o vector (SVG).
 ///
@@ -37,7 +40,7 @@ class GameImage extends StatelessWidget {
         filterQuality: filterQuality,
         fadeInDuration: Duration.zero,
         placeholder: (_, _) => const SizedBox.shrink(),
-        errorWidget: (_, _, _) => const SizedBox.shrink(),
+        errorWidget: (_, _, _) => const _SinDescargar(),
       );
     }
     if (isVector(asset)) {
@@ -45,13 +48,34 @@ class GameImage extends StatelessWidget {
     }
     return Image(
       image: Recursos.instance.imagen(asset),
-      // Si todavía no se pudo descargar, no muestra nada (aparece al
-      // reintentar).
-      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      // Si todavía no se pudo descargar (sin conexión), muestra la nubecita
+      // de sin conexión; la imagen aparece al reintentar con internet.
+      errorBuilder: (_, _, _) => const _SinDescargar(),
       fit: fit,
       semanticLabel: semanticLabel,
       gaplessPlayback: true,
       filterQuality: filterQuality,
+    );
+  }
+}
+
+/// Lugar de una imagen que no se llegó a descargar: el dibujo de sin
+/// conexión del juego, del tamaño que haya.
+class _SinDescargar extends StatelessWidget {
+  const _SinDescargar();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final lado = [
+          c.maxWidth,
+          c.maxHeight,
+        ].where((v) => v.isFinite).fold<double>(96, math.min);
+        return Center(
+          child: SinConexionDibujo(size: (lado * 0.6).clamp(16, 96)),
+        );
+      },
     );
   }
 }

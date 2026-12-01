@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
 import '../../core/progress/player_level.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 
@@ -76,7 +78,8 @@ class AchievementsScreen extends StatefulWidget {
 }
 
 class _AchievementsScreenState extends State<AchievementsScreen> {
-  Future<TriviaStats>? _stats;
+  /// Los logros y si son la copia guardada (null: nunca se pudieron traer).
+  Future<(TriviaStats, bool)?>? _stats;
 
   @override
   void didChangeDependencies() {
@@ -84,22 +87,34 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     _stats ??= _load();
   }
 
-  Future<TriviaStats> _load() async {
+  /// Del servidor o, sin conexión, la última copia guardada.
+  Future<(TriviaStats, bool)?> _load() async {
     final state = AppScope.of(context);
     final user = state.auth.currentUser;
-    if (user == null) return const TriviaStats();
-    final row = await state.client
-        .from('trivia_stats')
-        .select('answered, correct, best_streak, steps_earned_total')
-        .eq('user_id', user.id)
-        .maybeSingle();
-    final stats = TriviaStats.fromJson(row);
+    if (user == null) return (const TriviaStats(), false);
+    final copia = await CopiaLocal.traer(
+      state,
+      'logros',
+      () => state.client
+          .from('trivia_stats')
+          .select('answered, correct, best_streak, steps_earned_total')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+    );
+    if (copia == null) return null;
+    final datos = copia.datos;
+    final stats = TriviaStats.fromJson(
+      datos is Map ? Map<String, dynamic>.from(datos) : null,
+    );
     // Los logros de Pasos cuentan todos los Pasos (trivia y misiones).
-    return TriviaStats(
-      answered: stats.answered,
-      correct: stats.correct,
-      bestStreak: stats.bestStreak,
-      stepsTotal: state.steps,
+    return (
+      TriviaStats(
+        answered: stats.answered,
+        correct: stats.correct,
+        bestStreak: stats.bestStreak,
+        stepsTotal: state.steps,
+      ),
+      copia.guardada,
     );
   }
 
@@ -114,20 +129,39 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             children: [
               const GameTopBar(title: 'Mis logros', showHome: false),
               Expanded(
-                child: FutureBuilder<TriviaStats>(
+                child: FutureBuilder<(TriviaStats, bool)?>(
                   future: _stats,
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final stats = snap.data ?? const TriviaStats();
-                    return _Path(
+                    final data = snap.data;
+                    if (data == null) {
+                      return const SinCopiaAviso(
+                        texto:
+                            'Tus logros se descargan la primera vez que '
+                            'entras con conexión. Vuelve cuando tengas '
+                            'internet.',
+                      );
+                    }
+                    final (stats, guardada) = data;
+                    final path = _Path(
                       stats: stats,
                       balance: state.talentos,
                       currency: state.config.economy.coins,
                       levelName: state.levelName,
                       stepsName: state.config.economy.steps,
                       level: state.level,
+                    );
+                    if (!guardada) return path;
+                    return Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: CopiaGuardadaAviso(),
+                        ),
+                        Expanded(child: path),
+                      ],
                     );
                   },
                 ),

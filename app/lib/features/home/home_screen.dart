@@ -96,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (!mounted) return;
             final t = '${data['type'] ?? ''}';
             if (t.startsWith('duel') || t.startsWith('friend')) {
-              _open(const PlayersScreen(), conexion: true);
+              _open(const PlayersScreen(), recursos: false);
             }
           },
           onForeground: (title, body, data) {
@@ -112,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     : SnackBarAction(
                         label: 'Ver',
                         onPressed: () =>
-                            _open(const PlayersScreen(), conexion: true),
+                            _open(const PlayersScreen(), recursos: false),
                       ),
               ),
             );
@@ -429,7 +429,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: PlayfulColors.blue,
                     icon: const Icon(Icons.groups_rounded),
                     onPressed: () =>
-                        _open(const PlayersScreen(), conexion: true),
+                        _open(const PlayersScreen(), recursos: false),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -443,8 +443,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: PlayfulColors.orange,
                               compact: true,
                               icon: const Icon(Icons.flag_rounded),
-                              onPressed: () =>
-                                  _open(const MissionsScreen(), conexion: true),
+                              onPressed: () => _open(
+                                const MissionsScreen(),
+                                recursos: false,
+                              ),
                             ),
                             if (_claimable > 0)
                               Positioned(
@@ -462,8 +464,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: PlayfulColors.purple,
                           compact: true,
                           icon: const Icon(Icons.emoji_events_rounded),
-                          onPressed: () =>
-                              _open(const AchievementsScreen(), conexion: true),
+                          onPressed: () => _open(
+                            const AchievementsScreen(),
+                            recursos: false,
+                          ),
                         ),
                       ),
                     ],
