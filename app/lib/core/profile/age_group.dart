@@ -20,6 +20,10 @@ enum AgeGroup {
   /// De 3 a 6 años: sin lectura, solo juegos con dibujos (sin trivia).
   bool get readsText => this != kids3to6;
 
+  /// Para ganar Lámparas: desde 12 años se lee un capítulo; hasta 11, se
+  /// mira una historia contada por la ovejita.
+  bool get leeBiblia => !isKid;
+
   /// Partida en el servidor. Los dos grupos de niños comparten partida;
   /// cada partida tiene sus propios puntos, mapa y misiones.
   String get saveSlot => switch (this) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +20,7 @@ import '../adventure/adventure_map.dart';
 import '../story/story_watch_screen.dart';
 import 'album_datos.dart';
 import 'descubiertos.dart';
+import '../../core/sound/sonidos.dart';
 
 /// Colores del álbum según el diseño activo: el normal (blanco y dorado,
 /// como el armario) o el de niños (colores vivos con contorno). Siempre
@@ -243,7 +246,10 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   Expanded(
                     child: PageView(
                       controller: _paginas,
-                      onPageChanged: (p) => setState(() => _pagina = p),
+                      onPageChanged: (p) {
+                        unawaited(Sonidos.instance.tocar('pagina'));
+                        setState(() => _pagina = p);
+                      },
                       children: paginas,
                     ),
                   ),
@@ -409,6 +415,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
 
   void _verFichas(List<_Ficha> fichas, int inicial, _Estilo estilo, int tab) {
     if (fichas.isEmpty) return;
+    unawaited(Sonidos.instance.tocar('abrir'));
     showDialog<void>(
       context: context,
       builder: (_) => _VisorFichas(

@@ -21,7 +21,11 @@ class RebanoGame extends StatefulWidget {
     required this.startLevel,
     required this.onRun,
     this.showIntro = true,
+    this.lampara = false,
   });
+
+  /// El servidor sorteó una lamparita para esta partida: aparece una vez.
+  final bool lampara;
 
   final int ageLevel;
   final int startLevel;
@@ -69,6 +73,7 @@ class _RebanoGameState extends State<RebanoGame>
   late double _timeLeft;
   late final int _goal = math.min(12, 3 + widget.startLevel);
   int _espigas = 0, _lamps = 0;
+  bool _lamparaSalio = false;
   String? _banner;
   double _bannerT = 0;
 
@@ -272,10 +277,13 @@ class _RebanoGameState extends State<RebanoGame>
             (3.2 / _diff).clamp(1.4, 4),
           ),
         );
-      } else if (r < 0.985) {
-        _pops.add(_Pop('espiga', pos, 2.5));
+      } else if (widget.lampara && !_lamparaSalio && _rnd.nextDouble() < 0.35) {
+        // La lamparita sorteada sale en algún momento de los primeros
+        // segundos (entre las cosas que aparecen que no son ovejas).
+        _lamparaSalio = true;
+        _pops.add(_Pop('lampara', pos, 2.2));
       } else {
-        _pops.add(_Pop('lampara', pos, 1.8));
+        _pops.add(_Pop('espiga', pos, 2.5));
       }
       _spawnIn = (1.4 / _diff).clamp(0.6, 1.6);
     }

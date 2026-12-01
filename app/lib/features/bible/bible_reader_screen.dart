@@ -35,11 +35,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
   static const _paper = Color(0xFFFFFDF7);
 
-  /// Un capítulo cuenta como leído (una Lámpara por día) si estuvo abierto
-  /// al menos este tiempo Y se bajó hasta el final.
-  static const _readTime = Duration(seconds: 40);
+  /// Un capítulo cuenta como leído si estuvo abierto el tiempo que dice el
+  /// servidor Y se bajó hasta el final: queda marcado y, si todavía quedan
+  /// Lámparas por leer hoy, da una.
   Timer? _readTimer;
-  DateTime _openedAt = DateTime.now();
+  LecturaEnCurso? _lectura;
   bool _granted = false;
 
   @override
@@ -55,10 +55,18 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     super.dispose();
   }
 
-  void _startReadTimer() {
+  Future<void> _startReadTimer() async {
     _readTimer?.cancel();
-    _openedAt = DateTime.now();
-    if (AppScope.of(context).bibleReadToday) return;
+    _granted = false;
+    final app = AppScope.of(context);
+    final ref = '${_book.id}:$_chapter';
+    if (app.capitulosLeidos.contains(ref)) {
+      _lectura = null;
+      return;
+    }
+    final lectura = await app.empezarLectura('capitulo', ref);
+    if (!mounted || ref != '${_book.id}:$_chapter') return;
+    _lectura = lectura;
     // Se revisa cada pocos segundos: tiempo suficiente y llegó al final.
     _readTimer = Timer.periodic(
       const Duration(seconds: 2),
@@ -73,20 +81,20 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   }
 
   Future<void> _maybeRead() async {
-    if (_granted || !mounted) return;
-    if (DateTime.now().difference(_openedAt) < _readTime || !_atEnd) return;
+    final lectura = _lectura;
+    if (_granted || !mounted || lectura == null) return;
+    final tiempo = Duration(seconds: lectura.segundos);
+    if (DateTime.now().difference(lectura.empezo) < tiempo || !_atEnd) return;
     _granted = true;
     _readTimer?.cancel();
-    final premio = await AppScope.of(context)
-        .readBibleChapter(openedAt: _openedAt);
-    if (!mounted || premio == PremioLectura.ninguno) return;
-    showGameToast(
-      context,
-      premio == PremioLectura.lampara
-          ? '¡Leíste un capítulo! Ganaste una Lámpara.'
-          : '¡Leíste un capítulo! Tu Lámpara llega cuando haya conexión.',
-      icon: const LamparaIcon(size: 36),
-    );
+    final premio = await AppScope.of(context).terminarLectura(lectura);
+    if (!mounted) return;
+    showGameToast(context, switch (premio) {
+      PremioLectura.lampara => '¡Leíste un capítulo! Ganaste una Lámpara.',
+      PremioLectura.pendiente =>
+        '¡Leíste un capítulo! Tu Lámpara llega cuando haya conexión.',
+      PremioLectura.ninguno => 'Capítulo marcado como leído.',
+    }, icon: LamparaIcon(size: 36, lit: premio != PremioLectura.ninguno));
   }
 
   void _load() {
@@ -96,7 +104,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
       AppScope.of(context).preferences
           .setBibleLastRead('${_book.id}:$_chapter');
       if (_scroll.hasClients) _scroll.jumpTo(0);
-      _startReadTimer();
+      unawaited(_startReadTimer());
     });
   }
 

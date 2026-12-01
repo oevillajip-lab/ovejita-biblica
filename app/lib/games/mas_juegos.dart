@@ -171,6 +171,7 @@ final masJuegos = <GameModule>[
       level: a,
       startLevel: run.level,
       stoneTier: run.upgrades['piedra'] ?? 0,
+      lampara: run.lampara,
       onFinish: (_) {},
       onRun: run.finish,
     ),
@@ -189,8 +190,12 @@ final masJuegos = <GameModule>[
     cover: 'iconos/rebano.png',
     displayName: 'Junta tu rebaño',
     description: 'Busca a las ovejas perdidas y llévalas al corral.',
-    build: (a, run) =>
-        RebanoGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
+    build: (a, run) => RebanoGame(
+      ageLevel: a,
+      startLevel: run.level,
+      onRun: run.finish,
+      lampara: run.lampara,
+    ),
   ),
   LevelGameModule(
     id: 'viajera',

@@ -107,6 +107,9 @@ class StoryCatalog {
   }
 
   /// Anota que ya la vio: la historia y sus personajes quedan en el álbum.
+  /// Si ya la vio alguna vez.
+  static bool vista(Historia h) => _seen.contains('${h.zona}|${h.titulo}');
+
   static Future<void> markSeen(Historia h) async {
     final key = '${h.zona}|${h.titulo}';
     _seen = {..._seen, key};

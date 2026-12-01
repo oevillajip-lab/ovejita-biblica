@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +11,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../adventure/adventure_map.dart';
 import 'album_datos.dart';
+import '../../core/sound/sonidos.dart';
 
 /// Personajes que ya están en el álbum: los de cada zona se reparten a lo
 /// largo de sus paradas, y quien aparece en una historia ya abierta también
@@ -71,6 +74,7 @@ Future<void> avisarPersonajesNuevos(BuildContext context, Historia h) async {
       ? nombres.first
       : '${nombres.sublist(0, nombres.length - 1).join(', ')} y '
             '${nombres.last}';
+  unawaited(Sonidos.instance.tocar('descubrir'));
   await showGameDialog(
     context,
     title: titulo,

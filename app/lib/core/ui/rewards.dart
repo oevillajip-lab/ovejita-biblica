@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
@@ -7,6 +9,7 @@ import '../theme/app_style.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'app_button.dart';
 import 'economy_icons.dart';
+import '../sound/sonidos.dart';
 
 /// Fila de premios: "+25 Pasos  +2 Espigas  +1 Talento". Solo muestra los
 /// que son mayores que cero. Texto oscuro: va siempre sobre fondo claro.
@@ -71,6 +74,7 @@ class RewardRow extends StatelessWidget {
 
 /// Festejo de subir de nivel: "¡Ahora eres Peregrino!".
 Future<void> showLevelUp(BuildContext context, int level) {
+  unawaited(Sonidos.instance.tocar('nivel'));
   final state = AppScope.of(context);
   final name = state.config.economy.levelName(level);
   final characterId = state.mascot?.characterId ?? 'ovejita';

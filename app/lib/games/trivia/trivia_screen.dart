@@ -15,6 +15,7 @@ import '../../core/ui/scene_text.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'trivia_repository.dart';
 import '../../core/mascot/reacciones.dart';
+import '../../core/sound/sonidos.dart';
 
 /// Colores de las 4 respuestas (sin verde ni rojo, que indican acierto y error).
 const _answerColors = [
@@ -153,6 +154,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
       if (!mounted) return;
       final app = AppScope.of(context);
       app.applyTotals(result.totals);
+      unawaited(Sonidos.instance.tocar(result.correct ? 'acierto' : 'error'));
       setState(() {
         _answer = result;
         _phase = _Phase.answered;

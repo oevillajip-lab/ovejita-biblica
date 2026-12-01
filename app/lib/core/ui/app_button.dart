@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
+import '../sound/sonidos.dart';
 
 /// Botón principal de la app. En el estilo colorido es grueso, de color, con
 /// contorno oscuro y sombra abajo (como un botón de juego). En el
@@ -44,12 +47,18 @@ class AppButton extends StatelessWidget {
             ],
           );
 
+    final tocar = busy || onPressed == null
+        ? null
+        : () {
+            unawaited(Sonidos.instance.tocar('toque'));
+            onPressed!();
+          };
     if (!AppStyleData.of(context).isPlayful) {
-      return OutlinedButton(onPressed: busy ? null : onPressed, child: content);
+      return OutlinedButton(onPressed: tocar, child: content);
     }
     return _ChunkyButton(
       color: color,
-      onPressed: busy ? null : onPressed,
+      onPressed: tocar,
       compact: compact,
       child: content,
     );

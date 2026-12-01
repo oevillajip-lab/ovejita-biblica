@@ -43,6 +43,7 @@ import '../../core/ui/rewards.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/mascot/reacciones.dart';
 import '../mascot/gestos_ventana.dart';
+import '../../core/sound/sonidos.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -213,6 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() => _feeding = false);
     if (error == null) {
+      unawaited(Sonidos.instance.tocar('comer'));
       _setMoodFor(MascotMood.eating, const Duration(milliseconds: 2200));
       _moodTimer = Timer(const Duration(milliseconds: 2200), () {
         if (mounted) _setMoodFor(MascotMood.happy, const Duration(seconds: 2));
@@ -858,7 +860,7 @@ class _LampCounterState extends State<_LampCounter> {
   void _explain() {
     final state = widget.state;
     final wait = state.nextLampIn;
-    final reads = state.ageGroup.readsText;
+    final reads = state.ageGroup.leeBiblia;
     showGameDialog(
       context,
       picture: const LamparaIcon(size: 64),
@@ -866,9 +868,10 @@ class _LampCounterState extends State<_LampCounter> {
       message:
           'Cada partida usa una Lámpara. '
           '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
-          'Se enciende una cada 30 minutos. También ganas una por día '
-          '${reads ? 'leyendo un capítulo de la Biblia' : 'mirando una historia con dibujos'} '
-          'y con algunas misiones.',
+          'Se enciende una cada 30 minutos. También puedes ganar más '
+          '${reads ? 'leyendo capítulos de la Biblia' : 'mirando historias'} '
+          '(varias por día, cada vez una distinta), con algunas misiones y, '
+          'a veces, aparece una lamparita mientras juegas.',
     );
   }
 

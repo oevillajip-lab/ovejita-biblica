@@ -1,0 +1,176 @@
+{
+ "_ayuda": "Sonidos del juego (se cambian sin compilar). Cada evento: 'archivo' (en esta carpeta, contenido/recursos/assets/sonidos/; si no está acá, se usa el que trae el juego), 'volumen' (0 a 1), 'desde' y 'hasta' en segundos para recortar (null = hasta el final), 'velocidad' (1 normal; menos de 1 lo alarga, más de 1 lo acorta), 'activo' (false para apagarlo). Para cambiar un sonido: subir el archivo nuevo acá (.ogg, .mp3 o .wav) y poner su nombre. Sonidos de Kenney (kenney.nl), licencia CC0.",
+ "eventos": {
+  "toque": {
+   "archivo": "toque.ogg",
+   "volumen": 0.5,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Tocar un botón"
+  },
+  "abrir": {
+   "archivo": "abrir.ogg",
+   "volumen": 0.6,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Se abre un aviso o una ficha"
+  },
+  "cerrar": {
+   "archivo": "cerrar.ogg",
+   "volumen": 0.5,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Se cierra un aviso"
+  },
+  "pagina": {
+   "archivo": "pagina.ogg",
+   "volumen": 0.7,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Pasar página en el álbum"
+  },
+  "acierto": {
+   "archivo": "acierto.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Respuesta correcta"
+  },
+  "error": {
+   "archivo": "error.ogg",
+   "volumen": 0.7,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Respuesta equivocada"
+  },
+  "estrella": {
+   "archivo": "estrella.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Ganar estrellas"
+  },
+  "lampara": {
+   "archivo": "lampara.ogg",
+   "volumen": 0.9,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Ganar una Lámpara"
+  },
+  "moneda": {
+   "archivo": "moneda.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Ganar espigas o talentos"
+  },
+  "ganar": {
+   "archivo": "ganar.ogg",
+   "volumen": 0.9,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Terminar un juego bien"
+  },
+  "perfecto": {
+   "archivo": "perfecto.ogg",
+   "volumen": 1.0,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Terminar un juego perfecto"
+  },
+  "perder": {
+   "archivo": "perder.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Perder un juego"
+  },
+  "descubrir": {
+   "archivo": "descubrir.ogg",
+   "volumen": 0.9,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Personajes nuevos en el álbum"
+  },
+  "nivel": {
+   "archivo": "nivel.ogg",
+   "volumen": 1.0,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Subir de nivel"
+  },
+  "romper": {
+   "archivo": "romper.ogg",
+   "volumen": 0.7,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Romper una roca (Goliat)"
+  },
+  "lanzar": {
+   "archivo": "lanzar.ogg",
+   "volumen": 0.6,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Tirar la piedra con la honda"
+  },
+  "golpe": {
+   "archivo": "golpe.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "La piedra le pega a Goliat"
+  },
+  "premio": {
+   "archivo": "premio.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Atrapar un premio (corazón, espiga, lamparita)"
+  },
+  "comer": {
+   "archivo": "comer.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "La ovejita come"
+  }
+ }
+}

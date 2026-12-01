@@ -52,6 +52,26 @@ enum AppStage {
 /// al reconectarse (se leyó sin conexión).
 enum PremioLectura { ninguno, lampara, pendiente }
 
+/// Una lectura (capítulo) o historia empezada para ganar una Lámpara. Sin
+/// conexión no hay [id]: se mide el tiempo en el teléfono y el premio llega
+/// al reconectarse.
+class LecturaEnCurso {
+  const LecturaEnCurso({
+    required this.tipo,
+    required this.ref,
+    required this.id,
+    required this.segundos,
+    required this.empezo,
+  });
+
+  /// 'capitulo' ('GEN:12') o 'historia' ('eden|La creación').
+  final String tipo;
+  final String ref;
+  final int? id;
+  final int segundos;
+  final DateTime empezo;
+}
+
 class PremiosRecibidos {
   const PremiosRecibidos({
     required this.partidas,
@@ -189,6 +209,7 @@ class AppState extends ChangeNotifier {
     unawaited(Recursos.instance.actualizar());
     if (wasOffline) await _refresh();
     await syncPending();
+    await _enviarMarcasPendientes();
   }
 
   Future<void> _countPending() async {
@@ -846,6 +867,150 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // ---------------------------------------------------------------------
+  // Lámparas por leer (jóvenes y adultos) o ver historias (niños): hasta
+  // las del día que diga el servidor, cada vez una distinta. Los capítulos
+  // leídos quedan marcados en la Biblia.
+  // ---------------------------------------------------------------------
+
+  Set<String> _capitulosLeidos = {};
+
+  /// Capítulos ya leídos ('GEN:12').
+  Set<String> get capitulosLeidos => _capitulosLeidos;
+
+  /// Marcas hechas sin conexión, para mandar al volver.
+  final Set<String> _marcasPendientes = {};
+
+  /// Trae del servidor los capítulos leídos (sin conexión, los guardados).
+  Future<void> cargarCapitulosLeidos() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    try {
+      final rows = await _client
+          .from('bible_chapters_read')
+          .select('libro, capitulo')
+          .timeout(const Duration(seconds: 10));
+      _capitulosLeidos = {
+        for (final r in rows) '${r['libro']}:${r['capitulo']}',
+        ..._marcasPendientes,
+      };
+      unawaited(
+        SesionGuardada.merge(user.id, {'leidos': _capitulosLeidos.toList()}),
+      );
+    } on Object catch (error) {
+      debugPrint('Biblia: no se pudieron traer los leídos ($error)');
+      final guardados = (await SesionGuardada.load(user.id))?['leidos'];
+      if (guardados is List) {
+        _capitulosLeidos = {...guardados.cast<String>(), ..._marcasPendientes};
+      }
+    }
+    notifyListeners();
+  }
+
+  void _marcarLeido(String ref) {
+    if (!_capitulosLeidos.add(ref)) return;
+    final user = auth.currentUser;
+    if (user != null) {
+      unawaited(
+        SesionGuardada.merge(user.id, {'leidos': _capitulosLeidos.toList()}),
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> _enviarMarcasPendientes() async {
+    for (final ref in _marcasPendientes.toList()) {
+      final p = ref.split(':');
+      try {
+        await _client.rpc(
+          'marcar_capitulo_leido',
+          params: {'p_libro': p.first, 'p_capitulo': int.parse(p.last)},
+        );
+        _marcasPendientes.remove(ref);
+      } on Object catch (error) {
+        debugPrint('Biblia: marca pendiente sin enviar ($error)');
+        return;
+      }
+    }
+  }
+
+  /// Empieza a leer un capítulo ('capitulo', 'GEN:12') o a ver una historia
+  /// ('historia', 'eden|La creación'). El servidor mide el tiempo.
+  Future<LecturaEnCurso> empezarLectura(String tipo, String ref) async {
+    final ahora = DateTime.now();
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client
+                .rpc('empezar_lectura', params: {'p_tipo': tipo, 'p_ref': ref})
+                .timeout(const Duration(seconds: 8))
+            as Map,
+      );
+      if (data['ok'] == true) {
+        return LecturaEnCurso(
+          tipo: tipo,
+          ref: ref,
+          id: (data['id'] as num).toInt(),
+          segundos: (data['segundos'] as num?)?.toInt() ?? 25,
+          empezo: ahora,
+        );
+      }
+    } on Object catch (error) {
+      debugPrint('Lectura: sin servidor, se mide en el teléfono ($error)');
+      _goOffline();
+    }
+    return LecturaEnCurso(
+      tipo: tipo,
+      ref: ref,
+      id: null,
+      segundos: tipo == 'capitulo' ? 25 : 20,
+      empezo: ahora,
+    );
+  }
+
+  /// Termina la lectura: queda marcada y, si corresponde, da la Lámpara
+  /// (sin conexión, queda anotada y llega al reconectarse).
+  Future<PremioLectura> terminarLectura(LecturaEnCurso l) async {
+    if (l.tipo == 'capitulo') _marcarLeido(l.ref);
+    final id = l.id;
+    if (id != null) {
+      try {
+        final data = Map<String, dynamic>.from(
+          await _client.rpc('terminar_lectura', params: {'p_id': id}) as Map,
+        );
+        if (data['ok'] == true) {
+          _bibleReadToday = ((data['quedan'] as num?) ?? 0) <= 0;
+          applyTotals(data);
+          return (data['lamps_awarded'] as num?) == 1
+              ? PremioLectura.lampara
+              : PremioLectura.ninguno;
+        }
+        return PremioLectura.ninguno;
+      } on Object catch (error) {
+        debugPrint('Lectura: se termina sin conexión ($error)');
+      }
+    }
+    if (l.tipo == 'capitulo') _marcasPendientes.add(l.ref);
+    return readBibleChapter(openedAt: l.empezo);
+  }
+
+  /// Al empezar una partida: ¿aparece una lamparita? Lo decide el servidor
+  /// (sin conexión, no).
+  Future<bool> sortearLampara(int playId) async {
+    if (playId < 0) return false;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client
+                .rpc('sortear_lampara', params: {'p_play_id': playId})
+                .timeout(const Duration(seconds: 6))
+            as Map,
+      );
+      return data['lampara'] == true;
+    } on Object catch (error) {
+      debugPrint('Lamparita: sin sorteo ($error)');
+      return false;
+    }
+  }
+
   /// Le da una espiga a la ovejita. Devuelve un mensaje si no se pudo.
   Future<String?> feedMascot() async {
     final current = _mascot;
@@ -957,6 +1122,7 @@ class AppState extends ChangeNotifier {
             : AppStage.onboarding,
       );
       unawaited(loadWallet());
+      unawaited(cargarCapitulosLeidos());
       unawaited(_countPending().then((_) => syncPending()));
     } catch (_) {
       await _enterOffline(user.id);
@@ -982,6 +1148,8 @@ class AppState extends ChangeNotifier {
     _lamparas.restaurar(saved?['lamparas']);
     final acc = saved?['accesorios'];
     if (acc is Map) _applyAccessories(Map<String, dynamic>.from(acc));
+    final leidos = saved?['leidos'];
+    if (leidos is List) _capitulosLeidos = leidos.cast<String>().toSet();
     final mg = saved?['minijuegos'];
     if (mg is Map) _applyMinigames(Map<String, dynamic>.from(mg));
     await _countPending();

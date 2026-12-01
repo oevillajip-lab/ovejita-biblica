@@ -34,7 +34,7 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
   Historia? _h;
   bool _done = false;
   PremioLectura _premio = PremioLectura.ninguno;
-  DateTime _openedAt = DateTime.now();
+  LecturaEnCurso? _lectura;
 
   @override
   void initState() {
@@ -56,16 +56,29 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
         acc += z.stops.length;
         if (acc > done) break;
       }
+      // Siempre de donde va: primero las que no vio de la zona actual,
+      // después las que no vio de las zonas anteriores, y si ya vio todas,
+      // cualquiera de las zonas a las que llegó.
+      final zonas = [
+        for (final z in map.zones)
+          if (reached.contains(z.id)) z.id,
+      ].reversed.toList();
+      Historia? elegida;
+      for (final z in zonas) {
+        final nuevas = StoryCatalog.ofZone(z)
+            .where((h) => !StoryCatalog.vista(h))
+            .toList();
+        if (nuevas.isNotEmpty) {
+          elegida = nuevas.first;
+          break;
+        }
+      }
       final pool = StoryCatalog.all
           .where((h) => reached.contains(h.zona))
           .toList();
-      final list = pool.isEmpty ? StoryCatalog.all : pool;
-      if (list.isEmpty) {
-        // Todavía no hay historias en el teléfono (sin conexión la primera
-        // vez): vuelve atrás en lugar de quedarse en blanco.
-        Navigator.of(context).maybePop();
-        return;
-      }
+      final list = elegida != null
+          ? [elegida]
+          : (pool.isEmpty ? StoryCatalog.all : pool);
       _mostrar(list[math.Random().nextInt(list.length)]);
     });
   }
@@ -81,9 +94,15 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
     }
     // Lo que ya vio queda en el álbum (la historia y sus personajes).
     unawaited(StoryCatalog.markSeen(h));
+    // Para ganar la Lámpara: el servidor mide que la haya mirado.
+    final lectura = widget.reward
+        ? await AppScope.of(context)
+              .empezarLectura('historia', '${h.zona}|${h.titulo}')
+        : null;
+    if (!mounted) return;
     setState(() {
       _h = h;
-      _openedAt = DateTime.now();
+      _lectura = lectura;
     });
   }
 
@@ -92,8 +111,9 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
     if (h != null) await avisarPersonajesNuevos(context, h);
     if (!mounted) return;
     var premio = PremioLectura.ninguno;
-    if (widget.reward) {
-      premio = await AppScope.of(context).readBibleChapter(openedAt: _openedAt);
+    final lectura = _lectura;
+    if (widget.reward && lectura != null) {
+      premio = await AppScope.of(context).terminarLectura(lectura);
     }
     if (mounted) {
       setState(() {

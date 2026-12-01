@@ -33,6 +33,7 @@ class _BibleScreenState extends State<BibleScreen> {
 
   Future<void> _pickChapter(BibleBook book) async {
     if (book.chapters == 1) return _openChapter(book, 1);
+    final leidos = AppScope.of(context).capitulosLeidos;
     final chosen = await showModalBottomSheet<int>(
       context: context,
       backgroundColor: Colors.white,
@@ -48,7 +49,8 @@ class _BibleScreenState extends State<BibleScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  book.name,
+                  '${book.name} · ${_leidosDe(book, leidos)}/${book.chapters} '
+                  'leídos',
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -65,23 +67,44 @@ class _BibleScreenState extends State<BibleScreen> {
                   shrinkWrap: true,
                   children: [
                     for (var c = 1; c <= book.chapters; c++)
+                      // Leído: verde con tilde, como guía de lo que falta.
                       Material(
-                        color: const Color(0xFFFBF6EA),
+                        color: leidos.contains('${book.id}:$c')
+                            ? const Color(0xFFE3F4E8)
+                            : const Color(0xFFFBF6EA),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: AppColors.goldSoft),
+                          side: BorderSide(
+                            color: leidos.contains('${book.id}:$c')
+                                ? AppColors.success
+                                : AppColors.goldSoft,
+                          ),
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(10),
                           onTap: () => Navigator.pop(context, c),
-                          child: Center(
-                            child: Text(
-                              '$c',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                          child: Stack(
+                            children: [
+                              Center(
+                                child: Text(
+                                  '$c',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
                               ),
-                            ),
+                              if (leidos.contains('${book.id}:$c'))
+                                const Positioned(
+                                  right: 2,
+                                  top: 2,
+                                  child: Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 13,
+                                    color: AppColors.success,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
@@ -96,6 +119,10 @@ class _BibleScreenState extends State<BibleScreen> {
     if (chosen != null && mounted) _openChapter(book, chosen);
   }
 
+  /// Capítulos leídos de un libro.
+  static int _leidosDe(BibleBook b, Set<String> leidos) =>
+      leidos.where((r) => r.startsWith('${b.id}:')).length;
+
   Future<void> _continueReading(String last) async {
     final parts = last.split(':');
     final book = await _repo.book(parts.first);
@@ -108,6 +135,7 @@ class _BibleScreenState extends State<BibleScreen> {
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     final prefs = AppScope.of(context).preferences;
+    final leidos = AppScope.of(context).capitulosLeidos;
     return Scaffold(
       body: AppBackground(
         showHills: false,
@@ -199,10 +227,15 @@ class _BibleScreenState extends State<BibleScreen> {
                                               ),
                                             ),
                                             Text(
-                                              '${b.chapters}',
-                                              style: const TextStyle(
+                                              '${_leidosDe(b, leidos)}/${b.chapters}',
+                                              style: TextStyle(
                                                 fontSize: 12,
-                                                color: AppColors.textSecondary,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    _leidosDe(b, leidos) ==
+                                                        b.chapters
+                                                    ? AppColors.success
+                                                    : AppColors.textSecondary,
                                               ),
                                             ),
                                           ],

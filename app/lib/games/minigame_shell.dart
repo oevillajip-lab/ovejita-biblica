@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/ui/game_dialog.dart';
@@ -16,12 +18,23 @@ import '../features/mascot/mascot_avatar.dart';
 import '../features/stop_games/games/game_common.dart';
 import '../core/ui/aviso_conexion.dart';
 import '../core/mascot/reacciones.dart';
+import '../core/sound/sonidos.dart';
 
 enum _Stage { ready, starting, playing, result }
 
 /// Datos de una partida de un minijuego con niveles.
 class GameRun {
-  GameRun({required this.level, required this.upgrades, required this.finish});
+  GameRun({
+    required this.level,
+    required this.upgrades,
+    required this.finish,
+    this.lampara = false,
+  });
+
+  /// El servidor sorteó una lamparita para esta partida. Los juegos que la
+  /// muestran adentro (honda, rebaño) la esconden y avisan si la atrapó;
+  /// en los demás aparece al final.
+  final bool lampara;
 
   /// Nivel en el que empieza (guardado en el servidor).
   final int level;
@@ -72,9 +85,13 @@ class MinigameShell extends StatefulWidget {
   State<MinigameShell> createState() => _MinigameShellState();
 }
 
+/// Juegos que esconden la lamparita adentro (hay que atraparla).
+const _juegosConLampara = {'honda', 'rebano'};
+
 class _MinigameShellState extends State<MinigameShell> {
   _Stage _stage = _Stage.ready;
   int? _playId;
+  bool _lampara = false;
   int _round = 0;
   int _stars = 0;
   Map<String, dynamic>? _reward;
@@ -89,8 +106,12 @@ class _MinigameShellState extends State<MinigameShell> {
       showPlayError(context, play.error!);
       return;
     }
+    // ¿Aparece una lamparita en esta partida? Lo decide el servidor.
+    final lampara = await AppScope.of(context).sortearLampara(play.playId!);
+    if (!mounted) return;
     setState(() {
       _playId = play.playId;
+      _lampara = lampara;
       _round++;
       _stage = _Stage.playing;
     });
@@ -109,6 +130,7 @@ class _MinigameShellState extends State<MinigameShell> {
       _saving = true;
       _reward = null;
     });
+    unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
     final data = await app.finishMinigame2(
@@ -118,13 +140,19 @@ class _MinigameShellState extends State<MinigameShell> {
       level: level,
       espigas: espigas,
       talentos: talentos,
-      lamps: lamps,
+      // Los juegos sin lamparita adentro la reciben igual al final.
+      lamps: _juegosConLampara.contains(widget.gameId)
+          ? lamps
+          : (_lampara ? 1 : 0),
     );
     if (!mounted) return;
     setState(() {
       _reward = data;
       _saving = false;
     });
+    if (((data?['lamps_awarded'] as num?) ?? 0) > 0) {
+      unawaited(Sonidos.instance.tocar('lampara'));
+    }
     if (app.level.level > before) await showLevelUp(context, app.level.level);
   }
 
@@ -135,6 +163,7 @@ class _MinigameShellState extends State<MinigameShell> {
       _saving = true;
       _reward = null;
     });
+    unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
     final data = await app.finishMinigame(_playId!, stars);
@@ -143,6 +172,9 @@ class _MinigameShellState extends State<MinigameShell> {
       _reward = data;
       _saving = false;
     });
+    if (((data?['lamps_awarded'] as num?) ?? 0) > 0) {
+      unawaited(Sonidos.instance.tocar('lampara'));
+    }
     if (app.level.level > before) await showLevelUp(context, app.level.level);
   }
 
@@ -169,6 +201,7 @@ class _MinigameShellState extends State<MinigameShell> {
                               level: app.minigameLevel(widget.gameId!),
                               upgrades: app.minigameUpgrades(widget.gameId!),
                               finish: _finishedRun,
+                              lampara: _lampara,
                             ),
                           )
                         : widget.builder!(context, _finished),

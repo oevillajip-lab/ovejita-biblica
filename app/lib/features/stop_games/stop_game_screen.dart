@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_dialog.dart';
@@ -38,6 +40,7 @@ import '../../core/content/juegos_datos.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
 import '../../core/mascot/reacciones.dart';
+import '../../core/sound/sonidos.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -182,6 +185,9 @@ class _StopGameScreenState extends State<StopGameScreen> {
       showPlayError(context, play.error!);
       return;
     }
+    // ¿Aparece una lamparita? La sortea el servidor y la entrega al
+    // terminar la parada (se ve en el resultado).
+    unawaited(app.sortearLampara(play.playId!));
     setState(() {
       _playId = play.playId;
       _plan = _makePlan(app.ageGroup);
@@ -209,6 +215,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
       _stars = stars;
       _saving = true;
     });
+    unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
     final data = await app.completeStop(_playId!, widget.globalIndex, stars);
@@ -217,6 +224,9 @@ class _StopGameScreenState extends State<StopGameScreen> {
       _reward = data;
       _saving = false;
     });
+    if (((data?['lamps_awarded'] as num?) ?? 0) > 0) {
+      unawaited(Sonidos.instance.tocar('lampara'));
+    }
     final won = (data?['accessories_won'] as List?)?.length ?? 0;
     if (won > 0) {
       showGameToast(
@@ -938,6 +948,7 @@ class _Result extends StatelessWidget {
                           steps: n('steps_awarded'),
                           espigas: n('espigas_awarded'),
                           talentos: n('talentos_awarded'),
+                          lamps: n('lamps_awarded'),
                           alignment: MainAxisAlignment.center,
                           size: 22,
                         ),

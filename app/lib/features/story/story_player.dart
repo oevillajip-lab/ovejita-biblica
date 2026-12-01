@@ -196,11 +196,14 @@ class _StoryPlayerState extends State<StoryPlayer> {
               ),
               // Ovi cuenta la historia asomándose desde el costado derecho,
               // en el espacio libre entre el globito y los personajes.
+              // El recuadro tiene el alto de la ovejita entera (ladeada), así
+              // no se le corta la cabeza; solo se recorta el costado por
+              // donde entra.
               Positioned(
                 right: 0,
-                top: box.maxHeight * 0.30,
-                width: 120,
-                height: 140,
+                top: box.maxHeight * 0.24,
+                width: 140,
+                height: 215,
                 child: ClipRect(
                   child: AnimatedSlide(
                     duration: const Duration(milliseconds: 450),

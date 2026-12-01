@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -10,6 +12,8 @@ import 'game_common.dart';
 import 'game_kit.dart';
 import 'rig_puppet.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/content/juegos_datos.dart';
+import '../../../core/sound/sonidos.dart';
 
 const _dir = 'assets/juegos/honda';
 
@@ -28,7 +32,12 @@ class HondaGame extends StatefulWidget {
     this.startLevel = 1,
     this.stoneTier = 0,
     this.onRun,
+    this.lampara = false,
   });
+
+  /// El servidor sorteó una lamparita para esta partida: se esconde en una
+  /// roca y, si la atrapa, se suma.
+  final bool lampara;
 
   /// Nivel en el que empieza (minijuego con niveles sin fin).
   final int startLevel;
@@ -51,15 +60,24 @@ class HondaGame extends StatefulWidget {
 }
 
 class _Brick {
-  _Brick(this.rect, this.mat, this.hits, {this.heart = false}) : maxHits = hits;
+  _Brick(
+    this.rect,
+    this.mat,
+    this.hits, {
+    this.heart = false,
+    this.lampara = false,
+  }) : maxHits = hits;
   final Rect rect;
   final String mat;
   final int maxHits;
   int hits;
+
+  /// Esconde un corazón o una lamparita: se ven encima del bloque, con su
+  /// forma real (sin estirarse al ancho del ladrillo).
   final bool heart;
+  final bool lampara;
 
   String get image {
-    if (heart) return 'bloque-corazon';
     if (mat == 'bronce') return 'bloque-bronce-agrietado';
     return hits < maxHits ? 'bloque-$mat-agrietado' : 'bloque-$mat-entero';
   }
@@ -83,7 +101,7 @@ class _Bit {
   double size, spin, angle = 0, life, age = 0;
   final double gravity, grow;
 
-  /// 'espiga' o 'corazon' si se puede atrapar.
+  /// 'espiga', 'corazon' o 'lampara' si se puede atrapar.
   final String? prize;
 }
 
@@ -106,6 +124,8 @@ class _HondaGameState extends State<HondaGame>
   double get _stoneK => 1 + 0.22 * widget.stoneTier;
   int _hearts = 3;
   int _wins = 0;
+  bool _lamparaPuesta = false;
+  bool _lamparaAtrapada = false;
   int _espigas = 0;
   double _clock = 0;
   String? _banner;
@@ -208,7 +228,20 @@ class _HondaGameState extends State<HondaGame>
         if (keep) cells.add((r, c));
       }
     }
-    final heartAt = _rnd.nextInt(cells.length);
+    // Corazones al azar entre el mínimo y el máximo de juegos.json, y la
+    // lamparita (si salió en el sorteo) en otra roca del primer nivel.
+    final rango = JuegosDatos.numeros('honda.corazones');
+    final minimo = rango.isNotEmpty ? rango.first : 1;
+    final maximo = rango.length > 1 ? rango[1] : minimo;
+    final cuantos = (minimo + _rnd.nextInt(math.max(1, maximo - minimo + 1)))
+        .clamp(0, cells.length);
+    final orden = [for (var i = 0; i < cells.length; i++) i]..shuffle(_rnd);
+    final corazones = orden.take(cuantos).toSet();
+    int? lamparaEn;
+    if (widget.lampara && !_lamparaPuesta && orden.length > cuantos) {
+      lamparaEn = orden[cuantos];
+      _lamparaPuesta = true;
+    }
     for (var i = 0; i < cells.length; i++) {
       final (r, c) = cells[i];
       final mat = mats[r % mats.length];
@@ -217,7 +250,8 @@ class _HondaGameState extends State<HondaGame>
           Rect.fromLTWH(c * bw + 2, top + r * (bh + 3), bw - 4, bh),
           mat,
           widget.level == 0 ? 1 : hitsFor[mat]!,
-          heart: i == heartAt,
+          heart: corazones.contains(i),
+          lampara: i == lamparaEn,
         ),
       );
     }
@@ -259,6 +293,7 @@ class _HondaGameState extends State<HondaGame>
     _cool = (0.42 - widget.stoneTier * 0.04).clamp(0.22, 0.42);
     _pull = 1;
     _stones.add(Offset(_ovi * _w, _slingY - 10));
+    unawaited(Sonidos.instance.tocar('lanzar'));
   }
 
   void _tick(Duration now) {
@@ -335,6 +370,7 @@ class _HondaGameState extends State<HondaGame>
   }
 
   void _breakBrick(_Brick b) {
+    unawaited(Sonidos.instance.tocar('romper'));
     final c = b.rect.center;
     final roto = b.mat == 'bronce'
         ? 'bloque-bronce-agrietado'
@@ -366,7 +402,19 @@ class _HondaGameState extends State<HondaGame>
       );
     }
     _puff(c, 1);
-    if (b.heart) {
+    if (b.lampara) {
+      _bits.add(
+        _Bit(
+          _lamparaImg,
+          c,
+          const Offset(0, 60),
+          b.rect.height * 1.3,
+          gravity: 160,
+          life: 6,
+          prize: 'lampara',
+        ),
+      );
+    } else if (b.heart) {
       _bits.add(
         _Bit(
           'premio-corazon',
@@ -408,6 +456,7 @@ class _HondaGameState extends State<HondaGame>
   }
 
   void _hitGoliat(Offset p) {
+    unawaited(Sonidos.instance.tocar('golpe'));
     _gHp -= _damage;
     _puff(p, 0.8);
     _gT = 0;
@@ -532,8 +581,15 @@ class _HondaGameState extends State<HondaGame>
       b.angle += b.spin * dt;
       b.size *= 1 + b.grow * dt;
       if (b.prize != null && catchRect.contains(b.pos)) {
+        unawaited(
+          Sonidos.instance.tocar(b.prize == 'lampara' ? 'lampara' : 'premio'),
+        );
         if (b.prize == 'corazon') {
           _hearts = math.min(3, _hearts + 1);
+        } else if (b.prize == 'lampara') {
+          _lamparaAtrapada = true;
+          _banner = '¡Una lamparita!';
+          _bannerT = 1.5;
         } else {
           _espigas++;
         }
@@ -573,12 +629,19 @@ class _HondaGameState extends State<HondaGame>
           level: reached,
           espigas: _espigas,
           talentos: _wins,
+          lamps: _lamparaAtrapada ? 1 : 0,
         );
       } else {
         widget.onFinish(stars);
       }
     });
   }
+
+  /// Dibujo de la lamparita (el mismo de los demás juegos).
+  static const _lamparaImg = 'assets/juegos/objetos/lampara.png';
+
+  Widget _asset(String clave) =>
+      Image(image: Recursos.instance.imagen(clave), fit: BoxFit.contain);
 
   Widget _img(
     String name, {
@@ -775,7 +838,19 @@ class _HondaGameState extends State<HondaGame>
                       for (final b in _bricks)
                         Positioned.fromRect(
                           rect: b.rect,
-                          child: _img(b.image, fit: BoxFit.fill),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              _img(b.image, fit: BoxFit.fill),
+                              if (b.heart || b.lampara)
+                                Padding(
+                                  padding: EdgeInsets.all(b.rect.height * 0.1),
+                                  child: b.lampara
+                                      ? _asset(_lamparaImg)
+                                      : _img('premio-corazon'),
+                                ),
+                            ],
+                          ),
                         ),
                       _goliat(lib),
                       for (final b in [..._bits, ..._rocks])
@@ -790,7 +865,9 @@ class _HondaGameState extends State<HondaGame>
                                 : (1 - b.age / b.life).clamp(0.0, 1.0),
                             child: Transform.rotate(
                               angle: b.angle,
-                              child: _img(b.img),
+                              child: b.prize == 'lampara'
+                                  ? _asset(b.img)
+                                  : _img(b.img),
                             ),
                           ),
                         ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'app_button.dart';
+import '../sound/sonidos.dart';
 
 /// Ventana con el diseño del juego (colorida para niños, blanca y dorada
 /// para mayores). Devuelve true si se tocó el botón principal.
@@ -17,6 +18,7 @@ Future<bool> showGameDialog(
   String? cancelLabel,
   Color? confirmColor,
 }) async {
+  unawaited(Sonidos.instance.tocar('abrir'));
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => _GameDialog(

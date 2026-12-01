@@ -1,5 +1,5 @@
 {
- "_ayuda": "Qué dibujos usa cada juego (nombres de archivo sin extensión, en contenido/recursos/assets/juegos/...). Para sumar uno: subir la imagen y agregar el nombre acá. Los tamaños de las imágenes los lee el juego solo. 'escenas_para_armar': por zona, título, fondo y cada personaje con su lugar (x, y de 0 a 1).",
+ "_ayuda": "Qué dibujos usa cada juego (nombres de archivo sin extensión, en contenido/recursos/assets/juegos/...). Para sumar uno: subir la imagen y agregar el nombre acá. Los tamaños de las imágenes los lee el juego solo. 'escenas_para_armar': por zona, título, fondo y cada personaje con su lugar (x, y de 0 a 1). 'honda': corazones = [mínimo, máximo] por nivel (sale un número al azar entre los dos).",
  "encuentra": {
   "escondites": [
    "arbusto",
@@ -250,5 +250,11 @@
     ]
    ]
   }
+ },
+ "honda": {
+  "corazones": [
+   1,
+   3
+  ]
  }
 }
