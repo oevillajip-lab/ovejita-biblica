@@ -318,7 +318,13 @@ class _HondaGameState extends State<HondaGame>
     }
     _ovi += (_oviTarget - _ovi) * math.min(1, dt * 9);
     _oviVel = (_ovi - prev) / dt;
-    if (_oviVel.abs() > 0.05) _walk += dt * 14;
+    if (_oviVel.abs() > 0.05) {
+      final tranco = (_walk / (2 * math.pi)).floor();
+      _walk += dt * 14;
+      if ((_walk / (2 * math.pi)).floor() != tranco) {
+        unawaited(Sonidos.instance.tocar('pasos'));
+      }
+    }
 
     _tickStone(dt);
     if (!_over) _tickGoliat(dt);

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/sound/musica.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
@@ -21,6 +24,20 @@ class _BibleScreenState extends State<BibleScreen> {
   final _repo = BibleRepository();
   late final Future<List<BibleBook>> _books = _repo.books();
   bool _newTestament = false;
+
+  // En la Biblia suena la música de las historias; al salir vuelve la de
+  // fondo.
+  @override
+  void initState() {
+    super.initState();
+    unawaited(Musica.instance.entrar('historia'));
+  }
+
+  @override
+  void dispose() {
+    unawaited(Musica.instance.volverAlFondo());
+    super.dispose();
+  }
 
   void _openChapter(BibleBook book, int chapter) {
     Navigator.of(context).push(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -7,6 +8,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
 
@@ -150,6 +152,7 @@ class _SaltaGameState extends State<SaltaGame>
         if ((p.x - _x).abs() < w && prev >= p.y && _y <= p.y) {
           _y = p.y;
           _vy = (p.kind == 'resorte' ? 2.2 : 1.3) * math.sqrt(_diff);
+          unawaited(Sonidos.instance.tocar('salto'));
           if (p.kind == 'gris') p.broken = true;
           break;
         }

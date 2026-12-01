@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import 'rig_puppet.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/sound/sonidos.dart';
 
 const _dir = 'assets/juegos/lado';
 
@@ -24,6 +26,7 @@ class SideSheep extends StatefulWidget {
     this.pose = SidePose.run,
     this.faceRight = true,
     this.happy = false,
+    this.conSonido = true,
   });
 
   final String characterId;
@@ -34,12 +37,34 @@ class SideSheep extends StatefulWidget {
   final bool faceRight;
   final bool happy;
 
+  /// Suenan sus patitas y sus saltos (la ovejita del jugador).
+  final bool conSonido;
+
   @override
   State<SideSheep> createState() => _SideSheepState();
 }
 
 class _SideSheepState extends State<SideSheep> {
   RigLibrary? _lib = RigLibrary.ready(_dir);
+
+  /// Trancos por segundo al correr (el mismo paso del dibujo).
+  static const _trancos = 2.4;
+
+  /// Sonidos de la ovejita: las patitas en cada tranco mientras corre y el
+  /// salto al despegar del suelo.
+  @override
+  void didUpdateWidget(SideSheep old) {
+    super.didUpdateWidget(old);
+    if (!widget.conSonido) return;
+    final ahora = widget.pose, antes = old.pose;
+    if (ahora == SidePose.run &&
+        antes == SidePose.run &&
+        (widget.t * _trancos).floor() != (old.t * _trancos).floor()) {
+      unawaited(Sonidos.instance.tocar('pasos'));
+    } else if (ahora == SidePose.jump && antes != SidePose.jump) {
+      unawaited(Sonidos.instance.tocar('salto'));
+    }
+  }
 
   @override
   void initState() {
@@ -87,7 +112,7 @@ class _SideSheepState extends State<SideSheep> {
     const tau = 2 * math.pi;
 
     // Paso: 2,4 trancos por segundo.
-    final stride = t * 2.4 * tau;
+    final stride = t * _trancos * tau;
     // Dos pisadas por tranco: el cuerpo sube y baja dos veces.
     final footfall = math.sin(stride * 2).abs();
     final bob = run ? -footfall * 20 : 0.0;

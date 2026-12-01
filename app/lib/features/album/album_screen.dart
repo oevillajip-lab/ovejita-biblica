@@ -415,7 +415,6 @@ class _AlbumScreenState extends State<AlbumScreen> {
 
   void _verFichas(List<_Ficha> fichas, int inicial, _Estilo estilo, int tab) {
     if (fichas.isEmpty) return;
-    unawaited(Sonidos.instance.tocar('abrir'));
     showDialog<void>(
       context: context,
       builder: (_) => _VisorFichas(
