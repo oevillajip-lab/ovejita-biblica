@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
+import 'game_kit.dart';
 
 /// Todos los dibujos de los juegos que sirven para cartas de memoria.
 /// Se leen de la lista de archivos del servidor y de la app, así un dibujo
@@ -31,6 +32,8 @@ class MemoriaGame extends StatefulWidget {
     required this.onFinish,
     this.pictures,
     this.prompt = 'Encuentra las parejas',
+    this.semilla,
+    this.onDesafio,
   });
 
   /// Cantidad de parejas (3 = 6 cartas).
@@ -42,12 +45,21 @@ class MemoriaGame extends StatefulWidget {
   final List<String>? pictures;
   final String prompt;
 
+  /// Desafío: las mismas cartas en el mismo orden para los dos jugadores.
+  final int? semilla;
+
+  /// Desafío: al terminar se manda el tiempo (gana el más rápido).
+  final DesafioTerminado? onDesafio;
+
   @override
   State<MemoriaGame> createState() => _MemoriaGameState();
 }
 
 class _MemoriaGameState extends State<MemoriaGame> {
-  final _rnd = math.Random();
+  late final _rnd = math.Random(widget.semilla);
+
+  /// Tiempo de juego desde que se reparten las cartas.
+  final _reloj = Stopwatch();
   List<String>? _cards;
   final Set<int> _matched = {};
   final List<int> _open = [];
@@ -73,6 +85,7 @@ class _MemoriaGameState extends State<MemoriaGame> {
     final chosen = pool.take(widget.pairs).toList();
     if (!mounted) return;
     setState(() => _cards = [...chosen, ...chosen]..shuffle(_rnd));
+    _reloj.start();
   }
 
   Future<void> _flip(int i) async {
@@ -104,6 +117,19 @@ class _MemoriaGameState extends State<MemoriaGame> {
   void _end({required bool allFound}) {
     if (_over) return;
     _over = true;
+    _reloj.stop();
+    final desafio = widget.onDesafio;
+    if (desafio != null) {
+      final marca = MarcaDesafio(
+        ms: _reloj.elapsedMilliseconds,
+        extra: _moves,
+        completo: allFound,
+      );
+      Future.delayed(const Duration(milliseconds: 700), () {
+        if (mounted) desafio(marca);
+      });
+      return;
+    }
     final found = _matched.length ~/ 2;
     int stars;
     if (allFound) {

@@ -193,8 +193,10 @@ class _SaltaGameState extends State<SaltaGame>
         it.got = true;
         if (it.kind == 'datiles') {
           _espigas++;
+          unawaited(Sonidos.instance.tocar('espiga'));
         } else {
           _talentos++;
+          unawaited(Sonidos.instance.tocar('moneda'));
         }
       }
     }

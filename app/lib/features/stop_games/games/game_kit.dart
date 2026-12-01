@@ -32,6 +32,32 @@ typedef RunFinished = void Function(
   int lamps,
 });
 
+/// Marca de una partida de desafío: tiempo de juego en milisegundos (sin
+/// pausas), puntos (honda), [extra] (líneas en bloques, piedras en la honda)
+/// y si llegó al final (laberinto y memoria).
+class MarcaDesafio {
+  const MarcaDesafio({
+    required this.ms,
+    this.puntos = 0,
+    this.extra = 0,
+    this.completo = true,
+  });
+
+  final int ms;
+  final int puntos;
+  final int extra;
+  final bool completo;
+}
+
+/// Termina una partida de desafío con su marca.
+typedef DesafioTerminado = void Function(MarcaDesafio marca);
+
+/// Reloj «m:ss» para los contadores.
+String relojTexto(double segundos) {
+  final s = segundos.floor().clamp(0, 359999);
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
 /// Multiplicador de dificultad por edad (niños más lento) y por nivel, con
 /// tope para que nunca sea imposible.
 double difficulty(int ageLevel, int level) {
@@ -489,4 +515,41 @@ class _HoldButtonState extends State<HoldButton> {
       ),
     );
   }
+}
+
+/// Globito corto encima de un personaje o de un peligro («¡OH!», «¡!»),
+/// con los mismos colores de los carteles del juego. [latido] de 0 a 1
+/// lo agranda un poco para llamar la atención.
+class Globito extends StatelessWidget {
+  const Globito(this.texto, {super.key, this.tamano = 20, this.latido = 0});
+
+  final String texto;
+  final double tamano;
+  final double latido;
+
+  @override
+  Widget build(BuildContext context) => Transform.scale(
+    scale: 1 + 0.12 * latido,
+    child: Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: tamano * 0.4,
+        vertical: tamano * 0.12,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xEEFFFBF0),
+        borderRadius: BorderRadius.circular(tamano),
+        border: Border.all(color: const Color(0xFF5D4037), width: 2.5),
+      ),
+      child: Text(
+        texto,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: tamano,
+          fontWeight: FontWeight.w900,
+          color: const Color(0xFFC62828),
+          height: 1.1,
+        ),
+      ),
+    ),
+  );
 }

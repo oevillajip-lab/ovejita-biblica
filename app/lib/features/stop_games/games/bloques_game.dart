@@ -19,6 +19,9 @@ class BloquesGame extends StatefulWidget {
     this.startLevel = 1,
     this.onRun,
     this.showIntro = false,
+    this.semilla,
+    this.onDesafio,
+    this.maxSegundos = 900,
   });
 
   /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
@@ -27,6 +30,16 @@ class BloquesGame extends StatefulWidget {
   final int startLevel;
   final RunFinished? onRun;
   final bool showIntro;
+
+  /// Desafío: las mismas piezas para los dos jugadores.
+  final int? semilla;
+
+  /// Desafío: gana quien aguanta más (sin meta ni minuto); al perder se
+  /// manda la marca (tiempo y líneas).
+  final DesafioTerminado? onDesafio;
+
+  /// Tope de tiempo en un desafío.
+  final int maxSegundos;
 
   @override
   State<BloquesGame> createState() => _BloquesGameState();
@@ -64,8 +77,9 @@ class _BloquesGameState extends State<BloquesGame> {
   // Partida de 1 minuto: desde el segundo 20 las piezas caen cada vez más
   // rápido.
   late final int _goal = math.min(10, 2 + _lvl ~/ 2 + widget.level);
-  static const _seconds = 60;
-  final _rnd = math.Random();
+  bool get _desafio => widget.onDesafio != null;
+  int get _seconds => _desafio ? widget.maxSegundos : 60;
+  late final _rnd = math.Random(widget.semilla);
   List<(int, int)> _piece = const [];
   int _color = 0, _px = 0, _py = 0, _lines = 0;
   double _elapsed = 0, _acc = 0;
@@ -153,7 +167,7 @@ class _BloquesGameState extends State<BloquesGame> {
     }
     if (cleared > 0) _flashRows = 8;
     _lines += cleared;
-    if (_lines >= _goal) return _end();
+    if (!_desafio && _lines >= _goal) return _end();
     _spawn();
   }
 
@@ -194,9 +208,13 @@ class _BloquesGameState extends State<BloquesGame> {
     final r = _lines / _goal;
     final stars = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
     setState(() {});
+    final marca = MarcaDesafio(ms: (_elapsed * 1000).round(), extra: _lines);
     Future.delayed(const Duration(milliseconds: 900), () {
       if (!mounted) return;
-      if (widget.onRun != null) {
+      final desafio = widget.onDesafio;
+      if (desafio != null) {
+        desafio(marca);
+      } else if (widget.onRun != null) {
         widget.onRun!(
           stars,
           level: r >= 1 ? _lvl + 1 : _lvl,
@@ -270,20 +288,22 @@ class _BloquesGameState extends State<BloquesGame> {
                 children: [
                   HudChip(
                     icon: spr('lab-pared'),
-                    text: '$_lines/$_goal',
+                    text: _desafio ? '$_lines' : '$_lines/$_goal',
                     width: 90,
                   ),
                   const Spacer(),
-                  HudChip(
-                    icon: const Icon(Icons.flag_rounded, size: 20),
-                    text: '$_lvl',
-                    width: 64,
-                  ),
-                  const SizedBox(width: 6),
+                  if (!_desafio) ...[
+                    HudChip(
+                      icon: const Icon(Icons.flag_rounded, size: 20),
+                      text: '$_lvl',
+                      width: 64,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  // En un desafío se ve cuánto lleva aguantando.
                   HudChip(
                     icon: const Icon(Icons.timer_rounded, size: 20),
-                    text:
-                        '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                    text: relojTexto(_desafio ? _elapsed : left.toDouble()),
                     width: 84,
                   ),
                 ],
@@ -396,9 +416,11 @@ class _BloquesGameState extends State<BloquesGame> {
         ),
         if (_over)
           GameBanner(
-            _lines >= _goal
-                ? '¡El muro está más alto!'
-                : '¡Buen trabajo, constructor!',
+            _desafio
+                ? '¡Aguantaste ${relojTexto(_elapsed)}!'
+                : (_lines >= _goal
+                      ? '¡El muro está más alto!'
+                      : '¡Buen trabajo, constructor!'),
           ),
       ],
     );

@@ -13,7 +13,7 @@ import '../../core/ui/scene_text.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
-import 'turno_screen.dart';
+import 'mini_turno_screen.dart';
 
 /// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
 /// avisa; después crea el desafío y abre el turno (el que desafía juega
@@ -59,7 +59,7 @@ Future<bool> desafiarAmigo(
   }
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => TurnoScreen(
+      builder: (_) => pantallaDeTurno(
         desafioId: (r['id'] as num).toInt(),
         juego: juego,
         otroNombre: amigo.nombre,
@@ -133,17 +133,15 @@ Future<JuegoDesafio?> elegirJuego(
               ),
             ),
             const SizedBox(height: 16),
-            AppButton(
-              label: JuegoDesafio.trivia.nombre,
-              color: PlayfulColors.blue,
-              onPressed: () => Navigator.pop(context, JuegoDesafio.trivia),
-            ),
-            const SizedBox(height: 12),
-            AppButton(
-              label: JuegoDesafio.girar.nombre,
-              color: PlayfulColors.yellow,
-              onPressed: () => Navigator.pop(context, JuegoDesafio.girar),
-            ),
+            for (final (i, j) in JuegoDesafio.values.indexed) ...[
+              if (i > 0) const SizedBox(height: 10),
+              AppButton(
+                label: j.nombre,
+                color: PlayfulColors.cycle[i % PlayfulColors.cycle.length],
+                compact: true,
+                onPressed: () => Navigator.pop(context, j),
+              ),
+            ],
           ],
         ),
       ),
@@ -184,15 +182,13 @@ Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
   await showGameDialog(
     context,
     title: '¡Tu rival es $nombre!',
-    message:
-        'Juegas tú primero, hasta tu primer error. Después le toca a '
-        '$nombre con las mismas preguntas.',
+    message: juego.reglas,
     confirmLabel: '¡A jugar!',
   );
   if (!context.mounted) return false;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => TurnoScreen(
+      builder: (_) => pantallaDeTurno(
         desafioId: (r['id'] as num).toInt(),
         juego: juego,
         otroNombre: nombre,
@@ -317,9 +313,8 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                               : TextAlign.start,
                         ),
                         const SizedBox(height: 6),
-                        const SceneText(
-                          'Juegas tú primero, hasta tu primer error. Después '
-                          'le toca a tu amigo con las mismas preguntas.',
+                        SceneText(
+                          widget.juego.reglas,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),

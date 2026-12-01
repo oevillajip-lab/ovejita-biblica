@@ -1,7 +1,9 @@
 # Sonidos propios del juego
 
 `generar.py` compone los sonidos de arpa, lira, tambor de marco y cuerno
-(ganar, perder, subir de nivel, fanfarria, patitas y salto). Necesita Python
+(ganar, perder, subir de nivel, fanfarria, patitas y salto), el «puig» de
+las espigas y las voces de Goliat («¡OH!» y «¡Grrwaah!», con formantes de
+voz grave). Necesita Python
 con numpy y scipy:
 
 ```

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:collection';
 import 'dart:math' as math;
 
@@ -8,6 +10,7 @@ import '../../../core/app_scope.dart';
 import '../../../core/mascot/mascot_mood.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
+import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
 
 /// El laberinto: el pueblo sale de Egipto (Éxodo 14). Tocas un lugar del
@@ -20,12 +23,20 @@ class LaberintoGame extends StatefulWidget {
     required this.startLevel,
     required this.onRun,
     this.showIntro = true,
+    this.semilla,
+    this.onDesafio,
   });
 
   final int ageLevel;
   final int startLevel;
   final RunFinished onRun;
   final bool showIntro;
+
+  /// Desafío: los dos jugadores reciben el mismo laberinto.
+  final int? semilla;
+
+  /// Desafío: al terminar se manda la marca (tiempo) en lugar del premio.
+  final DesafioTerminado? onDesafio;
 
   @override
   State<LaberintoGame> createState() => _LaberintoGameState();
@@ -36,7 +47,7 @@ typedef _C = (int, int);
 class _LaberintoGameState extends State<LaberintoGame>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
-  final _rnd = math.Random();
+  late final _rnd = math.Random(widget.semilla);
   Duration _last = Duration.zero;
 
   bool _intro = true, _over = false;
@@ -241,7 +252,10 @@ class _LaberintoGameState extends State<LaberintoGame>
     if (_next == null && _held != null) _setDir(_held!, auto: false);
     final here = _cell(_ovi);
     final it = _items.remove(here);
-    if (it != null) _espigas += it == 'lab-jarra' ? 2 : 1;
+    if (it != null) {
+      _espigas += it == 'lab-jarra' ? 2 : 1;
+      unawaited(Sonidos.instance.tocar('espiga'));
+    }
     if (here == _exit) return _end(true);
 
     _closeD += _closeSpeed * dt;
@@ -264,8 +278,17 @@ class _LaberintoGameState extends State<LaberintoGame>
     _bannerT = 3;
     setState(() {});
     final stars = won ? (_hearts == 3 ? 3 : 2) : 0;
+    final marca = MarcaDesafio(
+      ms: (_clock * 1000).round(),
+      extra: _hearts,
+      completo: won,
+    );
     Future.delayed(const Duration(milliseconds: 1400), () {
-      if (mounted) {
+      if (!mounted) return;
+      final desafio = widget.onDesafio;
+      if (desafio != null) {
+        desafio(marca);
+      } else {
         widget.onRun(
           stars,
           level: won ? widget.startLevel + 1 : widget.startLevel,
@@ -319,11 +342,19 @@ class _LaberintoGameState extends State<LaberintoGame>
               const Spacer(),
               HudChip(icon: spr('lab-espiga'), text: '$_espigas'),
               const SizedBox(width: 6),
-              HudChip(
-                icon: const Icon(Icons.flag_rounded, size: 20),
-                text: '${widget.startLevel}',
-                width: 64,
-              ),
+              // En un desafío se ve el tiempo; si no, el nivel.
+              if (widget.onDesafio != null)
+                HudChip(
+                  icon: const Icon(Icons.timer_rounded, size: 20),
+                  text: relojTexto(_clock),
+                  width: 84,
+                )
+              else
+                HudChip(
+                  icon: const Icon(Icons.flag_rounded, size: 20),
+                  text: '${widget.startLevel}',
+                  width: 64,
+                ),
             ],
           ),
         ),

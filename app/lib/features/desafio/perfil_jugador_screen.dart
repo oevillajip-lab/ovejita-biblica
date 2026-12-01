@@ -12,6 +12,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
+import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
 
@@ -188,10 +189,14 @@ class _Contenido extends StatelessWidget {
     final derrotas = p['derrotas'] is Map
         ? Map<String, dynamic>.from(p['derrotas'] as Map)
         : null;
-    final vTrivia = _n(victorias['trivia']), vGirar = _n(victorias['girar']);
-    final favorito = vTrivia == vGirar
-        ? null
-        : (vTrivia > vGirar ? 'Trivia' : '¡A girar!');
+    // Donde más gana: el juego con más victorias (si no hay empate arriba).
+    final orden = [...JuegoDesafio.values]
+      ..sort((a, b) => _n(victorias[b.id]).compareTo(_n(victorias[a.id])));
+    final favorito =
+        _n(victorias[orden[0].id]) > 0 &&
+            _n(victorias[orden[0].id]) > _n(victorias[orden[1].id])
+        ? orden[0].nombre
+        : null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       children: [
@@ -285,16 +290,7 @@ class _Contenido extends StatelessWidget {
             children: [
               Text('Desafíos ganados', style: e.nombre),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Dato(titulo: 'Trivia', valor: '$vTrivia', e: e),
-                  ),
-                  Expanded(
-                    child: _Dato(titulo: '¡A girar!', valor: '$vGirar', e: e),
-                  ),
-                ],
-              ),
+              _PorJuego(cuenta: victorias, e: e),
               if (favorito != null) ...[
                 const SizedBox(height: 8),
                 Text('Donde más gana: $favorito', style: e.suave),
@@ -304,24 +300,7 @@ class _Contenido extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text('Desafíos perdidos (solo los ves tú)', style: e.suave),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _Dato(
-                        titulo: 'Trivia',
-                        valor: '${_n(derrotas['trivia'])}',
-                        e: e,
-                      ),
-                    ),
-                    Expanded(
-                      child: _Dato(
-                        titulo: '¡A girar!',
-                        valor: '${_n(derrotas['girar'])}',
-                        e: e,
-                      ),
-                    ),
-                  ],
-                ),
+                _PorJuego(cuenta: derrotas, e: e),
               ],
             ],
           ),
@@ -380,6 +359,39 @@ class _Codigo extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Cuenta por juego, de a dos por fila.
+class _PorJuego extends StatelessWidget {
+  const _PorJuego({required this.cuenta, required this.e});
+
+  final Map<String, dynamic> cuenta;
+  final EstiloDesafio e;
+
+  @override
+  Widget build(BuildContext context) {
+    const juegos = JuegoDesafio.values;
+    return Column(
+      children: [
+        for (var i = 0; i < juegos.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              children: [
+                for (final j in juegos.skip(i).take(2))
+                  Expanded(
+                    child: _Dato(
+                      titulo: j.nombre,
+                      valor: '${(cuenta[j.id] as num?)?.toInt() ?? 0}',
+                      e: e,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _Dato extends StatelessWidget {

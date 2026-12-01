@@ -33,7 +33,23 @@ class HondaGame extends StatefulWidget {
     this.stoneTier = 0,
     this.onRun,
     this.lampara = false,
+    this.semilla,
+    this.onDesafio,
+    this.datosDesafio = const {},
   });
+
+  /// Desafío: los dos jugadores reciben las mismas murallas y el mismo
+  /// Goliat.
+  final int? semilla;
+
+  /// Desafío: un minuto para sumar puntos (pedradas y Goliats vencidos);
+  /// si una roca pega, se pierden puntos y la ovejita queda aturdida un
+  /// momento, pero no se termina. Al acabar el tiempo se manda la marca.
+  final DesafioTerminado? onDesafio;
+
+  /// Puntos y tiempo del desafío (los manda el servidor): segundos, golpe,
+  /// nivel y te_pega.
+  final Map<String, dynamic> datosDesafio;
 
   /// El servidor sorteó una lamparita para esta partida: se esconde en una
   /// roca y, si la atrapa, se suma.
@@ -105,12 +121,27 @@ class _Bit {
   final String? prize;
 }
 
-enum _GAction { walk, throwRock, shield, jump, hurt, fall }
+enum _GAction { walk, throwRock, shield, jump, fall }
 
 class _HondaGameState extends State<HondaGame>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   final _rnd = math.Random();
+
+  // Con semilla en un desafío: murallas y decisiones de Goliat iguales para
+  // los dos (los efectos de polvo y escombros siguen al azar).
+  late final _rndNivel = math.Random(widget.semilla);
+  late final _rndGoliat = math.Random(
+    widget.semilla == null ? null : widget.semilla! + 1,
+  );
+
+  // Desafío.
+  bool get _desafio => widget.onDesafio != null;
+  int _dato(String k, int defecto) =>
+      (widget.datosDesafio[k] as num?)?.toInt() ?? defecto;
+  late double _restante = _dato('segundos', 60).toDouble();
+  int _puntos = 0, _tiradas = 0;
+  double _aturdida = 0;
   RigLibrary? _lib;
   Size _size = Size.zero;
   Duration _last = Duration.zero;
@@ -154,6 +185,18 @@ class _HondaGameState extends State<HondaGame>
   double _gT = 0, _gNext = 3;
   String _gFace = 'goliat-cara-enojado';
 
+  /// Parpadeo y «¡OH!» después de una pedrada (no se detiene).
+  double _gBlink = 0;
+
+  // Ritmo de Goliat (contenido/recursos/assets/juegos/juegos.json).
+  double get _gSpeed => JuegosDatos.numero('honda.goliat.velocidad', 0.26);
+  double get _gBlinkLen => JuegosDatos.numero('honda.goliat.parpadeo', 0.6);
+  double get _rockSpeed =>
+      JuegosDatos.numero('honda.goliat.roca_velocidad', 0.5) *
+      (1 +
+          JuegosDatos.numero('honda.goliat.roca_por_nivel', 0.1) *
+              (_stage - 1));
+
   double get _speedK => difficulty(widget.level, _stage);
 
   @override
@@ -185,7 +228,10 @@ class _HondaGameState extends State<HondaGame>
   double get _platY => _h * 0.2;
   double get _gH => _h * 0.2;
   double get _oviH => _h * 0.22;
-  double get _oviTop => _h - _oviH - 6;
+
+  /// Piso donde se para la ovejita (la misma plataforma de Goliat).
+  double get _pisoH => _h * 0.035;
+  double get _oviTop => _h - _pisoH - _oviH + _pisoH * 0.35;
   double get _slingY => _oviTop + _oviH * 0.27;
   Rect get _goliatRect {
     final gw = _gH * 0.7;
@@ -233,9 +279,13 @@ class _HondaGameState extends State<HondaGame>
     final rango = JuegosDatos.numeros('honda.corazones');
     final minimo = rango.isNotEmpty ? rango.first : 1;
     final maximo = rango.length > 1 ? rango[1] : minimo;
-    final cuantos = (minimo + _rnd.nextInt(math.max(1, maximo - minimo + 1)))
-        .clamp(0, cells.length);
-    final orden = [for (var i = 0; i < cells.length; i++) i]..shuffle(_rnd);
+    final cuantos =
+        (minimo + _rndNivel.nextInt(math.max(1, maximo - minimo + 1))).clamp(
+          0,
+          cells.length,
+        );
+    final orden = [for (var i = 0; i < cells.length; i++) i]
+      ..shuffle(_rndNivel);
     final corazones = orden.take(cuantos).toSet();
     int? lamparaEn;
     if (widget.lampara && !_lamparaPuesta && orden.length > cuantos) {
@@ -263,6 +313,7 @@ class _HondaGameState extends State<HondaGame>
     _gRot = 0;
     _g = _GAction.walk;
     _gFace = 'goliat-cara-enojado';
+    _gBlink = 0;
     _gNext = 2.5;
     _stones.clear();
     _warned = false;
@@ -289,7 +340,8 @@ class _HondaGameState extends State<HondaGame>
     // Una piedra a la vez: hay que alinearse y apuntar.
     if (_over || _intro || _entry < _entryLen || _cool > 0) return;
     if (_stones.isNotEmpty) return;
-    if (_g == _GAction.fall) return;
+    if (_g == _GAction.fall || _aturdida > 0) return;
+    _tiradas++;
     _cool = (0.42 - widget.stoneTier * 0.04).clamp(0.22, 0.42);
     _pull = 1;
     _stones.add(Offset(_ovi * _w, _slingY - 10));
@@ -311,9 +363,21 @@ class _HondaGameState extends State<HondaGame>
       return;
     }
 
-    // La ovejita sigue al dedo con suavidad.
+    if (_desafio) {
+      _restante -= dt;
+      _aturdida = math.max(0, _aturdida - dt);
+      if (_restante <= 0) {
+        _restante = 0;
+        _end();
+        return;
+      }
+    }
+
+    // La ovejita sigue al dedo con suavidad (aturdida, se queda quieta).
     final prev = _ovi;
-    if (_holdDir != 0) {
+    if (_aturdida > 0) {
+      _oviTarget = _ovi;
+    } else if (_holdDir != 0) {
       _oviTarget = (_ovi + _holdDir * 0.12).clamp(0.08, 0.92);
     }
     _ovi += (_oviTarget - _ovi) * math.min(1, dt * 9);
@@ -463,29 +527,45 @@ class _HondaGameState extends State<HondaGame>
 
   void _hitGoliat(Offset p) {
     unawaited(Sonidos.instance.tocar('golpe'));
+    if (_desafio) _puntos += _dato('golpe', 10);
     _gHp -= _damage;
     _puff(p, 0.8);
-    _gT = 0;
     if (_gHp <= 0) {
+      _gT = 0;
+      _gBlink = 0;
       _g = _GAction.fall;
       _gFace = 'goliat-cara-mareado';
       _banner = '¡Goliat quedó mareado!';
       _bannerT = 1.6;
       return;
     }
-    _g = _GAction.hurt;
-    _gFace = 'goliat-cara-sorpresa';
+    // No se congela: parpadea, dice «¡OH!» y sigue con lo que hacía.
+    unawaited(Sonidos.instance.tocar('oh'));
+    _gBlink = _gBlinkLen;
+    if (_g != _GAction.throwRock) _gFace = 'goliat-cara-sorpresa';
   }
 
   void _loseHeart() {
-    _hearts--;
     _flash = 1;
+    if (_desafio) {
+      // En el desafío no se pierde: menos puntos y un momento aturdida.
+      _puntos = math.max(0, _puntos - _dato('te_pega', 5));
+      _aturdida = 1;
+      return;
+    }
+    _hearts--;
     if (_hearts <= 0) _end();
   }
 
   void _tickGoliat(double dt) {
     _gT += dt;
-    final speed = 0.18 * _speedK;
+    if (_gBlink > 0) {
+      _gBlink = math.max(0, _gBlink - dt);
+      if (_gBlink == 0 && _gFace == 'goliat-cara-sorpresa') {
+        _gFace = 'goliat-cara-enojado';
+      }
+    }
+    final speed = _gSpeed * _speedK;
     switch (_g) {
       case _GAction.walk:
         _gx += _gDir * speed * dt;
@@ -496,16 +576,19 @@ class _HondaGameState extends State<HondaGame>
         }
         _gNext -= dt;
         if (_gNext <= 0) {
-          final roll = _rnd.nextDouble();
+          final roll = _rndGoliat.nextDouble();
           _g = roll < 0.45
               ? _GAction.throwRock
               : (roll < 0.7 ? _GAction.shield : _GAction.jump);
           _gT = 0;
           if (_g == _GAction.jump) _gVy = -_h * 0.55;
-          if (_g == _GAction.throwRock) _gFace = 'goliat-cara-grita';
+          if (_g == _GAction.throwRock) {
+            _gFace = 'goliat-cara-grita';
+            unawaited(Sonidos.instance.tocar('grrwaah'));
+          }
           _gNext =
               (3.2 - 0.4 * _stage - 0.3 * widget.level).clamp(1.2, 4.0) +
-              _rnd.nextDouble() * 1.5;
+              _rndGoliat.nextDouble() * 1.5;
         }
       case _GAction.throwRock:
         if (_gT > 0.55 && _gT - dt <= 0.55) {
@@ -516,7 +599,7 @@ class _HondaGameState extends State<HondaGame>
             _Bit(
               'goliat-roca',
               from,
-              dir * _h * 0.45 * _speedK,
+              dir * _h * _rockSpeed * _speedK,
               _w * 0.09,
               spin: 4,
               life: 6,
@@ -536,9 +619,6 @@ class _HondaGameState extends State<HondaGame>
           _puff(Offset(_gx * _w, _platY), 0.7);
           _backToWalk();
         }
-      case _GAction.hurt:
-        if (_gT > 0.35) _gFace = 'goliat-cara-dolor';
-        if (_gT > 0.8) _backToWalk();
       case _GAction.fall:
         // Mareado: se tambalea en su lugar con estrellitas.
         _gRot = math.sin(_gT * 5) * 0.18;
@@ -571,7 +651,7 @@ class _HondaGameState extends State<HondaGame>
   void _backToWalk() {
     _g = _GAction.walk;
     _gT = 0;
-    _gFace = 'goliat-cara-enojado';
+    _gFace = _gBlink > 0 ? 'goliat-cara-sorpresa' : 'goliat-cara-enojado';
   }
 
   void _tickBits(double dt) {
@@ -588,7 +668,11 @@ class _HondaGameState extends State<HondaGame>
       b.size *= 1 + b.grow * dt;
       if (b.prize != null && catchRect.contains(b.pos)) {
         unawaited(
-          Sonidos.instance.tocar(b.prize == 'lampara' ? 'lampara' : 'premio'),
+          Sonidos.instance.tocar(switch (b.prize) {
+            'lampara' => 'lampara',
+            'espiga' => 'espiga',
+            _ => 'premio',
+          }),
         );
         if (b.prize == 'corazon') {
           _hearts = math.min(3, _hearts + 1);
@@ -607,7 +691,11 @@ class _HondaGameState extends State<HondaGame>
 
   void _levelDone() {
     _wins++;
-    if (_stage >= _lastStage) return _end();
+    if (_desafio) {
+      _puntos += _dato('nivel', 50);
+    } else if (_stage >= _lastStage) {
+      return _end();
+    }
     _stage++;
     _buildLevel();
     _banner = _boss
@@ -620,6 +708,21 @@ class _HondaGameState extends State<HondaGame>
     if (_over) return;
     _over = true;
     _ticker.stop();
+    final desafio = widget.onDesafio;
+    if (desafio != null) {
+      _banner = '¡Tiempo! $_puntos puntos';
+      _bannerT = 3;
+      setState(() {});
+      final marca = MarcaDesafio(
+        ms: _dato('segundos', 60) * 1000,
+        puntos: _puntos,
+        extra: _tiradas,
+      );
+      Future.delayed(const Duration(milliseconds: 1600), () {
+        if (mounted) desafio(marca);
+      });
+      return;
+    }
     final stars = _hearts <= 0 ? math.min(2, _wins) : 3;
     _banner = _hearts <= 0
         ? '¡Casi! Venciste a Goliat $_wins ${_wins == 1 ? 'vez' : 'veces'}'
@@ -688,7 +791,7 @@ class _HondaGameState extends State<HondaGame>
           'cabeza': RigPose(
             img: _gFace,
             dy: bob,
-            rot: _g == _GAction.hurt ? math.sin(_gT * 30) * 0.15 : 0,
+            rot: _gBlink > 0 ? math.sin(_gBlink * 40) * 0.12 : 0,
           ),
           'brazo-izq': RigPose(rot: -swing * 0.6, dy: bob),
           'brazo-der': RigPose(rot: swing * 0.6, dy: bob),
@@ -697,14 +800,19 @@ class _HondaGameState extends State<HondaGame>
         },
       );
     }
+    // Recién golpeado: titila (como la ovejita cuando le pegan).
+    final titila = _gBlink > 0 && (_gBlink * 12).floor().isEven;
     return Positioned(
       left: gr.center.dx - _gH * 0.55,
       top: gr.top,
       width: _gH * 1.1,
       height: _gH,
-      child: Transform.rotate(
-        angle: _gRot,
-        child: Center(child: body),
+      child: Opacity(
+        opacity: titila ? 0.45 : 1,
+        child: Transform.rotate(
+          angle: _gRot,
+          child: Center(child: body),
+        ),
       ),
     );
   }
@@ -788,27 +896,44 @@ class _HondaGameState extends State<HondaGame>
           _bricks.isNotEmpty
               ? 'Flechas para moverte · botón para tirar'
               : '¡Alinéate con Goliat y tira!',
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < 3; i++)
-                Icon(
-                  i < _hearts
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: const Color(0xFFE53935),
+          trailing: _desafio
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HudChip(
+                      icon: const Icon(Icons.timer_rounded, size: 20),
+                      text: relojTexto(_restante),
+                      width: 78,
+                    ),
+                    const SizedBox(width: 6),
+                    HudChip(
+                      icon: _img('ovi-piedra', w: 20, h: 20),
+                      text: '$_puntos',
+                      width: 84,
+                    ),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Icon(
+                        i < _hearts
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: const Color(0xFFE53935),
+                      ),
+                    const SizedBox(width: 6),
+                    _img('premio-espiga', w: 22, h: 22),
+                    Text(
+                      ' $_espigas',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
-              const SizedBox(width: 6),
-              _img('premio-espiga', w: 22, h: 22),
-              Text(
-                ' $_espigas',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
         ),
         Expanded(
           child: LayoutBuilder(
@@ -859,6 +984,16 @@ class _HondaGameState extends State<HondaGame>
                           ),
                         ),
                       _goliat(lib),
+                      if (_gBlink > 0)
+                        Positioned(
+                          left: _goliatRect.right - _gH * 0.05,
+                          top: _goliatRect.top - _gH * 0.12,
+                          child: Globito(
+                            '¡OH!',
+                            tamano: _gH * 0.13,
+                            latido: _gBlink / _gBlinkLen,
+                          ),
+                        ),
                       for (final b in [..._bits, ..._rocks])
                         Positioned(
                           left: b.pos.dx - b.size / 2,
@@ -877,6 +1012,14 @@ class _HondaGameState extends State<HondaGame>
                             ),
                           ),
                         ),
+                      // Piso de la ovejita, de lado a lado.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: _pisoH,
+                        child: _img('plataforma', fit: BoxFit.fill),
+                      ),
                       _oviBack(lib),
                       for (final st in _stones)
                         Positioned(

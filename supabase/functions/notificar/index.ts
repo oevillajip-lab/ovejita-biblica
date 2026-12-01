@@ -108,7 +108,11 @@ Deno.serve(async (req) => {
     const { data: d } = await admin.from("desafios").select("*").eq("id", body.desafio_id).maybeSingle();
     if (!d || (d.retador !== me && d.rival !== me)) return Response.json({ ok: false });
     const otro = d.retador === me ? d.rival : d.retador;
-    const juego = d.juego === "girar" ? "¡A girar!" : "Trivia";
+    const nombres: Record<string, string> = {
+      trivia: "Trivia", girar: "¡A girar!", laberinto: "El laberinto",
+      memoria: "Memoria", bloques: "Bloques del templo", honda: "La honda de David",
+    };
+    const juego = nombres[d.juego] ?? "Trivia";
     const datos = { type: "desafio", desafio_id: String(d.id) };
     if (d.estado === "esperando" && d.retador === me) {
       return Response.json(await sendTo(otro, `${myName} te desafió a ${juego}`, "¡Te toca jugar! Tienes 24 horas.", datos));
@@ -117,15 +121,32 @@ Deno.serve(async (req) => {
       return Response.json(await sendTo(otro, "Desafío rechazado", `${myName} no aceptó tu desafío de ${juego}.`, datos));
     }
     if (d.estado === "terminado") {
-      const mios = d.retador === me ? d.retador_aciertos : d.rival_aciertos;
-      const suyos = d.retador === me ? d.rival_aciertos : d.retador_aciertos;
+      let mios = String(d.retador === me ? d.retador_aciertos : d.rival_aciertos);
+      let suyos = String(d.retador === me ? d.rival_aciertos : d.retador_aciertos);
+      // Minijuegos: se muestran tiempos o puntos, no el valor interno.
+      if (!["trivia", "girar"].includes(d.juego)) {
+        const { data: marcas } = await admin.from("desafio_marcas").select("*").eq("desafio_id", d.id);
+        const marca = (uid: string) => {
+          type Marca = { user_id: string; ms: number | null; puntos: number | null; completo: boolean | null };
+          const m = ((marcas ?? []) as Marca[]).find((x) => x.user_id === uid);
+          if (!m || m.ms == null) return "sin terminar";
+          if (d.juego === "honda") return `${m.puntos ?? 0} puntos`;
+          if (d.juego !== "bloques" && !m.completo) return "sin terminar";
+          const seg = m.ms / 1000;
+          const min = Math.floor(seg / 60);
+          const resto = (seg - min * 60).toFixed(1).replace(".", ",");
+          return min > 0 ? `${min}:${resto.padStart(4, "0")}` : `${resto} s`;
+        };
+        mios = marca(me);
+        suyos = marca(otro);
+      }
       const msg = d.abandono === me
         ? `${myName} abandonó: ¡ganaste una perla!`
         : d.empate
-        ? `Empataron ${suyos} a ${mios}.`
+        ? `Empataron (${suyos} y ${mios}).`
         : d.ganador === otro
-        ? `¡Ganaste ${suyos} a ${mios} y te llevas una perla!`
-        : `Ganó ${myName} ${mios} a ${suyos}.`;
+        ? `¡Ganaste (${suyos} contra ${mios}) y te llevas una perla!`
+        : `Ganó ${myName} (${mios} contra ${suyos}).`;
       return Response.json(await sendTo(otro, `Desafío de ${juego} terminado`, msg, datos));
     }
     return Response.json({ ok: false });

@@ -14,7 +14,7 @@ import '../../core/ui/scene_text.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'resultado_screen.dart';
-import 'turno_screen.dart';
+import 'mini_turno_screen.dart';
 
 /// Mis desafíos (de un juego o de todos): los que me tocan, los que
 /// esperan al otro y los resultados. Sin conexión muestra la última copia.
@@ -110,7 +110,7 @@ class DesafiosPanelState extends State<DesafiosPanel> {
             d: d,
             guardada: _guardada,
             onJugar: () => _abrir(
-              TurnoScreen(
+              pantallaDeTurno(
                 desafioId: d.id,
                 juego: d.juego,
                 otroNombre: d.otroNombre,
@@ -148,8 +148,7 @@ class _Fila extends StatelessWidget {
           : '${d.otroNombre} te desafió a ${d.juego.nombre}';
     }
     return switch (d.estado) {
-      'esperando' ||
-      'rival' => 'Esperando a ${d.otroNombre} · acertaste ${d.misAciertos}',
+      'esperando' || 'rival' => 'Esperando a ${d.otroNombre} · ${d.miResumen}',
       'rechazado' =>
         d.soyRetador
             ? '${d.otroNombre} no aceptó tu desafío'
@@ -172,8 +171,8 @@ class _Fila extends StatelessWidget {
           ? 'Vence en ${h.floor()} h'
           : 'Vence en ${(h * 60).ceil().clamp(1, 59)} min';
     }
-    if (d.terminado && d.susAciertos != null) {
-      return '${d.juego.nombre} · ${d.misAciertos} a ${d.susAciertos}';
+    if (d.terminado && (d.susAciertos != null || d.suMarca != null)) {
+      return '${d.juego.nombre} · ${d.marcador}';
     }
     return d.juego.nombre;
   }

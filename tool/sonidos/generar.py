@@ -257,6 +257,84 @@ def salto_flauta():
     return p.terminar(cola=0.06, reverb=0.6, mezcla=0.15, maximo=0.36)
 
 
+def resonador(x, f, ancho):
+    """Formante de la voz: filtro resonante en f (Hz) con ese ancho."""
+    r = np.exp(-np.pi * ancho / SR)
+    c = 2 * r * np.cos(2 * np.pi * f / SR)
+    return lfilter([1 - r], [1, -c, r * r], x)
+
+
+def voz(f0, formantes, dur, aspereza=0.0, temblor=0.0):
+    """Voz grave sintetizada: pulsos de garganta pasados por formantes.
+    f0 y cada formante pueden ser listas (se interpolan en el tiempo)."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+
+    def curva(v):
+        v = np.atleast_1d(np.asarray(v, dtype=float))
+        return np.interp(t, np.linspace(0, dur, len(v)), v)
+
+    f = curva(f0) * (1 + temblor * rng.normal(0, 1, n).cumsum() / np.sqrt(n))
+    fase = np.cumsum(f) / SR
+    pulso = (fase % 1.0) * 2 - 1
+    pulso = lfilter(*butter(1, 1800 / (SR / 2)), pulso)
+    if aspereza:
+        # Garganta rasposa: el volumen tiembla rápido (como una «r» grave).
+        pulso *= 1 - aspereza * (0.5 + 0.5 * np.sin(2 * np.pi * 27 * t))
+        pulso += aspereza * 0.25 * lfilter(
+            *butter(2, [300 / (SR / 2), 2500 / (SR / 2)], 'band'),
+            rng.normal(0, 1, n))
+    salida = np.zeros(n)
+    for (ff, ancho, peso) in formantes:
+        # Formante que se mueve: por tramos cortos con su frecuencia.
+        fc = curva(ff)
+        trozo = 256
+        for i in range(0, n, trozo):
+            j = min(n, i + trozo)
+            salida[i:j] += peso * resonador(pulso[max(0, i - 2048):j],
+                                            fc[i], ancho)[-(j - i):]
+    return salida
+
+
+def espiga():
+    """Juntar una espiga: «puig» corto y simpático que sube."""
+    p = Pista(0.4)
+    t = np.arange(int(0.16 * SR)) / SR
+    s = deslizar(520, 1500, 0.16, armonicos=2, curva=0.6)
+    s *= np.minimum(1, t / 0.003) * np.exp(-t / 0.07)
+    p.poner(s, 0, 0.8)
+    p.poner(cuerda(nota(D6), 0.3, brillo=0.7), 0.05, 0.25)
+    return p.terminar(cola=0.05, reverb=0.4, mezcla=0.1, maximo=0.3)
+
+
+def oh():
+    """Goliat recibe la pedrada: «¡OH!» grave y sorprendido, cortito."""
+    p = Pista(0.6)
+    dur = 0.36
+    v = voz([150, 135, 105], [([480, 520], 80, 1.0), ([820, 760], 100, 0.7),
+                               (2500, 200, 0.12)], dur, temblor=0.02)
+    t = np.arange(len(v)) / SR
+    v *= np.minimum(1, t / 0.025) * np.minimum(1, (dur - t) / 0.12)
+    p.poner(v, 0, 0.9)
+    return p.terminar(cola=0.08, reverb=0.7, mezcla=0.12, maximo=0.45)
+
+
+def grrwaah():
+    """Goliat tira la piedra con fuerza: «¡Grrwaah!» ronco."""
+    p = Pista(1.0)
+    dur = 0.72
+    v = voz([92, 96, 120, 108, 90],
+            [([320, 330, 700, 760, 740], 90, 1.0),
+             ([760, 800, 1150, 1200, 1150], 110, 0.7),
+             (2450, 220, 0.15)],
+            dur, aspereza=0.55, temblor=0.03)
+    t = np.arange(len(v)) / SR
+    v *= np.minimum(1, t / 0.03) * np.minimum(1, (dur - t) / 0.2)
+    p.poner(v, 0, 0.9)
+    p.poner(tambor(0.3, 70), 0.3, 0.35)
+    return p.terminar(cola=0.1, reverb=0.8, mezcla=0.14, maximo=0.85)
+
+
 salto = salto_boing
 
 
@@ -265,6 +343,7 @@ if __name__ == '__main__':
     for nombre, f in [('abrir', abrir), ('pagina', pagina),
                       ('ganar', ganar), ('perder', perder),
                       ('perfecto', fanfarria), ('nivel', nivel),
-                      ('pasos', pasos), ('salto', salto)]:
+                      ('pasos', pasos), ('salto', salto),
+                      ('espiga', espiga), ('oh', oh), ('grrwaah', grrwaah)]:
         guardar(f(), f'{carpeta}/{nombre}.wav')
         print('listo', nombre)

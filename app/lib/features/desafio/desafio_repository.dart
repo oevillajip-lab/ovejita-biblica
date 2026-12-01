@@ -1,17 +1,83 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Juegos que se pueden desafiar.
+import '../stop_games/games/game_kit.dart';
+
+/// Juegos que se pueden desafiar: preguntas (Trivia y ¡A girar!) y
+/// minijuegos, donde los dos juegan el mismo escenario.
 enum JuegoDesafio {
   trivia('trivia', 'Trivia'),
-  girar('girar', '¡A girar!');
+  girar('girar', '¡A girar!'),
+  laberinto('laberinto', 'El laberinto'),
+  memoria('memoria', 'Memoria'),
+  bloques('bloques', 'Bloques del templo'),
+  honda('honda', 'La honda de David');
 
   const JuegoDesafio(this.id, this.nombre);
 
   final String id;
   final String nombre;
 
-  static JuegoDesafio desdeId(String? id) =>
-      id == 'girar' ? JuegoDesafio.girar : JuegoDesafio.trivia;
+  bool get esMinijuego => this != trivia && this != girar;
+
+  /// Cómo se gana, para explicarlo antes de desafiar.
+  String get reglas => switch (this) {
+    trivia || girar =>
+      'Juegas tú primero, hasta tu primer error. Después le toca a tu rival '
+          'con las mismas preguntas.',
+    laberinto =>
+      'Los dos juegan el mismo laberinto. Gana el que sale más rápido.',
+    memoria =>
+      'Las mismas cartas para los dos. Gana el que encuentra todas las '
+          'parejas más rápido.',
+    bloques =>
+      'Las mismas piedras para los dos. Gana el que aguanta más tiempo; si '
+          'empatan, el que hizo más líneas.',
+    honda =>
+      'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo '
+          'suma más. Si una roca te pega, pierdes puntos.',
+  };
+
+  static JuegoDesafio desdeId(String? id) => JuegoDesafio.values.firstWhere(
+    (j) => j.id == id,
+    orElse: () => JuegoDesafio.trivia,
+  );
+}
+
+/// Marca de un jugador en un desafío de minijuego.
+class MarcaVista {
+  MarcaVista(Map<String, dynamic> j)
+    : ms = (j['ms'] as num?)?.toInt() ?? 0,
+      puntos = (j['puntos'] as num?)?.toInt() ?? 0,
+      extra = (j['extra'] as num?)?.toInt() ?? 0,
+      completo = j['completo'] != false;
+
+  static MarcaVista? de(Object? j) =>
+      j is Map ? MarcaVista(Map<String, dynamic>.from(j)) : null;
+
+  final int ms;
+  final int puntos;
+  final int extra;
+  final bool completo;
+
+  /// «35,2 s», «1:05,3 · 12 líneas», «340 puntos» o «sin terminar».
+  String texto(JuegoDesafio juego) {
+    if (juego == JuegoDesafio.honda) return '$puntos puntos';
+    if (juego != JuegoDesafio.bloques && !completo) return 'sin terminar';
+    final tiempo = tiempoTexto(ms);
+    if (juego == JuegoDesafio.bloques) {
+      return '$tiempo · $extra ${extra == 1 ? 'línea' : 'líneas'}';
+    }
+    return tiempo;
+  }
+
+  /// «35,2 s» o «1:05,3».
+  static String tiempoTexto(int ms) {
+    final decimas = (ms / 100).round();
+    final min = decimas ~/ 600;
+    final seg = (decimas % 600) / 10;
+    final s = seg.toStringAsFixed(1).replaceAll('.', ',');
+    return min > 0 ? '$min:${s.padLeft(4, '0')}' : '$s s';
+  }
 }
 
 /// Un desafío visto por mí (lo arma `desafio_ver` en el servidor).
@@ -34,6 +100,8 @@ class Desafio {
           : null,
       cobrado = j['cobrado'] == true,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
+      miMarca = MarcaVista.de(j['mi_marca']),
+      suMarca = MarcaVista.de(j['su_marca']),
       vence = DateTime.tryParse('${j['vence']}')?.toLocal();
 
   final int id;
@@ -61,9 +129,24 @@ class Desafio {
 
   /// Mis perlas ganadas en total.
   final int perlas;
+
+  /// Minijuegos: mi marca y la del otro (la suya, al terminar).
+  final MarcaVista? miMarca;
+  final MarcaVista? suMarca;
   final DateTime? vence;
 
   bool get terminado => estado == 'terminado';
+
+  /// «acertaste 7» (preguntas) o «tu marca: 35,2 s» (minijuegos).
+  String get miResumen => juego.esMinijuego
+      ? 'tu marca: ${miMarca?.texto(juego) ?? 'sin terminar'}'
+      : 'acertaste $misAciertos';
+
+  /// «7 a 5» o «35,2 s contra 41,0 s» (al terminar).
+  String get marcador => juego.esMinijuego
+      ? '${miMarca?.texto(juego) ?? 'sin terminar'} contra '
+            '${suMarca?.texto(juego) ?? 'sin terminar'}'
+      : '$misAciertos a ${susAciertos ?? 0}';
 
   /// Me toca jugar a mí.
   bool get meToca =>
@@ -184,6 +267,23 @@ class DesafioRepository {
   /// Respuesta cruda de `ranking_liga` (para guardar copia sin conexión).
   Future<Object?> rankingCrudo({required bool amigos}) =>
       _client.rpc<Object?>('ranking_liga', params: {'p_amigos': amigos});
+
+  /// Empieza mi turno de minijuego: {ok, semilla, nivel_edad, datos} o
+  /// {ok: false, reason} (con el desafío si cuenta como abandono).
+  Future<Map<String, dynamic>> miniEmpezar(int id) =>
+      _rpc('desafio_mini_empezar', {'p_id': id});
+
+  /// Manda mi marca; devuelve el desafío actualizado (o null).
+  Future<Desafio?> miniTerminar(int id, MarcaDesafio m) async {
+    final r = await _rpc('desafio_mini_terminar', {
+      'p_id': id,
+      'p_ms': m.ms,
+      'p_puntos': m.puntos,
+      'p_extra': m.extra,
+      'p_completo': m.completo,
+    });
+    return r['ok'] == true && r['id'] != null ? Desafio(r) : null;
+  }
 
   /// Pregunta actual de mi turno, o null si ya no me toca.
   Future<PreguntaDesafio?> pregunta(int id) async {

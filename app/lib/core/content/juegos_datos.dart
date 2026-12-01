@@ -48,6 +48,10 @@ class JuegosDatos {
   /// Texto (null si no está).
   static String? texto(String ruta) => _en(ruta) as String?;
 
+  /// Número suelto ([defecto] si no está).
+  static double numero(String ruta, double defecto) =>
+      (_en(ruta) as num?)?.toDouble() ?? defecto;
+
   /// Lista de números (vacía si no está).
   static List<int> numeros(String ruta) => [
     for (final n in (_en(ruta) as List?) ?? const []) (n as num).toInt(),

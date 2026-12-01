@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -10,6 +12,7 @@ import 'game_kit.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
+import '../../../core/sound/sonidos.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
 /// con ← →, salta (doble salto) y tira piedritas que rompen cántaros y
@@ -53,6 +56,11 @@ class _Thing {
   double dead = -1;
   bool get breakable => kind == 'caja' || kind == 'tinaja' || kind == 'canasta';
   bool get pickup => kind == 'datiles' || kind == 'talento';
+
+  /// Lastima a la ovejita (se avisa con «¡!» antes de llegar).
+  bool get peligro =>
+      !gone &&
+      (kind == 'tuna' || kind == 'espinas' || (kind == 'zorro' && dead < 0));
 }
 
 class _Stone {
@@ -331,8 +339,10 @@ class _ViajeraGameState extends State<ViajeraGame>
           t.gone = true;
           if (t.kind == 'datiles') {
             _espigas++;
+            unawaited(Sonidos.instance.tocar('espiga'));
           } else {
             _talentos++;
+            unawaited(Sonidos.instance.tocar('moneda'));
           }
         }
       } else if (t.kind == 'zorro') {
@@ -500,6 +510,11 @@ class _ViajeraGameState extends State<ViajeraGame>
       ),
       for (final t in _things)
         if (sx(t.x) > -60 && sx(t.x) < w + 60) _thing(t, h, sx),
+      // «¡!» sobre los peligros que vienen adelante (en el borde si todavía
+      // no se ven), para tener tiempo de saltar.
+      for (final t in _things)
+        if (t.peligro && t.x > _px + 0.12 && t.x - _px < _avisoDistancia)
+          _aviso(t, h, w, sx),
       for (final s in _stones)
         Positioned(
           left: sx(s.x) - h * 0.025,
@@ -571,6 +586,19 @@ class _ViajeraGameState extends State<ViajeraGame>
         ),
       ),
     ];
+  }
+
+  /// Qué tan adelante (en alturas del recuadro) se avisa un peligro.
+  double get _avisoDistancia => JuegosDatos.numero('viajera.aviso', 1.6);
+
+  Widget _aviso(_Thing t, double h, double w, double Function(double) sx) {
+    final s = h * 0.09;
+    final x = sx(t.x).clamp(s * 0.4, w - s * 1.4);
+    return Positioned(
+      left: x - s * 0.4,
+      top: t.y * h - h * 0.24 - s,
+      child: Globito('¡!', tamano: s, latido: (math.sin(_clock * 10) + 1) / 2),
+    );
   }
 
   Widget _thing(_Thing t, double h, double Function(double) sx) {

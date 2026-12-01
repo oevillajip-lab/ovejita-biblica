@@ -73,6 +73,15 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     }
   }
 
+  static String _mayuscula(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  /// «Acertaste 7 y Ana 5.» o «Tu marca: 35,2 s. La de Ana: 41,0 s.».
+  static String _comparacion(Desafio d) => d.juego.esMinijuego
+      ? 'Tu marca: ${d.miMarca?.texto(d.juego) ?? 'sin terminar'}. '
+            'La de ${d.otroNombre}: ${d.suMarca?.texto(d.juego) ?? 'sin terminar'}.'
+      : 'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}.';
+
   /// Con la perla de esta partida subió de división.
   static bool _subio(Desafio d) =>
       d.premioDe('perla') > 0 &&
@@ -86,7 +95,7 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     final (String titulo, String detalle, MascotMood cara) = !d.terminado
         ? (
             '¡Listo!',
-            'Acertaste ${d.misAciertos}. Ahora le toca a ${d.otroNombre}: '
+            '${_mayuscula(d.miResumen)}. Ahora le toca a ${d.otroNombre}: '
                 'tiene 24 horas para jugar.',
             MascotMood.happy,
           )
@@ -103,18 +112,19 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
             ),
             ('gane', _) => (
               '¡Ganaste!',
-              'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}.',
+              _comparacion(d),
               MascotMood.celebrating,
             ),
             ('perdi', _) => (
               'Ganó ${d.otroNombre}',
-              'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}. '
-                  '¡La próxima es tuya!',
+              '${_comparacion(d)} ¡La próxima es tuya!',
               MascotMood.sad,
             ),
             _ => (
               '¡Empate!',
-              'Los dos acertaron ${d.misAciertos}.',
+              d.juego.esMinijuego
+                  ? 'Los dos: ${d.miMarca?.texto(d.juego) ?? ''}.'
+                  : 'Los dos acertaron ${d.misAciertos}.',
               MascotMood.happy,
             ),
           };

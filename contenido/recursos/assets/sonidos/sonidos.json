@@ -80,7 +80,7 @@
    "hasta": null,
    "velocidad": 1,
    "activo": true,
-   "_que": "Ganar espigas o talentos"
+   "_que": "Ganar o juntar talentos (moneda)"
   },
   "ganar": {
    "archivo": "ganar-arpa.ogg",
@@ -189,6 +189,33 @@
    "velocidad": 1,
    "activo": true,
    "_que": "La ovejita salta"
+  },
+  "espiga": {
+   "archivo": "espiga.ogg",
+   "volumen": 0.7,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Juntar una espiga o dátiles en un juego («puig»)"
+  },
+  "oh": {
+   "archivo": "oh.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "La piedra le pega a Goliat («¡OH!»)"
+  },
+  "grrwaah": {
+   "archivo": "grrwaah.ogg",
+   "volumen": 0.75,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Goliat tira una piedra con fuerza («¡Grrwaah!»)"
   }
  },
  "musica": {
