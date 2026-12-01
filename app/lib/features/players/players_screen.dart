@@ -3,20 +3,62 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
+import '../../core/ui/scene_text.dart';
 import '../../core/push/push_service.dart';
 import 'duel_screen.dart';
 
-/// Amigos y jugadores: quiénes tienen el juego (ícono, nombre, nivel y si
-/// andan activos), pedir amistad y desafiar a un amigo a un duelo de
-/// preguntas por turnos.
+/// Amigos y jugadores, en dos pestañas como las del álbum: «Amigos»
+/// (solicitudes, duelos y mis amigos) y «Jugadores» (quiénes más tienen el
+/// juego, para pedir amistad). Cada jugador muestra si está en línea. Con un
+/// amigo se juega un duelo de preguntas por turnos.
 class PlayersScreen extends StatefulWidget {
   const PlayersScreen({super.key});
 
   @override
   State<PlayersScreen> createState() => _PlayersScreenState();
+}
+
+/// Colores de esta pantalla según el diseño activo, tomados del álbum y de
+/// misiones: niños (colores vivos con contorno oscuro) o normal (blanco con
+/// dorado fino). Solo usa la paleta del juego.
+class _Estilo {
+  const _Estilo(this.ninos);
+
+  final bool ninos;
+
+  /// Color de cada pestaña elegida: el de niños o el dorado.
+  Color acento(int pestana) => ninos
+      ? (pestana == 0 ? PlayfulColors.blue : PlayfulColors.yellow)
+      : AppColors.gold;
+
+  /// Letra sobre el acento: oscura en niños, blanca sobre el dorado.
+  Color get sobreAcento => ninos ? PlayfulColors.outline : Colors.white;
+
+  /// Pestaña sin elegir.
+  Color get hoja => ninos ? const Color(0xFFFFFBF0) : Colors.white;
+
+  Color get texto => ninos ? PlayfulColors.outline : AppColors.textPrimary;
+
+  /// Tarjeta destacada (la tuya o un duelo que te toca).
+  Color get destacada => ninos
+      ? Color.lerp(PlayfulColors.yellow, Colors.white, 0.78)!
+      : AppColors.surface;
+
+  Color get borde => ninos ? PlayfulColors.outline : AppColors.goldSoft;
+  Color get bordeDestacada => ninos ? PlayfulColors.outline : AppColors.gold;
+  double get anchoBorde => ninos ? 3 : 1;
+  double get anchoDestacada => ninos ? 3 : 1.5;
+
+  /// Led de «en línea».
+  Color get ledEncendido => ninos ? PlayfulColors.green : AppColors.success;
+  Color get ledApagado => ninos ? Colors.white : AppColors.goldSoft;
+  Color get bordeLed => ninos ? PlayfulColors.outline : AppColors.goldSoft;
 }
 
 class _Player {
@@ -28,6 +70,7 @@ class _Player {
       level = (j['level'] as num?)?.toInt() ?? 1,
       stops = (j['stops_done'] as num?)?.toInt() ?? 0,
       lastActive = DateTime.tryParse('${j['last_active']}'),
+      online = j['online'] == true,
       friend = (j['friend'] as String?) ?? (j['is_me'] == true ? 'me' : 'none');
 
   final String? pid;
@@ -35,6 +78,9 @@ class _Player {
   final String? color;
   final int level, stops;
   final DateTime? lastActive;
+
+  /// Tiene el juego abierto ahora (lo dice el servidor).
+  final bool online;
   String friend; // me, none, sent, received, friends
 
   bool get me => friend == 'me';
@@ -78,6 +124,9 @@ class _Data {
 class _PlayersScreenState extends State<PlayersScreen> {
   Future<_Data>? _data;
   final _busy = <String>{};
+
+  /// Pestaña elegida: 0 = Amigos, 1 = Jugadores.
+  int _tab = 0;
 
   @override
   void didChangeDependencies() {
@@ -202,6 +251,8 @@ class _PlayersScreenState extends State<PlayersScreen> {
     }
   }
 
+  _Estilo get _estilo => _Estilo(AppStyleData.of(context).isPlayful);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -239,38 +290,21 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         )
                         .toList();
                     final today = players.where((p) => p.activity == 0).length;
-                    return RefreshIndicator(
-                      onRefresh: _reload,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
-                        children: [
-                          if (requests.isNotEmpty) ...[
-                            _title('Solicitudes de amistad'),
-                            for (final p in requests) _row(p),
-                          ],
-                          if (data.duels.isNotEmpty) ...[
-                            _title('Duelos de preguntas'),
-                            for (final d in data.duels) _duelRow(d),
-                          ],
-                          _title(
-                            friends.isEmpty
-                                ? 'Mis amigos'
-                                : 'Mis amigos (${friends.length})',
+                    return Column(
+                      children: [
+                        _tabs(friends.length, others.length),
+                        Expanded(
+                          // Las dos listas quedan armadas: cada una conserva
+                          // dónde estaba al cambiar de pestaña.
+                          child: IndexedStack(
+                            index: _tab,
+                            children: [
+                              _friendsTab(requests, data.duels, friends),
+                              _playersTab(others, today),
+                            ],
                           ),
-                          if (friends.isEmpty)
-                            _hint(
-                              'Todavía no tienes amigos. Toca «Agregar» en un '
-                              'jugador de la lista para enviarle una solicitud. '
-                              'Con tus amigos puedes jugar duelos de preguntas.',
-                            ),
-                          for (final p in friends) _row(p),
-                          _title(
-                            'Todos los jugadores · $today '
-                            '${today == 1 ? 'activo' : 'activos'} hoy',
-                          ),
-                          for (final p in others) _row(p),
-                        ],
-                      ),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -282,106 +316,59 @@ class _PlayersScreenState extends State<PlayersScreen> {
     );
   }
 
-  Widget _title(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w900,
-        color: Color(0xFF3E2723),
-      ),
+  /// Pestañas: dos botones con su contador, como las del álbum.
+  Widget _tabs(int friends, int others) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+    child: Row(
+      children: [
+        Expanded(child: _tabButton(0, 'Amigos', friends)),
+        const SizedBox(width: 8),
+        Expanded(child: _tabButton(1, 'Jugadores', others)),
+      ],
     ),
   );
 
-  Widget _hint(String text) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: _box(),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontWeight: FontWeight.w700,
-        color: Color(0xFF6D4C41),
+  Widget _tabButton(int index, String name, int count) {
+    final e = _estilo;
+    final chosen = _tab == index;
+    final letter = chosen ? e.sobreAcento : e.texto;
+    return Material(
+      color: chosen ? e.acento(index) : e.hoja,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: e.ninos
+              ? PlayfulColors.outline
+              : (chosen ? AppColors.gold : AppColors.goldSoft),
+          width: e.ninos ? 2.5 : 1.5,
+        ),
       ),
-    ),
-  );
-
-  Widget _message(String text) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-      ),
-    ),
-  );
-
-  Widget _duelRow(_Duel d) {
-    final String text;
-    final Color color;
-    if (d.status == 'declined') {
-      text = 'Rechazado';
-      color = const Color(0xFF9E9E9E);
-    } else if (d.status == 'done') {
-      final me = d.myScore ?? 0, rival = d.rivalScore ?? 0;
-      text = me > rival
-          ? '¡Ganaste! $me a $rival'
-          : (me == rival ? 'Empate $me a $rival' : 'Perdiste $me a $rival');
-      color = me >= rival ? const Color(0xFF43A047) : const Color(0xFFE53935);
-    } else if (d.myTurn) {
-      text = '¡Te toca jugar!';
-      color = const Color(0xFFF57C00);
-    } else {
-      text = 'Esperando a ${d.rivalName} · tú: ${d.myScore ?? 0}/5';
-      color = const Color(0xFF5D7FA3);
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        onTap: d.myTurn ? () => _playDuel(d) : null,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-          decoration: _box(highlight: d.myTurn),
-          child: Row(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setState(() => _tab = index),
+        child: SizedBox(
+          height: 58,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              PlayerAvatar(
-                characterId: d.rivalCharacter,
-                colorId: d.rivalColor,
-                size: 44,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Duelo con ${d.rivalName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF3E2723),
-                      ),
-                    ),
-                    Text(
-                      text,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: color,
-                      ),
-                    ),
-                  ],
+              Text(
+                name,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: letter,
                 ),
               ),
-              if (d.myTurn)
-                const Icon(
-                  Icons.play_circle_fill_rounded,
-                  color: Color(0xFFF57C00),
-                  size: 34,
+              const SizedBox(height: 2),
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: letter,
                 ),
+              ),
             ],
           ),
         ),
@@ -389,9 +376,168 @@ class _PlayersScreenState extends State<PlayersScreen> {
     );
   }
 
+  Widget _friendsTab(
+    List<_Player> requests,
+    List<_Duel> duels,
+    List<_Player> friends,
+  ) {
+    return RefreshIndicator(
+      onRefresh: _reload,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+        children: [
+          if (requests.isNotEmpty) ...[
+            _title('Solicitudes de amistad'),
+            for (final p in requests) _row(p),
+          ],
+          if (duels.isNotEmpty) ...[
+            _title('Duelos de preguntas'),
+            for (final d in duels) _duelRow(d),
+          ],
+          _title(
+            friends.isEmpty ? 'Mis amigos' : 'Mis amigos (${friends.length})',
+          ),
+          if (friends.isEmpty)
+            _hint(
+              'Todavía no tienes amigos. En la pestaña «Jugadores» toca '
+              '«Agregar» para enviar una solicitud. Con tus amigos puedes '
+              'jugar duelos de preguntas.',
+            ),
+          for (final p in friends) _row(p),
+        ],
+      ),
+    );
+  }
+
+  Widget _playersTab(List<_Player> others, int today) {
+    return RefreshIndicator(
+      onRefresh: _reload,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+        children: [
+          _title(
+            'Todos los jugadores · $today '
+            '${today == 1 ? 'activo' : 'activos'} hoy',
+          ),
+          if (others.isEmpty)
+            _hint('Por ahora no hay otros jugadores para agregar.'),
+          for (final p in others) _row(p),
+        ],
+      ),
+    );
+  }
+
+  /// Título de sección: el texto de escena de inicio («MODOS DE JUEGO» en
+  /// niños, «Modos de juego» en el normal).
+  Widget _title(String text) {
+    final playful = _estilo.ninos;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: SceneText(
+          playful ? text.toUpperCase() : text,
+          fontSize: playful ? 22 : 18,
+          letterSpacing: playful ? 1.5 : 0.3,
+          textAlign: playful ? TextAlign.center : TextAlign.start,
+        ),
+      ),
+    );
+  }
+
+  Widget _hint(String text) {
+    final e = _estilo;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _box(e),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: e.texto,
+        ),
+      ),
+    );
+  }
+
+  Widget _message(String text) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: SceneText(text, fontSize: 18),
+    ),
+  );
+
+  Widget _duelRow(_Duel d) {
+    final e = _estilo;
+    final String text;
+    final Color color;
+    if (d.status == 'declined') {
+      text = 'Rechazado';
+      color = AppColors.textSecondary;
+    } else if (d.status == 'done') {
+      final me = d.myScore ?? 0, rival = d.rivalScore ?? 0;
+      text = me > rival
+          ? '¡Ganaste! $me a $rival'
+          : (me == rival ? 'Empate $me a $rival' : 'Perdiste $me a $rival');
+      color = me > rival
+          ? AppColors.success
+          : (me == rival ? e.texto : AppColors.error);
+    } else if (d.myTurn) {
+      text = '¡Te toca jugar!';
+      color = e.texto;
+    } else {
+      text = 'Esperando a ${d.rivalName} · tú: ${d.myScore ?? 0}/5';
+      color = AppColors.textSecondary;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: _box(e, highlight: d.myTurn),
+        child: Row(
+          children: [
+            PlayerAvatar(
+              characterId: d.rivalCharacter,
+              colorId: d.rivalColor,
+              size: 44,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Duelo con ${d.rivalName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
+                    ),
+                  ),
+                  Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (d.myTurn)
+              _action('Jugar', PlayfulColors.orange, () => _playDuel(d)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _row(_Player p) {
-    const labels = ['Activo hoy', 'Esta semana', 'Hace tiempo'];
-    const colors = [Color(0xFF43A047), Color(0xFFF9A825), Color(0xFF9E9E9E)];
+    final e = _estilo;
     final busy = p.pid != null && _busy.contains(p.pid);
     Widget? action;
     if (busy) {
@@ -403,48 +549,37 @@ class _PlayersScreenState extends State<PlayersScreen> {
     } else {
       switch (p.friend) {
         case 'none':
-          action = _small(
-            'Agregar',
-            const Color(0xFF4DB6EA),
-            () => _request(p),
-          );
+          action = _action('Agregar', PlayfulColors.blue, () => _request(p));
         case 'sent':
           action = const Text(
             'Enviada',
             style: TextStyle(
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF9E9E9E),
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
             ),
           );
         case 'received':
-          action = Row(
+          action = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _small(
-                'Aceptar',
-                const Color(0xFF43A047),
-                () => _respond(p, true),
-              ),
-              IconButton(
-                onPressed: () => _respond(p, false),
-                icon: const Icon(Icons.close_rounded),
-                color: const Color(0xFF9E9E9E),
-              ),
+              _action('Aceptar', PlayfulColors.green, () => _respond(p, true)),
+              const SizedBox(height: 6),
+              _action('Rechazar', PlayfulColors.red, () => _respond(p, false)),
             ],
           );
         case 'friends':
-          action = _small(
+          action = _action(
             'Desafiar',
-            const Color(0xFFF57C00),
+            PlayfulColors.orange,
             () => _challenge(p),
           );
       }
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: _box(highlight: p.me),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: _box(e, highlight: p.me),
         child: Row(
           children: [
             PlayerAvatar(characterId: p.character, colorId: p.color, size: 48),
@@ -457,28 +592,21 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     p.me ? '${p.name} (tú)' : p.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF3E2723),
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
                     ),
                   ),
                   Text(
                     'Nivel ${p.level} · ${p.stops} paradas',
                     style: const TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF6D4C41),
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  Text(
-                    labels[p.activity],
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      color: colors[p.activity],
-                    ),
-                  ),
+                  const SizedBox(height: 2),
+                  _presence(p, e),
                 ],
               ),
             ),
@@ -489,32 +617,59 @@ class _PlayersScreenState extends State<PlayersScreen> {
     );
   }
 
-  Widget _small(String label, Color color, VoidCallback onTap) => Material(
-    color: color,
-    borderRadius: BorderRadius.circular(14),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
-            fontSize: 14,
+  /// Led y texto pequeño: encendido con «En línea» si tiene el juego
+  /// abierto; apagado con «Desconectado» y su última actividad si no.
+  Widget _presence(_Player p, _Estilo e) {
+    const labels = ['activo hoy', 'activo esta semana', 'hace tiempo'];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: p.online ? e.ledEncendido : e.ledApagado,
+            border: Border.all(
+              color: e.ninos
+                  ? e.bordeLed
+                  : (p.online ? AppColors.success : e.bordeLed),
+              width: e.ninos ? 1.5 : 1,
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 6),
+        Text(
+          p.online ? 'En línea' : 'Desconectado · ${labels[p.activity]}',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: p.online ? e.texto : AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Botón de las tarjetas: el botón del juego (de color con contorno en
+  /// niños, blanco con borde dorado en el normal).
+  Widget _action(String label, Color color, VoidCallback onTap) => SizedBox(
+    width: 120,
+    child: AppButton(
+      label: label,
+      color: color,
+      compact: true,
+      onPressed: onTap,
     ),
   );
 
-  BoxDecoration _box({bool highlight = false}) => BoxDecoration(
-    color: highlight ? const Color(0xFFFFF4CC) : const Color(0xF2FFFFFF),
-    borderRadius: BorderRadius.circular(16),
+  /// Tarjeta como las de misiones.
+  BoxDecoration _box(_Estilo e, {bool highlight = false}) => BoxDecoration(
+    color: highlight ? e.destacada : Colors.white,
+    borderRadius: BorderRadius.circular(20),
     border: Border.all(
-      color: highlight ? const Color(0xFFF9A825) : const Color(0xFF5D4037),
-      width: highlight ? 3 : 2,
+      color: highlight ? e.bordeDestacada : e.borde,
+      width: highlight ? e.anchoDestacada : e.anchoBorde,
     ),
   );
 }

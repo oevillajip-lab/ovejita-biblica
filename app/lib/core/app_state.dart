@@ -163,6 +163,45 @@ class AppState extends ChangeNotifier {
   Timer? _reconnect;
   AppLifecycleListener? _lifecycle;
 
+  // ---------------------------------------------------------------------
+  // En línea: mientras el juego está abierto, con sesión y con conexión,
+  // avisa al servidor cada 90 segundos que el jugador está aquí. El
+  // servidor lo da por conectado si el último aviso tiene menos de 3
+  // minutos (ver `ping_presence` y `list_players`).
+  // ---------------------------------------------------------------------
+
+  static const _cadaLatido = Duration(seconds: 90);
+
+  Timer? _latido;
+  bool _enPrimerPlano = true;
+
+  /// Enciende o apaga el latido según el estado actual.
+  void _ajustarLatido() {
+    final debeLatir =
+        _stage == AppStage.ready &&
+        !_offline &&
+        _enPrimerPlano &&
+        auth.currentUser != null;
+    if (!debeLatir) {
+      _latido?.cancel();
+      _latido = null;
+      return;
+    }
+    if (_latido != null) return;
+    unawaited(_latir());
+    _latido = Timer.periodic(_cadaLatido, (_) => unawaited(_latir()));
+  }
+
+  /// Un latido. Si falla se comprueba la conexión: sin internet la app pasa
+  /// a modo sin conexión y el latido se apaga solo.
+  Future<void> _latir() async {
+    try {
+      await _client.rpc<dynamic>('ping_presence');
+    } catch (_) {
+      await checkConnection();
+    }
+  }
+
   /// Partidas empezadas: cuándo (para anotarlas si se corta internet).
   final _playStarted = <int, DateTime>{};
   final _playKind = <int, String>{};
@@ -177,6 +216,7 @@ class AppState extends ChangeNotifier {
       const Duration(seconds: 40),
       (_) => unawaited(checkConnection()),
     );
+    _ajustarLatido();
   }
 
   /// Prueba la conexión; si volvió, manda lo pendiente y actualiza todo.
@@ -192,6 +232,7 @@ class AppState extends ChangeNotifier {
     _reconnect = null;
     final wasOffline = _offline || _stage == AppStage.sinConexion;
     _offline = false;
+    _ajustarLatido();
     if (_mainCharacter == null) {
       // Primera vez: recién ahora se pueden bajar los recursos.
       _setStage(AppStage.loading);
@@ -1076,7 +1117,15 @@ class AppState extends ChangeNotifier {
 
   Future<void> start() async {
     _lifecycle ??= AppLifecycleListener(
-      onResume: () => unawaited(checkConnection()),
+      onResume: () {
+        _enPrimerPlano = true;
+        _ajustarLatido();
+        unawaited(checkConnection());
+      },
+      onPause: () {
+        _enPrimerPlano = false;
+        _ajustarLatido();
+      },
     );
     try {
       _mainCharacter = await _characters.load(config.mainCharacterId);
@@ -1220,12 +1269,14 @@ class AppState extends ChangeNotifier {
   void _setStage(AppStage stage) {
     _stage = stage;
     notifyListeners();
+    _ajustarLatido();
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
     _reconnect?.cancel();
+    _latido?.cancel();
     _lifecycle?.dispose();
     premiosRecibidos.dispose();
     super.dispose();
