@@ -1,0 +1,264 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/aviso_conexion.dart';
+import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/player_avatar.dart';
+import '../../core/ui/scene_text.dart';
+import 'desafio_repository.dart';
+import 'desafios_screen.dart';
+import 'insignia.dart';
+import 'liga.dart';
+import 'perfil_jugador_screen.dart';
+
+/// Ranking de mi liga, en dos pestañas: toda la liga y solo mis amigos.
+/// Solo aparecen quienes ya ganaron perlas en desafíos.
+class RankingScreen extends StatefulWidget {
+  const RankingScreen({super.key});
+
+  @override
+  State<RankingScreen> createState() => _RankingScreenState();
+}
+
+class _RankingScreenState extends State<RankingScreen> {
+  /// 0 = Mi liga, 1 = Amigos.
+  int _tab = 0;
+  final _datos = <int, Future<(Ranking, bool)?>>{};
+
+  Future<(Ranking, bool)?> _cargar(int tab) {
+    final app = AppScope.of(context);
+    final repo = DesafioRepository(app.client);
+    return CopiaLocal.traer(
+      app,
+      tab == 0 ? 'ranking_liga' : 'ranking_amigos',
+      () => repo.rankingCrudo(amigos: tab == 1),
+    ).then((c) => c == null ? null : (Ranking(c.datos), c.guardada));
+  }
+
+  Future<void> _recargar() async {
+    final f = _cargar(_tab);
+    setState(() => _datos[_tab] = f);
+    await f;
+  }
+
+  void _perfil(List<FilaRanking> lista, FilaRanking f) {
+    final ids = [for (final x in lista) ?x.pid];
+    final i = ids.indexOf(f.pid ?? '');
+    if (i < 0) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PerfilJugadorScreen(jugadores: ids, inicial: i),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final grupo = GrupoLiga.de(AppScope.of(context).ageGroup);
+    final datos = _datos[_tab] ??= _cargar(_tab);
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Ranking'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                child: CabeceraLiga(grupo: grupo),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                child: Row(
+                  children: [
+                    Expanded(child: _pestana(0, 'Mi liga')),
+                    const SizedBox(width: 8),
+                    Expanded(child: _pestana(1, 'Amigos')),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: FutureBuilder<(Ranking, bool)?>(
+                  future: datos,
+                  builder: (context, snap) {
+                    if (snap.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final r = snap.data;
+                    if (snap.hasError || r == null) {
+                      return const SinCopiaAviso(
+                        texto:
+                            'El ranking se descarga la primera vez que '
+                            'entras con conexión.',
+                      );
+                    }
+                    final (ranking, guardada) = r;
+                    return RefreshIndicator(
+                      onRefresh: _recargar,
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                        children: [
+                          if (guardada)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: CopiaGuardadaAviso(
+                                texto:
+                                    'Sin conexión: ves el último ranking '
+                                    'guardado.',
+                              ),
+                            ),
+                          if (ranking.miPuesto == null)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 10),
+                              child: SceneText(
+                                'Gana tu primer desafío para entrar al '
+                                'ranking.',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          if (ranking.lista.isEmpty)
+                            SceneText(
+                              _tab == 0
+                                  ? 'Todavía nadie ganó desafíos en tu liga.'
+                                  : 'Tus amigos todavía no ganaron desafíos.',
+                              fontSize: 16,
+                            ),
+                          for (final f in ranking.lista)
+                            _Fila(
+                              fila: f,
+                              onPerfil: () => _perfil(ranking.lista, f),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Pestaña como las de Amigos y del álbum.
+  Widget _pestana(int index, String nombre) {
+    final e = EstiloDesafio.de(context);
+    final elegida = _tab == index;
+    final acento = e.ninos
+        ? (index == 0 ? PlayfulColors.blue : PlayfulColors.yellow)
+        : AppColors.gold;
+    final letra = elegida
+        ? (e.ninos ? PlayfulColors.outline : Colors.white)
+        : e.texto;
+    return Material(
+      color: elegida
+          ? acento
+          : (e.ninos ? const Color(0xFFFFFBF0) : Colors.white),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: e.ninos
+              ? PlayfulColors.outline
+              : (elegida ? AppColors.gold : AppColors.goldSoft),
+          width: e.ninos ? 2.5 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setState(() => _tab = index),
+        child: SizedBox(
+          height: 46,
+          child: Center(
+            child: Text(
+              nombre,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: letra,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Fila extends StatelessWidget {
+  const _Fila({required this.fila, required this.onPerfil});
+
+  final FilaRanking fila;
+  final VoidCallback onPerfil;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final liga = Liga.dePerlas(fila.perlas);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+        decoration: e.tarjeta(destacar: fila.esYo),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 38,
+              child: SceneText('${fila.puesto}', fontSize: 20),
+            ),
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: onPerfil,
+              child: PlayerAvatar(
+                characterId: fila.personaje,
+                colorId: fila.color,
+                size: 44,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fila.esYo ? '${fila.nombre} (tú)' : fila.nombre,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: e.nombre,
+                  ),
+                  Text(
+                    liga.nombre,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: e.suave,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Insignia(liga, size: 34),
+            const SizedBox(width: 6),
+            Text(
+              '${fila.perlas}',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: e.texto,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

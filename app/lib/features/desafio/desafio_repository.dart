@@ -176,6 +176,15 @@ class DesafioRepository {
   Future<Map<String, dynamic>> crear(String rival, JuegoDesafio juego) =>
       _rpc('desafio_crear', {'p_rival': rival, 'p_juego': juego.id});
 
+  /// Desafío contra un rival al azar de mi grupo y de liga parecida.
+  /// Devuelve {ok, id, rival, rival_nombre} o {ok: false, reason}.
+  Future<Map<String, dynamic>> azar(JuegoDesafio juego) =>
+      _rpc('desafio_azar', {'p_juego': juego.id});
+
+  /// Respuesta cruda de `ranking_liga` (para guardar copia sin conexión).
+  Future<Object?> rankingCrudo({required bool amigos}) =>
+      _client.rpc<Object?>('ranking_liga', params: {'p_amigos': amigos});
+
   /// Pregunta actual de mi turno, o null si ya no me toca.
   Future<PreguntaDesafio?> pregunta(int id) async {
     final r = await _rpc('desafio_pregunta', {'p_id': id});
@@ -217,4 +226,41 @@ class DesafioRepository {
     for (final r in (data as List? ?? const []))
       Desafio(Map<String, dynamic>.from(r as Map)),
   ];
+}
+
+/// Un puesto del ranking de la liga.
+class FilaRanking {
+  FilaRanking(Map<String, dynamic> j)
+    : puesto = (j['puesto'] as num?)?.toInt() ?? 0,
+      pid = j['pid'] as String?,
+      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      personaje = (j['personaje'] as String?) ?? 'ovejita',
+      color = j['color'] as String?,
+      perlas = (j['perlas'] as num?)?.toInt() ?? 0,
+      esYo = j['es_yo'] == true;
+
+  final int puesto;
+  final String? pid;
+  final String nombre;
+  final String personaje;
+  final String? color;
+  final int perlas;
+  final bool esYo;
+}
+
+/// Ranking de mi liga o de mis amigos, con mi puesto (null si todavía no
+/// gané ninguna perla).
+class Ranking {
+  Ranking(Object? data)
+    : lista = [
+        for (final r
+            in ((data is Map ? data['lista'] : null) as List? ?? const []))
+          FilaRanking(Map<String, dynamic>.from(r as Map)),
+      ],
+      miPuesto = data is Map && data['yo'] is Map
+          ? ((data['yo'] as Map)['puesto'] as num?)?.toInt()
+          : null;
+
+  final List<FilaRanking> lista;
+  final int? miPuesto;
 }

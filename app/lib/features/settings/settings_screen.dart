@@ -281,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.notifications_outlined,
                       title: 'Notificaciones',
                       subtitle:
-                          'Recordatorio del reto diario y avisos de duelos',
+                          'Recordatorio del reto diario y avisos de desafíos',
                       value: p.notifications,
                       onChanged: p.setNotifications,
                     ),

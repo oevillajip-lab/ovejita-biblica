@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ovejita_biblica/core/profile/age_group.dart';
 import 'package:ovejita_biblica/features/desafio/liga.dart';
 
 void main() {
@@ -38,5 +39,14 @@ void main() {
     expect(Liga.dePerlas(21).ligaIndex, 1);
     expect(Liga.dePerlas(7).faltan, 3);
     expect(Liga.dePerlas(7).progreso, closeTo(0.4, 1e-9));
+  });
+
+  test('hasta 11 años es Corderitos y desde 12 Valientes', () {
+    expect(GrupoLiga.de(AgeGroup.kids3to6), GrupoLiga.corderitos);
+    expect(GrupoLiga.de(AgeGroup.kids7to11), GrupoLiga.corderitos);
+    expect(GrupoLiga.de(AgeGroup.teens12to17), GrupoLiga.valientes);
+    expect(GrupoLiga.de(AgeGroup.adults), GrupoLiga.valientes);
+    expect(GrupoLiga.corderitos.nombre, 'Liga de Corderitos');
+    expect(GrupoLiga.valientes.nombre, 'Liga de Valientes');
   });
 }

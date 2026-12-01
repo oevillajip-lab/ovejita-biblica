@@ -16,12 +16,12 @@ import '../../core/push/push_service.dart';
 import '../desafio/desafios_panel.dart';
 import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/perfil_jugador_screen.dart';
-import 'duel_screen.dart';
 
 /// Amigos y jugadores, en dos pestañas como las del álbum: «Amigos»
-/// (solicitudes, duelos y mis amigos) y «Jugadores» (quiénes más tienen el
-/// juego, para pedir amistad). Cada jugador muestra si está en línea. Con un
-/// amigo se juega un duelo de preguntas por turnos.
+/// (solicitudes, desafíos y mis amigos) y «Jugadores» (quiénes más tienen el
+/// juego, para pedir amistad, con buscador por código o nombre). Cada
+/// jugador muestra si está en línea. A un amigo se lo desafía en Trivia o en
+/// ¡A girar!.
 class PlayersScreen extends StatefulWidget {
   const PlayersScreen({super.key});
 
@@ -50,7 +50,7 @@ class _Estilo {
 
   Color get texto => ninos ? PlayfulColors.outline : AppColors.textPrimary;
 
-  /// Tarjeta destacada (la tuya o un duelo que te toca).
+  /// Tarjeta destacada (la tuya).
   Color get destacada => ninos
       ? Color.lerp(PlayfulColors.yellow, Colors.white, 0.78)!
       : AppColors.surface;
@@ -103,29 +103,9 @@ class _Player {
   }
 }
 
-class _Duel {
-  _Duel(Map<String, dynamic> j)
-    : id = (j['id'] as num).toInt(),
-      rivalName = (j['rival_name'] as String?) ?? 'Jugador',
-      rivalCharacter = (j['rival_character'] as String?) ?? 'ovejita',
-      rivalColor = j['rival_color'] as String?,
-      myTurn = j['my_turn'] == true,
-      myScore = (j['my_score'] as num?)?.toInt(),
-      rivalScore = (j['rival_score'] as num?)?.toInt(),
-      status = (j['status'] as String?) ?? 'playing';
-
-  final int id;
-  final String rivalName, rivalCharacter;
-  final String? rivalColor;
-  final bool myTurn;
-  final int? myScore, rivalScore;
-  final String status;
-}
-
 class _Data {
-  const _Data(this.players, this.duels, {this.guardada = false});
+  const _Data(this.players, {this.guardada = false});
   final List<_Player> players;
-  final List<_Duel> duels;
 
   /// Es la copia guardada en el teléfono (sin conexión).
   final bool guardada;
@@ -145,6 +125,49 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   final _desafios = GlobalKey<DesafiosPanelState>();
 
+  /// Buscador de la pestaña Jugadores (por código o por nombre).
+  final _buscar = TextEditingController();
+
+  /// Resultado de la última búsqueda (null: se ve la lista de todos).
+  List<_Player>? _encontrados;
+  String _buscado = '';
+  bool _buscando = false;
+
+  @override
+  void dispose() {
+    _buscar.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buscarJugador() async {
+    final texto = _buscar.text.trim();
+    FocusScope.of(context).unfocus();
+    if (texto.length < 2) {
+      _say('Escribe al menos 2 letras o el código (#OVI-...).');
+      return;
+    }
+    setState(() => _buscando = true);
+    try {
+      final rows = await AppScope.of(context).client
+          .rpc<List<dynamic>>('buscar_jugadores', params: {'p_texto': texto});
+      if (!mounted) return;
+      setState(() {
+        _buscado = texto;
+        _encontrados = [
+          for (final r in rows) _Player(Map<String, dynamic>.from(r as Map)),
+        ];
+      });
+    } catch (_) {
+      _say('No se pudo buscar. Revisa tu conexión.');
+    }
+    if (mounted) setState(() => _buscando = false);
+  }
+
+  void _verTodos() {
+    _buscar.clear();
+    setState(() => _encontrados = null);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -160,25 +183,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
       () => state.client.rpc<List<dynamic>>('list_players'),
     );
     if (players == null) return null;
-    final duels = await CopiaLocal.traer(
-      state,
-      'duelos',
-      () => state.client.rpc<List<dynamic>>('list_duels'),
-      conServidor: !players.guardada,
-    );
     final playerRows = players.datos as List? ?? const [];
-    final duelRows = duels?.datos as List? ?? const [];
-    return _Data(
-      [
-        for (final r in playerRows)
-          _Player(
-            Map<String, dynamic>.from(r as Map),
-            guardada: players.guardada,
-          ),
-      ],
-      [for (final r in duelRows) _Duel(Map<String, dynamic>.from(r as Map))],
-      guardada: players.guardada || (duels?.guardada ?? true),
-    );
+    return _Data([
+      for (final r in playerRows)
+        _Player(
+          Map<String, dynamic>.from(r as Map),
+          guardada: players.guardada,
+        ),
+    ], guardada: players.guardada);
   }
 
   Future<void> _reload() async {
@@ -250,9 +262,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
     }
   }
 
-  /// Abre el perfil del jugador; con las flechas se recorre toda la lista.
+  /// Abre el perfil del jugador; con las flechas se recorre toda la lista
+  /// (o los resultados de la búsqueda).
   void _perfil(_Player p) {
-    final ids = [for (final x in _orden) ?x.pid];
+    final encontrados = _encontrados;
+    final lista = encontrados != null && encontrados.contains(p)
+        ? encontrados
+        : _orden;
+    final ids = [for (final x in lista) ?x.pid];
     final i = ids.indexOf(p.pid ?? '');
     if (i < 0) return;
     unawaited(
@@ -262,27 +279,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _playDuel(_Duel d) async {
-    try {
-      final r = await AppScope.of(context).client
-          .rpc<dynamic>('get_duel', params: {'p_duel': d.id});
-      final map = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
-      if (map['ok'] != true || !mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => DuelScreen(
-            duelId: d.id,
-            rivalName: d.rivalName,
-            questions: map['questions'] as List<dynamic>,
-          ),
-        ),
-      );
-      if (mounted) await _reload();
-    } catch (_) {
-      _say('No se pudo abrir el duelo.');
-    }
   }
 
   _Estilo get _estilo => _Estilo(AppStyleData.of(context).isPlayful);
@@ -295,7 +291,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: 'Amigos'),
+              const GameTopBar(title: 'Amigos y desafíos'),
               Expanded(
                 child: FutureBuilder<_Data?>(
                   future: _data,
@@ -313,7 +309,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     if (data == null) {
                       return const SinCopiaAviso(
                         texto:
-                            'Tus amigos y duelos se descargan la primera vez '
+                            'Tus amigos y desafíos se descargan la primera vez '
                             'que entras con conexión. Vuelve cuando tengas '
                             'internet.',
                       );
@@ -342,12 +338,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                           child: IndexedStack(
                             index: _tab,
                             children: [
-                              _friendsTab(
-                                requests,
-                                data.duels,
-                                friends,
-                                data.guardada,
-                              ),
+                              _friendsTab(requests, friends, data.guardada),
                               _playersTab(others, today, data.guardada),
                             ],
                           ),
@@ -426,7 +417,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   Widget _friendsTab(
     List<_Player> requests,
-    List<_Duel> duels,
     List<_Player> friends,
     bool guardada,
   ) {
@@ -441,18 +431,15 @@ class _PlayersScreenState extends State<PlayersScreen> {
             for (final p in requests) _row(p),
           ],
           DesafiosPanel(key: _desafios),
-          if (duels.isNotEmpty) ...[
-            _title('Duelos de preguntas'),
-            for (final d in duels) _duelRow(d),
-          ],
           _title(
             friends.isEmpty ? 'Mis amigos' : 'Mis amigos (${friends.length})',
           ),
           if (friends.isEmpty)
             _hint(
               'Todavía no tienes amigos. En la pestaña «Jugadores» toca '
-              '«Agregar» para enviar una solicitud. Con tus amigos puedes '
-              'jugar duelos de preguntas.',
+              '«Agregar» para enviar una solicitud, o búscalos por su código '
+              'de jugador. A tus amigos puedes desafiarlos en Trivia y en '
+              '¡A girar!.',
             ),
           for (final p in friends) _row(p),
         ],
@@ -467,13 +454,83 @@ class _PlayersScreenState extends State<PlayersScreen> {
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         children: [
           if (guardada) _offlineNotice(),
-          _title(
-            'Todos los jugadores · $today '
-            '${today == 1 ? 'activo' : 'activos'} hoy',
+          if (!guardada) _buscador(),
+          if (_encontrados case final encontrados?) ...[
+            _title('Resultados para «$_buscado»'),
+            if (encontrados.isEmpty)
+              _hint(
+                'No encontramos a nadie con ese código o nombre en tu grupo '
+                'de edad.',
+              ),
+            for (final p in encontrados) _row(p),
+            const SizedBox(height: 4),
+            AppButton(
+              label: 'Ver todos los jugadores',
+              color: PlayfulColors.blue,
+              compact: true,
+              onPressed: _verTodos,
+            ),
+          ] else ...[
+            _title(
+              'Todos los jugadores · $today '
+              '${today == 1 ? 'activo' : 'activos'} hoy',
+            ),
+            if (others.isEmpty)
+              _hint('Por ahora no hay otros jugadores para agregar.'),
+            for (final p in others) _row(p),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Caja para buscar por código (#OVI-XXXX) o por nombre.
+  Widget _buscador() {
+    final e = _estilo;
+    final borde = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: e.borde, width: e.anchoBorde),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _buscar,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _buscarJugador(),
+              style: TextStyle(color: e.texto, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                hintText: 'Código #OVI-... o nombre',
+                hintStyle: const TextStyle(color: AppColors.textSecondary),
+                filled: true,
+                fillColor: Colors.white,
+                isDense: true,
+                border: borde,
+                enabledBorder: borde,
+                focusedBorder: borde.copyWith(
+                  borderSide: BorderSide(
+                    color: e.bordeDestacada,
+                    width: e.anchoDestacada,
+                  ),
+                ),
+              ),
+            ),
           ),
-          if (others.isEmpty)
-            _hint('Por ahora no hay otros jugadores para agregar.'),
-          for (final p in others) _row(p),
+          const SizedBox(width: 10),
+          _buscando
+              ? const SizedBox(
+                  width: 120,
+                  child: Center(
+                    child: SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(strokeWidth: 3),
+                    ),
+                  ),
+                )
+              : _action('Buscar', PlayfulColors.green, _buscarJugador),
         ],
       ),
     );
@@ -485,7 +542,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
     child: CopiaGuardadaAviso(
       texto:
           'Sin conexión: ves la última lista guardada. Para agregar amigos '
-          'o jugar duelos hace falta internet.',
+          'o desafiarlos hace falta internet.',
     ),
   );
 
@@ -529,78 +586,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
       child: SceneText(text, fontSize: 18),
     ),
   );
-
-  Widget _duelRow(_Duel d) {
-    final e = _estilo;
-    final String text;
-    final Color color;
-    if (d.status == 'declined') {
-      text = 'Rechazado';
-      color = AppColors.textSecondary;
-    } else if (d.status == 'done') {
-      final me = d.myScore ?? 0, rival = d.rivalScore ?? 0;
-      text = me > rival
-          ? '¡Ganaste! $me a $rival'
-          : (me == rival ? 'Empate $me a $rival' : 'Perdiste $me a $rival');
-      color = me > rival
-          ? AppColors.success
-          : (me == rival ? e.texto : AppColors.error);
-    } else if (d.myTurn) {
-      text = '¡Te toca jugar!';
-      color = e.texto;
-    } else {
-      text = 'Esperando a ${d.rivalName} · tú: ${d.myScore ?? 0}/5';
-      color = AppColors.textSecondary;
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: _box(e, highlight: d.myTurn),
-        child: Row(
-          children: [
-            PlayerAvatar(
-              characterId: d.rivalCharacter,
-              colorId: d.rivalColor,
-              size: 44,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Duelo con ${d.rivalName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: e.texto,
-                    ),
-                  ),
-                  Text(
-                    text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (d.myTurn) ...[
-              const SizedBox(width: 10),
-              _action('Jugar', PlayfulColors.orange, () => _playDuel(d)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _row(_Player p) {
     final e = _estilo;

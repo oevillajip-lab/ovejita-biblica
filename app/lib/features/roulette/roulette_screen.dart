@@ -30,8 +30,8 @@ import '../../core/sound/musica.dart';
 
 /// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
-/// 3 vidas. Cada partida gasta una Lámpara. Por ahora se juega solo;
-/// "Buscar rival" llega con los duelos.
+/// 3 vidas. Cada partida gasta una Lámpara. También se puede desafiar a un
+/// amigo o a un rival al azar (modo desafío).
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
 

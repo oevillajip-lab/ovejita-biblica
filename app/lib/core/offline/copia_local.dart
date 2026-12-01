@@ -13,9 +13,9 @@ class Copia {
 }
 
 /// Pantallas que se tienen que poder abrir sin conexión (logros, misiones,
-/// amigos y duelos): cada vez que el servidor responde, la respuesta queda
+/// amigos y desafíos): cada vez que el servidor responde, la respuesta queda
 /// guardada en el teléfono; sin conexión se muestra esa copia. Es solo para
-/// mirar: cobrar premios, pedir amistad o jugar un duelo sigue pasando por
+/// mirar: cobrar premios, pedir amistad o jugar un desafío sigue pasando por
 /// el servidor.
 abstract final class CopiaLocal {
   /// Lo que se espera al servidor antes de usar la copia, para que ninguna

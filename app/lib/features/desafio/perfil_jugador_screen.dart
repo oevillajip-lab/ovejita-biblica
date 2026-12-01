@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -5,7 +6,9 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
@@ -218,6 +221,10 @@ class _Contenido extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
+        if (p['codigo'] is String) ...[
+          const SizedBox(height: 10),
+          _Codigo(codigo: p['codigo'] as String, e: e),
+        ],
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(16),
@@ -249,7 +256,12 @@ class _Contenido extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Modo desafío', style: e.suave),
+                    Text(
+                      p['liga'] == 'ninos'
+                          ? GrupoLiga.corderitos.nombre
+                          : GrupoLiga.valientes.nombre,
+                      style: e.suave,
+                    ),
                     Text(liga.nombre, style: e.nombre),
                     Text(
                       '${liga.perlas} ${liga.perlas == 1 ? 'perla' : 'perlas'}',
@@ -317,6 +329,57 @@ class _Contenido extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Código del jugador (#OVI-XXXX) para que lo busquen, con botón de copiar.
+class _Codigo extends StatelessWidget {
+  const _Codigo({required this.codigo, required this.e});
+
+  final String codigo;
+  final EstiloDesafio e;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: e.tarjeta(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Código de jugador', style: e.suave),
+              Text(
+                '#$codigo',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                  color: e.texto,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 100,
+            child: AppButton(
+              label: 'Copiar',
+              color: PlayfulColors.blue,
+              compact: true,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: '#$codigo'));
+                if (context.mounted) {
+                  showGameToast(context, 'Código copiado: #$codigo');
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Dato extends StatelessWidget {

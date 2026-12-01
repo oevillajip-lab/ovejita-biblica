@@ -13,8 +13,8 @@ class AgeStep extends StatelessWidget {
   static const _hints = {
     AgeGroup.kids3to6: 'Juegos con imágenes y voz',
     AgeGroup.kids7to11: 'Historias, minijuegos y trivias simples',
-    AgeGroup.teens12to17: 'Trivias, duelos y desafíos',
-    AgeGroup.adults: 'Trivias profundas, duelos y lectura',
+    AgeGroup.teens12to17: 'Trivias y desafíos',
+    AgeGroup.adults: 'Trivias profundas, desafíos y lectura',
   };
 
   @override

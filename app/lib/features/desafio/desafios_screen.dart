@@ -1,0 +1,179 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/offline/copia_local.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_image.dart';
+import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/scene_text.dart';
+import 'desafios_panel.dart';
+import 'elegir_amigo_screen.dart';
+import 'insignia.dart';
+import 'liga.dart';
+import 'ranking_screen.dart';
+
+/// Modo Desafíos: mi liga y mi división, desafiar a un amigo o a un rival al
+/// azar, el ranking y todos mis desafíos (los que me tocan y los
+/// resultados). Solo los desafíos suben en la liga; jugar solo no cuenta.
+class DesafiosScreen extends StatefulWidget {
+  const DesafiosScreen({super.key});
+
+  @override
+  State<DesafiosScreen> createState() => _DesafiosScreenState();
+}
+
+class _DesafiosScreenState extends State<DesafiosScreen> {
+  final _panel = GlobalKey<DesafiosPanelState>();
+
+  /// Mis perlas en esta liga (null: sin conexión y sin copia guardada).
+  int? _perlas;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cargando == null) unawaited(_cargarPerlas());
+  }
+
+  Future<void>? _cargando;
+
+  Future<void> _cargarPerlas() => _cargando =
+      CopiaLocal.traer(
+        AppScope.of(context),
+        'mis_perlas',
+        () => misPerlas(context),
+      ).then((copia) {
+        if (!mounted || copia == null) return;
+        setState(() => _perlas = (copia.datos as num?)?.toInt() ?? 0);
+      });
+
+  Future<void> _recargar() async {
+    await _cargarPerlas();
+    await _panel.currentState?.recargar();
+  }
+
+  Future<void> _amigo() async {
+    final juego = await elegirJuego(context);
+    if (juego == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ElegirAmigoScreen(juego: juego)),
+    );
+    if (mounted) await _recargar();
+  }
+
+  Future<void> _azar() async {
+    final juego = await elegirJuego(
+      context,
+      titulo: '¿A qué juego quieres desafiar?',
+    );
+    if (juego == null || !mounted) return;
+    await desafiarAzar(context, juego);
+    if (mounted) await _recargar();
+  }
+
+  Future<void> _ranking() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
+
+  @override
+  Widget build(BuildContext context) {
+    final grupo = GrupoLiga.de(AppScope.of(context).ageGroup);
+    final perlas = _perlas;
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Desafíos'),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _recargar,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                    children: [
+                      CabeceraLiga(grupo: grupo),
+                      const SizedBox(height: 12),
+                      if (perlas != null) ...[
+                        BarraLiga(perlas: perlas),
+                        const SizedBox(height: 16),
+                      ],
+                      AppButton(
+                        label: 'Desafiar a un amigo',
+                        color: PlayfulColors.blue,
+                        onPressed: _amigo,
+                      ),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        label: 'Rival al azar',
+                        color: PlayfulColors.purple,
+                        onPressed: _azar,
+                      ),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        label: 'Ranking',
+                        color: PlayfulColors.yellow,
+                        onPressed: _ranking,
+                      ),
+                      DesafiosPanel(key: _panel),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Emblema y nombre de mi liga (Corderitos o Valientes).
+class CabeceraLiga extends StatelessWidget {
+  const CabeceraLiga({super.key, required this.grupo});
+
+  final GrupoLiga grupo;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final playful = AppStyleData.of(context).isPlayful;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: e.tarjeta(),
+      child: Row(
+        children: [
+          SizedBox(width: 72, height: 72, child: GameImage(grupo.emblema)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SceneText(
+                  playful ? grupo.nombre.toUpperCase() : grupo.nombre,
+                  fontSize: playful ? 20 : 18,
+                  letterSpacing: playful ? 1 : 0.3,
+                  textAlign: TextAlign.start,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Gana desafíos para subir de división. Jugar solo no '
+                  'cuenta para la liga.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

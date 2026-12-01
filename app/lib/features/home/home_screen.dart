@@ -27,10 +27,13 @@ import '../../core/content/story_catalog.dart';
 import '../../core/push/push_service.dart';
 import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
+import '../desafio/desafios_screen.dart';
+import '../desafio/liga.dart';
 import '../story/story_picker_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
+import '../../core/ui/game_image.dart';
 import '../profile/profile_screen.dart';
 import '../roulette/roulette_screen.dart';
 import '../mascot/mascot_avatar.dart';
@@ -95,9 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
           onOpen: (data) {
             if (!mounted) return;
             final t = '${data['type'] ?? ''}';
-            if (t.startsWith('duel') ||
-                t.startsWith('friend') ||
-                t == 'desafio') {
+            if (t == 'desafio') {
+              _open(const DesafiosScreen(), recursos: false);
+            } else if (t.startsWith('duel') || t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
             }
           },
@@ -415,6 +418,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: PlayfulColors.green,
                             onTap: () => _open(const StoryPickerScreen()),
                           ),
+                          const SizedBox(height: 14),
+                          _SideButton(
+                            icon: Icons.menu_book_rounded,
+                            label: 'Biblia',
+                            color: PlayfulColors.yellow,
+                            onTap: () =>
+                                _open(const BibleScreen(), recursos: false),
+                          ),
                         ],
                       ),
                     ],
@@ -429,9 +440,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     onFeed: _feed,
                   ),
                   const SizedBox(height: 14),
-                  // Amigos bien a la vista: jugadores, solicitudes y duelos.
+                  // Amigos bien a la vista: jugadores, solicitudes y desafíos.
                   AppButton(
-                    label: 'Amigos y duelos',
+                    label: 'Amigos y desafíos',
                     color: PlayfulColors.blue,
                     icon: const Icon(Icons.groups_rounded),
                     onPressed: () =>
@@ -536,15 +547,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             conexion: true,
                           ),
                         ),
+                        // Los desafíos son de lectura: desde 7 años.
+                        _ModeTile(
+                          title: 'Desafíos',
+                          subtitle: GrupoLiga.de(state.ageGroup).nombre,
+                          picture: GameImage(
+                            GrupoLiga.de(state.ageGroup).emblema,
+                          ),
+                          color: PlayfulColors.purple,
+                          onTap: () =>
+                              _open(const DesafiosScreen(), recursos: false),
+                        ),
                       ],
-                      _ModeTile(
-                        title: 'Biblia',
-                        subtitle: 'Leer la Palabra',
-                        icon: Icons.menu_book_rounded,
-                        color: PlayfulColors.green,
-                        onTap: () =>
-                            _open(const BibleScreen(), recursos: false),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 22),
@@ -1135,14 +1149,18 @@ class _ModeTile extends StatelessWidget {
   const _ModeTile({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.icon,
+    this.picture,
     required this.color,
     required this.onTap,
-  });
+  }) : assert(icon != null || picture != null);
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final IconData? icon;
+
+  /// Dibujo en lugar del ícono (el emblema de la liga en Desafíos).
+  final Widget? picture;
   final Color color;
   final VoidCallback onTap;
 
@@ -1170,11 +1188,14 @@ class _ModeTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    icon,
-                    size: 36,
-                    color: playful ? Colors.white : AppColors.gold,
-                  ),
+                  if (picture case final dibujo?)
+                    SizedBox(width: 44, height: 44, child: dibujo)
+                  else
+                    Icon(
+                      icon,
+                      size: 36,
+                      color: playful ? Colors.white : AppColors.gold,
+                    ),
                   const Spacer(),
                   playful
                       ? SceneText(

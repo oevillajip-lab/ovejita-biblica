@@ -105,9 +105,12 @@ Future<int> misPerlas(BuildContext context) async {
   return r is Map ? (r['perlas'] as num?)?.toInt() ?? 0 : 0;
 }
 
-/// Desde Amigos: elige el juego y desafía a ese amigo.
-Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
-  final juego = await showModalBottomSheet<JuegoDesafio>(
+/// Pregunta a qué juego es el desafío (null si se cierra).
+Future<JuegoDesafio?> elegirJuego(
+  BuildContext context, {
+  String titulo = '¿A qué juego lo desafías?',
+}) {
+  return showModalBottomSheet<JuegoDesafio>(
     context: context,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
@@ -120,10 +123,10 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '¿A qué juego lo desafías?',
+            Text(
+              titulo,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -146,6 +149,62 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
       ),
     ),
   );
+}
+
+/// Desafía a un rival al azar de mi grupo de edad y de liga parecida (no
+/// hace falta que sea amigo). Juega primero quien desafía. Devuelve true si
+/// se jugó.
+Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
+  final repo = DesafioRepository(AppScope.of(context).client);
+  Map<String, dynamic> r;
+  try {
+    r = await repo.azar(juego);
+  } catch (_) {
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return false;
+  }
+  if (!context.mounted) return false;
+  if (r['ok'] != true) {
+    final motivo = '${r['reason']}';
+    if (motivo == 'queue_full') {
+      await _noSePuede(context, motivo, '', null);
+    } else {
+      await showGameDialog(
+        context,
+        title: 'Sin rival por ahora',
+        message: motivo == 'too_young'
+            ? 'Los desafíos son para quienes ya leen las preguntas.'
+            : 'No hay rivales libres en este momento. Prueba más tarde o '
+                  'desafía a un amigo.',
+      );
+    }
+    return false;
+  }
+  final nombre = (r['rival_nombre'] as String?) ?? 'tu rival';
+  await showGameDialog(
+    context,
+    title: '¡Tu rival es $nombre!',
+    message:
+        'Juegas tú primero, hasta tu primer error. Después le toca a '
+        '$nombre con las mismas preguntas.',
+    confirmLabel: '¡A jugar!',
+  );
+  if (!context.mounted) return false;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TurnoScreen(
+        desafioId: (r['id'] as num).toInt(),
+        juego: juego,
+        otroNombre: nombre,
+      ),
+    ),
+  );
+  return true;
+}
+
+/// Desde Amigos: elige el juego y desafía a ese amigo.
+Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
+  final juego = await elegirJuego(context);
   if (juego == null || !context.mounted) return;
   final repo = DesafioRepository(AppScope.of(context).client);
   List<AmigoDesafio> amigos;
@@ -214,6 +273,11 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
     if (jugado && mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _azar() async {
+    final jugado = await desafiarAzar(context, widget.juego);
+    if (jugado && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
@@ -260,11 +324,23 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                         const SizedBox(height: 14),
+                        AppButton(
+                          label: 'Rival al azar',
+                          color: PlayfulColors.purple,
+                          onPressed: _azar,
+                        ),
+                        const SizedBox(height: 8),
+                        const SceneText(
+                          'Alguien de tu liga, aunque no sea tu amigo.',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        const SizedBox(height: 14),
                         if (amigos.isEmpty)
                           const SinCopiaAviso(
                             texto:
-                                'Todavía no tienes amigos. Agrégalos en la '
-                                'sección Amigos para poder desafiarlos.',
+                                'Todavía no tienes amigos. Agrégalos en '
+                                'Amigos y desafíos para poder desafiarlos.',
                           ),
                         for (final a in amigos)
                           _FilaAmigo(

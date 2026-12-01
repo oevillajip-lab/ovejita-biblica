@@ -549,6 +549,29 @@ class AppState extends ChangeNotifier {
   /// Estrellas ganadas en cada parada del mapa (índice → 1 a 3).
   Map<int, int> get mapStars => _mapStars;
 
+  /// Paradas que cuentan para el álbum: el mayor avance del mapa en
+  /// cualquiera de las partidas. Así los personajes y las historias
+  /// descubiertas no se pierden al pasar de niños a mayores o al revés.
+  int get albumStops {
+    final guardadas = preferences.albumStops;
+    return guardadas > _stopsDone ? guardadas : _stopsDone;
+  }
+
+  /// Pide al servidor el mayor avance de todas las partidas (sin conexión
+  /// queda el último guardado).
+  Future<void> loadAlbumStops() async {
+    if (offline || auth.currentUser == null) return;
+    try {
+      final n = await _client.rpc<dynamic>('album_paradas');
+      if (n is num && n.toInt() != preferences.albumStops) {
+        await preferences.setAlbumStops(n.toInt());
+        notifyListeners();
+      }
+    } catch (_) {
+      // Sin respuesta: el álbum usa lo último guardado.
+    }
+  }
+
   /// Vuelve a leer la partida (avance del mapa incluido).
   Future<void> loadMapProgress() => loadWallet();
 

@@ -63,7 +63,7 @@ class PushService {
     } catch (_) {}
   }
 
-  /// Pide al servidor que avise al otro jugador (turno de duelo, amistad).
+  /// Pide al servidor que avise al otro jugador (turno de desafío, amistad).
   static Future<void> notify(String type, Map<String, dynamic> data) async {
     try {
       await Supabase.instance.client.functions.invoke(

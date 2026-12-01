@@ -99,6 +99,10 @@ class _AlbumScreenState extends State<AlbumScreen> {
   @override
   void initState() {
     super.initState();
+    // El álbum es colección: cuenta el mayor avance de todas las partidas.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(AppScope.of(context).loadAlbumStops());
+    });
     _data.then(
       (_) {},
       onError: (Object error) async {
@@ -166,11 +170,11 @@ class _AlbumScreenState extends State<AlbumScreen> {
   Widget _album(_Datos d, _Estilo estilo) {
     final (map, catalog, datos) = d;
     final app = AppScope.of(context);
-    final found = personajesDescubiertos(map, app.stopsDone);
+    final found = personajesDescubiertos(map, app.albumStops);
     final stops = {for (final z in map.zones) z.id: z.stops.length};
     final owned = app.ownedAccessories;
     final historiasAbiertas = StoryCatalog.all
-        .where((h) => StoryCatalog.isUnlocked(h, stops, app.stopsDone))
+        .where((h) => StoryCatalog.isUnlocked(h, stops, app.albumStops))
         .length;
     final tab = _tab.clamp(0, datos.pestanas.length - 1);
     // Contador de cada pestaña ("5/59"); números no lleva.
@@ -332,7 +336,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
       case 'historias':
         final stops = {for (final z in map.zones) z.id: z.stops.length};
         bool abierta(Historia h) =>
-            StoryCatalog.isUnlocked(h, stops, app.stopsDone);
+            StoryCatalog.isUnlocked(h, stops, app.albumStops);
         return [
           for (final z in map.zones)
             if (StoryCatalog.ofZone(z.id).isNotEmpty)

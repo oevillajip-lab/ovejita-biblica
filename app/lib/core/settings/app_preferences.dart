@@ -36,7 +36,7 @@ class AppPreferences extends ChangeNotifier {
     await _prefs?.setBool(key, value);
   }
 
-  /// Recordatorios del reto diario y avisos de duelos.
+  /// Recordatorios del reto diario y avisos de desafíos.
   bool get notifications => _get(_kNotifications, true);
   Future<void> setNotifications(bool v) => _set(_kNotifications, v);
 
@@ -102,6 +102,19 @@ class AppPreferences extends ChangeNotifier {
     _cacheOther[_kMapDone] = v;
     notifyListeners();
     await _prefs?.setInt(_kMapDone, v);
+  }
+
+  static const _kAlbumStops = 'pref_album_paradas';
+
+  /// Mayor avance del mapa en cualquiera de las partidas (lo usa el álbum,
+  /// que es colección y no se pierde al cambiar de grupo de edad).
+  int get albumStops =>
+      (_cacheOther[_kAlbumStops] as int?) ?? _prefs?.getInt(_kAlbumStops) ?? 0;
+
+  Future<void> setAlbumStops(int v) async {
+    _cacheOther[_kAlbumStops] = v;
+    notifyListeners();
+    await _prefs?.setInt(_kAlbumStops, v);
   }
 
   /// Vibración al acertar o equivocarse.

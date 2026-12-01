@@ -47,7 +47,7 @@ Future<void> avisarPersonajesNuevos(BuildContext context, Historia h) async {
   if (conocidos == null) {
     // Primera vez: lo que ya tenía no se anuncia como nuevo.
     final map = await AdventureMap.load();
-    conocidos = personajesDescubiertos(map, app.stopsDone)
+    conocidos = personajesDescubiertos(map, app.albumStops)
       ..removeAll(h.personajes);
   }
   final porId = {for (final p in personajes) p.id: p};

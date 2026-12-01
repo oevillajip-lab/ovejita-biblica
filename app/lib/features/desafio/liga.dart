@@ -1,4 +1,23 @@
-/// Ligas del modo desafío. Se sube con las perlas ganadas en total (gastar
+import '../../core/profile/age_group.dart';
+
+/// Las dos ligas del modo desafío, que nunca se mezclan: hasta 11 años y
+/// desde 12. Cada una lleva sus propias perlas (lo ganado en una no cuenta
+/// en la otra). El emblema es contenido: se cambia el archivo sin compilar.
+enum GrupoLiga {
+  corderitos('Liga de Corderitos', 'assets/ligas/corderitos.png'),
+  valientes('Liga de Valientes', 'assets/ligas/valientes.png');
+
+  const GrupoLiga(this.nombre, this.emblema);
+
+  final String nombre;
+
+  /// Imagen del emblema (en contenido/recursos/assets/ligas/).
+  final String emblema;
+
+  static GrupoLiga de(AgeGroup edad) => edad.isKid ? corderitos : valientes;
+}
+
+/// Divisiones dentro de cada liga. Se sube con las perlas ganadas en total (gastar
 /// perlas no baja la liga, y por ahora nunca se baja): cada 5 perlas, una
 /// división. Con menos de 5 se es Pastorcito sin división; después vienen
 /// Pastorcito, Peregrino, Guardián, Sabio, Profeta y Rey en Bronce, Plata y
