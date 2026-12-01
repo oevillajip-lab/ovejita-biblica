@@ -176,13 +176,16 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// Expresión de siempre: dormida de noche, con hambre si la panza está
-  /// vacía.
-  MascotMood _restingMood(Mascot mascot) => _dormida
-      ? MascotMood.sleeping
-      : mascot.hungerNow >= Mascot.hungryFrom
-      ? MascotMood.hungry
-      : MascotMood.idle;
+  /// Expresión de siempre: dormida de noche; triste si pasó mucho sin comer
+  /// y con hambre si la panza se está vaciando.
+  MascotMood _restingMood(Mascot mascot) {
+    if (_dormida) return MascotMood.sleeping;
+    final rules = widget.state.config.hunger;
+    final hunger = mascot.hungerAt(DateTime.now(), rules);
+    if (hunger >= rules.sadFrom) return MascotMood.sad;
+    if (hunger >= rules.hungryFrom) return MascotMood.hungry;
+    return MascotMood.idle;
+  }
 
   /// Cada vez que se vuelve al juego de noche, la encuentra dormida.
   void _dormirSiEsDeNoche() {
@@ -416,7 +419,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   _BellyCard(
-                    hunger: mascot.hungerNow,
+                    hunger: mascot.hungerAt(DateTime.now(), config.hunger),
+                    rules: config.hunger,
                     espigas: state.espigas,
                     foodName: names.food,
                     busy: _feeding,
@@ -965,10 +969,12 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
-/// Panza de la ovejita: cuánto comió y el botón para darle una espiga.
+/// Panza de la ovejita: cuánto comió y el botón para darle de comer (cada
+/// comida cuesta varias espigas y la llena).
 class _BellyCard extends StatelessWidget {
   const _BellyCard({
     required this.hunger,
+    required this.rules,
     required this.espigas,
     required this.foodName,
     required this.busy,
@@ -976,6 +982,7 @@ class _BellyCard extends StatelessWidget {
   });
 
   final int hunger;
+  final HungerRules rules;
   final int espigas;
   final String foodName;
   final bool busy;
@@ -990,13 +997,15 @@ class _BellyCard extends StatelessWidget {
         : full >= 30
         ? PlayfulColors.yellow
         : PlayfulColors.red;
-    final label = full >= 90
+    final label = hunger >= rules.sadFrom
+        ? 'Está triste: ¡tiene hambre!'
+        : hunger >= rules.hungryFrom
+        ? '¡Tiene hambre!'
+        : full >= 90
         ? '¡Panza llena!'
         : full >= 60
         ? 'Comió bien'
-        : full >= 30
-        ? 'Un poco de hambre'
-        : '¡Tiene hambre!';
+        : 'Un poco de hambre';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       decoration: _cardDecoration(playful, radius: 22),
@@ -1045,12 +1054,14 @@ class _BellyCard extends StatelessWidget {
           SizedBox(
             width: 150,
             child: AppButton(
-              label: 'Comer',
+              label: 'Comer · ${rules.mealCost}',
               compact: true,
               color: PlayfulColors.green,
               busy: busy,
               icon: const EspigaIcon(size: 22),
-              onPressed: espigas > 0 && full < 100 ? onFeed : null,
+              onPressed: espigas >= rules.mealCost && full < 100
+                  ? onFeed
+                  : null,
             ),
           ),
         ],

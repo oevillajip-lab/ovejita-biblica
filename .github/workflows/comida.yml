@@ -1,0 +1,24 @@
+# Avisos de hambre de la ovejita: a la mañana (8:00), al mediodía (12:30) y
+# a la noche (19:30), hora de Paraguay (UTC-3). La función `hambre` decide a
+# quién avisar y nunca repite un aviso en la misma franja.
+name: Avisos de comida
+
+on:
+  schedule:
+    - cron: "5 11 * * *"
+    - cron: "35 15 * * *"
+    - cron: "35 22 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: comida
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar a las ovejitas con hambre
+        run: |
+          curl -sS --fail-with-body -X POST \
+            https://vpsalqovbrxzeubajsid.supabase.co/functions/v1/hambre

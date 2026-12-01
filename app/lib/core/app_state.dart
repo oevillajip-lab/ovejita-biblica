@@ -1071,7 +1071,8 @@ class AppState extends ChangeNotifier {
       }
       return switch (data['reason']) {
         'no_food' =>
-          'No tienes ${config.economy.food}. Gánalas con las misiones.',
+          'Una comida cuesta ${data['cost'] ?? config.hunger.mealCost} '
+              '${config.economy.food}. Gánalas jugando y con las misiones.',
         'full' => 'La panza de ${current.name} ya está llena.',
         _ => 'No se pudo dar de comer. Intenta de nuevo.',
       };

@@ -50,9 +50,12 @@ void main() {
       hunger: 10,
       lastFedAt: fed,
     );
+    // Sube 5 por hora (regla por defecto, la misma del servidor).
     expect(m.hungerAt(fed), 10);
-    expect(m.hungerAt(fed.add(const Duration(hours: 10))), 50);
+    expect(m.hungerAt(fed.add(const Duration(hours: 10))), 60);
     expect(m.hungerAt(fed.add(const Duration(days: 3))), 100);
+    const lenta = HungerRules(perHour: 4);
+    expect(m.hungerAt(fed.add(const Duration(hours: 10)), lenta), 50);
   });
 
   test('misión: se puede cobrar solo si está cumplida y sin cobrar', () {

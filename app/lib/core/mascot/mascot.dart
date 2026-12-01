@@ -1,3 +1,29 @@
+/// Reglas del hambre (app_config 'hambre'; las mismas que usa el servidor):
+/// cuánto sube por hora, desde cuándo tiene hambre, desde cuándo está triste
+/// y cuántas espigas cuesta una comida.
+class HungerRules {
+  const HungerRules({
+    this.perHour = 5,
+    this.hungryFrom = 60,
+    this.sadFrom = 80,
+    this.mealCost = 3,
+  });
+
+  factory HungerRules.fromJson(Map<String, dynamic> j) => HungerRules(
+    perHour: (j['por_hora'] as num?)?.toDouble() ?? 5,
+    hungryFrom: (j['con_hambre'] as num?)?.toInt() ?? 60,
+    sadFrom: (j['triste'] as num?)?.toInt() ?? 80,
+    mealCost: (j['comida_espigas'] as num?)?.toInt() ?? 3,
+  );
+
+  final double perHour;
+  final int hungryFrom;
+  final int sadFrom;
+  final int mealCost;
+
+  static const defaults = HungerRules();
+}
+
 /// Mascota del jugador (tabla `mascots`): la ovejita o el ovejito
 /// (`characterId`).
 class Mascot {
@@ -25,21 +51,14 @@ class Mascot {
   final DateTime? lastFedAt;
   final DateTime? createdAt;
 
-  /// Cuánta hambre sube por hora (misma regla que el servidor).
-  static const hungerPerHour = 4;
-
-  /// A partir de este valor la ovejita se ve con hambre.
-  static const hungryFrom = 60;
-
-  /// Hambre de ahora: la panza se vacía sola con el tiempo.
-  int hungerAt(DateTime now) {
+  /// Hambre de ahora: la panza se vacía sola con el tiempo (misma regla
+  /// que el servidor).
+  int hungerAt(DateTime now, [HungerRules rules = HungerRules.defaults]) {
     final since = lastFedAt ?? createdAt;
     if (since == null) return hunger;
     final hours = now.difference(since).inSeconds / 3600;
-    return (hunger + (hours * hungerPerHour).floor()).clamp(0, 100);
+    return (hunger + (hours * rules.perHour).floor()).clamp(0, 100);
   }
-
-  int get hungerNow => hungerAt(DateTime.now());
 
   Mascot copyWith({int? hunger, DateTime? lastFedAt}) => Mascot(
     userId: userId,

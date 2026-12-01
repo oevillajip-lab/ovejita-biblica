@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../economy/economy_names.dart';
+import '../mascot/mascot.dart';
 import '../profile/age_group.dart';
 
 /// Estado de un minijuego según el servidor (tabla `games`).
@@ -40,9 +41,13 @@ class RemoteConfig {
     required this.economy,
     required this.features,
     required this.games,
+    this.hunger = HungerRules.defaults,
   });
 
   final String mainCharacterId;
+
+  /// Reglas del hambre de la ovejita.
+  final HungerRules hunger;
 
   /// Nombres de Pasos, Espigas, Talentos y niveles.
   final EconomyNames economy;
@@ -219,6 +224,9 @@ class RemoteConfigService {
           for (final row in gameRows)
             row['id'] as String: RemoteGameEntry.fromRow(row),
         },
+        hunger: values['hambre'] is Map<String, dynamic>
+            ? HungerRules.fromJson(values['hambre'] as Map<String, dynamic>)
+            : HungerRules.defaults,
       );
     } catch (_) {
       return RemoteConfig.defaults;
