@@ -91,6 +91,13 @@ class _OviAppState extends State<OviApp> {
   void _desbloqueados() {
     final state = _state;
     if (state == null) return;
+    // Música de fondo de niños (hasta 11 años) o de jóvenes y adultos:
+    // cambia apenas se cambia el rango de edad.
+    final ninos = state.ageGroup.isKid;
+    if (ninos != _musicaNinos) {
+      _musicaNinos = ninos;
+      unawaited(Musica.instance.fondo(ninos: ninos));
+    }
     Recursos.instance.desbloquear([
       for (var z = 1; z <= state.zonesUnlocked; z++) 'zona-$z',
     ]);
@@ -105,6 +112,9 @@ class _OviAppState extends State<OviApp> {
   }
 
   Set<String>? _accesoriosBajados;
+
+  /// Último fondo musical pedido según la edad (null: todavía ninguno).
+  bool? _musicaNinos;
 
   /// Mientras se conecta no hay estado; este aviso vacío ocupa su lugar para
   /// que el árbol de widgets sea siempre el mismo y la animación de la
