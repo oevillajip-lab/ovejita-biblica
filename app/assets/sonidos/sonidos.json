@@ -218,13 +218,13 @@
    "_que": "Goliat tira una piedra con fuerza («¡Grrwaah!»)"
   },
   "perla-wow": {
-   "archivo": "perla-wow.ogg",
+   "archivo": "perla-juntos.ogg",
    "volumen": 0.85,
    "desde": 0,
    "hasta": null,
    "velocidad": 1,
    "activo": true,
-   "_que": "Sale la perla de la concha: «¡wow!»"
+   "_que": "Sale la perla de la concha: «¡wow!» con el brillo"
   },
   "perla-brillo": {
    "archivo": "perla-brillo.ogg",
@@ -232,8 +232,8 @@
    "desde": 0,
    "hasta": null,
    "velocidad": 1,
-   "activo": true,
-   "_que": "Brillo de la perla al salir"
+   "activo": false,
+   "_que": "Brillo de la perla por separado (apagado: ya va dentro de perla-juntos)"
   },
   "concha": {
    "archivo": "golpe.ogg",
