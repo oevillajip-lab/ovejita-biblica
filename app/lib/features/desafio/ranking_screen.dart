@@ -18,6 +18,7 @@ import 'liga.dart';
 import 'perla.dart';
 import 'perfil_jugador_screen.dart';
 import '../rebano/rebano_datos.dart';
+import '../rebano/rebano_ficha_screen.dart';
 import '../rebano/rebano_screen.dart';
 
 /// Ranking de mi liga, en tres pestañas: toda la liga, solo mis amigos y los
@@ -223,45 +224,48 @@ class _RankingScreenState extends State<RankingScreen> {
             for (final f in ranking.lista)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                  decoration: e.tarjeta(destacar: f.esMio),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 38,
-                        child: SceneText('${f.puesto}', fontSize: 20),
-                      ),
-                      const SizedBox(width: 6),
-                      EmblemaRebano(
-                        rango: ranking.rangos.de(f.rango),
-                        size: 44,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              f.esMio ? '${f.nombre} (tu rebaño)' : f.nombre,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: e.nombre,
-                            ),
-                            Text(
-                              '${ranking.rangos.de(f.rango)?.nombre ?? ''} · '
-                              '${f.miembros} '
-                              '${f.miembros == 1 ? 'miembro' : 'miembros'}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: e.suave,
-                            ),
-                          ],
+                child: GestureDetector(
+                  onTap: () => abrirRebano(context, f.id),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+                    decoration: e.tarjeta(destacar: f.esMio),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 38,
+                          child: SceneText('${f.puesto}', fontSize: 20),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      PerlaCuenta(f.perlas, size: 22, color: e.texto),
-                    ],
+                        const SizedBox(width: 6),
+                        EmblemaRebano(
+                          rango: ranking.rangos.de(f.rango),
+                          size: 44,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                f.esMio ? '${f.nombre} (tu rebaño)' : f.nombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: e.nombre,
+                              ),
+                              Text(
+                                '${ranking.rangos.de(f.rango)?.nombre ?? ''} · '
+                                '${f.miembros} '
+                                '${f.miembros == 1 ? 'miembro' : 'miembros'}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: e.suave,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        PerlaCuenta(f.perlas, size: 22, color: e.texto),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -127,7 +127,7 @@ class BarraLiga extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: liga.progreso,
                     minHeight: 10,
-                    backgroundColor: const Color(0xFFEDE7DA),
+                    backgroundColor: AppColors.apagado,
                     color: e.acento,
                   ),
                 ),

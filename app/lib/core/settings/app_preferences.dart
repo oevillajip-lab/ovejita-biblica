@@ -104,6 +104,14 @@ class AppPreferences extends ChangeNotifier {
     await _prefs?.setInt(_kMapDone, v);
   }
 
+  static const _kAvisosMensajes = 'pref_avisos_mensajes';
+
+  /// Avisos en el teléfono de los mensajes del rebaño y de amigos (también
+  /// se guarda en el servidor, que es el que avisa).
+  bool get avisosMensajes => _get(_kAvisosMensajes, true);
+
+  Future<void> setAvisosMensajes(bool v) => _set(_kAvisosMensajes, v);
+
   static const _kAlbumStops = 'pref_album_paradas';
 
   /// Mayor avance del mapa en cualquiera de las partidas (lo usa el álbum,

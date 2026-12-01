@@ -52,6 +52,7 @@ class MiembroRebano {
       personaje = (j['personaje'] as String?) ?? 'ovejita',
       color = j['color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
+      perlasLiga = (j['perlas_liga'] as num?)?.toInt() ?? 0,
       esDueno = j['es_dueno'] == true,
       esYo = j['es_yo'] == true,
       online = j['online'] == true;
@@ -63,6 +64,9 @@ class MiembroRebano {
 
   /// Perlas que aportó al rebaño desde que entró.
   final int perlas;
+
+  /// Todas sus perlas de la liga (para su división).
+  final int perlasLiga;
   final bool esDueno;
   final bool esYo;
   final bool online;
@@ -80,6 +84,10 @@ class Rebano {
       miembros = [
         for (final m in (j['miembros'] as List? ?? const []))
           MiembroRebano(Map<String, dynamic>.from(m as Map)),
+      ],
+      solicitudes = [
+        for (final s in (j['solicitudes'] as List? ?? const []))
+          Solicitud(Map<String, dynamic>.from(s as Map)),
       ];
 
   final int id;
@@ -92,6 +100,43 @@ class Rebano {
   /// Puesto en el ranking de rebaños de la liga.
   final int? puesto;
   final List<MiembroRebano> miembros;
+
+  /// Pedidos para entrar (solo le llegan al pastor).
+  final List<Solicitud> solicitudes;
+}
+
+/// Alguien que pidió entrar al rebaño.
+class Solicitud {
+  Solicitud(Map<String, dynamic> j)
+    : pid = j['pid'] as String,
+      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      personaje = (j['personaje'] as String?) ?? 'ovejita',
+      color = j['color'] as String?,
+      perlas = (j['perlas'] as num?)?.toInt() ?? 0;
+
+  final String pid;
+  final String nombre;
+  final String personaje;
+  final String? color;
+  final int perlas;
+}
+
+/// Ficha pública de un rebaño (`rebano_ver`).
+class FichaRebano {
+  FichaRebano(Map<String, dynamic> j)
+    : rebano = Rebano(j),
+      rangos = RangosRebano(j['rangos']),
+      maxMiembros = (j['max_miembros'] as num?)?.toInt() ?? 20,
+      esMio = j['es_mio'] == true,
+      yaPedi = j['ya_pedi'] == true,
+      puedoPedir = j['puedo_pedir'] == true;
+
+  final Rebano rebano;
+  final RangosRebano rangos;
+  final int maxMiembros;
+  final bool esMio;
+  final bool yaPedi;
+  final bool puedoPedir;
 }
 
 class InvitacionRebano {
@@ -137,13 +182,15 @@ class DatosRebano {
 /// Un rebaño en el ranking de la liga.
 class FilaRebano {
   FilaRebano(Map<String, dynamic> j)
-    : puesto = (j['puesto'] as num?)?.toInt() ?? 0,
+    : id = (j['id'] as num?)?.toInt() ?? 0,
+      puesto = (j['puesto'] as num?)?.toInt() ?? 0,
       nombre = (j['nombre'] as String?) ?? 'Rebaño',
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       rango = (j['rango'] as num?)?.toInt() ?? 1,
       miembros = (j['miembros'] as num?)?.toInt() ?? 0,
       esMio = j['es_mio'] == true;
 
+  final int id;
   final int puesto;
   final String nombre;
   final int perlas;

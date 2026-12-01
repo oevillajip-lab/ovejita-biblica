@@ -1,0 +1,253 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/push/push_service.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_background.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/aviso_conexion.dart';
+import '../../core/ui/game_dialog.dart';
+import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/player_avatar.dart';
+import '../../core/ui/scene_text.dart';
+import '../desafio/insignia.dart';
+import '../desafio/liga.dart';
+import '../desafio/perfil_jugador_screen.dart';
+import '../desafio/perla.dart';
+import 'rebano_datos.dart';
+import 'rebano_screen.dart';
+
+/// Abre la ficha de un rebaño (o «Mi rebaño» si es el mío).
+Future<void> abrirRebano(BuildContext context, int id) => Navigator.of(context)
+    .push(MaterialPageRoute<void>(builder: (_) => RebanoFichaScreen(id: id)));
+
+/// Ficha de cualquier rebaño de mi liga, como la de un clan: sello del rango,
+/// perlas, puesto y miembros (cada uno con su división y lo que aportó). Se
+/// toca un miembro para ver su perfil. Sin rebaño, se puede pedir entrar.
+class RebanoFichaScreen extends StatefulWidget {
+  const RebanoFichaScreen({super.key, required this.id});
+
+  final int id;
+
+  @override
+  State<RebanoFichaScreen> createState() => _RebanoFichaScreenState();
+}
+
+class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
+  Future<FichaRebano?>? _ficha;
+  bool _pidiendo = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ficha ??= _cargar();
+  }
+
+  Future<FichaRebano?> _cargar() async {
+    try {
+      final r = await AppScope.of(context).client
+          .rpc<dynamic>('rebano_ver', params: {'p_id': widget.id});
+      return r is Map ? FichaRebano(Map<String, dynamic>.from(r)) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _pedir(FichaRebano f) async {
+    setState(() => _pidiendo = true);
+    Map<String, dynamic>? r;
+    try {
+      final res = await AppScope.of(context).client
+          .rpc<dynamic>('rebano_pedir', params: {'p_rebano': widget.id});
+      r = res is Map ? Map<String, dynamic>.from(res) : null;
+    } catch (_) {
+      if (mounted) await mostrarAvisoConexion(context);
+    }
+    if (!mounted) return;
+    setState(() => _pidiendo = false);
+    if (r?['ok'] == true) {
+      unawaited(
+        PushService.notify('rebano_solicitud', {'rebano_id': widget.id}),
+      );
+      showGameToast(
+        context,
+        'Pedido enviado al pastor de «${f.rebano.nombre}».',
+      );
+      setState(() => _ficha = _cargar());
+    } else if (r != null) {
+      showGameToast(context, switch ('${r['reason']}') {
+        'lleno' => 'Este rebaño ya está completo.',
+        'ya_tienes' => 'Ya estás en un rebaño.',
+        _ => 'No se pudo. Intenta de nuevo.',
+      });
+    }
+  }
+
+  void _perfil(Rebano r, MiembroRebano m) {
+    final ids = [for (final x in r.miembros) x.pid];
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              PerfilJugadorScreen(jugadores: ids, inicial: ids.indexOf(m.pid)),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Rebaño'),
+              Expanded(
+                child: FutureBuilder<FichaRebano?>(
+                  future: _ficha,
+                  builder: (context, snap) {
+                    if (snap.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final f = snap.data;
+                    if (f == null) {
+                      return const SinCopiaAviso(
+                        texto: 'Para ver este rebaño hace falta conexión.',
+                      );
+                    }
+                    return _contenido(f);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _contenido(FichaRebano f) {
+    final e = EstiloDesafio.de(context);
+    final r = f.rebano;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: e.tarjeta(destacar: true),
+          child: Row(
+            children: [
+              EmblemaRebano(rango: f.rangos.de(r.rango), size: 104),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: e.nombre,
+                    ),
+                    Text('#${r.codigo}', maxLines: 1, style: e.suave),
+                    const SizedBox(height: 6),
+                    PerlaCuenta(r.perlas, size: 30, color: e.texto),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${r.puesto == null ? '' : 'Puesto ${r.puesto} · '}'
+                      '${r.miembros.length}/${f.maxMiembros} miembros',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: e.suave,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (f.esMio)
+          AppButton(
+            label: 'Ir a mi rebaño',
+            color: PlayfulColors.green,
+            onPressed: () => Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => const RebanoScreen()),
+            ),
+          )
+        else if (f.yaPedi)
+          const SceneText(
+            'Pedido enviado: espera a que el pastor acepte.',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          )
+        else if (f.puedoPedir)
+          AppButton(
+            label: 'Pedir entrar',
+            color: PlayfulColors.green,
+            busy: _pidiendo,
+            onPressed: () => _pedir(f),
+          ),
+        const SizedBox(height: 8),
+        for (final (i, m) in r.miembros.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => _perfil(r, m),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+                  decoration: e.tarjeta(destacar: m.esYo),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 30,
+                        child: SceneText('${i + 1}', fontSize: 18),
+                      ),
+                      PlayerAvatar(
+                        characterId: m.personaje,
+                        colorId: m.color,
+                        size: 44,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              m.esYo ? '${m.nombre} (tú)' : m.nombre,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: e.nombre,
+                            ),
+                            Text(
+                              [
+                                if (m.esDueno) 'Pastor',
+                                if (m.online) 'En línea',
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: e.suave,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Insignia(Liga.dePerlas(m.perlasLiga), size: 30),
+                      const SizedBox(width: 6),
+                      PerlaCuenta(m.perlas, size: 20, color: e.texto),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

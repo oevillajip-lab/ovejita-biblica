@@ -29,6 +29,7 @@ import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
 import '../desafio/desafios_screen.dart';
 import '../desafio/liga.dart';
+import '../rebano/mensajes.dart';
 import '../rebano/rebano_screen.dart';
 import '../story/story_picker_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
@@ -71,6 +72,15 @@ class _HomeScreenState extends State<HomeScreen> {
   late final AppLifecycleListener _vida;
   bool _feeding = false;
   int _claimable = 0;
+
+  /// Mensajes sin leer (el numerito del botón Rebaño).
+  SinLeer _sinLeer = const SinLeer();
+
+  Future<void> _contarMensajes() async {
+    final s = await SinLeer.pedir(context);
+    if (mounted) setState(() => _sinLeer = s);
+  }
+
   Timer? _moodTimer;
 
   @override
@@ -88,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     _loadMissions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_contarMensajes());
       _checkUpdate();
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
@@ -101,8 +112,11 @@ class _HomeScreenState extends State<HomeScreen> {
             final t = '${data['type'] ?? ''}';
             if (t == 'desafio') {
               _open(const DesafiosScreen(), recursos: false);
-            } else if (t == 'rebano') {
+            } else if (t == 'rebano' ||
+                (t == 'mensaje' && data['canal'] == 'rebano')) {
               _open(const RebanoScreen(), recursos: false);
+            } else if (t == 'mensaje') {
+              _open(const MensajesScreen(rebano: false), recursos: false);
             } else if (t.startsWith('duel') || t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
             }
@@ -274,6 +288,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) {
       unawaited(_loadMissions());
       unawaited(widget.state.loadWallet());
+      unawaited(_contarMensajes());
     }
   }
 
@@ -430,6 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 14),
                           _SideButton(
                             imagen: 'assets/rebanos/rango-1.png',
+                            globo: _sinLeer.rebano,
                             label: 'Rebaño',
                             color: PlayfulColors.green,
                             onTap: () =>
@@ -800,7 +816,7 @@ class _LevelPill extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: level.progress,
                             minHeight: 8,
-                            backgroundColor: const Color(0xFFEDE7DA),
+                            backgroundColor: AppColors.apagado,
                             color: playful
                                 ? PlayfulColors.purple
                                 : AppColors.gold,
@@ -1075,7 +1091,7 @@ class _BellyCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: full / 100,
                     minHeight: 12,
-                    backgroundColor: const Color(0xFFEDE7DA),
+                    backgroundColor: AppColors.apagado,
                     color: color,
                   ),
                 ),
@@ -1361,7 +1377,11 @@ class _SideButton extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onTap,
+    this.globo = 0,
   }) : assert(icon != null || imagen != null);
+
+  /// Numerito rojo (mensajes sin leer).
+  final int globo;
 
   final IconData? icon;
 
@@ -1381,27 +1401,35 @@ class _SideButton extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: playful ? color : Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-                  width: playful ? 3 : 1,
-                ),
-              ),
-              child: imagen != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: GameImage(imagen!),
-                    )
-                  : Icon(
-                      icon,
-                      color: playful ? Colors.white : AppColors.gold,
-                      size: 26,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: playful ? color : Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: playful
+                          ? PlayfulColors.outline
+                          : AppColors.goldSoft,
+                      width: playful ? 3 : 1,
                     ),
+                  ),
+                  child: imagen != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: GameImage(imagen!),
+                        )
+                      : Icon(
+                          icon,
+                          color: playful ? Colors.white : AppColors.gold,
+                          size: 26,
+                        ),
+                ),
+                Positioned(right: -6, top: -6, child: Globo(globo)),
+              ],
             ),
             const SizedBox(height: 4),
             Container(

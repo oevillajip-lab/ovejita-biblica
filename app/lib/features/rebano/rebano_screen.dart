@@ -20,6 +20,8 @@ import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
+import '../desafio/liga.dart';
+import 'mensajes.dart';
 import 'rebano_datos.dart';
 
 /// Mi rebaño: su rango y sus perlas (las que ganan todos los miembros en
@@ -37,10 +39,40 @@ class _RebanoScreenState extends State<RebanoScreen> {
   Future<(DatosRebano, bool)?>? _datos;
   bool _ocupado = false;
 
+  /// Mensajes del rebaño sin leer (el numerito del sobre).
+  int _sinLeer = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _datos ??= _cargar();
+    if (_datos == null) {
+      _datos = _cargar();
+      unawaited(_contarMensajes());
+    }
+  }
+
+  Future<void> _contarMensajes() async {
+    final s = await SinLeer.pedir(context);
+    if (mounted) setState(() => _sinLeer = s.rebano);
+  }
+
+  Future<void> _mensajes() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MensajesScreen(rebano: true),
+      ),
+    );
+    if (mounted) await _contarMensajes();
+  }
+
+  Future<void> _responderPedido(Solicitud s, bool aceptar) async {
+    final r = await _llamar('rebano_solicitud_responder', {
+      'p_user': s.pid,
+      'p_aceptar': aceptar,
+    });
+    if (r?['ok'] == true && aceptar && mounted) {
+      showGameToast(context, '¡${s.nombre} ya es parte del rebaño!');
+    }
   }
 
   Future<(DatosRebano, bool)?> _cargar() {
@@ -475,8 +507,24 @@ class _RebanoScreenState extends State<RebanoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.nombre, style: e.nombre),
-                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.nombre,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: e.nombre,
+                        ),
+                      ),
+                      if (!guardada)
+                        SobreBoton(
+                          cuenta: _sinLeer,
+                          onTap: _mensajes,
+                          size: 44,
+                        ),
+                    ],
+                  ),
                   Row(
                     children: [
                       PerlaCuenta(r.perlas, size: 30, color: e.texto),
@@ -492,7 +540,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
                     child: LinearProgressIndicator(
                       value: d.rangos.progreso(r.rango, r.perlas),
                       minHeight: 10,
-                      backgroundColor: const Color(0xFFEDE7DA),
+                      backgroundColor: AppColors.apagado,
                       color: e.acento,
                     ),
                   ),
@@ -531,10 +579,47 @@ class _RebanoScreenState extends State<RebanoScreen> {
           onPressed: _invitar,
         ),
       ],
-      _titulo(
-        'Miembros (${r.miembros.length} de ${d.maxMiembros}) · '
-        'perlas que suman',
-      ),
+      if (r.solicitudes.isNotEmpty && !guardada) ...[
+        _titulo('Quieren entrar'),
+        for (final s in r.solicitudes)
+          _Tarjeta(
+            destacar: true,
+            izquierda: PlayerAvatar(
+              characterId: s.personaje,
+              colorId: s.color,
+              size: 44,
+            ),
+            titulo: s.nombre,
+            detalle: '',
+            extra: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Insignia(Liga.dePerlas(s.perlas), size: 24),
+                const SizedBox(width: 6),
+                PerlaCuenta(s.perlas, size: 18, color: e.texto),
+              ],
+            ),
+            accion: lleno
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _boton(
+                        'Aceptar',
+                        PlayfulColors.green,
+                        () => _responderPedido(s, true),
+                      ),
+                      const SizedBox(height: 6),
+                      _boton(
+                        'Rechazar',
+                        PlayfulColors.red,
+                        () => _responderPedido(s, false),
+                      ),
+                    ],
+                  ),
+          ),
+      ],
+      _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
       for (final (i, m) in r.miembros.indexed)
         _Tarjeta(
           destacar: m.esYo,
@@ -557,7 +642,14 @@ class _RebanoScreenState extends State<RebanoScreen> {
             if (m.esDueno) 'Pastor',
             if (m.online) 'En línea',
           ].join(' · '),
-          extra: PerlaCuenta(m.perlas, size: 20, color: e.texto),
+          extra: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Insignia(Liga.dePerlas(m.perlasLiga), size: 24),
+              const SizedBox(width: 6),
+              PerlaCuenta(m.perlas, size: 20, color: e.texto),
+            ],
+          ),
           accion: guardada || m.esYo
               ? null
               : Column(

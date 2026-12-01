@@ -19,6 +19,7 @@ import '../desafio/insignia.dart';
 import '../desafio/liga.dart';
 import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
+import '../rebano/mensajes.dart';
 
 /// Amigos y jugadores, en dos pestañas como las del álbum: «Amigos»
 /// (solicitudes, desafíos y mis amigos) y «Jugadores» (quiénes más tienen el
@@ -65,7 +66,7 @@ class _Estilo {
 
   /// Led de «en línea».
   Color get ledEncendido => ninos ? PlayfulColors.green : AppColors.success;
-  Color get ledApagado => ninos ? Colors.white : AppColors.goldSoft;
+  Color get ledApagado => ninos ? Colors.white : AppColors.apagado;
   Color get bordeLed => ninos ? PlayfulColors.outline : AppColors.goldSoft;
 }
 
@@ -132,6 +133,23 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   final _desafios = GlobalKey<DesafiosPanelState>();
 
+  /// Mensajes de amigos sin leer.
+  int _sinLeer = 0;
+
+  Future<void> _contarMensajes() async {
+    final s = await SinLeer.pedir(context);
+    if (mounted) setState(() => _sinLeer = s.amigos);
+  }
+
+  Future<void> _verMensajes() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MensajesScreen(rebano: false),
+      ),
+    );
+    if (mounted) await _contarMensajes();
+  }
+
   /// Buscador de la pestaña Jugadores (por código o por nombre).
   final _buscar = TextEditingController();
 
@@ -178,7 +196,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _data ??= _load();
+    if (_data == null) {
+      _data = _load();
+      unawaited(_contarMensajes());
+    }
   }
 
   /// Del servidor o, sin conexión, la última copia guardada.
@@ -433,6 +454,30 @@ class _PlayersScreenState extends State<PlayersScreen> {
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         children: [
           if (guardada) _offlineNotice(),
+          // Mensajes de amigos (con el numerito de los nuevos).
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              children: [
+                SobreBoton(cuenta: _sinLeer, onTap: _verMensajes, size: 46),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _sinLeer > 0
+                        ? '$_sinLeer ${_sinLeer == 1 ? 'mensaje nuevo' : 'mensajes nuevos'}'
+                        : 'Mensajes de tus amigos',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: _estilo.texto,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           if (requests.isNotEmpty) ...[
             _title('Solicitudes de amistad'),
             for (final p in requests) _row(p),
@@ -626,10 +671,19 @@ class _PlayersScreenState extends State<PlayersScreen> {
             ],
           );
         case 'friends':
-          action = _action(
-            'Desafiar',
-            PlayfulColors.orange,
-            () => _challenge(p),
+          // Desafiar y, abajo, mandarle un mensaje (así el nombre no se
+          // achica).
+          action = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _action('Desafiar', PlayfulColors.orange, () => _challenge(p)),
+              const SizedBox(height: 6),
+              _action(
+                'Mensaje',
+                PlayfulColors.blue,
+                () => mandarFrase(context, para: p.pid, paraNombre: p.name),
+              ),
+            ],
           );
       }
     }

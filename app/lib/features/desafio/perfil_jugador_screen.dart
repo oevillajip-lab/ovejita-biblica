@@ -9,6 +9,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/game_dialog.dart';
+import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
@@ -16,6 +17,7 @@ import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
+import '../rebano/rebano_ficha_screen.dart';
 
 /// Perfil de un jugador (de cualquiera, sea o no amigo): su ovejita con
 /// accesorios, pasos, liga del modo desafío y victorias por juego. Con las
@@ -231,6 +233,10 @@ class _Contenido extends StatelessWidget {
           const SizedBox(height: 10),
           _Codigo(codigo: p['codigo'] as String, e: e),
         ],
+        if (p['rebano'] is Map) ...[
+          const SizedBox(height: 10),
+          _SuRebano(datos: Map<String, dynamic>.from(p['rebano'] as Map), e: e),
+        ],
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(16),
@@ -386,6 +392,50 @@ class _PorJuego extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// El rebaño del jugador: sello y nombre; al tocarlo se abre su ficha.
+class _SuRebano extends StatelessWidget {
+  const _SuRebano({required this.datos, required this.e});
+
+  final Map<String, dynamic> datos;
+  final EstiloDesafio e;
+
+  @override
+  Widget build(BuildContext context) {
+    final rango = (datos['rango'] as num?)?.toInt() ?? 1;
+    return GestureDetector(
+      onTap: () => abrirRebano(context, (datos['id'] as num).toInt()),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+        decoration: e.tarjeta(),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: GameImage('assets/rebanos/rango-$rango.png'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Rebaño', style: e.suave),
+                  Text(
+                    '${datos['nombre']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: e.nombre,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

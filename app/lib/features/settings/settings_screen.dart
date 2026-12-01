@@ -173,6 +173,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  /// Prende o apaga los avisos de mensajes (los manda el servidor). Si no
+  /// hay conexión, queda como estaba y se avisa.
+  Future<void> _setAvisosMensajes(bool activo) async {
+    final p = widget.state.preferences;
+    await p.setAvisosMensajes(activo);
+    try {
+      await widget.state.client.rpc<dynamic>(
+        'avisos_mensajes',
+        params: {'p_activo': activo},
+      );
+    } catch (_) {
+      await p.setAvisosMensajes(!activo);
+      _toast('No se pudo cambiar. Revisa tu conexión.');
+    }
+  }
+
   Future<void> _signOut() async {
     await widget.state.auth.signOut();
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
@@ -279,6 +295,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Recordatorio del reto diario y avisos de desafíos',
                       value: p.notifications,
                       onChanged: p.setNotifications,
+                    ),
+                    _Toggle(
+                      icon: Icons.mail_outline,
+                      title: 'Mensajes',
+                      subtitle: 'Avisos de mensajes del rebaño y de amigos',
+                      value: p.avisosMensajes,
+                      onChanged: _setAvisosMensajes,
                     ),
                     _Toggle(
                       icon: Icons.volume_up_outlined,

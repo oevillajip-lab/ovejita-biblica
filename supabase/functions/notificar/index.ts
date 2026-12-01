@@ -1,7 +1,7 @@
 // Envía notificaciones (Firebase Cloud Messaging v1) cuando un jugador hace
 // algo que le importa a otro: le toca jugar un duelo o un desafío, terminó,
-// lo rechazaron, le pidieron amistad, se la aceptaron o lo invitaron a un
-// rebaño. Verifica en la base que el evento sea
+// lo rechazaron, le pidieron amistad, se la aceptaron, lo invitaron a un
+// rebaño, le mandaron un mensaje o pidieron entrar a su rebaño. Verifica en la base que el evento sea
 // real antes de avisar. La clave de Firebase está en el secreto
 // FCM_SERVICE_ACCOUNT (nunca en la app).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -162,6 +162,32 @@ Deno.serve(async (req) => {
     if (!r) return Response.json({ ok: false });
     return Response.json(await sendTo(body.to, "Te invitaron a un rebaño",
       `${myName} te invita a «${r.nombre}». ¡Sumen perlas juntos!`, { type: "rebano" }));
+  }
+
+  // Mensaje predefinido (al rebaño o a un amigo): avisa a quienes tienen los
+  // avisos de mensajes encendidos.
+  if (body.type === "mensaje" && body.mensaje_id) {
+    const { data: a } = await admin.rpc("_mensaje_aviso", { p_id: Number(body.mensaje_id), p_de: me });
+    if (!a) return Response.json({ ok: false });
+    const destinos = (a.destinos ?? []) as string[];
+    const titulo = a.canal === "rebano" ? `${myName} en «${a.rebano}»` : `${myName} te escribió`;
+    let sent = 0;
+    for (const d of destinos) {
+      const r = await sendTo(d, titulo, a.texto, { type: "mensaje", canal: a.canal });
+      sent += r.sent ?? 0;
+    }
+    return Response.json({ sent });
+  }
+
+  // Pedido para entrar a un rebaño: se avisa al pastor.
+  if (body.type === "rebano_solicitud" && body.rebano_id) {
+    const { data: s } = await admin.from("rebano_solicitudes").select("rebano_id")
+      .eq("rebano_id", Number(body.rebano_id)).eq("user_id", me).maybeSingle();
+    if (!s) return Response.json({ ok: false });
+    const { data: r } = await admin.from("rebanos").select("nombre, dueno").eq("id", s.rebano_id).maybeSingle();
+    if (!r) return Response.json({ ok: false });
+    return Response.json(await sendTo(r.dueno, "Quieren entrar a tu rebaño",
+      `${myName} pidió entrar a «${r.nombre}».`, { type: "rebano" }));
   }
 
   if ((body.type === "friend_request" || body.type === "friend_accepted") && body.to) {

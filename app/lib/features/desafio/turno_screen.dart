@@ -327,7 +327,7 @@ class _Pregunta extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: r == null ? fraccion : 0,
                   minHeight: 10,
-                  backgroundColor: const Color(0xFFEDE7DA),
+                  backgroundColor: AppColors.apagado,
                   color: colorReloj,
                 ),
               ),

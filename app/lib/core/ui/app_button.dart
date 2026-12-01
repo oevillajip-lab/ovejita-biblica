@@ -66,13 +66,81 @@ class AppButton extends StatelessWidget {
             onPressed!();
           };
     if (!AppStyleData.of(context).isPlayful) {
-      return OutlinedButton(onPressed: tocar, child: content);
+      return _BotonOro(onPressed: tocar, compact: compact, child: content);
     }
     return _ChunkyButton(
       color: color,
       onPressed: tocar,
       compact: compact,
       child: content,
+    );
+  }
+}
+
+/// Botón del estilo normal: blanco con borde de oro pulido (con brillo).
+class _BotonOro extends StatelessWidget {
+  const _BotonOro({
+    required this.onPressed,
+    required this.child,
+    required this.compact,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final radio = BorderRadius.circular(16);
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: double.infinity,
+          minHeight: compact ? 44 : 48,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: AppColors.oroPulido,
+            borderRadius: radio,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(1.8),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.2),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14.2),
+                onTap: onPressed,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: compact ? 40.4 : 44.4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: IconTheme.merge(
+                        data: const IconThemeData(color: AppColors.gold),
+                        child: DefaultTextStyle.merge(
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -100,7 +168,7 @@ class _ChunkyButtonState extends State<_ChunkyButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final base = enabled ? widget.color : AppColors.goldSoft;
+    final base = enabled ? widget.color : AppColors.apagado;
     final shadow = Color.lerp(base, Colors.black, 0.28)!;
     final depth = widget.compact ? 4.0 : 6.0;
     final offset = _pressed ? depth : 0.0;
