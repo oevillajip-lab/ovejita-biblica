@@ -52,6 +52,18 @@ class Sonidos {
   var _siguiente = 0;
   static const _simultaneos = 4;
 
+  /// Los sonidos se mezclan con la música: no piden el audio del teléfono
+  /// para ellos solos. Si lo pidieran, Android pausaría la música de fondo
+  /// con cada toque de botón.
+  static final _mezclado = AudioContext(
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.game,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(options: const {AVAudioSessionOptions.mixWithOthers}),
+  );
+
   /// Lee sonidos.json (el del servidor si hay, si no el que trae el juego).
   Future<void> cargar() => _cargando ??= _leer();
 
@@ -73,10 +85,12 @@ class Sonidos {
     }
   }
 
-  AudioPlayer _reproductor() {
+  Future<AudioPlayer> _reproductor() async {
     if (_reproductores.length < _simultaneos) {
-      final p = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+      final p = AudioPlayer();
       _reproductores.add(p);
+      await p.setAudioContext(_mezclado);
+      await p.setReleaseMode(ReleaseMode.stop);
       return p;
     }
     return _reproductores[_siguiente++ % _reproductores.length];
@@ -102,7 +116,7 @@ class Sonidos {
       } else {
         fuente = AssetSource(clave.substring(7));
       }
-      final p = _reproductor();
+      final p = await _reproductor();
       await p.stop();
       await p.setVolume(a.volumen);
       await p.setPlaybackRate(a.velocidad);

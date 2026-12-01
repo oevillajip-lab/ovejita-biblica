@@ -63,7 +63,9 @@ class _OviAppState extends State<OviApp> {
     widget.preferences.addListener(
       () => unawaited(Musica.instance.ajusteCambiado()),
     );
-    unawaited(Musica.instance.cargar());
+    // La música de fondo suena desde la portada (con la edad del último
+    // uso); al entrar, el inicio la confirma con la edad del perfil.
+    unawaited(Musica.instance.fondo(ninos: _rememberedAge.isKid));
     final client = Supabase.instance.client;
     final config = await RemoteConfigService(client).load();
     final state = AppState(

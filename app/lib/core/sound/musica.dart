@@ -23,6 +23,14 @@ class Musica {
   bool Function() encendida = () => true;
 
   final _p = AudioPlayer();
+
+  /// La música sí pide el audio del teléfono (así se pausa con una llamada
+  /// u otra app), pero en iOS deja sonar a la vez los sonidos del juego.
+  static final _contexto = AudioContext(
+    android: const AudioContextAndroid(usageType: AndroidUsageType.game),
+    iOS: AudioContextIOS(options: const {AVAudioSessionOptions.mixWithOthers}),
+  );
+  bool _contextoListo = false;
   Map<String, List<String>> _listas = const {};
   Map<String, String> _porJuego = const {};
   double _volumen = 0.45;
@@ -107,6 +115,9 @@ class Musica {
 
   Future<void> _poner(String lista) async {
     _pedida = lista;
+    // Punto de partida del ajuste: si no, el primer cambio de cualquier
+    // ajuste (por ejemplo, guardar la edad) reiniciaba la canción.
+    _ultimoAjuste ??= encendida();
     if (!encendida() || _enPausa) return;
     await cargar();
     if (_sonando == lista) return;
@@ -137,6 +148,10 @@ class Musica {
         fuente = AssetSource(clave.substring(7));
       }
       // Una sola pista: se repite sola; varias: van en orden.
+      if (!_contextoListo) {
+        await _p.setAudioContext(_contexto);
+        _contextoListo = true;
+      }
       await _p.setReleaseMode(
         pistas.length == 1 ? ReleaseMode.loop : ReleaseMode.stop,
       );
