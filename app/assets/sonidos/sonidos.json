@@ -1,5 +1,5 @@
 {
- "_ayuda": "Sonidos del juego (se cambian sin compilar). Cada evento: 'archivo' (en esta carpeta, contenido/recursos/assets/sonidos/; si no está acá, se usa el que trae el juego), 'volumen' (0 a 1), 'desde' y 'hasta' en segundos para recortar (null = hasta el final), 'velocidad' (1 normal; menos de 1 lo alarga, más de 1 lo acorta), 'activo' (false para apagarlo). Para cambiar un sonido: subir el archivo nuevo acá (.ogg, .mp3 o .wav) y poner su nombre. Sonidos de Kenney (kenney.nl), licencia CC0.",
+ "_ayuda": "Sonidos del juego (se cambian sin compilar). Cada evento: 'archivo' (en esta carpeta, contenido/recursos/assets/sonidos/; si no está acá, se usa el que trae el juego), 'volumen' (0 a 1), 'desde' y 'hasta' en segundos para recortar (null = hasta el final), 'velocidad' (1 normal; menos de 1 lo alarga, más de 1 lo acorta), 'activo' (false para apagarlo). Para cambiar un sonido: subir el archivo nuevo acá (.ogg, .mp3 o .wav) y poner su nombre. Sonidos de Kenney (kenney.nl), licencia CC0, y propios del juego (arpa, lira, tambor y cuerno; se generan con tool/sonidos/generar.py).",
  "eventos": {
   "toque": {
    "archivo": "toque.ogg",
@@ -34,7 +34,7 @@
    "desde": 0,
    "hasta": null,
    "velocidad": 1,
-   "activo": true,
+   "activo": false,
    "_que": "Pasar página en el álbum"
   },
   "acierto": {
@@ -83,7 +83,7 @@
    "_que": "Ganar espigas o talentos"
   },
   "ganar": {
-   "archivo": "ganar.ogg",
+   "archivo": "ganar-arpa.ogg",
    "volumen": 0.9,
    "desde": 0,
    "hasta": null,
@@ -92,7 +92,7 @@
    "_que": "Terminar un juego bien"
   },
   "perfecto": {
-   "archivo": "perfecto.ogg",
+   "archivo": "fanfarria.ogg",
    "volumen": 1.0,
    "desde": 0,
    "hasta": null,
@@ -101,7 +101,7 @@
    "_que": "Terminar un juego perfecto"
   },
   "perder": {
-   "archivo": "perder.ogg",
+   "archivo": "perder-arpa.ogg",
    "volumen": 0.8,
    "desde": 0,
    "hasta": null,
@@ -119,7 +119,7 @@
    "_que": "Personajes nuevos en el álbum"
   },
   "nivel": {
-   "archivo": "nivel.ogg",
+   "archivo": "nivel-arpa.ogg",
    "volumen": 1.0,
    "desde": 0,
    "hasta": null,
@@ -171,6 +171,24 @@
    "velocidad": 1,
    "activo": true,
    "_que": "La ovejita come"
+  },
+  "pasos": {
+   "archivo": "pasos.ogg",
+   "volumen": 0.45,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Patitas de la ovejita al caminar en los juegos"
+  },
+  "salto": {
+   "archivo": "salto.ogg",
+   "volumen": 0.7,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "La ovejita salta"
   }
  },
  "musica": {
