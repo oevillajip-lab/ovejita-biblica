@@ -8,6 +8,7 @@ import '../../core/app_scope.dart';
 import '../../core/config/app_info.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
@@ -83,7 +84,136 @@ class _ConInfoState extends State<_ConInfo> {
   );
 }
 
-/// Acerca del juego: qué es, para quién, la dedicatoria, contacto y versión.
+/// Dibujo de una fila (ovejita, íconos de la economía o una imagen).
+Widget _dibujo(BuildContext context, String icono, double size) {
+  final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
+  return switch (icono) {
+    'ovejita' => MascotAvatar(
+      characterId: characterId,
+      mood: MascotMood.happy,
+      size: size,
+    ),
+    'espiga' => EspigaIcon(size: size * 0.8),
+    'talento' => TalentoIcon(size: size * 0.8),
+    'pasos' => PasosIcon(size: size * 0.75),
+    'lampara' => LamparaIcon(size: size * 0.85),
+    _ => GameImage(icono),
+  };
+}
+
+/// Cabecera de cada pantalla: dibujo grande, título y una línea.
+class _Cabecera extends StatelessWidget {
+  const _Cabecera({required this.titulo, required this.intro, this.icono});
+
+  final String titulo;
+  final String intro;
+  final String? icono;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final playful = AppStyleData.of(context).isPlayful;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      decoration: e.tarjeta(destacar: true),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 84,
+            height: 84,
+            child: Center(child: _dibujo(context, icono ?? 'ovejita', 84)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: SceneText(
+                    playful ? titulo.toUpperCase() : titulo,
+                    fontSize: playful ? 22 : 20,
+                    textAlign: TextAlign.start,
+                  ),
+                ),
+                if (intro.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    intro,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: e.texto,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Una tarjeta con dibujo, título y texto corto.
+class _Item extends StatelessWidget {
+  const _Item({required this.icono, required this.titulo, required this.texto});
+
+  final String icono;
+  final String titulo;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        decoration: e.tarjeta(),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: Center(child: _dibujo(context, icono, 56)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: e.nombre,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    texto,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      height: 1.3,
+                      color: e.texto,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Acerca del juego: qué es, para quién, la firma del creador, contacto y
+/// versión.
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
 
@@ -92,52 +222,47 @@ class InfoScreen extends StatelessWidget {
     titulo: 'Información',
     armar: (context, info) {
       final e = EstiloDesafio.de(context);
-      final dedicatoria = Map<String, dynamic>.from(
-        info['dedicatoria'] as Map? ?? const {},
-      );
       final contacto = [
         for (final c in (info['contacto'] as List? ?? const []))
           Map<String, dynamic>.from(c as Map),
       ];
-      final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
       return [
-        Center(
-          child: MascotAvatar(
-            characterId: characterId,
-            mood: MascotMood.happy,
-            size: 150,
-          ),
+        _Cabecera(
+          titulo: '${info['nombre'] ?? AppInfo.name}',
+          intro: '${info['descripcion'] ?? ''}',
         ),
-        SceneText('${info['nombre'] ?? AppInfo.name}', fontSize: 26),
-        const SizedBox(height: 8),
-        SceneText(
-          '${info['descripcion'] ?? ''}',
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+        const SizedBox(height: 10),
+        _Item(
+          icono: 'assets/ligas/corderitos.png',
+          titulo: 'Para toda la familia',
+          texto: '${info['edades'] ?? ''}',
         ),
         const SizedBox(height: 6),
-        SceneText(
-          '${info['edades'] ?? ''}',
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-        ),
-        const SizedBox(height: 16),
+        // La firma del creador y su frase.
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
           decoration: e.tarjeta(destacar: true),
           child: Column(
             children: [
               Text(
-                '${dedicatoria['titulo'] ?? ''}',
+                '${info['firma'] ?? ''}',
                 textAlign: TextAlign.center,
                 style: e.nombre,
               ),
-              const SizedBox(height: 6),
-              Text(
-                '${dedicatoria['texto'] ?? ''}',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, height: 1.35, color: e.texto),
-              ),
+              if ('${info['frase'] ?? ''}'.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '«${info['frase']}»',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.35,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w300,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -208,7 +333,8 @@ class _Correo extends StatelessWidget {
   }
 }
 
-/// Privacidad, términos, padres o créditos: título y párrafos cortos.
+/// Privacidad, términos, padres o créditos: cabecera y tarjetas con dibujo,
+/// título y texto corto.
 class TextoScreen extends StatelessWidget {
   const TextoScreen({super.key, required this.seccion, required this.titulo});
 
@@ -220,18 +346,25 @@ class TextoScreen extends StatelessWidget {
   Widget build(BuildContext context) => _ConInfo(
     titulo: titulo,
     armar: (context, info) {
-      final e = EstiloDesafio.de(context);
       final s = Map<String, dynamic>.from(
         ((info['secciones'] as Map?)?[seccion] as Map?) ?? const {},
       );
+      final items = [
+        for (final i in (s['items'] as List? ?? const []))
+          Map<String, dynamic>.from(i as Map),
+      ];
       return [
-        for (final p in (s['parrafos'] as List? ?? const []))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              '$p',
-              style: TextStyle(fontSize: 16, height: 1.4, color: e.texto),
-            ),
+        _Cabecera(
+          titulo: '${s['titulo'] ?? titulo}',
+          intro: '${s['intro'] ?? ''}',
+          icono: items.isEmpty ? null : '${items.first['icono']}',
+        ),
+        const SizedBox(height: 12),
+        for (final i in items)
+          _Item(
+            icono: '${i['icono']}',
+            titulo: '${i['titulo']}',
+            texto: '${i['texto']}',
           ),
       ];
     },
@@ -247,61 +380,20 @@ class GuiaScreen extends StatelessWidget {
   Widget build(BuildContext context) => _ConInfo(
     titulo: 'Guía del juego',
     armar: (context, info) {
-      final e = EstiloDesafio.de(context);
       final ninos = AppStyleData.of(context).isPlayful;
-      final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
-      Widget dibujo(String icono) => switch (icono) {
-        'ovejita' => MascotAvatar(
-          characterId: characterId,
-          mood: MascotMood.happy,
-          size: 60,
-        ),
-        'espiga' => const EspigaIcon(size: 48),
-        'talento' => const TalentoIcon(size: 48),
-        'pasos' => const PasosIcon(size: 44),
-        'lampara' => const LamparaIcon(size: 52),
-        _ => GameImage(icono),
-      };
       return [
+        _Cabecera(
+          titulo: 'Cómo se juega',
+          intro: ninos
+              ? '¡Mira qué es cada cosa!'
+              : 'Todo lo que hay en Ovi, en pocas palabras.',
+        ),
+        const SizedBox(height: 12),
         for (final g in (info['guia'] as List? ?? const []))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-              decoration: e.tarjeta(),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: Center(child: dibujo('${(g as Map)['icono']}')),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${g['titulo']}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: e.nombre,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${ninos ? g['ninos'] : g['mayores']}',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            height: 1.3,
-                            color: e.texto,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          _Item(
+            icono: '${(g as Map)['icono']}',
+            titulo: '${g['titulo']}',
+            texto: '${ninos ? g['ninos'] : g['mayores']}',
           ),
       ];
     },

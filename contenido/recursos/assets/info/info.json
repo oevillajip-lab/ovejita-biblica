@@ -1,23 +1,19 @@
 {
- "_ayuda": "Textos de Ajustes → Información (se cambian sin compilar). 'guia': cada cosa del juego con su dibujo ('icono': ovejita, espiga, talento, pasos, lampara o la ruta de una imagen) y su explicación para niños y para mayores. 'secciones': privacidad, términos, padres y créditos, en párrafos cortos.",
+ "_ayuda": "Textos de Ajustes → Sobre el juego (se cambian sin compilar). 'guia': cada cosa del juego con su dibujo ('icono': ovejita, espiga, talento, pasos, lampara o la ruta de una imagen) y su explicación para niños y para mayores. 'secciones': privacidad, términos, padres y créditos; cada una con 'intro' y 'items' (icono, título y texto corto). 'firma' y 'frase': la firma del creador y su frase (en cursiva, debajo).",
  "nombre": "Ovi: aventura bíblica",
  "descripcion": "Un juego para recorrer la Biblia de la mano de tu ovejita: historias, preguntas, minijuegos y desafíos con amigos, desde el Edén hasta los viajes de Pablo.",
  "edades": "Para toda la familia: desde los más chiquitos hasta los abuelos.",
- "dedicatoria": {
-  "titulo": "Hecho con amor por OZ",
-  "texto": "Juego desarrollado por Oscar Emmanuel Villa Arce (OZ), para que chicos y grandes conozcan la Palabra jugando. «Jehová es mi pastor; nada me faltará.» Salmo 23:1"
- },
  "contacto": [
   {
    "nombre": "Información y ayuda",
-   "correo": "ovejitabiblica@gmail.com"
+   "correo": "oviaventurabiblica@gmail.com"
   },
   {
-   "nombre": "Creador",
+   "nombre": "Ozz",
    "correo": "ozkrv1@gmail.com"
   }
  ],
- "correo_problemas": "ovejitabiblica@gmail.com",
+ "correo_problemas": "oviaventurabiblica@gmail.com",
  "guia": [
   {
    "icono": "ovejita",
@@ -88,42 +84,125 @@
  ],
  "secciones": {
   "privacidad": {
-   "titulo": "Política de privacidad",
-   "parrafos": [
-    "Ovi: aventura bíblica guarda solo lo necesario para que puedas jugar y guardar tu avance.",
-    "Qué guardamos: tu correo para entrar, el nombre que elijas, tu rango de edad, tu ovejita y tu progreso (pasos, premios, logros, desafíos, amigos y rebaño). Si activas las notificaciones, guardamos un identificador del teléfono para avisarte.",
-    "Para qué: para guardar tu partida, mostrarte a tus amigos y rivales de tu misma edad y avisarte de desafíos y mensajes.",
-    "Con quién: los datos se guardan en servidores de Supabase y las notificaciones se envían con Firebase. No vendemos tus datos ni mostramos publicidad.",
-    "Niños: no hay chat libre; los mensajes son frases ya escritas. Los niños solo ven a otros niños y los mayores a mayores. Cambiar la edad pide el PIN de un adulto.",
-    "Tus derechos: puedes borrar tu cuenta y todos tus datos desde Ajustes → Borrar mi cuenta. Para consultas, escríbenos a ovejitabiblica@gmail.com."
+   "titulo": "Privacidad",
+   "intro": "Guardamos solo lo necesario para que juegues y no pierdas tu avance.",
+   "items": [
+    {
+     "icono": "ovejita",
+     "titulo": "Qué guardamos",
+     "texto": "Tu correo para entrar, el nombre que elijas, tu edad, tu ovejita y tu avance: pasos, premios, logros, desafíos, amigos y rebaño."
+    },
+    {
+     "icono": "assets/iconos/campana.png",
+     "titulo": "Para qué",
+     "texto": "Para guardar tu partida, mostrarte jugadores de tu edad y avisarte de desafíos y mensajes."
+    },
+    {
+     "icono": "assets/iconos/sobre.png",
+     "titulo": "Notificaciones",
+     "texto": "Si las activas, guardamos un código del teléfono para avisarte. Puedes apagarlas en Ajustes."
+    },
+    {
+     "icono": "assets/perlas/perla.png",
+     "titulo": "Sin venta ni publicidad",
+     "texto": "Los datos se guardan en Supabase y los avisos salen por Firebase. No vendemos tus datos ni hay anuncios."
+    },
+    {
+     "icono": "assets/ligas/corderitos.png",
+     "titulo": "Niños",
+     "texto": "Sin chat libre: solo frases ya escritas. Niños con niños y mayores con mayores. Cambiar la edad pide el PIN de un adulto."
+    },
+    {
+     "icono": "assets/rebanos/rango-1.png",
+     "titulo": "Tus derechos",
+     "texto": "Puedes borrar tu cuenta y todos tus datos en Ajustes → Borrar mi cuenta. Consultas: oviaventurabiblica@gmail.com."
+    }
    ]
   },
   "terminos": {
    "titulo": "Términos de uso",
-   "parrafos": [
-    "Ovi es un juego gratuito para conocer la Biblia jugando.",
-    "Pedimos usarlo con respeto: no hacer trampa ni intentar molestar a otros jugadores. Podemos suspender cuentas que lo hagan.",
-    "Las historias están adaptadas para jugar; no reemplazan la lectura de la Biblia ni la enseñanza de tu iglesia o tu familia.",
-    "El juego puede cambiar y mejorar con el tiempo. Si tienes dudas, escríbenos a ovejitabiblica@gmail.com."
+   "intro": "Ovi es gratis y está hecho para disfrutar en familia.",
+   "items": [
+    {
+     "icono": "assets/iconos/campana.png",
+     "titulo": "Juego limpio",
+     "texto": "Nada de trampas ni de molestar a otros jugadores. Las cuentas que lo hagan pueden suspenderse."
+    },
+    {
+     "icono": "assets/insignias/pastorcito-oro.png",
+     "titulo": "La Biblia primero",
+     "texto": "Las historias están adaptadas para jugar: no reemplazan la lectura de la Biblia ni la enseñanza de tu iglesia o tu familia."
+    },
+    {
+     "icono": "assets/rebanos/rango-3.png",
+     "titulo": "Rebaños y mensajes",
+     "texto": "Usa los rebaños y los mensajes con respeto. El pastor puede sacar a quien no lo haga."
+    },
+    {
+     "icono": "assets/perlas/concha-cerrada.png",
+     "titulo": "Cambios",
+     "texto": "El juego va a seguir mejorando y puede cambiar con el tiempo. Dudas: oviaventurabiblica@gmail.com."
+    }
    ]
   },
   "padres": {
    "titulo": "Para padres",
-   "parrafos": [
-    "El modo niño (hasta 11 años) usa dibujos, textos cortos y juegos sin lectura para los más chiquitos.",
-    "Los niños nunca se cruzan con mayores: amigos, desafíos, rebaños y rankings están separados por edad.",
-    "No hay chat libre: solo frases ya escritas, con un límite por día. Los avisos de mensajes se pueden apagar en Ajustes.",
-    "El PIN de adulto protege el cambio de edad. No hay compras dentro del juego."
+   "intro": "Un lugar seguro para que los chicos conozcan la Biblia jugando.",
+   "items": [
+    {
+     "icono": "assets/ligas/corderitos.png",
+     "titulo": "Separado por edad",
+     "texto": "Hasta 11 años es modo niño. Los niños nunca se cruzan con mayores: amigos, desafíos, rebaños y rankings van aparte."
+    },
+    {
+     "icono": "assets/iconos/sobre.png",
+     "titulo": "Sin chat libre",
+     "texto": "Solo frases ya escritas, con un límite por día. Los avisos se pueden apagar en Ajustes."
+    },
+    {
+     "icono": "ovejita",
+     "titulo": "Para los más chiquitos",
+     "texto": "De 3 a 6 años: dibujos y juegos sin lectura."
+    },
+    {
+     "icono": "assets/rebanos/rango-5.png",
+     "titulo": "PIN de adulto",
+     "texto": "Cambiar la edad pide el PIN. No hay compras dentro del juego."
+    }
    ]
   },
   "creditos": {
    "titulo": "Créditos",
-   "parrafos": [
-    "Idea, diseño y desarrollo: Oscar Emmanuel Villa Arce (OZ).",
-    "Texto bíblico: Biblia Libre (VBL), de eBible.org, licencia CC BY-SA 4.0.",
-    "Efectos de sonido: Kenney (kenney.nl), licencia CC0, y sonidos propios del juego.",
-    "Tipografías: Fredoka y Roboto (licencias abiertas)."
+   "intro": "Gracias a todos los que hicieron posible este juego.",
+   "items": [
+    {
+     "icono": "ovejita",
+     "titulo": "Idea, diseño y desarrollo",
+     "texto": "Ozz"
+    },
+    {
+     "icono": "assets/insignias/pastorcito-oro.png",
+     "titulo": "Texto bíblico",
+     "texto": "Biblia Libre (VBL), de eBible.org, licencia CC BY-SA 4.0."
+    },
+    {
+     "icono": "assets/iconos/campana.png",
+     "titulo": "Sonidos",
+     "texto": "Kenney (kenney.nl), licencia CC0, y sonidos propios del juego."
+    },
+    {
+     "icono": "assets/iconos/sobre.png",
+     "titulo": "Tipografías",
+     "texto": "Fredoka y Roboto, de licencia abierta."
+    },
+    {
+     "icono": "assets/perlas/perla.png",
+     "titulo": "Hecho con",
+     "texto": "Flutter, Supabase y Cloudflare."
+    }
    ]
   }
- }
+ },
+ "firma": "Juego desarrollado por Ozz",
+ "frase": "Mientras más creía que me alejaba de Él, más me acercaba"
 }
