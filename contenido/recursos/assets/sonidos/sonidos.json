@@ -200,11 +200,16 @@
    ],
    "goliat": [
     "goliat.ogg"
+   ],
+   "concentracion": [
+    "fondo-adultos-2.ogg",
+    "fondo-adultos-3.ogg",
+    "fondo-adultos-1.ogg"
    ]
   },
   "por_juego": {
    "honda": "goliat",
-   "laberinto": "laberinto",
+   "laberinto": "concentracion",
    "salta": "accion",
    "rebano": "fondo",
    "oveja": "fondo",
@@ -212,7 +217,8 @@
    "memoria": "fondo",
    "historia": "historias",
    "trivia": "aventura",
-   "_otros": "accion"
+   "_otros": "accion",
+   "bloques": "concentracion"
   }
  }
 }
