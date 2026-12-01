@@ -1297,10 +1297,11 @@ class _LigaBanner extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
           child: Row(
             children: [
+              // El emblema ya trae el nombre de la liga escrito.
               SizedBox(
-                width: 104,
-                height: 104,
-                child: GameImage(grupo.emblema),
+                width: 128,
+                height: 128,
+                child: GameImage(grupo.emblema, semanticLabel: grupo.nombre),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1322,17 +1323,6 @@ class _LigaBanner extends StatelessWidget {
                               color: blanco,
                             ),
                           ),
-                    Text(
-                      grupo.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: blanco,
-                        shadows: sombra,
-                      ),
-                    ),
                     const SizedBox(height: 4),
                     Text(
                       'Desafía, gana perlas y sube de liga',
