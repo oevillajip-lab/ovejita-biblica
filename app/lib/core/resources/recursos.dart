@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
@@ -435,16 +434,10 @@ class Recursos extends ChangeNotifier {
         await respuesta.drain<void>();
         throw HttpException('HTTP ${respuesta.statusCode}', uri: pedido.uri);
       }
-      // Si se corta internet a mitad de la descarga deja de llegar
-      // información: a los 20 segundos sin nada se da por fallida, en vez
-      // de quedar esperando para siempre.
-      final partes = BytesBuilder(copy: false);
-      await for (final trozo in respuesta.timeout(
-        const Duration(seconds: 20),
-      )) {
-        partes.add(trozo);
-      }
-      final datos = partes.takeBytes();
+      // Si se corta internet a mitad de la descarga, se da por fallida al
+      // minuto en vez de quedar esperando para siempre.
+      final datos = await consolidateHttpClientResponseBytes(respuesta)
+          .timeout(const Duration(seconds: 60));
       if (sha1.convert(datos).toString() != r.hash) {
         throw StateError('El archivo no coincide con su firma');
       }
