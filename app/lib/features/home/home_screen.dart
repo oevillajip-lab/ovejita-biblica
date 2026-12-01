@@ -290,6 +290,52 @@ class _HomeScreenState extends State<HomeScreen> {
     // La trivia va en los modos de juego; el resto, en minijuegos.
     final trivia = allGames.where((g) => g.id == 'trivia').firstOrNull;
     final games = allGames.where((g) => g.id != 'trivia').toList();
+    // Modos de juego (pequeños, en una fila debajo de la liga).
+    final modos = <Widget>[
+      _ModeTile(
+        compacto: true,
+        title: 'Aventura',
+        subtitle: 'El mapa de la Biblia',
+        icon: Icons.map_rounded,
+        color: PlayfulColors.orange,
+        onTap: () => _open(const WorldMapScreen()),
+      ),
+      if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
+        _ModeTile(
+          compacto: true,
+          title: '¡A girar!',
+          subtitle: 'Gira y encuentra',
+          icon: Icons.casino_rounded,
+          color: PlayfulColors.red,
+          onTap: () => _open(const RouletteScreen(), conexion: true),
+        ),
+      if (trivia != null) ...[
+        _ModeTile(
+          compacto: true,
+          title: '¡A girar!',
+          subtitle: 'Gira y gana las 5',
+          icon: Icons.casino_rounded,
+          color: PlayfulColors.red,
+          onTap: () => _open(const RouletteScreen(), conexion: true),
+        ),
+        _ModeTile(
+          compacto: true,
+          title: trivia.displayName,
+          subtitle: 'Rondas de preguntas',
+          icon: Icons.quiz_rounded,
+          color: PlayfulColors.blue,
+          onTap: () => _open(
+            Builder(
+              builder: (context) => trivia.buildScreen(
+                context,
+                config: config.games[trivia.id]?.config ?? const {},
+              ),
+            ),
+            conexion: true,
+          ),
+        ),
+      ],
+    ];
     final playful = AppStyleData.of(context).isPlayful;
 
     // El botón atrás del teléfono vuelve a la portada en lugar de cerrar la app.
@@ -501,74 +547,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: playful ? TextAlign.center : TextAlign.start,
                   ),
                   const SizedBox(height: 12),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.25,
+                  // La liga, bien grande: todos los niños y mayores compiten
+                  // (de 3 a 6 años, solo con minijuegos).
+                  _LigaBanner(
+                    grupo: GrupoLiga.de(state.ageGroup),
+                    onTap: () => _open(const DesafiosScreen(), recursos: false),
+                  ),
+                  const SizedBox(height: 12),
+                  // Aventura, ¡A girar! y Trivia, uno al lado del otro.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _ModeTile(
-                        title: 'Aventura',
-                        subtitle: 'El mapa de la Biblia',
-                        icon: Icons.map_rounded,
-                        color: PlayfulColors.orange,
-                        onTap: () => _open(const WorldMapScreen()),
-                      ),
-                      if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
-                        _ModeTile(
-                          title: '¡A girar!',
-                          subtitle: 'Gira y encuentra',
-                          icon: Icons.casino_rounded,
-                          color: PlayfulColors.red,
-                          onTap: () =>
-                              _open(const RouletteScreen(), conexion: true),
-                        ),
-                      if (trivia != null) ...[
-                        _ModeTile(
-                          title: '¡A girar!',
-                          subtitle: 'Gira y gana las 5',
-                          icon: Icons.casino_rounded,
-                          color: PlayfulColors.red,
-                          onTap: () =>
-                              _open(const RouletteScreen(), conexion: true),
-                        ),
-                        _ModeTile(
-                          title: trivia.displayName,
-                          subtitle: 'Rondas de preguntas',
-                          icon: Icons.quiz_rounded,
-                          color: PlayfulColors.blue,
-                          onTap: () => _open(
-                            Builder(
-                              builder: (context) => trivia.buildScreen(
-                                context,
-                                config:
-                                    config.games[trivia.id]?.config ?? const {},
-                              ),
-                            ),
-                            conexion: true,
+                      for (final (i, modo) in modos.indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(
+                          child: AspectRatio(
+                            aspectRatio: modos.length >= 3 ? 0.92 : 1.3,
+                            child: modo,
                           ),
                         ),
                       ],
-                      // Todos los niños compiten: de 3 a 6 años, solo con
-                      // minijuegos (las preguntas piden leer).
-                      _ModeTile(
-                        title: 'Desafíos',
-                        subtitle: GrupoLiga.de(state.ageGroup).nombre,
-                        picture: GameImage(
-                          GrupoLiga.de(state.ageGroup).emblema,
-                        ),
-                        color: PlayfulColors.purple,
-                        onTap: () =>
-                            _open(const DesafiosScreen(), recursos: false),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 22),
                   if (games.isNotEmpty) ...[
                     SceneText(
-                      playful ? 'MINIJUEGOS' : 'Juegos',
+                      playful ? 'MINIJUEGOS' : 'Minijuegos',
                       fontSize: playful ? 28 : 18,
                       letterSpacing: playful ? 1.5 : 0.3,
                       textAlign: playful ? TextAlign.center : TextAlign.start,
@@ -1157,7 +1161,11 @@ class _ModeTile extends StatelessWidget {
     this.picture,
     required this.color,
     required this.onTap,
+    this.compacto = false,
   }) : assert(icon != null || picture != null);
+
+  /// Chico, para la fila de tres: sin subtítulo y con letra más chica.
+  final bool compacto;
 
   final String title;
   final String subtitle;
@@ -1188,7 +1196,7 @@ class _ModeTile extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(compacto ? 10 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1197,47 +1205,150 @@ class _ModeTile extends StatelessWidget {
                   else
                     Icon(
                       icon,
-                      size: 36,
+                      size: compacto ? 30 : 36,
                       color: playful ? Colors.white : AppColors.gold,
                     ),
                   const Spacer(),
-                  playful
-                      ? SceneText(
-                          title,
-                          fontSize: 20,
-                          textAlign: TextAlign.start,
-                        )
-                      : Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: fg,
+                  // Chico: el título entra en una línea (se achica si hace
+                  // falta) y no lleva subtítulo.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: playful
+                        ? SceneText(
+                            title,
+                            fontSize: compacto ? 17 : 20,
+                            textAlign: TextAlign.start,
+                          )
+                        : Text(
+                            title,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: compacto ? 15 : 17,
+                              fontWeight: FontWeight.w700,
+                              color: fg,
+                            ),
                           ),
-                        ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: playful ? Colors.white : AppColors.textSecondary,
-                      shadows: playful
-                          ? const [
-                              Shadow(
-                                color: PlayfulColors.outline,
-                                blurRadius: 2,
-                                offset: Offset(0, 1),
-                              ),
-                            ]
-                          : null,
-                    ),
                   ),
+                  if (!compacto)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: playful ? Colors.white : AppColors.textSecondary,
+                        shadows: playful
+                            ? const [
+                                Shadow(
+                                  color: PlayfulColors.outline,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                    ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cartel grande de la liga en el inicio (Corderitos o Valientes): lleva al
+/// modo Desafíos. Colorido en niños; dorado con letra blanca en el normal.
+class _LigaBanner extends StatelessWidget {
+  const _LigaBanner({required this.grupo, required this.onTap});
+
+  final GrupoLiga grupo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    const blanco = Colors.white;
+    final sombra = playful
+        ? const [
+            Shadow(
+              color: PlayfulColors.outline,
+              blurRadius: 2,
+              offset: Offset(0, 1),
+            ),
+          ]
+        : null;
+    return Material(
+      color: playful ? PlayfulColors.purple : AppColors.gold,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(26),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 104,
+                height: 104,
+                child: GameImage(grupo.emblema),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    playful
+                        ? const SceneText(
+                            'DESAFÍOS',
+                            fontSize: 26,
+                            letterSpacing: 1.2,
+                            textAlign: TextAlign.start,
+                          )
+                        : const Text(
+                            'Desafíos',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: blanco,
+                            ),
+                          ),
+                    Text(
+                      grupo.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: blanco,
+                        shadows: sombra,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Desafía, gana perlas y sube de liga',
+                      maxLines: 2,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: blanco,
+                        shadows: sombra,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
