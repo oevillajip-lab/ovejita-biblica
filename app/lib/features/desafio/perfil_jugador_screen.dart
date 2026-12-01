@@ -83,9 +83,11 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                         ),
                       ),
                       Expanded(
-                        child: SceneText(
-                          '${_actual + 1} de $total',
-                          fontSize: 16,
+                        child: Center(
+                          child: SceneText(
+                            '${_actual + 1} de $total',
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                       Opacity(
