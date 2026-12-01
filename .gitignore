@@ -41,3 +41,7 @@ app/pubspec.lock.bak
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Caché de Python de las herramientas
+__pycache__/
+*.pyc
