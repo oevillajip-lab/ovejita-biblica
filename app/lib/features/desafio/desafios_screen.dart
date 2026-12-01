@@ -16,6 +16,7 @@ import 'elegir_amigo_screen.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'ranking_screen.dart';
+import '../rebano/rebano_screen.dart';
 
 /// Modo Desafíos: mi liga y mi división, desafiar a un amigo o a un rival al
 /// azar, el ranking y todos mis desafíos (los que me tocan y los
@@ -75,6 +76,12 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
     if (mounted) await _recargar();
   }
 
+  Future<void> _rebano() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const RebanoScreen()));
+    if (mounted) await _recargar();
+  }
+
   Future<void> _ranking() =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => const RankingScreen()));
@@ -118,6 +125,12 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                         label: 'Ranking',
                         color: PlayfulColors.yellow,
                         onPressed: _ranking,
+                      ),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        label: 'Mi rebaño',
+                        color: PlayfulColors.green,
+                        onPressed: _rebano,
                       ),
                       DesafiosPanel(key: _panel),
                     ],

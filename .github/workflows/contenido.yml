@@ -63,10 +63,10 @@ jobs:
           echo "- Accesorios de la carpeta: $(grep -c "into public.accessory_catalog" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Recursos: $(grep -c "into public.recursos" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Ordenar accesorios.json
+      - name: Ordenar accesorios.json y quitar restos de lo borrado
         run: |
-          git add contenido/accesorios.json
-          if git diff --cached --quiet; then echo "accesorios.json ya está ordenado"; exit 0; fi
-          git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Ordenar contenido/accesorios.json"
+          git add contenido/accesorios.json contenido/recursos/assets/album/fichas.json contenido/recursos/assets/personajes/personajes.json
+          if git diff --cached --quiet; then echo "Todo ordenado: no hay restos que quitar"; exit 0; fi
+          git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Ordenar accesorios y quitar restos de imágenes borradas"
           git pull -q --rebase origin main
           git push -q origin main

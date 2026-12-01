@@ -110,6 +110,12 @@ Future<JuegoDesafio?> elegirJuego(
   BuildContext context, {
   String titulo = '¿A qué juego lo desafías?',
 }) {
+  // De 3 a 6 años: solo minijuegos (las preguntas piden leer).
+  final lee = AppScope.of(context).ageGroup.readsText;
+  final juegos = [
+    for (final j in JuegoDesafio.values)
+      if (lee || j.esMinijuego) j,
+  ];
   return showModalBottomSheet<JuegoDesafio>(
     context: context,
     backgroundColor: Colors.white,
@@ -133,7 +139,7 @@ Future<JuegoDesafio?> elegirJuego(
               ),
             ),
             const SizedBox(height: 16),
-            for (final (i, j) in JuegoDesafio.values.indexed) ...[
+            for (final (i, j) in juegos.indexed) ...[
               if (i > 0) const SizedBox(height: 10),
               AppButton(
                 label: j.nombre,

@@ -12,10 +12,10 @@ import '../../core/config/app_info.dart';
 import '../../core/profile/age_group.dart';
 import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_style.dart';
 import '../../core/ui/pin_field.dart';
 import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
+import 'borrar_cuenta_ventana.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -179,15 +179,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _deleteAccount() async {
-    final confirmed = await showGameDialog(
-      context,
-      title: '¿Borrar tu cuenta?',
-      message: 'Se borrarán tu personaje, tus Pasos y todo tu progreso. Esto no se puede deshacer.',
-      confirmLabel: 'Borrar',
-      confirmColor: PlayfulColors.red,
-      cancelLabel: 'Cancelar',
-    );
-    if (confirmed != true) return;
+    // La ovejita triste, lo que se pierde y 10 segundos antes de poder
+    // borrar.
+    final confirmed = await confirmarBorrarCuenta(context);
+    if (!confirmed) return;
 
     setState(() => _busy = true);
     try {

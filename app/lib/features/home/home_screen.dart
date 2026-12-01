@@ -29,6 +29,7 @@ import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
 import '../desafio/desafios_screen.dart';
 import '../desafio/liga.dart';
+import '../rebano/rebano_screen.dart';
 import '../story/story_picker_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
@@ -100,6 +101,8 @@ class _HomeScreenState extends State<HomeScreen> {
             final t = '${data['type'] ?? ''}';
             if (t == 'desafio') {
               _open(const DesafiosScreen(), recursos: false);
+            } else if (t == 'rebano') {
+              _open(const RebanoScreen(), recursos: false);
             } else if (t.startsWith('duel') || t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
             }
@@ -547,18 +550,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             conexion: true,
                           ),
                         ),
-                        // Los desafíos son de lectura: desde 7 años.
-                        _ModeTile(
-                          title: 'Desafíos',
-                          subtitle: GrupoLiga.de(state.ageGroup).nombre,
-                          picture: GameImage(
-                            GrupoLiga.de(state.ageGroup).emblema,
-                          ),
-                          color: PlayfulColors.purple,
-                          onTap: () =>
-                              _open(const DesafiosScreen(), recursos: false),
-                        ),
                       ],
+                      // Todos los niños compiten: de 3 a 6 años, solo con
+                      // minijuegos (las preguntas piden leer).
+                      _ModeTile(
+                        title: 'Desafíos',
+                        subtitle: GrupoLiga.de(state.ageGroup).nombre,
+                        picture: GameImage(
+                          GrupoLiga.de(state.ageGroup).emblema,
+                        ),
+                        color: PlayfulColors.purple,
+                        onTap: () =>
+                            _open(const DesafiosScreen(), recursos: false),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 22),

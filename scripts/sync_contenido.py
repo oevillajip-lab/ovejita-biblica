@@ -9,6 +9,11 @@
   ({"id", "nombre", "x", "y", "w"} y "activo": false para apagarlo sin
   borrarlo). Se reescribe solo: entra cada imagen nueva con sus valores y
   sale cada imagen borrada.
+- Borrar la imagen de un accesorio lo borra de todo: del catálogo, de los
+  inventarios de los jugadores, de las ovejitas que lo tenían puesto, de los
+  premios, de su texto en el álbum (fichas.json) y del bucket.
+- Borrar la imagen de un personaje (recursos/assets/personajes/<id>.png) lo
+  saca de personajes.json y de su texto en el álbum.
 
 - contenido/recursos/<ruta> -> tabla recursos: imágenes y archivos de armado
   del juego (personajes, ovejitas, escenas, mapas, juegos). La ruta dentro de
@@ -137,9 +142,20 @@ for lugar in LUGARES:
             'ancho = excluded.ancho, alto = excluded.alto, x = excluded.x, y = excluded.y, w = excluded.w, '
             "zona = excluded.zona, enabled = excluded.enabled, origen = 'contenido', updated_at = now();")
 
-# Los que vinieron de la carpeta y ya no están: se apagan.
+# Los que vinieron de la carpeta y ya no están: se borran de todo (catálogo,
+# inventarios y ovejitas que lo tenían puesto).
 lista = ', '.join(q(x) for x in vistos) or "''"
-out.append(f"update public.accessory_catalog set enabled = false where origen = 'contenido' and id not in ({lista});")
+out.append(f"""
+create temp table _accesorios_borrados on commit drop as
+  select id from public.accessory_catalog where origen = 'contenido' and id not in ({lista});
+update public.mascots m set equipped_accessories = (
+    select coalesce(jsonb_object_agg(e.key, e.value), '{{}}'::jsonb)
+    from jsonb_each_text(m.equipped_accessories) e
+    where e.value not in (select id from _accesorios_borrados))
+  where exists (select 1 from jsonb_each_text(m.equipped_accessories) e
+                where e.value in (select id from _accesorios_borrados));
+delete from public.accessory_inventory where accessory_id in (select id from _accesorios_borrados);
+delete from public.accessory_catalog where id in (select id from _accesorios_borrados);""")
 # El manifiesto queda con una fila por imagen, sin restos de las borradas.
 with open(man_path, 'w', encoding='utf-8') as fh:
     fh.write('[\n' + ',\n'.join(' ' + json.dumps(m, ensure_ascii=False) for m in nuevo_manifest) + '\n]\n')
@@ -156,6 +172,34 @@ update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{free}',
          from public.accessory_catalog a where a.enabled and a.zona = n) order by n), '[]'::jsonb)
      from generate_series(1, jsonb_array_length(c.value -> 'zones')) n))
 where c.key = 'accessories';""")
+
+# ---- Textos del álbum y lista de personajes sin restos de lo borrado
+# (se ordenan antes de publicar los recursos, así sale la versión limpia).
+def reescribir_json(ruta, datos):
+    with open(ruta, 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps(datos, ensure_ascii=False, indent=1) + '\n')
+
+
+pers_dir = os.path.join(CONT, 'recursos', 'assets', 'personajes')
+pers_json = os.path.join(pers_dir, 'personajes.json')
+con_imagen = {os.path.splitext(f)[0] for f in os.listdir(pers_dir)
+              if f.lower().endswith('.png')} if os.path.isdir(pers_dir) else set()
+if os.path.exists(pers_json):
+    pj = json.load(open(pers_json, encoding='utf-8'))
+    quedan = [x for x in pj.get('personajes', []) if x.get('id') in con_imagen]
+    if len(quedan) != len(pj.get('personajes', [])):
+        pj['personajes'] = quedan
+        reescribir_json(pers_json, pj)
+
+fichas_json = os.path.join(CONT, 'recursos', 'assets', 'album', 'fichas.json')
+if os.path.exists(fichas_json):
+    fj = json.load(open(fichas_json, encoding='utf-8'))
+    antes = (len(fj.get('accesorios', {})), len(fj.get('personajes', {})))
+    fj['accesorios'] = {k: v for k, v in fj.get('accesorios', {}).items() if k in vistos}
+    fj['personajes'] = {k: v for k, v in fj.get('personajes', {}).items() if k in con_imagen}
+    if (len(fj['accesorios']), len(fj['personajes'])) != antes:
+        reescribir_json(fichas_json, fj)
+
 
 # ---- Recursos
 def grupo_de(clave):

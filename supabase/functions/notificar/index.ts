@@ -1,6 +1,7 @@
 // Envía notificaciones (Firebase Cloud Messaging v1) cuando un jugador hace
 // algo que le importa a otro: le toca jugar un duelo o un desafío, terminó,
-// lo rechazaron, le pidieron amistad o se la aceptaron. Verifica en la base que el evento sea
+// lo rechazaron, le pidieron amistad, se la aceptaron o lo invitaron a un
+// rebaño. Verifica en la base que el evento sea
 // real antes de avisar. La clave de Firebase está en el secreto
 // FCM_SERVICE_ACCOUNT (nunca en la app).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -150,6 +151,17 @@ Deno.serve(async (req) => {
       return Response.json(await sendTo(otro, `Desafío de ${juego} terminado`, msg, datos));
     }
     return Response.json({ ok: false });
+  }
+
+  // Invitación a un rebaño: se avisa solo si la invitación existe y es mía.
+  if (body.type === "rebano" && body.to) {
+    const { data: inv } = await admin.from("rebano_invitaciones").select("rebano_id")
+      .eq("user_id", body.to).eq("de", me).order("creada", { ascending: false }).limit(1).maybeSingle();
+    if (!inv) return Response.json({ ok: false });
+    const { data: r } = await admin.from("rebanos").select("nombre").eq("id", inv.rebano_id).maybeSingle();
+    if (!r) return Response.json({ ok: false });
+    return Response.json(await sendTo(body.to, "Te invitaron a un rebaño",
+      `${myName} te invita a «${r.nombre}». ¡Sumen perlas juntos!`, { type: "rebano" }));
   }
 
   if ((body.type === "friend_request" || body.type === "friend_accepted") && body.to) {

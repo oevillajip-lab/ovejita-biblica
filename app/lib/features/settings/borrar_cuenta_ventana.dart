@@ -1,0 +1,149 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/mascot/mascot_mood.dart';
+import '../../core/sound/sonidos.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_dialog.dart';
+import '../mascot/mascot_avatar.dart';
+
+/// Pregunta antes de borrar la cuenta: la ovejita triste, todo lo que se
+/// pierde para siempre y el botón «Borrar» apagado durante unos segundos
+/// para que no se borre sin pensarlo. Quedarse se puede tocar enseguida.
+/// Devuelve true solo si se confirmó.
+Future<bool> confirmarBorrarCuenta(BuildContext context) async {
+  unawaited(Sonidos.instance.tocar('abrir'));
+  final r = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const _BorrarCuenta(),
+  );
+  return r == true;
+}
+
+class _BorrarCuenta extends StatefulWidget {
+  const _BorrarCuenta();
+
+  @override
+  State<_BorrarCuenta> createState() => _BorrarCuentaState();
+}
+
+class _BorrarCuentaState extends State<_BorrarCuenta> {
+  /// Segundos de espera antes de poder borrar.
+  static const _espera = 10;
+  int _falta = _espera;
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    _reloj = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() => _falta--);
+      if (_falta <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _reloj?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final app = AppScope.of(context);
+    final mascot = app.mascot;
+    final nombre = mascot?.name ?? 'tu ovejita';
+    final names = app.config.economy;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 14),
+        decoration: gameCardDecoration(playful),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MascotAvatar(
+                characterId: mascot?.characterId ?? 'ovejita',
+                mood: MascotMood.sad,
+                accessories: mascot?.equippedAccessories ?? const {},
+                size: 150,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '¿Seguro que quieres borrar tu cuenta?',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  color: playful ? AppColors.textPrimary : AppColors.gold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$nombre se va a despedir para siempre. También se borra:',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.35,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final linea in [
+                '${names.steps}, nivel, ${names.food}, ${names.coins} y lámparas',
+                'Accesorios, álbum, mapa y misiones',
+                'Amigos, perlas, liga y código de jugador',
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '• $linea',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 6),
+              const Text(
+                'No se puede recuperar.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.error,
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                label: 'Mejor no, me quedo',
+                color: PlayfulColors.green,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: _falta > 0 ? 'Borrar ($_falta)' : 'Borrar mi cuenta',
+                color: PlayfulColors.red,
+                compact: true,
+                onPressed: _falta > 0
+                    ? null
+                    : () => Navigator.of(context).pop(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
