@@ -2,7 +2,7 @@
 
 Juego móvil para Android e iOS (en el teléfono se ve como **OVI: AB**, versión 1.0.0) donde cuidas a tu propia ovejita mientras recorres la Biblia: un modo historia con mapa desde Génesis, minijuegos educativos para niños, trivias y duelos por turnos para jóvenes y adultos.
 
-El documento de diseño completo vive en Claude Docs. En `docs/` hay un resumen técnico de las decisiones que afectan al código.
+El documento de diseño completo está aparte. En `docs/` hay un resumen técnico de las decisiones que afectan al código.
 
 ## Tecnología
 

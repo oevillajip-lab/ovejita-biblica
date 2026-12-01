@@ -1,6 +1,6 @@
-# Prompts para Gemini: dibujos de los juegos
+# Encargos de dibujos: juegos
 
-Adjuntar SIEMPRE `estilo-para-gemini.jpg` (los dos personajes y el logo). Un prompt por mensaje.
+Adjuntar SIEMPRE `estilo-de-referencia.jpg` (los dos personajes y el logo). Un pedido por mensaje.
 
 ## 1. Animales para el arca (hoja 1)
 

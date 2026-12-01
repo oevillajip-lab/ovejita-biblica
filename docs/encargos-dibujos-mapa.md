@@ -1,6 +1,6 @@
-# Prompts para Gemini: mapa, íconos y sellos
+# Encargos de dibujos: mapa, íconos y sellos
 
-Adjuntar SIEMPRE `app/assets/accesorios/referencia/estilo-para-gemini.jpg` (los dos personajes y el logo).
+Adjuntar SIEMPRE `referencias/accesorios/estilo-de-referencia.jpg` (los dos personajes y el logo).
 Desde la zona 2, adjuntar también la imagen de la zona 1 que quedó elegida, para que todas las zonas salgan iguales.
 
 ## Zona 1: EL JARDÍN DEL EDÉN (Génesis 1-2)
@@ -149,7 +149,7 @@ Reglas: fondo blanco puro y liso, cada sello separado con mucho espacio, nada se
 ## Mapa general (vista de todas las zonas)
 
 Mapa mudo (sin ningún texto), vertical y con la geografía real. La app pone encima los nombres con texto real, los círculos de cada zona y la línea del recorrido.
-Adjuntar solo `estilo-para-gemini.jpg`.
+Adjuntar solo `estilo-de-referencia.jpg`.
 
 ```
 IMPORTANTE: es un MAPA MUDO. No escribas ninguna palabra, letra ni número en ninguna parte de la imagen: los nombres se agregan después en el juego.
