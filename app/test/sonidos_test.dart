@@ -50,4 +50,27 @@ void main() {
     expect(a.desde, 0);
     expect(a.activo, isTrue);
   });
+
+  test(
+    'la música de cada lista viene instalada y cada juego tiene la suya',
+    () {
+      for (final cfg in [juego, servidor]) {
+        final m = cfg['musica'] as Map<String, dynamic>;
+        final listas = m['listas'] as Map<String, dynamic>;
+        expect(listas.keys, containsAll(['fondo_ninos', 'fondo_adultos']));
+        for (final pistas in listas.values) {
+          for (final p in pistas as List) {
+            expect(File('assets/musica/$p').existsSync(), isTrue, reason: '$p');
+          }
+        }
+        for (final e in (m['por_juego'] as Map<String, dynamic>).entries) {
+          expect(
+            e.value == 'fondo' || listas.containsKey(e.value),
+            isTrue,
+            reason: e.key,
+          );
+        }
+      }
+    },
+  );
 }

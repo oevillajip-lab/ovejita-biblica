@@ -19,6 +19,7 @@ import '../features/stop_games/games/game_common.dart';
 import '../core/ui/aviso_conexion.dart';
 import '../core/mascot/reacciones.dart';
 import '../core/sound/sonidos.dart';
+import '../core/sound/musica.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -115,6 +116,7 @@ class _MinigameShellState extends State<MinigameShell> {
       _round++;
       _stage = _Stage.playing;
     });
+    unawaited(Musica.instance.entrar(widget.gameId ?? 'fondo'));
   }
 
   Future<void> _finishedRun(
@@ -130,6 +132,7 @@ class _MinigameShellState extends State<MinigameShell> {
       _saving = true;
       _reward = null;
     });
+    unawaited(Musica.instance.volverAlFondo());
     unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
@@ -163,6 +166,7 @@ class _MinigameShellState extends State<MinigameShell> {
       _saving = true;
       _reward = null;
     });
+    unawaited(Musica.instance.volverAlFondo());
     unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;

@@ -48,6 +48,9 @@ flutter:
     # Sonidos que trae el juego (se pueden reemplazar desde el servidor:
     # contenido/recursos/assets/sonidos/).
     - assets/sonidos/
+    # Música de fondo, de historias y de juegos (comprimida; el servidor
+    # puede reemplazarla en contenido/recursos/assets/musica/).
+    - assets/musica/
 
   fonts:
     - family: Roboto

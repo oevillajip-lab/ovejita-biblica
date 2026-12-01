@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,7 @@ import 'picture_question.dart';
 import 'roulette_category.dart';
 import 'roulette_wheel.dart';
 import '../../core/mascot/reacciones.dart';
+import '../../core/sound/musica.dart';
 
 /// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
@@ -57,6 +60,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   @override
   void initState() {
     super.initState();
+    unawaited(Musica.instance.entrar('girar'));
     _spin.addListener(
       () => setState(() => _angle = _spinAnim?.value ?? _angle),
     );
@@ -65,6 +69,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   @override
   void dispose() {
     _spin.dispose();
+    unawaited(Musica.instance.volverAlFondo());
     super.dispose();
   }
 

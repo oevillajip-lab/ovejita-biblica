@@ -16,6 +16,7 @@ import '../adventure/adventure_map.dart';
 import 'story_player.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
+import '../../core/sound/musica.dart';
 
 /// Mini historia con dibujos. Para los que todavía no leen (3 a 6 años) vale
 /// como "leer un capítulo": al terminarla gana una Lámpara (una vez por día).
@@ -39,6 +40,7 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(Musica.instance.entrar('historia'));
     final dada = widget.historia;
     if (dada != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _mostrar(dada));
@@ -104,6 +106,12 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
       _h = h;
       _lectura = lectura;
     });
+  }
+
+  @override
+  void dispose() {
+    unawaited(Musica.instance.volverAlFondo());
+    super.dispose();
   }
 
   Future<void> _finish() async {

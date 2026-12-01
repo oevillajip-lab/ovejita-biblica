@@ -23,6 +23,7 @@ import 'core/content/juegos_datos.dart';
 import 'features/offline/sin_conexion_screen.dart';
 import 'core/mascot/reacciones.dart';
 import 'core/sound/sonidos.dart';
+import 'core/sound/musica.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -58,6 +59,11 @@ class _OviAppState extends State<OviApp> {
     // Sonidos: los que trae el juego o los que cambie el servidor.
     Sonidos.instance.encendidos = () => widget.preferences.sounds;
     unawaited(Sonidos.instance.cargar());
+    Musica.instance.encendida = () => widget.preferences.music;
+    widget.preferences.addListener(
+      () => unawaited(Musica.instance.ajusteCambiado()),
+    );
+    unawaited(Musica.instance.cargar());
     final client = Supabase.instance.client;
     final config = await RemoteConfigService(client).load();
     final state = AppState(

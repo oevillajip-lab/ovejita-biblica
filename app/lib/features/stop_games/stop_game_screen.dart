@@ -41,6 +41,7 @@ import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/sound/musica.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -215,6 +216,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
       _stars = stars;
       _saving = true;
     });
+    unawaited(Musica.instance.volverAlFondo());
     unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
@@ -350,6 +352,10 @@ class _StopGameScreenState extends State<StopGameScreen> {
     final easy = s.ageGroup == AgeGroup.kids3to6;
     final key = ValueKey('$_round-${_testStars.length}');
     final kind = _plan[_testStars.length];
+    // Música del juego de esta prueba (o la de historias).
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(Musica.instance.entrar(kind.name)),
+    );
     switch (kind) {
       case _Kind.own:
         return _kidsGame(_ownGame, s, challenge: _isFinal);

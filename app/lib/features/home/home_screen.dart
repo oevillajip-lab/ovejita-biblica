@@ -44,6 +44,7 @@ import '../../core/ui/aviso_conexion.dart';
 import '../../core/mascot/reacciones.dart';
 import '../mascot/gestos_ventana.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/sound/musica.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -73,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
+    // Música de fondo según la edad (niños hasta 11 años).
+    unawaited(Musica.instance.fondo(ninos: widget.state.ageGroup.isKid));
     if (Reacciones.esHoraDeDormir(DateTime.now())) {
       _dormida = true;
       _mood = null;
@@ -256,6 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _despertar(conCara: false);
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
+    unawaited(Musica.instance.volverAlFondo());
     if (mounted) {
       unawaited(_loadMissions());
       unawaited(widget.state.loadWallet());

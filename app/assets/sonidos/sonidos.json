@@ -172,5 +172,46 @@
    "activo": true,
    "_que": "La ovejita come"
   }
+ },
+ "musica": {
+  "_ayuda": "Música de fondo (se cambia sin compilar). listas: nombre -> archivos que suenan en orden y vuelven a empezar (en assets/musica/ del juego o subidos a contenido/recursos/assets/musica/). fondo_ninos (hasta 11 años) y fondo_adultos suenan en todo el juego; por_juego dice qué lista suena en cada juego o historia ('fondo' = sigue la de fondo; '_otros' = juegos que no están en la lista). volumen: 0 a 1.",
+  "volumen": 0.45,
+  "listas": {
+   "fondo_ninos": [
+    "fondo-ninos.ogg"
+   ],
+   "fondo_adultos": [
+    "fondo-adultos-2.ogg",
+    "fondo-adultos-3.ogg",
+    "fondo-adultos-1.ogg"
+   ],
+   "historias": [
+    "historias.ogg"
+   ],
+   "accion": [
+    "juegos-accion.ogg"
+   ],
+   "aventura": [
+    "juegos-aventura.ogg"
+   ],
+   "laberinto": [
+    "laberinto.ogg"
+   ],
+   "goliat": [
+    "goliat.ogg"
+   ]
+  },
+  "por_juego": {
+   "honda": "goliat",
+   "laberinto": "laberinto",
+   "salta": "accion",
+   "rebano": "fondo",
+   "oveja": "fondo",
+   "rompecabezas": "fondo",
+   "memoria": "fondo",
+   "historia": "historias",
+   "trivia": "aventura",
+   "_otros": "accion"
+  }
  }
 }

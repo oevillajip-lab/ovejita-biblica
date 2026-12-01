@@ -16,6 +16,7 @@ import '../../features/mascot/mascot_avatar.dart';
 import 'trivia_repository.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/sound/musica.dart';
 
 /// Colores de las 4 respuestas (sin verde ni rojo, que indican acierto y error).
 const _answerColors = [
@@ -61,6 +62,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
     super.didChangeDependencies();
     if (_repo == null) {
       _repo = TriviaRepository(AppScope.of(context).client);
+      unawaited(Musica.instance.entrar('trivia'));
       _load();
     }
   }
@@ -68,6 +70,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    unawaited(Musica.instance.volverAlFondo());
     super.dispose();
   }
 
