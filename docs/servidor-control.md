@@ -103,3 +103,34 @@ update app_config set value = jsonb_set(value, '{lamparas,recarga_min}', '20') w
 Reglas fijas: sin conexión no hay Lámparas, ni maratón, ni multiplicador, y
 los topes del día son los del día en que llega la partida. El multiplicador
 (×N) vale en minijuegos, trivia, ruleta y paradas del mapa.
+
+## Ventanas del servidor (avisos con páginas y regalo)
+
+```sql
+insert into anuncios (titulo, texto, abrir, hasta, pasos, regalo) values (
+  '¡Feliz Navidad!', 'Un regalo para vos', true, now() + interval '3 days',
+  '[{"titulo":"¡Feliz Navidad!","texto":"Gracias por jugar","gesto":"celebrating"},
+    {"titulo":"Trivia especial","texto":"Hoy la trivia paga ×3","boton":"¡Jugar!","accion":"trivia"}]',
+  '{"talentos": 10, "lamparas": 1}');
+```
+
+Acciones de los botones: biblia, mapa, trivia, ruleta, minijuegos, misiones,
+desafios, rebano, jugadores, comer. El regalo se cobra una vez por jugador.
+
+## Hora, envíos y Ajustes
+
+- `reloj.tolerancia_min`: diferencia de hora permitida antes de bloquear.
+- `envios`: horas de espera tras un rechazo y envíos por día.
+- `ajustes/ajustes.json` (contenido): botones de «Sobre el juego».
+- `contenido/precarga.txt`: textos que el APK trae puestos.
+
+## Semillas y retos del rebaño (app_config `semillas`)
+
+Topes por mes, palabras por semilla, duración y frecuencia de los retos,
+preguntas del examen, semillas del reto del día, mensajes de los toques,
+títulos (nombre, desde cuántas semillas y color), nivel para ganar perlas y
+cuántas sospechas llevan a aviso o sanción. Los pasajes del reto del día
+están en la tabla `reto_dia_pasajes` (uno por día, en orden).
+
+Sanciones: tabla `sanciones` (para levantar una: `delete from sanciones where
+user_id = '…'`). Sospechas: tabla `desafio_sospechas`.
