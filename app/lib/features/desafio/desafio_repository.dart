@@ -10,7 +10,8 @@ enum JuegoDesafio {
   laberinto('laberinto', 'El laberinto'),
   memoria('memoria', 'Memoria'),
   bloques('bloques', 'Bloques del templo'),
-  honda('honda', 'La honda de David');
+  honda('honda', 'La honda de David'),
+  rebano('rebano', 'Junta tu rebaño');
 
   const JuegoDesafio(this.id, this.nombre);
 
@@ -35,6 +36,9 @@ enum JuegoDesafio {
     honda =>
       'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo '
           'suma más. Si una roca te pega, pierdes puntos.',
+    rebano =>
+      'Un minuto con las mismas ovejas para los dos. Gana el que junta '
+          'más ovejas.',
   };
 
   static JuegoDesafio desdeId(String? id) => JuegoDesafio.values.firstWhere(
@@ -62,6 +66,9 @@ class MarcaVista {
   /// «35,2 s», «1:05,3 · 12 líneas», «340 puntos» o «sin terminar».
   String texto(JuegoDesafio juego) {
     if (juego == JuegoDesafio.honda) return '$puntos puntos';
+    if (juego == JuegoDesafio.rebano) {
+      return '$puntos ${puntos == 1 ? 'oveja' : 'ovejas'}';
+    }
     if (juego != JuegoDesafio.bloques && !completo) return 'sin terminar';
     final tiempo = tiempoTexto(ms);
     if (juego == JuegoDesafio.bloques) {

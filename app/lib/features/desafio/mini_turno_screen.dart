@@ -18,6 +18,7 @@ import '../stop_games/games/bloques_game.dart';
 import '../stop_games/games/game_kit.dart';
 import '../stop_games/games/honda_game.dart';
 import '../stop_games/games/laberinto_game.dart';
+import '../stop_games/games/rebano_game.dart';
 import '../stop_games/games/memoria_game.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
@@ -237,6 +238,15 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
         semilla: _semilla,
         datosDesafio: _datos,
         onFinish: (_) {},
+        onDesafio: _terminado,
+      ),
+      JuegoDesafio.rebano => RebanoGame(
+        ageLevel: _nivelEdad,
+        startLevel: 1,
+        showIntro: false,
+        semilla: _semilla,
+        segundosDesafio: _dato('segundos', 60),
+        onRun: sinPremio,
         onDesafio: _terminado,
       ),
       JuegoDesafio.trivia || JuegoDesafio.girar => const SizedBox.shrink(),

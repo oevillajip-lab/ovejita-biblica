@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/ui/app_background.dart';
 import '../../../core/ui/pin_field.dart';
 
 /// Paso para el adulto (solo perfiles de niños): crear un PIN de 4 números
@@ -41,13 +42,16 @@ class _PinStepState extends State<PinStep> {
       children: [
         Text(
           'Para el adulto',
-          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: text.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: TextoFondo.fuerte(context),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           'Crea un PIN de 4 números. Se va a pedir para cambiar la edad del jugador y otros ajustes, '
           'así los más chicos no los cambian solos.',
-          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          style: text.bodyMedium?.copyWith(color: TextoFondo.suave(context)),
         ),
         const SizedBox(height: 24),
         PinField(controller: _pin, label: 'PIN', onChanged: (_) => _update()),

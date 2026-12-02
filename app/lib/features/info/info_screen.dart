@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/config/app_info.dart';
@@ -222,10 +223,6 @@ class InfoScreen extends StatelessWidget {
     titulo: 'Información',
     armar: (context, info) {
       final e = EstiloDesafio.de(context);
-      final contacto = [
-        for (final c in (info['contacto'] as List? ?? const []))
-          Map<String, dynamic>.from(c as Map),
-      ];
       return [
         _Cabecera(
           titulo: '${info['nombre'] ?? AppInfo.name}',
@@ -267,70 +264,41 @@ class InfoScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        for (final c in contacto) ...[
-          _Correo(nombre: '${c['nombre']}', correo: '${c['correo']}'),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 6),
+        // Contacto y página web: sin mostrar direcciones, se abren solas.
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Contacto',
+                color: PlayfulColors.blue,
+                compact: true,
+                onPressed: () => escribirCorreo(context),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: AppButton(
+                label: 'Página web',
+                color: PlayfulColors.green,
+                compact: true,
+                onPressed: () => abrirWeb(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         Center(
           child: FutureBuilder<String>(
             future: UpdateService.installedVersion(),
-            builder: (context, snap) =>
-                Text('Versión ${snap.data ?? AppInfo.version}', style: e.suave),
+            builder: (context, snap) => Text(
+              'Versión ${snap.data ?? AppInfo.version}',
+              style: e.suave.copyWith(color: TextoFondo.suave(context)),
+            ),
           ),
         ),
       ];
     },
   );
-}
-
-/// Un correo con botón para copiarlo.
-class _Correo extends StatelessWidget {
-  const _Correo({required this.nombre, required this.correo});
-
-  final String nombre;
-  final String correo;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = EstiloDesafio.de(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-      decoration: e.tarjeta(),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(nombre, maxLines: 1, style: e.suave),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(correo, maxLines: 1, style: e.nombre),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 100,
-            child: AppButton(
-              label: 'Copiar',
-              color: PlayfulColors.blue,
-              compact: true,
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: correo));
-                if (context.mounted) {
-                  showGameToast(context, 'Correo copiado: $correo');
-                }
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Privacidad, términos, padres o créditos: cabecera y tarjetas con dibujo,
@@ -400,26 +368,85 @@ class GuiaScreen extends StatelessWidget {
   );
 }
 
-/// Reportar un problema: copia el correo y la versión para pegarlos en un
-/// mail.
-Future<void> reportarProblema(BuildContext context) async {
+/// Correo del juego (contenido: info.json).
+String _correoDe(Map<String, dynamic>? info, String clave) {
+  final directo = info?[clave];
+  if (directo is String && directo.contains('@')) return directo;
+  final lista = info?['contacto'];
+  if (lista is List && lista.isNotEmpty && lista.first is Map) {
+    final c = (lista.first as Map)['correo'];
+    if (c is String && c.contains('@')) return c;
+  }
+  return 'oviaventurabiblica@gmail.com';
+}
+
+/// Abre la app de correo con la dirección del juego ya puesta. Si el
+/// teléfono no tiene app de correo, la copia y lo avisa.
+Future<void> escribirCorreo(
+  BuildContext context, {
+  String clave = 'correo_contacto',
+  String asunto = 'Ovi: aventura bíblica',
+  String cuerpo = '',
+}) async {
   final info = await _cargarInfo();
-  final version = await UpdateService.installedVersion();
-  final correo =
-      (info?['correo_problemas'] as String?) ?? 'ovejitabiblica@gmail.com';
-  await Clipboard.setData(
-    ClipboardData(text: '$correo\nOvi versión $version\nProblema: '),
-  );
+  final correo = _correoDe(info, clave);
+  final consulta = [
+    'subject=${Uri.encodeComponent(asunto)}',
+    if (cuerpo.isNotEmpty) 'body=${Uri.encodeComponent(cuerpo)}',
+  ].join('&');
+  final uri = Uri.parse('mailto:$correo?$consulta');
+  var abrio = false;
+  try {
+    abrio = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    abrio = false;
+  }
+  if (abrio || !context.mounted) return;
+  await Clipboard.setData(ClipboardData(text: correo));
   if (!context.mounted) return;
   unawaited(
     showGameDialog(
       context,
-      title: 'Reportar un problema',
+      title: 'Escríbenos',
       message:
-          'Copiamos el correo y la versión del juego. Escríbenos a $correo '
-          'contando qué pasó (si puedes, con una captura). ¡Gracias por '
-          'ayudarnos a mejorar!',
+          'No encontramos una app de correo en este teléfono. Copiamos la '
+          'dirección para que la pegues donde quieras: $correo',
     ),
+  );
+}
+
+/// Abre la página web del juego (contenido: info.json) en el navegador.
+Future<void> abrirWeb(BuildContext context) async {
+  final info = await _cargarInfo();
+  final web = info?['web'];
+  final url = web is String && web.startsWith('https://')
+      ? web
+      : 'https://oevillajip-lab.github.io/ovejita-actualizaciones/';
+  var abrio = false;
+  try {
+    abrio = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+  } catch (_) {
+    abrio = false;
+  }
+  if (!abrio && context.mounted) {
+    showGameToast(context, 'No se pudo abrir la página. Prueba más tarde.');
+  }
+}
+
+/// Reportar un problema: abre el correo con la versión del juego ya escrita.
+Future<void> reportarProblema(BuildContext context) async {
+  final version = await UpdateService.installedVersion();
+  if (!context.mounted) return;
+  await escribirCorreo(
+    context,
+    clave: 'correo_problemas',
+    asunto: 'Problema en Ovi (versión $version)',
+    cuerpo:
+        'Versión del juego: $version\n\nCuéntanos qué pasó (si puedes, '
+        'adjunta una captura):\n\n',
   );
 }
 

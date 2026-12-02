@@ -188,6 +188,9 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                 ),
                 if (!_isSignUp)
                   TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: TextoFondo.fuerte(context),
+                    ),
                     onPressed: _busy ? null : _forgotPassword,
                     child: const Text('Olvidé mi contraseña'),
                   ),
@@ -196,7 +199,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                   Text(
                     _message!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: TextoFondo.suave(context)),
                   ),
                 ],
               ],

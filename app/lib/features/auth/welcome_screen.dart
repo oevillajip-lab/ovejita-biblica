@@ -139,7 +139,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             style: TextStyle(
                               fontSize: 17,
                               color: playful
-                                  ? PlayfulColors.outline
+                                  ? TextoFondo.fuerte(context)
                                   : AppColors.gold,
                             ),
                           ),
@@ -152,7 +152,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         color: playful
-                            ? PlayfulColors.outline
+                            ? TextoFondo.fuerte(context)
                             : AppColors.textSecondary,
                       ),
                     ),

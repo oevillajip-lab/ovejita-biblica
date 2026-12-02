@@ -471,7 +471,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: _estilo.texto,
+                      color: TextoFondo.fuerte(context),
                     ),
                   ),
                 ),

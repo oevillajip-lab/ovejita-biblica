@@ -79,6 +79,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     // Desde que se elige la edad, la pantalla ya usa el estilo de ese perfil.
     final theme = AppTheme.forAgeGroup(_ageGroup ?? widget.state.ageGroup);
+    // La barra va sobre la escena: de noche, en niños, letra clara.
+    final barraClara =
+        theme.extension<AppStyleData>()?.isPlayful == true &&
+        DayPhase.now() == DayPhase.night;
 
     final steps = [
       AgeStep(
@@ -108,6 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         data: theme,
         child: Scaffold(
           appBar: AppBar(
+            foregroundColor: barraClara ? Colors.white : null,
             leading: _step > 0
                 ? IconButton(
                     icon: const Icon(Icons.arrow_back),
@@ -117,6 +122,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             title: _StepDots(current: _step, total: _lastStep + 1),
             actions: [
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: barraClara ? Colors.white : null,
+                ),
                 onPressed: widget.state.auth.signOut,
                 child: const Text('Salir'),
               ),

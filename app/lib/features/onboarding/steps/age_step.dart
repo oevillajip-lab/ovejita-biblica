@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/profile/age_group.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/ui/app_background.dart';
 
 /// Paso 1: elegir el rango de edad. Define juegos, contenido y estilo.
 class AgeStep extends StatelessWidget {
@@ -25,12 +26,15 @@ class AgeStep extends StatelessWidget {
       children: [
         Text(
           '¿Quién va a jugar?',
-          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: text.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: TextoFondo.fuerte(context),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           'Así elegimos los juegos y las historias.',
-          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          style: text.bodyMedium?.copyWith(color: TextoFondo.suave(context)),
         ),
         const SizedBox(height: 24),
         for (final group in AgeGroup.values) ...[
@@ -45,7 +49,7 @@ class AgeStep extends StatelessWidget {
         if (selected?.isKid ?? false)
           Text(
             'Un adulto debe acompañar a los más chicos al crear la cuenta.',
-            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: text.bodySmall?.copyWith(color: TextoFondo.suave(context)),
           ),
       ],
     );

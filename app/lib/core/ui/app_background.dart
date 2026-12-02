@@ -66,26 +66,65 @@ class _AppBackgroundState extends State<AppBackground>
       return ColoredBox(color: AppColors.background, child: widget.child);
     }
     final phase = widget.phase ?? DayPhase.now();
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: _clock,
-              builder: (context, _) => CustomPaint(
-                painter: _ScenePainter(
-                  seconds: _clock.value * 120,
-                  phase: phase,
-                  showHills: widget.showHills,
+    return FondoEscena(
+      oscuro: phase == DayPhase.night,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _clock,
+                builder: (context, _) => CustomPaint(
+                  painter: _ScenePainter(
+                    seconds: _clock.value * 120,
+                    phase: phase,
+                    showHills: widget.showHills,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        widget.child,
-      ],
+          widget.child,
+        ],
+      ),
     );
   }
+}
+
+/// Dice a los textos de adentro si la escena de atrás es oscura (niños, de
+/// noche). Las tarjetas son blancas y no cambian; solo el texto que va
+/// directo sobre el fondo usa [TextoFondo].
+class FondoEscena extends InheritedWidget {
+  const FondoEscena({super.key, required this.oscuro, required super.child});
+
+  final bool oscuro;
+
+  static bool oscuroEn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FondoEscena>()?.oscuro ??
+      false;
+
+  @override
+  bool updateShouldNotify(FondoEscena oldWidget) => oldWidget.oscuro != oscuro;
+}
+
+/// Regla de contraste para el texto que va directo sobre el fondo (sin
+/// tarjeta): fondo claro, letra oscura; fondo oscuro (la noche de los
+/// niños), letra clara.
+abstract final class TextoFondo {
+  static bool _noche(BuildContext context) =>
+      AppStyleData.of(context).isPlayful && FondoEscena.oscuroEn(context);
+
+  /// Títulos y textos principales.
+  static Color fuerte(BuildContext context) {
+    if (_noche(context)) return Colors.white;
+    return AppStyleData.of(context).isPlayful
+        ? PlayfulColors.outline
+        : AppColors.textPrimary;
+  }
+
+  /// Textos secundarios (versión, aclaraciones).
+  static Color suave(BuildContext context) =>
+      _noche(context) ? const Color(0xFFDCE6F5) : AppColors.textSecondary;
 }
 
 class _ScenePainter extends CustomPainter {

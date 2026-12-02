@@ -112,6 +112,7 @@ Deno.serve(async (req) => {
     const nombres: Record<string, string> = {
       trivia: "Trivia", girar: "¡A girar!", laberinto: "El laberinto",
       memoria: "Memoria", bloques: "Bloques del templo", honda: "La honda de David",
+      rebano: "Junta tu rebaño",
     };
     const juego = nombres[d.juego] ?? "Trivia";
     const datos = { type: "desafio", desafio_id: String(d.id) };
@@ -132,6 +133,7 @@ Deno.serve(async (req) => {
           const m = ((marcas ?? []) as Marca[]).find((x) => x.user_id === uid);
           if (!m || m.ms == null) return "sin terminar";
           if (d.juego === "honda") return `${m.puntos ?? 0} puntos`;
+          if (d.juego === "rebano") return `${m.puntos ?? 0} ${m.puntos === 1 ? "oveja" : "ovejas"}`;
           if (d.juego !== "bloques" && !m.completo) return "sin terminar";
           const seg = m.ms / 1000;
           const min = Math.floor(seg / 60);

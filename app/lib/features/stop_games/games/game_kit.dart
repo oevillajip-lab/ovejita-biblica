@@ -14,11 +14,13 @@ Widget spr(
   double? h,
   BoxFit fit = BoxFit.contain,
   String dir = mundo,
+  Alignment alignment = Alignment.center,
 }) => Image(
   image: Recursos.instance.imagen('$dir/$name.png'),
   width: w,
   height: h,
   fit: fit,
+  alignment: alignment,
   gaplessPlayback: true,
   filterQuality: FilterQuality.medium,
 );

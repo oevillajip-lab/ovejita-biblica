@@ -11,6 +11,7 @@ void main() {
     expect(JuegoDesafio.trivia.esMinijuego, isFalse);
     expect(JuegoDesafio.girar.esMinijuego, isFalse);
     expect(JuegoDesafio.honda.esMinijuego, isTrue);
+    expect(JuegoDesafio.rebano.esMinijuego, isTrue);
   });
 
   test('tiempos con décimas y minutos', () {
@@ -41,5 +42,7 @@ void main() {
       '2:05,0 · 12 líneas',
     );
     expect(m(60000, puntos: 340).texto(JuegoDesafio.honda), '340 puntos');
+    expect(m(60000, puntos: 12).texto(JuegoDesafio.rebano), '12 ovejas');
+    expect(m(60000, puntos: 1).texto(JuegoDesafio.rebano), '1 oveja');
   });
 }

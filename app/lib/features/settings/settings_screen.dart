@@ -338,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _Enlace(
               icon: Icons.info_outline,
-              title: 'Información y contacto',
+              title: 'Información',
               abrir: const InfoScreen(),
             ),
             _Enlace(
@@ -366,6 +366,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               icon: Icons.favorite_outline,
               title: 'Créditos',
               abrir: const TextoScreen(seccion: 'creditos', titulo: 'Créditos'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.language, color: AppColors.gold),
+              title: const Text('Página web'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => abrirWeb(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.mail_outline, color: AppColors.gold),
+              title: const Text('Contacto'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => escribirCorreo(context),
             ),
             ListTile(
               leading: const Icon(

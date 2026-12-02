@@ -570,7 +570,12 @@ class _Pie extends StatelessWidget {
             child: Text(
               total <= 1 ? '' : 'Página ${pagina + 1} de $total',
               textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w800, color: textoSuave),
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: FondoEscena.oscuroEn(context)
+                    ? TextoFondo.suave(context)
+                    : textoSuave,
+              ),
             ),
           ),
           boton(

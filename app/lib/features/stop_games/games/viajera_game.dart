@@ -15,8 +15,8 @@ import '../../../core/content/juegos_datos.dart';
 import '../../../core/sound/sonidos.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
-/// con ← →, salta (doble salto) y tira piedritas que rompen cántaros y
-/// cajas y marean a los animales. Cada nivel combina un paisaje (selva,
+/// con ← →, salta (doble salto) y rompe cántaros, canastas y cajas
+/// saltando encima; a los zorros también se los marea saltándoles encima. Cada nivel combina un paisaje (selva,
 /// desierto, aldea, río), un piso y un cielo (día, nublado, noche).
 /// El juego va en un recuadro horizontal centrado; arriba el marcador y
 /// abajo los controles, así nada se estira en pantallas altas.
@@ -63,11 +63,6 @@ class _Thing {
       (kind == 'tuna' || kind == 'espinas' || (kind == 'zorro' && dead < 0));
 }
 
-class _Stone {
-  _Stone(this.x, this.y, this.vx);
-  double x, y, vx, life = 0;
-}
-
 const _ground = 0.8;
 
 /// Color desde '#RRGGBB' (archivo de juegos).
@@ -94,12 +89,15 @@ class _ViajeraGameState extends State<ViajeraGame>
   int _move = 0;
   bool _onGround = true;
   int _jumps = 0;
-  double _hurt = 0, _cool = 0;
+  double _hurt = 0;
+
+  /// La pista «¡Salta encima!» va solo en la primera caja de la partida.
+  _Thing? _primeraCaja;
+  bool _pistaLista = false;
   double _safeX = 0.4;
 
   final List<_Plat> _plats = [];
   final List<_Thing> _things = [];
-  final List<_Stone> _stones = [];
   late double _goalX;
 
   late final String _fondo, _base, _cielo;
@@ -233,13 +231,6 @@ class _ViajeraGameState extends State<ViajeraGame>
     }
   }
 
-  void _throw() {
-    if (_over || _intro || _cool > 0) return;
-    if (_stones.length >= 2) return;
-    _cool = 0.3;
-    _stones.add(_Stone(_px + _face * 0.06, _py - 0.08, _face * 1.9));
-  }
-
   void _tick(Duration now) {
     final dt = math.min(0.033, (now - _last).inMicroseconds / 1e6);
     _last = now;
@@ -247,7 +238,6 @@ class _ViajeraGameState extends State<ViajeraGame>
     _clock += dt;
     _bannerT = math.max(0, _bannerT - dt);
     _hurt = math.max(0, _hurt - dt);
-    _cool = math.max(0, _cool - dt);
 
     final prevX = _px;
     if (_move != 0) {
@@ -278,8 +268,9 @@ class _ViajeraGameState extends State<ViajeraGame>
         if (p.y == _ground) _safeX = _px;
       }
     }
-    // Pararse encima de una caja.
-    for (final t in _things) {
+    // Saltar encima de una caja, cántaro o canasta la rompe (rebota un
+    // poquito y a veces trae premio).
+    for (final t in _things.toList()) {
       if (!t.breakable || t.dead >= 0) continue;
       final top = t.y - 0.17;
       if ((t.x - _px).abs() < 0.11 &&
@@ -287,9 +278,20 @@ class _ViajeraGameState extends State<ViajeraGame>
           _py >= top &&
           _vy >= 0) {
         _py = top;
-        _vy = 0;
-        _onGround = true;
-        _jumps = 0;
+        _vy = -1.2;
+        _jumps = 1;
+        t.dead = 0;
+        if (t == _primeraCaja) _pistaLista = true;
+        unawaited(Sonidos.instance.tocar('romper'));
+        if (_rnd.nextDouble() < 0.5) {
+          _things.add(
+            _Thing(
+              _rnd.nextDouble() < 0.12 ? 'talento' : 'datiles',
+              t.x,
+              t.y - 0.12,
+            ),
+          );
+        }
       }
     }
     if (_py > 1.25) {
@@ -298,30 +300,6 @@ class _ViajeraGameState extends State<ViajeraGame>
       _py = _ground - 0.3;
       _vy = 0;
     }
-
-    for (final s in _stones) {
-      s.x += s.vx * dt;
-      s.life += dt;
-      for (final t in _things) {
-        if (t.dead >= 0 || t.gone) continue;
-        if (!(t.breakable || t.kind == 'zorro')) continue;
-        if ((t.x - s.x).abs() < 0.09 && (t.y - 0.08 - s.y).abs() < 0.11) {
-          t.dead = 0;
-          s.life = 9;
-          if (t.breakable && _rnd.nextDouble() < 0.5) {
-            _things.add(
-              _Thing(
-                _rnd.nextDouble() < 0.12 ? 'talento' : 'datiles',
-                t.x,
-                t.y - 0.12,
-              ),
-            );
-          }
-          break;
-        }
-      }
-    }
-    _stones.removeWhere((s) => s.life > 0.9);
 
     for (final t in _things.toList()) {
       if (t.gone) continue;
@@ -513,16 +491,9 @@ class _ViajeraGameState extends State<ViajeraGame>
       // «¡!» sobre los peligros que vienen adelante (en el borde si todavía
       // no se ven), para tener tiempo de saltar.
       for (final t in _things)
-        if (t.peligro && t.x > _px + 0.12 && t.x - _px < _avisoDistancia)
+        if (t.peligro && t.x > _px + 0.06 && t.x - _px < _avisoDistancia)
           _aviso(t, h, w, sx),
-      for (final s in _stones)
-        Positioned(
-          left: sx(s.x) - h * 0.025,
-          top: s.y * h - h * 0.025,
-          width: h * 0.05,
-          height: h * 0.05,
-          child: Transform.rotate(angle: s.life * 14, child: spr('roca')),
-        ),
+      if (_pistaCaja(h, sx) case final pista?) pista,
       // Sombra en el piso: la ovejita se ve apoyada y no flotando.
       ..._shadow(h, sx),
       Positioned(
@@ -601,6 +572,28 @@ class _ViajeraGameState extends State<ViajeraGame>
     );
   }
 
+  /// «¡Salta encima!», chiquito, sobre la primera caja que viene.
+  Widget? _pistaCaja(double h, double Function(double) sx) {
+    if (_pistaLista) return null;
+    final t = _primeraCaja ??= _things
+        .where((c) => c.breakable)
+        .fold<_Thing?>(null, (a, c) => a == null || c.x < a.x ? c : a);
+    if (t == null || t.dead >= 0 || !_things.contains(t)) return null;
+    if (t.x < _px - 0.15) {
+      _pistaLista = true;
+      return null;
+    }
+    if (t.x - _px > 1.2) return null;
+    return Positioned(
+      left: sx(t.x) - h * 0.2,
+      width: h * 0.4,
+      top: t.y * h - h * 0.3,
+      child: IgnorePointer(
+        child: Center(child: Globito('¡Salta encima!', tamano: h * 0.04)),
+      ),
+    );
+  }
+
   Widget _thing(_Thing t, double h, double Function(double) sx) {
     final s =
         h *
@@ -622,12 +615,14 @@ class _ViajeraGameState extends State<ViajeraGame>
     final bob = t.pickup ? math.sin(_clock * 5 + t.x) * 4 : 0.0;
     return Positioned(
       left: sx(t.x) - s / 2,
-      top: t.y * h - s + bob,
+      // Se hunde un poquito el margen transparente del dibujo.
+      top: t.y * h - s + bob + (t.pickup ? 0 : s * 0.02),
       width: s,
       height: s,
       child: Opacity(
         opacity: t.dead >= 0 ? (1 - t.dead).clamp(0.0, 1.0) : 1,
-        child: spr(name),
+        // Apoyado en el piso (los dibujos anchos no quedan flotando).
+        child: spr(name, alignment: Alignment.bottomCenter),
       ),
     );
   }
@@ -651,12 +646,6 @@ class _ViajeraGameState extends State<ViajeraGame>
           },
         ),
         const Spacer(),
-        HoldButton(
-          icon: Icons.sports_handball_rounded,
-          color: const Color(0xFFEF8F3A),
-          onDown: _throw,
-        ),
-        const SizedBox(width: 10),
         HoldButton(
           icon: Icons.arrow_upward_rounded,
           color: const Color(0xFF43A047),
@@ -688,8 +677,8 @@ class _ViajeraGameState extends State<ViajeraGame>
             'Salta con el botón verde; tócalo otra vez en el aire para un doble salto.',
           ),
           (
-            Icons.sports_handball_rounded,
-            'Tira piedritas para romper cántaros y cajas y espantar zorros.',
+            Icons.inventory_2_rounded,
+            'Salta encima de cajas, cántaros y canastas para romperlos.',
           ),
           (Icons.flag_rounded, 'Cuidado con los pozos y llega a la bandera.'),
         ],

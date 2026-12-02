@@ -212,6 +212,9 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               ),
               if (!_verified)
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: TextoFondo.fuerte(context),
+                  ),
                   onPressed: _wait > 0 || _busy ? null : _resend,
                   child: Text(
                     _wait > 0
@@ -232,22 +235,25 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               ],
               if (!_verified) ...[
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Si el correo trae un botón o enlace en vez de código, tócalo '
                   'y después vuelve aquí para iniciar sesión.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: TextoFondo.suave(context)),
                 ),
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: TextoFondo.fuerte(context),
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text('Ya confirmé: iniciar sesión'),
                 ),
               ],
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 '¿No llegó? Revisa la carpeta de spam o promociones.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: TextoFondo.suave(context)),
               ),
             ],
           ),

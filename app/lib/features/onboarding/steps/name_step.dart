@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/ui/app_background.dart';
 import '../../../core/ui/player_avatar.dart';
 import '../../mascot/mascot_avatar.dart';
 
@@ -45,7 +46,10 @@ class _NameStepState extends State<NameStep> {
       children: [
         Text(
           '¿Cómo se va a llamar?',
-          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: text.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: TextoFondo.fuerte(context),
+          ),
         ),
         const SizedBox(height: 24),
         Center(child: MascotAvatar(characterId: widget.characterId, size: 160)),
@@ -80,7 +84,7 @@ class _NameStepState extends State<NameStep> {
           textAlign: TextAlign.center,
           style: text.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: TextoFondo.fuerte(context),
           ),
         ),
         const SizedBox(height: 12),

@@ -67,8 +67,10 @@ const _shapes = <List<(int, int)>>[
 ];
 
 class _BloquesGameState extends State<BloquesGame> {
-  late final int cols = widget.level == 0 ? 8 : 10;
-  late final int rows = widget.level == 0 ? 13 : 16;
+  // Más chicas para los mayores (de 12 años en adelante): más lugar y la
+  // partida dura más.
+  late final int cols = const [8, 10, 12, 12][widget.level.clamp(0, 3)];
+  late final int rows = const [13, 16, 22, 22][widget.level.clamp(0, 3)];
   late final List<List<int>> _grid = List.generate(
     rows,
     (_) => List.filled(cols, -1),
@@ -286,11 +288,10 @@ class _BloquesGameState extends State<BloquesGame> {
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
               child: Row(
                 children: [
-                  HudChip(
-                    icon: spr('lab-pared'),
-                    text: _desafio ? '$_lines' : '$_lines/$_goal',
-                    width: 90,
-                  ),
+                  if (_desafio)
+                    HudChip(icon: spr('lab-pared'), text: '$_lines', width: 90)
+                  else
+                    _Meta(hechas: _lines, meta: _goal),
                   const Spacer(),
                   if (!_desafio) ...[
                     HudChip(
@@ -425,4 +426,51 @@ class _BloquesGameState extends State<BloquesGame> {
       ],
     );
   }
+}
+
+/// «Meta: 3/5 filas» con una barrita que se llena.
+class _Meta extends StatelessWidget {
+  const _Meta({required this.hechas, required this.meta});
+
+  final int hechas;
+  final int meta;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 132,
+    padding: const EdgeInsets.fromLTRB(10, 5, 10, 7),
+    decoration: BoxDecoration(
+      color: const Color(0xEEFFFBF0),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFF5D4037), width: 2),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'Meta: ${math.min(hechas, meta)}/$meta filas',
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3E2723),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: meta == 0 ? 0 : (hechas / meta).clamp(0.0, 1.0),
+            minHeight: 7,
+            backgroundColor: const Color(0xFFE6DCCB),
+            color: const Color(0xFF43A047),
+          ),
+        ),
+      ],
+    ),
+  );
 }
