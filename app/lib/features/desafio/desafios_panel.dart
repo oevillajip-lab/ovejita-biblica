@@ -141,19 +141,20 @@ class _Fila extends StatelessWidget {
   final VoidCallback onRechazar;
   final VoidCallback onVer;
 
+  /// Una sola línea (si no entra, se achica).
   String get _texto {
     if (d.meToca) {
       return d.soyRetador
-          ? 'Tu turno contra ${d.otroNombre} quedó sin terminar'
-          : '${d.otroNombre} te desafió a ${d.juego.nombre}';
+          ? 'Tu turno quedó sin terminar'
+          : '${d.otroNombre} te desafió';
     }
     return switch (d.estado) {
-      'esperando' || 'rival' => 'Esperando a ${d.otroNombre} · ${d.miResumen}',
+      'esperando' || 'rival' => 'Esperando a ${d.otroNombre}',
       'rechazado' =>
         d.soyRetador
-            ? '${d.otroNombre} no aceptó tu desafío'
+            ? '${d.otroNombre} no aceptó'
             : 'Rechazaste a ${d.otroNombre}',
-      'vencido' => 'El desafío con ${d.otroNombre} venció sin jugarse',
+      'vencido' => 'Venció sin jugarse',
       _ => switch (d.resultado) {
         'gane' => '¡Le ganaste a ${d.otroNombre}!',
         'perdi' => 'Ganó ${d.otroNombre}',
@@ -162,19 +163,18 @@ class _Fila extends StatelessWidget {
     };
   }
 
-  String? get _detalle {
+  /// Juego y marcador cortos, en una línea: «La honda · 165 a 165».
+  String get _detalle {
     if (d.meToca && !d.soyRetador) {
       final vence = d.vence;
-      if (vence == null) return d.juego.nombre;
+      if (vence == null) return d.juego.corto;
       final h = vence.difference(DateTime.now()).inMinutes / 60;
-      return h >= 1
-          ? 'Vence en ${h.floor()} h'
-          : 'Vence en ${(h * 60).ceil().clamp(1, 59)} min';
+      return '${d.juego.corto} · ${h >= 1 ? 'vence en ${h.floor()} h' : 'vence en ${(h * 60).ceil().clamp(1, 59)} min'}';
     }
     if (d.terminado && (d.susAciertos != null || d.suMarca != null)) {
-      return '${d.juego.nombre} · ${d.marcador}';
+      return '${d.juego.corto} · ${d.marcadorCorto}';
     }
-    return d.juego.nombre;
+    return d.juego.corto;
   }
 
   @override
@@ -196,48 +196,59 @@ class _Fila extends StatelessWidget {
     } else if (verResultado) {
       accion = _boton('Ver', PlayfulColors.green, onVer);
     }
+    // Toda la fila se toca para ver el resultado (cuando no me toca jugar).
+    final verlo = !d.meToca && d.estado != 'anulado';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: e.tarjeta(destacar: d.meToca || verResultado),
-        child: Row(
-          children: [
-            PlayerAvatar(
-              characterId: d.otroPersonaje,
-              colorId: d.otroColor,
-              size: 44,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _texto,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: e.texto,
-                    ),
-                  ),
-                  if (_detalle != null)
-                    Text(
-                      _detalle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: verlo ? onVer : null,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: e.tarjeta(destacar: d.meToca || verResultado),
+          child: Row(
+            children: [
+              PlayerAvatar(
+                characterId: d.otroPersonaje,
+                colorId: d.otroColor,
+                size: 44,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _texto,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: e.texto,
+                        ),
                       ),
                     ),
-                ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _detalle,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (accion != null) ...[const SizedBox(width: 10), accion],
-          ],
+              if (accion != null) ...[const SizedBox(width: 10), accion],
+            ],
+          ),
         ),
       ),
     );

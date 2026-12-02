@@ -80,8 +80,11 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
       showGameToast(context, switch ('${r['reason']}') {
         'lleno' => 'Este rebaño ya está completo.',
         'ya_tienes' => 'Ya estás en un rebaño.',
+        'ya_pedido' => 'Ya pediste entrar: falta que el pastor responda.',
         _ => 'No se pudo. Intenta de nuevo.',
       });
+      // La ficha se actualiza (por ejemplo, «Pedido enviado»).
+      setState(() => _ficha = _cargar());
     }
   }
 

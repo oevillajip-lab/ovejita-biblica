@@ -7,7 +7,6 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_image.dart';
-import '../settings/settings_screen.dart';
 import 'magic_title.dart';
 
 /// Portada del juego: escena animada, el logo de Ovi entra con un salto, abajo
@@ -79,7 +78,9 @@ class _CoverScreenState extends State<CoverScreen>
                   ),
                   child: Column(
                     children: [
-                      const Spacer(flex: 2),
+                      // Logo grande en el centro y JUGAR justo debajo (los
+                      // ajustes están adentro, en el engranaje).
+                      const Spacer(flex: 3),
                       Opacity(
                         opacity: Curves.easeOut.transform(_phase(0.0, 0.12)),
                         child: Transform.translate(
@@ -99,43 +100,22 @@ class _CoverScreenState extends State<CoverScreen>
                         sparkle: seconds,
                         fontSize: math.min(42, box.maxWidth * 0.105),
                       ),
-                      const Spacer(flex: 3),
+                      const SizedBox(height: 28),
                       Opacity(
                         opacity: buttonsIn,
                         child: Transform.translate(
                           offset: Offset(0, (1 - buttonsIn) * 40),
-                          child: Column(
-                            children: [
-                              AppButton(
-                                label: ready ? 'JUGAR' : 'Cargando...',
-                                color: PlayfulColors.yellow,
-                                busy: !ready,
-                                onPressed: ready && buttonsIn > 0.5
-                                    ? st.leaveCover
-                                    : null,
-                              ),
-                              const SizedBox(height: 14),
-                              if (ready && st.stage == AppStage.ready)
-                                SizedBox(
-                                  width: 180,
-                                  child: AppButton(
-                                    label: 'Ajustes',
-                                    compact: true,
-                                    color: PlayfulColors.blue,
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            SettingsScreen(state: st),
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else
-                                const SizedBox(height: 54),
-                            ],
+                          child: AppButton(
+                            label: ready ? 'JUGAR' : 'Cargando...',
+                            color: PlayfulColors.yellow,
+                            busy: !ready,
+                            onPressed: ready && buttonsIn > 0.5
+                                ? st.leaveCover
+                                : null,
                           ),
                         ),
                       ),
+                      const Spacer(flex: 4),
                     ],
                   ),
                 );

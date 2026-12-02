@@ -11,6 +11,7 @@ import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
@@ -246,12 +247,16 @@ class _Contenido extends StatelessWidget {
               Expanded(
                 child: _Dato(
                   titulo: names.steps,
-                  valor: '${_n(p['pasos'])}',
+                  valor: numeroCorto(_n(p['pasos'])),
                   e: e,
                 ),
               ),
               Expanded(
-                child: _Dato(titulo: 'Nivel', valor: '${_n(p['nivel'])}', e: e),
+                child: _Dato(
+                  titulo: 'Nivel',
+                  valor: numeroCorto(_n(p['nivel'])),
+                  e: e,
+                ),
               ),
             ],
           ),
@@ -384,7 +389,7 @@ class _PorJuego extends StatelessWidget {
                   Expanded(
                     child: _Dato(
                       titulo: j.nombre,
-                      valor: '${(cuenta[j.id] as num?)?.toInt() ?? 0}',
+                      valor: numeroCorto((cuenta[j.id] as num?)?.toInt() ?? 0),
                       e: e,
                     ),
                   ),
@@ -454,6 +459,7 @@ class _Dato extends StatelessWidget {
       Text(titulo, style: e.suave),
       Text(
         valor,
+        maxLines: 1,
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w800,

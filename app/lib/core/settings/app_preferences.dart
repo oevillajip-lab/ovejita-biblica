@@ -125,7 +125,31 @@ class AppPreferences extends ChangeNotifier {
     await _prefs?.setInt(_kAlbumStops, v);
   }
 
-  /// Vibración al acertar o equivocarse.
+  /// Vibración con golpes, caídas y errores.
   bool get vibration => _get(_kVibration, true);
   Future<void> setVibration(bool v) => _set(_kVibration, v);
+
+  /// Todo vuelve a como viene el juego (al cerrar sesión o borrar la
+  /// cuenta): quien entre después no se encuentra el juego sin música ni lo
+  /// de la otra persona.
+  Future<void> reiniciar() async {
+    const claves = [
+      _kNotifications,
+      _kSounds,
+      _kMusic,
+      _kVibration,
+      _kBibleFont,
+      _kBibleLast,
+      _kLastAge,
+      _kMapDone,
+      _kAvisosMensajes,
+      _kAlbumStops,
+    ];
+    _cache.clear();
+    _cacheOther.clear();
+    for (final k in claves) {
+      await _prefs?.remove(k);
+    }
+    notifyListeners();
+  }
 }

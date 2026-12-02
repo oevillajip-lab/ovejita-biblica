@@ -124,6 +124,7 @@ class _MemoriaGameState extends State<MemoriaGame> {
         ms: _reloj.elapsedMilliseconds,
         extra: _moves,
         completo: allFound,
+        datos: {'parejas': _matched.length ~/ 2},
       );
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) desafio(marca);

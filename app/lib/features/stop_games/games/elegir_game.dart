@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_style.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// Niños: "¡Sube a los leones al arca!" → tocar los dibujos correctos entre
 /// varios. Los aciertos se marcan en verde; un error hace temblar el dibujo.
@@ -126,6 +127,7 @@ class _ElegirGameState extends State<ElegirGame>
         });
       }
     } else {
+      Vibrar.suave();
       setState(() {
         _wrong = item;
         _mistakes++;

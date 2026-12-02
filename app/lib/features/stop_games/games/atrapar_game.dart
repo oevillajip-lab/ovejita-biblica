@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 import 'side_sheep.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
 /// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
@@ -269,6 +270,7 @@ class _AtraparGameState extends State<AtraparGame>
         if (it.good) {
           _score++;
         } else {
+          Vibrar.suave();
           _score = math.max(0, _score - 1);
           _hits++;
           _flash = 1;

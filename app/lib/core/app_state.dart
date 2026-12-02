@@ -998,6 +998,42 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Antes de cerrar sesión: intenta mandar lo jugado o leído sin conexión.
+  /// Devuelve cuántas cosas quedaron sin enviar (0 si se mandó todo).
+  Future<int> enviarAntesDeSalir() async {
+    final user = auth.currentUser;
+    if (user == null) return 0;
+    await syncPending();
+    await _enviarMarcasPendientes();
+    final partidas = await PartidasPendientes.load(user.id);
+    return partidas.length + _marcasPendientes.length;
+  }
+
+  /// Cierra la sesión y deja el teléfono limpio: borra lo de esta cuenta
+  /// (copia sin conexión y partidas sin enviar) y los ajustes vuelven a
+  /// como vienen. Los dibujos y sonidos del juego quedan (son de todos).
+  Future<void> cerrarSesion() async {
+    final user = auth.currentUser;
+    await auth.signOut();
+    await _limpiarTelefono(user?.id);
+  }
+
+  /// Borra la cuenta en el servidor y lo suyo del teléfono.
+  Future<void> borrarCuenta() async {
+    final user = auth.currentUser;
+    await auth.deleteAccount();
+    await _limpiarTelefono(user?.id);
+  }
+
+  Future<void> _limpiarTelefono(String? userId) async {
+    _marcasPendientes.clear();
+    if (userId != null) {
+      await PartidasPendientes.borrar(userId);
+      await SesionGuardada.borrar(userId);
+    }
+    await preferences.reiniciar();
+  }
+
   /// Empieza a leer un capítulo ('capitulo', 'GEN:12') o a ver una historia
   /// ('historia', 'eden|La creación'). El servidor mide el tiempo.
   Future<LecturaEnCurso> empezarLectura(String tipo, String ref) async {

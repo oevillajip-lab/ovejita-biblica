@@ -125,7 +125,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: TextButton.styleFrom(
                   foregroundColor: barraClara ? Colors.white : null,
                 ),
-                onPressed: widget.state.auth.signOut,
+                onPressed: widget.state.cerrarSesion,
                 child: const Text('Salir'),
               ),
             ],

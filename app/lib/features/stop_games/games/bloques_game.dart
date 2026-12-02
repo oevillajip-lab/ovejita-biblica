@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'game_common.dart';
 import 'game_kit.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/sound/sonidos.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
 /// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
@@ -84,6 +86,9 @@ class _BloquesGameState extends State<BloquesGame> {
   late final _rnd = math.Random(widget.semilla);
   List<(int, int)> _piece = const [];
   int _color = 0, _px = 0, _py = 0, _lines = 0;
+
+  /// Piezas que se apoyaron (dato del desafío).
+  int _piezas = 0;
   double _elapsed = 0, _acc = 0;
   Timer? _timer;
   bool _over = false;
@@ -158,6 +163,10 @@ class _BloquesGameState extends State<BloquesGame> {
     for (final (cx, cy) in _piece) {
       if (_py + cy >= 0) _grid[_py + cy][_px + cx] = _color;
     }
+    _piezas++;
+    // La pieza se apoya: «tuf» y un toque suave.
+    unawaited(Sonidos.instance.tocar('tuf'));
+    Vibrar.suave();
     var cleared = 0;
     for (var r = rows - 1; r >= 0; r--) {
       if (_grid[r].every((c) => c >= 0)) {
@@ -210,7 +219,11 @@ class _BloquesGameState extends State<BloquesGame> {
     final r = _lines / _goal;
     final stars = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
     setState(() {});
-    final marca = MarcaDesafio(ms: (_elapsed * 1000).round(), extra: _lines);
+    final marca = MarcaDesafio(
+      ms: (_elapsed * 1000).round(),
+      extra: _lines,
+      datos: {'piezas': _piezas},
+    );
     Future.delayed(const Duration(milliseconds: 900), () {
       if (!mounted) return;
       final desafio = widget.onDesafio;

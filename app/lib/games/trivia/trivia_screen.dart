@@ -20,6 +20,7 @@ import '../../features/desafio/elegir_amigo_screen.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/sound/vibrar.dart';
 
 /// Colores de las 4 respuestas (sin verde ni rojo, que indican acierto y error).
 const _answerColors = [
@@ -160,6 +161,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
       final app = AppScope.of(context);
       app.applyTotals(result.totals);
       unawaited(Sonidos.instance.tocar(result.correct ? 'acierto' : 'error'));
+      if (!result.correct) Vibrar.suave();
       setState(() {
         _answer = result;
         _phase = _Phase.answered;

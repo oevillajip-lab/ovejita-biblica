@@ -11,6 +11,7 @@ import 'game_kit.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../adventure/adventure_map.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// ¿Dónde está la ovejita? (Lucas 2:41-52: Jesús se quedó en el templo y
 /// María y José lo buscaron). Cada escena se arma sola: fondo de una zona y
@@ -181,6 +182,7 @@ class _EncuentraGameState extends State<EncuentraGame> {
       Future.delayed(const Duration(milliseconds: 1200), () => _next(true));
     } else {
       _left = math.max(0, _left - 2);
+      Vibrar.suave();
       setState(() => _misses.add(Offset(p.dx / s.width, p.dy / s.height)));
     }
   }

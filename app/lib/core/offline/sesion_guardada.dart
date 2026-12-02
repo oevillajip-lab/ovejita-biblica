@@ -33,4 +33,15 @@ class SesionGuardada {
     _fila = paso.then((_) {}, onError: (Object _) {});
     return paso;
   }
+
+  /// Borra la copia de esta cuenta del teléfono (al cerrar sesión o borrar
+  /// la cuenta).
+  static Future<void> borrar(String userId) {
+    final paso = _fila.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_key(userId));
+    });
+    _fila = paso.then((_) {}, onError: (Object _) {});
+    return paso;
+  }
 }

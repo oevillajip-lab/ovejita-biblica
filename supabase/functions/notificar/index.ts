@@ -143,13 +143,30 @@ Deno.serve(async (req) => {
         mios = marca(me);
         suyos = marca(otro);
       }
-      const msg = d.abandono === me
+      // Si empataron en lo principal, se dice qué desempató.
+      const motivos: Record<string, string> = {
+        tiempo: "por tiempo", corazones: "por corazones", espigas: "por espigas",
+        intentos: "por menos intentos", filas: "por filas", piezas: "por piezas",
+        piedras: "por menos piedras", golpes: "por menos golpes recibidos",
+        ultima: "por juntar la última antes", aciertos: "por aciertos",
+        aguanto: "por tiempo", puntos: "por puntos", ovejas: "por ovejas",
+      };
+      let desempate = "";
+      if (!d.empate && !d.abandono) {
+        const { data: mk } = await admin.rpc("_desafio_marcador", { p_id: d.id, p_yo: otro });
+        const filas = (mk?.filas ?? []) as { id: string }[];
+        const decidio = mk?.decidio as string | undefined;
+        if (decidio && filas.length > 0 && filas[0].id !== decidio && motivos[decidio]) {
+          desempate = ` Desempate ${motivos[decidio]}.`;
+        }
+      }
+      const msg = (d.abandono === me
         ? `${myName} abandonó: ¡ganaste una perla!`
         : d.empate
         ? `Empataron (${suyos} y ${mios}).`
         : d.ganador === otro
         ? `¡Ganaste (${suyos} contra ${mios}) y te llevas una perla!`
-        : `Ganó ${myName} (${mios} contra ${suyos}).`;
+        : `Ganó ${myName} (${mios} contra ${suyos}).`) + desempate;
       return Response.json(await sendTo(otro, `Desafío de ${juego} terminado`, msg, datos));
     }
     return Response.json({ ok: false });

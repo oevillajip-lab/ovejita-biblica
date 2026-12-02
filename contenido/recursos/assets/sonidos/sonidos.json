@@ -136,6 +136,24 @@
    "activo": true,
    "_que": "Romper una roca (Goliat)"
   },
+  "tuf": {
+   "archivo": "tuf.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Algo cae sobre el piso: pieza de Bloques, roca o bloque en la honda"
+  },
+  "pisoton": {
+   "archivo": "pisoton.ogg",
+   "volumen": 0.9,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1,
+   "activo": true,
+   "_que": "Pisotón de Goliat (tiembla todo)"
+  },
   "lanzar": {
    "archivo": "lanzar.ogg",
    "volumen": 0.6,

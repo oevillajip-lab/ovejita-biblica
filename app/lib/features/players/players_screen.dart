@@ -13,6 +13,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/push/push_service.dart';
+import '../desafio/desafio_repository.dart';
 import '../desafio/desafios_panel.dart';
 import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/insignia.dart';
@@ -112,8 +113,12 @@ class _Player {
 }
 
 class _Data {
-  const _Data(this.players, {this.guardada = false});
+  const _Data(this.players, {this.guardada = false, this.desafios = const {}});
   final List<_Player> players;
+
+  /// Con quién hay un desafío abierto o recién jugado: ahí el botón
+  /// Desafiar queda apagado.
+  final Map<String, EstadoDesafio> desafios;
 
   /// Es la copia guardada en el teléfono (sin conexión).
   final bool guardada;
@@ -122,6 +127,9 @@ class _Data {
 class _PlayersScreenState extends State<PlayersScreen> {
   /// null: sin conexión y nunca se guardó la lista.
   Future<_Data?>? _data;
+
+  /// Desafíos abiertos o recientes con cada amigo (de la última carga).
+  Map<String, EstadoDesafio> _desafiosCon = const {};
   final _busy = <String>{};
 
   /// Pestaña elegida: 0 = Amigos, 1 = Jugadores.
@@ -212,13 +220,26 @@ class _PlayersScreenState extends State<PlayersScreen> {
     );
     if (players == null) return null;
     final playerRows = players.datos as List? ?? const [];
-    return _Data([
-      for (final r in playerRows)
-        _Player(
-          Map<String, dynamic>.from(r as Map),
-          guardada: players.guardada,
-        ),
-    ], guardada: players.guardada);
+    var desafios = const <String, EstadoDesafio>{};
+    if (!players.guardada) {
+      try {
+        desafios = await DesafioRepository(state.client).estados();
+      } catch (_) {
+        // Sin esa lista los botones quedan como siempre; el servidor igual
+        // no deja repetir el desafío.
+      }
+    }
+    return _Data(
+      [
+        for (final r in playerRows)
+          _Player(
+            Map<String, dynamic>.from(r as Map),
+            guardada: players.guardada,
+          ),
+      ],
+      guardada: players.guardada,
+      desafios: desafios,
+    );
   }
 
   Future<void> _reload() async {
@@ -255,12 +276,15 @@ class _PlayersScreenState extends State<PlayersScreen> {
         .rpc<dynamic>('send_friend_request', params: {'p_to': p.pid});
     final friend = (r is Map ? r['friend'] : null) as String?;
     setState(() => p.friend = friend ?? 'sent');
-    unawaited(
-      PushService.notify(
-        p.friend == 'friends' ? 'friend_accepted' : 'friend_request',
-        {'to': p.pid},
-      ),
-    );
+    // Solo se avisa si la solicitud es nueva (nunca dos avisos iguales).
+    if (r is Map && r['nuevo'] == true) {
+      unawaited(
+        PushService.notify(
+          p.friend == 'friends' ? 'friend_accepted' : 'friend_request',
+          {'to': p.pid},
+        ),
+      );
+    }
     _say(
       p.friend == 'friends'
           ? '¡Ahora son amigos!'
@@ -357,6 +381,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         .toList();
                     final today = players.where((p) => p.activity == 0).length;
                     _orden = [...requests, ...friends, ...others];
+                    _desafiosCon = data.desafios;
                     return Column(
                       children: [
                         _tabs(friends.length, others.length),
@@ -676,7 +701,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
           action = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _action('Desafiar', PlayfulColors.orange, () => _challenge(p)),
+              _botonDesafiar(p),
               const SizedBox(height: 6),
               _action(
                 'Mensaje',
@@ -785,7 +810,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   /// Botón de las tarjetas: el botón del juego (de color con contorno en
   /// niños, blanco con borde dorado en el normal).
-  Widget _action(String label, Color color, VoidCallback onTap) => SizedBox(
+  Widget _action(String label, Color color, VoidCallback? onTap) => SizedBox(
     width: 120,
     child: AppButton(
       label: label,
@@ -794,6 +819,16 @@ class _PlayersScreenState extends State<PlayersScreen> {
       onPressed: onTap,
     ),
   );
+
+  /// Desafiar: apagado mientras hay un desafío abierto con ese amigo o si
+  /// hace poco jugaron (dice cuándo se puede de nuevo).
+  Widget _botonDesafiar(_Player p) {
+    final estado = _desafiosCon[p.pid];
+    if (estado == null) {
+      return _action('Desafiar', PlayfulColors.orange, () => _challenge(p));
+    }
+    return _action(estado.etiqueta, PlayfulColors.orange, null);
+  }
 
   /// Tarjeta como las de misiones.
   BoxDecoration _box(_Estilo e, {bool highlight = false}) => BoxDecoration(

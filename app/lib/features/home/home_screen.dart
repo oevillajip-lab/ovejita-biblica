@@ -15,6 +15,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/economy_icons.dart';
+import '../../core/ui/numeros.dart';
 import '../../core/update/update_service.dart';
 import '../update/update_dialog.dart';
 import '../../core/ui/scene_text.dart';
@@ -891,12 +892,18 @@ class _Counter extends StatelessWidget {
             children: [
               icon,
               const SizedBox(width: 6),
-              Text(
-                '$value',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    numeroCorto(value),
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ],

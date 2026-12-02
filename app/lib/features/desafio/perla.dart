@@ -1,16 +1,18 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/sound/sonidos.dart';
+import '../../core/sound/vibrar.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
+import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 
 /// Dibujos de la perla y la concha (en contenido/recursos/assets/perlas/:
@@ -37,12 +39,20 @@ class PerlaCuenta extends StatelessWidget {
         child: const GameImage(perlaImagen, semanticLabel: 'Perlas'),
       ),
       SizedBox(width: size * 0.25),
-      Text(
-        '$cantidad',
-        style: TextStyle(
-          fontSize: size * 0.8,
-          fontWeight: FontWeight.w900,
-          color: color ?? AppColors.textPrimary,
+      // Números grandes se abrevian («20 mil») y, si igual no entra, se
+      // achica: nunca tapa al texto de al lado.
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            numeroCorto(cantidad),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: size * 0.8,
+              fontWeight: FontWeight.w900,
+              color: color ?? AppColors.textPrimary,
+            ),
+          ),
         ),
       ),
     ],
@@ -104,8 +114,8 @@ class _PerlaGanadaState extends State<_PerlaGanada>
     }
 
     una('concha', 0.3, () => unawaited(Sonidos.instance.tocar('concha')));
-    una('vibrar', 0.6, () => unawaited(HapticFeedback.mediumImpact()));
-    una('abrir', 1.15, () => unawaited(HapticFeedback.heavyImpact()));
+    una('vibrar', 0.6, Vibrar.golpe);
+    una('abrir', 1.15, Vibrar.fuerte);
     una('wow', 1.25, () => unawaited(Sonidos.instance.tocar('perla-wow')));
     una('brillo', 1.4, () => unawaited(Sonidos.instance.tocar('perla-brillo')));
   }

@@ -127,6 +127,77 @@
   ],
   "aviso": 1.6
  },
+ "marcador": {
+  "_ayuda": "Desafíos: nombre e ícono de cada dato del marcador (se cambian sin compilar).",
+  "aciertos": {
+   "nombre": "Aciertos",
+   "icono": "assets/juegos/premios/estrella.png"
+  },
+  "tiempo": {
+   "nombre": "Tiempo",
+   "icono": "assets/iconos/reloj.png"
+  },
+  "preguntas": {
+   "nombre": "Preguntas",
+   "icono": "assets/juegos/objetos/tablas.png"
+  },
+  "corazones": {
+   "nombre": "Corazones",
+   "icono": "assets/juegos/premios/corazon.png"
+  },
+  "espigas": {
+   "nombre": "Espigas",
+   "icono": "assets/juegos/premios/espigas.png"
+  },
+  "intentos": {
+   "nombre": "Intentos",
+   "icono": "assets/iconos/carta.png"
+  },
+  "parejas": {
+   "nombre": "Parejas",
+   "icono": "assets/iconos/carta.png"
+  },
+  "aguanto": {
+   "nombre": "Aguantó",
+   "icono": "assets/iconos/reloj.png"
+  },
+  "filas": {
+   "nombre": "Filas",
+   "icono": "assets/juegos/mundo/lab-pared.png"
+  },
+  "piezas": {
+   "nombre": "Piezas",
+   "icono": "assets/juegos/mundo/lab-jeroglifico.png"
+  },
+  "puntos": {
+   "nombre": "Puntos",
+   "icono": "assets/juegos/premios/estrella.png"
+  },
+  "piedras": {
+   "nombre": "Piedras",
+   "icono": "assets/juegos/honda/ovi-piedra.png"
+  },
+  "golpes": {
+   "nombre": "Golpes recibidos",
+   "icono": "assets/juegos/honda/goliat-roca.png"
+  },
+  "pedradas": {
+   "nombre": "Pedradas a Goliat",
+   "icono": "assets/juegos/objetos/honda.png"
+  },
+  "ovejas": {
+   "nombre": "Ovejas",
+   "icono": "assets/juegos/mundo/oveja-1.png"
+  },
+  "ultima": {
+   "nombre": "Última oveja",
+   "icono": "assets/iconos/reloj.png"
+  },
+  "promedio": {
+   "nombre": "Por oveja",
+   "icono": "assets/iconos/reloj.png"
+  }
+ },
  "rebano": {
   "corral": {
    "ancho": 0.62,

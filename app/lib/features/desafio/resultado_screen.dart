@@ -16,6 +16,7 @@ import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
+import 'marcador_tarjeta.dart';
 import 'perla.dart';
 
 /// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
@@ -84,11 +85,17 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
   static String _mayuscula(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-  /// «Acertaste 7 y Ana 5.» o «Tu marca: 35,2 s. La de Ana: 41,0 s.».
-  static String _comparacion(Desafio d) => d.juego.esMinijuego
-      ? 'Tu marca: ${d.miMarca?.texto(d.juego) ?? 'sin terminar'}. '
-            'La de ${d.otroNombre}: ${d.suMarca?.texto(d.juego) ?? 'sin terminar'}.'
-      : 'Acertaste ${d.misAciertos} y ${d.otroNombre} ${d.susAciertos ?? 0}.';
+  /// Por qué terminó así, en una línea: «Se decidió por: menos piedras».
+  static String _motivo(Desafio d) {
+    final decidio = d.marcadorFinal?.decidio;
+    if (decidio == null) return 'Empataron en todo.';
+    if (decidio == 'valida') {
+      return d.resultado == 'gane'
+          ? 'La marca de ${d.otroNombre} no valió.'
+          : 'Tu marca no valió.';
+    }
+    return 'Se decidió por: ${motivoDe(decidio, d.juego)}';
+  }
 
   /// Con la perla de esta partida subió de división.
   static bool _subio(Desafio d) =>
@@ -118,23 +125,13 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
               '${d.otroNombre} abandonó la partida.',
               MascotMood.celebrating,
             ),
-            ('gane', _) => (
-              '¡Ganaste!',
-              _comparacion(d),
-              MascotMood.celebrating,
-            ),
+            ('gane', _) => ('¡Ganaste!', _motivo(d), MascotMood.celebrating),
             ('perdi', _) => (
               'Ganó ${d.otroNombre}',
-              '${_comparacion(d)} ¡La próxima es tuya!',
+              _motivo(d),
               MascotMood.sad,
             ),
-            _ => (
-              '¡Empate!',
-              d.juego.esMinijuego
-                  ? 'Los dos: ${d.miMarca?.texto(d.juego) ?? ''}.'
-                  : 'Los dos acertaron ${d.misAciertos}.',
-              MascotMood.happy,
-            ),
+            _ => ('¡Empate!', _motivo(d), MascotMood.happy),
           };
     final premio = d.premio;
     return Scaffold(
@@ -155,13 +152,21 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                         size: 150,
                       ),
                     ),
-                    SceneText(titulo, fontSize: 30),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SceneText(titulo, fontSize: 30),
+                    ),
                     const SizedBox(height: 6),
                     SceneText(
                       detalle,
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                     ),
+                    if (d.marcadorFinal case final m?
+                        when m.filas.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      MarcadorTarjeta(marcador: m, otroNombre: d.otroNombre),
+                    ],
                     if (d.terminado && premio != null) ...[
                       const SizedBox(height: 16),
                       Container(

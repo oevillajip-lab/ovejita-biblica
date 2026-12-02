@@ -16,6 +16,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
+import '../desafio/desafio_repository.dart';
 import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/perfil_jugador_screen.dart';
@@ -41,6 +42,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   /// Mensajes del rebaño sin leer (el numerito del sobre).
   int _sinLeer = 0;
+
+  /// Con quién hay un desafío abierto o recién jugado (botón apagado).
+  Map<String, EstadoDesafio> _desafiosCon = const {};
 
   @override
   void didChangeDependencies() {
@@ -75,13 +79,23 @@ class _RebanoScreenState extends State<RebanoScreen> {
     }
   }
 
-  Future<(DatosRebano, bool)?> _cargar() {
+  Future<(DatosRebano, bool)?> _cargar() async {
     final app = AppScope.of(context);
-    return CopiaLocal.traer(
+    final c = await CopiaLocal.traer(
       app,
       'rebano',
       () => app.client.rpc<Object?>('rebano_mio'),
-    ).then((c) => c == null ? null : (DatosRebano(c.datos), c.guardada));
+    );
+    if (c == null) return null;
+    if (!c.guardada) {
+      try {
+        _desafiosCon = await DesafioRepository(app.client).estados();
+      } catch (_) {
+        // Sin esa lista los botones quedan como siempre; el servidor igual
+        // no deja repetir el desafío.
+      }
+    }
+    return (DatosRebano(c.datos), c.guardada);
   }
 
   Future<void> _recargar() async {
@@ -121,6 +135,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
     'lleno' => 'Ese rebaño ya está completo.',
     'no_existe' => 'No hay ningún rebaño con ese código en tu grupo de edad.',
     'other_group' => 'Solo puedes invitar a jugadores de tu grupo de edad.',
+    'ya_invitado' => 'Ya lo invitaste: falta que responda.',
     _ => 'No se pudo. Intenta de nuevo.',
   };
 
@@ -157,12 +172,16 @@ class _RebanoScreenState extends State<RebanoScreen> {
   Future<void> _invitar() async {
     final app = AppScope.of(context);
     List<Map<String, dynamic>> amigos;
+    // Los ya invitados (sin responder) no se pueden invitar otra vez.
+    Set<String> invitados;
     try {
       final rows = await app.client.rpc<List<dynamic>>('list_players');
       amigos = [
         for (final r in rows)
           if ((r as Map)['friend'] == 'friends') Map<String, dynamic>.from(r),
       ];
+      final ya = await app.client.rpc<List<dynamic>>('rebano_invitados');
+      invitados = {for (final x in ya) '$x'};
     } catch (_) {
       if (mounted) await mostrarAvisoConexion(context);
       return;
@@ -232,11 +251,15 @@ class _RebanoScreenState extends State<RebanoScreen> {
                       SizedBox(
                         width: 110,
                         child: AppButton(
-                          label: 'Invitar',
+                          label: invitados.contains(a['pid'])
+                              ? 'Invitado'
+                              : 'Invitar',
                           color: PlayfulColors.blue,
                           compact: true,
-                          onPressed: () =>
-                              Navigator.pop(context, a['pid'] as String?),
+                          onPressed: invitados.contains(a['pid'])
+                              ? null
+                              : () =>
+                                    Navigator.pop(context, a['pid'] as String?),
                         ),
                       ),
                     ],
@@ -656,9 +679,11 @@ class _RebanoScreenState extends State<RebanoScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _boton(
-                      'Desafiar',
+                      _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
                       PlayfulColors.orange,
-                      () => _desafiar(m),
+                      _desafiosCon.containsKey(m.pid)
+                          ? null
+                          : () => _desafiar(m),
                     ),
                     if (r.soyDueno) ...[
                       const SizedBox(height: 6),
@@ -696,7 +721,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
     );
   }
 
-  Widget _boton(String texto, Color color, VoidCallback onTap) => SizedBox(
+  Widget _boton(String texto, Color color, VoidCallback? onTap) => SizedBox(
     width: 110,
     child: AppButton(
       label: texto,

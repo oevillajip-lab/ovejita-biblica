@@ -366,6 +366,31 @@ def brillo():
 salto = salto_boing
 
 
+def tuf():
+    """Algo que cae sobre tierra (pieza de Bloques, roca de Goliat): «tuf»
+    corto y grave, sin estridencia."""
+    dur = 0.22
+    t = np.arange(int(dur * SR)) / SR
+    f = 70 * (1 + 0.9 * np.exp(-t / 0.012))
+    cuerpo = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.05)
+    tierra = lfilter(*butter(2, 900 / (SR / 2)), rng.normal(0, 1, len(t)))
+    y = cuerpo + 0.45 * tierra * np.exp(-t / 0.025)
+    y = lfilter(*butter(2, 1800 / (SR / 2)), y)
+    return y / np.max(np.abs(y)) * 0.8
+
+
+def pisoton():
+    """Pisotón del gigante: golpe muy grave que retumba y se apaga lento."""
+    dur = 0.9
+    t = np.arange(int(dur * SR)) / SR
+    f = 42 * (1 + 1.2 * np.exp(-t / 0.02))
+    cuerpo = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.28)
+    rumor = lfilter(*butter(2, 400 / (SR / 2)), rng.normal(0, 1, len(t)))
+    y = cuerpo + 0.6 * rumor * np.exp(-t / 0.12)
+    y = sala(y, seg=0.8, mezcla=0.2)
+    return y / np.max(np.abs(y)) * 0.95
+
+
 if __name__ == '__main__':
     carpeta = sys.argv[1]
     for nombre, f in [('abrir', abrir), ('pagina', pagina),
@@ -373,6 +398,7 @@ if __name__ == '__main__':
                       ('perfecto', fanfarria), ('nivel', nivel),
                       ('pasos', pasos), ('salto', salto),
                       ('espiga', espiga), ('oh', oh), ('grrwaah', grrwaah),
-                      ('perla-wow', wow), ('perla-brillo', brillo)]:
+                      ('perla-wow', wow), ('perla-brillo', brillo),
+                      ('tuf', tuf), ('pisoton', pisoton)]:
         guardar(f(), f'{carpeta}/{nombre}.wav')
         print('listo', nombre)

@@ -12,6 +12,7 @@ import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// El laberinto: el pueblo sale de Egipto (Éxodo 14). Tocas un lugar del
 /// laberinto y tu ovejita corre hasta ahí por los caminos. Desde el nivel 2
@@ -260,6 +261,7 @@ class _LaberintoGameState extends State<LaberintoGame>
 
     _closeD += _closeSpeed * dt;
     if (_closed(here) && _hurt <= 0) {
+      Vibrar.golpe();
       _hearts--;
       _hurt = 1.5;
       _closeD = (_dist[here] ?? 0) - 5.0;
@@ -282,6 +284,7 @@ class _LaberintoGameState extends State<LaberintoGame>
       ms: (_clock * 1000).round(),
       extra: _hearts,
       completo: won,
+      datos: {'espigas': _espigas},
     );
     Future.delayed(const Duration(milliseconds: 1400), () {
       if (!mounted) return;

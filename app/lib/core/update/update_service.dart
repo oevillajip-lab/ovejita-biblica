@@ -52,6 +52,24 @@ class UpdateService {
       int.tryParse((_info ??= await PackageInfo.fromPlatform()).buildNumber) ??
       0;
 
+  /// Borra los instaladores descargados antes (cada actualización deja uno
+  /// de ~50 MB en el teléfono). Se llama al abrir el juego: la versión que
+  /// está corriendo ya se instaló, así que ninguno hace falta.
+  static Future<void> limpiarDescargas() async {
+    if (!Platform.isAndroid) return;
+    final dir = await getTemporaryDirectory();
+    if (!await dir.exists()) return;
+    await for (final f in dir.list()) {
+      final nombre = f.uri.pathSegments.lastWhere(
+        (s) => s.isNotEmpty,
+        orElse: () => '',
+      );
+      if (f is File && nombre.startsWith('ovi-') && nombre.endsWith('.apk')) {
+        await f.delete();
+      }
+    }
+  }
+
   /// La versión publicada si es más nueva que la instalada; si no, null.
   Future<AppRelease?> check() async {
     if (!Platform.isAndroid) return null;

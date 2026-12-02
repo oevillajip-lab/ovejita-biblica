@@ -43,12 +43,17 @@ class MarcaDesafio {
     this.puntos = 0,
     this.extra = 0,
     this.completo = true,
+    this.datos = const {},
   });
 
   final int ms;
   final int puntos;
   final int extra;
   final bool completo;
+
+  /// Los demás datos de la partida (el servidor los revisa y los usa para
+  /// desempatar): espigas, parejas, piezas, golpes, pedradas, ultima_ms.
+  final Map<String, int> datos;
 }
 
 /// Termina una partida de desafío con su marca.

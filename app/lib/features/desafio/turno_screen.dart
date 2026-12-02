@@ -18,6 +18,7 @@ import '../mascot/mascot_avatar.dart';
 import '../roulette/roulette_category.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
+import '../../core/sound/vibrar.dart';
 
 /// Mi turno de un desafío: preguntas de a una con reloj, hasta el primer
 /// error. Salir (atrás o dejar la app) es abandonar: se pierde la partida.
@@ -127,6 +128,7 @@ class _TurnoScreenState extends State<TurnoScreen> {
       return;
     }
     unawaited(Sonidos.instance.tocar(r.correcta ? 'acierto' : 'error'));
+    if (!r.correcta) Vibrar.suave();
     setState(() {
       _r = r;
       _enviando = false;

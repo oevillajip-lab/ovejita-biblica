@@ -24,6 +24,8 @@ import 'features/offline/sin_conexion_screen.dart';
 import 'core/mascot/reacciones.dart';
 import 'core/sound/sonidos.dart';
 import 'core/sound/musica.dart';
+import 'core/sound/vibrar.dart';
+import 'core/update/update_service.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -56,8 +58,11 @@ class _OviAppState extends State<OviApp> {
     // Imágenes y armados del juego: lista del servidor y descarga en segundo
     // plano desde ya.
     unawaited(Recursos.instance.iniciar());
+    // Instaladores de actualizaciones anteriores: ya no hacen falta.
+    unawaited(UpdateService.limpiarDescargas());
     // Sonidos: los que trae el juego o los que cambie el servidor.
     Sonidos.instance.encendidos = () => widget.preferences.sounds;
+    Vibrar.encendida = () => widget.preferences.vibration;
     unawaited(Sonidos.instance.cargar());
     Musica.instance.encendida = () => widget.preferences.music;
     widget.preferences.addListener(

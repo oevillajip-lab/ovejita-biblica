@@ -11,6 +11,7 @@ import 'game_kit.dart';
 import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20). La ovejita rebota sola
 /// en las nubes y piedras; con el dedo la mueves a los costados. Las nubes
@@ -180,6 +181,7 @@ class _SaltaGameState extends State<SaltaGame>
           (r.x - _x).abs() < 0.07 &&
           (r.y - _y - 0.06).abs() < 0.07) {
         r.y = -99;
+        Vibrar.golpe();
         _hearts--;
         _hurt = 1.2;
         if (_hearts <= 0) return _end(false);
@@ -204,6 +206,7 @@ class _SaltaGameState extends State<SaltaGame>
     // La cámara solo sube.
     _cam = math.max(_cam, _y - 0.4);
     if (_y < _cam - 0.1) {
+      Vibrar.golpe();
       _hearts--;
       _hurt = 1.2;
       if (_hearts <= 0) return _end(false);

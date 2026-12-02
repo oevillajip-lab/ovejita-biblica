@@ -12,6 +12,7 @@ import '../../core/config/app_info.dart';
 import '../../core/profile/age_group.dart';
 import '../../core/profile/parental_control_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/ui/pin_field.dart';
 import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
@@ -191,7 +192,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _signOut() async {
-    await widget.state.auth.signOut();
+    // Primero se manda lo jugado sin conexión: al salir se borra del
+    // teléfono todo lo de esta cuenta.
+    setState(() => _busy = true);
+    final faltan = await widget.state.enviarAntesDeSalir();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (faltan > 0) {
+      final salir = await showGameDialog(
+        context,
+        title: 'Tienes partidas sin enviar',
+        message:
+            'Conéctate a internet antes de salir para no perderlas. Si sales '
+            'ahora, se borran de este teléfono.',
+        confirmLabel: 'Salir igual',
+        cancelLabel: 'Quedarme',
+        confirmColor: PlayfulColors.red,
+      );
+      if (!salir || !mounted) return;
+    }
+    await widget.state.cerrarSesion();
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -203,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     setState(() => _busy = true);
     try {
-      await widget.state.auth.deleteAccount();
+      await widget.state.borrarCuenta();
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {
       _toast(friendlyAuthError(e));
@@ -321,7 +341,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _Toggle(
                       icon: Icons.vibration,
                       title: 'Vibración',
-                      subtitle: 'Al acertar o equivocarse',
+                      subtitle: 'Golpes, caídas y errores',
                       value: p.vibration,
                       onChanged: p.setVibration,
                     ),

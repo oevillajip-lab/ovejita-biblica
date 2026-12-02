@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/ui/numeros.dart';
 import '../stop_games/games/game_kit.dart';
 
 /// Juegos que se pueden desafiar: preguntas (Trivia y ¡A girar!) y
@@ -20,25 +21,40 @@ enum JuegoDesafio {
 
   bool get esMinijuego => this != trivia && this != girar;
 
-  /// Cómo se gana, para explicarlo antes de desafiar.
+  /// Nombre corto para las filas de la lista.
+  String get corto => switch (this) {
+    trivia => 'Trivia',
+    girar => '¡A girar!',
+    laberinto => 'Laberinto',
+    memoria => 'Memoria',
+    bloques => 'Bloques',
+    honda => 'La honda',
+    rebano => 'Rebaño',
+  };
+
+  /// Cómo se gana y cómo se desempata, para explicarlo antes de desafiar.
   String get reglas => switch (this) {
     trivia || girar =>
       'Juegas tú primero, hasta tu primer error. Después le toca a tu rival '
-          'con las mismas preguntas.',
+          'con las mismas preguntas. Gana el que acierta más; si empatan, el '
+          'que respondió más rápido.',
     laberinto =>
-      'Los dos juegan el mismo laberinto. Gana el que sale más rápido.',
+      'Los dos juegan el mismo laberinto. Gana el que sale más rápido; si '
+          'empatan, el que perdió menos corazones y después el que juntó más '
+          'espigas.',
     memoria =>
       'Las mismas cartas para los dos. Gana el que encuentra todas las '
-          'parejas más rápido.',
+          'parejas más rápido; si empatan, el que usó menos intentos.',
     bloques =>
       'Las mismas piedras para los dos. Gana el que aguanta más tiempo; si '
-          'empatan, el que hizo más líneas.',
+          'empatan, el que hizo más filas y después el que puso más piezas.',
     honda =>
       'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo '
-          'suma más. Si una roca te pega, pierdes puntos.',
+          'suma más. Si una roca te pega, pierdes puntos. Si empatan, gana el '
+          'que tiró menos piedras y después el que recibió menos golpes.',
     rebano =>
-      'Un minuto con las mismas ovejas para los dos. Gana el que junta '
-          'más ovejas.',
+      'Un minuto con las mismas ovejas para los dos. Gana el que junta más '
+          'ovejas; si empatan, el que juntó la última antes.',
   };
 
   static JuegoDesafio desdeId(String? id) => JuegoDesafio.values.firstWhere(
@@ -77,6 +93,14 @@ class MarcaVista {
     return tiempo;
   }
 
+  /// Solo el número principal, para las filas de la lista: «165», «12»,
+  /// «35,2 s» o «1:05,3».
+  String corto(JuegoDesafio juego) => switch (juego) {
+    JuegoDesafio.honda || JuegoDesafio.rebano => numeroCorto(puntos),
+    JuegoDesafio.bloques => tiempoTexto(ms),
+    _ => completo ? tiempoTexto(ms) : '—',
+  };
+
   /// «35,2 s» o «1:05,3».
   static String tiempoTexto(int ms) {
     final decimas = (ms / 100).round();
@@ -107,6 +131,7 @@ class Desafio {
           : null,
       cobrado = j['cobrado'] == true,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
+      marcadorFinal = Marcador.de(j['marcador']),
       miMarca = MarcaVista.de(j['mi_marca']),
       suMarca = MarcaVista.de(j['su_marca']),
       vence = DateTime.tryParse('${j['vence']}')?.toLocal();
@@ -137,6 +162,9 @@ class Desafio {
   /// Mis perlas ganadas en total.
   final int perlas;
 
+  /// Al terminar: todos los datos de los dos y lo que decidió.
+  final Marcador? marcadorFinal;
+
   /// Minijuegos: mi marca y la del otro (la suya, al terminar).
   final MarcaVista? miMarca;
   final MarcaVista? suMarca;
@@ -149,11 +177,10 @@ class Desafio {
       ? 'tu marca: ${miMarca?.texto(juego) ?? 'sin terminar'}'
       : 'acertaste $misAciertos';
 
-  /// «7 a 5» o «35,2 s contra 41,0 s» (al terminar).
-  String get marcador => juego.esMinijuego
-      ? '${miMarca?.texto(juego) ?? 'sin terminar'} contra '
-            '${suMarca?.texto(juego) ?? 'sin terminar'}'
-      : '$misAciertos a ${susAciertos ?? 0}';
+  /// Corto, para una sola línea: «165 a 165» o «35,2 s a 41,0 s».
+  String get marcadorCorto => juego.esMinijuego
+      ? '${miMarca?.corto(juego) ?? '—'} a ${suMarca?.corto(juego) ?? '—'}'
+      : '${numeroCorto(misAciertos)} a ${numeroCorto(susAciertos ?? 0)}';
 
   /// Me toca jugar a mí.
   bool get meToca =>
@@ -164,6 +191,50 @@ class Desafio {
   bool get puedoRechazar => !soyRetador && estado == 'esperando';
 
   int premioDe(String clave) => (premio?[clave] as num?)?.toInt() ?? 0;
+}
+
+/// Una fila del marcador final: un dato de los dos jugadores.
+class FilaMarcador {
+  FilaMarcador(Map<String, dynamic> j)
+    : id = (j['id'] as String?) ?? '',
+      orden = (j['orden'] as String?) ?? 'info',
+      yo = (j['yo'] as num?)?.toInt() ?? 0,
+      otro = (j['otro'] as num?)?.toInt() ?? 0,
+      mejor = j['mejor'] as String?;
+
+  /// aciertos, tiempo, piedras, ovejas…
+  final String id;
+
+  /// mas, menos o info (solo se muestra).
+  final String orden;
+  final int yo;
+  final int otro;
+
+  /// yo u otro (quién fue mejor en este dato), o null si empataron.
+  final String? mejor;
+
+  /// Es un tiempo en milisegundos.
+  bool get esTiempo =>
+      id == 'tiempo' || id == 'aguanto' || id == 'ultima' || id == 'promedio';
+}
+
+/// Marcador final de un desafío (lo arma el servidor).
+class Marcador {
+  Marcador(Map<String, dynamic> j)
+    : filas = [
+        for (final f in (j['filas'] as List? ?? const []))
+          FilaMarcador(Map<String, dynamic>.from(f as Map)),
+      ],
+      decidio = j['decidio'] as String?;
+
+  static Marcador? de(Object? j) =>
+      j is Map ? Marcador(Map<String, dynamic>.from(j)) : null;
+
+  final List<FilaMarcador> filas;
+
+  /// El dato que decidió (null: empataron en todo). «valida»: una de las
+  /// marcas no terminó o no vale.
+  final String? decidio;
 }
 
 /// Pregunta de mi turno (sin la respuesta correcta).
@@ -238,6 +309,26 @@ class AmigoDesafio {
   final DateTime? libreDesde;
 }
 
+/// Desafío con un amigo o compañero de rebaño que todavía no está libre:
+/// hay uno abierto (pendiente) o jugaron/rechazó hace poco.
+class EstadoDesafio {
+  const EstadoDesafio(this.estado, this.libre);
+
+  /// pendiente, jugaron o rechazo.
+  final String estado;
+
+  /// Cuándo se puede desafiar de nuevo (null si hay uno abierto).
+  final DateTime? libre;
+
+  /// Texto del botón apagado: «Desafiado» o «En 5 h».
+  String get etiqueta {
+    final l = libre;
+    if (estado == 'pendiente' || l == null) return 'Desafiado';
+    final m = l.difference(DateTime.now()).inMinutes;
+    return m < 60 ? 'En ${m.clamp(1, 59)} min' : 'En ${(m / 60).ceil()} h';
+  }
+}
+
 /// Habla con las funciones `desafio_*` del servidor.
 class DesafioRepository {
   DesafioRepository(this._client);
@@ -260,6 +351,18 @@ class DesafioRepository {
     return [
       for (final r in rows) AmigoDesafio(Map<String, dynamic>.from(r as Map)),
     ];
+  }
+
+  /// Con quién no se puede desafiar ahora (por id del jugador).
+  Future<Map<String, EstadoDesafio>> estados() async {
+    final rows = await _client.rpc<List<dynamic>>('desafio_estados');
+    return {
+      for (final r in rows)
+        '${(r as Map)['pid']}': EstadoDesafio(
+          (r['estado'] as String?) ?? 'pendiente',
+          DateTime.tryParse('${r['libre_desde']}')?.toLocal(),
+        ),
+    };
   }
 
   /// Crea el desafío. Devuelve {ok, id} o {ok: false, reason}.
@@ -288,6 +391,7 @@ class DesafioRepository {
       'p_puntos': m.puntos,
       'p_extra': m.extra,
       'p_completo': m.completo,
+      'p_datos': m.datos,
     });
     return r['ok'] == true && r['id'] != null ? Desafio(r) : null;
   }

@@ -13,6 +13,7 @@ import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../../core/sound/sonidos.dart';
+import '../../../core/sound/vibrar.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
 /// con ← →, salta (doble salto) y rompe cántaros, canastas y cajas
@@ -344,6 +345,7 @@ class _ViajeraGameState extends State<ViajeraGame>
 
   void _hit() {
     if (_hurt > 0) return;
+    Vibrar.golpe();
     _hearts--;
     _hurt = 1.3;
     if (_hearts <= 0) _end(false);

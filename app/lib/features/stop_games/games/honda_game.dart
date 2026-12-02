@@ -14,6 +14,7 @@ import 'rig_puppet.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../../core/sound/sonidos.dart';
+import '../../../core/sound/vibrar.dart';
 
 const _dir = 'assets/juegos/honda';
 
@@ -83,8 +84,17 @@ class _Brick {
     this.heart = false,
     this.lampara = false,
   }) : maxHits = hits;
-  final Rect rect;
+
+  /// Se mueve si se suelta con el pisotón de Goliat.
+  Rect rect;
   final String mat;
+
+  /// Pisotón: titila un instante antes de caer.
+  double titila = 0;
+
+  /// Velocidad al caer (null: sigue en la muralla).
+  double? cae;
+  bool get suelto => titila > 0 || cae != null;
   final int maxHits;
   int hits;
 
@@ -119,6 +129,11 @@ class _Bit {
 
   /// 'espiga', 'corazon' o 'lampara' si se puede atrapar.
   final String? prize;
+
+  /// Pedazo de roca que todavía puede lastimar (los dos pedazos de una
+  /// misma roca lastiman una sola vez).
+  bool hiere = false;
+  int grupo = 0;
 }
 
 enum _GAction { walk, throwRock, shield, jump, fall }
@@ -141,6 +156,9 @@ class _HondaGameState extends State<HondaGame>
       (widget.datosDesafio[k] as num?)?.toInt() ?? defecto;
   late double _restante = _dato('segundos', 60).toDouble();
   int _puntos = 0, _tiradas = 0;
+
+  /// Desafío: veces que le pegaste a Goliat y veces que te pegó una roca.
+  int _pedradas = 0, _golpes = 0;
   double _aturdida = 0;
   RigLibrary? _lib;
   Size _size = Size.zero;
@@ -177,6 +195,16 @@ class _HondaGameState extends State<HondaGame>
   final List<_Brick> _bricks = [];
   final List<_Bit> _bits = [];
   final List<_Bit> _rocks = [];
+
+  /// Pedazos de las rocas que se parten al tocar el piso.
+  final List<_Bit> _pedazos = [];
+  int _grupos = 0;
+
+  /// Temblor de la pantalla: segundos que quedan, duración y fuerza (px).
+  double _temblor = 0, _temblorLargo = 1, _temblorFuerza = 0;
+
+  /// Ya dio el pisotón en este escudo.
+  bool _piso = false;
 
   // Goliat.
   double _gx = 0.5, _gDir = 1, _gy = 0, _gVy = 0, _gStep = 0, _gRot = 0;
@@ -225,7 +253,8 @@ class _HondaGameState extends State<HondaGame>
 
   double get _w => _size.width;
   double get _h => _size.height;
-  double get _platY => _h * 0.2;
+  // Más cielo arriba: Goliat salta sin salirse de la pantalla.
+  double get _platY => _h * 0.3;
   double get _gH => _h * 0.2;
   double get _oviH => _h * 0.22;
 
@@ -233,6 +262,16 @@ class _HondaGameState extends State<HondaGame>
   double get _pisoH => _h * 0.035;
   double get _oviTop => _h - _pisoH - _oviH + _pisoH * 0.35;
   double get _slingY => _oviTop + _oviH * 0.27;
+  Rect get _oviRect => Rect.fromLTWH(
+    _ovi * _w - _oviH * 0.3,
+    _oviTop + _oviH * 0.2,
+    _oviH * 0.6,
+    _oviH * 0.8,
+  );
+
+  /// Altura del piso donde caen las rocas y los bloques.
+  double get _pisoY => _h - _pisoH;
+
   Rect get _goliatRect {
     final gw = _gH * 0.7;
     return Rect.fromLTWH(_gx * _w - gw / 2, _platY - _gH + _gy, gw, _gH);
@@ -242,6 +281,7 @@ class _HondaGameState extends State<HondaGame>
     _bricks.clear();
     _bits.clear();
     _rocks.clear();
+    _pedazos.clear();
     final l = _stage;
     final mats = [
       if (l >= 6) 'bronce',
@@ -390,8 +430,10 @@ class _HondaGameState extends State<HondaGame>
       }
     }
 
+    _temblor = math.max(0, _temblor - dt);
     _tickStone(dt);
     if (!_over) _tickGoliat(dt);
+    if (!_over) _tickCaidas(dt);
     _tickBits(dt);
     setState(() {});
   }
@@ -439,8 +481,9 @@ class _HondaGameState extends State<HondaGame>
     }
   }
 
-  void _breakBrick(_Brick b) {
-    unawaited(Sonidos.instance.tocar('romper'));
+  /// Se rompe el bloque (con un disparo o al caer al piso: ahí suena «tuf»).
+  void _breakBrick(_Brick b, {bool alPiso = false}) {
+    unawaited(Sonidos.instance.tocar(alPiso ? 'tuf' : 'romper'));
     final c = b.rect.center;
     final roto = b.mat == 'bronce'
         ? 'bloque-bronce-agrietado'
@@ -527,7 +570,10 @@ class _HondaGameState extends State<HondaGame>
 
   void _hitGoliat(Offset p) {
     unawaited(Sonidos.instance.tocar('golpe'));
-    if (_desafio) _puntos += _dato('golpe', 10);
+    if (_desafio) {
+      _puntos += _dato('golpe', 10);
+      _pedradas++;
+    }
     _gHp -= _damage;
     _puff(p, 0.8);
     if (_gHp <= 0) {
@@ -547,9 +593,11 @@ class _HondaGameState extends State<HondaGame>
 
   void _loseHeart() {
     _flash = 1;
+    Vibrar.golpe();
     if (_desafio) {
       // En el desafío no se pierde: menos puntos y un momento aturdida.
       _puntos = math.max(0, _puntos - _dato('te_pega', 5));
+      _golpes++;
       _aturdida = 1;
       return;
     }
@@ -582,6 +630,7 @@ class _HondaGameState extends State<HondaGame>
               : (roll < 0.7 ? _GAction.shield : _GAction.jump);
           _gT = 0;
           if (_g == _GAction.jump) _gVy = -_h * 0.55;
+          if (_g == _GAction.shield) _piso = false;
           if (_g == _GAction.throwRock) {
             _gFace = 'goliat-cara-grita';
             unawaited(Sonidos.instance.tocar('grrwaah'));
@@ -609,6 +658,16 @@ class _HondaGameState extends State<HondaGame>
         }
         if (_gT > 0.9) _backToWalk();
       case _GAction.shield:
+        // El gigante se agranda, da un saltito y pisa fuerte: tiembla todo.
+        if (_gT < 0.3) {
+          _gy = -_h * 0.05 * math.sin(_gT / 0.3 * math.pi);
+        } else {
+          _gy = 0;
+          if (!_piso) {
+            _piso = true;
+            _pisotear();
+          }
+        }
         if (_gT > 1.4) _backToWalk();
       case _GAction.jump:
         _gVy += _h * 1.6 * dt;
@@ -629,12 +688,7 @@ class _HondaGameState extends State<HondaGame>
         }
     }
 
-    final oviRect = Rect.fromLTWH(
-      _ovi * _w - _oviH * 0.3,
-      _oviTop + _oviH * 0.2,
-      _oviH * 0.6,
-      _oviH * 0.8,
-    );
+    final oviRect = _oviRect;
     for (final rk in _rocks) {
       rk.pos += rk.vel * dt;
       rk.angle += rk.spin * dt;
@@ -642,10 +696,122 @@ class _HondaGameState extends State<HondaGame>
         rk.life = 0;
         _puff(rk.pos, 0.8);
         _loseHeart();
+      } else if (rk.pos.dy + rk.size * 0.3 >= _pisoY) {
+        // Toca el piso: se parte en dos.
+        rk.life = 0;
+        _rocaAlPiso(rk);
       }
-      if (rk.pos.dy > _h + 40) rk.life = 0;
     }
     _rocks.removeWhere((r) => r.life <= 0);
+    for (final pz in _pedazos) {
+      pz.age += dt;
+      pz.vel += Offset(0, pz.gravity * dt);
+      pz.pos += pz.vel * dt;
+      pz.angle += pz.spin * dt;
+      if (pz.pos.dy > _pisoY) {
+        pz.pos = Offset(pz.pos.dx, _pisoY);
+        pz.vel = Offset(pz.vel.dx * 0.5, -pz.vel.dy * 0.25);
+      }
+      if (pz.hiere && oviRect.inflate(pz.size * 0.3).contains(pz.pos)) {
+        // Solo una vez por roca, aunque toquen los dos pedazos.
+        for (final otro in _pedazos) {
+          if (otro.grupo == pz.grupo) otro.hiere = false;
+        }
+        _loseHeart();
+      }
+    }
+    _pedazos.removeWhere((p) => p.age >= p.life);
+  }
+
+  /// La pantalla tiembla [seg] segundos con esa [fuerza] (px).
+  void _temblar(double seg, double fuerza) {
+    if (_temblor <= 0 || fuerza >= _temblorFuerza) {
+      _temblorLargo = seg;
+      _temblorFuerza = fuerza;
+    }
+    _temblor = math.max(_temblor, seg);
+  }
+
+  /// Corrimiento de la pantalla mientras tiembla.
+  Offset get _sacudida {
+    if (_temblor <= 0) return Offset.zero;
+    final k = _temblorFuerza * (_temblor / _temblorLargo);
+    return Offset(
+      (_rnd.nextDouble() * 2 - 1) * k,
+      (_rnd.nextDouble() * 2 - 1) * k,
+    );
+  }
+
+  /// Pisotón: retumba, tiembla todo y se suelta el bloque que está justo
+  /// encima de la ovejita (el de más abajo de esa columna).
+  void _pisotear() {
+    unawaited(Sonidos.instance.tocar('pisoton'));
+    Vibrar.fuerte();
+    _temblar(0.6, _h * 0.02);
+    _puff(Offset(_gx * _w, _platY), 1.3);
+    final x = _ovi * _w;
+    _Brick? elegido;
+    for (final b in _bricks) {
+      if (b.suelto || (b.rect.center.dx - x).abs() > b.rect.width * 0.6) {
+        continue;
+      }
+      if (elegido == null || b.rect.top > elegido.rect.top) elegido = b;
+    }
+    elegido?.titila = 0.35;
+  }
+
+  /// La roca de Goliat toca el piso: «tuf», tiembla un poco la pantalla,
+  /// el teléfono vibra suave y se parte en dos pedazos que saltan poquito
+  /// hacia los costados (si estás muy cerca, te lastiman).
+  void _rocaAlPiso(_Bit rk) {
+    unawaited(Sonidos.instance.tocar('tuf'));
+    Vibrar.suave();
+    _temblar(0.25, _h * 0.008);
+    final p = Offset(rk.pos.dx, _pisoY - rk.size * 0.2);
+    _puff(p, 0.9);
+    final g = ++_grupos;
+    for (final lado in const [-1.0, 1.0]) {
+      _pedazos.add(
+        _Bit(
+            'goliat-roca',
+            p,
+            Offset(lado * _w * 0.32, -_h * 0.22),
+            rk.size * 0.55,
+            spin: lado * 7,
+            life: 0.6,
+            gravity: _h * 2.4,
+          )
+          ..hiere = true
+          ..grupo = g,
+      );
+    }
+  }
+
+  /// Bloques sueltos por el pisotón: titilan, caen rápido y se rompen al
+  /// tocar el piso (nunca quedan como obstáculo). Si te pegan, es un golpe.
+  void _tickCaidas(double dt) {
+    final oviRect = _oviRect;
+    for (final b in _bricks) {
+      if (b.titila > 0) {
+        b.titila = math.max(0, b.titila - dt);
+        if (b.titila == 0) b.cae = _h * 0.5;
+        continue;
+      }
+      final v = b.cae;
+      if (v == null) continue;
+      final nueva = v + _h * 3.5 * dt;
+      b.cae = nueva;
+      b.rect = b.rect.shift(Offset(0, nueva * dt));
+      if (b.rect.overlaps(oviRect)) {
+        _loseHeart();
+        b.hits = 0;
+        _breakBrick(b, alPiso: true);
+      } else if (b.rect.bottom >= _pisoY) {
+        b.hits = 0;
+        _breakBrick(b, alPiso: true);
+      }
+    }
+    _bricks.removeWhere((b) => b.hits <= 0);
   }
 
   void _backToWalk() {
@@ -717,6 +883,7 @@ class _HondaGameState extends State<HondaGame>
         ms: _dato('segundos', 60) * 1000,
         puntos: _puntos,
         extra: _tiradas,
+        datos: {'golpes': _golpes, 'pedradas': _pedradas},
       );
       Future.delayed(const Duration(milliseconds: 1600), () {
         if (mounted) desafio(marca);
@@ -892,48 +1059,48 @@ class _HondaGameState extends State<HondaGame>
     if (_intro) return _introView();
     return Column(
       children: [
-        GamePrompt(
-          _bricks.isNotEmpty
-              ? 'Flechas para moverte · botón para tirar'
-              : '¡Alinéate con Goliat y tira!',
-          trailing: _desafio
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+        // Marcador en una franja angosta: así queda más cielo para Goliat.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+          child: Row(
+            children: _desafio
+                ? [
                     HudChip(
-                      icon: const Icon(Icons.timer_rounded, size: 20),
+                      icon: _asset('assets/iconos/reloj.png'),
                       text: relojTexto(_restante),
-                      width: 78,
+                      width: 84,
                     ),
-                    const SizedBox(width: 6),
+                    const Spacer(),
                     HudChip(
-                      icon: _img('ovi-piedra', w: 20, h: 20),
+                      icon: _asset('assets/juegos/premios/estrella.png'),
                       text: '$_puntos',
                       width: 84,
                     ),
-                  ],
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Icon(
-                        i < _hearts
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: const Color(0xFFE53935),
-                      ),
                     const SizedBox(width: 6),
-                    _img('premio-espiga', w: 22, h: 22),
-                    Text(
-                      ' $_espigas',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                    // Las piedras desempatan: se ven mientras juegas.
+                    HudChip(
+                      icon: _img('ovi-piedra'),
+                      text: '$_tiradas',
+                      width: 78,
+                    ),
+                  ]
+                : [
+                    for (var i = 0; i < 3; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 2),
+                        child: Opacity(
+                          opacity: i < _hearts ? 1 : 0.25,
+                          child: _img('premio-corazon', w: 26, h: 26),
+                        ),
                       ),
+                    const Spacer(),
+                    HudChip(
+                      icon: _img('premio-espiga'),
+                      text: '$_espigas',
+                      width: 78,
                     ),
                   ],
-                ),
+          ),
         ),
         Expanded(
           child: LayoutBuilder(
@@ -949,116 +1116,134 @@ class _HondaGameState extends State<HondaGame>
                 // Tocar o arrastrar mueve a la ovejita hasta ese lugar.
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Image(
-                          image: Recursos.instance.imagen(
-                            '$_dir/fondo-valle-ela.jpg',
+                  // Cuando tiembla, todo el juego se sacude (un poquito
+                  // agrandado para que no se vean los bordes).
+                  child: Transform.translate(
+                    offset: _sacudida,
+                    child: Transform.scale(
+                      scale: _temblor > 0 ? 1.04 : 1,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Image(
+                              image: Recursos.instance.imagen(
+                                '$_dir/fondo-valle-ela.jpg',
+                              ),
+                              fit: BoxFit.cover,
+                            ),
                           ),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Positioned(
-                        left: _w * 0.06,
-                        right: _w * 0.06,
-                        top: _platY - 4,
-                        height: _h * 0.035,
-                        child: _img('plataforma', fit: BoxFit.fill),
-                      ),
-                      for (final b in _bricks)
-                        Positioned.fromRect(
-                          rect: b.rect,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              _img(b.image, fit: BoxFit.fill),
-                              if (b.heart || b.lampara)
-                                Padding(
-                                  padding: EdgeInsets.all(b.rect.height * 0.1),
-                                  child: b.lampara
-                                      ? _asset(_lamparaImg)
-                                      : _img('premio-corazon'),
+                          Positioned(
+                            left: _w * 0.06,
+                            right: _w * 0.06,
+                            top: _platY - 4,
+                            height: _h * 0.035,
+                            child: _img('plataforma', fit: BoxFit.fill),
+                          ),
+                          for (final b in _bricks)
+                            Positioned.fromRect(
+                              rect: b.rect,
+                              child: Opacity(
+                                // Suelto por el pisotón: titila antes de caer.
+                                opacity:
+                                    b.titila > 0 &&
+                                        (b.titila * 16).floor().isEven
+                                    ? 0.35
+                                    : 1,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    _img(b.image, fit: BoxFit.fill),
+                                    if (b.heart || b.lampara)
+                                      Padding(
+                                        padding: EdgeInsets.all(
+                                          b.rect.height * 0.1,
+                                        ),
+                                        child: b.lampara
+                                            ? _asset(_lamparaImg)
+                                            : _img('premio-corazon'),
+                                      ),
+                                  ],
                                 ),
-                            ],
-                          ),
-                        ),
-                      _goliat(lib),
-                      if (_gBlink > 0)
-                        Positioned(
-                          left: _goliatRect.right - _gH * 0.05,
-                          top: _goliatRect.top - _gH * 0.12,
-                          child: Globito(
-                            '¡OH!',
-                            tamano: _gH * 0.13,
-                            latido: _gBlink / _gBlinkLen,
-                          ),
-                        ),
-                      for (final b in [..._bits, ..._rocks])
-                        Positioned(
-                          left: b.pos.dx - b.size / 2,
-                          top: b.pos.dy - b.size / 2,
-                          width: b.size,
-                          height: b.size,
-                          child: Opacity(
-                            opacity: b.prize != null
-                                ? 1
-                                : (1 - b.age / b.life).clamp(0.0, 1.0),
-                            child: Transform.rotate(
-                              angle: b.angle,
-                              child: b.prize == 'lampara'
-                                  ? _asset(b.img)
-                                  : _img(b.img),
+                              ),
                             ),
+                          _goliat(lib),
+                          if (_gBlink > 0)
+                            Positioned(
+                              left: _goliatRect.right - _gH * 0.05,
+                              top: _goliatRect.top - _gH * 0.12,
+                              child: Globito(
+                                '¡OH!',
+                                tamano: _gH * 0.13,
+                                latido: _gBlink / _gBlinkLen,
+                              ),
+                            ),
+                          for (final b in [..._bits, ..._rocks, ..._pedazos])
+                            Positioned(
+                              left: b.pos.dx - b.size / 2,
+                              top: b.pos.dy - b.size / 2,
+                              width: b.size,
+                              height: b.size,
+                              child: Opacity(
+                                opacity: b.prize != null
+                                    ? 1
+                                    : (1 - b.age / b.life).clamp(0.0, 1.0),
+                                child: Transform.rotate(
+                                  angle: b.angle,
+                                  child: b.prize == 'lampara'
+                                      ? _asset(b.img)
+                                      : _img(b.img),
+                                ),
+                              ),
+                            ),
+                          // Piso de la ovejita, de lado a lado.
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: _pisoH,
+                            child: _img('plataforma', fit: BoxFit.fill),
                           ),
-                        ),
-                      // Piso de la ovejita, de lado a lado.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: _pisoH,
-                        child: _img('plataforma', fit: BoxFit.fill),
+                          _oviBack(lib),
+                          for (final st in _stones)
+                            Positioned(
+                              left: st.dx - _w * 0.03 * _stoneK,
+                              top: st.dy - _w * 0.03 * _stoneK,
+                              width: _w * 0.06 * _stoneK,
+                              height: _w * 0.06 * _stoneK,
+                              child: Transform.rotate(
+                                angle: -math.pi / 2,
+                                child: _img('ovi-piedra-movimiento'),
+                              ),
+                            ),
+                          if (_bannerT > 0 && _banner != null)
+                            Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xEEFFFBF0),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFF5D4037),
+                                    width: 3,
+                                  ),
+                                ),
+                                child: Text(
+                                  _banner!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF3E2723),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      _oviBack(lib),
-                      for (final st in _stones)
-                        Positioned(
-                          left: st.dx - _w * 0.03 * _stoneK,
-                          top: st.dy - _w * 0.03 * _stoneK,
-                          width: _w * 0.06 * _stoneK,
-                          height: _w * 0.06 * _stoneK,
-                          child: Transform.rotate(
-                            angle: -math.pi / 2,
-                            child: _img('ovi-piedra-movimiento'),
-                          ),
-                        ),
-                      if (_bannerT > 0 && _banner != null)
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xEEFFFBF0),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF5D4037),
-                                width: 3,
-                              ),
-                            ),
-                            child: Text(
-                              _banner!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF3E2723),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               );

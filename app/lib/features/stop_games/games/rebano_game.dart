@@ -107,6 +107,9 @@ class _RebanoGameState extends State<RebanoGame>
   double _entraEn = 0;
   int _juntadas = 0; // en este nivel (o en todo el desafío)
 
+  /// Desafío: milisegundos en que se juntó la última oveja (desempata).
+  int _ultimaMs = 0;
+
   Offset _ovi = const Offset(0.5, 0.7);
   double _cara = 1;
   bool _moviendo = false;
@@ -542,6 +545,9 @@ class _RebanoGameState extends State<RebanoGame>
         }
         o.estado = _Estado.juntada;
         _juntadas++;
+        if (_desafio) {
+          _ultimaMs = ((widget.segundosDesafio - _timeLeft) * 1000).round();
+        }
         unawaited(Sonidos.instance.tocar('acierto'));
         if (_desafio) {
           _banner = '¡$_juntadas!';
@@ -643,6 +649,7 @@ class _RebanoGameState extends State<RebanoGame>
       final marca = MarcaDesafio(
         ms: widget.segundosDesafio * 1000,
         puntos: _juntadas,
+        datos: {'ultima_ms': _ultimaMs},
       );
       Future.delayed(const Duration(milliseconds: 1400), () {
         if (mounted) widget.onDesafio!(marca);

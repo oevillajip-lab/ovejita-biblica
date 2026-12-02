@@ -27,6 +27,7 @@ import 'roulette_category.dart';
 import 'roulette_wheel.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/musica.dart';
+import '../../core/sound/vibrar.dart';
 
 /// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
@@ -142,6 +143,7 @@ class _RouletteScreenState extends State<RouletteScreen>
         if (result.correct) {
           _won.add(cat.id);
         } else {
+          Vibrar.suave();
           _lives--;
         }
       }

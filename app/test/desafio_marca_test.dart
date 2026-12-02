@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ovejita_biblica/core/ui/numeros.dart';
 import 'package:ovejita_biblica/features/desafio/desafio_repository.dart';
+import 'package:ovejita_biblica/features/desafio/marcador_tarjeta.dart';
 
 void main() {
   test('cada juego se reconoce por su id y sabe si es minijuego', () {
@@ -44,5 +46,48 @@ void main() {
     expect(m(60000, puntos: 340).texto(JuegoDesafio.honda), '340 puntos');
     expect(m(60000, puntos: 12).texto(JuegoDesafio.rebano), '12 ovejas');
     expect(m(60000, puntos: 1).texto(JuegoDesafio.rebano), '1 oveja');
+  });
+
+  test('números largos se abrevian y entran en su lugar', () {
+    expect(numeroCorto(7), '7');
+    expect(numeroCorto(1250), '1.250');
+    expect(numeroCorto(9999), '9.999');
+    expect(numeroCorto(20000), '20 mil');
+    expect(numeroCorto(12500), '12,5 mil');
+    expect(numeroCorto(1250000), '1,2 M');
+  });
+
+  test('el marcador dice qué decidió y quién fue mejor en cada dato', () {
+    final d = Desafio({
+      'id': 4,
+      'juego': 'honda',
+      'estado': 'terminado',
+      'resultado': 'perdi',
+      'otro_nombre': 'Emmanuel',
+      'mi_marca': {'ms': 60000, 'puntos': 165, 'extra': 82, 'completo': true},
+      'su_marca': {'ms': 60000, 'puntos': 165, 'extra': 76, 'completo': true},
+      'marcador': {
+        'decidio': 'piedras',
+        'filas': [
+          {'id': 'puntos', 'orden': 'mas', 'yo': 165, 'otro': 165},
+          {
+            'id': 'piedras',
+            'orden': 'menos',
+            'yo': 82,
+            'otro': 76,
+            'mejor': 'otro',
+          },
+          {'id': 'pedradas', 'orden': 'info', 'yo': 40, 'otro': 40},
+        ],
+      },
+    });
+    final m = d.marcadorFinal!;
+    expect(m.decidio, 'piedras');
+    expect(m.filas.length, 3);
+    expect(m.filas[1].mejor, 'otro');
+    expect(m.filas[0].mejor, isNull);
+    expect(d.marcadorCorto, '165 a 165');
+    expect(motivoDe('piedras', d.juego), 'menos piedras');
+    expect(motivoDe('tiempo', JuegoDesafio.trivia), 'respondió más rápido');
   });
 }

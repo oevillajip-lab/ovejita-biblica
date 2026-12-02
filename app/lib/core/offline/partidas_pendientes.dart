@@ -105,6 +105,17 @@ class PartidasPendientes {
   static Future<void> add(String userId, PartidaPendiente p) =>
       _cambiar(userId, (list) => list.add(p));
 
+  /// Borra las de esta cuenta del teléfono (al cerrar sesión o borrar la
+  /// cuenta).
+  static Future<void> borrar(String userId) {
+    final paso = _fila.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_key(userId));
+    });
+    _fila = paso.then((_) {}, onError: (Object _) {});
+    return paso;
+  }
+
   /// Quita las que el servidor ya recibió.
   static Future<void> remove(String userId, Set<String> ids) =>
       _cambiar(userId, (list) => list.removeWhere((p) => ids.contains(p.id)));
