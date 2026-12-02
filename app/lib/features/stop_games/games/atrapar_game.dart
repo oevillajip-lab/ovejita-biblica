@@ -7,6 +7,7 @@ import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 import 'side_sheep.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
 /// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
@@ -130,8 +131,8 @@ class _AtraparGameState extends State<AtraparGame>
                   backgroundColor: good
                       ? const Color(0xFF43A047)
                       : const Color(0xFFE53935),
-                  child: Icon(
-                    good ? Icons.check_rounded : Icons.close_rounded,
+                  child: GlifoIcon(
+                    good ? Glifo.listo : Glifo.cerrar,
                     color: Colors.white,
                     size: 20,
                   ),
@@ -188,7 +189,7 @@ class _AtraparGameState extends State<AtraparGame>
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: _start,
-                icon: const Icon(Icons.play_arrow_rounded),
+                icon: const GlifoIcon(Glifo.jugar),
                 label: const Text('¡Empezar!'),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF43A047),
@@ -338,7 +339,7 @@ class _AtraparGameState extends State<AtraparGame>
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
           child: Row(
             children: [
-              const Icon(Icons.timer_rounded),
+              const GlifoIcon(Glifo.reloj),
               const SizedBox(width: 6),
               Expanded(
                 child: ClipRRect(

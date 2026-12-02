@@ -24,13 +24,10 @@ enum AgeGroup {
   /// mira una historia contada por la ovejita.
   bool get leeBiblia => !isKid;
 
-  /// Partida en el servidor. Los dos grupos de niños comparten partida;
-  /// cada partida tiene sus propios puntos, mapa y misiones.
-  String get saveSlot => switch (this) {
-    kids3to6 || kids7to11 => 'ninos',
-    teens12to17 => 'jovenes',
-    adults => 'adultos',
-  };
+  /// Partida en el servidor: hay dos, niños (3 a 11) y mayores (desde 12).
+  /// Cambiar dentro del mismo grupo no cambia nada; cada partida tiene sus
+  /// propios puntos, mapa, misiones, Biblia e historias, y nunca se borra.
+  String get saveSlot => isKid ? 'ninos' : 'adultos';
 
   static AgeGroup fromDb(String value) => AgeGroup.values.firstWhere(
     (g) => g.dbValue == value,

@@ -14,6 +14,7 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../../core/sound/sonidos.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// La ovejita viajera: plataformas de costado al estilo clásico. Se mueve
 /// con ← →, salta (doble salto) y rompe cántaros, canastas y cajas
@@ -633,7 +634,7 @@ class _ViajeraGameState extends State<ViajeraGame>
     return Row(
       children: [
         HoldButton(
-          icon: Icons.arrow_back_rounded,
+          icon: Glifo.atras,
           onDown: () => _move = -1,
           onUp: () {
             if (_move == -1) _move = 0;
@@ -641,7 +642,7 @@ class _ViajeraGameState extends State<ViajeraGame>
         ),
         const SizedBox(width: 10),
         HoldButton(
-          icon: Icons.arrow_forward_rounded,
+          icon: Glifo.adelante,
           onDown: () => _move = 1,
           onUp: () {
             if (_move == 1) _move = 0;
@@ -649,7 +650,7 @@ class _ViajeraGameState extends State<ViajeraGame>
         ),
         const Spacer(),
         HoldButton(
-          icon: Icons.arrow_upward_rounded,
+          icon: Glifo.arriba,
           color: const Color(0xFF43A047),
           big: true,
           onDown: _jump,
@@ -673,16 +674,16 @@ class _ViajeraGameState extends State<ViajeraGame>
         level: widget.startLevel,
         art: MascotAvatar(characterId: c, mood: MascotMood.greeting, size: 140),
         tips: const [
-          (Icons.swap_horiz_rounded, 'Muévete con las flechas ← →.'),
+          (Glifo.horizontal, 'Muévete con las flechas ← →.'),
           (
-            Icons.arrow_upward_rounded,
+            Glifo.arriba,
             'Salta con el botón verde; tócalo otra vez en el aire para un doble salto.',
           ),
           (
-            Icons.inventory_2_rounded,
+            Glifo.caja,
             'Salta encima de cajas, cántaros y canastas para romperlos.',
           ),
-          (Icons.flag_rounded, 'Cuidado con los pozos y llega a la bandera.'),
+          (Glifo.bandera, 'Cuidado con los pozos y llega a la bandera.'),
         ],
         onStart: _start,
       );

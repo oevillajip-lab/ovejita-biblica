@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_style.dart';
 import '../resources/recursos.dart';
+import 'glifo.dart';
 
 /// Íconos dibujados de la economía, con el mismo contorno marrón de los
 /// personajes. Si más adelante hay ilustraciones, se reemplazan aquí.
@@ -159,5 +160,5 @@ class PasosIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Icon(Icons.pets, size: size, color: color);
+      GlifoIcon(Glifo.oveja, size: size, color: color);
 }

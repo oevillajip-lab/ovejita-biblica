@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/resources/recursos.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Piezas comunes de los minijuegos animados.
 
@@ -135,8 +136,8 @@ class HeartsChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < max; i++)
-          Icon(
-            i < hearts ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          GlifoIcon(
+            i < hearts ? Glifo.corazon : Glifo.corazonVacio,
             color: const Color(0xFFE53935),
             size: 22,
           ),
@@ -195,7 +196,7 @@ class GameIntro extends StatelessWidget {
   });
 
   final String title, reference, story;
-  final List<(IconData, String)> tips;
+  final List<(Glifo, String)> tips;
   final VoidCallback onStart;
   final String? background;
   final Widget? art;
@@ -273,7 +274,7 @@ class GameIntro extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: Row(
                           children: [
-                            Icon(icon, color: const Color(0xFF5D4037)),
+                            GlifoIcon(icon, color: const Color(0xFF5D4037)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -294,7 +295,7 @@ class GameIntro extends StatelessWidget {
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: onStart,
-                icon: const Icon(Icons.play_arrow_rounded),
+                icon: const GlifoIcon(Glifo.jugar),
                 label: Text(
                   level != null ? '¡A jugar! · Nivel $level' : '¡A jugar!',
                 ),
@@ -472,7 +473,7 @@ class HoldButton extends StatefulWidget {
     this.size,
   });
 
-  final IconData icon;
+  final Glifo icon;
   final VoidCallback onDown;
   final VoidCallback? onUp;
   final Color color;
@@ -517,7 +518,7 @@ class _HoldButtonState extends State<HoldButton> {
               ),
             ],
           ),
-          child: Icon(widget.icon, color: Colors.white, size: s * 0.5),
+          child: GlifoIcon(widget.icon, color: Colors.white, size: s * 0.5),
         ),
       ),
     );

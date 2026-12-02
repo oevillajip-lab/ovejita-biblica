@@ -9,6 +9,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
+import '../../core/ui/glifo.dart';
 
 /// Un logro del camino. Solo se muestra: los premios (Pasos) los da siempre
 /// el servidor, nunca esta pantalla.
@@ -99,7 +100,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           .from('trivia_stats')
           .select('answered, correct, best_streak, steps_earned_total')
           .eq('user_id', user.id)
-          // Una fila por partida (niños, jóvenes, adultos): la actual.
+          // Una fila por partida (niños o mayores): la actual.
           .eq('slot', state.ageGroup.saveSlot)
           .maybeSingle(),
     );
@@ -366,12 +367,10 @@ class _Node extends StatelessWidget {
                     width: playful ? 3 : 1.4,
                   ),
                 ),
-                child: Icon(
+                child: GlifoIcon(
                   reached
-                      ? (achievement.medal
-                            ? Icons.military_tech_rounded
-                            : Icons.star_rounded)
-                      : Icons.lock_outline_rounded,
+                      ? (achievement.medal ? Glifo.medalla : Glifo.estrella)
+                      : Glifo.candado,
                   size: size * 0.55,
                   color: reached
                       ? (playful ? Colors.white : AppColors.gold)

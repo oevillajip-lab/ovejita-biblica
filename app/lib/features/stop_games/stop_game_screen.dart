@@ -42,6 +42,7 @@ import '../album/descubiertos.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/ui/glifo.dart';
 
 enum _Phase { intro, starting, between, playing, result }
 
@@ -236,7 +237,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
         won == 1
             ? '¡Ganaste un accesorio nuevo! Míralo en el Armario.'
             : '¡Ganaste $won accesorios! Míralos en el Armario.',
-        icon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFFB4541E)),
+        icon: const GlifoIcon(Glifo.regalo, color: Color(0xFFB4541E)),
         duration: const Duration(seconds: 5),
       );
     }
@@ -681,10 +682,8 @@ class _Between extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 3; i++)
-                Icon(
-                  i < lastStars
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
+                GlifoIcon(
+                  i < lastStars ? Glifo.estrella : Glifo.estrellaApagada,
                   size: 52,
                   color: const Color(0xFFFFC93C),
                 ),
@@ -713,7 +712,7 @@ class _Between extends StatelessWidget {
           AppButton(
             label: 'Seguir',
             color: PlayfulColors.green,
-            icon: const Icon(Icons.play_arrow_rounded),
+            icon: const GlifoIcon(Glifo.jugar),
             onPressed: onNext,
           ),
         ],
@@ -829,17 +828,14 @@ class _Intro extends StatelessWidget {
           AppButton(
             label: busy ? 'Encendiendo…' : '¡Jugar!',
             color: PlayfulColors.green,
-            icon: const Icon(Icons.play_arrow_rounded),
+            icon: const GlifoIcon(Glifo.jugar),
             onPressed: busy ? null : onPlay,
           ),
           const SizedBox(height: 12),
           Center(
             child: TextButton.icon(
               onPressed: onRead,
-              icon: const Icon(
-                Icons.menu_book_rounded,
-                color: AppColors.textPrimary,
-              ),
+              icon: const GlifoIcon(Glifo.biblia, color: AppColors.textPrimary),
               label: const Text(
                 'Leer la historia en la Biblia',
                 style: TextStyle(
@@ -896,8 +892,8 @@ class _Result extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 3; i++)
-                Icon(
-                  i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                GlifoIcon(
+                  i < stars ? Glifo.estrella : Glifo.estrellaApagada,
                   size: 58,
                   color: const Color(0xFFFFC93C),
                 ),

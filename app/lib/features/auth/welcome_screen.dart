@@ -12,6 +12,7 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../mascot/mascot_avatar.dart';
 import 'email_auth_screen.dart';
+import '../../core/ui/glifo.dart';
 
 /// Elegir cómo entrar (después de tocar JUGAR sin sesión iniciada).
 class WelcomeScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: RoundIconButton(
-                        icon: Icons.arrow_back_rounded,
+                        icon: Glifo.atras,
                         tooltip: 'Volver a la portada',
                         color: PlayfulColors.orange,
                         onPressed: widget.state.backToCover,

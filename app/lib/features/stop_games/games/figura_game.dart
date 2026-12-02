@@ -11,6 +11,7 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../../core/content/personajes.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Arma la figura: un rompecabezas en movimiento. Las piezas pasan por una
 /// cinta y hay que tocar justo cuando la correcta queda sobre el molde.
@@ -420,21 +421,18 @@ class _FiguraGameState extends State<FiguraGame>
         art: MascotAvatar(characterId: c, mood: MascotMood.happy, size: 140),
         tips: const [
           (
-            Icons.touch_app_rounded,
+            Glifo.tocar,
             'Las piezas pasan por la cinta: toca cuando la correcta esté en el marco amarillo.',
           ),
           (
-            Icons.face_rounded,
+            Glifo.persona,
             'La primera cabeza que elijas decide a quién vas a armar.',
           ),
           (
-            Icons.heart_broken_rounded,
+            Glifo.corazonRoto,
             'Si pones una pieza equivocada pierdes un corazón.',
           ),
-          (
-            Icons.speed_rounded,
-            'Cada figura completa hace la cinta más rápida.',
-          ),
+          (Glifo.rapido, 'Cada figura completa hace la cinta más rápida.'),
         ],
         onStart: _start,
       );
@@ -456,7 +454,7 @@ class _FiguraGameState extends State<FiguraGame>
                 HeartsChip(_hearts),
                 const Spacer(),
                 HudChip(
-                  icon: const Icon(Icons.extension_rounded, size: 20),
+                  icon: const GlifoIcon(Glifo.rompecabezas, size: 20),
                   text: '$_done/$_rounds',
                   width: 76,
                 ),

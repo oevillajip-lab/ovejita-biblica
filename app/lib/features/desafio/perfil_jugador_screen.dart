@@ -19,6 +19,7 @@ import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
 import '../rebano/rebano_ficha_screen.dart';
+import '../../core/ui/glifo.dart';
 
 /// Perfil de un jugador (de cualquiera, sea o no amigo): su ovejita con
 /// accesorios, pasos, liga del modo desafío y victorias por juego. Con las
@@ -82,7 +83,7 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                       Opacity(
                         opacity: _actual > 0 ? 1 : 0.35,
                         child: RoundIconButton(
-                          icon: Icons.arrow_back_rounded,
+                          icon: Glifo.atras,
                           tooltip: 'Anterior',
                           color: PlayfulColors.orange,
                           onPressed: () {
@@ -101,7 +102,7 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                       Opacity(
                         opacity: _actual < total - 1 ? 1 : 0.35,
                         child: RoundIconButton(
-                          icon: Icons.arrow_forward_rounded,
+                          icon: Glifo.adelante,
                           tooltip: 'Siguiente',
                           color: PlayfulColors.orange,
                           onPressed: () {

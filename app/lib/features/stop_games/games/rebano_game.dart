@@ -12,6 +12,7 @@ import '../../../core/sound/sonidos.dart';
 import '../../mascot/mascot_avatar.dart';
 import 'game_kit.dart';
 import 'side_sheep.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Junta tu rebaño (Lucas 15:4-6). Con el joystick de la izquierda mueves a
 /// tu ovejita por el pasto. Las ovejas perdidas entran corriendo y se
@@ -745,16 +746,13 @@ class _RebanoGameState extends State<RebanoGame>
           ],
         ),
         tips: const [
+          (Glifo.juegos, 'Mueve a tu ovejita con el círculo de la izquierda.'),
           (
-            Icons.sports_esports_rounded,
-            'Mueve a tu ovejita con el círculo de la izquierda.',
-          ),
-          (
-            Icons.touch_app_rounded,
+            Glifo.tocar,
             'Cerca de una oveja, mantén el botón hasta llenar el anillo.',
           ),
-          (Icons.pets_rounded, 'Las ovejas juntadas te siguen en fila.'),
-          (Icons.home_rounded, 'Con todas, entra al corral. ¡Son 3 niveles!'),
+          (Glifo.oveja, 'Las ovejas juntadas te siguen en fila.'),
+          (Glifo.casa, 'Con todas, entra al corral. ¡Son 3 niveles!'),
         ],
         onStart: _start,
       );
@@ -935,7 +933,7 @@ class _RebanoGameState extends State<RebanoGame>
                         const SizedBox(width: 6),
                       ],
                       HudChip(
-                        icon: const Icon(Icons.timer_rounded, size: 20),
+                        icon: const GlifoIcon(Glifo.reloj, size: 20),
                         text: _desafio
                             ? relojTexto(_timeLeft.ceilToDouble())
                             : '${_timeLeft.ceil()}',

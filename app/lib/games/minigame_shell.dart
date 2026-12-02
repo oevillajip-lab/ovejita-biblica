@@ -20,6 +20,7 @@ import '../core/ui/aviso_conexion.dart';
 import '../core/mascot/reacciones.dart';
 import '../core/sound/sonidos.dart';
 import '../core/sound/musica.dart';
+import '../core/ui/glifo.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -257,7 +258,7 @@ class _MinigameShellState extends State<MinigameShell> {
                               ? 'Encendiendo…'
                               : '¡Jugar!',
                           color: PlayfulColors.green,
-                          icon: const Icon(Icons.play_arrow_rounded),
+                          icon: const GlifoIcon(Glifo.jugar),
                           onPressed: _stage == _Stage.starting ? null : _start,
                         ),
                       ],
@@ -278,10 +279,10 @@ class _MinigameShellState extends State<MinigameShell> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             for (var i = 0; i < 3; i++)
-                              Icon(
+                              GlifoIcon(
                                 i < _stars
-                                    ? Icons.star_rounded
-                                    : Icons.star_outline_rounded,
+                                    ? Glifo.estrella
+                                    : Glifo.estrellaApagada,
                                 size: 56,
                                 color: const Color(0xFFFFC93C),
                               ),

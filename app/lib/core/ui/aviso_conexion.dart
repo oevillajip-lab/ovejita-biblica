@@ -7,6 +7,7 @@ import '../resources/recursos.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'game_dialog.dart';
+import 'glifo.dart';
 
 /// Dibujo de "sin conexión": nube tachada en un círculo suave. Usa solo lo
 /// que trae el APK, así se ve aunque no haya nada descargado.
@@ -25,8 +26,8 @@ class SinConexionDibujo extends StatelessWidget {
         color: const Color(0xFFEAF4FF),
         border: Border.all(color: const Color(0xFFB9D7F5), width: 3),
       ),
-      child: Icon(
-        Icons.cloud_off_rounded,
+      child: GlifoIcon(
+        Glifo.sinConexion,
         size: size * 0.55,
         color: PlayfulColors.blue,
       ),
@@ -131,8 +132,8 @@ class _DescargandoState extends State<_Descargando> {
           builder: (context, p, _) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.cloud_download_rounded,
+              GlifoIcon(
+                Glifo.descargar,
                 size: 56,
                 color: playful ? PlayfulColors.green : AppColors.textPrimary,
               ),

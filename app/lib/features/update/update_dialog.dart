@@ -9,6 +9,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/update/update_service.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/ui/glifo.dart';
 
 /// Muestra el cartel "Nueva versión". Si es obligatoria no se puede cerrar.
 Future<void> showUpdateDialog(BuildContext context, AppRelease release) {
@@ -184,7 +185,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 AppButton(
                   label: _error == null ? 'Actualizar' : 'Intentar de nuevo',
                   color: PlayfulColors.green,
-                  icon: const Icon(Icons.download_rounded),
+                  icon: const GlifoIcon(Glifo.descargar),
                   onPressed: _update,
                 ),
                 if (!r.required) ...[

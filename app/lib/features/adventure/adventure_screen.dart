@@ -15,6 +15,7 @@ import '../../core/ui/player_avatar.dart';
 import '../stop_games/stop_game_screen.dart';
 import 'adventure_map.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/ui/glifo.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
 /// zona por zona. Cada parada es una historia; al completarla se abre la
@@ -223,7 +224,7 @@ class _AdventureScreenState extends State<AdventureScreen>
                       child: Row(
                         children: [
                           RoundIconButton(
-                            icon: Icons.arrow_back_rounded,
+                            icon: Glifo.atras,
                             color: PlayfulColors.orange,
                             tooltip: 'Atrás',
                             onPressed: () => Navigator.of(context).maybePop(),
@@ -302,8 +303,8 @@ class _ZoneBanner extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              unlocked ? Icons.flag_rounded : Icons.lock_rounded,
+            GlifoIcon(
+              unlocked ? Glifo.bandera : Glifo.candado,
               color: const Color(0xFF8A5A00),
             ),
             const SizedBox(width: 10),
@@ -362,7 +363,7 @@ class _ComingSoon extends StatelessWidget {
     height: 160,
     color: const Color(0xFF8DC85A),
     alignment: Alignment.center,
-    child: const Icon(Icons.cloud_rounded, size: 80, color: Colors.white),
+    child: const GlifoIcon(Glifo.nube, size: 80, color: Colors.white),
   );
 }
 
@@ -469,7 +470,7 @@ class _StopMarker extends StatelessWidget {
     final (Color bg, Widget child) = switch (status) {
       _StopStatus.done => (
         PlayfulColors.green,
-        Icon(Icons.check_rounded, color: Colors.white, size: size * 0.55),
+        GlifoIcon(Glifo.listo, color: Colors.white, size: size * 0.55),
       ),
       _StopStatus.current => (
         PlayfulColors.yellow,
@@ -484,8 +485,8 @@ class _StopMarker extends StatelessWidget {
       ),
       _StopStatus.locked => (
         const Color(0xFFE3DED3),
-        Icon(
-          Icons.lock_rounded,
+        GlifoIcon(
+          Glifo.candado,
           color: const Color(0xFF6F6A60),
           size: size * 0.4,
         ),

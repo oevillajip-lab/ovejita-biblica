@@ -11,6 +11,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/ui/glifo.dart';
 
 enum EmailAuthMode { signUp, signIn }
 
@@ -166,10 +167,8 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                   decoration: _decoration('Contraseña').copyWith(
                     helperText: _isSignUp ? 'Al menos 8 caracteres' : null,
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                      icon: GlifoIcon(
+                        _hidePassword ? Glifo.ver : Glifo.ocultar,
                       ),
                       onPressed: () =>
                           setState(() => _hidePassword = !_hidePassword),

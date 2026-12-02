@@ -12,6 +12,7 @@ import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20). La ovejita rebota sola
 /// en las nubes y piedras; con el dedo la mueves a los costados. Las nubes
@@ -265,18 +266,12 @@ class _SaltaGameState extends State<SaltaGame>
         ),
         tips: const [
           (
-            Icons.swipe_rounded,
+            Glifo.deslizar,
             'Mantén apretadas las flechas de abajo para moverte.',
           ),
-          (Icons.cloud_rounded, 'Rebota sola en las nubes y las piedras.'),
-          (
-            Icons.cloud_off_rounded,
-            'Las nubes grises se deshacen al pisarlas.',
-          ),
-          (
-            Icons.keyboard_double_arrow_up_rounded,
-            'Los resortes te lanzan muy alto.',
-          ),
+          (Glifo.nube, 'Rebota sola en las nubes y las piedras.'),
+          (Glifo.nube, 'Las nubes grises se deshacen al pisarlas.'),
+          (Glifo.arriba, 'Los resortes te lanzan muy alto.'),
         ],
         onStart: _start,
       );
@@ -419,7 +414,7 @@ class _SaltaGameState extends State<SaltaGame>
           child: Row(
             children: [
               HoldButton(
-                icon: Icons.arrow_back_rounded,
+                icon: Glifo.atras,
                 size: 80,
                 onDown: () => _hold(-1),
                 onUp: () {
@@ -428,7 +423,7 @@ class _SaltaGameState extends State<SaltaGame>
               ),
               const Spacer(),
               HoldButton(
-                icon: Icons.arrow_forward_rounded,
+                icon: Glifo.adelante,
                 size: 80,
                 onDown: () => _hold(1),
                 onUp: () {

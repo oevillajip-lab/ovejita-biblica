@@ -9,6 +9,7 @@ import '../../../core/theme/app_style.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 import 'game_kit.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Todos los dibujos de los juegos que sirven para cartas de memoria.
 /// Se leen de la lista de archivos del servidor y de la app, así un dibujo
@@ -258,8 +259,8 @@ class _MemoryCard extends StatelessWidget {
                 child: showFace
                     ? GameImage(asset)
                     : const FittedBox(
-                        child: Icon(
-                          Icons.auto_awesome_rounded,
+                        child: GlifoIcon(
+                          Glifo.brillo,
                           color: Color(0xCCFFFFFF),
                         ),
                       ),

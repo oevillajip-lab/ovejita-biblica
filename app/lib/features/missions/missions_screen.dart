@@ -13,6 +13,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import 'missions_repository.dart';
+import '../../core/ui/glifo.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.
@@ -168,14 +169,14 @@ class _MissionCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onClaim;
 
-  IconData get _icon => switch (mission.kind) {
-    'feed' => Icons.restaurant_rounded,
-    'trivia_streak' => Icons.local_fire_department_rounded,
-    'trivia_correct' => Icons.check_circle_rounded,
-    'play' => Icons.sports_esports_rounded,
-    'stop' => Icons.place_rounded,
-    'bible' => Icons.menu_book_rounded,
-    _ => Icons.quiz_rounded,
+  Glifo get _icon => switch (mission.kind) {
+    'feed' => Glifo.comida,
+    'trivia_streak' => Glifo.racha,
+    'trivia_correct' => Glifo.listo,
+    'play' => Glifo.juegos,
+    'stop' => Glifo.lugar,
+    'bible' => Glifo.biblia,
+    _ => Glifo.pregunta,
   };
 
   @override
@@ -201,7 +202,7 @@ class _MissionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(_icon, color: accent, size: 28),
+              GlifoIcon(_icon, color: accent, size: 28),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

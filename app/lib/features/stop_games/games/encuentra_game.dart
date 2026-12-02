@@ -12,6 +12,7 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../adventure/adventure_map.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// ¿Dónde está la ovejita? (Lucas 2:41-52: Jesús se quedó en el templo y
 /// María y José lo buscaron). Cada escena se arma sola: fondo de una zona y
@@ -226,12 +227,12 @@ class _EncuentraGameState extends State<EncuentraGame> {
         art: MascotAvatar(characterId: c, mood: MascotMood.thinking, size: 140),
         tips: const [
           (
-            Icons.search_rounded,
+            Glifo.buscar,
             'Busca a tu ovejita: siempre está asomando detrás de algo.',
           ),
-          (Icons.touch_app_rounded, 'Tócala para encontrarla.'),
-          (Icons.timer_rounded, 'Si tocas en otro lado, pierdes 2 segundos.'),
-          (Icons.pets_rounded, 'Cuidado: a veces hay otras ovejas parecidas.'),
+          (Glifo.tocar, 'Tócala para encontrarla.'),
+          (Glifo.reloj, 'Si tocas en otro lado, pierdes 2 segundos.'),
+          (Glifo.oveja, 'Cuidado: a veces hay otras ovejas parecidas.'),
         ],
         onStart: _start,
       );
@@ -243,19 +244,19 @@ class _EncuentraGameState extends State<EncuentraGame> {
           child: Row(
             children: [
               HudChip(
-                icon: const Icon(Icons.search_rounded, size: 20),
+                icon: const GlifoIcon(Glifo.buscar, size: 20),
                 text: '$_found/3',
                 width: 74,
               ),
               const Spacer(),
               HudChip(
-                icon: const Icon(Icons.flag_rounded, size: 20),
+                icon: const GlifoIcon(Glifo.bandera, size: 20),
                 text: '$_lvl',
                 width: 64,
               ),
               const SizedBox(width: 6),
               HudChip(
-                icon: const Icon(Icons.timer_rounded, size: 20),
+                icon: const GlifoIcon(Glifo.reloj, size: 20),
                 text: '${_left.ceil()}',
                 width: 70,
               ),
@@ -332,8 +333,8 @@ class _EncuentraGameState extends State<EncuentraGame> {
                         Positioned(
                           left: m.dx * s.width - 16,
                           top: m.dy * s.height - 16,
-                          child: const Icon(
-                            Icons.close_rounded,
+                          child: const GlifoIcon(
+                            Glifo.cerrar,
                             color: Color(0xFFE53935),
                             size: 32,
                           ),

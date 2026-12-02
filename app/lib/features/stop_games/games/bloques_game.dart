@@ -8,6 +8,7 @@ import 'game_kit.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/sound/sonidos.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
 /// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
@@ -268,15 +269,12 @@ class _BloquesGameState extends State<BloquesGame> {
         level: _lvl,
         tips: const [
           (
-            Icons.swipe_rounded,
+            Glifo.deslizar,
             'Arrastra el dedo a los costados para mover la piedra.',
           ),
-          (
-            Icons.touch_app_rounded,
-            'Toca la pantalla o el botón para girarla.',
-          ),
-          (Icons.south_rounded, 'Desliza rápido hacia abajo para soltarla.'),
-          (Icons.view_week_rounded, 'Completa filas para levantar el muro.'),
+          (Glifo.tocar, 'Toca la pantalla o el botón para girarla.'),
+          (Glifo.abajo, 'Desliza rápido hacia abajo para soltarla.'),
+          (Glifo.bloques, 'Completa filas para levantar el muro.'),
         ],
         onStart: () => setState(_begin),
       );
@@ -308,7 +306,7 @@ class _BloquesGameState extends State<BloquesGame> {
                   const Spacer(),
                   if (!_desafio) ...[
                     HudChip(
-                      icon: const Icon(Icons.flag_rounded, size: 20),
+                      icon: const GlifoIcon(Glifo.bandera, size: 20),
                       text: '$_lvl',
                       width: 64,
                     ),
@@ -316,7 +314,7 @@ class _BloquesGameState extends State<BloquesGame> {
                   ],
                   // En un desafío se ve cuánto lleva aguantando.
                   HudChip(
-                    icon: const Icon(Icons.timer_rounded, size: 20),
+                    icon: const GlifoIcon(Glifo.reloj, size: 20),
                     text: relojTexto(_desafio ? _elapsed : left.toDouble()),
                     width: 84,
                   ),
@@ -413,7 +411,7 @@ class _BloquesGameState extends State<BloquesGame> {
                 height: 56,
                 child: FilledButton.icon(
                   onPressed: _rotate,
-                  icon: const Icon(Icons.rotate_right_rounded, size: 30),
+                  icon: const GlifoIcon(Glifo.girar, size: 30),
                   label: const Text('Girar'),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF8D6E63),

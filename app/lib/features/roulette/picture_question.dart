@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/ui/glifo.dart';
 
 /// Pregunta con dibujos: "¿Dónde está Noé?" y tres personajes para tocar.
 /// Devuelve true si acertó.
@@ -152,10 +153,8 @@ class _PictureOption extends StatelessWidget {
                 ),
               ),
               if (state == 1 || state == 2)
-                Icon(
-                  state == 1
-                      ? Icons.check_circle_rounded
-                      : Icons.cancel_rounded,
+                GlifoIcon(
+                  state == 1 ? Glifo.listo : Glifo.cerrar,
                   color: border,
                   size: 44,
                 ),

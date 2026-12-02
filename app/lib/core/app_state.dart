@@ -6,6 +6,7 @@ import 'characters/character_repository.dart';
 import 'config/remote_config.dart';
 import 'content/juegos_datos.dart';
 import 'content/personajes.dart';
+import 'content/story_catalog.dart';
 
 import 'dart:async';
 
@@ -103,7 +104,10 @@ class AppState extends ChangeNotifier {
        parental = ParentalControlService(client),
        _profiles = ProfileRepository(client),
        _mascots = MascotRepository(client),
-       _characters = characterRepository;
+       _characters = characterRepository {
+    // Las historias vistas se guardan en el servidor, en la partida actual.
+    StoryCatalog.alVer = _historiaVista;
+  }
 
   final SupabaseClient _client;
 
@@ -251,6 +255,7 @@ class AppState extends ChangeNotifier {
     if (wasOffline) await _refresh();
     await syncPending();
     await _enviarMarcasPendientes();
+    await _enviarHistoriasPendientes();
   }
 
   Future<void> _countPending() async {
@@ -429,7 +434,7 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------
-  // Partida de su grupo de edad (niños, jóvenes o adultos). Todo lo guarda
+  // Partida de su grupo (niños o mayores). Todo lo guarda
   // el servidor; aquí solo se muestra.
   // ---------------------------------------------------------------------
 
@@ -445,7 +450,7 @@ class AppState extends ChangeNotifier {
   int _zonesUnlocked = 1;
   bool _bibleReadToday = false;
 
-  /// Partida actual: `ninos`, `jovenes` o `adultos`.
+  /// Partida actual: `ninos` (3 a 11) o `adultos` (desde 12).
   String? get slot => _slot;
 
   /// Lámparas disponibles, contando las que se recargaron desde la última
@@ -945,28 +950,40 @@ class AppState extends ChangeNotifier {
   /// Marcas hechas sin conexión, para mandar al volver.
   final Set<String> _marcasPendientes = {};
 
-  /// Trae del servidor los capítulos leídos (sin conexión, los guardados).
+  /// Partida actual: niños o mayores (la Biblia y las historias vistas
+  /// van por partida).
+  String get _partida => _profile?.ageGroup.saveSlot ?? 'ninos';
+
+  /// Trae del servidor los capítulos leídos de esta partida (sin conexión,
+  /// los guardados).
   Future<void> cargarCapitulosLeidos() async {
     final user = auth.currentUser;
     if (user == null) return;
+    final partida = _partida;
     try {
       final rows = await _client
           .from('bible_chapters_read')
           .select('libro, capitulo')
+          .eq('slot', partida)
           .timeout(const Duration(seconds: 10));
       _capitulosLeidos = {
         for (final r in rows) '${r['libro']}:${r['capitulo']}',
         ..._marcasPendientes,
       };
       unawaited(
-        SesionGuardada.merge(user.id, {'leidos': _capitulosLeidos.toList()}),
+        SesionGuardada.merge(user.id, {
+          'leidos:$partida': _capitulosLeidos.toList(),
+        }),
       );
     } on Object catch (error) {
       debugPrint('Biblia: no se pudieron traer los leídos ($error)');
-      final guardados = (await SesionGuardada.load(user.id))?['leidos'];
-      if (guardados is List) {
-        _capitulosLeidos = {...guardados.cast<String>(), ..._marcasPendientes};
-      }
+      final guardados = (await SesionGuardada.load(
+        user.id,
+      ))?['leidos:$partida'];
+      _capitulosLeidos = {
+        if (guardados is List) ...guardados.cast<String>(),
+        ..._marcasPendientes,
+      };
     }
     notifyListeners();
   }
@@ -976,10 +993,71 @@ class AppState extends ChangeNotifier {
     final user = auth.currentUser;
     if (user != null) {
       unawaited(
-        SesionGuardada.merge(user.id, {'leidos': _capitulosLeidos.toList()}),
+        SesionGuardada.merge(user.id, {
+          'leidos:$_partida': _capitulosLeidos.toList(),
+        }),
       );
     }
     notifyListeners();
+  }
+
+  /// Historias vistas sin conexión, para mandar al volver.
+  final Set<String> _historiasPendientes = {};
+
+  /// Trae del servidor las historias vistas de esta partida (el álbum y qué
+  /// historia sale después). Las que el teléfono tenía guardadas de antes
+  /// se suben una vez.
+  Future<void> cargarHistoriasVistas() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    final partida = _partida;
+    final viejas = await StoryCatalog.tomarVistasViejas();
+    _historiasPendientes.addAll(viejas);
+    await _enviarHistoriasPendientes();
+    Set<String> vistas;
+    try {
+      final rows = await _client
+          .from('historias_vistas')
+          .select('ref')
+          .eq('slot', partida)
+          .timeout(const Duration(seconds: 10));
+      vistas = {for (final r in rows) r['ref'] as String};
+      unawaited(
+        SesionGuardada.merge(user.id, {'historias:$partida': vistas.toList()}),
+      );
+    } on Object catch (error) {
+      debugPrint('Historias: no se pudieron traer las vistas ($error)');
+      final guardadas = (await SesionGuardada.load(
+        user.id,
+      ))?['historias:$partida'];
+      vistas = {if (guardadas is List) ...guardadas.cast<String>()};
+    }
+    StoryCatalog.ponerVistas({...vistas, ..._historiasPendientes});
+    notifyListeners();
+  }
+
+  void _historiaVista(String ref) {
+    _historiasPendientes.add(ref);
+    final user = auth.currentUser;
+    if (user != null) {
+      unawaited(
+        SesionGuardada.merge(user.id, {
+          'historias:$_partida': [...StoryCatalog.vistas],
+        }),
+      );
+    }
+    unawaited(_enviarHistoriasPendientes());
+  }
+
+  Future<void> _enviarHistoriasPendientes() async {
+    if (_historiasPendientes.isEmpty || auth.currentUser == null) return;
+    final refs = _historiasPendientes.toList();
+    try {
+      await _client.rpc('historias_marcar', params: {'p_refs': refs});
+      _historiasPendientes.removeAll(refs);
+    } on Object catch (error) {
+      debugPrint('Historias: vistas pendientes sin enviar ($error)');
+    }
   }
 
   Future<void> _enviarMarcasPendientes() async {
@@ -1005,8 +1083,11 @@ class AppState extends ChangeNotifier {
     if (user == null) return 0;
     await syncPending();
     await _enviarMarcasPendientes();
+    await _enviarHistoriasPendientes();
     final partidas = await PartidasPendientes.load(user.id);
-    return partidas.length + _marcasPendientes.length;
+    return partidas.length +
+        _marcasPendientes.length +
+        _historiasPendientes.length;
   }
 
   /// Cierra la sesión y deja el teléfono limpio: borra lo de esta cuenta
@@ -1027,6 +1108,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> _limpiarTelefono(String? userId) async {
     _marcasPendientes.clear();
+    _historiasPendientes.clear();
+    StoryCatalog.ponerVistas(const {});
     if (userId != null) {
       await PartidasPendientes.borrar(userId);
       await SesionGuardada.borrar(userId);
@@ -1232,6 +1315,7 @@ class AppState extends ChangeNotifier {
       );
       unawaited(loadWallet());
       unawaited(cargarCapitulosLeidos());
+      unawaited(cargarHistoriasVistas());
       unawaited(_countPending().then((_) => syncPending()));
     } catch (_) {
       await _enterOffline(user.id);
@@ -1257,8 +1341,12 @@ class AppState extends ChangeNotifier {
     _lamparas.restaurar(saved?['lamparas']);
     final acc = saved?['accesorios'];
     if (acc is Map) _applyAccessories(Map<String, dynamic>.from(acc));
-    final leidos = saved?['leidos'];
+    final leidos = saved?['leidos:$_partida'];
     if (leidos is List) _capitulosLeidos = leidos.cast<String>().toSet();
+    final historias = saved?['historias:$_partida'];
+    if (historias is List) {
+      StoryCatalog.ponerVistas(historias.cast<String>().toSet());
+    }
     final mg = saved?['minijuegos'];
     if (mg is Map) _applyMinigames(Map<String, dynamic>.from(mg));
     await _countPending();
@@ -1322,8 +1410,10 @@ class AppState extends ChangeNotifier {
     if (user == null) return;
     _profile = await _profiles.fetch(user.id);
     notifyListeners();
-    // Cada grupo de edad tiene su propia partida.
+    // Niños y mayores tienen cada uno su partida (con su Biblia e historias).
     await loadWallet();
+    await cargarCapitulosLeidos();
+    await cargarHistoriasVistas();
   }
 
   void _setStage(AppStage stage) {

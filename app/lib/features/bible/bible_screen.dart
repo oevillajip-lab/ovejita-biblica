@@ -11,6 +11,7 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'bible_reader_screen.dart';
 import 'bible_repository.dart';
+import '../../core/ui/glifo.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -115,8 +116,8 @@ class _BibleScreenState extends State<BibleScreen> {
                                 const Positioned(
                                   right: 2,
                                   top: 2,
-                                  child: Icon(
-                                    Icons.check_circle_rounded,
+                                  child: GlifoIcon(
+                                    Glifo.listo,
                                     size: 13,
                                     color: AppColors.success,
                                   ),
@@ -191,7 +192,7 @@ class _BibleScreenState extends State<BibleScreen> {
                                 label: 'Seguir leyendo: $lastLabel',
                                 color: PlayfulColors.green,
                                 compact: true,
-                                icon: const Icon(Icons.menu_book_rounded),
+                                icon: const GlifoIcon(Glifo.biblia),
                                 onPressed: () => _continueReading(last!),
                               ),
                               const SizedBox(height: 14),

@@ -8,6 +8,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import 'story_watch_screen.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/ui/glifo.dart';
 
 /// Elegir historia: se ven todas; las de zonas ya alcanzadas en la aventura
 /// se pueden mirar, las demás quedan con candado e invitan a avanzar.
@@ -76,7 +77,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.map_rounded, color: Color(0xFF6D4C41)),
+                      const GlifoIcon(Glifo.mapa, color: Color(0xFF6D4C41)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -191,8 +192,8 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                       fit: BoxFit.cover,
                     )
                   : const Center(
-                      child: Icon(
-                        Icons.lock_rounded,
+                      child: GlifoIcon(
+                        Glifo.candado,
                         color: Color(0xFFA89D88),
                         size: 40,
                       ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
+import 'glifo.dart';
 
 /// Botón redondo. Estilo colorido: círculo de color con contorno grueso
 /// (como en los juegos para niños). Minimalista: ícono dorado con borde fino.
@@ -14,7 +15,7 @@ class RoundIconButton extends StatelessWidget {
     this.color = PlayfulColors.blue,
   });
 
-  final IconData icon;
+  final Glifo icon;
   final VoidCallback onPressed;
   final String tooltip;
   final Color color;
@@ -33,7 +34,7 @@ class RoundIconButton extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         iconSize: playful ? 28 : 24,
-        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
+        icon: GlifoIcon(icon, color: playful ? Colors.white : AppColors.gold),
         onPressed: onPressed,
       ),
     );
@@ -62,7 +63,7 @@ class GameTopBar extends StatelessWidget {
       child: Row(
         children: [
           RoundIconButton(
-            icon: Icons.arrow_back_rounded,
+            icon: Glifo.atras,
             tooltip: 'Atrás',
             color: PlayfulColors.orange,
             onPressed: () => navigator.maybePop(),
@@ -106,7 +107,7 @@ class GameTopBar extends StatelessWidget {
             trailing!
           else if (showHome)
             RoundIconButton(
-              icon: Icons.home_rounded,
+              icon: Glifo.casa,
               tooltip: 'Inicio',
               color: PlayfulColors.green,
               onPressed: () => navigator.popUntil((route) => route.isFirst),

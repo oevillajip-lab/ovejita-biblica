@@ -13,6 +13,7 @@ import 'game_kit.dart';
 import '../../../core/sound/sonidos.dart';
 import 'side_sheep.dart';
 import '../../../core/sound/vibrar.dart';
+import '../../../core/ui/glifo.dart';
 
 /// El laberinto: el pueblo sale de Egipto (Éxodo 14). Tocas un lugar del
 /// laberinto y tu ovejita corre hasta ahí por los caminos. Desde el nivel 2
@@ -322,15 +323,12 @@ class _LaberintoGameState extends State<LaberintoGame>
         ),
         tips: const [
           (
-            Icons.gamepad_rounded,
+            Glifo.juegos,
             'Mantén apretada una flecha para caminar; suéltala para parar.',
           ),
-          (Icons.door_front_door_rounded, 'Llega a la salida con luz.'),
-          (Icons.local_drink_rounded, 'Junta jarras y espigas en el camino.'),
-          (
-            Icons.warning_amber_rounded,
-            'Desde el nivel 2 te persigue un carro.',
-          ),
+          (Glifo.salir, 'Llega a la salida con luz.'),
+          (Glifo.gota, 'Junta jarras y espigas en el camino.'),
+          (Glifo.cuidado, 'Desde el nivel 2 te persigue un carro.'),
         ],
         onStart: _start,
       );
@@ -348,13 +346,13 @@ class _LaberintoGameState extends State<LaberintoGame>
               // En un desafío se ve el tiempo; si no, el nivel.
               if (widget.onDesafio != null)
                 HudChip(
-                  icon: const Icon(Icons.timer_rounded, size: 20),
+                  icon: const GlifoIcon(Glifo.reloj, size: 20),
                   text: relojTexto(_clock),
                   width: 84,
                 )
               else
                 HudChip(
-                  icon: const Icon(Icons.flag_rounded, size: 20),
+                  icon: const GlifoIcon(Glifo.bandera, size: 20),
                   text: '${widget.startLevel}',
                   width: 64,
                 ),
@@ -454,19 +452,19 @@ class _LaberintoGameState extends State<LaberintoGame>
               children: [
                 Align(
                   alignment: Alignment.topCenter,
-                  child: _pad(Icons.arrow_upward_rounded, (0, -1)),
+                  child: _pad(Glifo.arriba, (0, -1)),
                 ),
                 Align(
                   alignment: Alignment.bottomCenter,
-                  child: _pad(Icons.arrow_downward_rounded, (0, 1)),
+                  child: _pad(Glifo.abajo, (0, 1)),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: _pad(Icons.arrow_back_rounded, (-1, 0)),
+                  child: _pad(Glifo.atras, (-1, 0)),
                 ),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: _pad(Icons.arrow_forward_rounded, (1, 0)),
+                  child: _pad(Glifo.adelante, (1, 0)),
                 ),
               ],
             ),
@@ -476,7 +474,7 @@ class _LaberintoGameState extends State<LaberintoGame>
     );
   }
 
-  Widget _pad(IconData icon, _C d) => HoldButton(
+  Widget _pad(Glifo icon, _C d) => HoldButton(
     icon: icon,
     size: 72,
     color: const Color(0xFFD08A3C),

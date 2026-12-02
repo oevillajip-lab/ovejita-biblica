@@ -4,6 +4,7 @@ import '../profile/age_group.dart';
 import 'app_colors.dart';
 import 'app_style.dart';
 import 'app_typography.dart';
+import '../ui/glifo.dart';
 
 /// Tema de la app. Claro, minimalista y con detalles dorados finos.
 /// Cambia de tipografía y tamaño de botones según el rango de edad.
@@ -33,6 +34,14 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       extensions: [AppStyleData(AppStyle.forAgeGroup(group))],
+      // Volver y cerrar de las barras: los dibujos del juego, no los del
+      // sistema.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const GlifoIcon(Glifo.atras),
+        closeButtonIconBuilder: (_) => const GlifoIcon(Glifo.cerrar),
+        drawerButtonIconBuilder: (_) => const GlifoIcon(Glifo.ajustes),
+        endDrawerButtonIconBuilder: (_) => const GlifoIcon(Glifo.ajustes),
+      ),
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: AppTypography.familyFor(group),

@@ -14,10 +14,18 @@ class StoryCatalog {
   StoryCatalog._();
 
   static const _prefsKey = 'story_catalog_v1';
-  static const _seenKey = 'stories_seen_v1';
+
+  /// Donde el teléfono guardaba antes las vistas (para todas las cuentas
+  /// juntas). Se suben una vez al servidor y se borra.
+  static const _seenKeyViejo = 'stories_seen_v1';
   static List<Historia> _server = const [];
   static bool _loaded = false;
+
+  /// Historias vistas en la partida actual (las guarda el servidor).
   static Set<String> _seen = {};
+
+  /// Avisa que se vio una historia (la app la manda al servidor).
+  static void Function(String ref)? alVer;
 
   /// Todas las historias disponibles ahora (sin esperar).
   static List<Historia> get all => _server;
@@ -41,7 +49,6 @@ class StoryCatalog {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_prefsKey);
       if (saved != null) _server = _parse(jsonDecode(saved) as List);
-      _seen = (prefs.getStringList(_seenKey) ?? const <String>[]).toSet();
       if (saved == null) {
         await _refresh(prefs);
       } else {
@@ -92,33 +99,39 @@ class StoryCatalog {
     await load();
     final list = ofZone(zona);
     if (list.isEmpty) return null;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final seen = prefs.getStringList(_seenKey) ?? const <String>[];
-      final fresh = list
-          .where((h) => !seen.contains('${h.zona}|${h.titulo}'))
-          .toList();
-      final h = fresh.isNotEmpty ? fresh.first : list[stopIndex % list.length];
-      await markSeen(h);
-      return h;
-    } catch (_) {
-      return list[stopIndex % list.length];
-    }
+    final fresh = list
+        .where((h) => !_seen.contains('${h.zona}|${h.titulo}'))
+        .toList();
+    final h = fresh.isNotEmpty ? fresh.first : list[stopIndex % list.length];
+    await markSeen(h);
+    return h;
   }
 
-  /// Anota que ya la vio: la historia y sus personajes quedan en el álbum.
-  /// Si ya la vio alguna vez.
+  /// Las vistas de la partida actual (del servidor, al entrar o al cambiar
+  /// de partida).
+  static void ponerVistas(Set<String> vistas) => _seen = {...vistas};
+
+  /// Las que el teléfono tenía guardadas de antes (una sola vez: después
+  /// se borran del teléfono porque quedan en el servidor).
+  static Future<List<String>> tomarVistasViejas() async {
+    final prefs = await SharedPreferences.getInstance();
+    final viejas = prefs.getStringList(_seenKeyViejo) ?? const <String>[];
+    if (viejas.isNotEmpty) await prefs.remove(_seenKeyViejo);
+    return viejas;
+  }
+
+  /// Las vistas de la partida actual.
+  static Set<String> get vistas => {..._seen};
+
+  /// Si ya la vio alguna vez (en esta partida).
   static bool vista(Historia h) => _seen.contains('${h.zona}|${h.titulo}');
 
+  /// Anota que ya la vio: la historia y sus personajes quedan en el álbum
+  /// de esta partida (se guarda en el servidor).
   static Future<void> markSeen(Historia h) async {
     final key = '${h.zona}|${h.titulo}';
-    _seen = {..._seen, key};
-    final prefs = await SharedPreferences.getInstance();
-    final seen = prefs.getStringList(_seenKey)?.toList() ?? <String>[];
-    seen.remove(key);
-    seen.add(key);
-    _seen = seen.toSet();
-    await prefs.setStringList(_seenKey, seen);
+    if (!_seen.add(key)) return;
+    alVer?.call(key);
   }
 
   /// ¿Ya está desbloqueada? Las historias de cada zona se abren de a una
