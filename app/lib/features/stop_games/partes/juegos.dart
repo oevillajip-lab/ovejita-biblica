@@ -336,12 +336,14 @@ extension _ParadaJuegos on _StopGameScreenState {
       repo = BibleRepository();
       book = await repo.book(_stop.bookId);
     }
-    if (book == null || !mounted) return;
+    final libro = book;
+    final version = repo;
+    if (libro == null || !mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BibleReaderScreen(
-          repository: repo,
-          book: book,
+          repository: version,
+          book: libro,
           chapter: _stop.chapter,
         ),
       ),
