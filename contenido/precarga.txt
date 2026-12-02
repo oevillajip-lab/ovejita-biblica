@@ -17,3 +17,5 @@ assets/escenas/escenas.json
 assets/album/album.json
 assets/album/fichas.json
 assets/sonidos/sonidos.json
+assets/biblia/sinonimos.json
+assets/biblia/palabras_comunes.json

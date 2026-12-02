@@ -13,16 +13,25 @@ import 'estilo_biblia.dart';
 import 'estudio_biblia.dart';
 import 'marca.dart';
 import 'versiculo_vista.dart';
+import 'grupo_estudio.dart';
 import '../../../core/guias/ayuda_al_entrar.dart';
 
-/// Cómo se ordena «Mi estudio».
+/// Qué se ve en «Mi estudio».
 enum OrdenEstudio {
-  biblia('En orden'),
-  color('Por color'),
-  recientes('Recientes');
+  todos('Todos'),
+  favoritos('Favoritos'),
+  marcados('Marcados'),
+  notas('Notas');
 
   const OrdenEstudio(this.nombre);
   final String nombre;
+
+  bool incluye(MarcaBiblia m) => switch (this) {
+    OrdenEstudio.todos => true,
+    OrdenEstudio.favoritos => m.favorito,
+    OrdenEstudio.marcados => m.color != null,
+    OrdenEstudio.notas => m.nota.trim().isNotEmpty,
+  };
 }
 
 /// Mi estudio: todo lo marcado (colores, favoritos y notas), para repasar.
@@ -38,44 +47,51 @@ class EstudioScreen extends StatefulWidget {
 
 class _EstudioScreenState extends State<EstudioScreen> {
   late final Future<List<BibleBook>> _libros = widget.repository.books();
-  OrdenEstudio _orden = OrdenEstudio.biblia;
+  OrdenEstudio _orden = OrdenEstudio.todos;
 
-  /// Filtro: un color, o solo favoritos ('favoritos'); null = todo.
+  /// Filtro por color; null = todos los colores.
   String? _filtro;
 
+  /// Buscador: por libro, «Juan 3» o lo escrito en la nota.
+  final _buscar = TextEditingController();
+
+  @override
+  void dispose() {
+    _buscar.dispose();
+    super.dispose();
+  }
+
+  /// En orden bíblico, con la pestaña, el color y la búsqueda.
   List<MarcaBiblia> _ordenar(List<MarcaBiblia> todas, List<BibleBook> libros) {
     final pos = {for (final (i, b) in libros.indexed) b.id: i};
-    int biblico(MarcaBiblia a, MarcaBiblia b) {
+    final nombres = {for (final b in libros) b.id: b.name};
+    final q = _sinTildes(_buscar.text.trim());
+    final lista = [
+      for (final m in todas)
+        if (_orden.incluye(m) &&
+            (_filtro == null || m.color == _filtro) &&
+            (q.isEmpty ||
+                _sinTildes(
+                  '${nombres[m.libro] ?? m.libro} ${m.capitulo} ${m.nota}',
+                ).contains(q)))
+          m,
+    ];
+    lista.sort((a, b) {
       final l = (pos[a.libro] ?? 999).compareTo(pos[b.libro] ?? 999);
       if (l != 0) return l;
       final c = a.capitulo.compareTo(b.capitulo);
       return c != 0 ? c : a.versiculo.compareTo(b.versiculo);
-    }
-
-    final colores = [for (final c in ColorMarcador.todos) c.id];
-    final lista = [
-      for (final m in todas)
-        if (_filtro == null ||
-            (_filtro == 'favoritos' ? m.favorito : m.color == _filtro))
-          m,
-    ];
-    switch (_orden) {
-      case OrdenEstudio.biblia:
-        lista.sort(biblico);
-      case OrdenEstudio.color:
-        lista.sort((a, b) {
-          int i(MarcaBiblia m) {
-            final x = colores.indexOf(m.color ?? '');
-            return x < 0 ? colores.length : x;
-          }
-
-          final c = i(a).compareTo(i(b));
-          return c != 0 ? c : biblico(a, b);
-        });
-      case OrdenEstudio.recientes:
-        lista.sort((a, b) => b.actualizada.compareTo(a.actualizada));
-    }
+    });
     return lista;
+  }
+
+  static String _sinTildes(String s) {
+    const de = 'áéíóúüñ';
+    const a = 'aeiouun';
+    return [
+      for (final ch in s.toLowerCase().split(''))
+        de.contains(ch) ? a[de.indexOf(ch)] : ch,
+    ].join();
   }
 
   Future<void> _abrir(MarcaBiblia m, BibleBook libro) =>
@@ -135,6 +151,21 @@ class _EstudioScreenState extends State<EstudioScreen> {
                                   () => _filtro = _filtro == f ? null : f,
                                 ),
                               ),
+                              const SizedBox(height: 10),
+                              TextField(
+                                controller: _buscar,
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  hintText: 'Buscar en mi estudio',
+                                  prefixIcon: const Icon(Icons.search),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  isDense: true,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: 14),
                               if (lista.isEmpty)
                                 SceneText(
@@ -147,14 +178,26 @@ class _EstudioScreenState extends State<EstudioScreen> {
                                   fontSize: playful ? 18 : 16,
                                   fontWeight: FontWeight.w600,
                                 ),
-                              for (final m in lista)
-                                if (porId[m.libro] case final libro?)
-                                  _Tarjeta(
-                                    marca: m,
-                                    libro: libro,
-                                    repository: widget.repository,
+                              // Agrupado por libro y capítulo, en orden.
+                              for (final g in GrupoEstudio.armar(lista))
+                                if (porId[g.libro] case final libro?)
+                                  GrupoEstudio(
+                                    titulo: '${libro.name} ${g.capitulo}',
+                                    cantidad: g.marcas.length,
+                                    abierto:
+                                        _buscar.text.isNotEmpty ||
+                                        lista.length <= 6,
                                     e: e,
-                                    onTap: () => _abrir(m, libro),
+                                    hijos: [
+                                      for (final m in g.marcas)
+                                        _Tarjeta(
+                                          marca: m,
+                                          libro: libro,
+                                          repository: widget.repository,
+                                          e: e,
+                                          onTap: () => _abrir(m, libro),
+                                        ),
+                                    ],
                                   ),
                             ],
                           );
@@ -172,7 +215,7 @@ class _EstudioScreenState extends State<EstudioScreen> {
   }
 }
 
-/// En orden / Por color / Recientes.
+/// Todos / Favoritos / Marcados / Notas.
 class _Orden extends StatelessWidget {
   const _Orden({required this.orden, required this.e, required this.onCambiar});
 
@@ -219,7 +262,7 @@ class _Orden extends StatelessWidget {
   );
 }
 
-/// Filtro por favoritos o por color (tocar de nuevo lo saca).
+/// Filtro por color (tocar de nuevo lo saca).
 class _Filtros extends StatelessWidget {
   const _Filtros({
     required this.filtro,
@@ -237,37 +280,6 @@ class _Filtros extends StatelessWidget {
     runSpacing: 8,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      GestureDetector(
-        onTap: () => onCambiar('favoritos'),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-          decoration: BoxDecoration(
-            color: filtro == 'favoritos'
-                ? Color.lerp(e.acento, Colors.white, 0.75)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: filtro == 'favoritos' ? e.texto : e.borde,
-              width: filtro == 'favoritos' ? 2.5 : e.anchoBorde,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(
-                width: 22,
-                height: 22,
-                child: GameImage(imagenFavorito),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Favoritos',
-                style: TextStyle(fontWeight: FontWeight.w700, color: e.texto),
-              ),
-            ],
-          ),
-        ),
-      ),
       for (final c in ColorMarcador.todos)
         Semantics(
           button: true,

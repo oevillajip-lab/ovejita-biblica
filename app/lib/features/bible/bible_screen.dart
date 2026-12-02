@@ -12,6 +12,7 @@ import '../../core/ui/nav_buttons.dart';
 import 'bible_reader_screen.dart';
 import 'bible_repository.dart';
 import 'progreso_biblia.dart';
+import 'buscador/buscador_screen.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/numeros.dart';
 import 'estudio/estudio_biblia.dart';
@@ -270,6 +271,19 @@ class _BibleScreenState extends State<BibleScreen> {
                                     onPressed: _abrirEstudio,
                                   );
                                 },
+                              ),
+                              const SizedBox(height: 10),
+                              AppButton(
+                                label: 'Buscar en la Biblia',
+                                color: PlayfulColors.blue,
+                                compact: true,
+                                icon: const Icon(Icons.search_rounded),
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        BuscadorScreen(repository: _repo),
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 14),
                               _TestamentSwitch(

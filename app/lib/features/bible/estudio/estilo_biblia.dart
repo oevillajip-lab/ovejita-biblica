@@ -21,6 +21,10 @@ class EstiloBiblia {
   Color get acento => ninos ? PlayfulColors.orange : AppColors.gold;
   double get anchoBorde => ninos ? 2.5 : 1;
 
+  /// Fondo de una palabra encontrada en el buscador.
+  Color get resalte =>
+      ninos ? PlayfulColors.yellow.withValues(alpha: 0.6) : AppColors.goldSoft;
+
   /// Número del versículo: círculo de color (niños) o dorado fino (mayores).
   Color get fondoNumero => ninos ? PlayfulColors.yellow : Colors.white;
   Color get textoNumero => ninos ? PlayfulColors.outline : AppColors.gold;
