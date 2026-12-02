@@ -5,16 +5,16 @@ import '../core/modules/game_module.dart';
 import '../core/profile/age_group.dart';
 import '../core/ui/economy_icons.dart';
 import '../core/ui/game_dialog.dart';
-import '../features/stop_games/games/bloques_game.dart';
-import '../features/stop_games/games/figura_game.dart';
-import '../features/stop_games/games/encuentra_game.dart';
-import '../features/stop_games/games/game_kit.dart';
-import '../features/stop_games/games/honda_game.dart';
-import '../features/stop_games/games/laberinto_game.dart';
-import '../features/stop_games/games/rebano_game.dart';
-import '../features/stop_games/games/salta_game.dart';
-import '../features/stop_games/games/viajera_game.dart';
-import 'minigame_shell.dart';
+import 'bloques/bloques_game.dart';
+import 'figura/figura_game.dart';
+import 'encuentra/encuentra_game.dart';
+import 'comun/game_kit.dart';
+import 'honda/honda_game.dart';
+import 'laberinto/laberinto_game.dart';
+import 'rebano/rebano_game.dart';
+import 'salta/salta_game.dart';
+import 'viajera/viajera_game.dart';
+import 'comun/minigame_shell.dart';
 
 /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
 int gameLevel(AgeGroup a) => switch (a) {

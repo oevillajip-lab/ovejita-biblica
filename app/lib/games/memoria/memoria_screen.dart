@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/profile/age_group.dart';
-import '../../features/stop_games/games/memoria_game.dart';
-import '../minigame_shell.dart';
+import 'memoria_game.dart';
+import '../comun/minigame_shell.dart';
 
 /// Memoria con todos los dibujos del juego.
 ///   3 a 6 años: 6 cartas · 7 a 11: 12 cartas · jóvenes y adultos: grilla

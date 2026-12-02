@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_scope.dart';
 import '../../core/profile/age_group.dart';
 import '../../features/adventure/adventure_map.dart';
-import '../../features/stop_games/games/rompecabezas_game.dart';
-import '../minigame_shell.dart';
+import 'rompecabezas_game.dart';
+import '../comun/minigame_shell.dart';
 
 /// Rompecabezas de una parte de las ilustraciones del mapa, al azar.
 ///   3 a 6 años: 4 piezas · 7 a 11: 9 · 12 a 17: 16 · adultos: 25.

@@ -1,0 +1,401 @@
+// Inicio: botones redondos, laterales, modos de juego y minijuegos.
+part of '../home_screen.dart';
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Material(
+      color: playful ? PlayfulColors.blue : Colors.white,
+      shape: CircleBorder(
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
+        onPressed: onTap,
+      ),
+    );
+  }
+}
+
+/// Botón redondo al costado de la ovejita (Armario, Gestos...).
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    this.icon,
+    this.imagen,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.globo = 0,
+  }) : assert(icon != null || imagen != null);
+
+  /// Numerito rojo (mensajes sin leer).
+  final int globo;
+
+  final IconData? icon;
+
+  /// Dibujo del juego en lugar del ícono.
+  final String? imagen;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: playful ? color : Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: playful
+                          ? PlayfulColors.outline
+                          : AppColors.goldSoft,
+                      width: playful ? 3 : 1,
+                    ),
+                  ),
+                  child: imagen != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: GameImage(imagen!),
+                        )
+                      : Icon(
+                          icon,
+                          color: playful ? Colors.white : AppColors.gold,
+                          size: 26,
+                        ),
+                ),
+                Positioned(right: -6, top: -6, child: Globo(globo)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta de un modo de juego: color fuerte con texto blanco y contorno.
+class _ModeTile extends StatelessWidget {
+  const _ModeTile({
+    required this.title,
+    required this.subtitle,
+    this.icon,
+    this.picture,
+    required this.color,
+    required this.onTap,
+    this.compacto = false,
+    this.clave,
+    this.fraseClave = 'frase',
+  }) : assert(icon != null || picture != null);
+
+  /// Modo del contenido (juegos.json, «modos»): si tiene escudo, el
+  /// recuadro chico muestra el escudo grande (ya trae el nombre) y debajo
+  /// una frase corta. Se cambian sin compilar.
+  final String? clave;
+
+  /// Qué frase usar del contenido («frase» o «frase_chicos»).
+  final String fraseClave;
+
+  /// Chico, para la fila de tres: sin subtítulo y con letra más chica.
+  final bool compacto;
+
+  final String title;
+  final String subtitle;
+  final IconData? icon;
+
+  /// Dibujo en lugar del ícono (el emblema de la liga en Desafíos).
+  final Widget? picture;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    final bg = playful ? color : Colors.white;
+    final fg = playful ? Colors.white : AppColors.textPrimary;
+    final datos = clave == null ? null : JuegosDatos.mapa('modos')[clave];
+    final escudo = datos is Map ? datos['imagen'] as String? : null;
+    if (compacto && escudo != null) {
+      final frase =
+          (datos as Map)[fraseClave] as String? ?? datos['frase'] as String?;
+      return _conEscudo(context, playful, bg, escudo, frase ?? subtitle);
+    }
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(compacto ? 10 : 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (picture case final dibujo?)
+                    SizedBox(width: 44, height: 44, child: dibujo)
+                  else
+                    Icon(
+                      icon,
+                      size: compacto ? 30 : 36,
+                      color: playful ? Colors.white : AppColors.gold,
+                    ),
+                  const Spacer(),
+                  // Chico: el título entra en una línea (se achica si hace
+                  // falta) y no lleva subtítulo.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: playful
+                        ? SceneText(
+                            title,
+                            fontSize: compacto ? 17 : 20,
+                            textAlign: TextAlign.start,
+                          )
+                        : Text(
+                            title,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: compacto ? 15 : 17,
+                              fontWeight: FontWeight.w700,
+                              color: fg,
+                            ),
+                          ),
+                  ),
+                  if (!compacto)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: playful ? Colors.white : AppColors.textSecondary,
+                        shadows: playful
+                            ? const [
+                                Shadow(
+                                  color: PlayfulColors.outline,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension on _ModeTile {
+  /// Recuadro chico con escudo: el escudo centrado ocupando casi todo y la
+  /// frase en una línea, chica y fina (se achica si no entra).
+  Widget _conEscudo(
+    BuildContext context,
+    bool playful,
+    Color bg,
+    String escudo,
+    String frase,
+  ) => Semantics(
+    button: true,
+    label: '$title. $frase',
+    child: Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
+          child: Column(
+            children: [
+              Expanded(child: ExcludeSemantics(child: GameImage(escudo))),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  frase,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: playful ? FontWeight.w700 : FontWeight.w300,
+                    color: playful ? Colors.white : AppColors.textSecondary,
+                    shadows: playful
+                        ? const [
+                            Shadow(
+                              color: PlayfulColors.outline,
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Tarjeta chica de minijuego (grilla de 2 columnas).
+class _MiniGameTile extends StatelessWidget {
+  const _MiniGameTile({
+    required this.title,
+    required this.color,
+    required this.picture,
+    required this.onTap,
+    this.cover,
+    this.level,
+  });
+
+  final String title;
+  final Color color;
+  final Widget picture;
+  final VoidCallback onTap;
+  final String? cover;
+  final int? level;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: PlayfulColors.outline, width: 3),
+          boxShadow: const [
+            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (cover != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image(
+                        image: Recursos.instance.imagen('assets/juegos/$cover'),
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      ),
+                    )
+                  else
+                    picture,
+                  if (level != null)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: PlayfulColors.outline,
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          'Nv $level',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SceneText(title, fontSize: 16, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Borde de las tarjetas según el estilo.
+BoxDecoration _cardDecoration(bool playful, {double radius = 30}) =>
+    BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+        width: playful ? 3 : 1,
+      ),
+    );

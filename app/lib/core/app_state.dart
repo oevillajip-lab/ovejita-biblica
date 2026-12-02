@@ -19,6 +19,8 @@ import 'offline/sesion_guardada.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'errores/errores.dart';
+
 import 'profile/age_group.dart';
 import 'profile/parental_control_service.dart';
 import 'profile/player_profile.dart';
@@ -1296,6 +1298,8 @@ class AppState extends ChangeNotifier {
       _setStage(AppStage.signedOut);
       return;
     }
+    // Errores que quedaron anotados (incluso antes de entrar): se mandan.
+    unawaited(Errores.enviar());
 
     try {
       _profile = await _profiles.fetch(user.id);

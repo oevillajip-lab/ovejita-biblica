@@ -1,0 +1,339 @@
+// Inicio: las secciones de la pantalla (cabecera, ovejita con sus botones,
+// amigos, modos de juego y minijuegos). Cada una se arma por separado.
+part of '../home_screen.dart';
+
+extension _HomeSecciones on _HomeScreenState {
+  /// Aventura, ¡A girar! y Trivia (según la edad).
+  List<Widget> _modos(AppState state, GameModule? trivia) {
+    final config = state.config;
+    return <Widget>[
+      _ModeTile(
+        compacto: true,
+        clave: 'aventura',
+        title: 'Aventura',
+        subtitle: 'El mapa de la Biblia',
+        icon: Icons.map_rounded,
+        color: PlayfulColors.orange,
+        onTap: () => _open(const WorldMapScreen()),
+      ),
+      if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
+        _ModeTile(
+          compacto: true,
+          clave: 'girar',
+          fraseClave: 'frase_chicos',
+          title: '¡A girar!',
+          subtitle: 'Gira y encuentra',
+          icon: Icons.casino_rounded,
+          color: PlayfulColors.red,
+          onTap: () => _open(const RouletteScreen(), conexion: true),
+        ),
+      if (trivia != null) ...[
+        _ModeTile(
+          compacto: true,
+          clave: 'girar',
+          title: '¡A girar!',
+          subtitle: 'Gira y gana las 5',
+          icon: Icons.casino_rounded,
+          color: PlayfulColors.red,
+          onTap: () => _open(const RouletteScreen(), conexion: true),
+        ),
+        _ModeTile(
+          compacto: true,
+          clave: 'trivia',
+          title: trivia.displayName,
+          subtitle: 'Rondas de preguntas',
+          icon: Icons.quiz_rounded,
+          color: PlayfulColors.blue,
+          onTap: () => _open(
+            Builder(
+              builder: (context) => trivia.buildScreen(
+                context,
+                config: config.games[trivia.id]?.config ?? const {},
+              ),
+            ),
+            conexion: true,
+          ),
+        ),
+      ],
+    ];
+  }
+
+  /// Perfil, nivel, avisos, ajustes y los contadores.
+  List<Widget> _cabecera(AppState state, Mascot mascot) {
+    final names = state.config.economy;
+    return [
+      Row(
+        children: [
+          Semantics(
+            label: 'Mi perfil',
+            button: true,
+            child: GestureDetector(
+              onTap: () => _open(ProfileScreen(state: state), recursos: false),
+              child: PlayerAvatar(
+                characterId: mascot.characterId,
+                colorId: state.profile?.avatarColor,
+                size: 54,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _LevelPill(
+              level: state.level,
+              name: state.levelName,
+              stepsName: names.steps,
+            ),
+          ),
+          const SizedBox(width: 10),
+          // La campanita: avisos del juego.
+          CampanaBoton(
+            cuenta: _avisos,
+            onTap: () => _open(const AvisosScreen(), recursos: false),
+          ),
+          const SizedBox(width: 8),
+          _RoundButton(
+            icon: Icons.settings_outlined,
+            tooltip: 'Ajustes',
+            onTap: () => _open(SettingsScreen(state: state), recursos: false),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          _Counter(
+            icon: const EspigaIcon(size: 24),
+            value: state.espigas,
+            label: names.food,
+          ),
+          const SizedBox(width: 8),
+          _Counter(
+            icon: const TalentoIcon(size: 24),
+            value: state.talentos,
+            label: names.coins,
+          ),
+          const Spacer(),
+          _LampCounter(state: state),
+        ],
+      ),
+    ];
+  }
+
+  /// La ovejita en el medio con los botones a los costados.
+  Widget _ovejaYBotones(Mascot mascot, BoxConstraints box, bool playful) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          children: [
+            _SideButton(
+              icon: Icons.checkroom_rounded,
+              label: 'Armario',
+              color: PlayfulColors.purple,
+              onTap: () => _open(const WardrobeScreen()),
+            ),
+            const SizedBox(height: 14),
+            _SideButton(
+              icon: Icons.mood_rounded,
+              label: 'Gestos',
+              color: PlayfulColors.orange,
+              onTap: _showMoods,
+            ),
+            const SizedBox(height: 14),
+            _SideButton(
+              imagen: 'assets/rebanos/rango-1.png',
+              globo: _sinLeer.rebano,
+              label: 'Rebaño',
+              color: PlayfulColors.green,
+              onTap: () => _open(const RebanoScreen(), recursos: false),
+            ),
+          ],
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              GestureDetector(
+                // Dormida: se despierta sorprendida. Despierta:
+                // se pone contenta.
+                onTap: () => _dormida
+                    ? _despertar()
+                    : _setMoodFor(MascotMood.happy, const Duration(seconds: 2)),
+                child: MascotAvatar(
+                  characterId: mascot.characterId,
+                  mood: _mood ?? _restingMood(mascot),
+                  accessories: mascot.equippedAccessories,
+                  size: box.maxWidth * 0.48,
+                ),
+              ),
+              _NameTag(name: mascot.name, playful: playful),
+            ],
+          ),
+        ),
+        Column(
+          children: [
+            _SideButton(
+              icon: Icons.auto_stories_rounded,
+              label: 'Álbum',
+              color: PlayfulColors.blue,
+              onTap: () => _open(const AlbumScreen()),
+            ),
+            const SizedBox(height: 14),
+            _SideButton(
+              icon: Icons.movie_filter_rounded,
+              label: 'Historias',
+              color: PlayfulColors.green,
+              onTap: () => _open(const StoryPickerScreen()),
+            ),
+            const SizedBox(height: 14),
+            _SideButton(
+              icon: Icons.menu_book_rounded,
+              label: 'Biblia',
+              color: PlayfulColors.yellow,
+              onTap: () => _open(const BibleScreen(), recursos: false),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Amigos y desafíos, misiones y logros.
+  List<Widget> _amigosMisionesLogros() {
+    return [
+      // Amigos bien a la vista: jugadores, solicitudes y desafíos.
+      AppButton(
+        label: 'Amigos y desafíos',
+        color: PlayfulColors.blue,
+        icon: const Icon(Icons.groups_rounded),
+        onPressed: () => _open(const PlayersScreen(), recursos: false),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AppButton(
+                  label: 'Misiones',
+                  color: PlayfulColors.orange,
+                  compact: true,
+                  icon: const Icon(Icons.flag_rounded),
+                  onPressed: () =>
+                      _open(const MissionsScreen(), recursos: false),
+                ),
+                if (_claimable > 0)
+                  Positioned(
+                    right: -4,
+                    top: -8,
+                    child: _Badge(count: _claimable),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: AppButton(
+              label: 'Logros',
+              color: PlayfulColors.purple,
+              compact: true,
+              icon: const Icon(Icons.emoji_events_rounded),
+              onPressed: () =>
+                  _open(const AchievementsScreen(), recursos: false),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// Título, la liga y los modos de juego uno al lado del otro.
+  List<Widget> _modosDeJuego(AppState state, List<Widget> modos, bool playful) {
+    return [
+      const SizedBox(height: 22),
+      SceneText(
+        playful ? 'MODOS DE JUEGO' : 'Modos de juego',
+        fontSize: playful ? 28 : 18,
+        letterSpacing: playful ? 1.5 : 0.3,
+        textAlign: playful ? TextAlign.center : TextAlign.start,
+      ),
+      const SizedBox(height: 12),
+      // La liga, bien grande: todos los niños y mayores compiten
+      // (de 3 a 6 años, solo con minijuegos).
+      _LigaBanner(
+        grupo: GrupoLiga.de(state.ageGroup),
+        onTap: () => _open(const DesafiosScreen(), recursos: false),
+      ),
+      const SizedBox(height: 12),
+      // Aventura, ¡A girar! y Trivia, uno al lado del otro.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, modo) in modos.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: modos.length >= 3 ? 0.92 : 1.3,
+                child: modo,
+              ),
+            ),
+          ],
+        ],
+      ),
+    ];
+  }
+
+  /// Título y la grilla de minijuegos.
+  List<Widget> _minijuegos(
+    AppState state,
+    Mascot mascot,
+    List<GameModule> games,
+    bool playful,
+  ) {
+    final config = state.config;
+    return [
+      const SizedBox(height: 22),
+      if (games.isNotEmpty) ...[
+        SceneText(
+          playful ? 'MINIJUEGOS' : 'Minijuegos',
+          fontSize: playful ? 28 : 18,
+          letterSpacing: playful ? 1.5 : 0.3,
+          textAlign: playful ? TextAlign.center : TextAlign.start,
+        ),
+        const SizedBox(height: 12),
+      ],
+      GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.92,
+        children: [
+          for (final (i, game) in games.indexed)
+            _MiniGameTile(
+              title: game.displayName,
+              color: PlayfulColors.cycle[i % PlayfulColors.cycle.length],
+              cover: game is LevelGameModule ? game.cover : null,
+              level: game is LevelGameModule
+                  ? state.minigameLevel(game.id)
+                  : null,
+              picture: MascotAvatar(
+                characterId: mascot.characterId,
+                mood: game.cardMood,
+                size: 70,
+              ),
+              onTap: () => _open(
+                Builder(
+                  builder: (context) => game.buildScreen(
+                    context,
+                    config: config.games[game.id]?.config ?? const {},
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+  }
+}

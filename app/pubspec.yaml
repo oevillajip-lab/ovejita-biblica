@@ -17,6 +17,7 @@ dependencies:
     sdk: flutter
   flutter_cache_manager: ^3.5.0
   flutter_svg: ^2.5.1
+  http: ^1.6.0
   material_ui: ^1.1.0
   open_filex: ^5.0.0
   package_info_plus: ^10.2.2

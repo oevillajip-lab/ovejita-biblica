@@ -1,0 +1,62 @@
+"""Manda por correo al administrador los errores nuevos de la app
+(errores_app sin avisar), agrupados por dónde pasaron, y recién después
+de mandarlo los marca como avisados. Lo usa la tarea
+"Errores de la app". Si no hay errores nuevos no manda nada.
+
+Variables: DB_URL, SMTP_USER, SMTP_PASS y opcionales SMTP_HOST, SMTP_PORT,
+SMTP_SENDER.
+"""
+import json
+import os
+import smtplib
+import ssl
+import subprocess
+from email.message import EmailMessage
+
+DB = os.environ['DB_URL']
+
+
+def sql(q):
+    return subprocess.run(['psql', DB, '-qtAX', '-c', q], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+destino = sql("select value ->> 'correo' from public.admin_config where key = 'alertas'")
+if not destino:
+    raise SystemExit('Falta el correo del administrador en admin_config (alertas).')
+
+filas = sql("""
+select coalesce(json_agg(x), '[]') from (
+  select donde, mensaje, version, veces, jugadores, pila, hasta_id,
+         to_char(ultima at time zone 'America/Asuncion', 'DD/MM/YYYY HH24:MI') as cuando
+  from public.errores_por_avisar()) x
+""")
+errores = json.loads(filas or '[]')
+if not errores:
+    print('Sin errores nuevos.')
+    raise SystemExit(0)
+
+lineas = [f'La app tuvo {len(errores)} error(es) nuevo(s):', '']
+for e in errores:
+    lineas += [
+        f"• {e['donde']} — {e['mensaje']}",
+        f"  {e['veces']} vez/veces, {e['jugadores']} jugador(es), versión {e['version'] or '?'}, último {e['cuando']}",
+    ]
+    pila = (e.get('pila') or '').strip().splitlines()[:6]
+    lineas += [f'    {p}' for p in pila]
+    lineas.append('')
+
+msg = EmailMessage()
+msg['Subject'] = f'Ovi: {len(errores)} error(es) nuevo(s) en la app'
+msg['From'] = os.environ.get('SMTP_SENDER') or os.environ['SMTP_USER']
+msg['To'] = destino
+msg.set_content('\n'.join(lineas))
+
+host = os.environ.get('SMTP_HOST') or 'smtp.gmail.com'
+port = int(os.environ.get('SMTP_PORT') or 465)
+with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context()) as s:
+    s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'])
+    s.send_message(msg)
+hasta = max(int(e['hasta_id']) for e in errores)
+sql(f'select public.errores_avisados({hasta})')
+print(f'Correo enviado con {len(errores)} error(es).')

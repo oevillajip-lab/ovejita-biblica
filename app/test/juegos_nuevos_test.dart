@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ovejita_biblica/features/stop_games/games/bloques_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/figura_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/honda_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/laberinto_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/rebano_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/salta_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/toca_game.dart';
-import 'package:ovejita_biblica/features/stop_games/games/viajera_game.dart';
+import 'package:ovejita_biblica/games/bloques/bloques_game.dart';
+import 'package:ovejita_biblica/games/figura/figura_game.dart';
+import 'package:ovejita_biblica/games/honda/honda_game.dart';
+import 'package:ovejita_biblica/games/laberinto/laberinto_game.dart';
+import 'package:ovejita_biblica/games/rebano/rebano_game.dart';
+import 'package:ovejita_biblica/games/salta/salta_game.dart';
+import 'package:ovejita_biblica/games/toca/toca_game.dart';
+import 'package:ovejita_biblica/games/viajera/viajera_game.dart';
 
 void main() {
   void run(

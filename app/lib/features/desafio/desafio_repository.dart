@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/ui/numeros.dart';
-import '../stop_games/games/game_kit.dart';
+import '../../games/comun/game_kit.dart';
 
 /// Juegos que se pueden desafiar: preguntas (Trivia y ¡A girar!) y
 /// minijuegos, donde los dos juegan el mismo escenario.
