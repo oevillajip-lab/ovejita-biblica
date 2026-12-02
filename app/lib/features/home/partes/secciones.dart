@@ -219,8 +219,7 @@ extension _HomeSecciones on _HomeScreenState {
                   color: PlayfulColors.orange,
                   compact: true,
                   icon: const Icon(Icons.flag_rounded),
-                  onPressed: () =>
-                      _open(const MissionsScreen(), recursos: false),
+                  onPressed: _abrirMisiones,
                 ),
                 if (_claimable > 0)
                   Positioned(
@@ -315,6 +314,7 @@ extension _HomeSecciones on _HomeScreenState {
       const SizedBox(height: 22),
       if (games.isNotEmpty) ...[
         SceneText(
+          key: _llaveMinijuegos,
           playful ? 'MINIJUEGOS' : 'Minijuegos',
           fontSize: playful ? 28 : 18,
           letterSpacing: playful ? 1.5 : 0.3,

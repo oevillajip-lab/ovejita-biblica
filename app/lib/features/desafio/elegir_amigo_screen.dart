@@ -16,6 +16,7 @@ import 'liga.dart';
 import 'mini_turno_screen.dart';
 import '../../core/errores/errores.dart';
 import 'boton_revancha.dart';
+import 'portada_juego.dart';
 
 /// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
 /// avisa; después crea el desafío y abre el turno (el que desafía juega
@@ -127,9 +128,10 @@ Future<JuegoDesafio?> elegirJuego(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
+    isScrollControlled: true,
     builder: (context) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,15 +146,15 @@ Future<JuegoDesafio?> elegirJuego(
               ),
             ),
             const SizedBox(height: 16),
-            for (final (i, j) in juegos.indexed) ...[
-              if (i > 0) const SizedBox(height: 10),
-              AppButton(
-                label: j.nombre,
-                color: PlayfulColors.cycle[i % PlayfulColors.cycle.length],
-                compact: true,
-                onPressed: () => Navigator.pop(context, j),
+            // Portada de cada juego con su nombre abajo.
+            GrillaJuegos(
+              juegos: juegos,
+              alto: 0.85,
+              portada: (j) => PortadaJuego(
+                juego: j,
+                onTap: () => Navigator.pop(context, j),
               ),
-            ],
+            ),
           ],
         ),
       ),

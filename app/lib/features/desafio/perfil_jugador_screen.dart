@@ -19,6 +19,7 @@ import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
 import '../rebano/rebano_ficha_screen.dart';
+import 'portada_juego.dart';
 
 /// Perfil de un jugador (de cualquiera, sea o no amigo): su ovejita con
 /// accesorios, pasos, liga del modo desafío y victorias por juego. Con las
@@ -368,7 +369,7 @@ class _Codigo extends StatelessWidget {
   );
 }
 
-/// Cuenta por juego, de a dos por fila.
+/// Cuenta por juego: la portada de cada juego, su nombre y el número.
 class _PorJuego extends StatelessWidget {
   const _PorJuego({required this.cuenta, required this.e});
 
@@ -376,29 +377,22 @@ class _PorJuego extends StatelessWidget {
   final EstiloDesafio e;
 
   @override
-  Widget build(BuildContext context) {
-    const juegos = JuegoDesafio.values;
-    return Column(
-      children: [
-        for (var i = 0; i < juegos.length; i += 2)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              children: [
-                for (final j in juegos.skip(i).take(2))
-                  Expanded(
-                    child: _Dato(
-                      titulo: j.nombre,
-                      valor: numeroCorto((cuenta[j.id] as num?)?.toInt() ?? 0),
-                      e: e,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => GrillaJuegos(
+    juegos: JuegoDesafio.values,
+    alto: 0.72,
+    portada: (j) => PortadaJuego(
+      juego: j,
+      debajo: Text(
+        numeroCorto((cuenta[j.id] as num?)?.toInt() ?? 0),
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: e.texto,
+        ),
+      ),
+    ),
+  );
 }
 
 /// El rebaño del jugador: sello y nombre; al tocarlo se abre su ficha.

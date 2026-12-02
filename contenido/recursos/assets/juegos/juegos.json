@@ -127,6 +127,16 @@
   ],
   "aviso": 1.6
  },
+ "portadas": {
+  "_ayuda": "Portada de cada juego en los selectores (a qué juego desafiar, victorias por juego). Debajo sale el nombre. Se cambian sin compilar.",
+  "trivia": "assets/modos/trivia.png",
+  "girar": "assets/modos/girar.png",
+  "laberinto": "assets/juegos/iconos/laberinto.png",
+  "memoria": "assets/icons/icono-memoria.svg",
+  "bloques": "assets/juegos/iconos/bloques.png",
+  "honda": "assets/juegos/iconos/honda.png",
+  "rebano": "assets/juegos/iconos/rebano.png"
+ },
  "modos": {
   "_ayuda": "Inicio: escudo y frase corta de Aventura, ¡A girar! y Trivia (se cambian sin compilar). Las tres frases deben tener un largo parecido (unas 15 letras) para verse del mismo tamaño.",
   "aventura": {

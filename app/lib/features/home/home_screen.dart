@@ -40,6 +40,7 @@ import '../story/story_picker_screen.dart';
 import '../wardrobe/wardrobe_screen.dart';
 import '../adventure/world_map_screen.dart';
 import '../bible/bible_screen.dart';
+import '../bible/lectura_lampara_screen.dart';
 import '../../core/ui/game_image.dart';
 import '../profile/profile_screen.dart';
 import '../roulette/roulette_screen.dart';
@@ -88,6 +89,10 @@ class _HomeScreenState extends State<HomeScreen> {
   late final AppLifecycleListener _vida;
   bool _feeding = false;
   int _claimable = 0;
+
+  /// Para llevar la pantalla a los minijuegos (misión «Juega partidas»).
+  final _scroll = ScrollController();
+  final _llaveMinijuegos = GlobalKey();
 
   /// Mensajes sin leer (el numerito del botón Rebaño).
   SinLeer _sinLeer = const SinLeer();
@@ -173,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
     _vida.dispose();
     _moodTimer?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -204,6 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, box) => ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                 children: [
                   ..._cabecera(state, mascot),

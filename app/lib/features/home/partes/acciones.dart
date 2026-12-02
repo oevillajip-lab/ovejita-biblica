@@ -155,4 +155,59 @@ extension _HomeAcciones on _HomeScreenState {
       unawaited(_contarMensajes());
     }
   }
+
+  /// Misiones: al tocar una, lleva a donde se cumple.
+  Future<void> _abrirMisiones() async {
+    _despertar(conCara: false);
+    final kind = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const MissionsScreen()));
+    if (!mounted) return;
+    unawaited(_loadMissions());
+    switch (kind) {
+      case null:
+        return;
+      case 'feed':
+        await _feed();
+      case 'bible':
+        // Un capítulo al azar que todavía no leyó, con su temporizador.
+        await _open(const LecturaLamparaScreen(), recursos: false);
+      case 'stop':
+        await _open(const WorldMapScreen());
+      case 'play':
+        await _irAMinijuegos();
+      case final String k when k.startsWith('trivia'):
+        await _abrirTrivia();
+    }
+  }
+
+  /// Baja la pantalla de inicio hasta los minijuegos.
+  Future<void> _irAMinijuegos() async {
+    final destino = _llaveMinijuegos.currentContext;
+    if (destino == null) return;
+    await Scrollable.ensureVisible(
+      destino,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// La Trivia (la misma que el recuadro de modos).
+  Future<void> _abrirTrivia() async {
+    final state = widget.state;
+    final trivia = GameRegistry.available(
+      config: state.config,
+      ageGroup: state.ageGroup,
+    ).where((g) => g.id == 'trivia').firstOrNull;
+    if (trivia == null) return;
+    await _open(
+      Builder(
+        builder: (context) => trivia.buildScreen(
+          context,
+          config: state.config.games[trivia.id]?.config ?? const {},
+        ),
+      ),
+      conexion: true,
+    );
+  }
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ovejita_biblica/core/content/juegos_datos.dart';
+import 'package:ovejita_biblica/features/desafio/desafio_repository.dart';
 
 const _r = '../contenido/recursos/assets/juegos';
 
@@ -46,6 +47,22 @@ void main() {
     }
     for (final c in JuegosDatos.mapa('viajera.cielos').keys) {
       existe('$_r/viaje/cielo-$c.jpg');
+    }
+  });
+
+  test('cada juego de desafío tiene portada y el dibujo existe', () async {
+    await JuegosDatos.load();
+    final portadas = JuegosDatos.mapa('portadas');
+    for (final j in JuegoDesafio.values) {
+      final ruta = portadas[j.id] as String?;
+      expect(ruta, isNotNull, reason: j.id);
+      // En el contenido del servidor o entre los dibujos que trae la app.
+      expect(
+        File('../contenido/recursos/$ruta').existsSync() ||
+            File(ruta!).existsSync(),
+        isTrue,
+        reason: ruta,
+      );
     }
   });
 }

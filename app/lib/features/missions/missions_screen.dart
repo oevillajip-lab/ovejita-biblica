@@ -145,6 +145,10 @@ class _MissionsScreenState extends State<MissionsScreen> {
                                 mission: m,
                                 busy: _claiming == m.id,
                                 onClaim: () => _claim(m),
+                                // Sin cumplir: lleva a donde se cumple.
+                                onIr: m.done || m.claimed
+                                    ? null
+                                    : () => Navigator.pop(context, m.kind),
                               ),
                               const SizedBox(height: 14),
                             ],
@@ -165,11 +169,15 @@ class _MissionCard extends StatelessWidget {
     required this.mission,
     required this.busy,
     required this.onClaim,
+    required this.onIr,
   });
 
   final DailyMission mission;
   final bool busy;
   final VoidCallback onClaim;
+
+  /// Ir a cumplirla (null si ya está cumplida).
+  final VoidCallback? onIr;
 
   IconData get _icon => switch (mission.kind) {
     'feed' => Icons.restaurant_rounded,
@@ -188,89 +196,103 @@ class _MissionCard extends StatelessWidget {
     final accent = m.claimed
         ? AppColors.textSecondary
         : (playful ? PlayfulColors.orange : AppColors.gold);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        // Fondo claro y texto oscuro.
-        color: m.claimed ? const Color(0xFFF4F1EA) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-          width: playful ? 3 : 1,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onIr,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          // Fondo claro y texto oscuro.
+          color: m.claimed ? const Color(0xFFF4F1EA) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+            width: playful ? 3 : 1,
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(_icon, color: accent, size: 28),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  m.title,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: m.claimed
-                        ? AppColors.textSecondary
-                        : AppColors.textPrimary,
-                    decoration: m.claimed ? TextDecoration.lineThrough : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(_icon, color: accent, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    m.title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: m.claimed
+                          ? AppColors.textSecondary
+                          : AppColors.textPrimary,
+                      decoration: m.claimed ? TextDecoration.lineThrough : null,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                '${m.progress}/${m.goal}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                Text(
+                  '${m.progress}/${m.goal}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: m.goal == 0 ? 0 : m.progress / m.goal,
-              minHeight: 10,
-              backgroundColor: AppColors.apagado,
-              color: m.done ? PlayfulColors.green : accent,
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: RewardRow(
-                  steps: m.rewardSteps,
-                  espigas: m.rewardEspigas,
-                  talentos: m.rewardTalentos,
-                  lamps: m.rewardLamps,
-                ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: m.goal == 0 ? 0 : m.progress / m.goal,
+                minHeight: 10,
+                backgroundColor: AppColors.apagado,
+                color: m.done ? PlayfulColors.green : accent,
               ),
-              if (m.claimed)
-                const Text(
-                  '¡Cobrada!',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                  ),
-                )
-              else if (m.done)
-                SizedBox(
-                  width: 120,
-                  child: AppButton(
-                    label: 'Recibir',
-                    compact: true,
-                    color: PlayfulColors.green,
-                    busy: busy,
-                    onPressed: onClaim,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: RewardRow(
+                    steps: m.rewardSteps,
+                    espigas: m.rewardEspigas,
+                    talentos: m.rewardTalentos,
+                    lamps: m.rewardLamps,
                   ),
                 ),
-            ],
-          ),
-        ],
+                if (m.claimed)
+                  const Text(
+                    '¡Cobrada!',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
+                  )
+                else if (m.done)
+                  SizedBox(
+                    width: 120,
+                    child: AppButton(
+                      label: 'Recibir',
+                      compact: true,
+                      color: PlayfulColors.green,
+                      busy: busy,
+                      onPressed: onClaim,
+                    ),
+                  )
+                else if (onIr != null)
+                  SizedBox(
+                    width: 120,
+                    child: AppButton(
+                      label: 'Ir',
+                      compact: true,
+                      color: accent,
+                      onPressed: onIr,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
