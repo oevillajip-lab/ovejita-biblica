@@ -9,6 +9,16 @@
 - El código queda ordenado, limpio y sin advertencias (`flutter analyze`
   sin issues, tests en verde, compilación sin errores).
 
+## Estructura (ver docs/estructura.md)
+- Cada juego en `app/lib/games/<juego>/`; cada pantalla en
+  `app/lib/features/<pantalla>/`. Nada de un juego fuera de su carpeta.
+- Archivo de más de ~500 líneas se parte por función en `partes/` y
+  `widgets/` (part de la misma biblioteca).
+- Nunca `catch (_)` callado: `Errores.anotar(fallo, pila, 'lugar')`.
+- Diseño: textos con `TextoUnaLinea` / `TamanoComun` (core/ui/diseno.dart).
+- Toda regla nueva del servidor lleva su prueba en `supabase/pruebas/`.
+  Una migración que borra filas lo declara (`-- permite-borrar: tabla`).
+
 ## Trabajo
 - Responder siempre en español.
 - Secretos solo en el servidor o en GitHub Secrets; nunca en el código ni en

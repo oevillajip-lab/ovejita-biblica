@@ -71,3 +71,16 @@ Reglas:
 - **Colores:** amarillo `#FFC93C`, naranja `#FF9F43`, azul `#4DB6EA`, rojo `#F2645A`, verde `#6BCB4B`, violeta `#A87BF0`, contorno `#2E2A28`.
 
 Las pantallas usan siempre estos componentes: se dibujan coloridos o minimalistas solos según el perfil, así que no hay que programar cada pantalla dos veces.
+
+
+## Reglas que el código hace cumplir (`app/lib/core/ui/diseno.dart`)
+
+- **Una sola línea**: los textos usan `TextoUnaLinea`; si no entran se
+  achican, nunca pasan a dos renglones ni se encimen.
+- **Mismo tamaño entre hermanos**: las frases de una fila de botones van
+  dentro de `TamanoComun`, con el tamaño que le sirve a la más larga
+  (`Diseno.tamanoParaTodos`). Ejemplo: Aventura, ¡A girar! y Trivia.
+- **Contraste**: letra clara sobre fondo oscuro y oscura sobre claro
+  (`Diseno.textoSobre(fondo)`).
+- **Íconos**: solo los dibujos del juego (contenido / `GameImage`), nunca
+  emojis ni íconos genéricos en lugares nuevos.
