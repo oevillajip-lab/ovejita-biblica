@@ -1,0 +1,65 @@
+# Manejar el juego desde el servidor (sin compilar)
+
+Todo se hace en el panel de Supabase: **Table Editor** para las tablas y
+**SQL Editor** para los comandos. Las notificaciones al teléfono salen solas
+(tarea "Notificaciones", cada 10 minutos).
+
+## Juegos (tabla `games`)
+
+| Columna | Qué hace |
+|---|---|
+| `enabled` | `false` = no aparece en la lista. |
+| `estado` | `disponible` · `proximamente` (se ve apagado, "Próximamente") · `no_disponible` (apagado, con `aviso`). |
+| `aviso` | Frase corta debajo del juego (por ejemplo "En mantenimiento"). |
+| `nombre`, `portada` | Para un juego que todavía no está en la app: aparece como "Próximamente" con ese nombre y esa portada (ruta del contenido). |
+| `age_groups`, `sort_order` | Edades y orden. |
+
+## Eventos (tabla `eventos`)
+
+- **Premio extra:** `tipo = multiplicador`, `juego` (trivia, girar, aventura,
+  honda, rebano… o `todos`), `multiplicador` (2, 3…), `desde`, `hasta`,
+  `titulo`, `mensaje`. En el juego aparece el ×3 y el servidor multiplica.
+- **Maratón:** `tipo = maraton`, mismo `juego`/`desde`/`hasta`, y `premios`:
+  `[{"puesto":1,"talentos":30,"lamparas":3},{"puesto":2,"talentos":20}]`.
+  Al terminar, los premios se entregan solos.
+- `edades`: vacío = todos; por ejemplo `{kids_3_6,kids_7_11}` = solo niños.
+- `notificar = true`: avisa al teléfono cuando empieza.
+
+```sql
+insert into eventos (tipo, juego, multiplicador, titulo, mensaje, desde, hasta)
+values ('multiplicador', 'trivia', 3, '¡Trivia ×3 hoy!', 'Juega Trivia y gana el triple',
+        now(), now() + interval '1 day');
+```
+
+## Avisos en el inicio (tabla `anuncios`)
+
+Tarjeta con `titulo`, `texto`, `imagen` (opcional), `desde`/`hasta`,
+`edades`. Con `notificar = true` también llega al teléfono.
+
+## Mensajes a quien quieras (SQL Editor)
+
+Quedan en la campanita y llegan al teléfono:
+
+```sql
+select avisar('todos',   '¡Novedad!', 'Hay juego nuevo');
+select avisar('ninos',   'Hola chicos', '...');
+select avisar('mayores', 'Hola', '...');
+select avisar('usuario', 'Hola', 'Solo para vos', '#ABC123');   -- código del jugador
+select avisar('rebano',  'Rebaño', 'Junten perlas', 'La Pieba'); -- nombre o código
+-- Programado: quinto valor = cuándo
+select avisar('todos', 'Mañana maratón', '...', null, '2026-12-05 09:00-03');
+```
+
+## Textos de "no se puede" (tabla `mensajes_servidor`)
+
+`motivo` → `texto`. La app muestra ese texto cuando el servidor dice que no
+(por ejemplo `nombre_usado`, `juego_no_disponible`). Para un bloqueo nuevo,
+se agrega su fila.
+
+## Cumpleaños
+
+- Configuración en `app_config`, clave `cumple`:
+  `{"talentos":10,"espigas":5,"lamparas":2,"hora_aviso":9}`.
+- El saludo y los versículos están en el contenido:
+  `contenido/recursos/assets/cumple/cumple.json`.
+- Solo le llega al que cumple, una vez por año.

@@ -1,0 +1,22 @@
+# Cada 10 minutos: prepara y manda las notificaciones de la cola (eventos que
+# empiezan, anuncios, cumpleaños, premios de maratón y lo enviado con
+# avisar(...)). Si no hay nada pendiente, no hace nada.
+name: Notificaciones
+
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: difundir
+  cancel-in-progress: false
+
+jobs:
+  difundir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mandar lo pendiente
+        run: |
+          curl -sS --fail-with-body -X POST \
+            https://vpsalqovbrxzeubajsid.supabase.co/functions/v1/difundir
