@@ -128,10 +128,10 @@
   "aviso": 1.6
  },
  "modos": {
-  "_ayuda": "Inicio: escudo y frase corta de Aventura, ¡A girar! y Trivia (se cambian sin compilar). La frase va en una sola línea.",
+  "_ayuda": "Inicio: escudo y frase corta de Aventura, ¡A girar! y Trivia (se cambian sin compilar). Las tres frases deben tener un largo parecido (unas 15 letras) para verse del mismo tamaño.",
   "aventura": {
    "imagen": "assets/modos/aventura.png",
-   "frase": "Avanza y descubre la Biblia"
+   "frase": "Avanza y explora"
   },
   "girar": {
    "imagen": "assets/modos/girar.png",
