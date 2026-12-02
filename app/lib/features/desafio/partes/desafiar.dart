@@ -1,0 +1,270 @@
+// Desafiar: a un amigo, al azar, desde Amigos y la revancha (con sus avisos).
+part of '../elegir_amigo_screen.dart';
+
+/// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
+/// avisa; después crea el desafío y abre el turno (el que desafía juega
+/// primero). Devuelve true si se jugó.
+Future<bool> desafiarAmigo(
+  BuildContext context,
+  JuegoDesafio juego,
+  AmigoDesafio amigo, {
+  required int misPerlas,
+  bool revancha = false,
+}) async {
+  if (!await conConexionParaDesafiar(context) || !context.mounted) return false;
+  final suya = Liga.dePerlas(amigo.perlas);
+  final mia = Liga.dePerlas(misPerlas);
+  // En la revancha ya se conocen: no se avisa de la liga.
+  if (!revancha && suya.ligaIndex > mia.ligaIndex) {
+    final seguro = await showGameDialog(
+      context,
+      title: '${amigo.nombre} es ${suya.nombre}',
+      message:
+          'Está en una liga más alta que la tuya (${mia.nombre}). '
+          '¿Seguro que quieres desafiarlo?',
+      picture: Insignia(suya, size: 110),
+      confirmLabel: 'Desafiar',
+      cancelLabel: 'Mejor no',
+    );
+    if (!seguro || !context.mounted) return false;
+  }
+  final repo = DesafioRepository(AppScope.of(context).client);
+  Map<String, dynamic> r;
+  try {
+    r = await repo.crear(amigo.pid, juego);
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarAmigo');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return false;
+  }
+  if (!context.mounted) return false;
+  if (r['ok'] != true) {
+    await _noSePuede(
+      context,
+      '${r['reason']}',
+      amigo.nombre,
+      DateTime.tryParse('${r['libre_desde']}'),
+    );
+    return false;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => pantallaDeTurno(
+        desafioId: (r['id'] as num).toInt(),
+        juego: juego,
+        otroNombre: amigo.nombre,
+      ),
+    ),
+  );
+  return true;
+}
+
+/// Por qué no se puede desafiar ahora.
+Future<void> _noSePuede(
+  BuildContext context,
+  String motivo,
+  String nombre,
+  DateTime? libre,
+) => showGameDialog(
+  context,
+  title: 'No se puede desafiar',
+  // Primero el texto del servidor (así un bloqueo nuevo se explica sin
+  // compilar); si no tiene, el de siempre.
+  message:
+      MensajesServidor.textoDe(motivo) ??
+      switch (motivo) {
+        'queue_full' =>
+          'Ya tienes 3 desafíos esperando. Cuando uno se juegue o venza, '
+              'podrás desafiar de nuevo.',
+        'jugaron' =>
+          'Ya jugaron hoy. Podrás desafiar a $nombre de nuevo ${_cuando(libre)}.',
+        'rechazo' =>
+          '$nombre no aceptó tu último desafío. Podrás desafiarlo de nuevo '
+              '${_cuando(libre)}.',
+        'open' || 'pendiente' => 'Ya tienen un desafío sin terminar.',
+        'too_young' || 'no_juega' => '$nombre todavía no juega a este juego.',
+        _ => 'Intenta de nuevo en un rato.',
+      },
+);
+
+/// Mis perlas ganadas en total.
+Future<int> misPerlas(BuildContext context) async {
+  final app = AppScope.of(context);
+  final yo = app.auth.currentUser?.id;
+  if (yo == null) return 0;
+  final r = await app.client.rpc<dynamic>(
+    'perfil_jugador',
+    params: {'p_user': yo},
+  );
+  return r is Map ? (r['perlas'] as num?)?.toInt() ?? 0 : 0;
+}
+
+/// Pregunta a qué juego es el desafío (null si se cierra).
+Future<JuegoDesafio?> elegirJuego(
+  BuildContext context, {
+  String titulo = '¿A qué juego lo desafías?',
+}) {
+  // De 3 a 6 años: solo minijuegos (las preguntas piden leer).
+  final lee = AppScope.of(context).ageGroup.readsText;
+  final juegos = [
+    for (final j in JuegoDesafio.values)
+      if (lee || j.esMinijuego) j,
+  ];
+  return showModalBottomSheet<JuegoDesafio>(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              titulo,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Portada de cada juego con su nombre abajo.
+            GrillaJuegos(
+              juegos: juegos,
+              alto: 0.85,
+              portada: (j) => PortadaJuego(
+                juego: j,
+                onTap: () => Navigator.pop(context, j),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Desafía a un rival al azar de mi grupo de edad y de liga parecida (no
+/// hace falta que sea amigo). Juega primero quien desafía. Devuelve true si
+/// se jugó.
+Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
+  if (!await conConexionParaDesafiar(context) || !context.mounted) return false;
+  final repo = DesafioRepository(AppScope.of(context).client);
+  Map<String, dynamic> r;
+  try {
+    r = await repo.azar(juego);
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarAzar');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return false;
+  }
+  if (!context.mounted) return false;
+  if (r['ok'] != true) {
+    final motivo = '${r['reason']}';
+    if (motivo == 'queue_full') {
+      await _noSePuede(context, motivo, '', null);
+    } else {
+      await showGameDialog(
+        context,
+        title: 'Sin rival por ahora',
+        message: motivo == 'too_young'
+            ? 'Los desafíos son para quienes ya leen las preguntas.'
+            : 'No hay rivales libres en este momento. Prueba más tarde o '
+                  'desafía a un amigo.',
+      );
+    }
+    return false;
+  }
+  final nombre = (r['rival_nombre'] as String?) ?? 'tu rival';
+  await showGameDialog(
+    context,
+    title: '¡Tu rival es $nombre!',
+    message: juego.reglas,
+    confirmLabel: '¡A jugar!',
+  );
+  if (!context.mounted) return false;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => pantallaDeTurno(
+        desafioId: (r['id'] as num).toInt(),
+        juego: juego,
+        otroNombre: nombre,
+      ),
+    ),
+  );
+  return true;
+}
+
+/// Desde Amigos: elige el juego y desafía a ese amigo.
+Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
+  final juego = await elegirJuego(context);
+  if (juego == null || !context.mounted) return;
+  final repo = DesafioRepository(AppScope.of(context).client);
+  List<AmigoDesafio> amigos;
+  int perlas;
+  try {
+    amigos = await repo.amigos(juego);
+    if (!context.mounted) return;
+    perlas = await misPerlas(context);
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarDesdeAmigos');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return;
+  }
+  if (!context.mounted) return;
+  final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
+  if (amigo == null) return;
+  if (amigo.estado != 'libre' && !amigo.puedeRevancha(juego)) {
+    await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
+    return;
+  }
+  await desafiarAmigo(
+    context,
+    juego,
+    amigo,
+    misPerlas: perlas,
+    revancha: amigo.puedeRevancha(juego),
+  );
+}
+
+/// Revancha (botón «Revancha · 23:59»): el mismo juego del desafío que me
+/// hizo, sin elegir. El servidor decide si todavía vale.
+Future<void> pedirRevancha(
+  BuildContext context,
+  String pid,
+  JuegoDesafio juego,
+) async {
+  final repo = DesafioRepository(AppScope.of(context).client);
+  List<AmigoDesafio> amigos;
+  try {
+    amigos = await repo.amigos(juego);
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.pedirRevancha');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return;
+  }
+  if (!context.mounted) return;
+  final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
+  if (amigo == null) return;
+  if (!amigo.puedeRevancha(juego)) {
+    await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
+    return;
+  }
+  await desafiarAmigo(context, juego, amigo, misPerlas: 0, revancha: true);
+}
+
+/// «en 5 h» o «en 30 min».
+String _cuando(DateTime? hora) {
+  if (hora == null) return 'más tarde';
+  final falta = hora.toLocal().difference(DateTime.now());
+  if (falta.inMinutes < 60) {
+    return 'en ${falta.inMinutes.clamp(1, 59)} min';
+  }
+  return 'en ${(falta.inMinutes / 60).ceil()} h';
+}
