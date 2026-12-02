@@ -15,6 +15,7 @@ import 'rebano/rebano_game.dart';
 import 'salta/salta_game.dart';
 import 'viajera/viajera_game.dart';
 import 'comun/minigame_shell.dart';
+import '../core/app_state.dart';
 
 /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
 int gameLevel(AgeGroup a) => switch (a) {

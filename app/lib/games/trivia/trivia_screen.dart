@@ -22,6 +22,7 @@ import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';

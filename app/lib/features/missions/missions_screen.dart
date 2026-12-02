@@ -14,6 +14,7 @@ import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import 'missions_repository.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.

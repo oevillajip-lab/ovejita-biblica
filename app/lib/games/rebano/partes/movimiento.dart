@@ -183,14 +183,14 @@ extension _RebanoMovimiento on _RebanoGameState {
       dir = dir / dir.distance;
       // Contra el borde se desliza en vez de quedarse pegada.
       if ((o.pos.dx <= _RebanoGameState._minX + 0.01 && dir.dx < 0) ||
-          (o.pos.dx >= _maxX - 0.01 && dir.dx > 0)) {
+          (o.pos.dx >= _RebanoGameState._maxX - 0.01 && dir.dx > 0)) {
         dir = Offset(
           0,
           dir.dy.abs() < 0.2 ? (o.pos.dy < 0.68 ? 1 : -1) : dir.dy,
         );
       }
-      if ((o.pos.dy <= _minY + 0.01 && dir.dy < 0) ||
-          (o.pos.dy >= _maxY - 0.01 && dir.dy > 0)) {
+      if ((o.pos.dy <= _RebanoGameState._minY + 0.01 && dir.dy < 0) ||
+          (o.pos.dy >= _RebanoGameState._maxY - 0.01 && dir.dy > 0)) {
         dir = Offset(
           dir.dx.abs() < 0.2 ? (o.pos.dx < 0.5 ? 1 : -1) : dir.dx,
           0,
@@ -318,7 +318,10 @@ extension _RebanoMovimiento on _RebanoGameState {
       if (_premioEn <= 0) {
         final pos = Offset(
           0.12 + _vivo.nextDouble() * 0.76,
-          _minY + 0.03 + _vivo.nextDouble() * (_maxY - _minY - 0.06),
+          _RebanoGameState._minY +
+              0.03 +
+              _vivo.nextDouble() *
+                  (_RebanoGameState._maxY - _RebanoGameState._minY - 0.06),
         );
         if (widget.lampara && !_lamparaSalio && _vivo.nextDouble() < 0.3) {
           _lamparaSalio = true;

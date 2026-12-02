@@ -19,6 +19,7 @@ import 'liga.dart';
 import 'marcador_tarjeta.dart';
 import 'perla.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 /// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
 /// que le toca; si terminó, muestra quién ganó, cobra el premio y la barra

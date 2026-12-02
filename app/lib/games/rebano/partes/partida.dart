@@ -40,12 +40,19 @@ extension _RebanoPartida on _RebanoGameState {
   /// Una oveja perdida entra corriendo por un costado.
   void _entraOveja() {
     final izq = _rnd.nextBool();
-    final y = _minY + 0.04 + _rnd.nextDouble() * (_maxY - _minY - 0.08);
+    final y =
+        _RebanoGameState._minY +
+        0.04 +
+        _rnd.nextDouble() *
+            (_RebanoGameState._maxY - _RebanoGameState._minY - 0.08);
     final colores = JuegosDatos.lista('rebano.colores_de_oveja');
     final color = colores.isEmpty ? '' : colores[_rnd.nextInt(colores.length)];
     final destino = Offset(
       0.15 + _rnd.nextDouble() * 0.7,
-      _minY + 0.03 + _rnd.nextDouble() * (_maxY - _minY - 0.06),
+      _RebanoGameState._minY +
+          0.03 +
+          _rnd.nextDouble() *
+              (_RebanoGameState._maxY - _RebanoGameState._minY - 0.06),
     );
     _ovejas.add(
       _Oveja(Offset(izq ? -0.08 : 1.08, y), color, destino)

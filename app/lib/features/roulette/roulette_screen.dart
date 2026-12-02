@@ -29,6 +29,7 @@ import '../../core/mascot/reacciones.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 part 'widgets/pregunta.dart';
 part 'widgets/ruleta.dart';

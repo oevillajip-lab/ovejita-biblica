@@ -20,6 +20,7 @@ import '../../core/ui/aviso_conexion.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/app_state.dart';
 
 enum _Stage { ready, starting, playing, result }
 

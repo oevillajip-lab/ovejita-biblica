@@ -42,6 +42,7 @@ import '../album/descubiertos.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/app_state.dart';
 
 part 'partes/juegos.dart';
 part 'widgets/pantallas.dart';

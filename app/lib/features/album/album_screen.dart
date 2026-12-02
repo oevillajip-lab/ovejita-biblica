@@ -21,6 +21,7 @@ import '../story/story_watch_screen.dart';
 import 'album_datos.dart';
 import 'descubiertos.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/app_state.dart';
 
 part 'widgets/figuritas.dart';
 part 'widgets/historias.dart';

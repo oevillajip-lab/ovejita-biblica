@@ -14,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".

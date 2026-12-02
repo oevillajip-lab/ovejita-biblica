@@ -10,6 +10,7 @@ import '../../features/adventure/adventure_map.dart';
 import '../trivia/trivia_repository.dart';
 import '../comun/game_common.dart';
 import '../../core/errores/errores.dart';
+import '../../core/app_state.dart';
 
 /// Preguntas de la parada. Llegan del servidor (de los libros de la zona y
 /// sin repetir las vistas en 7 días); si no hay conexión se usan las de la

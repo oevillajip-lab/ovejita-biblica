@@ -15,6 +15,7 @@ import '../../core/ui/player_avatar.dart';
 import '../stop_games/stop_game_screen.dart';
 import 'adventure_map.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/app_state.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
 /// zona por zona. Cada parada es una historia; al completarla se abre la
