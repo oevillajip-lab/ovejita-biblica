@@ -46,6 +46,12 @@ for e in errores:
     lineas += [f'    {p}' for p in pila]
     lineas.append('')
 
+if not (os.environ.get('SMTP_USER') and os.environ.get('SMTP_PASS')):
+    # Sin correo configurado: los errores quedan en el registro de la tarea,
+    # sin marcarse como avisados, y la tarea queda en rojo para que se note.
+    print('\n'.join(lineas))
+    raise SystemExit('Faltan los secretos SMTP_USER y SMTP_PASS para mandar el correo.')
+
 msg = EmailMessage()
 msg['Subject'] = f'Ovi: {len(errores)} error(es) nuevo(s) en la app'
 msg['From'] = os.environ.get('SMTP_SENDER') or os.environ['SMTP_USER']
