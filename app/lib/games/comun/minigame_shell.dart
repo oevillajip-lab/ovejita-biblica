@@ -74,7 +74,7 @@ class MinigameShell extends StatefulWidget {
   /// Juego con niveles: id en el servidor y su constructor.
   final String? gameId;
 
-  /// Ayuda de primera vez (guias.json); sin ella se usa «juego:<gameId>».
+  /// Ayuda de primera vez (guias.json); sin ella se usa `juego:<gameId>`.
   final String? claveAyuda;
   final Widget Function(BuildContext context, GameRun run)? runBuilder;
 
