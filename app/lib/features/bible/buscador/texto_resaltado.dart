@@ -43,8 +43,9 @@ class TextoResaltado extends StatelessWidget {
       );
       desde = m.end;
     }
-    if (desde < texto.length)
+    if (desde < texto.length) {
       partes.add(TextSpan(text: texto.substring(desde)));
+    }
     return Text.rich(TextSpan(children: partes), style: estilo);
   }
 }
