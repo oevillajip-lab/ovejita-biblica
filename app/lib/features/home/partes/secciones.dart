@@ -342,7 +342,11 @@ extension _HomeSecciones on _HomeScreenState {
               level: game is LevelGameModule
                   ? state.minigameLevel(game.id)
                   : null,
-              apagado: _etiquetaApagado(config.games[game.id]),
+              apagado:
+                  _etiquetaApagado(config.games[game.id]) ??
+                  (JuegosDesbloqueo.instancia.abierto(game.id)
+                      ? null
+                      : '🔒 ${JuegosDesbloqueo.instancia.precio}'),
               picture: MascotAvatar(
                 characterId: mascot.characterId,
                 mood: game.cardMood,
@@ -350,6 +354,8 @@ extension _HomeSecciones on _HomeScreenState {
               ),
               onTap: () => _abrirJuego(
                 config.games[game.id],
+                juego: game.id,
+                nombre: game.displayName,
                 () => _open(
                   Builder(
                     builder: (context) => game.buildScreen(
@@ -391,11 +397,19 @@ extension _HomeSecciones on _HomeScreenState {
     return r.aviso ?? 'No disponible';
   }
 
-  /// Abre el juego, o explica por qué no se puede (texto del servidor).
+  /// Abre el juego, o explica por qué no se puede (texto del servidor). Si
+  /// tiene candado, ofrece desbloquearlo con talentos.
   Future<void> _abrirJuego(
     RemoteGameEntry? r,
-    Future<void> Function() abrir,
-  ) async {
+    Future<void> Function() abrir, {
+    String? juego,
+    String? nombre,
+  }) async {
+    if ((r == null || r.disponible) &&
+        juego != null &&
+        !JuegosDesbloqueo.instancia.abierto(juego)) {
+      return _desbloquear(juego, nombre ?? juego);
+    }
     if (r == null || r.disponible) return abrir();
     await showGameDialog(
       context,
@@ -408,6 +422,55 @@ extension _HomeSecciones on _HomeScreenState {
                 ? 'Este juego llega pronto. ¡Atento a las novedades!'
                 : 'Este juego no está disponible por ahora. ¡Vuelve pronto!',
           ),
+    );
+  }
+
+  /// Desbloquear un juego con talentos (el servidor decide y cobra).
+  Future<void> _desbloquear(String juego, String nombre) async {
+    final d = JuegosDesbloqueo.instancia;
+    final talentos = widget.state.config.economy.coins;
+    if (d.partidas < d.partidasMin) {
+      await showGameDialog(
+        context,
+        title: '$nombre tiene candado',
+        message:
+            'Juega ${d.partidasMin - d.partidas} partidas más y después lo '
+            'desbloqueas con ${d.precio} $talentos.',
+      );
+      return;
+    }
+    final si = await showGameDialog(
+      context,
+      title: '¿Desbloquear $nombre?',
+      message: 'Cuesta ${d.precio} $talentos. Una vez desbloqueado, es tuyo.',
+      confirmLabel: 'Desbloquear',
+      cancelLabel: 'Ahora no',
+    );
+    if (!si || !mounted) return;
+    Map<String, dynamic> r;
+    try {
+      r = await d.desbloquear(widget.state.client, juego);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'inicio.desbloquear');
+      if (mounted) await mostrarAvisoConexion(context);
+      return;
+    }
+    if (!mounted) return;
+    if (r['ok'] == true) {
+      widget.state.applyTotals(r);
+      _redibujar(() {});
+      showGameToast(context, '¡$nombre desbloqueado!');
+      return;
+    }
+    await showGameDialog(
+      context,
+      title: 'No se pudo desbloquear',
+      message: MensajesServidor.de(
+        r['reason'] as String?,
+        r['reason'] == 'no_talentos'
+            ? 'Te faltan $talentos. Gánalos en paradas, misiones y minijuegos.'
+            : 'Intenta de nuevo en un rato.',
+      ),
     );
   }
 }

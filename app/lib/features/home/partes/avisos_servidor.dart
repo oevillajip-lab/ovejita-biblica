@@ -11,6 +11,24 @@ extension _HomeAvisosServidor on _HomeScreenState {
     );
     unawaited(MensajesServidor.cargar(cliente));
     unawaited(_comprobarHora());
+    unawaited(_cargarDesbloqueos());
+  }
+
+  /// Juegos con candado (y el regalo de bienvenida de los nuevos).
+  Future<void> _cargarDesbloqueos() async {
+    final d = JuegosDesbloqueo.instancia;
+    await d.cargar(widget.state.client);
+    if (!mounted) return;
+    // Los candados de la grilla de minijuegos se ponen al día.
+    _redibujar(() {});
+    if (d.regalo > 0) {
+      unawaited(widget.state.loadWallet());
+      showGameToast(
+        context,
+        '¡Regalo de bienvenida: ${d.regalo} ${widget.state.config.economy.coins}!',
+      );
+      d.regalo = 0;
+    }
   }
 
   /// Si la hora del teléfono no coincide con la del servidor, no se juega

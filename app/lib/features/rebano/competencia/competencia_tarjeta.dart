@@ -1,0 +1,261 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/app_scope.dart';
+import '../../../core/errores/errores.dart';
+import '../../../core/servidor/mensajes_servidor.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_style.dart';
+import '../../../core/ui/app_button.dart';
+import '../../../core/ui/game_dialog.dart';
+import '../../bible/bible_repository.dart';
+import '../../bible/lectura_lampara_screen.dart';
+import '../../desafio/insignia.dart';
+import 'crear_competencia_screen.dart';
+
+/// Competencia entre rebaños (dentro de «Mi rebaño»): invitar, aceptar, leer
+/// y ver la tabla. Todo lo decide el servidor.
+class CompetenciaTarjeta extends StatefulWidget {
+  const CompetenciaTarjeta({super.key});
+
+  @override
+  State<CompetenciaTarjeta> createState() => _CompetenciaTarjetaState();
+}
+
+class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
+  Future<Map<String, dynamic>?>? _datos;
+  Map<String, String> _libros = const {};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _datos ??= _cargar();
+  }
+
+  Future<Map<String, dynamic>?> _cargar() async {
+    try {
+      final libros = await BibleRepository().books();
+      _libros = {for (final b in libros) b.id: b.name};
+      if (!mounted) return null;
+      final r = await AppScope.of(context).client
+          .rpc<dynamic>('competencia_ver');
+      return r is Map ? Map<String, dynamic>.from(r) : null;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'competencia.cargar');
+      return null;
+    }
+  }
+
+  void _recargar() {
+    if (mounted) setState(() => _datos = _cargar());
+  }
+
+  String _nombre(String ref) {
+    final p = ref.split(':');
+    return '${_libros[p.first] ?? p.first} ${p.last}';
+  }
+
+  Future<void> _responder(int id, bool aceptar) async {
+    try {
+      final r = await AppScope.of(context).client.rpc<dynamic>(
+        'competencia_responder',
+        params: {'p_id': id, 'p_aceptar': aceptar},
+      );
+      if (r is Map && r['ok'] != true && mounted) {
+        await showGameDialog(
+          context,
+          title: 'No se pudo',
+          message: MensajesServidor.de(
+            r['reason'] as String?,
+            'Intenta de nuevo.',
+          ),
+        );
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'competencia.responder');
+    }
+    _recargar();
+  }
+
+  Future<void> _leer(List<String> capitulos, Set<String> leidos) async {
+    final ref = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (final c in capitulos)
+              ListTile(
+                leading: Icon(
+                  leidos.contains(c)
+                      ? Icons.check_circle
+                      : Icons.menu_book_outlined,
+                  color: leidos.contains(c)
+                      ? PlayfulColors.green
+                      : AppColors.gold,
+                ),
+                title: Text(_nombre(c)),
+                onTap: () => Navigator.pop(context, c),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (ref == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => LecturaLamparaScreen(ref: ref)),
+    );
+    _recargar();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>?>(
+    future: _datos,
+    builder: (context, snap) {
+      final d = snap.data;
+      if (d == null || d['ok'] != true) return const SizedBox.shrink();
+      final e = EstiloDesafio.de(context);
+      final c = d['competencia'] as Map?;
+      final pastor = d['soy_pastor'] == true;
+      return Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.all(14),
+        decoration: e.tarjeta(destacar: c != null),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Competencia entre rebaños', style: e.nombre),
+            if (c == null) ...[
+              Text(
+                pastor
+                    ? 'Desafía a otros rebaños a leer lo mismo. Gana el que más lee.'
+                    : 'Cuando tu pastor acepte o cree una competencia, aparece aquí.',
+                style: e.suave,
+              ),
+              if (pastor) ...[
+                const SizedBox(height: 10),
+                AppButton(
+                  label: 'Desafiar a otros rebaños',
+                  color: PlayfulColors.purple,
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CrearCompetenciaScreen(
+                          opciones: Map<String, dynamic>.from(
+                            d['opciones'] as Map? ?? const {},
+                          ),
+                        ),
+                      ),
+                    );
+                    _recargar();
+                  },
+                ),
+              ],
+            ] else
+              ..._competencia(Map<String, dynamic>.from(c), e, pastor),
+          ],
+        ),
+      );
+    },
+  );
+
+  List<Widget> _competencia(
+    Map<String, dynamic> c,
+    EstiloDesafio e,
+    bool pastor,
+  ) {
+    final estado = '${c['estado']}';
+    final capitulos = [
+      for (final x in (c['capitulos'] as List? ?? const [])) '$x',
+    ];
+    final leidos = {
+      for (final x in (c['mis_leidos'] as List? ?? const [])) '$x',
+    };
+    final desde = DateTime.tryParse('${c['desde']}')?.toLocal();
+    final hasta = DateTime.tryParse('${c['hasta']}')?.toLocal();
+    final rebanos = (c['rebanos'] as List? ?? const []).cast<Map>();
+    return [
+      Text(switch (estado) {
+        'invitando' =>
+          'Empieza ${desde == null ? 'pronto' : _falta(desde)} · '
+              '${capitulos.length} capítulos · equipos de ${c['tamano']}',
+        'en_curso' =>
+          'Termina ${hasta == null ? 'pronto' : _falta(hasta)} · '
+              '${capitulos.length} capítulos',
+        _ => 'Terminó. ¡Mira cómo quedaron!',
+      }, style: e.suave),
+      const SizedBox(height: 8),
+      for (final r in rebanos)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${r['puesto'] != null ? '${r['puesto']}. ' : ''}${r['nombre']}'
+                  '${r['estado'] == 'invitado' ? ' (invitado)' : ''}',
+                  style: TextStyle(
+                    fontWeight: r['es_mio'] == true
+                        ? FontWeight.w900
+                        : FontWeight.w600,
+                    color: e.texto,
+                  ),
+                ),
+              ),
+              Text(
+                '${r['puntos']} pts',
+                style: TextStyle(fontWeight: FontWeight.w800, color: e.texto),
+              ),
+            ],
+          ),
+        ),
+      const SizedBox(height: 8),
+      if (estado == 'invitando' && c['mi_estado'] == 'invitado' && pastor)
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Aceptar',
+                color: PlayfulColors.green,
+                compact: true,
+                onPressed: () => _responder((c['id'] as num).toInt(), true),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: AppButton(
+                label: 'Rechazar',
+                color: PlayfulColors.red,
+                compact: true,
+                onPressed: () => _responder((c['id'] as num).toInt(), false),
+              ),
+            ),
+          ],
+        )
+      else if (estado == 'en_curso' && c['en_equipo'] == true)
+        AppButton(
+          label: 'Leer para mi rebaño (${leidos.length}/${capitulos.length})',
+          color: PlayfulColors.green,
+          onPressed: leidos.length >= capitulos.length
+              ? null
+              : () => _leer(capitulos, leidos),
+        )
+      else if (estado == 'en_curso')
+        Text(
+          'Compiten los ${c['tamano']} que más semillas tienen este mes. ¡Anímalos!',
+          style: e.suave,
+        ),
+    ];
+  }
+}
+
+/// «en 2 d», «en 5 h» o «en 30 min».
+String _falta(DateTime hora) {
+  final m = hora.difference(DateTime.now()).inMinutes;
+  if (m <= 0) return 'ya';
+  if (m < 60) return 'en $m min';
+  if (m < 48 * 60) return 'en ${(m / 60).ceil()} h';
+  return 'en ${(m / 1440).ceil()} d';
+}

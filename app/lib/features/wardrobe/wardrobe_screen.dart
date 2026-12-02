@@ -16,6 +16,7 @@ import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import 'tienda_screen.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
@@ -115,6 +116,25 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 return Column(
                   children: [
                     const GameTopBar(title: 'Armario', showHome: false),
+                    // Tienda: accesorios que se compran con talentos.
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const TiendaScreen(),
+                              ),
+                            );
+                            if (mounted) setState(() {});
+                          },
+                          icon: const Icon(Icons.storefront_outlined),
+                          label: const Text('Tienda'),
+                        ),
+                      ),
+                    ),
                     LayoutBuilder(
                       builder: (context, box) => MascotAvatar(
                         characterId: _character!,

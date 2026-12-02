@@ -154,6 +154,7 @@ extension _RebanoVistas on _RebanoScreenState {
       ),
       // Semillas, reto del día y reto de lectura (necesitan conexión).
       if (!guardada) const RetoSeccion(),
+      if (!guardada) const CompetenciaTarjeta(),
       const SizedBox(height: 10),
       _Tarjeta(
         titulo: '#${r.codigo}',
