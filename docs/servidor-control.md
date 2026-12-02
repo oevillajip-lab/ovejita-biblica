@@ -79,3 +79,27 @@ se agrega su fila.
 - El saludo y los versículos están en el contenido:
   `contenido/recursos/assets/cumple/cumple.json`.
 - Solo le llega al que cumple, una vez por año.
+
+## Economía (app_config `economia`)
+
+Todos los números de premios, topes y recargas, sin compilar:
+
+- `lamparas`: máximo y minutos de recarga.
+- `trivia`: pasos por acierto, racha, espigas por día, respuestas por partida.
+- `paradas`: premios de cada parada y de la final de zona, repeticiones por
+  día y segundos mínimos para cerrar una parada.
+- `minijuegos`: partidas con pasos por día y pasos por estrella (los topes de
+  espigas y talentos siguen en `minigames.caps`).
+- `lectura`: palabras por segundo y mínimo/máximo de segundos por capítulo
+  (el largo sale de la tabla `biblia_capitulos`).
+- `edad`: horas para cambiar de edad sin PIN y días entre cambios.
+- `desafios`: cuánto tiene que jugar el que abandona para que el otro gane la
+  perla, y la tolerancia del tiempo de los minijuegos.
+
+```sql
+update app_config set value = jsonb_set(value, '{lamparas,recarga_min}', '20') where key = 'economia';
+```
+
+Reglas fijas: sin conexión no hay Lámparas, ni maratón, ni multiplicador, y
+los topes del día son los del día en que llega la partida. El multiplicador
+(×N) vale en minijuegos, trivia, ruleta y paradas del mapa.

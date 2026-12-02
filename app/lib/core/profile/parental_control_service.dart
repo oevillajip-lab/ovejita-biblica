@@ -9,14 +9,19 @@ class PinResult {
     this.reason,
     this.attemptsLeft,
     this.lockedUntil,
+    this.libreDesde,
   });
 
   final bool ok;
 
-  /// not_signed_in, invalid_format, already_set, wrong_pin, locked, login_required.
+  /// not_signed_in, invalid_format, already_set, wrong_pin, locked, login_required,
+  /// pin_requerido, espera.
   final String? reason;
   final int? attemptsLeft;
   final DateTime? lockedUntil;
+
+  /// Desde cuándo se puede volver a cambiar la edad (reason = espera).
+  final DateTime? libreDesde;
 
   factory PinResult.fromJson(Map<String, dynamic> json) => PinResult(
     ok: json['ok'] == true,
@@ -25,6 +30,9 @@ class PinResult {
     lockedUntil: json['locked_until'] == null
         ? null
         : DateTime.parse(json['locked_until'] as String),
+    libreDesde: json['libre_desde'] == null
+        ? null
+        : DateTime.parse(json['libre_desde'] as String),
   );
 
   /// Mensaje claro para mostrar.
@@ -38,6 +46,12 @@ class PinResult {
     'invalid_format' => 'El PIN tiene que ser de 4 números.',
     'already_set' => 'Ya hay un PIN creado.',
     'login_required' => 'Para crear un PIN nuevo, cierra sesión y vuelve a entrar. Tienes 10 minutos para hacerlo.',
+    'pin_requerido' => 'Para cambiar la edad, primero un adulto tiene que crear un PIN en Ajustes.',
+    'espera' => switch (libreDesde) {
+      final DateTime d =>
+        'La edad se cambió hace poco. Podrás cambiarla de nuevo el ${d.toLocal().day}/${d.toLocal().month}.',
+      null => 'La edad se cambió hace poco. Vuelve a intentar en unos días.',
+    },
     _ => 'Algo salió mal. Vuelve a intentar.',
   };
 }
