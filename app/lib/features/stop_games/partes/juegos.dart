@@ -326,8 +326,16 @@ extension _ParadaJuegos on _StopGameScreenState {
   }
 
   Future<void> _readBible() async {
-    final repo = BibleRepository();
-    final book = await repo.book(_stop.bookId);
+    var repo = await BibleRepository.elegida(AppScope.of(context).preferences);
+    BibleBook? book;
+    try {
+      book = await repo.book(_stop.bookId);
+    } catch (fallo, pila) {
+      // La elegida todavía no se descargó: la que viene en el juego.
+      Errores.anotar(fallo, pila, 'stop_game_screen.readBible');
+      repo = BibleRepository();
+      book = await repo.book(_stop.bookId);
+    }
     if (book == null || !mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

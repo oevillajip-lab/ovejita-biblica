@@ -81,8 +81,9 @@ def credito(id_):
     crudo = bajar(f'https://ebible.org/{id_}/copyright.htm').decode('utf-8', 'replace')
     cuerpo = re.sub(r'(?is)<(script|style).*?</\1>', ' ', crudo)
     cuerpo = re.sub(r'(?s)<[^>]+>', ' ', cuerpo)
-    cuerpo = html.unescape(re.sub(r'\s+', ' ', cuerpo)).strip()
-    return cuerpo
+    cuerpo = html.unescape(re.sub(r'\s+', ' ', cuerpo)).replace('\ufeff', '')
+    # Sin los botones de navegación de la página.
+    return re.sub(r'\^ < >( \S+)?', ' ', cuerpo).strip()
 
 
 def listar():
@@ -122,10 +123,11 @@ def importar(ids):
         previa = previas.get(carpeta, {})
         nuevas.append({
             'id': carpeta,
+            # Lo que ya se revisó a mano en versiones.json se respeta.
             'nombre': previa.get('nombre') or campo(f, 'title'),
             'sigla': previa.get('sigla') or campo(f, 'shortTitle') or id_.upper(),
-            'licencia': lic,
-            'credito': cred[:1500],
+            'licencia': previa.get('licencia') or lic,
+            'credito': previa.get('credito') or cred[:1500],
             'activa': previa.get('activa', True),
         })
         print(f'LISTA {id_}: {campo(f, "title")} ({lic})')

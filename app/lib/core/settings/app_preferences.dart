@@ -54,6 +54,7 @@ class AppPreferences extends ChangeNotifier {
   // ----- Biblia -----
   static const _kBibleFont = 'pref_biblia_letra';
   static const _kBibleLast = 'pref_biblia_ultimo';
+  static const _kBibleVersion = 'pref_biblia_version';
 
   final Map<String, Object> _cacheOther = {};
 
@@ -77,6 +78,18 @@ class AppPreferences extends ChangeNotifier {
     _cacheOther[_kBibleLast] = v;
     notifyListeners();
     await _prefs?.setString(_kBibleLast, v);
+  }
+
+  /// Versión de la Biblia elegida (id de versiones.json; null = la de
+  /// siempre).
+  String? get bibleVersion =>
+      (_cacheOther[_kBibleVersion] as String?) ??
+      _prefs?.getString(_kBibleVersion);
+
+  Future<void> setBibleVersion(String v) async {
+    _cacheOther[_kBibleVersion] = v;
+    notifyListeners();
+    await _prefs?.setString(_kBibleVersion, v);
   }
 
   // ----- Rango de edad recordado -----
@@ -143,6 +156,7 @@ class AppPreferences extends ChangeNotifier {
       _kVibration,
       _kBibleFont,
       _kBibleLast,
+      _kBibleVersion,
       _kLastAge,
       _kMapDone,
       _kAvisosMensajes,

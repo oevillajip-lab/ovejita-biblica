@@ -43,6 +43,7 @@ import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
+import '../../core/errores/errores.dart';
 
 part 'partes/juegos.dart';
 part 'widgets/pantallas.dart';

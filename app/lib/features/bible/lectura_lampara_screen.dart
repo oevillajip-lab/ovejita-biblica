@@ -12,6 +12,7 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/errores/errores.dart';
 import 'bible_repository.dart';
 import '../../core/sound/sonidos.dart';
 
@@ -26,7 +27,8 @@ class LecturaLamparaScreen extends StatefulWidget {
 }
 
 class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
-  final _repo = BibleRepository();
+  /// La versión que eligió el jugador.
+  BibleRepository _repo = BibleRepository();
   BibleBook? _libro;
   int _capitulo = 1;
   List<BibleVerse>? _versos;
@@ -51,7 +53,16 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
   /// Un capítulo al azar de toda la Biblia que todavía no leyó.
   Future<void> _elegir() async {
     final app = AppScope.of(context);
-    final libros = await _repo.books();
+    _repo = await BibleRepository.elegida(app.preferences);
+    List<BibleBook> libros;
+    try {
+      libros = await _repo.books();
+    } catch (fallo, pila) {
+      // La elegida todavía no se descargó: la que viene en el juego.
+      Errores.anotar(fallo, pila, 'lectura_lampara.elegir');
+      _repo = BibleRepository();
+      libros = await _repo.books();
+    }
     final leidos = app.capitulosLeidos;
     final libres = <(BibleBook, int)>[
       for (final b in libros)

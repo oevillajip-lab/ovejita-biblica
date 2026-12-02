@@ -17,6 +17,7 @@ import 'estudio/estudio_biblia.dart';
 import 'estudio/marca.dart';
 import 'estudio/menu_marca.dart';
 import 'estudio/versiculo_vista.dart';
+import 'elegir_version.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
 /// Cada versículo va en su renglón con el número destacado; al tocarlo se
@@ -42,6 +43,8 @@ class BibleReaderScreen extends StatefulWidget {
 }
 
 class _BibleReaderScreenState extends State<BibleReaderScreen> {
+  /// Versión que se está leyendo (se puede cambiar desde arriba).
+  late BibleRepository _repo = widget.repository;
   late BibleBook _book = widget.book;
   late int _chapter = widget.chapter;
   late Future<List<BibleVerse>> _verses;
@@ -185,6 +188,16 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     );
   }
 
+  /// Otra versión: mismo capítulo (las marcas siguen en su lugar).
+  Future<void> _cambiarVersion() async {
+    final nueva = await elegirVersion(context, _repo.translation);
+    if (nueva == null || !mounted) return;
+    setState(() {
+      _repo = nueva;
+      _load();
+    });
+  }
+
   Future<void> _menuVersiculo(BibleVerse v) => mostrarMenuMarca(
     context,
     libro: _book.id,
@@ -237,7 +250,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   }
 
   void _load({int? versiculo}) {
-    _verses = widget.repository.chapter(_book.id, _chapter);
+    _verses = _repo.chapter(_book.id, _chapter);
     _llaves.clear();
     _destacado = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -254,7 +267,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     var chapter = _chapter + delta;
     var book = _book;
     if (chapter < 1 || chapter > book.chapters) {
-      final books = await widget.repository.books();
+      final books = await _repo.books();
       final i = books.indexWhere((b) => b.id == book.id) + (delta > 0 ? 1 : -1);
       if (i < 0 || i >= books.length) return;
       book = books[i];
@@ -273,11 +286,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
         title: Text(
-          widget.repository.translation.name,
+          _repo.translation.name,
           style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
-          widget.repository.translation.credit,
+          _repo.translation.credit,
           style: const TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
@@ -306,17 +319,23 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
           style: TextStyle(color: e.texto, fontWeight: FontWeight.w800),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Letra más chica',
-            icon: const Icon(Icons.text_decrease),
-            onPressed: () =>
-                prefs.setBibleFontSize((prefs.bibleFontSize - 2).clamp(14, 34)),
+          PopupMenuButton<double>(
+            tooltip: 'Tamaño de letra',
+            icon: const Icon(Icons.text_fields),
+            color: Colors.white,
+            onSelected: (d) =>
+                prefs.setBibleFontSize((prefs.bibleFontSize + d).clamp(14, 34)),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 2, child: Text('Letra más grande')),
+              PopupMenuItem(value: -2, child: Text('Letra más chica')),
+            ],
           ),
-          IconButton(
-            tooltip: 'Letra más grande',
-            icon: const Icon(Icons.text_increase),
-            onPressed: () =>
-                prefs.setBibleFontSize((prefs.bibleFontSize + 2).clamp(14, 34)),
+          TextButton(
+            onPressed: _cambiarVersion,
+            child: Text(
+              _repo.translation.abbreviation,
+              style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+            ),
           ),
           TextButton(
             onPressed: _elegirVersiculo,
@@ -365,6 +384,36 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
         future: _verses,
         builder: (context, snap) {
           final verses = snap.data;
+          if (snap.hasError) {
+            // La versión elegida todavía no se descargó y no hay internet.
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${_repo.translation.name} se descarga una sola vez con '
+                      'internet. Mientras tanto puedes leer la que viene en '
+                      'el juego.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 17, color: e.texto),
+                    ),
+                    const SizedBox(height: 16),
+                    AppButton(
+                      label: 'Leer la ${BibleTranslation.vbl.abbreviation}',
+                      color: PlayfulColors.green,
+                      compact: true,
+                      onPressed: () => setState(() {
+                        _repo = BibleRepository();
+                        _load();
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           if (verses == null) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -414,9 +463,9 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                     GestureDetector(
                       onTap: _showCredit,
                       child: Text(
-                        '${widget.repository.translation.name} '
-                        '(${widget.repository.translation.abbreviation}) · '
-                        'CC BY-SA 4.0',
+                        '${_repo.translation.name} '
+                        '(${_repo.translation.abbreviation}) · '
+                        '${_repo.translation.license}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 11,

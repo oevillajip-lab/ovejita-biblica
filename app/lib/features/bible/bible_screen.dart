@@ -16,6 +16,9 @@ import '../../core/ui/numeros.dart';
 import 'estudio/estudio_biblia.dart';
 import 'estudio/estudio_screen.dart';
 import 'estudio/versiculo_vista.dart';
+import '../../core/ui/diseno.dart';
+import 'elegir_version.dart';
+import 'estudio/estilo_biblia.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -26,8 +29,20 @@ class BibleScreen extends StatefulWidget {
 }
 
 class _BibleScreenState extends State<BibleScreen> {
-  final _repo = BibleRepository();
-  late final Future<List<BibleBook>> _books = _repo.books();
+  /// La versión elegida (mientras se lee el contenido, la de la app).
+  BibleRepository _repo = BibleRepository();
+  late Future<List<BibleBook>> _books = _repo.books();
+
+  void _usar(BibleRepository repo) => setState(() {
+    _repo = repo;
+    _books = repo.books();
+  });
+
+  Future<void> _cambiarVersion() async {
+    final nueva = await elegirVersion(context, _repo.translation);
+    if (nueva != null && mounted) _usar(nueva);
+  }
+
   bool _newTestament = false;
 
   // En la Biblia suena la música de las historias; al salir vuelve la de
@@ -36,8 +51,13 @@ class _BibleScreenState extends State<BibleScreen> {
   void initState() {
     super.initState();
     unawaited(Musica.instance.entrar('historia'));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(prepararEstudio(context));
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      unawaited(prepararEstudio(context));
+      final repo = await BibleRepository.elegida(
+        AppScope.of(context).preferences,
+      );
+      if (mounted && repo.translation.id != _repo.translation.id) _usar(repo);
     });
   }
 
@@ -177,6 +197,13 @@ class _BibleScreenState extends State<BibleScreen> {
                   future: _books,
                   builder: (context, snap) {
                     final books = snap.data;
+                    if (snap.hasError && !_repo.translation.bundled) {
+                      // La elegida todavía no se descargó y no hay
+                      // internet: mientras tanto, la que viene en la app.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _usar(BibleRepository());
+                      });
+                    }
                     if (books == null) {
                       return const Center(child: CircularProgressIndicator());
                     }
@@ -208,6 +235,11 @@ class _BibleScreenState extends State<BibleScreen> {
                               ),
                               const SizedBox(height: 14),
                             ],
+                            _BotonVersion(
+                              version: _repo.translation,
+                              onTap: _cambiarVersion,
+                            ),
+                            const SizedBox(height: 14),
                             // Mi estudio: lo marcado con colores,
                             // favoritos y notas.
                             ListenableBuilder(
@@ -377,6 +409,52 @@ class _TestamentSwitch extends StatelessWidget {
           tab('Antiguo Testamento', false),
           tab('Nuevo Testamento', true),
         ],
+      ),
+    );
+  }
+}
+
+/// «Versión: Nueva Biblia Viva (NBV)» — al tocarlo se elige otra.
+class _BotonVersion extends StatelessWidget {
+  const _BotonVersion({required this.version, required this.onTap});
+
+  final BibleTranslation version;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloBiblia.de(context);
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        side: BorderSide(color: e.borde, width: e.anchoBorde),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextoUnaLinea(
+                  'Versión: ${version.name} (${version.abbreviation})',
+                  estilo: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: e.texto,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Cambiar',
+                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

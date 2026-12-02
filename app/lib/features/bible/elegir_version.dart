@@ -1,0 +1,199 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/errores/errores.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/ui/diseno.dart';
+import '../../core/ui/game_dialog.dart';
+import 'bible_repository.dart';
+import 'estudio/estilo_biblia.dart';
+
+/// Elegir la versión de la Biblia. Devuelve el repositorio de la versión
+/// nueva (ya probada: se pudo abrir), o null si no cambió.
+///
+/// Las marcas, notas y capítulos leídos valen para todas las versiones:
+/// se guardan por libro, capítulo y versículo.
+Future<BibleRepository?> elegirVersion(
+  BuildContext context,
+  BibleTranslation actual,
+) async {
+  VersionesBiblia versiones;
+  try {
+    versiones = await VersionesBiblia.cargar();
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_version.cargar');
+    versiones = VersionesBiblia.respaldo;
+  }
+  if (!context.mounted) return null;
+  final elegida = await showModalBottomSheet<BibleTranslation>(
+    context: context,
+    backgroundColor: Colors.white,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (_) => _Lista(versiones: versiones.lista, actual: actual),
+  );
+  if (elegida == null || elegida.id == actual.id || !context.mounted) {
+    return null;
+  }
+  final app = AppScope.of(context);
+  final repo = BibleRepository(translation: elegida);
+  try {
+    // Se prueba abrirla: si todavía no se bajó y no hay internet, no se
+    // cambia.
+    await repo.books();
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_version.abrir');
+    if (context.mounted) {
+      await showGameDialog(
+        context,
+        title: 'Falta descargarla',
+        message:
+            '${elegida.name} se descarga una sola vez con internet. Conéctate '
+            'y vuelve a elegirla; después se lee sin conexión.',
+      );
+    }
+    return null;
+  }
+  await app.preferences.setBibleVersion(elegida.id);
+  // Así se baja entera para leer sin conexión.
+  return BibleRepository.elegida(app.preferences);
+}
+
+class _Lista extends StatelessWidget {
+  const _Lista({required this.versiones, required this.actual});
+
+  final List<BibleTranslation> versiones;
+  final BibleTranslation actual;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloBiblia.de(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+              child: Text('Versión de la Biblia', style: e.titulo),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Text(
+                'Todas son libres. Tus marcas, notas y capítulos leídos '
+                'valen para cualquiera.',
+                style: e.suave,
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [
+                  for (final t in versiones)
+                    _Fila(
+                      version: t,
+                      elegida: t.id == actual.id,
+                      e: e,
+                      onTap: () => Navigator.pop(context, t),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Fila extends StatelessWidget {
+  const _Fila({
+    required this.version,
+    required this.elegida,
+    required this.e,
+    required this.onTap,
+  });
+
+  final BibleTranslation version;
+  final bool elegida;
+  final EstiloBiblia e;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      color: elegida ? Color.lerp(e.acento, Colors.white, 0.82) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        side: BorderSide(
+          color: elegida ? e.acento : e.borde,
+          width: elegida ? e.anchoBorde + 1 : e.anchoBorde,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            children: [
+              Container(
+                width: 58,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: elegida ? e.acento : Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: e.borde, width: e.anchoBorde),
+                ),
+                child: TextoUnaLinea(
+                  version.abbreviation,
+                  estilo: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: elegida ? Diseno.textoSobre(e.acento) : e.texto,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextoUnaLinea(
+                      version.name,
+                      estilo: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: e.texto,
+                      ),
+                    ),
+                    Text(
+                      elegida
+                          ? '${version.license} · la que estás leyendo'
+                          : version.license,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
