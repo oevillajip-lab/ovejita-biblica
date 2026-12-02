@@ -274,11 +274,43 @@ class Recursos extends ChangeNotifier {
       if (esRemoto(clave)) {
         final f = await obtener(clave);
         if (f != null) return f.readAsBytes();
+        final pre = await _precargado(clave, bundle);
+        if (pre != null) return pre;
         throw StateError('Recurso sin descargar: $clave');
       }
+      // Sin la lista del servidor todavía (primera vez sin conexión): lo que
+      // trae el APK.
+      final pre = await _precargado(clave, bundle);
+      if (pre != null) return pre;
     }
     final data = await (bundle ?? rootBundle).load(clave);
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  }
+
+  /// Textos del contenido que trae el APK (assets/precarga/precarga.json,
+  /// lo arma scripts/precarga.py al compilar).
+  Future<Map<String, String>>? _precarga;
+
+  Future<Uint8List?> _precargado(String clave, AssetBundle? bundle) async {
+    final mapa = await (_precarga ??= _leerPrecarga(bundle));
+    final texto = mapa[clave];
+    return texto == null ? null : Uint8List.fromList(utf8.encode(texto));
+  }
+
+  static Future<Map<String, String>> _leerPrecarga(AssetBundle? bundle) async {
+    try {
+      final j = jsonDecode(
+        await (bundle ?? rootBundle).loadString(
+          'assets/precarga/precarga.json',
+        ),
+      );
+      return j is Map
+          ? {for (final e in j.entries) '${e.key}': '${e.value}'}
+          : const {};
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'recursos.precarga');
+      return const {};
+    }
   }
 
   /// Texto de una ruta (por ejemplo un JSON de armado).

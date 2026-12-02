@@ -271,14 +271,24 @@ extension _JugadoresVistas on _PlayersScreenState {
     } else {
       switch (p.friend) {
         case 'none':
-          action = _action('Agregar', PlayfulColors.blue, () => _request(p));
+          final espera = _esperas[p.pid];
+          action = espera != null && espera.isAfter(DateTime.now())
+              ? _action('Agregar ${_falta(espera)}', PlayfulColors.blue, null)
+              : _action('Agregar', PlayfulColors.blue, () => _request(p));
         case 'sent':
-          action = const Text(
-            'Enviada',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-            ),
+          action = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Solicitud enviada',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              _action('Cancelar', Colors.white, () => _cancelarSolicitud(p)),
+            ],
           );
         case 'received':
           action = Column(
@@ -414,10 +424,24 @@ extension _JugadoresVistas on _PlayersScreenState {
     ),
   );
 
+  /// «en 5 h» o «en 30 min» hasta [hora].
+  String _falta(DateTime hora) {
+    final m = hora.difference(DateTime.now()).inMinutes;
+    return m < 60 ? 'en ${m.clamp(1, 59)} min' : 'en ${(m / 60).ceil()} h';
+  }
+
   /// Desafiar: apagado mientras hay un desafío abierto con ese amigo o si
   /// hace poco jugaron (dice cuándo se puede de nuevo). Si me desafió y ya
   /// jugamos, «Revancha · 23:59».
   Widget _botonDesafiar(_Player p) {
+    // Sin conexión no se desafía: el botón queda gris y explica por qué.
+    if (AppScope.of(context).offline) {
+      return _action(
+        'Desafiar',
+        Colors.grey.shade400,
+        () => unawaited(conConexionParaDesafiar(context)),
+      );
+    }
     final estado = _desafiosCon[p.pid];
     if (estado == null) {
       return _action('Desafiar', PlayfulColors.orange, () => _challenge(p));

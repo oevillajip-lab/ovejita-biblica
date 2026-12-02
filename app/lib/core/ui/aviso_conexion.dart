@@ -7,6 +7,7 @@ import '../resources/recursos.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'game_dialog.dart';
+import '../servidor/mensajes_servidor.dart';
 
 /// Dibujo de "sin conexión": nube tachada en un círculo suave. Usa solo lo
 /// que trae el APK, así se ve aunque no haya nada descargado.
@@ -47,6 +48,20 @@ Future<void> mostrarAvisoConexion(
   message: mensaje,
   picture: const SinConexionDibujo(),
 );
+
+/// Desafiar pide conexión: sin internet avisa y devuelve false (el servidor
+/// tampoco acepta un desafío que no llegue en el momento).
+Future<bool> conConexionParaDesafiar(BuildContext context) async {
+  if (!(AppScope.maybeOf(context)?.offline ?? false)) return true;
+  await mostrarAvisoConexion(
+    context,
+    mensaje: MensajesServidor.de(
+      'sin_conexion_desafio',
+      'Necesitas conexión a internet para desafiar.',
+    ),
+  );
+  return false;
+}
 
 /// Antes de abrir algo: se fija que estén en el teléfono todos sus recursos
 /// ([claves]; si no se dan, todo lo básico del juego). Si falta algo y hay

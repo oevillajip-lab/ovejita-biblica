@@ -80,8 +80,17 @@ class _Player {
 }
 
 class _Data {
-  const _Data(this.players, {this.guardada = false, this.desafios = const {}});
+  const _Data(
+    this.players, {
+    this.guardada = false,
+    this.desafios = const {},
+    this.esperas = const {},
+  });
   final List<_Player> players;
+
+  /// A quién no le puedo volver a pedir amistad todavía (me rechazó): hasta
+  /// cuándo.
+  final Map<String, DateTime> esperas;
 
   /// Con quién hay un desafío abierto o recién jugado: ahí el botón
   /// Desafiar queda apagado.

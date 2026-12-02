@@ -20,6 +20,7 @@ import '../rebano/mensajes.dart';
 import '../rebano/rebano_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/servidor/mensajes_servidor.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
@@ -161,6 +162,31 @@ class _AvisosScreenState extends State<AvisosScreen> {
       setState(() => a.leido = true);
     }
     if (!mounted) return;
+    // Una invitación o solicitud cancelada ya no lleva a ningún lado.
+    if (a.tipo == 'rebano_invitacion' || a.tipo == 'amistad') {
+      bool vigente;
+      try {
+        vigente =
+            await AppScope.of(context).client
+                .rpc<dynamic>('aviso_vigente', params: {'p_id': a.id}) ==
+            true;
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'avisos_screen.vigente');
+        vigente = true;
+      }
+      if (!mounted) return;
+      if (!vigente) {
+        await showGameDialog(
+          context,
+          title: 'Ya no está disponible',
+          message: MensajesServidor.de(
+            'aviso_vencido',
+            'Esta invitación ya no está disponible.',
+          ),
+        );
+        return;
+      }
+    }
     final Widget? destino = switch (a.tipo) {
       'rebano_invitacion' || 'rebano_solicitud' => const RebanoScreen(),
       'mensaje_rebano' => const MensajesScreen(rebano: true),

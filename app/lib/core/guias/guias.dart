@@ -16,6 +16,8 @@ class PasoGuia {
     required this.imagenes,
     required this.gesto,
     required this.version,
+    this.boton,
+    this.accion,
   });
 
   final String titulo;
@@ -32,6 +34,13 @@ class PasoGuia {
   /// Subirla hace que la ayuda vuelva a salir una vez.
   final int version;
 
+  /// Texto del botón de esta página (si no, Siguiente / ¡Listo!).
+  final String? boton;
+
+  /// A dónde lleva el botón: biblia, mapa, trivia, minijuegos, misiones,
+  /// desafios, rebano, jugadores, comer (las ventanas del servidor).
+  final String? accion;
+
   String textoPara({required bool ninos}) =>
       ninos ? (textoNinos ?? texto) : texto;
 
@@ -42,6 +51,8 @@ class PasoGuia {
     imagenes: [for (final i in (j['imagenes'] as List?) ?? const []) '$i'],
     gesto: (j['gesto'] as String?) ?? 'happy',
     version: (j['version'] as num?)?.toInt() ?? 1,
+    boton: j['boton'] as String?,
+    accion: j['accion'] as String?,
   );
 }
 

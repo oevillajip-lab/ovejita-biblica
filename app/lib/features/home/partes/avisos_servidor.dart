@@ -10,24 +10,136 @@ extension _HomeAvisosServidor on _HomeScreenState {
       EventosServidor.instancia.cargar(cliente).then((_) => _guiasQueSeAbren()),
     );
     unawaited(MensajesServidor.cargar(cliente));
+    unawaited(_comprobarHora());
   }
 
-  /// Avisos con «abrir»: su guía sale sola, una vez (después el aviso se
-  /// cierra en el servidor).
+  /// Si la hora del teléfono no coincide con la del servidor, no se juega
+  /// hasta corregirla.
+  Future<void> _comprobarHora() async {
+    if (_horaMal) return;
+    final bien = await RelojServidor.horaCorrecta(widget.state.client);
+    if (bien || !mounted || _horaMal) return;
+    _horaMal = true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const HoraIncorrectaScreen()),
+    );
+    _horaMal = false;
+  }
+
+  /// Avisos con «abrir»: su ventana sale sola, una vez (después el aviso
+  /// se cierra en el servidor; si trae regalo, cuando ya se cobró).
   Future<void> _guiasQueSeAbren() async {
     final ev = EventosServidor.instancia;
-    for (final a in ev.anuncios.where((a) => a.abrir && a.guia != null)) {
+    for (final a in ev.anuncios.where((a) => a.abrir && a.tieneVentana)) {
       if (!mounted || !_avisosAbiertos.add(a.id)) continue;
-      await _verGuia(a.guia!);
-      await ev.cerrarAnuncio(widget.state.client, a.id);
+      final cobrado = await _abrirVentana(a);
+      if (a.regalo == null || cobrado) {
+        await ev.cerrarAnuncio(widget.state.client, a.id);
+      }
     }
   }
 
-  Future<void> _verGuia(String nombre) async {
-    await Guias.cargar();
-    final pasos = Guias.guia(nombre);
-    if (pasos == null || !mounted) return;
-    await mostrarGuia(context, pasos);
+  /// La tarjeta: abre su ventana; si el regalo quedó cobrado, se cierra.
+  Future<void> _verAviso(Anuncio a) async {
+    final cobrado = await _abrirVentana(a);
+    if (a.regalo != null && cobrado && !a.cobrado && mounted) {
+      await EventosServidor.instancia.cerrarAnuncio(widget.state.client, a.id);
+    }
+  }
+
+  /// Abre la ventana de un aviso: sus páginas o la guía que nombra, con el
+  /// regalo si lo trae. Devuelve si el regalo quedó cobrado.
+  Future<bool> _abrirVentana(Anuncio a) async {
+    var pasos = a.pasos;
+    final guia = a.guia;
+    if (pasos.isEmpty && guia != null) {
+      await Guias.cargar();
+      pasos = Guias.guia(guia) ?? const [];
+    }
+    if (pasos.isEmpty) {
+      pasos = [
+        PasoGuia(
+          titulo: a.titulo,
+          texto: a.texto,
+          textoNinos: null,
+          imagenes: const [],
+          gesto: 'celebrating',
+          version: 1,
+        ),
+      ];
+    }
+    if (!mounted) return false;
+    final conRegalo = a.regalo != null && !a.cobrado;
+    var cobrado = a.cobrado;
+    final accion = await mostrarGuia(
+      context,
+      pasos,
+      regalo: conRegalo,
+      cobrar: () async {
+        final r = await EventosServidor.instancia.cobrarRegalo(
+          widget.state.client,
+          a.id,
+        );
+        if (r == null) return null;
+        if (r['ok'] == true || r['reason'] == 'ya_cobrado') cobrado = true;
+        if (r['ok'] != true) {
+          return r['reason'] == 'ya_cobrado'
+              ? 'Este regalo ya lo recibiste.'
+              : 'Este regalo ya no está disponible.';
+        }
+        widget.state.applyTotals(r);
+        return _textoRegalo(
+          Map<String, dynamic>.from(r['regalo'] as Map? ?? const {}),
+        );
+      },
+    );
+    if (accion != null && mounted) await _irA(accion);
+    return cobrado;
+  }
+
+  /// «¡Recibiste 10 talentos y 1 lámpara!»
+  String _textoRegalo(Map<String, dynamic> g) {
+    String cosa(String clave, String uno, String varios) {
+      final n = (g[clave] as num?)?.toInt() ?? 0;
+      return n <= 0 ? '' : '$n ${n == 1 ? uno : varios}';
+    }
+
+    final partes = [
+      cosa('talentos', 'talento', 'talentos'),
+      cosa('espigas', 'espiga', 'espigas'),
+      cosa('lamparas', 'lámpara', 'lámparas'),
+    ].where((p) => p.isNotEmpty).toList();
+    if (partes.isEmpty) return '¡Listo!';
+    final lista = partes.length == 1
+        ? partes.first
+        : '${partes.sublist(0, partes.length - 1).join(', ')} y ${partes.last}';
+    return '¡Recibiste $lista!';
+  }
+
+  /// Lleva a un lugar del juego (botones de las ventanas del servidor).
+  Future<void> _irA(String accion) async {
+    switch (accion) {
+      case 'comer':
+        await _feed();
+      case 'biblia':
+        await _open(const LecturaLamparaScreen(), recursos: false);
+      case 'mapa':
+        await _open(const WorldMapScreen());
+      case 'minijuegos':
+        await _irAMinijuegos();
+      case 'trivia':
+        await _abrirTrivia();
+      case 'ruleta':
+        await _open(const RouletteScreen(), conexion: true);
+      case 'misiones':
+        await _abrirMisiones();
+      case 'desafios':
+        await _open(const DesafiosScreen(), recursos: false);
+      case 'rebano':
+        await _open(const RebanoScreen(), recursos: false);
+      case 'jugadores':
+        await _open(const PlayersScreen(), recursos: false);
+    }
   }
 
   Widget _avisosServidor() => ListenableBuilder(
@@ -40,8 +152,12 @@ extension _HomeAvisosServidor on _HomeScreenState {
             titulo: a.titulo,
             texto: a.texto,
             imagen: a.imagen,
-            boton: a.guia == null ? null : 'Ver guía',
-            onBoton: a.guia == null ? null : () => unawaited(_verGuia(a.guia!)),
+            boton: !a.tieneVentana && a.regalo == null
+                ? null
+                : (a.regalo != null && !a.cobrado ? 'Recibir regalo' : 'Ver'),
+            onBoton: !a.tieneVentana && a.regalo == null
+                ? null
+                : () => unawaited(_verAviso(a)),
             onCerrar: () =>
                 unawaited(ev.cerrarAnuncio(widget.state.client, a.id)),
           ),

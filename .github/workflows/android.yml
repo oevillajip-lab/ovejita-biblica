@@ -89,6 +89,9 @@ jobs:
             echo "Sin GOOGLE_SERVICES_JSON: se compila sin notificaciones."
           fi
 
+      - name: Precarga del contenido
+        run: python3 ../scripts/precarga.py
+
       - name: Compilar APK
         env:
           ANDROID_SIGNING_SEED: ${{ secrets.ANDROID_SIGNING_SEED }}

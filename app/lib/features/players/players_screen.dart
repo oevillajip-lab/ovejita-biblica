@@ -24,6 +24,7 @@ import '../rebano/mensajes.dart';
 import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/servidor/mensajes_servidor.dart';
 
 part 'partes/acciones.dart';
 part 'partes/modelos.dart';
@@ -51,6 +52,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   /// Desafíos abiertos o recientes con cada amigo (de la última carga).
   Map<String, EstadoDesafio> _desafiosCon = const {};
+
+  /// A quién no le puedo volver a pedir amistad todavía (me rechazó).
+  Map<String, DateTime> _esperas = const {};
   final _busy = <String>{};
 
   /// Pestaña elegida: 0 = Amigos, 1 = Jugadores.
@@ -78,8 +82,27 @@ class _PlayersScreenState extends State<PlayersScreen> {
   String _buscado = '';
   bool _buscando = false;
 
+  /// Las etiquetas «En 5 h» se actualizan solas.
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    DesafioRepository.cambios.addListener(_alCambiarDesafios);
+    _reloj = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Un desafío cambió (en esta u otra pantalla): los botones se ponen al día.
+  void _alCambiarDesafios() {
+    if (mounted) unawaited(_reload());
+  }
+
   @override
   void dispose() {
+    DesafioRepository.cambios.removeListener(_alCambiarDesafios);
+    _reloj?.cancel();
     _buscar.dispose();
     super.dispose();
   }
@@ -157,6 +180,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                           .length;
                       _orden = [...requests, ...friends, ...others];
                       _desafiosCon = data.desafios;
+                      _esperas = {...data.esperas, ..._esperas};
                       return Column(
                         children: [
                           _tabs(friends.length, others.length),

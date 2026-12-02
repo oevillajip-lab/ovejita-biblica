@@ -393,18 +393,28 @@ Future<void> escribirCorreo(
 Future<void> abrirWeb(BuildContext context) async {
   final info = await _cargarInfo();
   final web = info?['web'];
-  final url = web is String && web.startsWith('https://')
-      ? web
-      : 'https://oevillajip-lab.github.io/ovejita-actualizaciones/';
+  if (!context.mounted) return;
+  await abrirEnlace(
+    context,
+    web is String && web.startsWith('https://')
+        ? web
+        : 'https://oevillajip-lab.github.io/ovejita-actualizaciones/',
+  );
+}
+
+/// Abre un enlace (solo https) en el navegador.
+Future<void> abrirEnlace(BuildContext context, String url) async {
   var abrio = false;
-  try {
-    abrio = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-  } catch (fallo, pila) {
-    Errores.anotar(fallo, pila, 'info_screen.abrirWeb');
-    abrio = false;
+  if (url.startsWith('https://')) {
+    try {
+      abrio = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'info_screen.abrirEnlace');
+      abrio = false;
+    }
   }
   if (!abrio && context.mounted) {
     showGameToast(context, 'No se pudo abrir la página. Prueba más tarde.');

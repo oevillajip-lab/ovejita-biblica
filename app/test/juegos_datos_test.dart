@@ -91,4 +91,51 @@ void main() {
       }
     }
   });
+
+  test('la precarga del APK lista archivos de contenido que existen', () {
+    final lineas = File('../contenido/precarga.txt').readAsLinesSync();
+    final claves = [
+      for (final l in lineas)
+        if (l.trim().isNotEmpty && !l.trim().startsWith('#')) l.trim(),
+    ];
+    expect(claves, contains('assets/ajustes/ajustes.json'));
+    for (final c in claves) {
+      final f = File('../contenido/recursos/$c');
+      expect(f.existsSync(), isTrue, reason: c);
+      expect(
+        () => jsonDecode(f.readAsStringSync()),
+        returnsNormally,
+        reason: c,
+      );
+    }
+  });
+
+  test('Ajustes: cada botón abre algo que el juego sabe abrir', () {
+    final j = jsonDecode(
+      File('../contenido/recursos/assets/ajustes/ajustes.json')
+          .readAsStringSync(),
+    ) as Map;
+    final info = jsonDecode(
+      File('../contenido/recursos/assets/info/info.json').readAsStringSync(),
+    ) as Map;
+    final secciones = (info['secciones'] as Map).keys.toSet();
+    const fijos = {
+      'guia',
+      'ayudas',
+      'info',
+      'web',
+      'correo',
+      'problema',
+      'calificar',
+    };
+    for (final i in ((j['sobre_el_juego'] as Map)['items'] as List)) {
+      final abre = '${(i as Map)['abre']}';
+      final ok =
+          fijos.contains(abre) ||
+          (abre.startsWith('texto:') &&
+              secciones.contains(abre.substring(6))) ||
+          abre.startsWith('enlace:https://');
+      expect(ok, isTrue, reason: abre);
+    }
+  });
 }

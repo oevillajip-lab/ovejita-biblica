@@ -1,0 +1,19 @@
+# Archivos de contenido que el APK trae ya puestos (textos y armados en
+# JSON). Así el juego abre y funciona aunque la primera vez no haya
+# conexión; después el servidor los actualiza solos si cambian.
+# Una ruta por línea, relativa a contenido/recursos/.
+assets/guias/guias.json
+assets/info/info.json
+assets/ajustes/ajustes.json
+assets/juegos/juegos.json
+assets/cumple/cumple.json
+assets/biblia/versiones.json
+assets/biblia/marcadores.json
+assets/mapa/mapa.json
+assets/characters/reacciones.json
+assets/characters/emociones.json
+assets/personajes/personajes.json
+assets/escenas/escenas.json
+assets/album/album.json
+assets/album/fichas.json
+assets/sonidos/sonidos.json

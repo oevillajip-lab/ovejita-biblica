@@ -16,11 +16,10 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/pin_field.dart';
 import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
-import '../info/info_screen.dart';
 import 'borrar_cuenta_ventana.dart';
+import 'widgets/sobre_el_juego.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
-import '../guia/guia_completa_screen.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -362,76 +361,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             const Divider(height: 32),
-            const _SectionTitle('Sobre el juego'),
-            _Enlace(
-              icon: Icons.menu_book_outlined,
-              title: 'Ver guía completa',
-              abrir: const GuiaCompletaScreen(),
-            ),
-            ListTile(
-              leading: const Icon(Icons.replay, color: AppColors.gold),
-              title: const Text('Volver a ver las ayudas'),
-              subtitle: const Text(
-                'La ventanita de cada lugar sale otra vez la próxima vez que entres.',
-              ),
-              onTap: _reiniciarAyudas,
-            ),
-            _Enlace(
-              icon: Icons.info_outline,
-              title: 'Información',
-              abrir: const InfoScreen(),
-            ),
-            _Enlace(
-              icon: Icons.family_restroom,
-              title: 'Para padres',
-              abrir: const TextoScreen(
-                seccion: 'padres',
-                titulo: 'Para padres',
-              ),
-            ),
-            _Enlace(
-              icon: Icons.privacy_tip_outlined,
-              title: 'Política de privacidad',
-              abrir: const TextoScreen(
-                seccion: 'privacidad',
-                titulo: 'Privacidad',
-              ),
-            ),
-            _Enlace(
-              icon: Icons.gavel_outlined,
-              title: 'Términos de uso',
-              abrir: const TextoScreen(seccion: 'terminos', titulo: 'Términos'),
-            ),
-            _Enlace(
-              icon: Icons.favorite_outline,
-              title: 'Créditos',
-              abrir: const TextoScreen(seccion: 'creditos', titulo: 'Créditos'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.language, color: AppColors.gold),
-              title: const Text('Página web'),
-              trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => abrirWeb(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.mail_outline, color: AppColors.gold),
-              title: const Text('Contacto'),
-              trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => escribirCorreo(context),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.bug_report_outlined,
-                color: AppColors.gold,
-              ),
-              title: const Text('Reportar un problema'),
-              onTap: () => reportarProblema(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.star_outline, color: AppColors.gold),
-              title: const Text('Calificar el juego'),
-              subtitle: const Text('Próximamente en la Play Store'),
-              onTap: () => calificarJuego(context),
+            SobreElJuego(
+              titulo: (t) => _SectionTitle(t),
+              onReiniciarAyudas: _reiniciarAyudas,
             ),
             const Divider(height: 32),
             const _SectionTitle('Actualizaciones'),
@@ -490,23 +422,6 @@ class _SectionTitle extends StatelessWidget {
 }
 
 /// Fila que abre otra pantalla.
-class _Enlace extends StatelessWidget {
-  const _Enlace({required this.icon, required this.title, required this.abrir});
-
-  final IconData icon;
-  final String title;
-  final Widget abrir;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, color: AppColors.gold),
-    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-    onTap: () =>
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => abrir)),
-  );
-}
-
 class _Toggle extends StatelessWidget {
   const _Toggle({
     required this.icon,

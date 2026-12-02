@@ -53,22 +53,34 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
 /// Ventanita de ayuda o guía: la ovejita, el título, la explicación y los
 /// dibujos. Con una página, «¡Entendido!»; con varias, Siguiente, Anterior
 /// y Saltar. Con el diseño de niños o de mayores.
-Future<void> mostrarGuia(BuildContext context, List<PasoGuia> pasos) {
+///
+/// Las ventanas del servidor pueden traer un [regalo] (se cobra en la última
+/// página con [cobrar], que devuelve el mensaje para mostrar) y botones que
+/// llevan a un lugar: entonces devuelve esa acción.
+Future<String?> mostrarGuia(
+  BuildContext context,
+  List<PasoGuia> pasos, {
+  bool regalo = false,
+  Future<String?> Function()? cobrar,
+}) {
   if (pasos.isEmpty) return Future.value();
-  return showDialog<void>(
+  return showDialog<String>(
     context: context,
+    barrierDismissible: !regalo,
     builder: (context) => Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
-      child: _GuiaVentana(pasos: pasos),
+      child: _GuiaVentana(pasos: pasos, regalo: regalo, cobrar: cobrar),
     ),
   );
 }
 
 class _GuiaVentana extends StatefulWidget {
-  const _GuiaVentana({required this.pasos});
+  const _GuiaVentana({required this.pasos, this.regalo = false, this.cobrar});
 
   final List<PasoGuia> pasos;
+  final bool regalo;
+  final Future<String?> Function()? cobrar;
 
   @override
   State<_GuiaVentana> createState() => _GuiaVentanaState();
@@ -77,77 +89,131 @@ class _GuiaVentana extends StatefulWidget {
 class _GuiaVentanaState extends State<_GuiaVentana> {
   int _i = 0;
 
+  /// Mensaje del regalo ya cobrado (o del intento fallido).
+  String? _mensaje;
+  bool _cobrando = false;
+
+  Future<void> _recibir() async {
+    final cobrar = widget.cobrar;
+    if (cobrar == null || _cobrando) return;
+    setState(() => _cobrando = true);
+    final m = await cobrar();
+    if (!mounted) return;
+    setState(() {
+      _cobrando = false;
+      _mensaje = m ?? 'No se pudo recibir el regalo. Revisa tu conexión.';
+    });
+  }
+
+  /// El botón principal de la página: el de la página (con su acción), el
+  /// del regalo en la última, o Siguiente / ¡Listo!.
+  Widget _botonPrincipal(
+    PasoGuia paso, {
+    required bool ultimo,
+    required int n,
+  }) {
+    if (ultimo && widget.regalo && _mensaje == null) {
+      return AppButton(
+        label: _cobrando ? 'Recibiendo…' : '¡Recibir regalo!',
+        color: PlayfulColors.green,
+        compact: n > 1,
+        onPressed: _cobrando ? null : _recibir,
+      );
+    }
+    final accion = paso.accion;
+    return AppButton(
+      label:
+          paso.boton ??
+          (n == 1 ? '¡Entendido!' : (ultimo ? '¡Listo!' : 'Siguiente')),
+      color: n == 1 ? PlayfulColors.green : PlayfulColors.yellow,
+      compact: n > 1,
+      onPressed: () {
+        if (accion != null) {
+          Navigator.of(context).pop(accion);
+        } else if (ultimo) {
+          Navigator.of(context).pop();
+        } else {
+          setState(() => _i++);
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
     final n = widget.pasos.length;
     final ultimo = _i == n - 1;
+    final paso = widget.pasos[_i];
+    final mensaje = ultimo ? _mensaje : null;
     return SingleChildScrollView(
       child: VistaPasoGuia(
-        paso: widget.pasos[_i],
-        pie: n == 1
-            ? AppButton(
-                label: '¡Entendido!',
-                color: PlayfulColors.green,
-                onPressed: () => Navigator.of(context).pop(),
-              )
-            : Column(
+        paso: paso,
+        pie: Column(
+          children: [
+            if (mensaje != null) ...[
+              Text(
+                mensaje,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  color: e.texto,
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (n > 1) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var j = 0; j < n; j++)
-                        Container(
-                          margin: const EdgeInsets.all(3),
-                          width: j == _i ? 20 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: j == _i ? e.acento : e.borde,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Visibility.maintain(
-                          visible: _i > 0,
-                          child: AppButton(
-                            label: 'Anterior',
-                            color: Colors.white,
-                            compact: true,
-                            onPressed: () => setState(() => _i--),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: AppButton(
-                          label: ultimo ? '¡Listo!' : 'Siguiente',
-                          color: PlayfulColors.yellow,
-                          compact: true,
-                          onPressed: () => ultimo
-                              ? Navigator.of(context).pop()
-                              : setState(() => _i++),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (!ultimo)
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        'Saltar',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: e.texto,
-                        ),
+                  for (var j = 0; j < n; j++)
+                    Container(
+                      margin: const EdgeInsets.all(3),
+                      width: j == _i ? 20 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: j == _i ? e.acento : e.borde,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Visibility.maintain(
+                      visible: _i > 0,
+                      child: AppButton(
+                        label: 'Anterior',
+                        color: Colors.white,
+                        compact: true,
+                        onPressed: () => setState(() => _i--),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _botonPrincipal(paso, ultimo: ultimo, n: n),
+                  ),
+                ],
+              ),
+              if (!ultimo)
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Saltar',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: e.texto,
+                    ),
+                  ),
+                ),
+            ] else
+              _botonPrincipal(paso, ultimo: true, n: 1),
+          ],
+        ),
       ),
     );
   }

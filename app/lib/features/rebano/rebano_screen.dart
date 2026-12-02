@@ -57,6 +57,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
           'No hay ningún rebaño con ese código en tu grupo de edad.',
         'other_group' => 'Solo puedes invitar a jugadores de tu grupo de edad.',
         'ya_invitado' => 'Ya lo invitaste: falta que responda.',
+        'rechazo' =>
+          'No aceptó tu invitación. Podrás volver a invitarlo más tarde.',
+        'limite_dia' => 'Ya mandaste muchas invitaciones hoy. Vuelve mañana.',
         _ => 'No se pudo. Intenta de nuevo.',
       };
 

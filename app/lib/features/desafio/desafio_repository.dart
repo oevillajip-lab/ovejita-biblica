@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/ui/numeros.dart';
@@ -360,11 +361,27 @@ class DesafioRepository {
 
   final SupabaseClient _client;
 
+  /// Sube cada vez que un desafío cambia (se crea, se juega, se abandona o
+  /// se rechaza): las pantallas con botones «Desafiar» lo escuchan y se
+  /// actualizan solas, sin tener que salir y volver a entrar.
+  static final cambios = ValueNotifier<int>(0);
+
+  static const _cambian = {
+    'desafio_crear',
+    'desafio_azar',
+    'desafio_responder',
+    'desafio_mini_terminar',
+    'desafio_abandonar',
+    'desafio_rechazar',
+    'desafio_cobrar',
+  };
+
   Future<Map<String, dynamic>> _rpc(
     String fn, [
     Map<String, dynamic>? params,
   ]) async {
     final r = await _client.rpc<dynamic>(fn, params: params);
+    if (_cambian.contains(fn)) cambios.value++;
     return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
   }
 

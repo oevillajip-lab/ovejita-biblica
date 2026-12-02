@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -29,6 +31,7 @@ Future<bool> desafiarAmigo(
   required int misPerlas,
   bool revancha = false,
 }) async {
+  if (!await conConexionParaDesafiar(context) || !context.mounted) return false;
   final suya = Liga.dePerlas(amigo.perlas);
   final mia = Liga.dePerlas(misPerlas);
   // En la revancha ya se conocen: no se avisa de la liga.
@@ -171,6 +174,7 @@ Future<JuegoDesafio?> elegirJuego(
 /// hace falta que sea amigo). Juega primero quien desafía. Devuelve true si
 /// se jugó.
 Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
+  if (!await conConexionParaDesafiar(context) || !context.mounted) return false;
   final repo = DesafioRepository(AppScope.of(context).client);
   Map<String, dynamic> r;
   try {
@@ -297,6 +301,29 @@ class ElegirAmigoScreen extends StatefulWidget {
 
 class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
   Future<(List<AmigoDesafio>, int)>? _datos;
+
+  /// Las etiquetas «En 5 h» se actualizan solas.
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    DesafioRepository.cambios.addListener(_recargar);
+    _reloj = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    DesafioRepository.cambios.removeListener(_recargar);
+    _reloj?.cancel();
+    super.dispose();
+  }
+
+  void _recargar() {
+    if (mounted) setState(() => _datos = _cargar());
+  }
 
   @override
   void didChangeDependencies() {
@@ -494,7 +521,10 @@ class _FilaAmigo extends StatelessWidget {
                 width: 120,
                 child: AppButton(
                   label: 'Desafiar',
-                  color: PlayfulColors.orange,
+                  // Sin conexión, gris (al tocar explica que hace falta).
+                  color: AppScope.of(context).offline
+                      ? Colors.grey.shade400
+                      : PlayfulColors.orange,
                   compact: true,
                   onPressed: onDesafiar,
                 ),

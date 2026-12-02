@@ -98,8 +98,10 @@ extension _RebanoAcciones on _RebanoScreenState {
   Future<void> _invitar() async {
     final app = AppScope.of(context);
     List<Map<String, dynamic>> amigos;
-    // Los ya invitados (sin responder) no se pueden invitar otra vez.
+    // Los ya invitados (sin responder) no se pueden invitar otra vez: se
+    // puede cancelar la invitación. Los que la rechazaron, esperan.
     Set<String> invitados;
+    Map<String, DateTime> esperas;
     try {
       final rows = await app.client.rpc<List<dynamic>>('list_players');
       amigos = [
@@ -108,6 +110,14 @@ extension _RebanoAcciones on _RebanoScreenState {
       ];
       final ya = await app.client.rpc<List<dynamic>>('rebano_invitados');
       invitados = {for (final x in ya) '$x'};
+      final envios = await app.client.rpc<dynamic>('mis_envios');
+      esperas = {
+        for (final r
+            in ((envios is Map ? envios['rechazos'] : null) as List? ??
+                const []))
+          if (r is Map && r['tipo'] == 'rebano')
+            '${r['pid']}': ?DateTime.tryParse('${r['hasta']}')?.toLocal(),
+      };
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'rebano_screen.invitar');
       if (mounted) await mostrarAvisoConexion(context);
@@ -165,28 +175,36 @@ extension _RebanoAcciones on _RebanoScreenState {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          (a['name'] as String?) ?? 'Jugador',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              (a['name'] as String?) ?? 'Jugador',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (invitados.contains(a['pid']))
+                              const Text(
+                                'Invitación pendiente',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       SizedBox(
-                        width: 110,
-                        child: AppButton(
-                          label: invitados.contains(a['pid'])
-                              ? 'Invitado'
-                              : 'Invitar',
-                          color: PlayfulColors.blue,
-                          compact: true,
-                          onPressed: invitados.contains(a['pid'])
-                              ? null
-                              : () =>
-                                    Navigator.pop(context, a['pid'] as String?),
+                        width: 120,
+                        child: _botonInvitar(
+                          context,
+                          '${a['pid']}',
+                          invitado: invitados.contains(a['pid']),
+                          espera: esperas['${a['pid']}'],
                         ),
                       ),
                     ],
@@ -198,11 +216,53 @@ extension _RebanoAcciones on _RebanoScreenState {
       ),
     );
     if (pid == null || !mounted) return;
+    if (pid.startsWith('cancelar:')) {
+      final c = await _llamar('rebano_cancelar_invitacion', {
+        'p_user': pid.substring(9),
+      });
+      if (c?['ok'] == true && mounted) {
+        showGameToast(context, 'Invitación cancelada.');
+      }
+      return;
+    }
     final r = await _llamar('rebano_invitar', {'p_user': pid});
     if (r?['ok'] == true && mounted) {
       unawaited(PushService.notify('rebano', {'to': pid}));
       showGameToast(context, 'Invitación enviada.');
     }
+  }
+
+  /// Invitar, «Invitación pendiente» (se puede cancelar) o la espera tras
+  /// un rechazo.
+  Widget _botonInvitar(
+    BuildContext context,
+    String pid, {
+    required bool invitado,
+    DateTime? espera,
+  }) {
+    if (invitado) {
+      return AppButton(
+        label: 'Cancelar',
+        color: Colors.white,
+        compact: true,
+        onPressed: () => Navigator.pop(context, 'cancelar:$pid'),
+      );
+    }
+    if (espera != null && espera.isAfter(DateTime.now())) {
+      final m = espera.difference(DateTime.now()).inMinutes;
+      return AppButton(
+        label: m < 60 ? 'En ${m.clamp(1, 59)} min' : 'En ${(m / 60).ceil()} h',
+        color: PlayfulColors.blue,
+        compact: true,
+        onPressed: null,
+      );
+    }
+    return AppButton(
+      label: 'Invitar',
+      color: PlayfulColors.blue,
+      compact: true,
+      onPressed: () => Navigator.pop(context, pid),
+    );
   }
 
   Future<void> _salir(Rebano r) async {

@@ -47,13 +47,22 @@ extension _JugadoresAcciones on _PlayersScreenState {
     if (players == null) return null;
     final playerRows = players.datos as List? ?? const [];
     var desafios = const <String, EstadoDesafio>{};
+    var esperas = const <String, DateTime>{};
     if (!players.guardada) {
       try {
         desafios = await DesafioRepository(state.client).estados();
+        final envios = await state.client.rpc<dynamic>('mis_envios');
+        esperas = {
+          for (final r
+              in ((envios is Map ? envios['rechazos'] : null) as List? ??
+                  const []))
+            if (r is Map && r['tipo'] == 'amistad')
+              '${r['pid']}': ?DateTime.tryParse('${r['hasta']}')?.toLocal(),
+        };
       } catch (fallo, pila) {
         Errores.anotar(fallo, pila, 'players_screen.load');
-        // Sin esa lista los botones quedan como siempre; el servidor igual
-        // no deja repetir el desafío.
+        // Sin esas listas los botones quedan como siempre; el servidor igual
+        // no deja repetir el desafío ni la solicitud.
       }
     }
     return _Data(
@@ -66,6 +75,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
       ],
       guardada: players.guardada,
       desafios: desafios,
+      esperas: esperas,
     );
   }
 
@@ -96,6 +106,23 @@ extension _JugadoresAcciones on _PlayersScreenState {
   Future<void> _request(_Player p) => _act(p, () async {
     final r = await AppScope.of(context).client
         .rpc<dynamic>('send_friend_request', params: {'p_to': p.pid});
+    if (r is Map && r['ok'] != true) {
+      final reason = r['reason'] as String?;
+      _say(
+        MensajesServidor.de(
+          reason,
+          reason == 'limite_dia'
+              ? 'Ya mandaste muchas solicitudes hoy. Vuelve a intentar mañana.'
+              : 'No se pudo enviar la solicitud.',
+        ),
+      );
+      if (reason == 'rechazo') {
+        final hasta = DateTime.tryParse('${r['libre_desde']}')?.toLocal();
+        if (hasta != null)
+          _redibujar(() => _esperas = {..._esperas, p.pid ?? '': hasta});
+      }
+      return;
+    }
     final friend = (r is Map ? r['friend'] : null) as String?;
     _redibujar(() => p.friend = friend ?? 'sent');
     // Solo se avisa si la solicitud es nueva (nunca dos avisos iguales).
@@ -112,6 +139,16 @@ extension _JugadoresAcciones on _PlayersScreenState {
           ? '¡Ahora son amigos!'
           : 'Solicitud enviada a ${p.name}',
     );
+  });
+
+  /// Retira una solicitud que mandé (al otro se le borra el aviso).
+  Future<void> _cancelarSolicitud(_Player p) => _act(p, () async {
+    final r = await AppScope.of(context).client
+        .rpc<dynamic>('cancelar_solicitud', params: {'p_to': p.pid});
+    if (r is Map && r['ok'] == true) {
+      _redibujar(() => p.friend = 'none');
+      _say('Solicitud cancelada');
+    }
   });
 
   Future<void> _respond(_Player p, bool accept) => _act(p, () async {

@@ -53,6 +53,9 @@ flutter:
     # Música de fondo, de historias y de juegos (comprimida; el servidor
     # puede reemplazarla en contenido/recursos/assets/musica/).
     - assets/musica/
+    # Textos del contenido que el APK trae puestos (los arma
+    # scripts/precarga.py al compilar; en el repositorio queda vacío).
+    - assets/precarga/
 
   fonts:
     - family: Roboto
