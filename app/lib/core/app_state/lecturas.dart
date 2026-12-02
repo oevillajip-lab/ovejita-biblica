@@ -202,6 +202,7 @@ extension AppStateLecturas on AppState {
   /// Termina la lectura: queda marcada y, si corresponde, da la Lámpara
   /// (sin conexión, queda anotada y llega al reconectarse).
   Future<PremioLectura> terminarLectura(LecturaEnCurso l) async {
+    semillasUltimaLectura = 0;
     if (l.tipo == 'capitulo') _marcarLeido(l.ref);
     final id = l.id;
     if (id != null) {
@@ -210,6 +211,8 @@ extension AppStateLecturas on AppState {
           await _client.rpc('terminar_lectura', params: {'p_id': id}) as Map,
         );
         if (data['ok'] == true) {
+          semillasUltimaLectura = (data['semillas'] as num?)?.toInt() ?? 0;
+          if (l.tipo == 'dia') return PremioLectura.ninguno;
           _bibleReadToday = ((data['quedan'] as num?) ?? 0) <= 0;
           applyTotals(data);
           return (data['lamps_awarded'] as num?) == 1
@@ -221,6 +224,7 @@ extension AppStateLecturas on AppState {
         debugPrint('Lectura: se termina sin conexión ($error)');
       }
     }
+    if (l.tipo == 'dia') return PremioLectura.ninguno;
     if (l.tipo == 'capitulo') _marcasPendientes.add(l.ref);
     return readBibleChapter(openedAt: l.empezo);
   }

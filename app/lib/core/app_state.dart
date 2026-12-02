@@ -123,6 +123,9 @@ class AppState extends ChangeNotifier {
 
   bool _offline = false;
 
+  /// Semillas que dio la última lectura (reto del rebaño o del día).
+  int semillasUltimaLectura = 0;
+
   /// No hay conexión con el servidor ahora.
   bool get offline => _offline;
 

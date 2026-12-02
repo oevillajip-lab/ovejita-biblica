@@ -15,6 +15,7 @@ import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
+import '../bible/progreso_biblia.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
@@ -164,6 +165,7 @@ class _PerfilState extends State<_Perfil> {
           );
         }
         return _Contenido(
+          pid: widget.pid,
           p: Map<String, dynamic>.from(datos),
           guardada: snap.data!.guardada,
         );
@@ -173,8 +175,13 @@ class _PerfilState extends State<_Perfil> {
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.p, required this.guardada});
+  const _Contenido({
+    required this.pid,
+    required this.p,
+    required this.guardada,
+  });
 
+  final String pid;
   final Map<String, dynamic> p;
   final bool guardada;
 
@@ -310,6 +317,8 @@ class _Contenido extends StatelessWidget {
                 const SizedBox(height: 4),
                 _PorJuego(cuenta: derrotas, e: e),
               ],
+              // Lectura de la Biblia (si es pública, o la propia).
+              if (!guardada) ProgresoBiblia(pid: pid),
             ],
           ),
         ),

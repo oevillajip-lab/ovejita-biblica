@@ -24,6 +24,7 @@ import '../desafio/perla.dart';
 import '../desafio/liga.dart';
 import 'mensajes.dart';
 import 'rebano_datos.dart';
+import 'reto/reto_seccion.dart';
 import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/servidor/mensajes_servidor.dart';

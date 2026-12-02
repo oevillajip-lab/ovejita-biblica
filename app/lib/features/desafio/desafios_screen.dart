@@ -11,6 +11,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'desafios_panel.dart';
 import 'elegir_amigo_screen.dart';
+import 'estado_perlas.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
@@ -111,6 +112,7 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                       children: [
+                        const EstadoPerlas(),
                         CabeceraLiga(grupo: grupo, perlas: perlas),
                         const SizedBox(height: 12),
                         if (perlas != null) ...[

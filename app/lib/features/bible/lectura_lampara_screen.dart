@@ -20,7 +20,12 @@ import '../../core/sound/sonidos.dart';
 /// todavía no leyó, en un recuadro con temporizador. Al terminar el tiempo
 /// se habilita "OK" y recibe la Lámpara; el capítulo queda marcado.
 class LecturaLamparaScreen extends StatefulWidget {
-  const LecturaLamparaScreen({super.key});
+  const LecturaLamparaScreen({super.key, this.ref, this.tipo = 'capitulo'});
+
+  /// Un capítulo fijo ('JOH:3', del reto del rebaño) o el pasaje del reto
+  /// del día ('PSA:23:1-6', con [tipo] 'dia'). Sin [ref], uno al azar.
+  final String? ref;
+  final String tipo;
 
   @override
   State<LecturaLamparaScreen> createState() => _LecturaLamparaScreenState();
@@ -50,7 +55,11 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     super.dispose();
   }
 
-  /// Un capítulo al azar de toda la Biblia que todavía no leyó.
+  /// Versículos del pasaje del reto del día (desde, hasta).
+  (int, int)? _rango;
+
+  /// Un capítulo al azar de toda la Biblia que todavía no leyó (o el que se
+  /// pidió).
   Future<void> _elegir() async {
     final app = AppScope.of(context);
     _repo = await BibleRepository.elegida(app.preferences);
@@ -62,6 +71,11 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       Errores.anotar(fallo, pila, 'lectura_lampara_screen.elegir');
       _repo = BibleRepository();
       libros = await _repo.books();
+    }
+    final pedido = widget.ref;
+    if (pedido != null) {
+      await _abrirPedido(app, libros, pedido);
+      return;
     }
     final leidos = app.capitulosLeidos;
     final libres = <(BibleBook, int)>[
@@ -98,6 +112,47 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     });
   }
 
+  /// Abre el capítulo o pasaje pedido (reto del rebaño o reto del día).
+  Future<void> _abrirPedido(
+    AppState app,
+    List<BibleBook> libros,
+    String pedido,
+  ) async {
+    final partes = pedido.split(':');
+    final libro = libros.where((b) => b.id == partes.first).firstOrNull;
+    final capitulo = int.tryParse(partes.length > 1 ? partes[1] : '');
+    if (libro == null || capitulo == null) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    var versos = await _repo.chapter(libro.id, capitulo);
+    if (partes.length > 2) {
+      final r = partes[2].split('-');
+      final desde = int.tryParse(r.first) ?? 1;
+      final hasta = int.tryParse(r.last) ?? desde;
+      _rango = (desde, hasta);
+      versos = [
+        for (final v in versos)
+          if (v.number >= desde && v.number <= hasta) v,
+      ];
+    }
+    if (!mounted) return;
+    final lectura = await app.empezarLectura(widget.tipo, pedido);
+    if (!mounted) return;
+    setState(() {
+      _libro = libro;
+      _capitulo = capitulo;
+      _versos = versos;
+      _lectura = lectura;
+      _faltan = lectura.segundos;
+    });
+    _reloj = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() => _faltan = math.max(0, _faltan - 1));
+      if (_faltan == 0) t.cancel();
+    });
+  }
+
   Future<void> _ok() async {
     final lectura = _lectura;
     if (lectura == null) return;
@@ -107,6 +162,20 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     setState(() => _enviando = false);
     if (premio == PremioLectura.lampara) {
       unawaited(Sonidos.instance.tocar('lampara'));
+    }
+    final semillas = AppScope.of(context).semillasUltimaLectura;
+    if (widget.tipo == 'dia') {
+      await showGameDialog(
+        context,
+        title: '¡Leíste el reto del día!',
+        message: semillas > 0 ? 'Ganaste $semillas semillas para tu rebaño.' : 'Ya hiciste el reto de hoy o no estás en un rebaño: mañana hay otro.',
+        confirmLabel: '¡Genial!',
+      );
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    if (semillas > 0) {
+      showGameToast(context, '+$semillas semillas para tu rebaño');
     }
     await showGameDialog(
       context,
@@ -164,7 +233,11 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      '${libro.name} $_capitulo',
+                                      switch (_rango) {
+                                        (final d, final h) =>
+                                          '${libro.name} $_capitulo:$d-$h',
+                                        null => '${libro.name} $_capitulo',
+                                      },
                                       style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.w900,

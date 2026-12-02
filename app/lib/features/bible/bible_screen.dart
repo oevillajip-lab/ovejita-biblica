@@ -11,6 +11,7 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'bible_reader_screen.dart';
 import 'bible_repository.dart';
+import 'progreso_biblia.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/numeros.dart';
 import 'estudio/estudio_biblia.dart';
@@ -242,6 +243,11 @@ class _BibleScreenState extends State<BibleScreen> {
                                 version: _repo.translation,
                                 onTap: _cambiarVersion,
                               ),
+                              // Mi progreso de lectura (público o privado).
+                              if (!AppScope.of(context).offline)
+                                if (AppScope.of(context).auth.currentUser?.id
+                                    case final yo?)
+                                  ProgresoBiblia(pid: yo),
                               const SizedBox(height: 14),
                               // Mi estudio: lo marcado con colores,
                               // favoritos y notas.

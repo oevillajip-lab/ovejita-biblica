@@ -109,12 +109,13 @@ extension _JugadoresAcciones on _PlayersScreenState {
     if (r is Map && r['ok'] != true) {
       final reason = r['reason'] as String?;
       _say(
-        MensajesServidor.de(
-          reason,
-          reason == 'limite_dia'
-              ? 'Ya mandaste muchas solicitudes hoy. Vuelve a intentar mañana.'
-              : 'No se pudo enviar la solicitud.',
-        ),
+        MensajesServidor.de(reason, switch (reason) {
+          'limite_dia' =>
+            'Ya mandaste muchas solicitudes hoy. Vuelve a intentar mañana.',
+          'rechazo' =>
+            'No aceptó tu solicitud. Podrás volver a pedirla más tarde.',
+          _ => 'No se pudo enviar la solicitud.',
+        }),
       );
       if (reason == 'rechazo') {
         final hasta = DateTime.tryParse('${r['libre_desde']}')?.toLocal();
