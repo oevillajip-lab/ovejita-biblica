@@ -102,7 +102,7 @@ def importar(ids):
     nuevas = []
     for f in lista:
         id_ = campo(f, 'translationId')
-        if id_ == INCLUIDA:
+        if id_.lower() == INCLUIDA:
             continue
         cred = credito(id_)
         lic = licencia(cred + ' ' + campo(f, 'Copyright'))
@@ -113,14 +113,15 @@ def importar(ids):
         txt = next(n for n in datos.namelist() if n.endswith('_vpl.txt'))
         tmp = Path('/tmp') / f'{id_}_vpl.txt'
         tmp.write_bytes(datos.read(txt))
+        carpeta = id_.lower()  # el juego usa ids en minúsculas
         try:
-            convertir(str(tmp), str(DESTINO / id_))
+            convertir(str(tmp), str(DESTINO / carpeta))
         except SystemExit as e:
             print(f'SALTEADA {id_}: {e}')
             continue
-        previa = previas.get(id_, {})
+        previa = previas.get(carpeta, {})
         nuevas.append({
-            'id': id_,
+            'id': carpeta,
             'nombre': previa.get('nombre') or campo(f, 'title'),
             'sigla': previa.get('sigla') or campo(f, 'shortTitle') or id_.upper(),
             'licencia': lic,
