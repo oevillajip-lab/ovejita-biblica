@@ -16,6 +16,7 @@ import 'insignia.dart';
 import 'resultado_screen.dart';
 import 'mini_turno_screen.dart';
 import '../../core/errores/errores.dart';
+import '../../core/ui/diseno.dart';
 
 /// Mis desafíos (de un juego o de todos): los que me tocan, los que
 /// esperan al otro y los resultados. Sin conexión muestra la última copia.
@@ -107,20 +108,93 @@ class DesafiosPanelState extends State<DesafiosPanel> {
               textAlign: playful ? TextAlign.center : TextAlign.start,
             ),
           ),
-        for (final d in visibles)
-          _Fila(
-            d: d,
-            guardada: _guardada,
-            onJugar: () => _abrir(
-              pantallaDeTurno(
-                desafioId: d.id,
-                juego: d.juego,
-                otroNombre: d.otroNombre,
-              ),
+        for (final grupo in _agrupar(visibles))
+          if (grupo.length == 2)
+            _Serie(revancha: grupo[0], original: grupo[1], fila: _fila)
+          else
+            _fila(grupo[0]),
+      ],
+    );
+  }
+
+  Widget _fila(Desafio d, {String? etiqueta}) => _Fila(
+    d: d,
+    etiqueta: etiqueta,
+    guardada: _guardada,
+    onJugar: () => _abrir(
+      pantallaDeTurno(
+        desafioId: d.id,
+        juego: d.juego,
+        otroNombre: d.otroNombre,
+      ),
+    ),
+    onRechazar: () => _rechazar(d),
+    onVer: () => _abrir(ResultadoScreen(desafio: d)),
+  );
+
+  /// Junta cada revancha con su desafío original: [revancha, original].
+  /// El resto va solo.
+  static List<List<Desafio>> _agrupar(List<Desafio> lista) {
+    final porId = {for (final d in lista) d.id: d};
+    final usados = <int>{};
+    final grupos = <List<Desafio>>[];
+    for (final d in lista) {
+      if (usados.contains(d.id)) continue;
+      final original = porId[d.revanchaDe];
+      if (original != null && !usados.contains(original.id)) {
+        grupos.add([d, original]);
+        usados.addAll([d.id, original.id]);
+      } else {
+        grupos.add([d]);
+        usados.add(d.id);
+      }
+    }
+    return grupos;
+  }
+}
+
+/// Un desafío y su revancha, juntos, con el resultado de la serie.
+class _Serie extends StatelessWidget {
+  const _Serie({
+    required this.revancha,
+    required this.original,
+    required this.fila,
+  });
+
+  final Desafio revancha;
+  final Desafio original;
+  final Widget Function(Desafio d, {String? etiqueta}) fila;
+
+  /// «Serie con Caro: 1 a 1» o «Revancha con Caro en juego».
+  String get _titulo {
+    final nombre = revancha.otroNombre;
+    if (!revancha.terminado || !original.terminado) {
+      return 'Revancha con $nombre en juego';
+    }
+    int cuenta(String r) =>
+        [revancha, original].where((d) => d.resultado == r).length;
+    return 'Serie con $nombre: ${cuenta('gane')} a ${cuenta('perdi')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+          child: TextoUnaLinea(
+            _titulo,
+            estilo: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: e.texto,
             ),
-            onRechazar: () => _rechazar(d),
-            onVer: () => _abrir(ResultadoScreen(desafio: d)),
           ),
+        ),
+        fila(revancha, etiqueta: 'Revancha'),
+        fila(original, etiqueta: 'Desafío'),
       ],
     );
   }
@@ -129,6 +203,7 @@ class DesafiosPanelState extends State<DesafiosPanel> {
 class _Fila extends StatelessWidget {
   const _Fila({
     required this.d,
+    this.etiqueta,
     required this.guardada,
     required this.onJugar,
     required this.onRechazar,
@@ -136,6 +211,9 @@ class _Fila extends StatelessWidget {
   });
 
   final Desafio d;
+
+  /// «Revancha» o «Desafío» cuando va dentro de una serie.
+  final String? etiqueta;
 
   /// Es la copia guardada: sin conexión no se puede jugar ni rechazar.
   final bool guardada;
@@ -165,8 +243,14 @@ class _Fila extends StatelessWidget {
     };
   }
 
-  /// Juego y marcador cortos, en una línea: «La honda · 165 a 165».
+  /// Juego y marcador cortos, en una línea: «La honda · 165 a 165» (en una
+  /// serie, con «Revancha · » o «Desafío · » adelante).
   String get _detalle {
+    final e = etiqueta;
+    return e == null ? _juegoYMarcador : '$e · $_juegoYMarcador';
+  }
+
+  String get _juegoYMarcador {
     if (d.meToca && !d.soyRetador) {
       final vence = d.vence;
       if (vence == null) return d.juego.corto;

@@ -245,13 +245,20 @@ extension _RebanoVistas on _RebanoScreenState {
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _boton(
-                      _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
-                      PlayfulColors.orange,
-                      _desafiosCon.containsKey(m.pid)
-                          ? null
-                          : () => _desafiar(m),
-                    ),
+                    if (_desafiosCon[m.pid]?.revancha case final juego?)
+                      BotonRevancha(
+                        hasta: _desafiosCon[m.pid]?.libre,
+                        onTap: () => _revancha(m, juego),
+                        ancho: 110,
+                      )
+                    else
+                      _boton(
+                        _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
+                        PlayfulColors.orange,
+                        _desafiosCon.containsKey(m.pid)
+                            ? null
+                            : () => _desafiar(m),
+                      ),
                     if (r.soyDueno) ...[
                       const SizedBox(height: 6),
                       _boton(

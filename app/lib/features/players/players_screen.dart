@@ -22,6 +22,7 @@ import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
 import '../rebano/mensajes.dart';
 import '../../core/errores/errores.dart';
+import '../desafio/boton_revancha.dart';
 
 part 'partes/acciones.dart';
 part 'partes/modelos.dart';

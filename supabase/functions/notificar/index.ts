@@ -102,7 +102,10 @@ Deno.serve(async (req) => {
     const juego = nombres[d.juego] ?? "Trivia";
     const datos = { type: "desafio", desafio_id: String(d.id) };
     if (d.estado === "esperando" && d.retador === me) {
-      return Response.json(await sendTo(otro, `${myName} te desafió a ${juego}`, "¡Te toca jugar! Tienes 24 horas.", datos));
+      const titulo = d.revancha_de
+        ? `${myName} te pide la revancha en ${juego}`
+        : `${myName} te desafió a ${juego}`;
+      return Response.json(await sendTo(otro, titulo, "¡Te toca jugar! Tienes 24 horas.", datos));
     }
     if (d.estado === "rechazado" && d.rival === me) {
       return Response.json(await sendTo(otro, "Desafío rechazado", `${myName} no aceptó tu desafío de ${juego}.`, datos));

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ovejita_biblica/core/ui/numeros.dart';
+import 'package:ovejita_biblica/features/desafio/boton_revancha.dart';
 import 'package:ovejita_biblica/features/desafio/desafio_repository.dart';
 import 'package:ovejita_biblica/features/desafio/marcador_tarjeta.dart';
 
@@ -90,4 +91,50 @@ void main() {
     expect(motivoDe('piedras', d.juego), 'menos piedras');
     expect(motivoDe('tiempo', JuegoDesafio.trivia), 'respondió más rápido');
   });
+
+  test(
+    'revancha: solo el desafiado, del mismo juego, con cuenta regresiva',
+    () {
+      final ahora = DateTime(2026, 12, 2, 10);
+      expect(
+        BotonRevancha.texto(
+          ahora.add(const Duration(hours: 23, minutes: 59)),
+          ahora,
+        ),
+        'Revancha · 23:59',
+      );
+      expect(
+        BotonRevancha.texto(ahora.add(const Duration(minutes: 5)), ahora),
+        'Revancha · 0:05',
+      );
+      expect(
+        BotonRevancha.texto(ahora.subtract(const Duration(hours: 1)), ahora),
+        'Revancha · 0:00',
+      );
+
+      final conRevancha = EstadoDesafio(
+        'jugaron',
+        ahora,
+        revanchaJuego: 'honda',
+      );
+      expect(conRevancha.revancha, JuegoDesafio.honda);
+      expect(const EstadoDesafio('jugaron', null).revancha, isNull);
+      expect(
+        const EstadoDesafio('pendiente', null, revanchaJuego: 'honda').revancha,
+        isNull,
+      );
+
+      final amigo = AmigoDesafio({
+        'pid': 'x',
+        'estado': 'jugaron',
+        'revancha_juego': 'honda',
+      });
+      expect(amigo.puedeRevancha(JuegoDesafio.honda), isTrue);
+      expect(amigo.puedeRevancha(JuegoDesafio.bloques), isFalse);
+
+      final serie = Desafio({'id': 2, 'juego': 'honda', 'revancha_de': 1});
+      expect(serie.revanchaDe, 1);
+      expect(serie.revanchaId, isNull);
+    },
+  );
 }

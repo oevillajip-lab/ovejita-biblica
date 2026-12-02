@@ -25,6 +25,7 @@ import '../desafio/liga.dart';
 import 'mensajes.dart';
 import 'rebano_datos.dart';
 import '../../core/errores/errores.dart';
+import '../desafio/boton_revancha.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
@@ -93,6 +94,12 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   Future<void> _desafiar(MiembroRebano m) async {
     await desafiarDesdeAmigos(context, m.pid);
+    if (mounted) await _recargar();
+  }
+
+  /// Revancha del desafío que me hizo (el mismo juego).
+  Future<void> _revancha(MiembroRebano m, JuegoDesafio juego) async {
+    await pedirRevancha(context, m.pid, juego);
     if (mounted) await _recargar();
   }
 

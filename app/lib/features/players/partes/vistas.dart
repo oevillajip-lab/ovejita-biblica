@@ -415,11 +415,19 @@ extension _JugadoresVistas on _PlayersScreenState {
   );
 
   /// Desafiar: apagado mientras hay un desafío abierto con ese amigo o si
-  /// hace poco jugaron (dice cuándo se puede de nuevo).
+  /// hace poco jugaron (dice cuándo se puede de nuevo). Si me desafió y ya
+  /// jugamos, «Revancha · 23:59».
   Widget _botonDesafiar(_Player p) {
     final estado = _desafiosCon[p.pid];
     if (estado == null) {
       return _action('Desafiar', PlayfulColors.orange, () => _challenge(p));
+    }
+    final revancha = estado.revancha;
+    if (revancha != null) {
+      return BotonRevancha(
+        hasta: estado.libre,
+        onTap: () => _revancha(p, revancha),
+      );
     }
     return _action(estado.etiqueta, PlayfulColors.orange, null);
   }

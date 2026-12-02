@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_button.dart';
+
+/// Botón «Revancha · 23:59»: cuánto falta para que se termine la revancha
+/// (las 24 horas del desafío original). Se actualiza solo.
+class BotonRevancha extends StatefulWidget {
+  const BotonRevancha({
+    super.key,
+    required this.hasta,
+    required this.onTap,
+    this.ancho = 120,
+  });
+
+  final DateTime? hasta;
+  final VoidCallback onTap;
+  final double ancho;
+
+  /// «Revancha · 23:59» (horas y minutos que faltan).
+  static String texto(DateTime? hasta, DateTime ahora) {
+    if (hasta == null) return 'Revancha';
+    final m = hasta.difference(ahora).inMinutes.clamp(0, 24 * 60);
+    final mm = (m % 60).toString().padLeft(2, '0');
+    return 'Revancha · ${m ~/ 60}:$mm';
+  }
+
+  @override
+  State<BotonRevancha> createState() => _BotonRevanchaState();
+}
+
+class _BotonRevanchaState extends State<BotonRevancha> {
+  Timer? _reloj;
+
+  @override
+  void initState() {
+    super.initState();
+    _reloj = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _reloj?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: widget.ancho,
+    child: AppButton(
+      label: BotonRevancha.texto(widget.hasta, DateTime.now()),
+      color: PlayfulColors.red,
+      compact: true,
+      onPressed: widget.onTap,
+    ),
+  );
+}

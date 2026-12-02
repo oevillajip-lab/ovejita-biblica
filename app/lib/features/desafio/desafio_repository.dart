@@ -134,7 +134,9 @@ class Desafio {
       marcadorFinal = Marcador.de(j['marcador']),
       miMarca = MarcaVista.de(j['mi_marca']),
       suMarca = MarcaVista.de(j['su_marca']),
-      vence = DateTime.tryParse('${j['vence']}')?.toLocal();
+      vence = DateTime.tryParse('${j['vence']}')?.toLocal(),
+      revanchaDe = (j['revancha_de'] as num?)?.toInt(),
+      revanchaId = (j['revancha_id'] as num?)?.toInt();
 
   final int id;
   final JuegoDesafio juego;
@@ -169,6 +171,12 @@ class Desafio {
   final MarcaVista? miMarca;
   final MarcaVista? suMarca;
   final DateTime? vence;
+
+  /// Si es una revancha: el desafío original.
+  final int? revanchaDe;
+
+  /// Si tuvo revancha: el desafío de la revancha.
+  final int? revanchaId;
 
   bool get terminado => estado == 'terminado';
 
@@ -296,7 +304,8 @@ class AmigoDesafio {
       color = j['avatar_color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       estado = (j['estado'] as String?) ?? 'libre',
-      libreDesde = DateTime.tryParse('${j['libre_desde']}')?.toLocal();
+      libreDesde = DateTime.tryParse('${j['libre_desde']}')?.toLocal(),
+      revanchaJuego = j['revancha_juego'] as String?;
 
   final String pid;
   final String nombre;
@@ -307,18 +316,34 @@ class AmigoDesafio {
   /// libre, pendiente, jugaron, rechazo o no_juega.
   final String estado;
   final DateTime? libreDesde;
+
+  /// Si me desafió hace poco y ya jugamos: el juego de la revancha que puedo
+  /// pedirle (una vez, hasta [libreDesde]).
+  final String? revanchaJuego;
+
+  /// Puedo pedirle la revancha en [juego].
+  bool puedeRevancha(JuegoDesafio juego) =>
+      estado == 'jugaron' && revanchaJuego == juego.id;
 }
 
 /// Desafío con un amigo o compañero de rebaño que todavía no está libre:
 /// hay uno abierto (pendiente) o jugaron/rechazó hace poco.
 class EstadoDesafio {
-  const EstadoDesafio(this.estado, this.libre);
+  const EstadoDesafio(this.estado, this.libre, {this.revanchaJuego});
 
   /// pendiente, jugaron o rechazo.
   final String estado;
 
   /// Cuándo se puede desafiar de nuevo (null si hay uno abierto).
   final DateTime? libre;
+
+  /// Juego de la revancha que puedo pedir (hasta [libre]); null si no hay.
+  final String? revanchaJuego;
+
+  /// La revancha que puedo pedir ahora, o null.
+  JuegoDesafio? get revancha => estado == 'jugaron' && revanchaJuego != null
+      ? JuegoDesafio.desdeId(revanchaJuego)
+      : null;
 
   /// Texto del botón apagado: «Desafiado» o «En 5 h».
   String get etiqueta {
@@ -361,6 +386,7 @@ class DesafioRepository {
         '${(r as Map)['pid']}': EstadoDesafio(
           (r['estado'] as String?) ?? 'pendiente',
           DateTime.tryParse('${r['libre_desde']}')?.toLocal(),
+          revanchaJuego: r['revancha_juego'] as String?,
         ),
     };
   }

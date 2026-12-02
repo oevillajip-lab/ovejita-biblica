@@ -136,6 +136,17 @@ extension _JugadoresAcciones on _PlayersScreenState {
     }
   }
 
+  /// Revancha del desafío que me hizo (el mismo juego).
+  Future<void> _revancha(_Player p, JuegoDesafio juego) async {
+    final id = p.pid;
+    if (id == null) return;
+    await pedirRevancha(context, id, juego);
+    if (mounted) {
+      await _reload();
+      await _desafios.currentState?.recargar();
+    }
+  }
+
   /// Abre el perfil del jugador; con las flechas se recorre toda la lista
   /// (o los resultados de la búsqueda).
   void _perfil(_Player p) {

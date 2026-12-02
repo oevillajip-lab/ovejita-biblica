@@ -15,6 +15,7 @@ import 'insignia.dart';
 import 'liga.dart';
 import 'mini_turno_screen.dart';
 import '../../core/errores/errores.dart';
+import 'boton_revancha.dart';
 
 /// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
 /// avisa; después crea el desafío y abre el turno (el que desafía juega
@@ -24,10 +25,12 @@ Future<bool> desafiarAmigo(
   JuegoDesafio juego,
   AmigoDesafio amigo, {
   required int misPerlas,
+  bool revancha = false,
 }) async {
   final suya = Liga.dePerlas(amigo.perlas);
   final mia = Liga.dePerlas(misPerlas);
-  if (suya.ligaIndex > mia.ligaIndex) {
+  // En la revancha ya se conocen: no se avisa de la liga.
+  if (!revancha && suya.ligaIndex > mia.ligaIndex) {
     final seguro = await showGameDialog(
       context,
       title: '${amigo.nombre} es ${suya.nombre}',
@@ -226,11 +229,43 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
   if (!context.mounted) return;
   final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
   if (amigo == null) return;
-  if (amigo.estado != 'libre') {
+  if (amigo.estado != 'libre' && !amigo.puedeRevancha(juego)) {
     await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
     return;
   }
-  await desafiarAmigo(context, juego, amigo, misPerlas: perlas);
+  await desafiarAmigo(
+    context,
+    juego,
+    amigo,
+    misPerlas: perlas,
+    revancha: amigo.puedeRevancha(juego),
+  );
+}
+
+/// Revancha (botón «Revancha · 23:59»): el mismo juego del desafío que me
+/// hizo, sin elegir. El servidor decide si todavía vale.
+Future<void> pedirRevancha(
+  BuildContext context,
+  String pid,
+  JuegoDesafio juego,
+) async {
+  final repo = DesafioRepository(AppScope.of(context).client);
+  List<AmigoDesafio> amigos;
+  try {
+    amigos = await repo.amigos(juego);
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.pedirRevancha');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return;
+  }
+  if (!context.mounted) return;
+  final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
+  if (amigo == null) return;
+  if (!amigo.puedeRevancha(juego)) {
+    await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
+    return;
+  }
+  await desafiarAmigo(context, juego, amigo, misPerlas: 0, revancha: true);
 }
 
 /// «en 5 h» o «en 30 min».
@@ -275,6 +310,7 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
       widget.juego,
       a,
       misPerlas: misPerlas,
+      revancha: a.puedeRevancha(widget.juego),
     );
     if (jugado && mounted) Navigator.of(context).pop();
   }
@@ -350,6 +386,7 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                         for (final a in amigos)
                           _FilaAmigo(
                             amigo: a,
+                            juego: widget.juego,
                             onDesafiar: () => _desafiar(a, misPerlas),
                           ),
                       ],
@@ -366,22 +403,30 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
 }
 
 class _FilaAmigo extends StatelessWidget {
-  const _FilaAmigo({required this.amigo, required this.onDesafiar});
+  const _FilaAmigo({
+    required this.amigo,
+    required this.juego,
+    required this.onDesafiar,
+  });
 
   final AmigoDesafio amigo;
+  final JuegoDesafio juego;
   final VoidCallback onDesafiar;
 
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
     final liga = Liga.dePerlas(amigo.perlas);
-    final String? estado = switch (amigo.estado) {
-      'pendiente' => 'Tienen un desafío en curso',
-      'jugaron' => 'Ya jugaron hoy · ${_cuando(amigo.libreDesde)}',
-      'rechazo' => 'No aceptó tu desafío · ${_cuando(amigo.libreDesde)}',
-      'no_juega' => 'Todavía no juega a este juego',
-      _ => null,
-    };
+    final revancha = amigo.puedeRevancha(juego);
+    final String? estado = revancha
+        ? null
+        : switch (amigo.estado) {
+            'pendiente' => 'Tienen un desafío en curso',
+            'jugaron' => 'Ya jugaron hoy · ${_cuando(amigo.libreDesde)}',
+            'rechazo' => 'No aceptó tu desafío · ${_cuando(amigo.libreDesde)}',
+            'no_juega' => 'Todavía no juega a este juego',
+            _ => null,
+          };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
@@ -433,7 +478,10 @@ class _FilaAmigo extends StatelessWidget {
                 ],
               ),
             ),
-            if (estado == null) ...[
+            if (revancha) ...[
+              const SizedBox(width: 10),
+              BotonRevancha(hasta: amigo.libreDesde, onTap: onDesafiar),
+            ] else if (estado == null) ...[
               const SizedBox(width: 10),
               SizedBox(
                 width: 120,
