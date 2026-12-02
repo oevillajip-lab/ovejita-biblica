@@ -6,8 +6,28 @@ extension _HomeAvisosServidor on _HomeScreenState {
   /// Carga eventos, avisos y textos del servidor (al entrar y cada 5 min).
   void _cargarServidor() {
     final cliente = widget.state.client;
-    unawaited(EventosServidor.instancia.cargar(cliente));
+    unawaited(
+      EventosServidor.instancia.cargar(cliente).then((_) => _guiasQueSeAbren()),
+    );
     unawaited(MensajesServidor.cargar(cliente));
+  }
+
+  /// Avisos con «abrir»: su guía sale sola, una vez (después el aviso se
+  /// cierra en el servidor).
+  Future<void> _guiasQueSeAbren() async {
+    final ev = EventosServidor.instancia;
+    for (final a in ev.anuncios.where((a) => a.abrir && a.guia != null)) {
+      if (!mounted || !_avisosAbiertos.add(a.id)) continue;
+      await _verGuia(a.guia!);
+      await ev.cerrarAnuncio(widget.state.client, a.id);
+    }
+  }
+
+  Future<void> _verGuia(String nombre) async {
+    await Guias.cargar();
+    final pasos = Guias.guia(nombre);
+    if (pasos == null || !mounted) return;
+    await mostrarGuia(context, pasos);
   }
 
   Widget _avisosServidor() => ListenableBuilder(
@@ -20,6 +40,8 @@ extension _HomeAvisosServidor on _HomeScreenState {
             titulo: a.titulo,
             texto: a.texto,
             imagen: a.imagen,
+            boton: a.guia == null ? null : 'Ver guía',
+            onBoton: a.guia == null ? null : () => unawaited(_verGuia(a.guia!)),
             onCerrar: () =>
                 unawaited(ev.cerrarAnuncio(widget.state.client, a.id)),
           ),

@@ -65,6 +65,7 @@ import '../eventos/maraton_screen.dart';
 import '../desafio/insignia.dart';
 import '../cumple/cumple.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/guias/guias.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
@@ -105,6 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Vuelve a mirar eventos y avisos del servidor cada pocos minutos.
   Timer? _relojServidor;
+
+  /// Guías de avisos que ya se abrieron solas en esta sesión.
+  final Set<int> _avisosAbiertos = {};
 
   /// Mensajes sin leer (el numerito del botón Rebaño).
   SinLeer _sinLeer = const SinLeer();

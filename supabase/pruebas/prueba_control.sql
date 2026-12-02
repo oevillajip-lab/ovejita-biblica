@@ -74,3 +74,11 @@ select pg_temp.debe((select count(*) from public.notificaciones_para_enviar()) >
 -- Juego no disponible: no da premio.
 update public.games set estado = 'no_disponible' where id = 'honda';
 select pg_temp.debe(public.mensajes_motivos() ? 'juego_no_disponible', 'el texto sale del servidor');
+
+-- Aviso que abre una guía.
+insert into public.anuncios (titulo, texto, guia, abrir) values ('Novedades', 'Mira lo nuevo', 'novedades', true);
+select pg_temp.como(:'ana');
+select pg_temp.debe((select count(*) from jsonb_array_elements(public.anuncios_activos()) x
+                     where x->>'guia' = 'novedades' and (x->>'abrir')::boolean) = 1, 'el aviso trae su guía');
+select public.anuncio_cerrar((select max(id) from public.anuncios));
+select pg_temp.debe(jsonb_array_length(public.anuncios_activos()) = 0, 'cerrado no vuelve');

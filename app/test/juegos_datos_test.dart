@@ -73,7 +73,10 @@ void main() {
     ) as Map;
     final pasos = [
       ...(g['guia_completa'] as List),
-      ...((g['ayudas'] as Map).values),
+      for (final l in ((g['guias'] as Map?) ?? const {}).values)
+        if (l is List) ...l,
+      for (final a in (g['ayudas'] as Map).values)
+        if (a is Map) ...((a['pasos'] as List?) ?? [a]),
     ];
     expect(pasos, isNotEmpty);
     for (final p in pasos) {

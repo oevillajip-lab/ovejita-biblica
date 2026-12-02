@@ -62,6 +62,8 @@ class Anuncio {
     required this.titulo,
     required this.texto,
     required this.imagen,
+    this.guia,
+    this.abrir = false,
   });
 
   final int id;
@@ -69,11 +71,19 @@ class Anuncio {
   final String texto;
   final String? imagen;
 
+  /// Guía por pasos que abre este aviso (guias.json, sección «guias»).
+  final String? guia;
+
+  /// La guía sale sola al entrar (una vez).
+  final bool abrir;
+
   factory Anuncio.desdeJson(Map<String, dynamic> j) => Anuncio(
     id: (j['id'] as num).toInt(),
     titulo: (j['titulo'] as String?) ?? '',
     texto: (j['texto'] as String?) ?? '',
     imagen: j['imagen'] as String?,
+    guia: j['guia'] as String?,
+    abrir: j['abrir'] == true,
   );
 }
 

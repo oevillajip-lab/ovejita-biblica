@@ -45,13 +45,39 @@ class PasoGuia {
   );
 }
 
-/// Las guías del juego: la guía completa (Ajustes) y las ayudas de primera
-/// vez de cada lugar.
+/// Ayuda de primera vez de un lugar: una página o varias (se navega con
+/// Siguiente).
+class Ayuda {
+  const Ayuda({required this.pasos, required this.version});
+
+  final List<PasoGuia> pasos;
+  final int version;
+
+  /// Una sola página ({titulo, texto…}) o varias ({version, pasos: [...]}).
+  factory Ayuda.desdeJson(Map<String, dynamic> j) {
+    final pasos = j['pasos'];
+    if (pasos is List) {
+      return Ayuda(
+        pasos: [
+          for (final p in pasos)
+            PasoGuia.desdeJson(Map<String, dynamic>.from(p as Map)),
+        ],
+        version: (j['version'] as num?)?.toInt() ?? 1,
+      );
+    }
+    final uno = PasoGuia.desdeJson(j);
+    return Ayuda(pasos: [uno], version: uno.version);
+  }
+}
+
+/// Las guías del juego: la guía completa (Ajustes), guías por nombre (las
+/// puede abrir un aviso del servidor) y las ayudas de primera vez.
 class Guias {
   Guias._();
 
   static List<PasoGuia> _completa = const [];
-  static Map<String, PasoGuia> _ayudas = const {};
+  static Map<String, List<PasoGuia>> _guias = const {};
+  static Map<String, Ayuda> _ayudas = const {};
   static Future<void>? _carga;
 
   static Future<void> cargar() => _carga ??= _leer();
@@ -65,10 +91,18 @@ class Guias {
         for (final p in (j['guia_completa'] as List?) ?? const [])
           PasoGuia.desdeJson(Map<String, dynamic>.from(p as Map)),
       ];
+      _guias = {
+        for (final e in ((j['guias'] as Map?) ?? const {}).entries)
+          if (!'${e.key}'.startsWith('_') && e.value is List)
+            '${e.key}': [
+              for (final p in e.value as List)
+                PasoGuia.desdeJson(Map<String, dynamic>.from(p as Map)),
+            ],
+      };
       _ayudas = {
         for (final e in ((j['ayudas'] as Map?) ?? const {}).entries)
           if (!'${e.key}'.startsWith('_'))
-            '${e.key}': PasoGuia.desdeJson(
+            '${e.key}': Ayuda.desdeJson(
               Map<String, dynamic>.from(e.value as Map),
             ),
       };
@@ -81,7 +115,11 @@ class Guias {
 
   static List<PasoGuia> get completa => _completa;
 
-  static PasoGuia? ayuda(String clave) => _ayudas[clave];
+  static Ayuda? ayuda(String clave) => _ayudas[clave];
+
+  /// Una guía por su nombre (sección «guias»); «completa» es la de Ajustes.
+  static List<PasoGuia>? guia(String nombre) =>
+      nombre == 'completa' ? _completa : _guias[nombre];
 
   static String _claveVista(String usuario, String clave, int version) =>
       'ayuda_vista_v1:$usuario:$clave:$version';

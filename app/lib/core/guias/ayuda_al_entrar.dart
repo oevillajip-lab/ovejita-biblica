@@ -43,31 +43,115 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
     if (await Guias.yaVista(usuario, clave, ayuda.version)) return;
     await Guias.marcarVista(usuario, clave, ayuda.version);
     if (!mounted) return;
-    await mostrarAyuda(context, ayuda);
+    await mostrarGuia(context, ayuda.pasos);
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Ventanita de ayuda: la ovejita, el título, la explicación, los dibujos
-/// y «¡Entendido!». Con el diseño de niños o de mayores.
-Future<void> mostrarAyuda(BuildContext context, PasoGuia ayuda) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        child: VistaPasoGuia(
-          paso: ayuda,
-          pie: AppButton(
-            label: '¡Entendido!',
-            color: PlayfulColors.green,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ),
+/// Ventanita de ayuda o guía: la ovejita, el título, la explicación y los
+/// dibujos. Con una página, «¡Entendido!»; con varias, Siguiente, Anterior
+/// y Saltar. Con el diseño de niños o de mayores.
+Future<void> mostrarGuia(BuildContext context, List<PasoGuia> pasos) {
+  if (pasos.isEmpty) return Future.value();
+  return showDialog<void>(
+    context: context,
+    builder: (context) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+      child: _GuiaVentana(pasos: pasos),
+    ),
+  );
+}
+
+class _GuiaVentana extends StatefulWidget {
+  const _GuiaVentana({required this.pasos});
+
+  final List<PasoGuia> pasos;
+
+  @override
+  State<_GuiaVentana> createState() => _GuiaVentanaState();
+}
+
+class _GuiaVentanaState extends State<_GuiaVentana> {
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final n = widget.pasos.length;
+    final ultimo = _i == n - 1;
+    return SingleChildScrollView(
+      child: VistaPasoGuia(
+        paso: widget.pasos[_i],
+        pie: n == 1
+            ? AppButton(
+                label: '¡Entendido!',
+                color: PlayfulColors.green,
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var j = 0; j < n; j++)
+                        Container(
+                          margin: const EdgeInsets.all(3),
+                          width: j == _i ? 20 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: j == _i ? e.acento : e.borde,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Visibility.maintain(
+                          visible: _i > 0,
+                          child: AppButton(
+                            label: 'Anterior',
+                            color: Colors.white,
+                            compact: true,
+                            onPressed: () => setState(() => _i--),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: AppButton(
+                          label: ultimo ? '¡Listo!' : 'Siguiente',
+                          color: PlayfulColors.yellow,
+                          compact: true,
+                          onPressed: () => ultimo
+                              ? Navigator.of(context).pop()
+                              : setState(() => _i++),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!ultimo)
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(
+                        'Saltar',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: e.texto,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
       ),
     );
+  }
+}
 
 /// Un paso de guía dibujado (lo usan la ventanita y la guía completa).
 class VistaPasoGuia extends StatelessWidget {

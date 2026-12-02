@@ -1,5 +1,5 @@
 {
- "_ayuda": "Guías del juego (se cambian sin compilar). 'guia_completa': los pasos de Ajustes → Ver guía completa. 'ayudas': la ventanita que sale la primera vez que se entra a cada lugar (la clave es el lugar; 'juego:<id>' para cada juego). Cada una: titulo, texto (mayores), texto_ninos (opcional), imagenes (rutas del contenido o icono:espiga / icono:talento / icono:lampara), gesto de la ovejita (happy, greeting, celebrating, thinking, playing, celebrating, greeting) y version: subirla hace que la ayuda vuelva a salir una vez.",
+ "_ayuda": "Guías del juego (se cambian sin compilar). 'guia_completa': los pasos de Ajustes → Ver guía completa. 'ayudas': la ventanita que sale la primera vez que se entra a cada lugar (la clave es el lugar; 'juego:<id>' para cada juego). Cada una: titulo, texto (mayores), texto_ninos (opcional), imagenes (rutas del contenido o icono:espiga / icono:talento / icono:lampara), gesto de la ovejita (happy, greeting, celebrating, thinking, playing, celebrating, greeting) y version: subirla hace que la ayuda vuelva a salir una vez. 'guias': guías por pasos con nombre; un aviso del servidor las abre (columna guia de anuncios; con abrir = true sale sola al entrar). Una ayuda también puede tener varias páginas: {\"version\":1,\"pasos\":[...]}.",
  "guia_completa": [
   {
    "titulo": "¡Bienvenido a Ovi: aventura bíblica!",
@@ -271,5 +271,43 @@
    "texto_ninos": "Cambia las piezas de lugar y arma la imagen.",
    "version": 1
   }
+ },
+ "guias": {
+  "novedades": [
+   {
+    "titulo": "¡Hay novedades!",
+    "gesto": "celebrating",
+    "texto": "Te mostramos lo nuevo de Ovi en unos pasos.",
+    "texto_ninos": "¡Mira lo nuevo que hay en Ovi!"
+   },
+   {
+    "titulo": "Revancha",
+    "gesto": "playing",
+    "texto": "Si alguien te desafía, ahora tienes revancha del mismo juego durante 24 horas. En el historial se ven las dos partidas juntas.",
+    "texto_ninos": "Si te desafían, ¡ahora puedes pedir la revancha!"
+   },
+   {
+    "titulo": "Biblia de estudio",
+    "gesto": "thinking",
+    "imagenes": [
+     "assets/juegos/premios/estrella.png",
+     "assets/iconos/carta.png"
+    ],
+    "texto": "Toca un versículo para marcarlo con un color, guardarlo en favoritos o escribirle una nota. Todo queda en Mi estudio.",
+    "texto_ninos": "Toca un versículo para pintarlo o guardarlo con una estrella."
+   },
+   {
+    "titulo": "Elige tu Biblia",
+    "gesto": "happy",
+    "texto": "Ahora puedes elegir entre varias versiones libres de la Biblia. Tus marcas valen para todas.",
+    "texto_ninos": "Ahora puedes elegir qué Biblia leer."
+   },
+   {
+    "titulo": "Misiones que te llevan",
+    "gesto": "happy",
+    "texto": "Toca una misión y te lleva justo a donde se cumple.",
+    "texto_ninos": "Toca una misión y te lleva a cumplirla."
+   }
+  ]
  }
 }

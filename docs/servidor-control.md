@@ -36,6 +36,22 @@ values ('multiplicador', 'trivia', 3, '¡Trivia ×3 hoy!', 'Juega Trivia y gana 
 Tarjeta con `titulo`, `texto`, `imagen` (opcional), `desde`/`hasta`,
 `edades`. Con `notificar = true` también llega al teléfono.
 
+- `guia`: nombre de una guía por pasos de `guias.json` (sección `guias`,
+  por ejemplo `novedades`). La tarjeta tiene el botón «Ver guía».
+- `abrir = true`: la guía sale sola al entrar al juego, una vez por jugador.
+
+```sql
+insert into anuncios (titulo, texto, guia, abrir, hasta)
+values ('¡Novedades!', 'Mira lo nuevo de Ovi', 'novedades', true, now() + interval '7 days');
+```
+
+## Guías y ayudas (contenido: `guias/guias.json`)
+
+- `guia_completa`: la de Ajustes → Ver guía completa.
+- `guias`: guías por pasos con nombre, para abrir desde un aviso.
+- `ayudas`: la ventanita de primera vez de cada lugar y cada juego (una
+  página o varias con `pasos`). Subir `version` la vuelve a mostrar.
+
 ## Mensajes a quien quieras (SQL Editor)
 
 Quedan en la campanita y llegan al teléfono:
