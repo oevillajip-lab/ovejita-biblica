@@ -265,20 +265,40 @@ extension _HomeSecciones on _HomeScreenState {
         onTap: () => _open(const DesafiosScreen(), recursos: false),
       ),
       const SizedBox(height: 12),
-      // Aventura, ¡A girar! y Trivia, uno al lado del otro.
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, modo) in modos.indexed) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(
-              child: AspectRatio(
-                aspectRatio: modos.length >= 3 ? 0.92 : 1.3,
-                child: modo,
-              ),
+      // Aventura, ¡A girar! y Trivia, uno al lado del otro; las frases de
+      // abajo, todas del mismo tamaño (el que le sirve a la más larga).
+      LayoutBuilder(
+        builder: (context, box) {
+          const separacion = 10.0;
+          const margenFrase = 12.0;
+          final ancho =
+              (box.maxWidth - separacion * (modos.length - 1)) / modos.length -
+              margenFrase;
+          return TamanoComun(
+            tamano: Diseno.tamanoParaTodos(
+              textos: [
+                for (final m in modos.whereType<_ModeTile>()) ?m.fraseEscudo,
+              ],
+              estilo: _ModeTile.estiloFrase(playful),
+              ancho: ancho,
+              escala: MediaQuery.textScalerOf(context),
             ),
-          ],
-        ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, modo) in modos.indexed) ...[
+                  if (i > 0) const SizedBox(width: separacion),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: modos.length >= 3 ? 0.92 : 1.3,
+                      child: modo,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     ];
   }

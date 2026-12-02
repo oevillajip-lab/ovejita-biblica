@@ -21,6 +21,7 @@ import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/errores/errores.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';
@@ -120,7 +121,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
       }
       _questions = round;
       _startQuestion();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'trivia_screen.load');
       if (mounted) {
         setState(() {
           _errorText = 'No pude traer las preguntas. Revisa tu conexión.';
@@ -172,7 +174,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
         _stepsEarned += result.stepsAwarded;
         _levelNow = app.level.level;
       });
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'trivia_screen.choose');
       if (!mounted) return;
       showGameToast(context, 'No hay conexión. Intenta de nuevo.');
       setState(() => _phase = _Phase.asking);

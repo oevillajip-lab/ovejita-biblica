@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../comun/game_common.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/errores/errores.dart';
 
 /// Rompecabezas: la imagen está cortada en piezas mezcladas. Se toca una
 /// pieza y después otra para cambiarlas de lugar. Las que quedan en su lugar
@@ -80,7 +81,8 @@ class _RompecabezasGameState extends State<RompecabezasGame> {
     try {
       final img = await done.future;
       if (mounted) setState(() => _img = img);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'rompecabezas_game.load');
       if (mounted) widget.onFinish(1);
     }
   }

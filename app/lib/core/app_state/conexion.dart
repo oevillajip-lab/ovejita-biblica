@@ -24,7 +24,8 @@ extension AppStateConexion on AppState {
   Future<void> _latir() async {
     try {
       await _client.rpc<dynamic>('ping_presence');
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.latir');
       await checkConnection();
     }
   }
@@ -46,7 +47,8 @@ extension AppStateConexion on AppState {
     try {
       // Consulta mínima y pública: la versión publicada.
       await _client.rpc('get_app_release').timeout(const Duration(seconds: 8));
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.checkConnection');
       _goOffline();
       return;
     }
@@ -136,7 +138,8 @@ extension AppStateConexion on AppState {
           lamps: lamps,
         );
       }
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.syncPending');
       _goOffline();
     }
   }

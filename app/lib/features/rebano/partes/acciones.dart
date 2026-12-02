@@ -32,7 +32,8 @@ extension _RebanoAcciones on _RebanoScreenState {
     if (!c.guardada) {
       try {
         _desafiosCon = await DesafioRepository(app.client).estados();
-      } catch (_) {
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'rebano_screen.cargar');
         // Sin esa lista los botones quedan como siempre; el servidor igual
         // no deja repetir el desafío.
       }
@@ -52,7 +53,8 @@ extension _RebanoAcciones on _RebanoScreenState {
       final res = await AppScope.of(context).client
           .rpc<dynamic>(fn, params: params);
       r = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'rebano_screen.cargar');
       if (mounted) await mostrarAvisoConexion(context);
     }
     if (mounted) _redibujar(() => _ocupado = false);
@@ -62,18 +64,6 @@ extension _RebanoAcciones on _RebanoScreenState {
     if (r != null && r['ok'] == true && mounted) await _recargar();
     return r;
   }
-
-  static String _RebanoScreenState._motivo(String m) => switch (m) {
-    'nombre_corto' => 'El nombre tiene que tener al menos 3 letras.',
-    'nombre_usado' => 'Ya hay un rebaño con ese nombre. Prueba con otro.',
-    'ya_tienes' => 'Ya estás en un rebaño.',
-    'ya_tiene' => 'Ese jugador ya está en un rebaño.',
-    'lleno' => 'Ese rebaño ya está completo.',
-    'no_existe' => 'No hay ningún rebaño con ese código en tu grupo de edad.',
-    'other_group' => 'Solo puedes invitar a jugadores de tu grupo de edad.',
-    'ya_invitado' => 'Ya lo invitaste: falta que responda.',
-    _ => 'No se pudo. Intenta de nuevo.',
-  };
 
   Future<void> _crear() async {
     final nombre = await _pedirTexto(
@@ -118,7 +108,8 @@ extension _RebanoAcciones on _RebanoScreenState {
       ];
       final ya = await app.client.rpc<List<dynamic>>('rebano_invitados');
       invitados = {for (final x in ya) '$x'};
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'rebano_screen.invitar');
       if (mounted) await mostrarAvisoConexion(context);
       return;
     }

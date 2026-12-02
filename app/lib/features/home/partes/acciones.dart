@@ -21,7 +21,9 @@ extension _HomeAcciones on _HomeScreenState {
     try {
       final release = await UpdateService(widget.state.client).check();
       if (release != null && mounted) await showUpdateDialog(context, release);
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'home_screen.checkUpdate');
+    }
   }
 
   /// Al volver la conexión: los premios de lo que se jugó sin internet.
@@ -92,7 +94,9 @@ extension _HomeAcciones on _HomeScreenState {
       if (mounted) {
         _redibujar(() => _claimable = list.where((m) => m.claimable).length);
       }
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'home_screen.loadMissions');
+    }
   }
 
   Future<void> _feed() async {

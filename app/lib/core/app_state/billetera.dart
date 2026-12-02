@@ -44,7 +44,8 @@ extension AppStateBilletera on AppState {
       }
       _applySave(data);
       unawaited(SesionGuardada.merge(auth.currentUser!.id, {'save': data}));
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.loadWallet');
       _goOffline();
       return;
     }
@@ -75,7 +76,8 @@ extension AppStateBilletera on AppState {
         SesionGuardada.merge(auth.currentUser!.id, {'accesorios': items}),
       );
       return [for (final x in data['new'] as List? ?? const []) x as String];
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.applySave');
       return const [];
     }
   }
@@ -111,7 +113,8 @@ extension AppStateBilletera on AppState {
         'full' => 'La panza de ${current.name} ya está llena.',
         _ => 'No se pudo dar de comer. Intenta de nuevo.',
       };
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.feedMascot');
       return 'No hay conexión. Intenta de nuevo.';
     }
   }

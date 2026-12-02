@@ -11,6 +11,7 @@ import 'steps/age_step.dart';
 import 'steps/variant_step.dart';
 import 'steps/name_step.dart';
 import 'steps/pin_step.dart';
+import '../../core/errores/errores.dart';
 
 /// Creación del personaje: rango de edad, ovejita u ovejito, nombre y, en
 /// perfiles de niños, un PIN de adulto.
@@ -66,7 +67,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         avatarColor: _avatarColor,
         parentalPin: (_ageGroup?.isKid ?? false) ? _pin : null,
       );
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'onboarding_screen.next');
       setState(
         () => _error = 'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.',
       );

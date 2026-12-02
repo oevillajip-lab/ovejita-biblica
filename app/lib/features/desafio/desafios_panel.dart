@@ -15,6 +15,7 @@ import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'resultado_screen.dart';
 import 'mini_turno_screen.dart';
+import '../../core/errores/errores.dart';
 
 /// Mis desafíos (de un juego o de todos): los que me tocan, los que
 /// esperan al otro y los resultados. Sin conexión muestra la última copia.
@@ -78,7 +79,8 @@ class DesafiosPanelState extends State<DesafiosPanel> {
       if (await repo.rechazar(d.id)) {
         unawaited(PushService.notify('desafio', {'desafio_id': d.id}));
       }
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'desafios_panel.rechazar');
       if (mounted) showGameToast(context, 'No hay conexión. Intenta de nuevo.');
     }
     if (mounted) await recargar();

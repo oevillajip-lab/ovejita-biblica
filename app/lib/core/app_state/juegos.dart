@@ -12,7 +12,8 @@ extension AppStateJuegos on AppState {
         await preferences.setAlbumStops(n.toInt());
         _avisar();
       }
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.loadAlbumStops');
       // Sin respuesta: el álbum usa lo último guardado.
     }
   }
@@ -65,7 +66,8 @@ extension AppStateJuegos on AppState {
         );
       }
       return (playId: null, error: 'No se pudo empezar. Intenta de nuevo.');
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.startPlay');
       return _startOffline(kind);
     }
   }
@@ -122,7 +124,8 @@ extension AppStateJuegos on AppState {
       final won = await claimAccessories();
       if (won.isNotEmpty) data['accessories_won'] = won;
       return data;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.startPlay');
       return _completeStopOffline(playId, index, stars);
     }
   }
@@ -166,7 +169,8 @@ extension AppStateJuegos on AppState {
         'zone_not_done' => 'Primero termina todas las paradas de esta zona.',
         _ => 'No se pudo abrir la zona.',
       };
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.unlockZone');
       return 'No hay conexión. Intenta de nuevo.';
     }
   }
@@ -191,7 +195,8 @@ extension AppStateJuegos on AppState {
       _playStarted.remove(playId);
       applyTotals(data);
       return data;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.unlockZone');
       return _pendingResult(playId, 'minijuego', {
         'game': 'clasico',
         'level': 1,
@@ -219,7 +224,9 @@ extension AppStateJuegos on AppState {
       unawaited(
         SesionGuardada.merge(auth.currentUser!.id, {'minijuegos': data}),
       );
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.loadMinigames');
+    }
   }
 
   void _applyMinigames(Map<String, dynamic> data) {
@@ -247,7 +254,8 @@ extension AppStateJuegos on AppState {
       applyTotals(data);
       await loadMinigames();
       return null;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.buyUpgrade');
       return 'No hay conexión.';
     }
   }
@@ -292,7 +300,8 @@ extension AppStateJuegos on AppState {
       applyTotals(data);
       await loadMinigames();
       return data;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.buyUpgrade');
       return _minigameOffline(playId, game, level, pendiente);
     }
   }

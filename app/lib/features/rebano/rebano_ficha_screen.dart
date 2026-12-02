@@ -18,6 +18,7 @@ import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
 import 'rebano_datos.dart';
 import 'rebano_screen.dart';
+import '../../core/errores/errores.dart';
 
 /// Abre la ficha de un rebaño (o «Mi rebaño» si es el mío).
 Future<void> abrirRebano(BuildContext context, int id) => Navigator.of(context)
@@ -50,7 +51,8 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
       final r = await AppScope.of(context).client
           .rpc<dynamic>('rebano_ver', params: {'p_id': widget.id});
       return r is Map ? FichaRebano(Map<String, dynamic>.from(r)) : null;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'rebano_ficha_screen.cargar');
       return null;
     }
   }
@@ -62,7 +64,8 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
       final res = await AppScope.of(context).client
           .rpc<dynamic>('rebano_pedir', params: {'p_rebano': widget.id});
       r = res is Map ? Map<String, dynamic>.from(res) : null;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'rebano_ficha_screen.pedir');
       if (mounted) await mostrarAvisoConexion(context);
     }
     if (!mounted) return;

@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/errores/errores.dart';
 
 /// Perfil del jugador: su ícono (la cabecita de su ovejita), su nombre, el
 /// nombre de la ovejita y el color del ícono.
@@ -49,7 +50,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mascotName: _mascotName.text.trim(),
       );
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'profile_screen.save');
       if (mounted) {
         showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
       }

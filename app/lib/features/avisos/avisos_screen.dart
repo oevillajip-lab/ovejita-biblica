@@ -18,6 +18,7 @@ import '../desafio/perla.dart';
 import '../players/players_screen.dart';
 import '../rebano/mensajes.dart';
 import '../rebano/rebano_screen.dart';
+import '../../core/errores/errores.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
@@ -29,7 +30,8 @@ Future<int> avisosSinLeer(BuildContext context) async {
   try {
     final r = await app.client.rpc<dynamic>('avisos_sin_leer');
     return r is num ? r.toInt() : 0;
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'avisos_screen.avisosSinLeer');
     return 0;
   }
 }
@@ -130,7 +132,8 @@ class _AvisosScreenState extends State<AvisosScreen> {
         for (final a in (r as List? ?? const []))
           Aviso(Map<String, dynamic>.from(a as Map)),
       ];
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'avisos_screen.didChangeDependencies');
       return null;
     }
   }
@@ -145,7 +148,8 @@ class _AvisosScreenState extends State<AvisosScreen> {
     try {
       await AppScope.of(context).client.rpc<dynamic>(fn, params: params);
       return true;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'avisos_screen.llamar');
       if (mounted) await mostrarAvisoConexion(context);
       return false;
     }

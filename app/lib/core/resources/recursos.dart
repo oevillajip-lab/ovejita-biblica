@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../errores/errores.dart';
+
 /// Un archivo del juego que vive en el servidor (tabla `recursos`).
 class Recurso {
   const Recurso({
@@ -353,7 +355,9 @@ class Recursos extends ChangeNotifier {
       if (e is File && !vigentes.contains(nombre)) {
         try {
           await e.delete();
-        } catch (_) {}
+        } catch (fallo, pila) {
+          Errores.anotar(fallo, pila, 'recursos.limpiar');
+        }
       }
     }
   }
@@ -452,7 +456,9 @@ class Recursos extends ChangeNotifier {
       if (parcial.existsSync()) {
         try {
           await parcial.delete();
-        } catch (_) {}
+        } catch (fallo, pila) {
+          Errores.anotar(fallo, pila, 'recursos.descargar');
+        }
       }
       return null;
     }

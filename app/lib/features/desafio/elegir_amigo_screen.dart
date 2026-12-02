@@ -14,6 +14,7 @@ import 'desafio_repository.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'mini_turno_screen.dart';
+import '../../core/errores/errores.dart';
 
 /// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
 /// avisa; después crea el desafío y abre el turno (el que desafía juega
@@ -43,7 +44,8 @@ Future<bool> desafiarAmigo(
   Map<String, dynamic> r;
   try {
     r = await repo.crear(amigo.pid, juego);
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarAmigo');
     if (context.mounted) await mostrarAvisoConexion(context);
     return false;
   }
@@ -163,7 +165,8 @@ Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
   Map<String, dynamic> r;
   try {
     r = await repo.azar(juego);
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarAzar');
     if (context.mounted) await mostrarAvisoConexion(context);
     return false;
   }
@@ -215,7 +218,8 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
     amigos = await repo.amigos(juego);
     if (!context.mounted) return;
     perlas = await misPerlas(context);
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarDesdeAmigos');
     if (context.mounted) await mostrarAvisoConexion(context);
     return;
   }

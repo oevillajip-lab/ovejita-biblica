@@ -13,6 +13,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/errores/errores.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
@@ -85,7 +86,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       await AppScope.of(context)
           .updateMascotLook(characterId: _character, accessories: _worn);
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'wardrobe_screen.save');
       if (mounted) {
         showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
       }

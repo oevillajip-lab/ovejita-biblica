@@ -24,6 +24,7 @@ import '../desafio/perla.dart';
 import '../desafio/liga.dart';
 import 'mensajes.dart';
 import 'rebano_datos.dart';
+import '../../core/errores/errores.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
@@ -41,6 +42,18 @@ class RebanoScreen extends StatefulWidget {
 }
 
 class _RebanoScreenState extends State<RebanoScreen> {
+  static String _motivo(String m) => switch (m) {
+    'nombre_corto' => 'El nombre tiene que tener al menos 3 letras.',
+    'nombre_usado' => 'Ya hay un rebaño con ese nombre. Prueba con otro.',
+    'ya_tienes' => 'Ya estás en un rebaño.',
+    'ya_tiene' => 'Ese jugador ya está en un rebaño.',
+    'lleno' => 'Ese rebaño ya está completo.',
+    'no_existe' => 'No hay ningún rebaño con ese código en tu grupo de edad.',
+    'other_group' => 'Solo puedes invitar a jugadores de tu grupo de edad.',
+    'ya_invitado' => 'Ya lo invitaste: falta que responda.',
+    _ => 'No se pudo. Intenta de nuevo.',
+  };
+
   /// Para las partes que están en otros archivos
   /// (setState solo se puede llamar desde la propia clase).
   void _redibujar(VoidCallback cambio) => setState(cambio);

@@ -23,6 +23,7 @@ import '../../games/memoria/memoria_game.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
 import 'turno_screen.dart';
+import '../../core/errores/errores.dart';
 
 /// Pantalla del turno según el juego: preguntas o minijuego.
 Widget pantallaDeTurno({
@@ -101,7 +102,8 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     Map<String, dynamic> r;
     try {
       r = await _repo!.miniEmpezar(widget.desafioId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mini_turno_screen.empezar');
       if (!mounted) return;
       setState(() => _fase = _Fase.antes);
       await mostrarAvisoConexion(context);
@@ -145,7 +147,8 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     try {
       d = await _repo!.miniTerminar(widget.desafioId, marca);
       d ??= await _repo!.ver(widget.desafioId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mini_turno_screen.enviar');
       if (mounted) setState(() => _fase = _Fase.sinEnviar);
       return;
     }
@@ -164,7 +167,8 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     Desafio? d;
     try {
       d = await _repo!.abandonar(widget.desafioId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mini_turno_screen.abandonar');
       // Sin conexión: el servidor cierra la partida cuando pasa su tiempo.
     }
     if (d != null) _avisar();

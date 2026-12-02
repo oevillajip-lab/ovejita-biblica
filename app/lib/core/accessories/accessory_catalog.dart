@@ -6,6 +6,8 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../errores/errores.dart';
+
 /// Un accesorio del armario (gorro, gafas, bufanda...).
 class Accessory {
   const Accessory({
@@ -120,7 +122,9 @@ class AccessoryCatalog {
             items = _parse(fresh);
           }
         }
-      } catch (_) {}
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'accessory_catalog.load');
+      }
     }
     return _cache = AccessoryCatalog(slots, items);
   }
@@ -148,7 +152,9 @@ class AccessoryCatalog {
       await prefs.setString(_prefsKey, jsonEncode(fresh));
       final items = _parse(fresh);
       _cache = AccessoryCatalog(slots, items);
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'accessory_catalog.refresh');
+    }
   }
 
   /// Descarga en segundo plano las imágenes de los accesorios libres y de
@@ -170,7 +176,9 @@ class AccessoryCatalog {
       try {
         final hit = await cache.getFileFromCache(a.image);
         if (hit == null) await cache.downloadFile(a.image);
-      } catch (_) {}
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'accessory_catalog.prefetch');
+      }
     }
   }
 }

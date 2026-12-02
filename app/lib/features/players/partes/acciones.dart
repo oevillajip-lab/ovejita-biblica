@@ -29,7 +29,8 @@ extension _JugadoresAcciones on _PlayersScreenState {
           for (final r in rows) _Player(Map<String, dynamic>.from(r as Map)),
         ];
       });
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'players_screen.buscarJugador');
       _say('No se pudo buscar. Revisa tu conexión.');
     }
     if (mounted) _redibujar(() => _buscando = false);
@@ -49,7 +50,8 @@ extension _JugadoresAcciones on _PlayersScreenState {
     if (!players.guardada) {
       try {
         desafios = await DesafioRepository(state.client).estados();
-      } catch (_) {
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'players_screen.load');
         // Sin esa lista los botones quedan como siempre; el servidor igual
         // no deja repetir el desafío.
       }
@@ -84,7 +86,8 @@ extension _JugadoresAcciones on _PlayersScreenState {
     _redibujar(() => _busy.add(id));
     try {
       await run();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'players_screen.act');
       _say('No se pudo. Revisa tu conexión.');
     }
     if (mounted) _redibujar(() => _busy.remove(id));

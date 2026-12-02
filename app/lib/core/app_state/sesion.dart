@@ -16,7 +16,8 @@ extension AppStateSesion on AppState {
     );
     try {
       _mainCharacter = await _characters.load(config.mainCharacterId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.start');
       // Sin conexión y sin los recursos descargados (primera vez).
       _setStage(AppStage.sinConexion);
       _goOffline();
@@ -63,7 +64,8 @@ extension AppStateSesion on AppState {
       unawaited(cargarCapitulosLeidos());
       unawaited(cargarHistoriasVistas());
       unawaited(_countPending().then((_) => syncPending()));
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.refresh');
       await _enterOffline(user.id);
     }
   }

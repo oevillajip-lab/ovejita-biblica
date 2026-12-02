@@ -7,6 +7,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../errores/errores.dart';
+
 /// Versión publicada en el servidor.
 class AppRelease {
   const AppRelease({
@@ -109,7 +111,8 @@ class UpdateService {
       await sink.close();
     } on UpdateFailed {
       rethrow;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'update_service.downloadAndInstall');
       throw const UpdateFailed('Se cortó la descarga. Revisa tu conexión.');
     } finally {
       http.close();

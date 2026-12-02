@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../errores/errores.dart';
+
 /// Preferencias del jugador que se guardan en el teléfono (no son datos
 /// sensibles): notificaciones, sonidos, música y vibración.
 class AppPreferences extends ChangeNotifier {
@@ -16,7 +18,8 @@ class AppPreferences extends ChangeNotifier {
   static Future<AppPreferences> load() async {
     try {
       return AppPreferences._(await SharedPreferences.getInstance());
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_preferences.load');
       // Si el almacenamiento falla, se usan los valores por defecto.
       return AppPreferences._(null);
     }

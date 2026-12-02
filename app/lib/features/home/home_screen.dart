@@ -15,6 +15,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/diseno.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/update/update_service.dart';
@@ -54,6 +55,7 @@ import '../../core/mascot/reacciones.dart';
 import '../mascot/gestos_ventana.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/errores/errores.dart';
 
 part 'partes/acciones.dart';
 part 'partes/secciones.dart';
@@ -135,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _open(const RebanoScreen(), recursos: false);
             } else if (t == 'mensaje') {
               _open(const MensajesScreen(rebano: false), recursos: false);
-            } else if (t.startsWith('duel') || t.startsWith('friend')) {
+            } else if (t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
             }
           },

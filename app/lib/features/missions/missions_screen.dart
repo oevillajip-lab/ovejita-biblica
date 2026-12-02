@@ -13,6 +13,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import 'missions_repository.dart';
+import '../../core/errores/errores.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.
@@ -72,7 +73,8 @@ class _MissionsScreenState extends State<MissionsScreen> {
         await _load();
         if (newLevel != null && mounted) await showLevelUp(context, newLevel);
       }
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'missions_screen.claim');
       if (mounted) {
         showGameToast(context, 'No hay conexión. Intenta de nuevo.');
       }

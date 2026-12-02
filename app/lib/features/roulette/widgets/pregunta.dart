@@ -51,7 +51,8 @@ class _QuestionPageState extends State<_QuestionPage> {
                   '¡Gira de nuevo!'
             : _errorText;
       });
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'roulette_screen.load');
       if (mounted) {
         setState(() {
           _error = true;
@@ -76,7 +77,8 @@ class _QuestionPageState extends State<_QuestionPage> {
         _sending = false;
       });
       if (newLevel != null) await showLevelUp(context, newLevel);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'roulette_screen.choose');
       if (!mounted) return;
       setState(() => _sending = false);
       showGameToast(context, 'No hay conexión. Intenta de nuevo.');

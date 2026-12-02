@@ -18,6 +18,7 @@ import 'insignia.dart';
 import 'liga.dart';
 import 'marcador_tarjeta.dart';
 import 'perla.dart';
+import '../../core/errores/errores.dart';
 
 /// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
 /// que le toca; si terminó, muestra quién ganó, cobra el premio y la barra
@@ -75,7 +76,8 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
         final nivel = app.applyTotals(r);
         if (nivel != null) await showLevelUp(context, nivel);
       }
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'resultado_screen.alEntrar');
       if (mounted) {
         showGameToast(context, 'Tu premio llega cuando vuelva la conexión.');
       }

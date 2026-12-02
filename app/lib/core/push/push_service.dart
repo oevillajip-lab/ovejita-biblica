@@ -4,6 +4,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../errores/errores.dart';
+
 /// Notificaciones (Firebase Cloud Messaging). Registra el teléfono en el
 /// servidor y avisa cuando el jugador toca una notificación. Si el juego se
 /// compiló sin Firebase, no hace nada.
@@ -40,7 +42,8 @@ class PushService {
       FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpen(m.data));
       final first = await fm.getInitialMessage();
       if (first != null) onOpen(first.data);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'push_service.start');
       // Sin Firebase configurado: el juego sigue sin notificaciones.
     }
   }
@@ -51,7 +54,9 @@ class PushService {
         'unregister_push_token',
         params: {'p_token': fid},
       );
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'push_service.unregister');
+    }
   }
 
   static Future<void> _register(String token) async {
@@ -60,7 +65,9 @@ class PushService {
         'register_push_token',
         params: {'p_token': token},
       );
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'push_service.register');
+    }
   }
 
   /// Pide al servidor que avise al otro jugador (turno de desafío, amistad).
@@ -70,6 +77,8 @@ class PushService {
         'notificar',
         body: {'type': type, ...data},
       );
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'push_service.notify');
+    }
   }
 }

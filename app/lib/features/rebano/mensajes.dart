@@ -15,6 +15,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
 import '../desafio/insignia.dart';
+import '../../core/errores/errores.dart';
 
 /// Dibujo del sobre (contenido/recursos/assets/iconos/sobre.png).
 const sobreImagen = 'assets/iconos/sobre.png';
@@ -37,7 +38,8 @@ class SinLeer {
         rebano: (r['rebano'] as num?)?.toInt() ?? 0,
         amigos: (r['amigos'] as num?)?.toInt() ?? 0,
       );
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mensajes.pedir');
       return const SinLeer();
     }
   }
@@ -185,7 +187,8 @@ Future<bool> mandarFrase(
       for (final f in (r as List? ?? const []))
         Frase(Map<String, dynamic>.from(f as Map)),
     ];
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'mensajes.mandarFrase');
     if (context.mounted) await mostrarAvisoConexion(context);
     return false;
   }
@@ -256,7 +259,8 @@ Future<bool> mandarFrase(
       params: {'p_clave': elegida.clave, 'p_para': para},
     );
     r = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'mensajes.mandarFrase');
     if (context.mounted) await mostrarAvisoConexion(context);
     return false;
   }
@@ -342,7 +346,8 @@ class _MensajesScreenState extends State<MensajesScreen> {
         for (final m in (r as List? ?? const []))
           Mensaje(Map<String, dynamic>.from(m as Map)),
       ];
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mensajes.didChangeDependencies');
       return null;
     }
   }

@@ -151,17 +151,46 @@ class _ModeTile extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
+  Map? get _datos {
+    final d = clave == null ? null : JuegosDatos.mapa('modos')[clave];
+    return d is Map ? d : null;
+  }
+
+  String? get _escudo => _datos?['imagen'] as String?;
+
+  /// La frase de abajo del escudo (null si este recuadro no lleva escudo).
+  String? get fraseEscudo {
+    final datos = _datos;
+    if (!compacto || datos == null || _escudo == null) return null;
+    return datos[fraseClave] as String? ??
+        datos['frase'] as String? ??
+        subtitle;
+  }
+
+  /// Letra de la frase: la misma para todos los recuadros de la fila.
+  static TextStyle estiloFrase(bool playful) => TextStyle(
+    fontSize: 13,
+    fontWeight: playful ? FontWeight.w700 : FontWeight.w300,
+    color: playful ? Colors.white : AppColors.textSecondary,
+    shadows: playful
+        ? const [
+            Shadow(
+              color: PlayfulColors.outline,
+              blurRadius: 2,
+              offset: Offset(0, 1),
+            ),
+          ]
+        : null,
+  );
+
   @override
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     final bg = playful ? color : Colors.white;
     final fg = playful ? Colors.white : AppColors.textPrimary;
-    final datos = clave == null ? null : JuegosDatos.mapa('modos')[clave];
-    final escudo = datos is Map ? datos['imagen'] as String? : null;
+    final escudo = _escudo;
     if (compacto && escudo != null) {
-      final frase =
-          (datos as Map)[fraseClave] as String? ?? datos['frase'] as String?;
-      return _conEscudo(context, playful, bg, escudo, frase ?? subtitle);
+      return _conEscudo(context, playful, bg, escudo, fraseEscudo!);
     }
     return Material(
       color: bg,
@@ -244,7 +273,8 @@ class _ModeTile extends StatelessWidget {
 
 extension on _ModeTile {
   /// Recuadro chico con escudo: el escudo centrado ocupando casi todo y la
-  /// frase en una línea, chica y fina (se achica si no entra).
+  /// frase en una línea, chica y fina, del mismo tamaño que las de los
+  /// otros recuadros de la fila (TamanoComun).
   Widget _conEscudo(
     BuildContext context,
     bool playful,
@@ -272,27 +302,7 @@ extension on _ModeTile {
             children: [
               Expanded(child: ExcludeSemantics(child: GameImage(escudo))),
               const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  frase,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: playful ? FontWeight.w700 : FontWeight.w300,
-                    color: playful ? Colors.white : AppColors.textSecondary,
-                    shadows: playful
-                        ? const [
-                            Shadow(
-                              color: PlayfulColors.outline,
-                              blurRadius: 2,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-              ),
+              TextoUnaLinea(frase, estilo: _ModeTile.estiloFrase(playful)),
             ],
           ),
         ),

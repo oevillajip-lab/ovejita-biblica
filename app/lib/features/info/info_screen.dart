@@ -22,6 +22,7 @@ import '../../core/ui/scene_text.dart';
 import '../../core/update/update_service.dart';
 import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/errores/errores.dart';
 
 /// Textos de Información (contenido/recursos/assets/info/info.json: se
 /// cambian sin compilar).
@@ -29,7 +30,8 @@ Future<Map<String, dynamic>?> _cargarInfo() async {
   try {
     final t = await Recursos.instance.texto('assets/info/info.json');
     return Map<String, dynamic>.from(jsonDecode(t) as Map);
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'info_screen.cargarInfo');
     return null;
   }
 }
@@ -398,7 +400,8 @@ Future<void> escribirCorreo(
   var abrio = false;
   try {
     abrio = await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'info_screen.escribirCorreo');
     abrio = false;
   }
   if (abrio || !context.mounted) return;
@@ -428,7 +431,8 @@ Future<void> abrirWeb(BuildContext context) async {
       Uri.parse(url),
       mode: LaunchMode.externalApplication,
     );
-  } catch (_) {
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'info_screen.abrirWeb');
     abrio = false;
   }
   if (!abrio && context.mounted) {

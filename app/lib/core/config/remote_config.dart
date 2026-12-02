@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../economy/economy_names.dart';
 import '../mascot/mascot.dart';
 import '../profile/age_group.dart';
+import '../errores/errores.dart';
 
 /// Estado de un minijuego según el servidor (tabla `games`).
 class RemoteGameEntry {
@@ -60,12 +61,7 @@ class RemoteConfig {
   static const defaults = RemoteConfig(
     mainCharacterId: 'ovejita',
     economy: EconomyNames.defaults,
-    features: {
-      'story_map': true,
-      'daily_challenge': true,
-      'duels': false,
-      'videos': false,
-    },
+    features: {'story_map': true, 'daily_challenge': true, 'videos': false},
     games: {
       'memoria': RemoteGameEntry(
         id: 'memoria',
@@ -228,7 +224,8 @@ class RemoteConfigService {
             ? HungerRules.fromJson(values['hambre'] as Map<String, dynamic>)
             : HungerRules.defaults,
       );
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'remote_config.load');
       return RemoteConfig.defaults;
     }
   }

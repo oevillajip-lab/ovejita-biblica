@@ -28,6 +28,7 @@ import 'roulette_wheel.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/errores/errores.dart';
 
 part 'widgets/pregunta.dart';
 part 'widgets/ruleta.dart';

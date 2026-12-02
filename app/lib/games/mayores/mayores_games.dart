@@ -9,6 +9,7 @@ import '../../core/ui/app_button.dart';
 import '../../features/adventure/adventure_map.dart';
 import '../trivia/trivia_repository.dart';
 import '../comun/game_common.dart';
+import '../../core/errores/errores.dart';
 
 /// Preguntas de la parada. Llegan del servidor (de los libros de la zona y
 /// sin repetir las vistas en 7 días); si no hay conexión se usan las de la
@@ -86,7 +87,9 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
         for (final q in round)
           _Q(q.id, q.question, q.options, null, q.reference ?? ''),
       ];
-    } catch (_) {}
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mayores_games.load');
+    }
     if (qs.isEmpty) {
       qs = [
         for (final q in (widget.questions.toList()..shuffle()).take(
@@ -125,7 +128,8 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
         _sending = false;
         if (a.correct) _right++;
       });
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'mayores_games.choose');
       if (!mounted) return;
       setState(() => _sending = false);
       showGameToast(context, 'No hay conexión. Intenta de nuevo.');

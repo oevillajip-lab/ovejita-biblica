@@ -18,6 +18,7 @@ import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
 import '../info/info_screen.dart';
 import 'borrar_cuenta_ventana.dart';
+import '../../core/errores/errores.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -46,7 +47,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       final has = await _parental.hasPin();
       if (mounted) setState(() => _hasPin = has);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'settings_screen.loadPin');
       if (mounted) setState(() => _hasPin = null);
     }
   }
@@ -185,7 +187,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         'avisos_mensajes',
         params: {'p_activo': activo},
       );
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'settings_screen.setAvisosMensajes');
       await p.setAvisosMensajes(!activo);
       _toast('No se pudo cambiar. Revisa tu conexión.');
     }
@@ -530,7 +533,8 @@ class _UpdatesTileState extends State<_UpdatesTile> {
     String? error;
     try {
       release = await UpdateService(AppScope.of(context).client).check();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'settings_screen.check');
       error = 'No hay conexión. Intenta de nuevo.';
     }
     if (!mounted) return;

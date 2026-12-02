@@ -19,6 +19,7 @@ import '../roulette/roulette_category.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/errores/errores.dart';
 
 /// Mi turno de un desafío: preguntas de a una con reloj, hasta el primer
 /// error. Salir (atrás o dejar la app) es abandonar: se pierde la partida.
@@ -78,7 +79,8 @@ class _TurnoScreenState extends State<TurnoScreen> {
     PreguntaDesafio? q;
     try {
       q = await _repo!.pregunta(widget.desafioId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'turno_screen.siguiente');
       if (mounted) setState(() => _sinConexion = true);
       return;
     }
@@ -113,7 +115,8 @@ class _TurnoScreenState extends State<TurnoScreen> {
     RespuestaDesafio? r;
     try {
       r = await _repo!.responder(widget.desafioId, q.idx, opcion);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'turno_screen.responder');
       if (mounted) {
         setState(() {
           _enviando = false;
@@ -151,7 +154,8 @@ class _TurnoScreenState extends State<TurnoScreen> {
     Desafio? d;
     try {
       d = await _repo!.abandonar(widget.desafioId);
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'turno_screen.abandonar');
       // Sin conexión: el servidor igual cierra el turno cuando pasa el
       // tiempo de la pregunta.
     }

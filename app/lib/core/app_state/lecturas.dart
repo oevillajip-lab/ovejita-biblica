@@ -6,7 +6,8 @@ extension AppStateLecturas on AppState {
   Future<int> bibleReadsLeft() async {
     try {
       return ((await _client.rpc('bible_reads_left')) as num).toInt();
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.bibleReadsLeft');
       return 0;
     }
   }
@@ -25,7 +26,8 @@ extension AppStateLecturas on AppState {
       return (data['lamps_awarded'] as num?) == 1
           ? PremioLectura.lampara
           : PremioLectura.ninguno;
-    } catch (_) {
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.readBibleChapter');
       var premio = PremioLectura.ninguno;
       if (!_bibleReadToday) {
         await _addPending(
