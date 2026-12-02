@@ -1302,10 +1302,10 @@ revoke execute on function public.biblia_progreso(uuid) from public, anon;
 grant execute on function public.biblia_progreso(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Textos de «no se puede». «rechazo» y «no_existe» ya tenían textos propios
--- en la app según el lugar (desafío, rebaño): un texto único del servidor
--- los pisaba, así que se quitan.
-delete from public.mensajes_servidor where motivo in ('rechazo', 'no_existe');
+-- Textos de «no se puede». «rechazo», «no_existe» y «espera» ya tenían
+-- textos propios en la app según el lugar (desafío, rebaño, mensajes): un
+-- texto único del servidor los pisaba, así que se quitan.
+delete from public.mensajes_servidor where motivo in ('rechazo', 'no_existe', 'espera');
 insert into public.mensajes_servidor (motivo, texto) values
   ('sancionado', 'Por perder a propósito varias veces, por ahora no puedes desafiar.'),
   ('solo_pastor', 'Solo el pastor del rebaño puede hacer esto.'),
