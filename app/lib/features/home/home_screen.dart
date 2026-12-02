@@ -24,6 +24,7 @@ import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
 import '../../core/accessories/accessory_catalog.dart';
+import '../../core/content/juegos_datos.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/push/push_service.dart';
 import '../adventure/adventure_map.dart';
@@ -102,6 +103,12 @@ class _HomeScreenState extends State<HomeScreen> {
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
     // Música de fondo según la edad (niños hasta 11 años).
     unawaited(Musica.instance.fondo(ninos: widget.state.ageGroup.isKid));
+    // Escudos y frases de los modos (contenido): al llegar se redibuja.
+    unawaited(
+      JuegosDatos.load().then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
     if (Reacciones.esHoraDeDormir(DateTime.now())) {
       _dormida = true;
       _mood = null;
@@ -321,6 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final modos = <Widget>[
       _ModeTile(
         compacto: true,
+        clave: 'aventura',
         title: 'Aventura',
         subtitle: 'El mapa de la Biblia',
         icon: Icons.map_rounded,
@@ -330,6 +338,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
         _ModeTile(
           compacto: true,
+          clave: 'girar',
+          fraseClave: 'frase_chicos',
           title: '¡A girar!',
           subtitle: 'Gira y encuentra',
           icon: Icons.casino_rounded,
@@ -339,6 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (trivia != null) ...[
         _ModeTile(
           compacto: true,
+          clave: 'girar',
           title: '¡A girar!',
           subtitle: 'Gira y gana las 5',
           icon: Icons.casino_rounded,
@@ -347,6 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         _ModeTile(
           compacto: true,
+          clave: 'trivia',
           title: trivia.displayName,
           subtitle: 'Rondas de preguntas',
           icon: Icons.quiz_rounded,
@@ -1211,7 +1223,17 @@ class _ModeTile extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.compacto = false,
+    this.clave,
+    this.fraseClave = 'frase',
   }) : assert(icon != null || picture != null);
+
+  /// Modo del contenido (juegos.json, «modos»): si tiene escudo, el
+  /// recuadro chico muestra el escudo grande (ya trae el nombre) y debajo
+  /// una frase corta. Se cambian sin compilar.
+  final String? clave;
+
+  /// Qué frase usar del contenido («frase» o «frase_chicos»).
+  final String fraseClave;
 
   /// Chico, para la fila de tres: sin subtítulo y con letra más chica.
   final bool compacto;
@@ -1230,6 +1252,13 @@ class _ModeTile extends StatelessWidget {
     final playful = AppStyleData.of(context).isPlayful;
     final bg = playful ? color : Colors.white;
     final fg = playful ? Colors.white : AppColors.textPrimary;
+    final datos = clave == null ? null : JuegosDatos.mapa('modos')[clave];
+    final escudo = datos is Map ? datos['imagen'] as String? : null;
+    if (compacto && escudo != null) {
+      final frase =
+          (datos as Map)[fraseClave] as String? ?? datos['frase'] as String?;
+      return _conEscudo(context, playful, bg, escudo, frase ?? subtitle);
+    }
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
@@ -1307,6 +1336,65 @@ class _ModeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on _ModeTile {
+  /// Recuadro chico con escudo: el escudo centrado ocupando casi todo y la
+  /// frase en una línea, chica y fina (se achica si no entra).
+  Widget _conEscudo(
+    BuildContext context,
+    bool playful,
+    Color bg,
+    String escudo,
+    String frase,
+  ) => Semantics(
+    button: true,
+    label: '$title. $frase',
+    child: Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
+          child: Column(
+            children: [
+              Expanded(child: ExcludeSemantics(child: GameImage(escudo))),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  frase,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: playful ? FontWeight.w700 : FontWeight.w300,
+                    color: playful ? Colors.white : AppColors.textSecondary,
+                    shadows: playful
+                        ? const [
+                            Shadow(
+                              color: PlayfulColors.outline,
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Cartel grande de la liga en el inicio (Corderitos o Valientes): lleva al

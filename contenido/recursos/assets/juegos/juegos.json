@@ -127,6 +127,22 @@
   ],
   "aviso": 1.6
  },
+ "modos": {
+  "_ayuda": "Inicio: escudo y frase corta de Aventura, ¡A girar! y Trivia (se cambian sin compilar). La frase va en una sola línea.",
+  "aventura": {
+   "imagen": "assets/modos/aventura.png",
+   "frase": "Avanza y descubre la Biblia"
+  },
+  "girar": {
+   "imagen": "assets/modos/girar.png",
+   "frase": "Gira y no falles",
+   "frase_chicos": "Gira y encuentra"
+  },
+  "trivia": {
+   "imagen": "assets/modos/trivia.png",
+   "frase": "Contesta y gana"
+  }
+ },
  "marcador": {
   "_ayuda": "Desafíos: nombre e ícono de cada dato del marcador (se cambian sin compilar).",
   "aciertos": {
