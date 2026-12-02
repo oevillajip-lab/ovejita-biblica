@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Necesario para conectarse a Supabase en la versión compilada -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Vibración en los juegos (golpes, caídas y errores) -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Para instalar las actualizaciones que descarga el juego -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
