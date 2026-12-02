@@ -1,0 +1,253 @@
+// Estado general: entrar, perfil, crear personaje, cerrar sesión y borrar cuenta.
+part of '../app_state.dart';
+
+extension AppStateSesion on AppState {
+  Future<void> start() async {
+    _lifecycle ??= AppLifecycleListener(
+      onResume: () {
+        _enPrimerPlano = true;
+        _ajustarLatido();
+        unawaited(checkConnection());
+      },
+      onPause: () {
+        _enPrimerPlano = false;
+        _ajustarLatido();
+      },
+    );
+    try {
+      _mainCharacter = await _characters.load(config.mainCharacterId);
+    } catch (_) {
+      // Sin conexión y sin los recursos descargados (primera vez).
+      _setStage(AppStage.sinConexion);
+      _goOffline();
+      return;
+    }
+    _authSubscription = auth.onAuthStateChange.listen((state) {
+      if (state.event == AuthChangeEvent.signedIn ||
+          state.event == AuthChangeEvent.signedOut ||
+          state.event == AuthChangeEvent.initialSession) {
+        _refresh();
+      }
+    });
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final user = auth.currentUser;
+    if (user == null) {
+      _profile = null;
+      _mascot = null;
+      _setStage(AppStage.signedOut);
+      return;
+    }
+    // Errores que quedaron anotados (incluso antes de entrar): se mandan.
+    unawaited(Errores.enviar());
+
+    try {
+      _profile = await _profiles.fetch(user.id);
+      _mascot = await _mascots.fetch(user.id);
+      _error = null;
+      _offline = false;
+      unawaited(
+        SesionGuardada.merge(user.id, {
+          'perfil': _profile?.toRow(),
+          'ovejita': _mascot?.toCacheRow(),
+        }),
+      );
+      _setStage(
+        _profile != null && _mascot != null
+            ? AppStage.ready
+            : AppStage.onboarding,
+      );
+      unawaited(loadWallet());
+      unawaited(cargarCapitulosLeidos());
+      unawaited(cargarHistoriasVistas());
+      unawaited(_countPending().then((_) => syncPending()));
+    } catch (_) {
+      await _enterOffline(user.id);
+    }
+  }
+
+  /// Sin conexión: entra con la última copia guardada. Si nunca se guardó
+  /// nada (primera vez), muestra el aviso para conectarse.
+  Future<void> _enterOffline(String userId) async {
+    _goOffline();
+    final saved = await SesionGuardada.load(userId);
+    final perfil = saved?['perfil'];
+    final ovejita = saved?['ovejita'];
+    if (perfil is! Map || ovejita is! Map) {
+      _setStage(AppStage.sinConexion);
+      return;
+    }
+    _profile = PlayerProfile.fromRow(Map<String, dynamic>.from(perfil));
+    _mascot = Mascot.fromRow(Map<String, dynamic>.from(ovejita));
+    final save = saved?['save'];
+    if (save is Map) _applySave(Map<String, dynamic>.from(save));
+    // Después del último dato del servidor: lo gastado sin conexión.
+    _lamparas.restaurar(saved?['lamparas']);
+    final acc = saved?['accesorios'];
+    if (acc is Map) _applyAccessories(Map<String, dynamic>.from(acc));
+    final leidos = saved?['leidos:$_partida'];
+    if (leidos is List) _capitulosLeidos = leidos.cast<String>().toSet();
+    final historias = saved?['historias:$_partida'];
+    if (historias is List) {
+      StoryCatalog.ponerVistas(historias.cast<String>().toSet());
+    }
+    final mg = saved?['minijuegos'];
+    if (mg is Map) _applyMinigames(Map<String, dynamic>.from(mg));
+    await _countPending();
+    _setStage(AppStage.ready);
+  }
+
+  /// Guarda el perfil, crea la mascota y, si se eligió, el PIN de adulto al
+  /// terminar los pasos de creación.
+  Future<void> completeOnboarding({
+    required AgeGroup ageGroup,
+    required String mascotName,
+    required String characterId,
+    String avatarColor = 'celeste',
+    String? parentalPin,
+    Map<String, String> accessories = const {},
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+
+    final existing = await _profiles.fetch(user.id);
+    if (existing == null) {
+      _profile = await _profiles.create(
+        PlayerProfile(
+          userId: user.id,
+          ageGroup: ageGroup,
+          avatarColor: avatarColor,
+        ),
+      );
+    } else if (existing.ageGroup != ageGroup) {
+      // Un perfil a medio crear: se corrige por la función del servidor.
+      await parental.changeAgeGroup(ageGroup);
+      _profile = await _profiles.fetch(user.id);
+    } else {
+      _profile = existing;
+    }
+
+    _mascot =
+        await _mascots.fetch(user.id) ??
+        await _mascots.create(
+          Mascot(
+            userId: user.id,
+            characterId: characterId,
+            name: mascotName.trim(),
+            equippedAccessories: accessories,
+          ),
+        );
+
+    if (parentalPin != null && !await parental.hasPin()) {
+      await parental.createPin(parentalPin);
+    }
+    _setStage(AppStage.ready);
+  }
+
+  /// Vuelve a leer el perfil (por ejemplo, después de cambiar el rango de
+  /// edad). La app cambia de estilo si pasó de niño a grande o al revés.
+  Future<void> reloadProfile() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    _profile = await _profiles.fetch(user.id);
+    _avisar();
+    // Niños y mayores tienen cada uno su partida (con su Biblia e historias).
+    await loadWallet();
+    await cargarCapitulosLeidos();
+    await cargarHistoriasVistas();
+  }
+
+  /// Guarda los cambios del perfil: nombre del jugador, color del ícono y
+  /// nombre de la ovejita.
+  Future<void> updateProfile({
+    String? displayName,
+    String? avatarColor,
+    String? mascotName,
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    if (displayName != null || avatarColor != null) {
+      _profile = await _profiles.updateEditable(
+        userId: user.id,
+        displayName: displayName,
+        avatarColor: avatarColor,
+      );
+    }
+    if (mascotName != null && mascotName.trim().isNotEmpty) {
+      final updated = await _mascots.updateLook(
+        userId: user.id,
+        name: mascotName.trim(),
+      );
+      _mascot = updated;
+    }
+    _avisar();
+  }
+
+  /// Cambia el personaje (ovejita u ovejito) y/o los accesorios puestos.
+  Future<void> updateMascotLook({
+    String? characterId,
+    Map<String, String>? accessories,
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    _mascot = await _mascots.updateLook(
+      userId: user.id,
+      characterId: characterId,
+      equippedAccessories: accessories,
+    );
+    _avisar();
+  }
+
+  /// Antes de cerrar sesión: intenta mandar lo jugado o leído sin conexión.
+  /// Devuelve cuántas cosas quedaron sin enviar (0 si se mandó todo).
+  Future<int> enviarAntesDeSalir() async {
+    final user = auth.currentUser;
+    if (user == null) return 0;
+    await syncPending();
+    await _enviarMarcasPendientes();
+    await _enviarHistoriasPendientes();
+    final partidas = await PartidasPendientes.load(user.id);
+    return partidas.length +
+        _marcasPendientes.length +
+        _historiasPendientes.length;
+  }
+
+  /// Cierra la sesión y deja el teléfono limpio: borra lo de esta cuenta
+  /// (copia sin conexión y partidas sin enviar) y los ajustes vuelven a
+  /// como vienen. Los dibujos y sonidos del juego quedan (son de todos).
+  Future<void> cerrarSesion() async {
+    final user = auth.currentUser;
+    await auth.signOut();
+    await _limpiarTelefono(user?.id);
+  }
+
+  /// Borra la cuenta en el servidor y lo suyo del teléfono.
+  Future<void> borrarCuenta() async {
+    final user = auth.currentUser;
+    await auth.deleteAccount();
+    await _limpiarTelefono(user?.id);
+  }
+
+  Future<void> _limpiarTelefono(String? userId) async {
+    _marcasPendientes.clear();
+    _historiasPendientes.clear();
+    StoryCatalog.ponerVistas(const {});
+    if (userId != null) {
+      await PartidasPendientes.borrar(userId);
+      await SesionGuardada.borrar(userId);
+    }
+    await preferences.reiniciar();
+  }
+
+  void leaveCover() {
+    _coverDone = true;
+    _avisar();
+  }
+
+  void backToCover() {
+    _coverDone = false;
+    _avisar();
+  }
+}

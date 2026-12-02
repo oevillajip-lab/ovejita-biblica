@@ -1,0 +1,136 @@
+// Estado general: monedas, espigas, lamparitas, accesorios y comida.
+part of '../app_state.dart';
+
+extension AppStateBilletera on AppState {
+  /// Aplica los totales que devolvió el servidor (`steps`, `espigas`,
+  /// `talentos`). Los que no vienen quedan igual. Si con esto subió de
+  /// nivel, devuelve el nivel nuevo.
+  int? applyTotals(Map<String, dynamic> data) {
+    final before = level.level;
+    _steps = (data['steps'] as num?)?.toInt() ?? _steps;
+    _espigas = (data['espigas'] as num?)?.toInt() ?? _espigas;
+    _talentos = (data['talentos'] as num?)?.toInt() ?? _talentos;
+    _applyLamps(data);
+    _avisar();
+    final after = level.level;
+    return after > before ? after : null;
+  }
+
+  void _applyLamps(Map<String, dynamic> data) {
+    final l = (data['lamps'] as num?)?.toInt();
+    if (l == null) return;
+    _lamparas.delServidor(l, (data['next_lamp_in'] as num?)?.toInt());
+    _guardarLamparas();
+  }
+
+  /// Las Lámparas quedan guardadas en el teléfono: cerrar y abrir el juego
+  /// sin conexión no las vuelve a llenar.
+  void _guardarLamparas() {
+    final user = auth.currentUser;
+    if (user == null) return;
+    unawaited(SesionGuardada.merge(user.id, {'lamparas': _lamparas.guardar()}));
+  }
+
+  /// Lee del servidor todo lo de la partida actual.
+  Future<void> loadWallet() async {
+    if (auth.currentUser == null) return;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('get_my_save').timeout(const Duration(seconds: 10))
+            as Map,
+      );
+      if (_slot != null && _slot != data['slot']) {
+        _mapStars = const {};
+      }
+      _applySave(data);
+      unawaited(SesionGuardada.merge(auth.currentUser!.id, {'save': data}));
+    } catch (_) {
+      _goOffline();
+      return;
+    }
+    await claimAccessories();
+    _bibleReadToday = await bibleReadsLeft() <= 0;
+    await loadMinigames();
+  }
+
+  void _applySave(Map<String, dynamic> data) {
+    _slot = data['slot'] as String?;
+    _bibleReadToday = data['bible_read_today'] == true;
+    final map = data['map'];
+    if (map is Map) _applyMap(Map<String, dynamic>.from(map));
+    applyTotals(data);
+  }
+
+  /// Pide al servidor lo libre y los premios de zonas completadas. Devuelve
+  /// los accesorios nuevos que se ganaron ahora.
+  Future<List<String>> claimAccessories() async {
+    if (auth.currentUser == null) return const [];
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('claim_accessories') as Map,
+      );
+      final items = Map<String, dynamic>.from(data['items'] as Map? ?? {});
+      _applyAccessories(items);
+      unawaited(
+        SesionGuardada.merge(auth.currentUser!.id, {'accesorios': items}),
+      );
+      return [for (final x in data['new'] as List? ?? const []) x as String];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  void _applyAccessories(Map<String, dynamic> items) {
+    _ownedAccessories = {
+      for (final e in items.entries) e.key: (e.value as num).toInt(),
+    };
+    _avisar();
+  }
+
+  /// Le da una espiga a la ovejita. Devuelve un mensaje si no se pudo.
+  Future<String?> feedMascot() async {
+    final current = _mascot;
+    if (current == null) return null;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client.rpc('feed_mascot') as Map,
+      );
+      if (data['espigas'] != null) applyTotals({'espigas': data['espigas']});
+      if (data['ok'] == true) {
+        _mascot = current.copyWith(
+          hunger: (data['hunger'] as num).toInt(),
+          lastFedAt: DateTime.now(),
+        );
+        _avisar();
+        return null;
+      }
+      return switch (data['reason']) {
+        'no_food' =>
+          'Una comida cuesta ${data['cost'] ?? config.hunger.mealCost} '
+              '${config.economy.food}. Gánalas jugando y con las misiones.',
+        'full' => 'La panza de ${current.name} ya está llena.',
+        _ => 'No se pudo dar de comer. Intenta de nuevo.',
+      };
+    } catch (_) {
+      return 'No hay conexión. Intenta de nuevo.';
+    }
+  }
+
+  /// Al empezar una partida: ¿aparece una lamparita? Lo decide el servidor
+  /// (sin conexión, no).
+  Future<bool> sortearLampara(int playId) async {
+    if (playId < 0) return false;
+    try {
+      final data = Map<String, dynamic>.from(
+        await _client
+                .rpc('sortear_lampara', params: {'p_play_id': playId})
+                .timeout(const Duration(seconds: 6))
+            as Map,
+      );
+      return data['lampara'] == true;
+    } on Object catch (error) {
+      debugPrint('Lamparita: sin sorteo ($error)');
+      return false;
+    }
+  }
+}

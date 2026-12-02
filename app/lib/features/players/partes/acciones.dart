@@ -1,0 +1,154 @@
+// Jugadores: cargar, buscar, pedir amistad, responder y desafiar.
+part of '../players_screen.dart';
+
+extension _JugadoresAcciones on _PlayersScreenState {
+  Future<void> _verMensajes() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MensajesScreen(rebano: false),
+      ),
+    );
+    if (mounted) await _contarMensajes();
+  }
+
+  Future<void> _buscarJugador() async {
+    final texto = _buscar.text.trim();
+    FocusScope.of(context).unfocus();
+    if (texto.length < 2) {
+      _say('Escribe al menos 2 letras o el código (#OVI-...).');
+      return;
+    }
+    _redibujar(() => _buscando = true);
+    try {
+      final rows = await AppScope.of(context).client
+          .rpc<List<dynamic>>('buscar_jugadores', params: {'p_texto': texto});
+      if (!mounted) return;
+      _redibujar(() {
+        _buscado = texto;
+        _encontrados = [
+          for (final r in rows) _Player(Map<String, dynamic>.from(r as Map)),
+        ];
+      });
+    } catch (_) {
+      _say('No se pudo buscar. Revisa tu conexión.');
+    }
+    if (mounted) _redibujar(() => _buscando = false);
+  }
+
+  /// Del servidor o, sin conexión, la última copia guardada.
+  Future<_Data?> _load() async {
+    final state = AppScope.of(context);
+    final players = await CopiaLocal.traer(
+      state,
+      'jugadores',
+      () => state.client.rpc<List<dynamic>>('list_players'),
+    );
+    if (players == null) return null;
+    final playerRows = players.datos as List? ?? const [];
+    var desafios = const <String, EstadoDesafio>{};
+    if (!players.guardada) {
+      try {
+        desafios = await DesafioRepository(state.client).estados();
+      } catch (_) {
+        // Sin esa lista los botones quedan como siempre; el servidor igual
+        // no deja repetir el desafío.
+      }
+    }
+    return _Data(
+      [
+        for (final r in playerRows)
+          _Player(
+            Map<String, dynamic>.from(r as Map),
+            guardada: players.guardada,
+          ),
+      ],
+      guardada: players.guardada,
+      desafios: desafios,
+    );
+  }
+
+  void _say(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          text,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _act(_Player p, Future<void> Function() run) async {
+    final id = p.pid;
+    if (id == null || _busy.contains(id)) return;
+    _redibujar(() => _busy.add(id));
+    try {
+      await run();
+    } catch (_) {
+      _say('No se pudo. Revisa tu conexión.');
+    }
+    if (mounted) _redibujar(() => _busy.remove(id));
+  }
+
+  Future<void> _request(_Player p) => _act(p, () async {
+    final r = await AppScope.of(context).client
+        .rpc<dynamic>('send_friend_request', params: {'p_to': p.pid});
+    final friend = (r is Map ? r['friend'] : null) as String?;
+    _redibujar(() => p.friend = friend ?? 'sent');
+    // Solo se avisa si la solicitud es nueva (nunca dos avisos iguales).
+    if (r is Map && r['nuevo'] == true) {
+      unawaited(
+        PushService.notify(
+          p.friend == 'friends' ? 'friend_accepted' : 'friend_request',
+          {'to': p.pid},
+        ),
+      );
+    }
+    _say(
+      p.friend == 'friends'
+          ? '¡Ahora son amigos!'
+          : 'Solicitud enviada a ${p.name}',
+    );
+  });
+
+  Future<void> _respond(_Player p, bool accept) => _act(p, () async {
+    await AppScope.of(context).client.rpc<dynamic>(
+      'respond_friend_request',
+      params: {'p_from': p.pid, 'p_accept': accept},
+    );
+    _redibujar(() => p.friend = accept ? 'friends' : 'none');
+    if (accept) {
+      unawaited(PushService.notify('friend_accepted', {'to': p.pid}));
+    }
+  });
+
+  /// Desafío nuevo (Trivia o ¡A girar!) a un amigo.
+  Future<void> _challenge(_Player p) async {
+    final id = p.pid;
+    if (id == null) return;
+    await desafiarDesdeAmigos(context, id);
+    if (mounted) {
+      await _reload();
+      await _desafios.currentState?.recargar();
+    }
+  }
+
+  /// Abre el perfil del jugador; con las flechas se recorre toda la lista
+  /// (o los resultados de la búsqueda).
+  void _perfil(_Player p) {
+    final encontrados = _encontrados;
+    final lista = encontrados != null && encontrados.contains(p)
+        ? encontrados
+        : _orden;
+    final ids = [for (final x in lista) ?x.pid];
+    final i = ids.indexOf(p.pid ?? '');
+    if (i < 0) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PerfilJugadorScreen(jugadores: ids, inicial: i),
+        ),
+      ),
+    );
+  }
+}

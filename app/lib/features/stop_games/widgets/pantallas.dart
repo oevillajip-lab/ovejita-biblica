@@ -1,0 +1,373 @@
+// Parada: presentación, entre juegos, resultado y puntitos de prueba.
+part of '../stop_game_screen.dart';
+
+/// Puntitos arriba: una por prueba, con sus estrellas.
+class _TestDots extends StatelessWidget {
+  const _TestDots({required this.total, required this.stars});
+
+  final int total;
+  final List<int> stars;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < total; i++)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: i < stars.length
+                    ? const Color(0xFFDFF5D8)
+                    : (i == stars.length
+                          ? Colors.white
+                          : const Color(0xB3FFFFFF)),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: i == stars.length
+                      ? const Color(0xFFFFB300)
+                      : const Color(0x33000000),
+                  width: i == stars.length ? 2 : 1,
+                ),
+              ),
+              child: Text(
+                i < stars.length
+                    ? '★' * stars[i] + '☆' * (3 - stars[i])
+                    : '${i + 1}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Between extends StatelessWidget {
+  const _Between({
+    required this.done,
+    required this.total,
+    required this.lastStars,
+    required this.characterId,
+    required this.onNext,
+  });
+
+  final int done;
+  final int total;
+  final int lastStars;
+  final String characterId;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          Center(
+            child: MascotAvatar(
+              characterId: characterId,
+              mood: Reacciones.porEstrellas(lastStars),
+              size: box.maxWidth * 0.42,
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++)
+                Icon(
+                  i < lastStars
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  size: 52,
+                  color: const Color(0xFFFFC93C),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              lastStars >= 2
+                  ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
+                  : 'Vamos a la prueba ${done + 1} de $total.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          AppButton(
+            label: 'Seguir',
+            color: PlayfulColors.green,
+            icon: const Icon(Icons.play_arrow_rounded),
+            onPressed: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Intro extends StatelessWidget {
+  const _Intro({
+    required this.stop,
+    required this.isFinal,
+    required this.tests,
+    required this.characterId,
+    required this.busy,
+    required this.onPlay,
+    required this.onRead,
+  });
+
+  final MapStop stop;
+  final bool isFinal;
+  final int tests;
+  final String characterId;
+  final bool busy;
+  final VoidCallback onPlay;
+  final VoidCallback onRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+                width: playful ? 3 : 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                if (isFinal)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE08A),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'DESAFÍO FINAL DE LA ZONA',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                Text(
+                  stop.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  stop.summary,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    height: 1.35,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Center(
+            child: MascotAvatar(
+              characterId: characterId,
+              mood: MascotMood.greeting,
+              talking: true,
+              size: box.maxWidth * 0.45,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: GamePill(
+              text: '$tests pruebas  ·  usa 1',
+              trailing: const LamparaIcon(size: 22),
+            ),
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: busy ? 'Encendiendo…' : '¡Jugar!',
+            color: PlayfulColors.green,
+            icon: const Icon(Icons.play_arrow_rounded),
+            onPressed: busy ? null : onPlay,
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton.icon(
+              onPressed: onRead,
+              icon: const Icon(
+                Icons.menu_book_rounded,
+                color: AppColors.textPrimary,
+              ),
+              label: const Text(
+                'Leer la historia en la Biblia',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xE6FFFFFF),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Result extends StatelessWidget {
+  const _Result({
+    required this.stars,
+    required this.reward,
+    required this.saving,
+    required this.isFinal,
+    required this.characterId,
+    required this.onAgain,
+    required this.onMap,
+  });
+
+  final int stars;
+  final Map<String, dynamic>? reward;
+  final bool saving;
+  final bool isFinal;
+  final String characterId;
+  final VoidCallback onAgain;
+  final VoidCallback onMap;
+
+  @override
+  Widget build(BuildContext context) {
+    int n(String k) => (reward?[k] as num?)?.toInt() ?? 0;
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          Center(
+            child: MascotAvatar(
+              characterId: characterId,
+              // Triste si perdió, feliz si ganó, sorprendida si fue perfecto.
+              mood: Reacciones.porEstrellas(stars),
+              size: box.maxWidth * 0.45,
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++)
+                Icon(
+                  i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: 58,
+                  color: const Color(0xFFFFC93C),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: saving
+                ? const Center(child: CircularProgressIndicator())
+                : reward == null
+                ? const Text(
+                    'No se pudo guardar tu avance. Revisa tu conexión y juega de nuevo.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.textPrimary,
+                    ),
+                  )
+                : Column(
+                    children: [
+                      Text(
+                        stars == 0
+                            ? '¡Casi! Necesitas al menos una estrella.'
+                            : reward!['first_time'] == true
+                            ? (isFinal
+                                  ? '¡Zona completada!'
+                                  : '¡Parada completada!')
+                            : '¡Bien jugado!',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (reward!['pending'] == true && stars > 0)
+                        const PremioPendienteAviso()
+                      else if (stars > 0 &&
+                          reward!['first_time'] != true &&
+                          n('steps_awarded') == 0)
+                        const Text(
+                          'Los premios se ganan la primera vez que completas la parada.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                      if (reward!['pending'] != true)
+                        RewardRow(
+                          steps: n('steps_awarded'),
+                          espigas: n('espigas_awarded'),
+                          talentos: n('talentos_awarded'),
+                          lamps: n('lamps_awarded'),
+                          alignment: MainAxisAlignment.center,
+                          size: 22,
+                        ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 18),
+          AppButton(
+            label: 'Volver al mapa',
+            color: PlayfulColors.green,
+            onPressed: saving ? null : onMap,
+          ),
+          const SizedBox(height: 10),
+          AppButton(
+            label: stars == 0 ? 'Intentar de nuevo' : 'Jugar otra vez',
+            compact: true,
+            color: PlayfulColors.blue,
+            onPressed: saving ? null : onAgain,
+          ),
+        ],
+      ),
+    );
+  }
+}

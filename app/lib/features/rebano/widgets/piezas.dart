@@ -1,0 +1,184 @@
+// Rebaño: emblema, tarjeta y hoja para escribir.
+part of '../rebano_screen.dart';
+
+/// Emblema del rango de un rebaño (sin imagen todavía, la insignia base).
+class EmblemaRebano extends StatelessWidget {
+  const EmblemaRebano({super.key, required this.rango, this.size = 72});
+
+  final RangoRebano? rango;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: GameImage(rango?.emblema ?? 'assets/rebanos/rango-1.png'),
+  );
+}
+
+/// Tarjeta con lo de la izquierda, título, detalle y una acción.
+class _Tarjeta extends StatelessWidget {
+  const _Tarjeta({
+    required this.titulo,
+    required this.detalle,
+    this.izquierda,
+    this.accion,
+    this.extra,
+    this.destacar = false,
+  });
+
+  final String titulo;
+  final String detalle;
+  final Widget? izquierda;
+
+  /// Debajo del texto (por ejemplo, las perlas).
+  final Widget? extra;
+  final Widget? accion;
+  final bool destacar;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: e.tarjeta(destacar: destacar),
+        child: Row(
+          children: [
+            if (izquierda case final w?) ...[w, const SizedBox(width: 12)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: e.nombre,
+                  ),
+                  if (detalle.isNotEmpty)
+                    Text(
+                      detalle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: e.suave,
+                    ),
+                  if (extra case final w?) ...[const SizedBox(height: 2), w],
+                ],
+              ),
+            ),
+            if (accion case final a?) ...[const SizedBox(width: 10), a],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pide un texto corto (nombre del rebaño o código) en una hoja de abajo.
+Future<String?> _pedirTexto(
+  BuildContext context, {
+  required String titulo,
+  required String pista,
+  required String boton,
+  required int largo,
+}) => showModalBottomSheet<String>(
+  context: context,
+  backgroundColor: Colors.white,
+  isScrollControlled: true,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  ),
+  builder: (_) =>
+      _HojaTexto(titulo: titulo, pista: pista, boton: boton, largo: largo),
+);
+
+class _HojaTexto extends StatefulWidget {
+  const _HojaTexto({
+    required this.titulo,
+    required this.pista,
+    required this.boton,
+    required this.largo,
+  });
+
+  final String titulo;
+  final String pista;
+  final String boton;
+  final int largo;
+
+  @override
+  State<_HojaTexto> createState() => _HojaTextoState();
+}
+
+class _HojaTextoState extends State<_HojaTexto> {
+  final _control = TextEditingController();
+
+  @override
+  void dispose() {
+    _control.dispose();
+    super.dispose();
+  }
+
+  void _listo() {
+    final t = _control.text.trim();
+    if (t.isNotEmpty) Navigator.pop(context, t);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      24,
+      20,
+      24,
+      20 + MediaQuery.viewInsetsOf(context).bottom,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          widget.titulo,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _control,
+          autofocus: true,
+          maxLength: widget.largo,
+          textCapitalization: TextCapitalization.sentences,
+          onSubmitted: (_) => _listo(),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.pista,
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.goldSoft),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        AppButton(
+          label: widget.boton,
+          color: PlayfulColors.green,
+          onPressed: _listo,
+        ),
+      ],
+    ),
+  );
+}

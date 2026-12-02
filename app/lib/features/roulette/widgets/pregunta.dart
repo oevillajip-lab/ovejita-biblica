@@ -1,0 +1,338 @@
+// ¡A girar!: la pregunta y sus opciones.
+part of '../roulette_screen.dart';
+
+class _QuestionResult {
+  const _QuestionResult(this.correct, this.steps, this.espigas);
+
+  final bool correct;
+  final int steps;
+  final int espigas;
+}
+
+/// Pregunta de la categoría que salió.
+class _QuestionPage extends StatefulWidget {
+  const _QuestionPage({required this.category, required this.alreadyWon});
+
+  final RouletteCategory category;
+  final bool alreadyWon;
+
+  @override
+  State<_QuestionPage> createState() => _QuestionPageState();
+}
+
+class _QuestionPageState extends State<_QuestionPage> {
+  TriviaRepository? _repo;
+  TriviaQuestion? _question;
+  TriviaAnswer? _answer;
+  int? _chosen;
+  bool _error = false;
+  String _errorText = 'No pude traer la pregunta.';
+  bool _sending = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_repo == null) {
+      _repo = TriviaRepository(AppScope.of(context).client);
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = false);
+    try {
+      final q = await _repo!.fetchQuestion(widget.category.id);
+      if (!mounted) return;
+      setState(() {
+        _question = q;
+        _error = q == null;
+        _errorText = q == null
+            ? 'Ya respondiste todas las preguntas de esta categoría esta semana. '
+                  '¡Gira de nuevo!'
+            : _errorText;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = true;
+          _errorText = 'No pude traer la pregunta.';
+        });
+      }
+    }
+  }
+
+  Future<void> _choose(int i) async {
+    if (_answer != null || _sending) return;
+    setState(() {
+      _chosen = i;
+      _sending = true;
+    });
+    try {
+      final a = await _repo!.answer(_question!.id, i);
+      if (!mounted) return;
+      final newLevel = AppScope.of(context).applyTotals(a.totals);
+      setState(() {
+        _answer = a;
+        _sending = false;
+      });
+      if (newLevel != null) await showLevelUp(context, newLevel);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = widget.category;
+    final q = _question;
+    final a = _answer;
+    final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
+    return PopScope(
+      canPop: a != null || _error,
+      onPopInvokedWithResult: (didPop, _) {},
+      child: Scaffold(
+        backgroundColor: cat.color,
+        body: SafeArea(
+          child: _error
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SceneText(
+                          _errorText,
+                          fontSize: 20,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        AppButton(
+                          label: 'Reintentar',
+                          color: PlayfulColors.green,
+                          onPressed: _load,
+                        ),
+                        const SizedBox(height: 10),
+                        AppButton(
+                          label: 'Volver',
+                          compact: true,
+                          color: PlayfulColors.blue,
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : q == null
+              ? const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                  children: [
+                    Row(
+                      children: [
+                        Icon(cat.icon, color: Colors.white, size: 30),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: SceneText(
+                            cat.name,
+                            fontSize: 24,
+                            textAlign: TextAlign.start,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: MascotAvatar(
+                        characterId: characterId,
+                        mood: a == null
+                            ? MascotMood.thinking
+                            : (a.correct
+                                  ? MascotMood.celebrating
+                                  : MascotMood.wrongAnswer),
+                        size: 130,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: PlayfulColors.outline,
+                          width: 3,
+                        ),
+                      ),
+                      child: Text(
+                        q.question,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    for (var i = 0; i < q.options.length; i++) ...[
+                      _Option(
+                        text: q.options[i],
+                        letter: String.fromCharCode(65 + i),
+                        state: a == null
+                            ? (_chosen == i
+                                  ? _OptState.chosen
+                                  : _OptState.normal)
+                            : i == a.correctIndex
+                            ? _OptState.correct
+                            : (_chosen == i
+                                  ? _OptState.wrong
+                                  : _OptState.dimmed),
+                        onTap: () => _choose(i),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (a != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              a.correct
+                                  ? (widget.alreadyWon
+                                        ? '¡Bien! (ya tenías esta categoría)'
+                                        : '¡Ganaste ${cat.name}!')
+                                  : '¡Casi! Pierdes un corazón.',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: a.correct
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFFC62828),
+                              ),
+                            ),
+                            if (a.explanation != null) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                a.explanation!,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                            if (a.reference != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                a.reference!,
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            RewardRow(
+                              steps: a.stepsAwarded,
+                              espigas: a.espigasAwarded,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      AppButton(
+                        label: 'Seguir',
+                        color: PlayfulColors.yellow,
+                        onPressed: () => Navigator.pop(
+                          context,
+                          _QuestionResult(
+                            a.correct,
+                            a.stepsAwarded,
+                            a.espigasAwarded,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _OptState { normal, chosen, correct, wrong, dimmed }
+
+class _Option extends StatelessWidget {
+  const _Option({
+    required this.text,
+    required this.letter,
+    required this.state,
+    required this.onTap,
+  });
+
+  final String text;
+  final String letter;
+  final _OptState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // Fondo claro con texto oscuro, o color fuerte con texto blanco.
+    final (Color bg, Color fg) = switch (state) {
+      _OptState.correct => (const Color(0xFF2E7D32), Colors.white),
+      _OptState.wrong => (const Color(0xFFC62828), Colors.white),
+      _OptState.chosen => (const Color(0xFFFFF3C4), AppColors.textPrimary),
+      _OptState.dimmed => (const Color(0xFFF1EEE8), AppColors.textSecondary),
+      _OptState.normal => (Colors.white, AppColors.textPrimary),
+    };
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: PlayfulColors.outline, width: 2.5),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Text(
+                letter,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
+                  color: fg,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ),
+              if (state == _OptState.correct)
+                const Icon(Icons.check_circle, color: Colors.white),
+              if (state == _OptState.wrong)
+                const Icon(Icons.cancel, color: Colors.white),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

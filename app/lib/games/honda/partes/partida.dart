@@ -100,8 +100,9 @@ extension _HondaPartida on _HondaGameState {
 
   void _shoot() {
     // Una piedra a la vez: hay que alinearse y apuntar.
-    if (_over || _intro || _entry < _HondaGameState._entryLen || _cool > 0)
+    if (_over || _intro || _entry < _HondaGameState._entryLen || _cool > 0) {
       return;
+    }
     if (_stones.isNotEmpty) return;
     if (_g == _GAction.fall || _aturdida > 0) return;
     _tiradas++;

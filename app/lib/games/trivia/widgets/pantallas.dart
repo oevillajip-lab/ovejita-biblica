@@ -1,0 +1,272 @@
+// Trivia: respuesta, resultados, mensajes y menú.
+part of '../trivia_screen.dart';
+
+class _Feedback extends StatelessWidget {
+  const _Feedback({
+    required this.answer,
+    required this.timedOut,
+    required this.currency,
+    required this.playful,
+  });
+
+  final TriviaAnswer answer;
+  final bool timedOut;
+  final String currency;
+  final bool playful;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = answer.correct
+        ? '¡Muy bien!'
+        : (timedOut ? '¡Se acabó el tiempo!' : '¡Casi!');
+    final color = answer.correct ? const Color(0xFF3E9B5A) : PlayfulColors.red;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 3 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (answer.stepsAwarded > 0)
+                    Text(
+                      '+${answer.stepsAwarded} $currency',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF6A4BB8),
+                      ),
+                    ),
+                  if (answer.espigasAwarded > 0)
+                    Text(
+                      '+${answer.espigasAwarded} ${AppScope.of(context).config.economy.food}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF8A5A00),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          if (answer.explanation != null && answer.explanation!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              answer.explanation!,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.3,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+          if (answer.reference != null && answer.reference!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.menu_book_outlined,
+                  size: 18,
+                  color: AppColors.gold,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  answer.reference!,
+                  style: const TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (answer.correct && answer.streak >= 2) ...[
+            const SizedBox(height: 6),
+            Text(
+              '🔥 ${answer.streak} seguidas: ¡más $currency!',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: PlayfulColors.orange,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Results extends StatelessWidget {
+  const _Results({
+    required this.characterId,
+    required this.correct,
+    required this.total,
+    required this.steps,
+    required this.newLevel,
+    required this.levelName,
+    required this.stepsName,
+    required this.onAgain,
+  });
+
+  final String characterId;
+  final int correct;
+  final int total;
+  final int steps;
+
+  /// Nivel alcanzado si subió durante la ronda.
+  final int? newLevel;
+  final String levelName;
+  final String stepsName;
+  final VoidCallback onAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final stars = total == 0 ? 0 : (correct * 3 / total).round();
+    return _Message(
+      characterId: characterId,
+      mood: Reacciones.porEstrellas(stars),
+      text: [
+        if (newLevel != null) '¡Ahora eres $levelName!',
+        '$correct de $total correctas',
+        '+$steps $stepsName',
+      ].join('\n'),
+      extra: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Icon(
+              i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+              size: 52,
+              color: PlayfulColors.yellow,
+            ),
+        ],
+      ),
+      primary: ('Jugar otra vez', onAgain),
+      secondary: ('Volver al menú', () => Navigator.of(context).maybePop()),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.characterId,
+    required this.mood,
+    required this.text,
+    required this.primary,
+    this.secondary,
+    this.extra,
+  });
+
+  final String characterId;
+  final MascotMood mood;
+  final String text;
+  final (String, VoidCallback) primary;
+  final (String, VoidCallback)? secondary;
+  final Widget? extra;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => ListView(
+        padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
+        children: [
+          Center(
+            child: MascotAvatar(
+              characterId: characterId,
+              mood: mood,
+              size: box.maxWidth * 0.5,
+            ),
+          ),
+          ?extra,
+          const SizedBox(height: 8),
+          SceneText(text, fontSize: 24),
+          const SizedBox(height: 24),
+          AppButton(
+            label: primary.$1,
+            color: PlayfulColors.green,
+            onPressed: primary.$2,
+          ),
+          if (secondary != null) ...[
+            const SizedBox(height: 12),
+            AppButton(
+              label: secondary!.$1,
+              color: PlayfulColors.blue,
+              compact: true,
+              onPressed: secondary!.$2,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Al entrar: jugar solo o desafiar a un amigo, con los desafíos de Trivia.
+class _Menu extends StatelessWidget {
+  const _Menu({
+    required this.characterId,
+    required this.onSolo,
+    required this.onDesafiar,
+  });
+
+  final String characterId;
+  final VoidCallback onSolo;
+  final VoidCallback onDesafiar;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
+      children: [
+        Center(
+          child: MascotAvatar(
+            characterId: characterId,
+            mood: MascotMood.thinking,
+            size: 170,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const SceneText(
+          'Responde preguntas de la Biblia y gana Pasos.',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+        const SizedBox(height: 24),
+        AppButton(
+          label: 'Jugar solo',
+          color: PlayfulColors.green,
+          icon: const Icon(Icons.person_rounded),
+          onPressed: onSolo,
+        ),
+        const SizedBox(height: 14),
+        AppButton(
+          label: 'Desafiar a un amigo',
+          color: PlayfulColors.blue,
+          icon: const Icon(Icons.people_alt_rounded),
+          onPressed: onDesafiar,
+        ),
+        const DesafiosPanel(juego: JuegoDesafio.trivia),
+      ],
+    );
+  }
+}
