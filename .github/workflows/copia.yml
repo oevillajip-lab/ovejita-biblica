@@ -48,7 +48,8 @@ jobs:
             $D/pg_dump "$DB_URL" --data-only -n auth -t auth.users -t auth.identities
           } | gzip -9 > "copia/copia-$HOY.sql.gz"
           # Una copia vacía o rota no sirve: se verifica que tenga los perfiles.
-          gunzip -c "copia/copia-$HOY.sql.gz" | grep -q "COPY public.profiles"
+          gzip -t "copia/copia-$HOY.sql.gz"
+          gunzip -c "copia/copia-$HOY.sql.gz" | awk '/^COPY public\.profiles /{f=1} END{exit !f}'
           if [ -n "${CLAVE}" ]; then
             gpg --batch --yes --pinentry-mode loopback --passphrase "$CLAVE" \
               --symmetric --cipher-algo AES256 -o "copia/copia-$HOY.sql.gz.gpg" "copia/copia-$HOY.sql.gz"
