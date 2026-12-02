@@ -133,7 +133,7 @@ class _AvisosScreenState extends State<AvisosScreen> {
           Aviso(Map<String, dynamic>.from(a as Map)),
       ];
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'avisos_screen.didChangeDependencies');
+      Errores.anotar(fallo, pila, 'avisos_screen.cargar');
       return null;
     }
   }

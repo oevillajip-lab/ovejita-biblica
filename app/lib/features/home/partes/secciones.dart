@@ -44,14 +44,17 @@ extension _HomeSecciones on _HomeScreenState {
           subtitle: 'Rondas de preguntas',
           icon: Icons.quiz_rounded,
           color: PlayfulColors.blue,
-          onTap: () => _open(
-            Builder(
-              builder: (context) => trivia.buildScreen(
-                context,
-                config: config.games[trivia.id]?.config ?? const {},
+          onTap: () => _abrirJuego(
+            config.games[trivia.id],
+            () => _open(
+              Builder(
+                builder: (context) => trivia.buildScreen(
+                  context,
+                  config: config.games[trivia.id]?.config ?? const {},
+                ),
               ),
+              conexion: true,
             ),
-            conexion: true,
           ),
         ),
       ],
@@ -332,28 +335,79 @@ extension _HomeSecciones on _HomeScreenState {
         children: [
           for (final (i, game) in games.indexed)
             _MiniGameTile(
+              juego: game.id,
               title: game.displayName,
               color: PlayfulColors.cycle[i % PlayfulColors.cycle.length],
               cover: game is LevelGameModule ? game.cover : null,
               level: game is LevelGameModule
                   ? state.minigameLevel(game.id)
                   : null,
+              apagado: _etiquetaApagado(config.games[game.id]),
               picture: MascotAvatar(
                 characterId: mascot.characterId,
                 mood: game.cardMood,
                 size: 70,
               ),
-              onTap: () => _open(
-                Builder(
-                  builder: (context) => game.buildScreen(
-                    context,
-                    config: config.games[game.id]?.config ?? const {},
+              onTap: () => _abrirJuego(
+                config.games[game.id],
+                () => _open(
+                  Builder(
+                    builder: (context) => game.buildScreen(
+                      context,
+                      config: config.games[game.id]?.config ?? const {},
+                    ),
                   ),
                 ),
               ),
             ),
+          // Juegos que vienen: el servidor los anuncia, apagados.
+          for (final (i, r) in GameRegistry.proximos(
+            config: config,
+            ageGroup: state.ageGroup,
+          ).indexed)
+            _MiniGameTile(
+              juego: r.id,
+              title: r.nombre ?? r.id,
+              color: PlayfulColors
+                  .cycle[(games.length + i) % PlayfulColors.cycle.length],
+              cover: r.portada,
+              apagado: _etiquetaApagado(r),
+              picture: MascotAvatar(
+                characterId: mascot.characterId,
+                mood: MascotMood.happy,
+                size: 70,
+              ),
+              onTap: () => _abrirJuego(r, () async {}),
+            ),
         ],
       ),
     ];
+  }
+
+  /// Cartel de un juego apagado desde el servidor (null si se juega).
+  String? _etiquetaApagado(RemoteGameEntry? r) {
+    if (r == null || r.disponible) return null;
+    if (r.proximamente) return 'Próximamente';
+    return r.aviso ?? 'No disponible';
+  }
+
+  /// Abre el juego, o explica por qué no se puede (texto del servidor).
+  Future<void> _abrirJuego(
+    RemoteGameEntry? r,
+    Future<void> Function() abrir,
+  ) async {
+    if (r == null || r.disponible) return abrir();
+    await showGameDialog(
+      context,
+      title: r.proximamente ? '¡Muy pronto!' : 'No disponible',
+      message:
+          r.aviso ??
+          MensajesServidor.de(
+            r.proximamente ? 'juego_proximamente' : 'juego_no_disponible',
+            r.proximamente
+                ? 'Este juego llega pronto. ¡Atento a las novedades!'
+                : 'Este juego no está disponible por ahora. ¡Vuelve pronto!',
+          ),
+    );
   }
 }

@@ -23,6 +23,7 @@ import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/servidor/etiqueta_evento.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';
@@ -200,7 +201,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: 'Trivia bíblica'),
+              const GameTopBar(
+                title: 'Trivia bíblica',
+                trailing: EtiquetaEvento(juego: 'trivia', tamano: 36),
+              ),
               Expanded(child: _body(context)),
             ],
           ),

@@ -59,7 +59,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       libros = await _repo.books();
     } catch (fallo, pila) {
       // La elegida todavía no se descargó: la que viene en el juego.
-      Errores.anotar(fallo, pila, 'lectura_lampara.elegir');
+      Errores.anotar(fallo, pila, 'lectura_lampara_screen.elegir');
       _repo = BibleRepository();
       libros = await _repo.books();
     }

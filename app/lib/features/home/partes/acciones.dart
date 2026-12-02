@@ -153,6 +153,7 @@ extension _HomeAcciones on _HomeScreenState {
       unawaited(_loadMissions());
       unawaited(widget.state.loadWallet());
       unawaited(_contarMensajes());
+      _cargarServidor();
     }
   }
 

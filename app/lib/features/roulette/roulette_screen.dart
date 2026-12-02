@@ -30,6 +30,7 @@ import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/servidor/etiqueta_evento.dart';
 
 part 'widgets/pregunta.dart';
 part 'widgets/ruleta.dart';
@@ -166,7 +167,10 @@ class _RouletteScreenState extends State<RouletteScreen>
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: '¡A girar!'),
+              const GameTopBar(
+                title: '¡A girar!',
+                trailing: EtiquetaEvento(juego: 'girar', tamano: 36),
+              ),
               Expanded(
                 child: switch (_stage) {
                   _Stage.menu => _Menu(onSolo: _start),

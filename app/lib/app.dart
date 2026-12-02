@@ -15,6 +15,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/cover/cover_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/profile/completar_perfil_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'core/resources/recursos.dart';
 import 'core/accessories/accessory_catalog.dart';
@@ -156,6 +157,10 @@ class _OviAppState extends State<OviApp> {
                 AppStage.signedOut => WelcomeScreen(state: state),
                 AppStage.onboarding => OnboardingScreen(state: state),
                 AppStage.sinConexion => SinConexionScreen(state: state),
+                // Nombre, ovejita y cumpleaños son obligatorios.
+                _ when state.perfilIncompleto => CompletarPerfilScreen(
+                  state: state,
+                ),
                 _ => HomeScreen(state: state),
               },
       ),

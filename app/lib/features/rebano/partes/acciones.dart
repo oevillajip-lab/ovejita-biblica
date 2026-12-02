@@ -54,7 +54,7 @@ extension _RebanoAcciones on _RebanoScreenState {
           .rpc<dynamic>(fn, params: params);
       r = res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'rebano_screen.cargar');
+      Errores.anotar(fallo, pila, 'rebano_screen.llamar');
       if (mounted) await mostrarAvisoConexion(context);
     }
     if (mounted) _redibujar(() => _ocupado = false);

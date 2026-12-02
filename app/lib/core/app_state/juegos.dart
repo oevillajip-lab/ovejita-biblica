@@ -125,7 +125,7 @@ extension AppStateJuegos on AppState {
       if (won.isNotEmpty) data['accessories_won'] = won;
       return data;
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.startPlay');
+      Errores.anotar(fallo, pila, 'app_state.completeStop');
       return _completeStopOffline(playId, index, stars);
     }
   }
@@ -196,7 +196,7 @@ extension AppStateJuegos on AppState {
       applyTotals(data);
       return data;
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.unlockZone');
+      Errores.anotar(fallo, pila, 'app_state.finishMinigame');
       return _pendingResult(playId, 'minijuego', {
         'game': 'clasico',
         'level': 1,
@@ -301,7 +301,7 @@ extension AppStateJuegos on AppState {
       await loadMinigames();
       return data;
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.buyUpgrade');
+      Errores.anotar(fallo, pila, 'app_state.finishMinigame2');
       return _minigameOffline(playId, game, level, pendiente);
     }
   }

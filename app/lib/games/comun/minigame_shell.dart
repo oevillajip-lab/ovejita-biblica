@@ -21,6 +21,7 @@ import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
+import '../../core/servidor/etiqueta_evento.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -194,7 +195,12 @@ class _MinigameShellState extends State<MinigameShell> {
         child: SafeArea(
           child: Column(
             children: [
-              GameTopBar(title: widget.title),
+              GameTopBar(
+                title: widget.title,
+                trailing: widget.gameId == null
+                    ? null
+                    : EtiquetaEvento(juego: widget.gameId!, tamano: 36),
+              ),
               Expanded(
                 child: switch (_stage) {
                   _Stage.playing => KeyedSubtree(

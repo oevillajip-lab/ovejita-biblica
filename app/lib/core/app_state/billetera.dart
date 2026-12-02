@@ -77,7 +77,7 @@ extension AppStateBilletera on AppState {
       );
       return [for (final x in data['new'] as List? ?? const []) x as String];
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.applySave');
+      Errores.anotar(fallo, pila, 'app_state.claimAccessories');
       return const [];
     }
   }

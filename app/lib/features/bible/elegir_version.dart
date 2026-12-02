@@ -21,7 +21,7 @@ Future<BibleRepository?> elegirVersion(
   try {
     versiones = await VersionesBiblia.cargar();
   } catch (fallo, pila) {
-    Errores.anotar(fallo, pila, 'elegir_version.cargar');
+    Errores.anotar(fallo, pila, 'elegir_version.elegirVersion');
     versiones = VersionesBiblia.respaldo;
   }
   if (!context.mounted) return null;
@@ -44,7 +44,7 @@ Future<BibleRepository?> elegirVersion(
     // cambia.
     await repo.books();
   } catch (fallo, pila) {
-    Errores.anotar(fallo, pila, 'elegir_version.abrir');
+    Errores.anotar(fallo, pila, 'elegir_version.elegirVersion');
     if (context.mounted) {
       await showGameDialog(
         context,

@@ -17,6 +17,7 @@ import 'mini_turno_screen.dart';
 import '../../core/errores/errores.dart';
 import 'boton_revancha.dart';
 import 'portada_juego.dart';
+import '../../core/servidor/mensajes_servidor.dart';
 
 /// Desafía a [amigo] en [juego]: si está en una liga más alta, primero lo
 /// avisa; después crea el desafío y abre el turno (el que desafía juega
@@ -84,19 +85,23 @@ Future<void> _noSePuede(
 ) => showGameDialog(
   context,
   title: 'No se puede desafiar',
-  message: switch (motivo) {
-    'queue_full' =>
-      'Ya tienes 3 desafíos esperando. Cuando uno se juegue o venza, '
-          'podrás desafiar de nuevo.',
-    'jugaron' =>
-      'Ya jugaron hoy. Podrás desafiar a $nombre de nuevo ${_cuando(libre)}.',
-    'rechazo' =>
-      '$nombre no aceptó tu último desafío. Podrás desafiarlo de nuevo '
-          '${_cuando(libre)}.',
-    'open' || 'pendiente' => 'Ya tienen un desafío sin terminar.',
-    'too_young' || 'no_juega' => '$nombre todavía no juega a este juego.',
-    _ => 'Intenta de nuevo en un rato.',
-  },
+  // Primero el texto del servidor (así un bloqueo nuevo se explica sin
+  // compilar); si no tiene, el de siempre.
+  message:
+      MensajesServidor.textoDe(motivo) ??
+      switch (motivo) {
+        'queue_full' =>
+          'Ya tienes 3 desafíos esperando. Cuando uno se juegue o venza, '
+              'podrás desafiar de nuevo.',
+        'jugaron' =>
+          'Ya jugaron hoy. Podrás desafiar a $nombre de nuevo ${_cuando(libre)}.',
+        'rechazo' =>
+          '$nombre no aceptó tu último desafío. Podrás desafiarlo de nuevo '
+              '${_cuando(libre)}.',
+        'open' || 'pendiente' => 'Ya tienen un desafío sin terminar.',
+        'too_young' || 'no_juega' => '$nombre todavía no juega a este juego.',
+        _ => 'Intenta de nuevo en un rato.',
+      },
 );
 
 /// Mis perlas ganadas en total.

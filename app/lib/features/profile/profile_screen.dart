@@ -8,6 +8,7 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/errores/errores.dart';
+import 'campo_nombre.dart';
 
 /// Perfil del jugador: su ícono (la cabecita de su ovejita), su nombre, el
 /// nombre de la ovejita y el color del ícono.
@@ -42,10 +43,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       showGameToast(context, 'Tu ovejita necesita un nombre.');
       return;
     }
+    if (_playerName.text.trim().length < 3) {
+      showGameToast(context, 'Tu nombre necesita al menos 3 letras.');
+      return;
+    }
     setState(() => _saving = true);
     try {
+      final problema = await guardarNombreJugador(
+        widget.state,
+        _playerName.text,
+      );
+      if (problema != null) {
+        if (mounted) showGameToast(context, problema);
+        return;
+      }
       await widget.state.updateProfile(
-        displayName: _playerName.text.trim(),
         avatarColor: _color,
         mascotName: _mascotName.text.trim(),
       );
@@ -108,12 +120,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          TextField(
+          CampoNombreJugador(
+            state: widget.state,
             controller: _playerName,
-            maxLength: 40,
-            textCapitalization: TextCapitalization.words,
-            style: const TextStyle(color: AppColors.textPrimary),
-            decoration: _field('Tu nombre (lo ven tus rivales)'),
+            decoracion: _field('Tu nombre de jugador (lo ven todos)'),
           ),
           const SizedBox(height: 8),
           TextField(

@@ -57,8 +57,16 @@ import '../mascot/gestos_ventana.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/errores/errores.dart';
+import '../../core/config/remote_config.dart';
+import '../../core/servidor/etiqueta_evento.dart';
+import '../../core/servidor/eventos.dart';
+import '../../core/servidor/mensajes_servidor.dart';
+import '../eventos/maraton_screen.dart';
+import '../desafio/insignia.dart';
+import '../cumple/cumple.dart';
 
 part 'partes/acciones.dart';
+part 'partes/avisos_servidor.dart';
 part 'partes/secciones.dart';
 part 'widgets/botones.dart';
 part 'widgets/contadores.dart';
@@ -94,6 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final _scroll = ScrollController();
   final _llaveMinijuegos = GlobalKey();
 
+  /// Vuelve a mirar eventos y avisos del servidor cada pocos minutos.
+  Timer? _relojServidor;
+
   /// Mensajes sin leer (el numerito del botón Rebaño).
   SinLeer _sinLeer = const SinLeer();
 
@@ -125,6 +136,16 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_contarMensajes());
       _checkUpdate();
+      // ¿Hoy cumple? Festejo una vez por año.
+      if (mounted) unawaited(festejarSiEsCumple(context, widget.state));
+      // Eventos, avisos y textos del servidor.
+      if (mounted) {
+        _cargarServidor();
+        _relojServidor = Timer.periodic(
+          const Duration(minutes: 5),
+          (_) => _cargarServidor(),
+        );
+      }
       // Deja listo el mapa de Aventura en memoria.
       if (mounted) unawaited(AdventureMap.warmUp(context));
       unawaited(StoryCatalog.load());
@@ -144,6 +165,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _open(const MensajesScreen(rebano: false), recursos: false);
             } else if (t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
+            } else if (t == 'servidor' || t == 'cumple') {
+              _open(const AvisosScreen(), recursos: false);
             }
           },
           onForeground: (title, body, data) {
@@ -179,6 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _vida.dispose();
     _moodTimer?.cancel();
     _scroll.dispose();
+    _relojServidor?.cancel();
     super.dispose();
   }
 
@@ -218,6 +242,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const RecursosBarra(),
                   if (state.offline)
                     _SinConexionChip(pending: state.pendingCount),
+                  // Avisos y eventos que manda el servidor.
+                  _avisosServidor(),
                   _ovejaYBotones(mascot, box, playful),
                   const SizedBox(height: 12),
                   _BellyCard(

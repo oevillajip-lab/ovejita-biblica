@@ -43,4 +43,22 @@ class GameRegistry {
     );
     return visible;
   }
+
+  /// Juegos que todavía no están en la app y el servidor anuncia como
+  /// «Próximamente» (con nombre y portada del servidor), para su edad.
+  static List<RemoteGameEntry> proximos({
+    required RemoteConfig config,
+    required AgeGroup ageGroup,
+  }) {
+    final registrados = {for (final g in all) g.id};
+    return [
+      for (final r in config.games.values)
+        if (r.enabled &&
+            r.proximamente &&
+            r.nombre != null &&
+            !registrados.contains(r.id) &&
+            (r.ageGroups.isEmpty || r.ageGroups.contains(ageGroup)))
+          r,
+    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  }
 }

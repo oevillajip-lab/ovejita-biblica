@@ -300,7 +300,21 @@ extension on _ModeTile {
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
           child: Column(
             children: [
-              Expanded(child: ExcludeSemantics(child: GameImage(escudo))),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ExcludeSemantics(child: GameImage(escudo)),
+                    ),
+                    if (clave case final juego?)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: EtiquetaEvento(juego: juego, tamano: 38),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 6),
               TextoUnaLinea(frase, estilo: _ModeTile.estiloFrase(playful)),
             ],
@@ -314,86 +328,153 @@ extension on _ModeTile {
 /// Tarjeta chica de minijuego (grilla de 2 columnas).
 class _MiniGameTile extends StatelessWidget {
   const _MiniGameTile({
+    required this.juego,
     required this.title,
     required this.color,
     required this.picture,
     required this.onTap,
     this.cover,
     this.level,
+    this.apagado,
   });
 
+  /// Id del juego (para la etiqueta de evento «×3» o «Maratón»).
+  final String juego;
   final String title;
   final Color color;
   final Widget picture;
   final VoidCallback onTap;
+
+  /// Portada: ruta del contenido completa (assets/...) o relativa a
+  /// assets/juegos/.
   final String? cover;
   final int? level;
 
+  /// Si el servidor lo apagó: «Próximamente» o su aviso.
+  final String? apagado;
+
   @override
   Widget build(BuildContext context) {
+    final apagado = this.apagado;
+    final ruta = cover == null
+        ? null
+        : (cover!.startsWith('assets/') ? cover! : 'assets/juegos/$cover');
+    final tarjeta = _tarjeta(ruta);
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: PlayfulColors.outline, width: 3),
-          boxShadow: const [
-            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
-          ],
-        ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (cover != null)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image(
-                        image: Recursos.instance.imagen('assets/juegos/$cover'),
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
+      child: apagado == null
+          ? tarjeta
+          : Stack(
+              children: [
+                // Apagado: en grises y con su cartel.
+                ColorFiltered(
+                  colorFilter: const ColorFilter.matrix([
+                    0.33, 0.33, 0.33, 0, 20, //
+                    0.33, 0.33, 0.33, 0, 20, //
+                    0.33, 0.33, 0.33, 0, 20, //
+                    0, 0, 0, 1, 0, //
+                  ]),
+                  child: tarjeta,
+                ),
+                Positioned(
+                  left: 10,
+                  right: 10,
+                  top: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: PlayfulColors.outline,
+                        width: 2,
                       ),
-                    )
-                  else
-                    picture,
-                  if (level != null)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                    ),
+                    child: TextoUnaLinea(
+                      apagado,
+                      estilo: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _tarjeta(String? ruta) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: PlayfulColors.outline, width: 3),
+        boxShadow: const [
+          BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (ruta != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image(
+                      image: Recursos.instance.imagen(ruta),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
+                  )
+                else
+                  picture,
+                if (level != null)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: PlayfulColors.outline,
+                          width: 2,
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: PlayfulColors.outline,
-                            width: 2,
-                          ),
-                        ),
-                        child: Text(
-                          'Nv $level',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 12,
-                            color: AppColors.textPrimary,
-                          ),
+                      ),
+                      child: Text(
+                        'Nv $level',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+                // Premio extra o maratón del servidor.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  child: EtiquetaEvento(juego: juego, tamano: 44),
+                ),
+              ],
             ),
-            SceneText(title, fontSize: 16, textAlign: TextAlign.center),
-          ],
-        ),
+          ),
+          SceneText(title, fontSize: 16, textAlign: TextAlign.center),
+        ],
       ),
     );
   }

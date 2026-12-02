@@ -114,7 +114,7 @@ class ColorMarcador {
       ];
       if (lista.isNotEmpty) _lista = lista;
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'marca.ColorMarcador.cargar');
+      Errores.anotar(fallo, pila, 'marca.leer');
       // Se queda con los de siempre; se reintenta la próxima vez.
       _carga = null;
     }

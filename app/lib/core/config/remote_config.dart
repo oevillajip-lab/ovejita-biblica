@@ -13,6 +13,10 @@ class RemoteGameEntry {
     required this.ageGroups,
     required this.sortOrder,
     this.config = const {},
+    this.estado = 'disponible',
+    this.aviso,
+    this.nombre,
+    this.portada,
   });
 
   final String id;
@@ -20,6 +24,19 @@ class RemoteGameEntry {
   final Set<AgeGroup> ageGroups;
   final int sortOrder;
   final Map<String, dynamic> config;
+
+  /// disponible, proximamente o no_disponible (se cambia en el servidor).
+  final String estado;
+
+  /// Frase corta debajo del juego (por ejemplo «En mantenimiento»).
+  final String? aviso;
+
+  /// Nombre y portada para un juego que todavía no está en la app.
+  final String? nombre;
+  final String? portada;
+
+  bool get disponible => estado == 'disponible';
+  bool get proximamente => estado == 'proximamente';
 
   factory RemoteGameEntry.fromRow(Map<String, dynamic> row) {
     return RemoteGameEntry(
@@ -30,6 +47,10 @@ class RemoteGameEntry {
           .toSet(),
       sortOrder: row['sort_order'] as int? ?? 100,
       config: (row['config'] as Map<String, dynamic>?) ?? const {},
+      estado: row['estado'] as String? ?? 'disponible',
+      aviso: row['aviso'] as String?,
+      nombre: row['nombre'] as String?,
+      portada: row['portada'] as String?,
     );
   }
 }

@@ -16,6 +16,7 @@ import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
 import '../desafio/insignia.dart';
 import '../../core/errores/errores.dart';
+import '../../core/servidor/mensajes_servidor.dart';
 
 /// Dibujo del sobre (contenido/recursos/assets/iconos/sobre.png).
 const sobreImagen = 'assets/iconos/sobre.png';
@@ -164,13 +165,15 @@ class Frase {
   final String texto;
 }
 
-String _motivo(String m) => switch (m) {
-  'espera' => 'Espera un minuto para mandar otro mensaje.',
-  'por_hoy' => 'Ya mandaste muchos mensajes hoy. ¡Mañana más!',
-  'sin_rebano' => 'Primero entra a un rebaño.',
-  'not_friends' => 'Solo puedes escribir a tus amigos.',
-  _ => 'No se pudo mandar. Intenta de nuevo.',
-};
+String _motivo(String m) =>
+    MensajesServidor.textoDe(m) ??
+    switch (m) {
+      'espera' => 'Espera un minuto para mandar otro mensaje.',
+      'por_hoy' => 'Ya mandaste muchos mensajes hoy. ¡Mañana más!',
+      'sin_rebano' => 'Primero entra a un rebaño.',
+      'not_friends' => 'Solo puedes escribir a tus amigos.',
+      _ => 'No se pudo mandar. Intenta de nuevo.',
+    };
 
 /// Elige una frase y la manda (al rebaño si [para] es null, si no a ese
 /// amigo). Devuelve true si se mandó.
@@ -347,7 +350,7 @@ class _MensajesScreenState extends State<MensajesScreen> {
           Mensaje(Map<String, dynamic>.from(m as Map)),
       ];
     } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'mensajes.didChangeDependencies');
+      Errores.anotar(fallo, pila, 'mensajes.cargar');
       return null;
     }
   }

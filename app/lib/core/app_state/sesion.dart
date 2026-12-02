@@ -163,17 +163,12 @@ extension AppStateSesion on AppState {
 
   /// Guarda los cambios del perfil: nombre del jugador, color del ícono y
   /// nombre de la ovejita.
-  Future<void> updateProfile({
-    String? displayName,
-    String? avatarColor,
-    String? mascotName,
-  }) async {
+  Future<void> updateProfile({String? avatarColor, String? mascotName}) async {
     final user = auth.currentUser;
     if (user == null) return;
-    if (displayName != null || avatarColor != null) {
+    if (avatarColor != null) {
       _profile = await _profiles.updateEditable(
         userId: user.id,
-        displayName: displayName,
         avatarColor: avatarColor,
       );
     }
@@ -184,6 +179,63 @@ extension AppStateSesion on AppState {
       );
       _mascot = updated;
     }
+    _avisar();
+  }
+
+  /// Falta algo que ahora es obligatorio: nombre de jugador, nombre de la
+  /// ovejita o cumpleaños (solo se pide con conexión).
+  bool get perfilIncompleto {
+    final p = _profile;
+    if (offline || p == null) return false;
+    return (p.displayName ?? '').trim().isEmpty ||
+        (_mascot?.name ?? '').trim().isEmpty ||
+        !p.tieneCumple;
+  }
+
+  /// ¿El nombre está libre? {libre, reason, sugerencias}.
+  Future<Map<String, dynamic>> comprobarNombre(String nombre) async {
+    final r = await _client.rpc<dynamic>(
+      'nombre_disponible',
+      params: {'p_nombre': nombre},
+    );
+    return r is Map ? Map<String, dynamic>.from(r) : const {};
+  }
+
+  /// Cambia el nombre de jugador (el servidor revisa que sea válido y
+  /// único). {ok} o {ok: false, reason, sugerencias}.
+  Future<Map<String, dynamic>> cambiarNombre(String nombre) async {
+    final r = await _client.rpc<dynamic>(
+      'cambiar_nombre',
+      params: {'p_nombre': nombre},
+    );
+    final datos = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    if (datos['ok'] == true) await _recargarPerfil();
+    return datos;
+  }
+
+  /// Guarda el cumpleaños (día y mes). {ok} o {ok: false, reason}.
+  Future<Map<String, dynamic>> guardarCumple(int dia, int mes) async {
+    final r = await _client.rpc<dynamic>(
+      'guardar_cumple',
+      params: {'p_dia': dia, 'p_mes': mes},
+    );
+    final datos = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    if (datos['ok'] == true) await _recargarPerfil();
+    return datos;
+  }
+
+  /// ¿Hoy cumple? Si toca, trae el regalo (una vez por año).
+  Future<Map<String, dynamic>> cumpleHoy() async {
+    final r = await _client.rpc<dynamic>('cumple_hoy');
+    final datos = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    if (datos['regalo'] != null) applyTotals(datos);
+    return datos;
+  }
+
+  Future<void> _recargarPerfil() async {
+    final user = auth.currentUser;
+    if (user == null) return;
+    _profile = await _profiles.fetch(user.id) ?? _profile;
     _avisar();
   }
 
