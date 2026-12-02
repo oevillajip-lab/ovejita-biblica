@@ -1,0 +1,15 @@
+{
+ "_ayuda": "Versiones de la Biblia que ofrece el juego (se cambian sin compilar). 'vbl' viene dentro de la app (respaldo sin conexión). Las demás viven en esta carpeta (biblia/<id>/) y se traen con la tarea 'Biblias' de GitHub. 'activa': false la oculta sin borrarla. 'por_defecto': la que ve quien nunca eligió. Las marcas y notas valen para todas (se guardan por libro, capítulo y versículo).",
+ "por_defecto": "vbl",
+ "versiones": [
+  {
+   "id": "vbl",
+   "nombre": "Versión Biblia Libre",
+   "sigla": "VBL",
+   "licencia": "CC BY-SA 4.0",
+   "credito": "Versión Biblia Libre (VBL). Copyright © 2025 Jonathan Gallagher. Traducción: Jonathan Gallagher y Shelly Barrios de Avila. Colaboradores: Gustavo Sanabria y Rebekah Põldaas. Fuente: eBible.org y freebibleversion.org. Licencia Creative Commons Atribución-CompartirIgual 4.0 (creativecommons.org/licenses/by-sa/4.0). El texto se incluye sin cambios.",
+   "activa": true,
+   "incluida": true
+  }
+ ]
+}

@@ -203,7 +203,11 @@ if os.path.exists(fichas_json):
 
 # ---- Recursos
 def grupo_de(clave):
-    """Los mapas de cada zona se bajan al desbloquearla (la 1 ya viene)."""
+    """Los mapas de cada zona se bajan al desbloquearla (la 1 ya viene).
+    Cada versión de la Biblia, solo si el jugador la elige."""
+    b = re.match(r'assets/biblia/([a-z0-9_]+)/', clave)
+    if b:
+        return f'biblia-{b.group(1)}'
     m = re.match(r'assets/mapa/zonas/(\d+)-', clave)
     if m and int(m.group(1)) > 1:
         return f'zona-{int(m.group(1))}'

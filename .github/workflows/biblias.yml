@@ -1,0 +1,52 @@
+# Trae de eBible.org las Biblias en español libres (redistribuibles y
+# completas) al contenido, para que el juego las ofrezca sin compilar.
+#   modo listar   -> solo muestra cuáles hay
+#   modo importar -> las baja, convierte y sube al contenido (ids opcionales,
+#                    separados por espacio; vacío = todas)
+name: Biblias
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "listar o importar"
+        default: listar
+        required: true
+      ids:
+        description: "ids de eBible (vacío = todas)"
+        default: ""
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  biblias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Traer
+        env:
+          MODO: ${{ inputs.modo }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          set -euo pipefail
+          read -ra LISTA <<< "$IDS"
+          python3 tool/importar_biblias.py "$MODO" "${LISTA[@]}"
+      - name: Subir al contenido
+        if: inputs.modo == 'importar'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "Ovi (Biblias)"
+          git config user.email "noreply@github.com"
+          git add contenido/recursos/assets/biblia
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -m "contenido: Biblias libres desde eBible.org"
+          git push origin HEAD:main
+          # Lo subido con este token no dispara otras tareas: se pide a mano.
+          gh workflow run contenido.yml --ref main
