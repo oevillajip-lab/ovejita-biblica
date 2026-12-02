@@ -11,6 +11,11 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'bible_reader_screen.dart';
 import 'bible_repository.dart';
+import '../../core/ui/game_image.dart';
+import '../../core/ui/numeros.dart';
+import 'estudio/estudio_biblia.dart';
+import 'estudio/estudio_screen.dart';
+import 'estudio/versiculo_vista.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -31,7 +36,14 @@ class _BibleScreenState extends State<BibleScreen> {
   void initState() {
     super.initState();
     unawaited(Musica.instance.entrar('historia'));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(prepararEstudio(context));
+    });
   }
+
+  void _abrirEstudio() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => EstudioScreen(repository: _repo)),
+  );
 
   @override
   void dispose() {
@@ -196,6 +208,28 @@ class _BibleScreenState extends State<BibleScreen> {
                               ),
                               const SizedBox(height: 14),
                             ],
+                            // Mi estudio: lo marcado con colores,
+                            // favoritos y notas.
+                            ListenableBuilder(
+                              listenable: EstudioBiblia.instancia,
+                              builder: (context, _) {
+                                final n = EstudioBiblia.instancia.marcas.length;
+                                return AppButton(
+                                  label: n == 0
+                                      ? 'Mi estudio'
+                                      : 'Mi estudio · ${numeroCorto(n)}',
+                                  color: PlayfulColors.purple,
+                                  compact: true,
+                                  icon: const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: GameImage(imagenFavorito),
+                                  ),
+                                  onPressed: _abrirEstudio,
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 14),
                             _TestamentSwitch(
                               newTestament: _newTestament,
                               onChanged: (v) =>

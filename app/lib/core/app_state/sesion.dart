@@ -210,10 +210,12 @@ extension AppStateSesion on AppState {
     await syncPending();
     await _enviarMarcasPendientes();
     await _enviarHistoriasPendientes();
+    await EstudioBiblia.instancia.enviarPendientes();
     final partidas = await PartidasPendientes.load(user.id);
     return partidas.length +
         _marcasPendientes.length +
-        _historiasPendientes.length;
+        _historiasPendientes.length +
+        EstudioBiblia.instancia.sinEnviar;
   }
 
   /// Cierra la sesión y deja el teléfono limpio: borra lo de esta cuenta
@@ -239,6 +241,7 @@ extension AppStateSesion on AppState {
     if (userId != null) {
       await PartidasPendientes.borrar(userId);
       await SesionGuardada.borrar(userId);
+      await EstudioBiblia.borrar(userId);
     }
     await preferences.reiniciar();
   }

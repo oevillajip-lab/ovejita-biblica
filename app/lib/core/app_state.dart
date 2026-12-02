@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'errores/errores.dart';
+import '../features/bible/estudio/estudio_biblia.dart';
 
 import 'profile/age_group.dart';
 import 'profile/parental_control_service.dart';

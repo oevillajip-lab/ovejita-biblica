@@ -8,20 +8,34 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_style.dart';
+import '../../core/ui/app_button.dart';
+import '../../core/ui/game_image.dart';
 import 'bible_repository.dart';
+import 'estudio/estilo_biblia.dart';
+import 'estudio/estudio_biblia.dart';
+import 'estudio/marca.dart';
+import 'estudio/menu_marca.dart';
+import 'estudio/versiculo_vista.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
+/// Cada versículo va en su renglón con el número destacado; al tocarlo se
+/// marca con un color, se guarda en favoritos o se le escribe una nota.
 class BibleReaderScreen extends StatefulWidget {
   const BibleReaderScreen({
     super.key,
     required this.repository,
     required this.book,
     required this.chapter,
+    this.versiculoInicial,
   });
 
   final BibleRepository repository;
   final BibleBook book;
   final int chapter;
+
+  /// Abrir justo en este versículo (desde «Mi estudio»).
+  final int? versiculoInicial;
 
   @override
   State<BibleReaderScreen> createState() => _BibleReaderScreenState();
@@ -33,7 +47,12 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   late Future<List<BibleVerse>> _verses;
   final _scroll = ScrollController();
 
-  static const _paper = Color(0xFFFFFDF7);
+  /// Para ir a un versículo (cada uno tiene su llave).
+  final Map<int, GlobalKey> _llaves = {};
+
+  /// Versículo recién elegido: se remarca un momento.
+  int? _destacado;
+  Timer? _quitarDestacado;
 
   /// Un capítulo cuenta como leído si estuvo abierto el tiempo que dice el
   /// servidor Y se bajó hasta el final: queda marcado y, si todavía quedan
@@ -45,15 +64,135 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(versiculo: widget.versiculoInicial);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(prepararEstudio(context));
+    });
   }
 
   @override
   void dispose() {
     _readTimer?.cancel();
+    _quitarDestacado?.cancel();
     _scroll.dispose();
     super.dispose();
   }
+
+  /// Lleva la pantalla hasta el versículo [n] y lo remarca.
+  Future<void> _irA(int n) async {
+    await _verses;
+    // Un cuadro para que los versículos ya estén dibujados.
+    await WidgetsBinding.instance.endOfFrame;
+    final destino = _llaves[n]?.currentContext;
+    if (!mounted || destino == null) return;
+    setState(() => _destacado = n);
+    if (!destino.mounted) return;
+    await Scrollable.ensureVisible(
+      destino,
+      alignment: 0.2,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+    );
+    _quitarDestacado?.cancel();
+    _quitarDestacado = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted) setState(() => _destacado = null);
+    });
+  }
+
+  /// Elegir a qué versículo ir.
+  Future<void> _elegirVersiculo() async {
+    final versos = await _verses;
+    if (!mounted || versos.isEmpty) return;
+    final e = EstiloBiblia.de(context);
+    final n = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  '${_book.name} $_chapter · ¿qué versículo?',
+                  style: e.titulo,
+                ),
+              ),
+              Flexible(
+                child: GridView.count(
+                  crossAxisCount: 6,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  shrinkWrap: true,
+                  children: [
+                    for (final v in versos)
+                      Material(
+                        color: const Color(0xFFFBF6EA),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: BorderSide(color: e.borde, width: e.anchoBorde),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => Navigator.pop(context, v.number),
+                          child: Center(
+                            child: Text(
+                              '${v.number}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: e.texto,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (n != null) await _irA(n);
+  }
+
+  /// Favorito del capítulo entero (tocar); mantener para color o nota.
+  void _favoritoCapitulo() {
+    final estudio = EstudioBiblia.instancia;
+    final m = estudio.marca(_book.id, _chapter, 0);
+    final nueva =
+        m?.con(favorito: !m.favorito) ??
+        MarcaBiblia(
+          libro: _book.id,
+          capitulo: _chapter,
+          versiculo: 0,
+          favorito: true,
+          actualizada: DateTime.now(),
+        );
+    unawaited(estudio.guardar(nueva));
+    showGameToast(
+      context,
+      nueva.favorito
+          ? '${_book.name} $_chapter quedó en favoritos.'
+          : '${_book.name} $_chapter salió de favoritos.',
+    );
+  }
+
+  Future<void> _menuVersiculo(BibleVerse v) => mostrarMenuMarca(
+    context,
+    libro: _book.id,
+    nombreLibro: _book.name,
+    capitulo: _chapter,
+    versiculo: v.number,
+    texto: v.text,
+  );
 
   Future<void> _startReadTimer() async {
     _readTimer?.cancel();
@@ -97,14 +236,17 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     }, icon: LamparaIcon(size: 36, lit: premio != PremioLectura.ninguno));
   }
 
-  void _load() {
+  void _load({int? versiculo}) {
     _verses = widget.repository.chapter(_book.id, _chapter);
+    _llaves.clear();
+    _destacado = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       AppScope.of(context).preferences
           .setBibleLastRead('${_book.id}:$_chapter');
       if (_scroll.hasClients) _scroll.jumpTo(0);
       unawaited(_startReadTimer());
+      if (versiculo != null) unawaited(_irA(versiculo));
     });
   }
 
@@ -151,15 +293,17 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final prefs = AppScope.of(context).preferences;
+    final e = EstiloBiblia.de(context);
+    final estudio = EstudioBiblia.instancia;
     return Scaffold(
-      backgroundColor: _paper,
+      backgroundColor: EstiloBiblia.papel,
       appBar: AppBar(
-        backgroundColor: _paper,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: EstiloBiblia.papel,
+        foregroundColor: e.texto,
         surfaceTintColor: Colors.transparent,
         title: Text(
           '${_book.name} $_chapter',
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: e.texto, fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
@@ -174,10 +318,46 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             onPressed: () =>
                 prefs.setBibleFontSize((prefs.bibleFontSize + 2).clamp(14, 34)),
           ),
-          IconButton(
-            tooltip: 'Acerca de esta traducción',
-            icon: const Icon(Icons.info_outline),
-            onPressed: _showCredit,
+          TextButton(
+            onPressed: _elegirVersiculo,
+            child: Text(
+              'Ir a',
+              style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+            ),
+          ),
+          // Favorito del capítulo (mantener: color o nota del capítulo).
+          ListenableBuilder(
+            listenable: estudio,
+            builder: (context, _) {
+              final fav =
+                  estudio.marca(_book.id, _chapter, 0)?.favorito ?? false;
+              return Semantics(
+                button: true,
+                selected: fav,
+                label: 'Capítulo favorito',
+                child: GestureDetector(
+                  onTap: _favoritoCapitulo,
+                  onLongPress: () => mostrarMenuMarca(
+                    context,
+                    libro: _book.id,
+                    nombreLibro: _book.name,
+                    capitulo: _chapter,
+                    versiculo: 0,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Opacity(
+                      opacity: fav ? 1 : 0.35,
+                      child: const SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: GameImage(imagenFavorito),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -189,69 +369,64 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           return ListenableBuilder(
-            listenable: prefs,
+            listenable: Listenable.merge([prefs, estudio]),
             builder: (context, _) {
               final size = prefs.bibleFontSize;
-              return ListView(
+              return SingleChildScrollView(
                 controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
-                children: [
-                  Text.rich(
-                    TextSpan(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final v in verses)
+                      VersiculoVista(
+                        key: _llaves.putIfAbsent(v.number, GlobalKey.new),
+                        numero: v.number,
+                        texto: v.text,
+                        tamano: size,
+                        marca: estudio.marca(_book.id, _chapter, v.number),
+                        destacar: _destacado == v.number,
+                        onTap: () => _menuVersiculo(v),
+                      ),
+                    const SizedBox(height: 20),
+                    Row(
                       children: [
-                        for (final v in verses) ...[
-                          TextSpan(
-                            text: '${v.number} ',
-                            style: TextStyle(
-                              fontSize: size * 0.62,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF8A6A1F),
-                            ),
+                        Expanded(
+                          child: AppButton(
+                            label: 'Anterior',
+                            color: PlayfulColors.blue,
+                            compact: true,
+                            onPressed: () => _go(-1),
                           ),
-                          TextSpan(text: '${v.text}  '),
-                        ],
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: AppButton(
+                            label: 'Siguiente',
+                            color: PlayfulColors.green,
+                            compact: true,
+                            onPressed: () => _go(1),
+                          ),
+                        ),
                       ],
                     ),
-                    style: TextStyle(
-                      fontSize: size,
-                      height: 1.6,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _go(-1),
-                          icon: const Icon(Icons.chevron_left),
-                          label: const Text('Anterior'),
+                    const SizedBox(height: 16),
+                    GestureDetector(
+                      onTap: _showCredit,
+                      child: Text(
+                        '${widget.repository.translation.name} '
+                        '(${widget.repository.translation.abbreviation}) · '
+                        'CC BY-SA 4.0',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          decoration: TextDecoration.underline,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.gold,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () => _go(1),
-                          icon: const Icon(Icons.chevron_right),
-                          label: const Text('Siguiente'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${widget.repository.translation.name} (${widget.repository.translation.abbreviation}) · CC BY-SA 4.0',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           );

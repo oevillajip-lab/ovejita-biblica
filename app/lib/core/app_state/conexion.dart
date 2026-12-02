@@ -76,6 +76,7 @@ extension AppStateConexion on AppState {
     await syncPending();
     await _enviarMarcasPendientes();
     await _enviarHistoriasPendientes();
+    await EstudioBiblia.instancia.enviarPendientes();
   }
 
   Future<void> _countPending() async {
