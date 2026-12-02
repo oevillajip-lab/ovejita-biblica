@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ovejita_biblica/core/config/remote_config.dart';
+import 'package:ovejita_biblica/core/economy/economy_names.dart';
 import 'package:ovejita_biblica/core/modules/game_registry.dart';
 import 'package:ovejita_biblica/core/profile/age_group.dart';
 import 'package:ovejita_biblica/core/servidor/eventos.dart';

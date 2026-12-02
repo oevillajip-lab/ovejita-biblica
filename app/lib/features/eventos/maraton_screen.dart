@@ -49,8 +49,9 @@ class _MaratonScreenState extends State<MaratonScreen> {
   String get _falta {
     final f = widget.evento.hasta.difference(DateTime.now());
     if (f.isNegative) return 'Terminó';
-    if (f.inHours >= 1)
+    if (f.inHours >= 1) {
       return 'Termina en ${f.inHours} h ${f.inMinutes % 60} min';
+    }
     return 'Termina en ${f.inMinutes.clamp(1, 59)} min';
   }
 
