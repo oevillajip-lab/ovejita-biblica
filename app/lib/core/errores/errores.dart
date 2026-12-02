@@ -135,9 +135,9 @@ class Errores {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_clave);
     if (raw == null) return;
-    final guardados = (jsonDecode(raw) as List)
-        .whereType<Map>()
-        .map((m) => Map<String, Object?>.from(m));
+    final guardados = (jsonDecode(raw) as List).whereType<Map>().map(
+      (m) => Map<String, Object?>.from(m),
+    );
     _pendientes.insertAll(0, guardados);
     while (_pendientes.length > _maxPendientes) {
       _pendientes.removeAt(0);
