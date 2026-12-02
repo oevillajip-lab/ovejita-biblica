@@ -64,6 +64,7 @@ import '../../core/servidor/mensajes_servidor.dart';
 import '../eventos/maraton_screen.dart';
 import '../desafio/insignia.dart';
 import '../cumple/cumple.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
@@ -224,42 +225,45 @@ class _HomeScreenState extends State<HomeScreen> {
     final playful = AppStyleData.of(context).isPlayful;
 
     // El botón atrás del teléfono vuelve a la portada en lugar de cerrar la app.
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) state.backToCover();
-      },
-      child: Scaffold(
-        body: AppBackground(
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) => ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                children: [
-                  ..._cabecera(state, mascot),
-                  // Recursos del juego que faltan descargar.
-                  const RecursosBarra(),
-                  if (state.offline)
-                    _SinConexionChip(pending: state.pendingCount),
-                  // Avisos y eventos que manda el servidor.
-                  _avisosServidor(),
-                  _ovejaYBotones(mascot, box, playful),
-                  const SizedBox(height: 12),
-                  _BellyCard(
-                    hunger: mascot.hungerAt(DateTime.now(), config.hunger),
-                    rules: config.hunger,
-                    espigas: state.espigas,
-                    foodName: names.food,
-                    busy: _feeding,
-                    onFeed: _feed,
-                  ),
-                  const SizedBox(height: 14),
-                  ..._amigosMisionesLogros(),
-                  ..._modosDeJuego(state, modos, playful),
-                  ..._minijuegos(state, mascot, games, playful),
-                  const SizedBox(height: 16),
-                ],
+    return AyudaAlEntrar(
+      clave: 'inicio',
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) state.backToCover();
+        },
+        child: Scaffold(
+          body: AppBackground(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) => ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                  children: [
+                    ..._cabecera(state, mascot),
+                    // Recursos del juego que faltan descargar.
+                    const RecursosBarra(),
+                    if (state.offline)
+                      _SinConexionChip(pending: state.pendingCount),
+                    // Avisos y eventos que manda el servidor.
+                    _avisosServidor(),
+                    _ovejaYBotones(mascot, box, playful),
+                    const SizedBox(height: 12),
+                    _BellyCard(
+                      hunger: mascot.hungerAt(DateTime.now(), config.hunger),
+                      rules: config.hunger,
+                      espigas: state.espigas,
+                      foodName: names.food,
+                      busy: _feeding,
+                      onFeed: _feed,
+                    ),
+                    const SizedBox(height: 14),
+                    ..._amigosMisionesLogros(),
+                    ..._modosDeJuego(state, modos, playful),
+                    ..._minijuegos(state, mascot, games, playful),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
           ),

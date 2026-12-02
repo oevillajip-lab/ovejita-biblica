@@ -16,6 +16,7 @@ import 'liga.dart';
 import 'perla.dart';
 import 'ranking_screen.dart';
 import '../rebano/rebano_screen.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 /// Modo Desafíos: mi liga y mi división, desafiar a un amigo o a un rival al
 /// azar, el ranking y todos mis desafíos (los que me tocan y los
@@ -95,54 +96,57 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
   Widget build(BuildContext context) {
     final grupo = GrupoLiga.de(AppScope.of(context).ageGroup);
     final perlas = _perlas;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Desafíos'),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _recargar,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-                    children: [
-                      CabeceraLiga(grupo: grupo, perlas: perlas),
-                      const SizedBox(height: 12),
-                      if (perlas != null) ...[
-                        BarraLiga(perlas: perlas),
-                        const SizedBox(height: 16),
+    return AyudaAlEntrar(
+      clave: 'desafios',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Desafíos'),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _recargar,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                      children: [
+                        CabeceraLiga(grupo: grupo, perlas: perlas),
+                        const SizedBox(height: 12),
+                        if (perlas != null) ...[
+                          BarraLiga(perlas: perlas),
+                          const SizedBox(height: 16),
+                        ],
+                        AppButton(
+                          label: 'Desafiar a un amigo',
+                          color: PlayfulColors.blue,
+                          onPressed: _amigo,
+                        ),
+                        const SizedBox(height: 12),
+                        AppButton(
+                          label: 'Rival al azar',
+                          color: PlayfulColors.purple,
+                          onPressed: _azar,
+                        ),
+                        const SizedBox(height: 12),
+                        AppButton(
+                          label: 'Ranking',
+                          color: PlayfulColors.yellow,
+                          onPressed: _ranking,
+                        ),
+                        const SizedBox(height: 12),
+                        AppButton(
+                          label: 'Mi rebaño',
+                          color: PlayfulColors.green,
+                          onPressed: _rebano,
+                        ),
+                        DesafiosPanel(key: _panel),
                       ],
-                      AppButton(
-                        label: 'Desafiar a un amigo',
-                        color: PlayfulColors.blue,
-                        onPressed: _amigo,
-                      ),
-                      const SizedBox(height: 12),
-                      AppButton(
-                        label: 'Rival al azar',
-                        color: PlayfulColors.purple,
-                        onPressed: _azar,
-                      ),
-                      const SizedBox(height: 12),
-                      AppButton(
-                        label: 'Ranking',
-                        color: PlayfulColors.yellow,
-                        onPressed: _ranking,
-                      ),
-                      const SizedBox(height: 12),
-                      AppButton(
-                        label: 'Mi rebaño',
-                        color: PlayfulColors.green,
-                        onPressed: _rebano,
-                      ),
-                      DesafiosPanel(key: _panel),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

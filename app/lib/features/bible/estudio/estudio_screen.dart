@@ -13,6 +13,7 @@ import 'estilo_biblia.dart';
 import 'estudio_biblia.dart';
 import 'marca.dart';
 import 'versiculo_vista.dart';
+import '../../../core/guias/ayuda_al_entrar.dart';
 
 /// Cómo se ordena «Mi estudio».
 enum OrdenEstudio {
@@ -93,74 +94,77 @@ class _EstudioScreenState extends State<EstudioScreen> {
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     final e = EstiloBiblia.de(context);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Mi estudio', showHome: false),
-              Expanded(
-                child: FutureBuilder<List<BibleBook>>(
-                  future: _libros,
-                  builder: (context, snap) {
-                    final libros = snap.data;
-                    if (libros == null) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final porId = {for (final b in libros) b.id: b};
-                    return ListenableBuilder(
-                      listenable: EstudioBiblia.instancia,
-                      builder: (context, _) {
-                        final lista = _ordenar(
-                          EstudioBiblia.instancia.marcas.toList(),
-                          libros,
-                        );
-                        return ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                          children: [
-                            _Orden(
-                              orden: _orden,
-                              e: e,
-                              onCambiar: (o) => setState(() => _orden = o),
-                            ),
-                            const SizedBox(height: 10),
-                            _Filtros(
-                              filtro: _filtro,
-                              e: e,
-                              onCambiar: (f) => setState(
-                                () => _filtro = _filtro == f ? null : f,
+    return AyudaAlEntrar(
+      clave: 'estudio',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Mi estudio', showHome: false),
+                Expanded(
+                  child: FutureBuilder<List<BibleBook>>(
+                    future: _libros,
+                    builder: (context, snap) {
+                      final libros = snap.data;
+                      if (libros == null) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final porId = {for (final b in libros) b.id: b};
+                      return ListenableBuilder(
+                        listenable: EstudioBiblia.instancia,
+                        builder: (context, _) {
+                          final lista = _ordenar(
+                            EstudioBiblia.instancia.marcas.toList(),
+                            libros,
+                          );
+                          return ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                            children: [
+                              _Orden(
+                                orden: _orden,
+                                e: e,
+                                onCambiar: (o) => setState(() => _orden = o),
                               ),
-                            ),
-                            const SizedBox(height: 14),
-                            if (lista.isEmpty)
-                              SceneText(
-                                EstudioBiblia.instancia.marcas.isEmpty
-                                    ? 'Toca un versículo mientras lees para '
-                                          'marcarlo con un color, guardarlo en '
-                                          'favoritos o escribirle una nota. '
-                                          'Todo aparece aquí para estudiar.'
-                                    : 'No hay marcas con este filtro.',
-                                fontSize: playful ? 18 : 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            for (final m in lista)
-                              if (porId[m.libro] case final libro?)
-                                _Tarjeta(
-                                  marca: m,
-                                  libro: libro,
-                                  repository: widget.repository,
-                                  e: e,
-                                  onTap: () => _abrir(m, libro),
+                              const SizedBox(height: 10),
+                              _Filtros(
+                                filtro: _filtro,
+                                e: e,
+                                onCambiar: (f) => setState(
+                                  () => _filtro = _filtro == f ? null : f,
                                 ),
-                          ],
-                        );
-                      },
-                    );
-                  },
+                              ),
+                              const SizedBox(height: 14),
+                              if (lista.isEmpty)
+                                SceneText(
+                                  EstudioBiblia.instancia.marcas.isEmpty
+                                      ? 'Toca un versículo mientras lees para '
+                                            'marcarlo con un color, guardarlo en '
+                                            'favoritos o escribirle una nota. '
+                                            'Todo aparece aquí para estudiar.'
+                                      : 'No hay marcas con este filtro.',
+                                  fontSize: playful ? 18 : 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              for (final m in lista)
+                                if (porId[m.libro] case final libro?)
+                                  _Tarjeta(
+                                    marca: m,
+                                    libro: libro,
+                                    repository: widget.repository,
+                                    e: e,
+                                    onTap: () => _abrir(m, libro),
+                                  ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

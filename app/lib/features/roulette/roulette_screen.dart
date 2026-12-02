@@ -31,6 +31,7 @@ import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'widgets/pregunta.dart';
 part 'widgets/ruleta.dart';
@@ -161,37 +162,40 @@ class _RouletteScreenState extends State<RouletteScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(
-                title: '¡A girar!',
-                trailing: EtiquetaEvento(juego: 'girar', tamano: 36),
-              ),
-              Expanded(
-                child: switch (_stage) {
-                  _Stage.menu => _Menu(onSolo: _start),
-                  _Stage.finished => _Finished(
-                    won: _won.length == RouletteCategory.all.length,
-                    categories: _won.length,
-                    steps: _steps,
-                    espigas: _espigas,
-                    onAgain: _start,
-                  ),
-                  _ => _Game(
-                    angle: _angle,
-                    won: _won,
-                    lives: _lives,
-                    category: _category,
-                    canSpin: _stage == _Stage.ready,
-                    onSpin: _spinWheel,
-                  ),
-                },
-              ),
-            ],
+    return AyudaAlEntrar(
+      clave: 'juego:girar',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(
+                  title: '¡A girar!',
+                  trailing: EtiquetaEvento(juego: 'girar', tamano: 36),
+                ),
+                Expanded(
+                  child: switch (_stage) {
+                    _Stage.menu => _Menu(onSolo: _start),
+                    _Stage.finished => _Finished(
+                      won: _won.length == RouletteCategory.all.length,
+                      categories: _won.length,
+                      steps: _steps,
+                      espigas: _espigas,
+                      onAgain: _start,
+                    ),
+                    _ => _Game(
+                      angle: _angle,
+                      won: _won,
+                      lives: _lives,
+                      category: _category,
+                      canSpin: _stage == _Stage.ready,
+                      onSpin: _spinWheel,
+                    ),
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

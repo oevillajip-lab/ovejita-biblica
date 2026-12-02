@@ -27,6 +27,7 @@ import 'rebano_datos.dart';
 import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/servidor/mensajes_servidor.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
@@ -109,58 +110,63 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Mi rebaño'),
-              Expanded(
-                child: AbsorbPointer(
-                  absorbing: _ocupado,
-                  child: FutureBuilder<(DatosRebano, bool)?>(
-                    future: _datos,
-                    builder: (context, snap) {
-                      if (snap.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final d = snap.data;
-                      if (snap.hasError || d == null) {
-                        return const SinCopiaAviso(
-                          texto:
-                              'Tu rebaño se descarga la primera vez que entras '
-                              'con conexión.',
-                        );
-                      }
-                      final (datos, guardada) = d;
-                      final rebano = datos.rebano;
-                      return RefreshIndicator(
-                        onRefresh: _recargar,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-                          children: [
-                            if (guardada)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 8),
-                                child: CopiaGuardadaAviso(
-                                  texto:
-                                      'Sin conexión: ves la última copia de tu '
-                                      'rebaño.',
+    return AyudaAlEntrar(
+      clave: 'rebano',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Mi rebaño'),
+                Expanded(
+                  child: AbsorbPointer(
+                    absorbing: _ocupado,
+                    child: FutureBuilder<(DatosRebano, bool)?>(
+                      future: _datos,
+                      builder: (context, snap) {
+                        if (snap.connectionState != ConnectionState.done) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        final d = snap.data;
+                        if (snap.hasError || d == null) {
+                          return const SinCopiaAviso(
+                            texto:
+                                'Tu rebaño se descarga la primera vez que entras '
+                                'con conexión.',
+                          );
+                        }
+                        final (datos, guardada) = d;
+                        final rebano = datos.rebano;
+                        return RefreshIndicator(
+                          onRefresh: _recargar,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                            children: [
+                              if (guardada)
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                  child: CopiaGuardadaAviso(
+                                    texto:
+                                        'Sin conexión: ves la última copia de tu '
+                                        'rebaño.',
+                                  ),
                                 ),
-                              ),
-                            if (rebano == null)
-                              ..._sinRebano(datos, guardada)
-                            else
-                              ..._conRebano(datos, rebano, guardada),
-                          ],
-                        ),
-                      );
-                    },
+                              if (rebano == null)
+                                ..._sinRebano(datos, guardada)
+                              else
+                                ..._conRebano(datos, rebano, guardada),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

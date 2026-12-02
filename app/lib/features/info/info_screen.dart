@@ -341,35 +341,6 @@ class TextoScreen extends StatelessWidget {
   );
 }
 
-/// Guía del juego: cada cosa con su dibujo y una explicación corta (para
-/// niños o para mayores, según el modo).
-class GuiaScreen extends StatelessWidget {
-  const GuiaScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => _ConInfo(
-    titulo: 'Guía del juego',
-    armar: (context, info) {
-      final ninos = AppStyleData.of(context).isPlayful;
-      return [
-        _Cabecera(
-          titulo: 'Cómo se juega',
-          intro: ninos
-              ? '¡Mira qué es cada cosa!'
-              : 'Todo lo que hay en Ovi, en pocas palabras.',
-        ),
-        const SizedBox(height: 12),
-        for (final g in (info['guia'] as List? ?? const []))
-          _Item(
-            icono: '${(g as Map)['icono']}',
-            titulo: '${g['titulo']}',
-            texto: '${ninos ? g['ninos'] : g['mayores']}',
-          ),
-      ];
-    },
-  );
-}
-
 /// Correo del juego (contenido: info.json).
 String _correoDe(Map<String, dynamic>? info, String clave) {
   final directo = info?[clave];

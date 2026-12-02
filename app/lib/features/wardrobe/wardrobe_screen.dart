@@ -15,6 +15,7 @@ import '../adventure/adventure_map.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
@@ -101,156 +102,160 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Widget build(BuildContext context) {
     _init();
     final playful = AppStyleData.of(context).isPlayful;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: FutureBuilder<AccessoryCatalog>(
-            future: _catalog,
-            builder: (context, snap) {
-              final catalog = snap.data;
-              return Column(
-                children: [
-                  const GameTopBar(title: 'Armario', showHome: false),
-                  LayoutBuilder(
-                    builder: (context, box) => MascotAvatar(
-                      characterId: _character!,
-                      mood: MascotMood.happy,
-                      accessories: _worn!,
-                      size: box.maxWidth * 0.42,
+    return AyudaAlEntrar(
+      clave: 'armario',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: FutureBuilder<AccessoryCatalog>(
+              future: _catalog,
+              builder: (context, snap) {
+                final catalog = snap.data;
+                return Column(
+                  children: [
+                    const GameTopBar(title: 'Armario', showHome: false),
+                    LayoutBuilder(
+                      builder: (context, box) => MascotAvatar(
+                        characterId: _character!,
+                        mood: MascotMood.happy,
+                        accessories: _worn!,
+                        size: box.maxWidth * 0.42,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Ovejita u ovejito.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (final (id, label) in const [
-                        ('ovejita', 'Ovejita'),
-                        ('ovejito', 'Carnerito'),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: ChoiceChip(
-                            label: Text(label),
-                            selected: _character == id,
-                            labelStyle: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: _character == id
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
+                    const SizedBox(height: 8),
+                    // Ovejita u ovejito.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final (id, label) in const [
+                          ('ovejita', 'Ovejita'),
+                          ('ovejito', 'Carnerito'),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: ChoiceChip(
+                              label: Text(label),
+                              selected: _character == id,
+                              labelStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: _character == id
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                              selectedColor: playful
+                                  ? PlayfulColors.purple
+                                  : AppColors.gold,
+                              backgroundColor: Colors.white,
+                              onSelected: (_) =>
+                                  setState(() => _character = id),
                             ),
-                            selectedColor: playful
-                                ? PlayfulColors.purple
-                                : AppColors.gold,
-                            backgroundColor: Colors.white,
-                            onSelected: (_) => setState(() => _character = id),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(28),
+                          ),
+                          border: Border.all(
+                            color: playful
+                                ? PlayfulColors.outline
+                                : AppColors.goldSoft,
+                            width: playful ? 3 : 1,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(28),
-                        ),
-                        border: Border.all(
-                          color: playful
-                              ? PlayfulColors.outline
-                              : AppColors.goldSoft,
-                          width: playful ? 3 : 1,
-                        ),
-                      ),
-                      child: catalog == null
-                          ? const Center(child: CircularProgressIndicator())
-                          : Column(
-                              children: [
-                                SizedBox(
-                                  height: 54,
-                                  child: ListView(
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      12,
-                                      10,
-                                      12,
-                                      4,
-                                    ),
-                                    children: [
-                                      for (final s in catalog.slots)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 8,
-                                          ),
-                                          child: ChoiceChip(
-                                            label: Text(s.name),
-                                            selected: _slot == s.id,
-                                            labelStyle: TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                              color: _slot == s.id
-                                                  ? Colors.white
-                                                  : AppColors.textPrimary,
+                        child: catalog == null
+                            ? const Center(child: CircularProgressIndicator())
+                            : Column(
+                                children: [
+                                  SizedBox(
+                                    height: 54,
+                                    child: ListView(
+                                      scrollDirection: Axis.horizontal,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        12,
+                                        10,
+                                        12,
+                                        4,
+                                      ),
+                                      children: [
+                                        for (final s in catalog.slots)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 8,
                                             ),
-                                            selectedColor: playful
-                                                ? PlayfulColors.blue
-                                                : AppColors.gold,
-                                            onSelected: (_) =>
-                                                setState(() => _slot = s.id),
+                                            child: ChoiceChip(
+                                              label: Text(s.name),
+                                              selected: _slot == s.id,
+                                              labelStyle: TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                color: _slot == s.id
+                                                    ? Colors.white
+                                                    : AppColors.textPrimary,
+                                              ),
+                                              selectedColor: playful
+                                                  ? PlayfulColors.blue
+                                                  : AppColors.gold,
+                                              onSelected: (_) =>
+                                                  setState(() => _slot = s.id),
+                                            ),
                                           ),
-                                        ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Expanded(
-                                  child: GridView.count(
-                                    crossAxisCount: 3,
+                                  Expanded(
+                                    child: GridView.count(
+                                      crossAxisCount: 3,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        12,
+                                        6,
+                                        12,
+                                        12,
+                                      ),
+                                      mainAxisSpacing: 10,
+                                      crossAxisSpacing: 10,
+                                      children: [
+                                        for (final a in catalog.items.where(
+                                          (a) => a.slot == _slot,
+                                        ))
+                                          _ItemTile(
+                                            item: a,
+                                            selected: _worn![a.slot] == a.id,
+                                            count:
+                                                AppScope.of(context)
+                                                    .ownedAccessories[a.id] ??
+                                                0,
+                                            onTap: () => _toggle(a, _zoneNames),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
                                     padding: const EdgeInsets.fromLTRB(
-                                      12,
-                                      6,
-                                      12,
+                                      16,
+                                      0,
+                                      16,
                                       12,
                                     ),
-                                    mainAxisSpacing: 10,
-                                    crossAxisSpacing: 10,
-                                    children: [
-                                      for (final a in catalog.items.where(
-                                        (a) => a.slot == _slot,
-                                      ))
-                                        _ItemTile(
-                                          item: a,
-                                          selected: _worn![a.slot] == a.id,
-                                          count:
-                                              AppScope.of(context)
-                                                  .ownedAccessories[a.id] ??
-                                              0,
-                                          onTap: () => _toggle(a, _zoneNames),
-                                        ),
-                                    ],
+                                    child: AppButton(
+                                      label: 'Guardar',
+                                      color: PlayfulColors.green,
+                                      busy: _saving,
+                                      onPressed: _changed ? _save : null,
+                                    ),
                                   ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    0,
-                                    16,
-                                    12,
-                                  ),
-                                  child: AppButton(
-                                    label: 'Guardar',
-                                    color: PlayfulColors.green,
-                                    busy: _saving,
-                                    onPressed: _changed ? _save : null,
-                                  ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

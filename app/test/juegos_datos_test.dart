@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +64,28 @@ void main() {
         isTrue,
         reason: ruta,
       );
+    }
+  });
+
+  test('las guías y ayudas usan dibujos que existen', () {
+    final g = jsonDecode(
+      File('../contenido/recursos/assets/guias/guias.json').readAsStringSync(),
+    ) as Map;
+    final pasos = [
+      ...(g['guia_completa'] as List),
+      ...((g['ayudas'] as Map).values),
+    ];
+    expect(pasos, isNotEmpty);
+    for (final p in pasos) {
+      for (final i in ((p as Map)['imagenes'] as List?) ?? const []) {
+        if ('$i'.startsWith('icono:')) continue;
+        expect(
+          File('../contenido/recursos/$i').existsSync() ||
+              File('$i').existsSync(),
+          isTrue,
+          reason: '$i',
+        );
+      }
     }
   });
 }

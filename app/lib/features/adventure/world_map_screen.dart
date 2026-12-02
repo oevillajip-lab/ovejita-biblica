@@ -13,6 +13,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import 'adventure_map.dart';
 import 'adventure_screen.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'widgets/mapa.dart';
 
@@ -121,254 +122,263 @@ class _WorldMapScreenState extends State<WorldMapScreen>
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final prefs = state.preferences;
-    return Scaffold(
-      backgroundColor: const Color(0xFF1F5E96),
-      body: FutureBuilder<AdventureMap>(
-        future: _map,
-        initialData: AdventureMap.cached,
-        builder: (context, snap) {
-          final map = snap.data;
-          final view = map?.maps[widget.mapId];
-          if (map == null || view == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final places = _places(map, view);
-          return ListenableBuilder(
-            listenable: prefs,
-            builder: (context, _) {
-              final done = prefs.mapStopsDone;
-              final current = map.currentZone(done);
-              final currentPlace = places.indexWhere(
-                (p) => p.first <= current && current <= p.last,
-              );
-              final topBar = SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                  child: Row(
+    return AyudaAlEntrar(
+      clave: 'mapa',
+      child: Scaffold(
+        backgroundColor: const Color(0xFF1F5E96),
+        body: FutureBuilder<AdventureMap>(
+          future: _map,
+          initialData: AdventureMap.cached,
+          builder: (context, snap) {
+            final map = snap.data;
+            final view = map?.maps[widget.mapId];
+            if (map == null || view == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final places = _places(map, view);
+            return ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) {
+                final done = prefs.mapStopsDone;
+                final current = map.currentZone(done);
+                final currentPlace = places.indexWhere(
+                  (p) => p.first <= current && current <= p.last,
+                );
+                final topBar = SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                    child: Row(
+                      children: [
+                        RoundIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          color: PlayfulColors.orange,
+                          tooltip: 'Atrás',
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: PlayfulColors.outline,
+                                width: 2.5,
+                              ),
+                            ),
+                            child: Text(
+                              'Zona ${current + 1}: ${map.zones[current].name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+                return SafeArea(
+                  child: Column(
                     children: [
-                      RoundIconButton(
-                        icon: Icons.arrow_back_rounded,
-                        color: PlayfulColors.orange,
-                        tooltip: 'Atrás',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(width: 8),
+                      topBar,
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
+                          margin: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            color: const Color(0xFF2F7FC1),
+                            borderRadius: BorderRadius.circular(26),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x40000000),
+                                blurRadius: 10,
+                                offset: Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          // El borde va encima del mapa, así las esquinas
+                          // quedan limpias.
+                          foregroundDecoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
                             border: Border.all(
                               color: PlayfulColors.outline,
-                              width: 2.5,
+                              width: 4,
                             ),
                           ),
-                          child: Text(
-                            'Zona ${current + 1}: ${map.zones[current].name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
+                          clipBehavior: Clip.antiAlias,
+                          child: LayoutBuilder(
+                            builder: (context, box) {
+                              final h = box.maxHeight;
+                              final w = math.max(
+                                box.maxWidth,
+                                h * view.width / view.height,
+                              );
+                              Offset local(double x, double y) =>
+                                  Offset(x * w, y * h);
+                              final focus = currentPlace >= 0
+                                  ? places[currentPlace]
+                                  : places.first;
+                              _centerOn(
+                                box.biggest,
+                                Size(w, h),
+                                local(focus.x, focus.y),
+                              );
+                              return Stack(
+                                children: [
+                                  InteractiveViewer(
+                                    transformationController: _view,
+                                    constrained: false,
+                                    minScale: 1,
+                                    maxScale: 1.6,
+                                    child: SizedBox(
+                                      width: w,
+                                      height: h,
+                                      child: GameImage(
+                                        view.image,
+                                        fit: BoxFit.fill,
+                                        filterQuality: FilterQuality.high,
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned.fill(
+                                    child: AnimatedBuilder(
+                                      animation: Listenable.merge([
+                                        _view,
+                                        _anim,
+                                      ]),
+                                      builder: (context, _) {
+                                        final m = _view.value;
+                                        Offset screen(double x, double y) =>
+                                            MatrixUtils.transformPoint(
+                                              m,
+                                              local(x, y),
+                                            );
+                                        final pts = [
+                                          for (final p in places)
+                                            screen(p.x, p.y),
+                                        ];
+                                        // Solo la línea al próximo lugar.
+                                        final hasNext =
+                                            currentPlace >= 0 &&
+                                            currentPlace + 1 < places.length;
+                                        return Stack(
+                                          clipBehavior: Clip.hardEdge,
+                                          children: [
+                                            for (final l in view.labels)
+                                              Builder(
+                                                builder: (context) {
+                                                  final p = screen(l.x, l.y);
+                                                  return Positioned(
+                                                    left: p.dx - 80,
+                                                    top: p.dy - 12,
+                                                    width: 160,
+                                                    child: IgnorePointer(
+                                                      child: _GeoLabel(
+                                                        label: l,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            if (hasNext)
+                                              Positioned.fill(
+                                                child: IgnorePointer(
+                                                  child: CustomPaint(
+                                                    painter: _NextLinePainter(
+                                                      from: pts[currentPlace],
+                                                      to: pts[currentPlace + 1],
+                                                      phase: _anim.value,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            // El lugar actual se dibuja último,
+                                            // encima de los demás.
+                                            for (final i in [
+                                              for (
+                                                var k = 0;
+                                                k < places.length;
+                                                k++
+                                              )
+                                                if (k != currentPlace) k,
+                                              if (currentPlace >= 0)
+                                                currentPlace,
+                                            ])
+                                              _ZonePin(
+                                                // Si queda tapado por la
+                                                // ovejita, sin cartel.
+                                                showLabel:
+                                                    i == currentPlace ||
+                                                    currentPlace < 0 ||
+                                                    (pts[i] - pts[currentPlace])
+                                                            .distance >
+                                                        90,
+                                                label: places[i].label,
+                                                side: places[i].side,
+                                                number: places[i].first + 1,
+                                                x: pts[i].dx,
+                                                y: pts[i].dy,
+                                                status: !places[i].ready
+                                                    ? _PinStatus.soon
+                                                    : places[i].last < current
+                                                    ? _PinStatus.done
+                                                    : i == currentPlace
+                                                    ? _PinStatus.current
+                                                    : _PinStatus.locked,
+                                                anim: _anim,
+                                                avatar: i == currentPlace
+                                                    ? PlayerAvatar(
+                                                        characterId:
+                                                            state
+                                                                .mascot
+                                                                ?.characterId ??
+                                                            'ovejita',
+                                                        colorId: state
+                                                            .profile
+                                                            ?.avatarColor,
+                                                        size: 84,
+                                                      )
+                                                    : null,
+                                                onTap: () =>
+                                                    _open(map, places[i], done),
+                                              ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Text(
+                          'Mueve el mapa con el dedo · toca un lugar para entrar',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.95),
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              );
-              return SafeArea(
-                child: Column(
-                  children: [
-                    topBar,
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2F7FC1),
-                          borderRadius: BorderRadius.circular(26),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x40000000),
-                              blurRadius: 10,
-                              offset: Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        // El borde va encima del mapa, así las esquinas
-                        // quedan limpias.
-                        foregroundDecoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(26),
-                          border: Border.all(
-                            color: PlayfulColors.outline,
-                            width: 4,
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            final h = box.maxHeight;
-                            final w = math.max(
-                              box.maxWidth,
-                              h * view.width / view.height,
-                            );
-                            Offset local(double x, double y) =>
-                                Offset(x * w, y * h);
-                            final focus = currentPlace >= 0
-                                ? places[currentPlace]
-                                : places.first;
-                            _centerOn(
-                              box.biggest,
-                              Size(w, h),
-                              local(focus.x, focus.y),
-                            );
-                            return Stack(
-                              children: [
-                                InteractiveViewer(
-                                  transformationController: _view,
-                                  constrained: false,
-                                  minScale: 1,
-                                  maxScale: 1.6,
-                                  child: SizedBox(
-                                    width: w,
-                                    height: h,
-                                    child: GameImage(
-                                      view.image,
-                                      fit: BoxFit.fill,
-                                      filterQuality: FilterQuality.high,
-                                    ),
-                                  ),
-                                ),
-                                Positioned.fill(
-                                  child: AnimatedBuilder(
-                                    animation: Listenable.merge([_view, _anim]),
-                                    builder: (context, _) {
-                                      final m = _view.value;
-                                      Offset screen(double x, double y) =>
-                                          MatrixUtils.transformPoint(
-                                            m,
-                                            local(x, y),
-                                          );
-                                      final pts = [
-                                        for (final p in places)
-                                          screen(p.x, p.y),
-                                      ];
-                                      // Solo la línea al próximo lugar.
-                                      final hasNext =
-                                          currentPlace >= 0 &&
-                                          currentPlace + 1 < places.length;
-                                      return Stack(
-                                        clipBehavior: Clip.hardEdge,
-                                        children: [
-                                          for (final l in view.labels)
-                                            Builder(
-                                              builder: (context) {
-                                                final p = screen(l.x, l.y);
-                                                return Positioned(
-                                                  left: p.dx - 80,
-                                                  top: p.dy - 12,
-                                                  width: 160,
-                                                  child: IgnorePointer(
-                                                    child: _GeoLabel(label: l),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          if (hasNext)
-                                            Positioned.fill(
-                                              child: IgnorePointer(
-                                                child: CustomPaint(
-                                                  painter: _NextLinePainter(
-                                                    from: pts[currentPlace],
-                                                    to: pts[currentPlace + 1],
-                                                    phase: _anim.value,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          // El lugar actual se dibuja último,
-                                          // encima de los demás.
-                                          for (final i in [
-                                            for (
-                                              var k = 0;
-                                              k < places.length;
-                                              k++
-                                            )
-                                              if (k != currentPlace) k,
-                                            if (currentPlace >= 0) currentPlace,
-                                          ])
-                                            _ZonePin(
-                                              // Si queda tapado por la
-                                              // ovejita, sin cartel.
-                                              showLabel:
-                                                  i == currentPlace ||
-                                                  currentPlace < 0 ||
-                                                  (pts[i] - pts[currentPlace])
-                                                          .distance >
-                                                      90,
-                                              label: places[i].label,
-                                              side: places[i].side,
-                                              number: places[i].first + 1,
-                                              x: pts[i].dx,
-                                              y: pts[i].dy,
-                                              status: !places[i].ready
-                                                  ? _PinStatus.soon
-                                                  : places[i].last < current
-                                                  ? _PinStatus.done
-                                                  : i == currentPlace
-                                                  ? _PinStatus.current
-                                                  : _PinStatus.locked,
-                                              anim: _anim,
-                                              avatar: i == currentPlace
-                                                  ? PlayerAvatar(
-                                                      characterId:
-                                                          state
-                                                              .mascot
-                                                              ?.characterId ??
-                                                          'ovejita',
-                                                      colorId: state
-                                                          .profile
-                                                          ?.avatarColor,
-                                                      size: 84,
-                                                    )
-                                                  : null,
-                                              onTap: () =>
-                                                  _open(map, places[i], done),
-                                            ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Text(
-                        'Mueve el mapa con el dedo · toca un lugar para entrar',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.95),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

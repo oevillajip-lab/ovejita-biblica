@@ -15,6 +15,7 @@ import '../../core/ui/scene_text.dart';
 import 'missions_repository.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.
@@ -87,76 +88,79 @@ class _MissionsScreenState extends State<MissionsScreen> {
   @override
   Widget build(BuildContext context) {
     final missions = _missions;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Misiones del día', showHome: false),
-              Expanded(
-                child: _error
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(28),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+    return AyudaAlEntrar(
+      clave: 'misiones',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Misiones del día', showHome: false),
+                Expanded(
+                  child: _error
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SinCopiaAviso(
+                                  texto:
+                                      'Las misiones se descargan la primera vez '
+                                      'que entras con conexión. Vuelve cuando '
+                                      'tengas internet.',
+                                ),
+                                const SizedBox(height: 8),
+                                AppButton(
+                                  label: 'Reintentar',
+                                  color: PlayfulColors.green,
+                                  onPressed: _load,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : missions == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : RefreshIndicator(
+                          onRefresh: _load,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                             children: [
-                              const SinCopiaAviso(
-                                texto:
-                                    'Las misiones se descargan la primera vez '
-                                    'que entras con conexión. Vuelve cuando '
-                                    'tengas internet.',
+                              if (_guardada) ...[
+                                const CopiaGuardadaAviso(),
+                                const SizedBox(height: 14),
+                              ],
+                              const SceneText(
+                                'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
                               ),
-                              const SizedBox(height: 8),
-                              AppButton(
-                                label: 'Reintentar',
-                                color: PlayfulColors.green,
-                                onPressed: _load,
-                              ),
+                              const SizedBox(height: 16),
+                              if (missions.isEmpty)
+                                const SceneText(
+                                  'Hoy no hay misiones. ¡Vuelve mañana!',
+                                  fontSize: 18,
+                                ),
+                              for (final m in missions) ...[
+                                _MissionCard(
+                                  mission: m,
+                                  busy: _claiming == m.id,
+                                  onClaim: () => _claim(m),
+                                  // Sin cumplir: lleva a donde se cumple.
+                                  onIr: m.done || m.claimed
+                                      ? null
+                                      : () => Navigator.pop(context, m.kind),
+                                ),
+                                const SizedBox(height: 14),
+                              ],
                             ],
                           ),
                         ),
-                      )
-                    : missions == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                          children: [
-                            if (_guardada) ...[
-                              const CopiaGuardadaAviso(),
-                              const SizedBox(height: 14),
-                            ],
-                            const SceneText(
-                              'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            const SizedBox(height: 16),
-                            if (missions.isEmpty)
-                              const SceneText(
-                                'Hoy no hay misiones. ¡Vuelve mañana!',
-                                fontSize: 18,
-                              ),
-                            for (final m in missions) ...[
-                              _MissionCard(
-                                mission: m,
-                                busy: _claiming == m.id,
-                                onClaim: () => _claim(m),
-                                // Sin cumplir: lleva a donde se cumple.
-                                onIr: m.done || m.claimed
-                                    ? null
-                                    : () => Navigator.pop(context, m.kind),
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                          ],
-                        ),
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

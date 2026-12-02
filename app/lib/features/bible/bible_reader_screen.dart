@@ -18,6 +18,7 @@ import 'estudio/marca.dart';
 import 'estudio/menu_marca.dart';
 import 'estudio/versiculo_vista.dart';
 import 'elegir_version.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
 /// Cada versículo va en su renglón con el número destacado; al tocarlo se
@@ -308,178 +309,182 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final prefs = AppScope.of(context).preferences;
     final e = EstiloBiblia.de(context);
     final estudio = EstudioBiblia.instancia;
-    return Scaffold(
-      backgroundColor: EstiloBiblia.papel,
-      appBar: AppBar(
+    return AyudaAlEntrar(
+      clave: 'lectura',
+      child: Scaffold(
         backgroundColor: EstiloBiblia.papel,
-        foregroundColor: e.texto,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          '${_book.name} $_chapter',
-          style: TextStyle(color: e.texto, fontWeight: FontWeight.w800),
-        ),
-        actions: [
-          PopupMenuButton<double>(
-            tooltip: 'Tamaño de letra',
-            icon: const Icon(Icons.text_fields),
-            color: Colors.white,
-            onSelected: (d) =>
-                prefs.setBibleFontSize((prefs.bibleFontSize + d).clamp(14, 34)),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 2, child: Text('Letra más grande')),
-              PopupMenuItem(value: -2, child: Text('Letra más chica')),
-            ],
+        appBar: AppBar(
+          backgroundColor: EstiloBiblia.papel,
+          foregroundColor: e.texto,
+          surfaceTintColor: Colors.transparent,
+          title: Text(
+            '${_book.name} $_chapter',
+            style: TextStyle(color: e.texto, fontWeight: FontWeight.w800),
           ),
-          TextButton(
-            onPressed: _cambiarVersion,
-            child: Text(
-              _repo.translation.abbreviation,
-              style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
-            ),
-          ),
-          TextButton(
-            onPressed: _elegirVersiculo,
-            child: Text(
-              'Ir a',
-              style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
-            ),
-          ),
-          // Favorito del capítulo (mantener: color o nota del capítulo).
-          ListenableBuilder(
-            listenable: estudio,
-            builder: (context, _) {
-              final fav =
-                  estudio.marca(_book.id, _chapter, 0)?.favorito ?? false;
-              return Semantics(
-                button: true,
-                selected: fav,
-                label: 'Capítulo favorito',
-                child: GestureDetector(
-                  onTap: _favoritoCapitulo,
-                  onLongPress: () => mostrarMenuMarca(
-                    context,
-                    libro: _book.id,
-                    nombreLibro: _book.name,
-                    capitulo: _chapter,
-                    versiculo: 0,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Opacity(
-                      opacity: fav ? 1 : 0.35,
-                      child: const SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: GameImage(imagenFavorito),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<BibleVerse>>(
-        future: _verses,
-        builder: (context, snap) {
-          final verses = snap.data;
-          if (snap.hasError) {
-            // La versión elegida todavía no se descargó y no hay internet.
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${_repo.translation.name} se descarga una sola vez con '
-                      'internet. Mientras tanto puedes leer la que viene en '
-                      'el juego.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 17, color: e.texto),
-                    ),
-                    const SizedBox(height: 16),
-                    AppButton(
-                      label: 'Leer la ${BibleTranslation.vbl.abbreviation}',
-                      color: PlayfulColors.green,
-                      compact: true,
-                      onPressed: () => setState(() {
-                        _repo = BibleRepository();
-                        _load();
-                      }),
-                    ),
-                  ],
-                ),
+          actions: [
+            PopupMenuButton<double>(
+              tooltip: 'Tamaño de letra',
+              icon: const Icon(Icons.text_fields),
+              color: Colors.white,
+              onSelected: (d) => prefs.setBibleFontSize(
+                (prefs.bibleFontSize + d).clamp(14, 34),
               ),
-            );
-          }
-          if (verses == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return ListenableBuilder(
-            listenable: Listenable.merge([prefs, estudio]),
-            builder: (context, _) {
-              final size = prefs.bibleFontSize;
-              return SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final v in verses)
-                      VersiculoVista(
-                        key: _llaves.putIfAbsent(v.number, GlobalKey.new),
-                        numero: v.number,
-                        texto: v.text,
-                        tamano: size,
-                        marca: estudio.marca(_book.id, _chapter, v.number),
-                        destacar: _destacado == v.number,
-                        onTap: () => _menuVersiculo(v),
-                      ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            label: 'Anterior',
-                            color: PlayfulColors.blue,
-                            compact: true,
-                            onPressed: () => _go(-1),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: AppButton(
-                            label: 'Siguiente',
-                            color: PlayfulColors.green,
-                            compact: true,
-                            onPressed: () => _go(1),
-                          ),
-                        ),
-                      ],
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 2, child: Text('Letra más grande')),
+                PopupMenuItem(value: -2, child: Text('Letra más chica')),
+              ],
+            ),
+            TextButton(
+              onPressed: _cambiarVersion,
+              child: Text(
+                _repo.translation.abbreviation,
+                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+              ),
+            ),
+            TextButton(
+              onPressed: _elegirVersiculo,
+              child: Text(
+                'Ir a',
+                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+              ),
+            ),
+            // Favorito del capítulo (mantener: color o nota del capítulo).
+            ListenableBuilder(
+              listenable: estudio,
+              builder: (context, _) {
+                final fav =
+                    estudio.marca(_book.id, _chapter, 0)?.favorito ?? false;
+                return Semantics(
+                  button: true,
+                  selected: fav,
+                  label: 'Capítulo favorito',
+                  child: GestureDetector(
+                    onTap: _favoritoCapitulo,
+                    onLongPress: () => mostrarMenuMarca(
+                      context,
+                      libro: _book.id,
+                      nombreLibro: _book.name,
+                      capitulo: _chapter,
+                      versiculo: 0,
                     ),
-                    const SizedBox(height: 16),
-                    GestureDetector(
-                      onTap: _showCredit,
-                      child: Text(
-                        '${_repo.translation.name} '
-                        '(${_repo.translation.abbreviation}) · '
-                        '${_repo.translation.license}',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Opacity(
+                        opacity: fav ? 1 : 0.35,
+                        child: const SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: GameImage(imagenFavorito),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        body: FutureBuilder<List<BibleVerse>>(
+          future: _verses,
+          builder: (context, snap) {
+            final verses = snap.data;
+            if (snap.hasError) {
+              // La versión elegida todavía no se descargó y no hay internet.
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${_repo.translation.name} se descarga una sola vez con '
+                        'internet. Mientras tanto puedes leer la que viene en '
+                        'el juego.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: TextStyle(fontSize: 17, color: e.texto),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      AppButton(
+                        label: 'Leer la ${BibleTranslation.vbl.abbreviation}',
+                        color: PlayfulColors.green,
+                        compact: true,
+                        onPressed: () => setState(() {
+                          _repo = BibleRepository();
+                          _load();
+                        }),
+                      ),
+                    ],
+                  ),
                 ),
               );
-            },
-          );
-        },
+            }
+            if (verses == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return ListenableBuilder(
+              listenable: Listenable.merge([prefs, estudio]),
+              builder: (context, _) {
+                final size = prefs.bibleFontSize;
+                return SingleChildScrollView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final v in verses)
+                        VersiculoVista(
+                          key: _llaves.putIfAbsent(v.number, GlobalKey.new),
+                          numero: v.number,
+                          texto: v.text,
+                          tamano: size,
+                          marca: estudio.marca(_book.id, _chapter, v.number),
+                          destacar: _destacado == v.number,
+                          onTap: () => _menuVersiculo(v),
+                        ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              label: 'Anterior',
+                              color: PlayfulColors.blue,
+                              compact: true,
+                              onPressed: () => _go(-1),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AppButton(
+                              label: 'Siguiente',
+                              color: PlayfulColors.green,
+                              compact: true,
+                              onPressed: () => _go(1),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      GestureDetector(
+                        onTap: _showCredit,
+                        child: Text(
+                          '${_repo.translation.name} '
+                          '(${_repo.translation.abbreviation}) · '
+                          '${_repo.translation.license}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

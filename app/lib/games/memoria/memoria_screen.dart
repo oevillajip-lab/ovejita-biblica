@@ -25,6 +25,7 @@ class MemoriaScreen extends StatelessWidget {
     };
     final count = pairs ?? n;
     return MinigameShell(
+      claveAyuda: 'juego:memoria',
       title: 'Memoria',
       description: age.isKid
           ? 'Da vuelta las cartas y encuentra las parejas de dibujos iguales.'

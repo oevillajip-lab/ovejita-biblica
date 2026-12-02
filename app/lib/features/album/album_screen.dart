@@ -22,6 +22,7 @@ import 'album_datos.dart';
 import 'descubiertos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/app_state.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'widgets/figuritas.dart';
 part 'widgets/historias.dart';
@@ -147,26 +148,29 @@ class _AlbumScreenState extends State<AlbumScreen> {
   @override
   Widget build(BuildContext context) {
     final estilo = _Estilo(AppStyleData.of(context).isPlayful);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Mi álbum'),
-              Expanded(
-                child: FutureBuilder<_Datos>(
-                  future: _data,
-                  builder: (context, snap) {
-                    final d = snap.data;
-                    if (d == null) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    return _album(d, estilo);
-                  },
+    return AyudaAlEntrar(
+      clave: 'album',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Mi álbum'),
+                Expanded(
+                  child: FutureBuilder<_Datos>(
+                    future: _data,
+                    builder: (context, snap) {
+                      final d = snap.data;
+                      if (d == null) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      return _album(d, estilo);
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -24,6 +24,7 @@ import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';
@@ -195,18 +196,21 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(
-                title: 'Trivia bíblica',
-                trailing: EtiquetaEvento(juego: 'trivia', tamano: 36),
-              ),
-              Expanded(child: _body(context)),
-            ],
+    return AyudaAlEntrar(
+      clave: 'juego:trivia',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(
+                  title: 'Trivia bíblica',
+                  trailing: EtiquetaEvento(juego: 'trivia', tamano: 36),
+                ),
+                Expanded(child: _body(context)),
+              ],
+            ),
           ),
         ),
       ),

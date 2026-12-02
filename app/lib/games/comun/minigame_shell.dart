@@ -22,6 +22,7 @@ import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -65,12 +66,16 @@ class MinigameShell extends StatefulWidget {
     required this.description,
     this.builder,
     this.gameId,
+    this.claveAyuda,
     this.runBuilder,
     this.shop,
   });
 
   /// Juego con niveles: id en el servidor y su constructor.
   final String? gameId;
+
+  /// Ayuda de primera vez (guias.json); sin ella se usa «juego:<gameId>».
+  final String? claveAyuda;
   final Widget Function(BuildContext context, GameRun run)? runBuilder;
 
   /// Tienda de mejoras para mostrar antes de jugar.
@@ -189,187 +194,198 @@ class _MinigameShellState extends State<MinigameShell> {
     final app = AppScope.of(context);
     final characterId = app.mascot?.characterId ?? 'ovejita';
     final playful = AppStyleData.of(context).isPlayful;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              GameTopBar(
-                title: widget.title,
-                trailing: widget.gameId == null
-                    ? null
-                    : EtiquetaEvento(juego: widget.gameId!, tamano: 36),
-              ),
-              Expanded(
-                child: switch (_stage) {
-                  _Stage.playing => KeyedSubtree(
-                    key: ValueKey(_round),
-                    child: widget.runBuilder != null
-                        ? widget.runBuilder!(
-                            context,
-                            GameRun(
-                              level: app.minigameLevel(widget.gameId!),
-                              upgrades: app.minigameUpgrades(widget.gameId!),
-                              finish: _finishedRun,
-                              lampara: _lampara,
-                            ),
-                          )
-                        : widget.builder!(context, _finished),
-                  ),
-                  _Stage.ready || _Stage.starting => LayoutBuilder(
-                    builder: (context, box) => ListView(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                      children: [
-                        _Card(
-                          playful: playful,
-                          child: Text(
-                            widget.description,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 19,
-                              height: 1.35,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+    return AyudaAlEntrar(
+      clave:
+          widget.claveAyuda ??
+          (widget.gameId == null ? null : 'juego:${widget.gameId}'),
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                GameTopBar(
+                  title: widget.title,
+                  trailing: widget.gameId == null
+                      ? null
+                      : EtiquetaEvento(juego: widget.gameId!, tamano: 36),
+                ),
+                Expanded(
+                  child: switch (_stage) {
+                    _Stage.playing => KeyedSubtree(
+                      key: ValueKey(_round),
+                      child: widget.runBuilder != null
+                          ? widget.runBuilder!(
+                              context,
+                              GameRun(
+                                level: app.minigameLevel(widget.gameId!),
+                                upgrades: app.minigameUpgrades(widget.gameId!),
+                                finish: _finishedRun,
+                                lampara: _lampara,
+                              ),
+                            )
+                          : widget.builder!(context, _finished),
+                    ),
+                    _Stage.ready || _Stage.starting => LayoutBuilder(
+                      builder: (context, box) => ListView(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                        children: [
+                          _Card(
+                            playful: playful,
+                            child: Text(
+                              widget.description,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 19,
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        Center(
-                          child: MascotAvatar(
-                            characterId: characterId,
-                            mood: MascotMood.playing,
-                            size: box.maxWidth * 0.45,
-                          ),
-                        ),
-                        if (widget.gameId != null)
                           Center(
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: GamePill(
-                                text:
-                                    'Nivel ${app.minigameLevel(widget.gameId!)}',
-                              ),
+                            child: MascotAvatar(
+                              characterId: characterId,
+                              mood: MascotMood.playing,
+                              size: box.maxWidth * 0.45,
                             ),
                           ),
-                        if (widget.shop != null) widget.shop!,
-                        const Center(
-                          child: GamePill(
-                            text: 'Usa 1',
-                            trailing: LamparaIcon(size: 22),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        AppButton(
-                          label: _stage == _Stage.starting
-                              ? 'Encendiendo…'
-                              : '¡Jugar!',
-                          color: PlayfulColors.green,
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          onPressed: _stage == _Stage.starting ? null : _start,
-                        ),
-                      ],
-                    ),
-                  ),
-                  _Stage.result => LayoutBuilder(
-                    builder: (context, box) => ListView(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                      children: [
-                        Center(
-                          child: MascotAvatar(
-                            characterId: characterId,
-                            mood: Reacciones.porEstrellas(_stars),
-                            size: box.maxWidth * 0.42,
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < 3; i++)
-                              Icon(
-                                i < _stars
-                                    ? Icons.star_rounded
-                                    : Icons.star_outline_rounded,
-                                size: 56,
-                                color: const Color(0xFFFFC93C),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        _Card(
-                          playful: playful,
-                          child: _saving
-                              ? const Center(child: CircularProgressIndicator())
-                              : Column(
-                                  children: [
-                                    Text(
-                                      _stars >= 2
-                                          ? '¡Muy bien!'
-                                          : '¡Buen intento!',
-                                      style: const TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    if (_reward?['level'] != null)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 6,
-                                        ),
-                                        child: GamePill(
-                                          text:
-                                              'Ahora vas en el nivel '
-                                              '${_reward!['level']}',
-                                        ),
-                                      ),
-                                    if (_reward?['pending'] == true)
-                                      const PremioPendienteAviso()
-                                    else
-                                      RewardRow(
-                                        steps:
-                                            (_reward?['steps_awarded'] as num?)
-                                                ?.toInt() ??
-                                            0,
-                                        espigas:
-                                            (_reward?['espigas_awarded']
-                                                    as num?)
-                                                ?.toInt() ??
-                                            0,
-                                        talentos:
-                                            (_reward?['talentos_awarded']
-                                                    as num?)
-                                                ?.toInt() ??
-                                            0,
-                                        lamps:
-                                            (_reward?['lamps_awarded'] as num?)
-                                                ?.toInt() ??
-                                            0,
-                                        alignment: MainAxisAlignment.center,
-                                        size: 22,
-                                      ),
-                                  ],
+                          if (widget.gameId != null)
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: GamePill(
+                                  text:
+                                      'Nivel ${app.minigameLevel(widget.gameId!)}',
                                 ),
-                        ),
-                        const SizedBox(height: 18),
-                        AppButton(
-                          label: 'Jugar otra vez',
-                          color: PlayfulColors.green,
-                          onPressed: _saving ? null : _start,
-                        ),
-                        const SizedBox(height: 10),
-                        AppButton(
-                          label: 'Volver',
-                          compact: true,
-                          color: PlayfulColors.blue,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                      ],
+                              ),
+                            ),
+                          if (widget.shop != null) widget.shop!,
+                          const Center(
+                            child: GamePill(
+                              text: 'Usa 1',
+                              trailing: LamparaIcon(size: 22),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          AppButton(
+                            label: _stage == _Stage.starting
+                                ? 'Encendiendo…'
+                                : '¡Jugar!',
+                            color: PlayfulColors.green,
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            onPressed: _stage == _Stage.starting
+                                ? null
+                                : _start,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                },
-              ),
-            ],
+                    _Stage.result => LayoutBuilder(
+                      builder: (context, box) => ListView(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                        children: [
+                          Center(
+                            child: MascotAvatar(
+                              characterId: characterId,
+                              mood: Reacciones.porEstrellas(_stars),
+                              size: box.maxWidth * 0.42,
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < 3; i++)
+                                Icon(
+                                  i < _stars
+                                      ? Icons.star_rounded
+                                      : Icons.star_outline_rounded,
+                                  size: 56,
+                                  color: const Color(0xFFFFC93C),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _Card(
+                            playful: playful,
+                            child: _saving
+                                ? const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : Column(
+                                    children: [
+                                      Text(
+                                        _stars >= 2
+                                            ? '¡Muy bien!'
+                                            : '¡Buen intento!',
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      if (_reward?['level'] != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 6,
+                                          ),
+                                          child: GamePill(
+                                            text:
+                                                'Ahora vas en el nivel '
+                                                '${_reward!['level']}',
+                                          ),
+                                        ),
+                                      if (_reward?['pending'] == true)
+                                        const PremioPendienteAviso()
+                                      else
+                                        RewardRow(
+                                          steps:
+                                              (_reward?['steps_awarded']
+                                                      as num?)
+                                                  ?.toInt() ??
+                                              0,
+                                          espigas:
+                                              (_reward?['espigas_awarded']
+                                                      as num?)
+                                                  ?.toInt() ??
+                                              0,
+                                          talentos:
+                                              (_reward?['talentos_awarded']
+                                                      as num?)
+                                                  ?.toInt() ??
+                                              0,
+                                          lamps:
+                                              (_reward?['lamps_awarded']
+                                                      as num?)
+                                                  ?.toInt() ??
+                                              0,
+                                          alignment: MainAxisAlignment.center,
+                                          size: 22,
+                                        ),
+                                    ],
+                                  ),
+                          ),
+                          const SizedBox(height: 18),
+                          AppButton(
+                            label: 'Jugar otra vez',
+                            color: PlayfulColors.green,
+                            onPressed: _saving ? null : _start,
+                          ),
+                          const SizedBox(height: 10),
+                          AppButton(
+                            label: 'Volver',
+                            compact: true,
+                            color: PlayfulColors.blue,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

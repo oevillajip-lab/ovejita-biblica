@@ -32,6 +32,7 @@ class _RompecabezasScreenState extends State<RompecabezasScreen> {
       AgeGroup.adults => (5, 210),
     };
     return MinigameShell(
+      claveAyuda: 'juego:rompecabezas',
       title: 'Rompecabezas',
       description:
           'Toca una pieza y después otra para cambiarlas de lugar. '

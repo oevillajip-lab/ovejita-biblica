@@ -19,6 +19,8 @@ import '../profile/profile_screen.dart';
 import '../info/info_screen.dart';
 import 'borrar_cuenta_ventana.dart';
 import '../../core/errores/errores.dart';
+import '../../core/guias/guias.dart';
+import '../guia/guia_completa_screen.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -194,6 +196,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _reiniciarAyudas() async {
+    final usuario = widget.state.auth.currentUser?.id;
+    if (usuario == null) return;
+    await Guias.reiniciar(usuario);
+    _toast('Listo: las ayudas vuelven a salir.');
+  }
+
   Future<void> _signOut() async {
     // Primero se manda lo jugado sin conexión: al salir se borra del
     // teléfono todo lo de esta cuenta.
@@ -356,8 +365,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const _SectionTitle('Sobre el juego'),
             _Enlace(
               icon: Icons.menu_book_outlined,
-              title: 'Guía del juego',
-              abrir: const GuiaScreen(),
+              title: 'Ver guía completa',
+              abrir: const GuiaCompletaScreen(),
+            ),
+            ListTile(
+              leading: const Icon(Icons.replay, color: AppColors.gold),
+              title: const Text('Volver a ver las ayudas'),
+              subtitle: const Text(
+                'La ventanita de cada lugar sale otra vez la próxima vez que entres.',
+              ),
+              onTap: _reiniciarAyudas,
             ),
             _Enlace(
               icon: Icons.info_outline,

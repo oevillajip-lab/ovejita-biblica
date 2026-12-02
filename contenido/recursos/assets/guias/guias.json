@@ -1,0 +1,275 @@
+{
+ "_ayuda": "Guías del juego (se cambian sin compilar). 'guia_completa': los pasos de Ajustes → Ver guía completa. 'ayudas': la ventanita que sale la primera vez que se entra a cada lugar (la clave es el lugar; 'juego:<id>' para cada juego). Cada una: titulo, texto (mayores), texto_ninos (opcional), imagenes (rutas del contenido o icono:espiga / icono:talento / icono:lampara), gesto de la ovejita (happy, greeting, celebrating, thinking, playing, celebrating, greeting) y version: subirla hace que la ayuda vuelva a salir una vez.",
+ "guia_completa": [
+  {
+   "titulo": "¡Bienvenido a Ovi: aventura bíblica!",
+   "gesto": "greeting",
+   "texto": "Soy tu ovejita. Juntos vamos a recorrer la Biblia, jugar y aprender. Te muestro todo en un ratito.",
+   "texto_ninos": "¡Hola! Soy tu ovejita. Vamos a jugar y aprender de la Biblia juntos."
+  },
+  {
+   "titulo": "Tu economía",
+   "gesto": "happy",
+   "imagenes": [
+    "icono:espiga",
+    "icono:talento",
+    "icono:lampara",
+    "assets/perlas/perla.png"
+   ],
+   "texto": "Espigas: la comida de tu ovejita (comer cuesta 3). Talentos: para mejoras. Lamparitas: cada partida usa una y se recargan solas (una cada 30 minutos, hasta 5); ganas más leyendo la Biblia. Perlas: solo en desafíos.",
+   "texto_ninos": "Espigas para comer, talentos para mejorar, lamparitas para jugar y perlas que ganas en desafíos."
+  },
+  {
+   "titulo": "Pasos y nivel",
+   "gesto": "playing",
+   "texto": "Todo lo que juegas suma pasos, y con los pasos subes de nivel.",
+   "texto_ninos": "¡Cada vez que juegas sumas pasos y subes de nivel!"
+  },
+  {
+   "titulo": "Modos y juegos",
+   "gesto": "playing",
+   "imagenes": [
+    "assets/modos/aventura.png",
+    "assets/modos/girar.png",
+    "assets/modos/trivia.png",
+    "assets/juegos/iconos/honda.png",
+    "assets/juegos/iconos/rebano.png",
+    "assets/juegos/iconos/bloques.png"
+   ],
+   "texto": "Aventura recorre el mapa de la Biblia: cada parada es una historia y un juego. ¡A girar! y Trivia son de preguntas. Y hay minijuegos para ganar estrellas, espigas y talentos.",
+   "texto_ninos": "Recorre el mapa de la Biblia, gira la ruleta, responde preguntas y juega minijuegos."
+  },
+  {
+   "titulo": "La Biblia",
+   "gesto": "thinking",
+   "imagenes": [
+    "assets/juegos/premios/estrella.png",
+    "assets/iconos/carta.png"
+   ],
+   "texto": "Lee cada capítulo con los versículos separados. Toca un versículo para marcarlo con color, guardarlo en favoritos o escribirle una nota. La estrella de arriba marca el capítulo entero. Todo queda en Mi estudio, y puedes elegir la versión de la Biblia.",
+   "texto_ninos": "Toca un versículo para pintarlo de un color, guardarlo con una estrella o escribir una notita."
+  },
+  {
+   "titulo": "El armario",
+   "gesto": "happy",
+   "imagenes": [
+    "assets/juegos/premios/regalo.png"
+   ],
+   "texto": "Viste a tu ovejita con los accesorios que vas ganando: sombreros, gafas y mucho más.",
+   "texto_ninos": "¡Ponle sombreros, gafas y más a tu ovejita!"
+  },
+  {
+   "titulo": "Rebaños, ligas y ranking",
+   "gesto": "celebrating",
+   "imagenes": [
+    "assets/rebanos/rango-1.png",
+    "assets/ligas/valientes.png",
+    "assets/perlas/perla.png"
+   ],
+   "texto": "Únete a un rebaño (hasta 20 amigos): se desafían, se mandan mensajes y sus perlas suman para subir de rango. Con perlas subes de liga y en el ranking ves quién va primero.",
+   "texto_ninos": "Juega en un rebaño con tus amigos, gana perlas y sube en el ranking."
+  },
+  {
+   "titulo": "Desafíos y revancha",
+   "gesto": "playing",
+   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Si te desafían, tienes revancha durante 24 horas.",
+   "texto_ninos": "Desafía a un amigo. Si te ganan, ¡pide la revancha!"
+  },
+  {
+   "titulo": "Misiones y campanita",
+   "gesto": "happy",
+   "imagenes": [
+    "assets/iconos/campana.png"
+   ],
+   "texto": "Cada día hay misiones con premio: tócalas y te llevan a cumplirlas. La campanita junta invitaciones, mensajes y avisos.",
+   "texto_ninos": "Cumple las misiones del día y mira la campanita para ver lo nuevo."
+  }
+ ],
+ "ayudas": {
+  "inicio": {
+   "titulo": "¡Bienvenido a Ovi!",
+   "gesto": "greeting",
+   "texto": "Este es tu inicio: tu ovejita, tus espigas, talentos y lamparitas, y los modos de juego. Dale de comer cuando tenga hambre. La guía completa está en Ajustes.",
+   "texto_ninos": "¡Hola! Aquí está tu ovejita. Dale de comer y elige a qué jugar.",
+   "version": 1
+  },
+  "armario": {
+   "titulo": "El armario",
+   "gesto": "happy",
+   "texto": "Toca un accesorio para probártelo y guarda los que te gusten. Los nuevos se ganan jugando y en la Aventura.",
+   "texto_ninos": "Toca un accesorio para ponérselo a tu ovejita.",
+   "version": 1
+  },
+  "rebano": {
+   "titulo": "Tu rebaño",
+   "gesto": "celebrating",
+   "imagenes": [
+    "assets/rebanos/rango-1.png"
+   ],
+   "texto": "Crea un rebaño o únete a uno (hasta 20 amigos). Se desafían, se mandan mensajes y las perlas de todos suman para subir de rango.",
+   "texto_ninos": "Un rebaño es un grupo de amigos que juega junto.",
+   "version": 1
+  },
+  "jugadores": {
+   "titulo": "Amigos y desafíos",
+   "gesto": "playing",
+   "texto": "Busca jugadores por su nombre o código, pídeles amistad y desafíalos. Si alguien te desafía, aquí verás «Revancha».",
+   "texto_ninos": "Busca amigos y desafíalos a un juego.",
+   "version": 1
+  },
+  "desafios": {
+   "titulo": "Desafíos",
+   "gesto": "playing",
+   "imagenes": [
+    "assets/perlas/perla.png"
+   ],
+   "texto": "Elige un juego y un amigo (o un rival al azar). Los dos juegan lo mismo y el que gana se lleva una perla. Las perlas te suben de liga.",
+   "texto_ninos": "Juega contra un amigo y gana perlas.",
+   "version": 1
+  },
+  "biblia": {
+   "titulo": "La Biblia",
+   "gesto": "thinking",
+   "imagenes": [
+    "assets/juegos/premios/estrella.png",
+    "assets/iconos/carta.png"
+   ],
+   "texto": "Elige un libro y un capítulo. Arriba puedes cambiar la versión de la Biblia, y en «Mi estudio» está todo lo que marques.",
+   "texto_ninos": "Elige un libro y un capítulo para leer.",
+   "version": 1
+  },
+  "lectura": {
+   "titulo": "Leer y marcar",
+   "gesto": "thinking",
+   "imagenes": [
+    "assets/juegos/premios/estrella.png",
+    "assets/iconos/carta.png"
+   ],
+   "texto": "Toca un versículo para marcarlo con un color, guardarlo en favoritos o escribirle una nota. La estrella de arriba marca el capítulo entero; mantenla apretada para ponerle color o nota. «Ir a» te lleva a un versículo.",
+   "texto_ninos": "Toca un versículo para pintarlo, guardarlo con una estrella o escribir una notita.",
+   "version": 1
+  },
+  "estudio": {
+   "titulo": "Mi estudio",
+   "gesto": "thinking",
+   "texto": "Aquí está todo lo que marcaste: en orden de la Biblia, por color o lo más reciente. Toca uno para ir justo a ese versículo.",
+   "texto_ninos": "Aquí están los versículos que marcaste.",
+   "version": 1
+  },
+  "mapa": {
+   "titulo": "La Aventura",
+   "gesto": "playing",
+   "texto": "Recorre el mapa de la Biblia zona por zona. Cada parada tiene una historia y un juego; al completarlas se abre la zona siguiente.",
+   "texto_ninos": "Avanza por el mapa: cada parada es una historia y un juego.",
+   "version": 1
+  },
+  "album": {
+   "titulo": "Tu álbum",
+   "gesto": "happy",
+   "texto": "Aquí se guardan las figuritas, historias y números que vas descubriendo en la Aventura.",
+   "texto_ninos": "¡Mira las figuritas que juntaste!",
+   "version": 1
+  },
+  "misiones": {
+   "titulo": "Misiones del día",
+   "gesto": "happy",
+   "texto": "Cada día hay misiones nuevas con premio. Toca una y te lleva a cumplirla; cuando termines, vuelve a recibir el premio.",
+   "texto_ninos": "Toca una misión para cumplirla y ganar premios.",
+   "version": 1
+  },
+  "avisos": {
+   "titulo": "La campanita",
+   "gesto": "happy",
+   "imagenes": [
+    "assets/iconos/campana.png"
+   ],
+   "texto": "Aquí llegan invitaciones, mensajes, amistades, desafíos y avisos del juego.",
+   "texto_ninos": "Aquí ves lo nuevo.",
+   "version": 1
+  },
+  "juego:trivia": {
+   "titulo": "Trivia bíblica",
+   "gesto": "thinking",
+   "texto": "Responde preguntas de la Biblia antes de que se acabe el tiempo. Varias seguidas bien dan más premio.",
+   "texto_ninos": "Responde preguntas de la Biblia.",
+   "version": 1
+  },
+  "juego:girar": {
+   "titulo": "¡A girar!",
+   "gesto": "thinking",
+   "texto": "Gira la ruleta: te toca una pregunta de esa categoría. ¡Acierta las 5 para ganar!",
+   "texto_ninos": "Gira la ruleta y responde.",
+   "version": 1
+  },
+  "juego:honda": {
+   "titulo": "La honda de David",
+   "gesto": "playing",
+   "texto": "Mantén apretadas las flechas para moverte y toca el botón para tirar la piedra. Pégale a Goliat y esquiva sus rocas. Con talentos mejoras tu piedra.",
+   "texto_ninos": "Muévete con las flechas y tira piedras a Goliat.",
+   "version": 1
+  },
+  "juego:rebano": {
+   "titulo": "Junta tu rebaño",
+   "gesto": "playing",
+   "texto": "Mueve a Ovi con el control de la izquierda. Acércate a las ovejas y toca «Juntar» para llevarlas al corral antes de que se escapen.",
+   "texto_ninos": "Mueve a Ovi y lleva las ovejas al corral.",
+   "version": 1
+  },
+  "juego:viajera": {
+   "titulo": "La ovejita viajera",
+   "gesto": "playing",
+   "texto": "Toca la pantalla para saltar pozos, tunas y zorritos hasta la carpa del pastor. Los «¡!» avisan que viene un peligro.",
+   "texto_ninos": "Toca para saltar los obstáculos.",
+   "version": 1
+  },
+  "juego:salta": {
+   "titulo": "¡Salta!",
+   "gesto": "playing",
+   "texto": "Mantén los botones para moverte de lado y sube de nube en nube hasta la cima del monte. ¡No te caigas!",
+   "texto_ninos": "Sube de nube en nube sin caerte.",
+   "version": 1
+  },
+  "juego:bloques": {
+   "titulo": "Bloques del templo",
+   "gesto": "playing",
+   "texto": "Desliza a los lados para mover la piedra, toca para girarla y desliza hacia abajo para bajarla rápido. Completa filas para levantar el muro.",
+   "texto_ninos": "Acomoda las piedras y completa filas.",
+   "version": 1
+  },
+  "juego:laberinto": {
+   "titulo": "El laberinto",
+   "gesto": "playing",
+   "texto": "Desliza o usa las flechas para salir del laberinto antes de que te alcance el carro. Junta espigas en el camino.",
+   "texto_ninos": "Encuentra la salida del laberinto.",
+   "version": 1
+  },
+  "juego:encuentra": {
+   "titulo": "¿Dónde está la ovejita?",
+   "gesto": "playing",
+   "texto": "Mira bien la escena y toca donde está escondida tu ovejita.",
+   "texto_ninos": "Busca y toca a tu ovejita.",
+   "version": 1
+  },
+  "juego:figura": {
+   "titulo": "Arma la figura",
+   "gesto": "playing",
+   "texto": "Las piezas pasan rápido: toca justo cuando están en su lugar para armar personajes y animales.",
+   "texto_ninos": "Toca justo a tiempo para armar la figura.",
+   "version": 1
+  },
+  "juego:memoria": {
+   "titulo": "Memoria",
+   "gesto": "thinking",
+   "texto": "Da vuelta las cartas de a dos y encuentra las parejas iguales antes de que se acabe el tiempo.",
+   "texto_ninos": "Encuentra las parejas de dibujos iguales.",
+   "version": 1
+  },
+  "juego:rompecabezas": {
+   "titulo": "Rompecabezas",
+   "gesto": "thinking",
+   "texto": "Toca una pieza y después otra para cambiarlas de lugar. Arma la imagen antes de que se acabe el tiempo.",
+   "texto_ninos": "Cambia las piezas de lugar y arma la imagen.",
+   "version": 1
+  }
+ }
+}

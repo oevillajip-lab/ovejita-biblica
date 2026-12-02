@@ -19,6 +19,7 @@ import '../players/players_screen.dart';
 import '../rebano/mensajes.dart';
 import '../rebano/rebano_screen.dart';
 import '../../core/errores/errores.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
@@ -198,88 +199,94 @@ class _AvisosScreenState extends State<AvisosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Avisos'),
-              Expanded(
-                child: FutureBuilder<List<Aviso>?>(
-                  future: _lista,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final lista = snap.data;
-                    if (lista == null) {
-                      return const SinCopiaAviso(
-                        texto: 'Para ver los avisos hace falta conexión.',
+    return AyudaAlEntrar(
+      clave: 'avisos',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Avisos'),
+                Expanded(
+                  child: FutureBuilder<List<Aviso>?>(
+                    future: _lista,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final lista = snap.data;
+                      if (lista == null) {
+                        return const SinCopiaAviso(
+                          texto: 'Para ver los avisos hace falta conexión.',
+                        );
+                      }
+                      final hayNuevos = lista.any((a) => !a.leido);
+                      final hayLeidos = lista.any((a) => a.leido);
+                      return RefreshIndicator(
+                        onRefresh: _recargar,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
+                          children: [
+                            if (lista.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.only(top: 40),
+                                child: Column(
+                                  children: [
+                                    SizedBox(
+                                      width: 110,
+                                      height: 110,
+                                      child: GameImage(campanaImagen),
+                                    ),
+                                    SizedBox(height: 10),
+                                    SceneText(
+                                      'No tienes avisos.',
+                                      fontSize: 18,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (hayNuevos || hayLeidos)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: AppButton(
+                                        label: 'Leer todos',
+                                        color: PlayfulColors.green,
+                                        compact: true,
+                                        onPressed: hayNuevos ? _leerTodo : null,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: AppButton(
+                                        label: 'Borrar leídos',
+                                        color: PlayfulColors.red,
+                                        compact: true,
+                                        onPressed: hayLeidos
+                                            ? _borrarLeidos
+                                            : null,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            for (final a in lista)
+                              _FilaAviso(
+                                aviso: a,
+                                onTap: () => _abrir(a),
+                                onBorrar: () => _borrar(a),
+                              ),
+                          ],
+                        ),
                       );
-                    }
-                    final hayNuevos = lista.any((a) => !a.leido);
-                    final hayLeidos = lista.any((a) => a.leido);
-                    return RefreshIndicator(
-                      onRefresh: _recargar,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
-                        children: [
-                          if (lista.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 40),
-                              child: Column(
-                                children: [
-                                  SizedBox(
-                                    width: 110,
-                                    height: 110,
-                                    child: GameImage(campanaImagen),
-                                  ),
-                                  SizedBox(height: 10),
-                                  SceneText('No tienes avisos.', fontSize: 18),
-                                ],
-                              ),
-                            ),
-                          if (hayNuevos || hayLeidos)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: AppButton(
-                                      label: 'Leer todos',
-                                      color: PlayfulColors.green,
-                                      compact: true,
-                                      onPressed: hayNuevos ? _leerTodo : null,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: AppButton(
-                                      label: 'Borrar leídos',
-                                      color: PlayfulColors.red,
-                                      compact: true,
-                                      onPressed: hayLeidos
-                                          ? _borrarLeidos
-                                          : null,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          for (final a in lista)
-                            _FilaAviso(
-                              aviso: a,
-                              onTap: () => _abrir(a),
-                              onBorrar: () => _borrar(a),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

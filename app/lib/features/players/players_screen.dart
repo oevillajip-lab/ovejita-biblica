@@ -23,6 +23,7 @@ import '../desafio/perla.dart';
 import '../rebano/mensajes.dart';
 import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'partes/acciones.dart';
 part 'partes/modelos.dart';
@@ -107,71 +108,76 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Amigos y desafíos'),
-              Expanded(
-                child: FutureBuilder<_Data?>(
-                  future: _data,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done &&
-                        !snap.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snap.hasError) {
-                      return _message(
-                        'No se pudo cargar la lista. Revisa tu conexión.',
-                      );
-                    }
-                    final data = snap.data;
-                    if (data == null) {
-                      return const SinCopiaAviso(
-                        texto:
-                            'Tus amigos y desafíos se descargan la primera vez '
-                            'que entras con conexión. Vuelve cuando tengas '
-                            'internet.',
-                      );
-                    }
-                    final players = data.players;
-                    final requests = players
-                        .where((p) => p.friend == 'received')
-                        .toList();
-                    final friends = players
-                        .where((p) => p.friend == 'friends')
-                        .toList();
-                    final others = players
-                        .where(
-                          (p) =>
-                              p.friend != 'received' && p.friend != 'friends',
-                        )
-                        .toList();
-                    final today = players.where((p) => p.activity == 0).length;
-                    _orden = [...requests, ...friends, ...others];
-                    _desafiosCon = data.desafios;
-                    return Column(
-                      children: [
-                        _tabs(friends.length, others.length),
-                        Expanded(
-                          // Las dos listas quedan armadas: cada una conserva
-                          // dónde estaba al cambiar de pestaña.
-                          child: IndexedStack(
-                            index: _tab,
-                            children: [
-                              _friendsTab(requests, friends, data.guardada),
-                              _playersTab(others, today, data.guardada),
-                            ],
+    return AyudaAlEntrar(
+      clave: 'jugadores',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Amigos y desafíos'),
+                Expanded(
+                  child: FutureBuilder<_Data?>(
+                    future: _data,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done &&
+                          !snap.hasData) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (snap.hasError) {
+                        return _message(
+                          'No se pudo cargar la lista. Revisa tu conexión.',
+                        );
+                      }
+                      final data = snap.data;
+                      if (data == null) {
+                        return const SinCopiaAviso(
+                          texto:
+                              'Tus amigos y desafíos se descargan la primera vez '
+                              'que entras con conexión. Vuelve cuando tengas '
+                              'internet.',
+                        );
+                      }
+                      final players = data.players;
+                      final requests = players
+                          .where((p) => p.friend == 'received')
+                          .toList();
+                      final friends = players
+                          .where((p) => p.friend == 'friends')
+                          .toList();
+                      final others = players
+                          .where(
+                            (p) =>
+                                p.friend != 'received' && p.friend != 'friends',
+                          )
+                          .toList();
+                      final today = players
+                          .where((p) => p.activity == 0)
+                          .length;
+                      _orden = [...requests, ...friends, ...others];
+                      _desafiosCon = data.desafios;
+                      return Column(
+                        children: [
+                          _tabs(friends.length, others.length),
+                          Expanded(
+                            // Las dos listas quedan armadas: cada una conserva
+                            // dónde estaba al cambiar de pestaña.
+                            child: IndexedStack(
+                              index: _tab,
+                              children: [
+                                _friendsTab(requests, friends, data.guardada),
+                                _playersTab(others, today, data.guardada),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
