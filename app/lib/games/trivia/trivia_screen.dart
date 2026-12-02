@@ -21,7 +21,6 @@ import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
-import '../../core/ui/glifo.dart';
 
 /// Colores de las 4 respuestas (sin verde ni rojo, que indican acierto y error).
 const _answerColors = [
@@ -494,11 +493,11 @@ class _OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     final mark = switch (status) {
-      _OptionStatus.correct => const GlifoIcon(
-        Glifo.listo,
+      _OptionStatus.correct => const Icon(
+        Icons.check_circle,
         color: Colors.white,
       ),
-      _OptionStatus.wrong => const GlifoIcon(Glifo.cerrar, color: Colors.white),
+      _OptionStatus.wrong => const Icon(Icons.cancel, color: Colors.white),
       _ => null,
     };
 
@@ -562,9 +561,9 @@ class _OptionButton extends StatelessWidget {
                 ),
               ),
               if (status == _OptionStatus.correct)
-                const GlifoIcon(Glifo.listo, color: Color(0xFF3E9B5A)),
+                const Icon(Icons.check, color: Color(0xFF3E9B5A)),
               if (status == _OptionStatus.wrong)
-                const GlifoIcon(Glifo.cerrar, color: PlayfulColors.red),
+                const Icon(Icons.close, color: PlayfulColors.red),
             ],
           ),
         ),
@@ -681,7 +680,11 @@ class _Feedback extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                const GlifoIcon(Glifo.biblia, size: 18, color: AppColors.gold),
+                const Icon(
+                  Icons.menu_book_outlined,
+                  size: 18,
+                  color: AppColors.gold,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   answer.reference!,
@@ -748,8 +751,8 @@ class _Results extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (var i = 0; i < 3; i++)
-            GlifoIcon(
-              i < stars ? Glifo.estrella : Glifo.estrellaApagada,
+            Icon(
+              i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
               size: 52,
               color: PlayfulColors.yellow,
             ),
@@ -849,14 +852,14 @@ class _Menu extends StatelessWidget {
         AppButton(
           label: 'Jugar solo',
           color: PlayfulColors.green,
-          icon: const GlifoIcon(Glifo.persona),
+          icon: const Icon(Icons.person_rounded),
           onPressed: onSolo,
         ),
         const SizedBox(height: 14),
         AppButton(
           label: 'Desafiar a un amigo',
           color: PlayfulColors.blue,
-          icon: const GlifoIcon(Glifo.amigos),
+          icon: const Icon(Icons.people_alt_rounded),
           onPressed: onDesafiar,
         ),
         const DesafiosPanel(juego: JuegoDesafio.trivia),

@@ -11,7 +11,6 @@ import 'steps/age_step.dart';
 import 'steps/variant_step.dart';
 import 'steps/name_step.dart';
 import 'steps/pin_step.dart';
-import '../../core/ui/glifo.dart';
 
 /// Creación del personaje: rango de edad, ovejita u ovejito, nombre y, en
 /// perfiles de niños, un PIN de adulto.
@@ -116,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             foregroundColor: barraClara ? Colors.white : null,
             leading: _step > 0
                 ? IconButton(
-                    icon: const GlifoIcon(Glifo.atras),
+                    icon: const Icon(Icons.arrow_back),
                     onPressed: () => setState(() => _step--),
                   )
                 : null,

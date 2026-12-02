@@ -9,7 +9,6 @@ import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import 'bible_repository.dart';
-import '../../core/ui/glifo.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
 class BibleReaderScreen extends StatefulWidget {
@@ -165,19 +164,19 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
         actions: [
           IconButton(
             tooltip: 'Letra más chica',
-            icon: const GlifoIcon(Glifo.letraMenos),
+            icon: const Icon(Icons.text_decrease),
             onPressed: () =>
                 prefs.setBibleFontSize((prefs.bibleFontSize - 2).clamp(14, 34)),
           ),
           IconButton(
             tooltip: 'Letra más grande',
-            icon: const GlifoIcon(Glifo.letraMas),
+            icon: const Icon(Icons.text_increase),
             onPressed: () =>
                 prefs.setBibleFontSize((prefs.bibleFontSize + 2).clamp(14, 34)),
           ),
           IconButton(
             tooltip: 'Acerca de esta traducción',
-            icon: const GlifoIcon(Glifo.info),
+            icon: const Icon(Icons.info_outline),
             onPressed: _showCredit,
           ),
         ],
@@ -225,7 +224,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () => _go(-1),
-                          icon: const GlifoIcon(Glifo.anterior),
+                          icon: const Icon(Icons.chevron_left),
                           label: const Text('Anterior'),
                         ),
                       ),
@@ -237,7 +236,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () => _go(1),
-                          icon: const GlifoIcon(Glifo.siguiente),
+                          icon: const Icon(Icons.chevron_right),
                           label: const Text('Siguiente'),
                         ),
                       ),

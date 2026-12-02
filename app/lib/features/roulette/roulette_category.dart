@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_style.dart';
-import '../../core/ui/glifo.dart';
 
 /// Categorías de la ruleta. El id coincide con `trivia_questions.category`.
 class RouletteCategory {
@@ -17,7 +16,7 @@ class RouletteCategory {
   final String name;
   final String shortName;
   final Color color;
-  final Glifo icon;
+  final IconData icon;
 
   static const all = [
     RouletteCategory(
@@ -25,35 +24,35 @@ class RouletteCategory {
       'Antiguo Testamento',
       'Antiguo',
       PlayfulColors.orange,
-      Glifo.paisaje,
+      Icons.landscape_rounded,
     ),
     RouletteCategory(
       'nuevo',
       'Nuevo Testamento',
       'Nuevo',
       PlayfulColors.blue,
-      Glifo.sol,
+      Icons.wb_sunny_rounded,
     ),
     RouletteCategory(
       'personajes',
       'Personajes',
       'Personajes',
       PlayfulColors.purple,
-      Glifo.persona,
+      Icons.person_rounded,
     ),
     RouletteCategory(
       'milagros',
       'Milagros',
       'Milagros',
       PlayfulColors.green,
-      Glifo.brillo,
+      Icons.auto_awesome_rounded,
     ),
     RouletteCategory(
       'libros',
       'Libros y datos',
       'Libros',
       PlayfulColors.red,
-      Glifo.biblia,
+      Icons.menu_book_rounded,
     ),
   ];
 }

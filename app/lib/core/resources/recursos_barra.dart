@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'recursos.dart';
-import '../ui/glifo.dart';
 
 /// Barrita que muestra cuánto falta descargar de los recursos del juego.
 /// Desaparece sola cuando está todo en el teléfono.
@@ -25,8 +24,8 @@ class RecursosBarra extends StatelessWidget {
                   value: '${(p.fraccion * 100).round()} por ciento',
                   child: Row(
                     children: [
-                      const GlifoIcon(
-                        Glifo.descargar,
+                      const Icon(
+                        Icons.cloud_download_rounded,
                         size: 18,
                         color: AppColors.textPrimary,
                       ),

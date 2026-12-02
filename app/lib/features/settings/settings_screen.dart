@@ -18,7 +18,6 @@ import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
 import '../info/info_screen.dart';
 import 'borrar_cuenta_ventana.dart';
-import '../../core/ui/glifo.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -82,7 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ListTile(
                 title: Text(g.label),
                 trailing: g == current
-                    ? const GlifoIcon(Glifo.listo, color: AppColors.gold)
+                    ? const Icon(Icons.check, color: AppColors.gold)
                     : null,
                 onTap: () => Navigator.pop(context, g),
               ),
@@ -254,7 +253,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: const Text(
                 'Tu nombre, el de tu ovejita y el color de tu ícono',
               ),
-              trailing: const GlifoIcon(Glifo.siguiente),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -266,23 +265,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             if (email != null)
               ListTile(
-                leading: const GlifoIcon(Glifo.persona, color: AppColors.gold),
+                leading: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.gold,
+                ),
                 title: const Text('Cuenta'),
                 subtitle: Text(email),
               ),
             ListTile(
-              leading: const GlifoIcon(Glifo.edad, color: AppColors.gold),
+              leading: const Icon(Icons.cake_outlined, color: AppColors.gold),
               title: const Text('Edad del jugador'),
               subtitle: Text(age.label),
-              trailing: const GlifoIcon(
-                Glifo.candado,
+              trailing: const Icon(
+                Icons.lock_outline,
                 size: 18,
                 color: AppColors.textSecondary,
               ),
               onTap: _changeAge,
             ),
             ListTile(
-              leading: const GlifoIcon(Glifo.pin, color: AppColors.gold),
+              leading: const Icon(Icons.pin_outlined, color: AppColors.gold),
               title: const Text('PIN de adulto'),
               subtitle: Text(switch (_hasPin) {
                 true => 'Activo',
@@ -308,7 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return Column(
                   children: [
                     _Toggle(
-                      icon: Glifo.campana,
+                      icon: Icons.notifications_outlined,
                       title: 'Notificaciones',
                       subtitle:
                           'Recordatorio del reto diario y avisos de desafíos',
@@ -316,28 +318,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onChanged: p.setNotifications,
                     ),
                     _Toggle(
-                      icon: Glifo.sobre,
+                      icon: Icons.mail_outline,
                       title: 'Mensajes',
                       subtitle: 'Avisos de mensajes del rebaño y de amigos',
                       value: p.avisosMensajes,
                       onChanged: _setAvisosMensajes,
                     ),
                     _Toggle(
-                      icon: Glifo.sonido,
+                      icon: Icons.volume_up_outlined,
                       title: 'Sonidos',
                       subtitle: 'Botones, aciertos y errores',
                       value: p.sounds,
                       onChanged: p.setSounds,
                     ),
                     _Toggle(
-                      icon: Glifo.musica,
+                      icon: Icons.music_note_outlined,
                       title: 'Música',
                       subtitle: 'Música de fondo',
                       value: p.music,
                       onChanged: p.setMusic,
                     ),
                     _Toggle(
-                      icon: Glifo.vibrar,
+                      icon: Icons.vibration,
                       title: 'Vibración',
                       subtitle: 'Golpes, caídas y errores',
                       value: p.vibration,
@@ -350,17 +352,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const Divider(height: 32),
             const _SectionTitle('Sobre el juego'),
             _Enlace(
-              icon: Glifo.biblia,
+              icon: Icons.menu_book_outlined,
               title: 'Guía del juego',
               abrir: const GuiaScreen(),
             ),
             _Enlace(
-              icon: Glifo.info,
+              icon: Icons.info_outline,
               title: 'Información',
               abrir: const InfoScreen(),
             ),
             _Enlace(
-              icon: Glifo.familia,
+              icon: Icons.family_restroom,
               title: 'Para padres',
               abrir: const TextoScreen(
                 seccion: 'padres',
@@ -368,7 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             _Enlace(
-              icon: Glifo.candado,
+              icon: Icons.privacy_tip_outlined,
               title: 'Política de privacidad',
               abrir: const TextoScreen(
                 seccion: 'privacidad',
@@ -376,37 +378,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             _Enlace(
-              icon: Glifo.terminos,
+              icon: Icons.gavel_outlined,
               title: 'Términos de uso',
               abrir: const TextoScreen(seccion: 'terminos', titulo: 'Términos'),
             ),
             _Enlace(
-              icon: Glifo.corazon,
+              icon: Icons.favorite_outline,
               title: 'Créditos',
               abrir: const TextoScreen(seccion: 'creditos', titulo: 'Créditos'),
             ),
             ListTile(
-              leading: const GlifoIcon(Glifo.web, color: AppColors.gold),
+              leading: const Icon(Icons.language, color: AppColors.gold),
               title: const Text('Página web'),
-              trailing: const GlifoIcon(Glifo.abrir, size: 18),
+              trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => abrirWeb(context),
             ),
             ListTile(
-              leading: const GlifoIcon(Glifo.sobre, color: AppColors.gold),
+              leading: const Icon(Icons.mail_outline, color: AppColors.gold),
               title: const Text('Contacto'),
-              trailing: const GlifoIcon(Glifo.abrir, size: 18),
+              trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => escribirCorreo(context),
             ),
             ListTile(
-              leading: const GlifoIcon(Glifo.problema, color: AppColors.gold),
+              leading: const Icon(
+                Icons.bug_report_outlined,
+                color: AppColors.gold,
+              ),
               title: const Text('Reportar un problema'),
               onTap: () => reportarProblema(context),
             ),
             ListTile(
-              leading: const GlifoIcon(
-                Glifo.estrellaApagada,
-                color: AppColors.gold,
-              ),
+              leading: const Icon(Icons.star_outline, color: AppColors.gold),
               title: const Text('Calificar el juego'),
               subtitle: const Text('Próximamente en la Play Store'),
               onTap: () => calificarJuego(context),
@@ -416,12 +418,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const _UpdatesTile(),
             const Divider(height: 32),
             ListTile(
-              leading: const GlifoIcon(Glifo.salir, color: AppColors.gold),
+              leading: const Icon(Icons.logout, color: AppColors.gold),
               title: const Text('Cerrar sesión'),
               onTap: _signOut,
             ),
             ListTile(
-              leading: const GlifoIcon(Glifo.borrar, color: AppColors.error),
+              leading: const Icon(Icons.delete_outline, color: AppColors.error),
               title: const Text(
                 'Borrar mi cuenta',
                 style: TextStyle(color: AppColors.error),
@@ -471,13 +473,13 @@ class _SectionTitle extends StatelessWidget {
 class _Enlace extends StatelessWidget {
   const _Enlace({required this.icon, required this.title, required this.abrir});
 
-  final Glifo icon;
+  final IconData icon;
   final String title;
   final Widget abrir;
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: GlifoIcon(icon, color: AppColors.gold),
+    leading: Icon(icon, color: AppColors.gold),
     title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
     onTap: () =>
         Navigator.of(context)
@@ -494,7 +496,7 @@ class _Toggle extends StatelessWidget {
     required this.onChanged,
   });
 
-  final Glifo icon;
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool value;
@@ -502,7 +504,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SwitchListTile(
-    secondary: GlifoIcon(icon, color: AppColors.gold),
+    secondary: Icon(icon, color: AppColors.gold),
     title: Text(title),
     subtitle: Text(subtitle),
     value: value,
@@ -543,7 +545,7 @@ class _UpdatesTileState extends State<_UpdatesTile> {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const GlifoIcon(Glifo.descargar, color: AppColors.gold),
+      leading: const Icon(Icons.system_update_rounded, color: AppColors.gold),
       title: const Text('Buscar actualización'),
       subtitle: FutureBuilder<String>(
         future: UpdateService.installedVersion(),
@@ -555,7 +557,7 @@ class _UpdatesTileState extends State<_UpdatesTile> {
               dimension: 22,
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
-          : const GlifoIcon(Glifo.siguiente),
+          : const Icon(Icons.chevron_right_rounded),
       onTap: _checking ? null : _check,
     );
   }

@@ -13,7 +13,6 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import '../mascot/mascot_avatar.dart';
-import '../../core/ui/glifo.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
@@ -67,7 +66,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       showGameToast(
         context,
         'Lo ganás al completar la zona "$where".',
-        icon: const GlifoIcon(Glifo.candado, color: AppColors.textPrimary),
+        icon: const Icon(Icons.lock_rounded, color: AppColors.textPrimary),
       );
       return;
     }
@@ -298,8 +297,8 @@ class _ItemTile extends StatelessWidget {
                     if (count > 0) GameImage(item.image),
                     if (count <= 0)
                       const Center(
-                        child: GlifoIcon(
-                          Glifo.candado,
+                        child: Icon(
+                          Icons.lock_rounded,
                           color: AppColors.textPrimary,
                           size: 26,
                         ),

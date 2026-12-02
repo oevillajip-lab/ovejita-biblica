@@ -7,7 +7,6 @@ import '../../../core/theme/app_style.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 import '../../../core/sound/vibrar.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Niños: "¡Sube a los leones al arca!" → tocar los dibujos correctos entre
 /// varios. Los aciertos se marcan en verde; un error hace temblar el dibujo.
@@ -308,8 +307,8 @@ class _Tile extends StatelessWidget {
                 const Positioned(
                   right: 0,
                   top: 0,
-                  child: GlifoIcon(
-                    Glifo.listo,
+                  child: Icon(
+                    Icons.check_circle_rounded,
                     color: Color(0xFF2E7D32),
                     size: 30,
                   ),

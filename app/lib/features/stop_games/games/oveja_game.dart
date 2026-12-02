@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
-import '../../../core/ui/glifo.dart';
 
 /// La oveja perdida (tipo viborita): el pastor guía al rebaño y junta las
 /// ovejitas perdidas (Lucas 15). Cada oveja se suma a la fila. No hay que
@@ -178,8 +177,8 @@ class _OvejaGameState extends State<OvejaGame> {
                                 width: 2,
                               ),
                             ),
-                            child: GlifoIcon(
-                              Glifo.persona,
+                            child: Icon(
+                              Icons.person_rounded,
                               size: cell * 0.8,
                               color: const Color(0xFF6D4C41),
                             ),
@@ -198,10 +197,10 @@ class _OvejaGameState extends State<OvejaGame> {
           child: Row(
             children: [
               for (final (icon, d) in const [
-                (Glifo.atras, (-1, 0)),
-                (Glifo.arriba, (0, -1)),
-                (Glifo.abajo, (0, 1)),
-                (Glifo.adelante, (1, 0)),
+                (Icons.arrow_back_rounded, (-1, 0)),
+                (Icons.arrow_upward_rounded, (0, -1)),
+                (Icons.arrow_downward_rounded, (0, 1)),
+                (Icons.arrow_forward_rounded, (1, 0)),
               ])
                 Expanded(
                   child: Padding(
@@ -213,7 +212,7 @@ class _OvejaGameState extends State<OvejaGame> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: GlifoIcon(icon, size: 30),
+                      child: Icon(icon, size: 30),
                     ),
                   ),
                 ),

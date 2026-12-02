@@ -52,7 +52,6 @@ import '../../core/mascot/reacciones.dart';
 import '../mascot/gestos_ventana.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
-import '../../core/ui/glifo.dart';
 
 /// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
 /// panza para darle de comer; misiones, logros y los juegos disponibles para
@@ -324,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
         compacto: true,
         title: 'Aventura',
         subtitle: 'El mapa de la Biblia',
-        icon: Glifo.mapa,
+        icon: Icons.map_rounded,
         color: PlayfulColors.orange,
         onTap: () => _open(const WorldMapScreen()),
       ),
@@ -333,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
           compacto: true,
           title: '¡A girar!',
           subtitle: 'Gira y encuentra',
-          icon: Glifo.dado,
+          icon: Icons.casino_rounded,
           color: PlayfulColors.red,
           onTap: () => _open(const RouletteScreen(), conexion: true),
         ),
@@ -342,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
           compacto: true,
           title: '¡A girar!',
           subtitle: 'Gira y gana las 5',
-          icon: Glifo.dado,
+          icon: Icons.casino_rounded,
           color: PlayfulColors.red,
           onTap: () => _open(const RouletteScreen(), conexion: true),
         ),
@@ -350,7 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
           compacto: true,
           title: trivia.displayName,
           subtitle: 'Rondas de preguntas',
-          icon: Glifo.pregunta,
+          icon: Icons.quiz_rounded,
           color: PlayfulColors.blue,
           onTap: () => _open(
             Builder(
@@ -413,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 8),
                       _RoundButton(
-                        icon: Glifo.ajustes,
+                        icon: Icons.settings_outlined,
                         tooltip: 'Ajustes',
                         onTap: () => _open(
                           SettingsScreen(state: state),
@@ -450,14 +449,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       Column(
                         children: [
                           _SideButton(
-                            icon: Glifo.ropa,
+                            icon: Icons.checkroom_rounded,
                             label: 'Armario',
                             color: PlayfulColors.purple,
                             onTap: () => _open(const WardrobeScreen()),
                           ),
                           const SizedBox(height: 14),
                           _SideButton(
-                            icon: Glifo.feliz,
+                            icon: Icons.mood_rounded,
                             label: 'Gestos',
                             color: PlayfulColors.orange,
                             onTap: _showMoods,
@@ -499,21 +498,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       Column(
                         children: [
                           _SideButton(
-                            icon: Glifo.biblia,
+                            icon: Icons.auto_stories_rounded,
                             label: 'Álbum',
                             color: PlayfulColors.blue,
                             onTap: () => _open(const AlbumScreen()),
                           ),
                           const SizedBox(height: 14),
                           _SideButton(
-                            icon: Glifo.historia,
+                            icon: Icons.movie_filter_rounded,
                             label: 'Historias',
                             color: PlayfulColors.green,
                             onTap: () => _open(const StoryPickerScreen()),
                           ),
                           const SizedBox(height: 14),
                           _SideButton(
-                            icon: Glifo.biblia,
+                            icon: Icons.menu_book_rounded,
                             label: 'Biblia',
                             color: PlayfulColors.yellow,
                             onTap: () =>
@@ -537,7 +536,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   AppButton(
                     label: 'Amigos y desafíos',
                     color: PlayfulColors.blue,
-                    icon: const GlifoIcon(Glifo.amigos),
+                    icon: const Icon(Icons.groups_rounded),
                     onPressed: () =>
                         _open(const PlayersScreen(), recursos: false),
                   ),
@@ -552,7 +551,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               label: 'Misiones',
                               color: PlayfulColors.orange,
                               compact: true,
-                              icon: const GlifoIcon(Glifo.bandera),
+                              icon: const Icon(Icons.flag_rounded),
                               onPressed: () => _open(
                                 const MissionsScreen(),
                                 recursos: false,
@@ -573,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           label: 'Logros',
                           color: PlayfulColors.purple,
                           compact: true,
-                          icon: const GlifoIcon(Glifo.trofeo),
+                          icon: const Icon(Icons.emoji_events_rounded),
                           onPressed: () => _open(
                             const AchievementsScreen(),
                             recursos: false,
@@ -1019,7 +1018,7 @@ class _RoundButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final Glifo icon;
+  final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -1036,7 +1035,7 @@ class _RoundButton extends StatelessWidget {
       ),
       child: IconButton(
         tooltip: tooltip,
-        icon: GlifoIcon(icon, color: playful ? Colors.white : AppColors.gold),
+        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
         onPressed: onTap,
       ),
     );
@@ -1219,7 +1218,7 @@ class _ModeTile extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final Glifo? icon;
+  final IconData? icon;
 
   /// Dibujo en lugar del ícono (el emblema de la liga en Desafíos).
   final Widget? picture;
@@ -1253,7 +1252,7 @@ class _ModeTile extends StatelessWidget {
                   if (picture case final dibujo?)
                     SizedBox(width: 44, height: 44, child: dibujo)
                   else
-                    GlifoIcon(
+                    Icon(
                       icon,
                       size: compacto ? 30 : 36,
                       color: playful ? Colors.white : AppColors.gold,
@@ -1409,7 +1408,7 @@ class _SideButton extends StatelessWidget {
   /// Numerito rojo (mensajes sin leer).
   final int globo;
 
-  final Glifo? icon;
+  final IconData? icon;
 
   /// Dibujo del juego en lugar del ícono.
   final String? imagen;
@@ -1448,7 +1447,7 @@ class _SideButton extends StatelessWidget {
                           padding: const EdgeInsets.all(3),
                           child: GameImage(imagen!),
                         )
-                      : GlifoIcon(
+                      : Icon(
                           icon,
                           color: playful ? Colors.white : AppColors.gold,
                           size: 26,

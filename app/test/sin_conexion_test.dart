@@ -6,7 +6,6 @@ import 'package:ovejita_biblica/core/content/historias.dart';
 import 'package:ovejita_biblica/core/offline/partidas_pendientes.dart';
 import 'package:ovejita_biblica/core/offline/sesion_guardada.dart';
 import 'package:ovejita_biblica/core/ui/aviso_conexion.dart';
-import 'package:ovejita_biblica/core/ui/glifo.dart';
 
 PartidaPendiente _partida(String id, {String kind = 'parada'}) =>
     PartidaPendiente(
@@ -91,11 +90,6 @@ void main() {
       const MaterialApp(home: Scaffold(body: PremioPendienteAviso())),
     );
     expect(find.textContaining('Recibirás tu premio'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is GlifoIcon && w.glifo == Glifo.sinConexion,
-      ),
-      findsOneWidget,
-    );
+    expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
   });
 }

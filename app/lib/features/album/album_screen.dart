@@ -21,7 +21,6 @@ import '../story/story_watch_screen.dart';
 import 'album_datos.dart';
 import 'descubiertos.dart';
 import '../../core/sound/sonidos.dart';
-import '../../core/ui/glifo.dart';
 
 /// Colores del álbum según el diseño activo: el normal (blanco y dorado,
 /// como el armario) o el de niños (colores vivos con contorno). Siempre
@@ -501,7 +500,7 @@ class _BotonPestana extends StatelessWidget {
                             color: letra,
                           ),
                         )
-                      : GlifoIcon(Glifo.datos, size: 18, color: letra),
+                      : Icon(Icons.bar_chart_rounded, size: 18, color: letra),
                 ),
               ],
             ),
@@ -531,7 +530,7 @@ class _Pie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget boton(
-      Glifo icon,
+      IconData icon,
       String texto,
       int? destino, {
       bool alFinal = false,
@@ -539,7 +538,7 @@ class _Pie extends StatelessWidget {
       final activo = destino != null;
       final tono = activo ? color : const Color(0xFFCFC9BD);
       final partes = [
-        Opacity(opacity: activo ? 1 : 0.35, child: GlifoIcon(icon)),
+        Icon(icon, color: tono),
         Text(
           texto,
           style: TextStyle(
@@ -562,7 +561,11 @@ class _Pie extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
       child: Row(
         children: [
-          boton(Glifo.anterior, 'Anterior', pagina > 0 ? pagina - 1 : null),
+          boton(
+            Icons.chevron_left_rounded,
+            'Anterior',
+            pagina > 0 ? pagina - 1 : null,
+          ),
           Expanded(
             child: Text(
               total <= 1 ? '' : 'Página ${pagina + 1} de $total',
@@ -576,7 +579,7 @@ class _Pie extends StatelessWidget {
             ),
           ),
           boton(
-            Glifo.siguiente,
+            Icons.chevron_right_rounded,
             'Siguiente',
             pagina < total - 1 ? pagina + 1 : null,
             alFinal: true,
@@ -740,7 +743,7 @@ class _FiguritaVista extends StatelessWidget {
           border: Border.all(color: estilo.bordeHueco, width: 2),
         ),
         child: Center(
-          child: GlifoIcon(Glifo.candado, size: 34, color: estilo.candado),
+          child: Icon(Icons.lock_rounded, size: 34, color: estilo.candado),
         ),
       );
     }
@@ -907,8 +910,8 @@ class _FilaHistoria extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
-              GlifoIcon(
-                abierta ? Glifo.biblia : Glifo.candado,
+              Icon(
+                abierta ? Icons.auto_stories_rounded : Icons.lock_rounded,
                 color: abierta
                     ? (estilo.ninos ? estilo.texto : AppColors.gold)
                     : estilo.candado,
@@ -925,8 +928,8 @@ class _FilaHistoria extends StatelessWidget {
                 ),
               ),
               if (abierta)
-                GlifoIcon(
-                  Glifo.jugar,
+                Icon(
+                  Icons.play_circle_fill_rounded,
                   size: 28,
                   color: estilo.ninos ? estilo.texto : AppColors.gold,
                 ),
@@ -959,15 +962,27 @@ class _PaginaNumeros extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final names = app.config.economy;
-    final rows = <(Glifo, String, String)>[
-      (Glifo.subir, 'Nivel', '${app.level.level}'),
-      (Glifo.huellas, 'Pasos', '${app.steps}'),
-      (Glifo.espiga, names.food, '${app.espigas}'),
-      (Glifo.estrella, names.coins, '${app.talentos}'),
-      (Glifo.lampara, 'Lámparas', '${app.lamps}'),
-      (Glifo.bandera, 'Paradas del mapa', '${app.stopsDone} de $totalParadas'),
-      (Glifo.amigos, 'Personajes', '$personajes de $totalPersonajes'),
-      (Glifo.ropa, 'Accesorios', '$accesorios de $totalAccesorios'),
+    final rows = <(IconData, String, String)>[
+      (Icons.trending_up_rounded, 'Nivel', '${app.level.level}'),
+      (Icons.directions_walk_rounded, 'Pasos', '${app.steps}'),
+      (Icons.grass_rounded, names.food, '${app.espigas}'),
+      (Icons.star_rounded, names.coins, '${app.talentos}'),
+      (Icons.light_rounded, 'Lámparas', '${app.lamps}'),
+      (
+        Icons.flag_rounded,
+        'Paradas del mapa',
+        '${app.stopsDone} de $totalParadas',
+      ),
+      (
+        Icons.people_alt_rounded,
+        'Personajes',
+        '$personajes de $totalPersonajes',
+      ),
+      (
+        Icons.checkroom_rounded,
+        'Accesorios',
+        '$accesorios de $totalAccesorios',
+      ),
     ];
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -988,10 +1003,7 @@ class _PaginaNumeros extends StatelessWidget {
             ),
             child: Row(
               children: [
-                GlifoIcon(
-                  icon,
-                  color: estilo.ninos ? estilo.texto : AppColors.gold,
-                ),
+                Icon(icon, color: estilo.ninos ? estilo.texto : AppColors.gold),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -1070,7 +1082,7 @@ class _VisorFichasState extends State<_VisorFichas> {
     final e = widget.estilo;
     final n = widget.fichas.length;
     final acento = e.acento(widget.tab);
-    Widget redondo(Glifo icon, VoidCallback? onTap, {double size = 52}) {
+    Widget redondo(IconData icon, VoidCallback? onTap, {double size = 52}) {
       final activo = onTap != null;
       return Material(
         color: activo
@@ -1092,7 +1104,7 @@ class _VisorFichasState extends State<_VisorFichas> {
           child: SizedBox(
             width: size,
             height: size,
-            child: GlifoIcon(
+            child: Icon(
               icon,
               size: size * 0.6,
               color: activo
@@ -1125,7 +1137,7 @@ class _VisorFichasState extends State<_VisorFichas> {
                   ),
                   const Spacer(),
                   redondo(
-                    Glifo.cerrar,
+                    Icons.close_rounded,
                     () => Navigator.of(context).pop(),
                     size: 40,
                   ),
@@ -1190,8 +1202,8 @@ class _VisorFichasState extends State<_VisorFichas> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  GlifoIcon(
-                                    Glifo.biblia,
+                                  Icon(
+                                    Icons.menu_book_rounded,
                                     size: 16,
                                     color: e.texto,
                                   ),
@@ -1229,10 +1241,13 @@ class _VisorFichasState extends State<_VisorFichas> {
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
               child: Row(
                 children: [
-                  redondo(Glifo.anterior, _i > 0 ? () => _ir(_i - 1) : null),
+                  redondo(
+                    Icons.chevron_left_rounded,
+                    _i > 0 ? () => _ir(_i - 1) : null,
+                  ),
                   const Spacer(),
                   redondo(
-                    Glifo.siguiente,
+                    Icons.chevron_right_rounded,
                     _i < n - 1 ? () => _ir(_i + 1) : null,
                   ),
                 ],

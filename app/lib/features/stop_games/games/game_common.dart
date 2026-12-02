@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Ruta de un dibujo de los juegos: "animales/leon" → assets/juegos/animales/leon.png.
 String gameAsset(String key) =>
@@ -63,8 +62,8 @@ class HeartsRow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (var i = 0; i < total; i++)
-        GlifoIcon(
-          i < left ? Glifo.corazon : Glifo.corazonVacio,
+        Icon(
+          i < left ? Icons.favorite_rounded : Icons.favorite_border_rounded,
           color: const Color(0xFFE53935),
           size: 24,
         ),
@@ -140,8 +139,8 @@ class _GameClockState extends State<GameClock>
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Row(
         children: [
-          GlifoIcon(
-            Glifo.reloj,
+          Icon(
+            Icons.timer_rounded,
             color: urgent ? const Color(0xFFC62828) : AppColors.textPrimary,
           ),
           const SizedBox(width: 6),

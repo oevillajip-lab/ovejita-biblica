@@ -9,7 +9,6 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
-import '../../core/ui/glifo.dart';
 
 /// Un logro del camino. Solo se muestra: los premios (Pasos) los da siempre
 /// el servidor, nunca esta pantalla.
@@ -367,10 +366,12 @@ class _Node extends StatelessWidget {
                     width: playful ? 3 : 1.4,
                   ),
                 ),
-                child: GlifoIcon(
+                child: Icon(
                   reached
-                      ? (achievement.medal ? Glifo.medalla : Glifo.estrella)
-                      : Glifo.candado,
+                      ? (achievement.medal
+                            ? Icons.military_tech_rounded
+                            : Icons.star_rounded)
+                      : Icons.lock_outline_rounded,
                   size: size * 0.55,
                   color: reached
                       ? (playful ? Colors.white : AppColors.gold)

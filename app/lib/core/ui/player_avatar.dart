@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../mascot/mascot_mood.dart';
 import '../theme/app_style.dart';
-import 'glifo.dart';
 
 /// Colores de fondo para el ícono del jugador. Cada jugador elige uno en su
 /// perfil; junto con su ovejita (y luego sus accesorios) hace que cada ícono
@@ -108,7 +107,10 @@ class AvatarColorPicker extends StatelessWidget {
                   ),
                 ),
                 child: e.key == selected
-                    ? const GlifoIcon(Glifo.listo, color: PlayfulColors.outline)
+                    ? const Icon(
+                        Icons.check_rounded,
+                        color: PlayfulColors.outline,
+                      )
                     : null,
               ),
             ),

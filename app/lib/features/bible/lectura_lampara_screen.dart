@@ -14,7 +14,6 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'bible_repository.dart';
 import '../../core/sound/sonidos.dart';
-import '../../core/ui/glifo.dart';
 
 /// Leer para ganar una Lámpara (jóvenes y adultos): un capítulo al azar que
 /// todavía no leyó, en un recuadro con temporizador. Al terminar el tiempo
@@ -262,7 +261,7 @@ class _Reloj extends StatelessWidget {
             ),
           ),
           faltan == 0
-              ? const GlifoIcon(Glifo.listo, color: AppColors.success)
+              ? const Icon(Icons.check_rounded, color: AppColors.success)
               : Text(
                   '$faltan',
                   style: const TextStyle(

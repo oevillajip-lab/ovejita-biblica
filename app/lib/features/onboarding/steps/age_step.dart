@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/profile/age_group.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Paso 1: elegir el rango de edad. Define juegos, contenido y estilo.
 class AgeStep extends StatelessWidget {
@@ -104,8 +103,8 @@ class _AgeOption extends StatelessWidget {
                   ],
                 ),
               ),
-              GlifoIcon(
-                selected ? Glifo.listo : Glifo.circulo,
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
                 color: AppColors.gold,
               ),
             ],

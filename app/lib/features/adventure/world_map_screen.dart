@@ -13,7 +13,6 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import 'adventure_map.dart';
 import 'adventure_screen.dart';
-import '../../core/ui/glifo.dart';
 
 /// Un lugar del mapa: una zona o una región que abre un mapa ampliado.
 class _Place {
@@ -177,7 +176,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                   child: Row(
                     children: [
                       RoundIconButton(
-                        icon: Glifo.atras,
+                        icon: Icons.arrow_back_rounded,
                         color: PlayfulColors.orange,
                         tooltip: 'Atrás',
                         onPressed: () => Navigator.of(context).maybePop(),
@@ -528,18 +527,18 @@ class _ZonePin extends StatelessWidget {
         height: pinH * 0.78,
         child: Center(
           child: switch (status) {
-            _PinStatus.done => const GlifoIcon(
-              Glifo.listo,
+            _PinStatus.done => const Icon(
+              Icons.check_rounded,
               color: Colors.white,
               size: 22,
             ),
-            _PinStatus.locked => const GlifoIcon(
-              Glifo.candado,
+            _PinStatus.locked => const Icon(
+              Icons.lock_rounded,
               color: Colors.white,
               size: 18,
             ),
-            _PinStatus.soon => const GlifoIcon(
-              Glifo.reloj,
+            _PinStatus.soon => const Icon(
+              Icons.schedule_rounded,
               color: Color(0xFF6F6A60),
               size: 18,
             ),

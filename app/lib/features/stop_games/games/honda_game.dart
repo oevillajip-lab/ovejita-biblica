@@ -15,7 +15,6 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/content/juegos_datos.dart';
 import '../../../core/sound/sonidos.dart';
 import '../../../core/sound/vibrar.dart';
-import '../../../core/ui/glifo.dart';
 
 const _dir = 'assets/juegos/honda';
 
@@ -1256,7 +1255,7 @@ class _HondaGameState extends State<HondaGame>
           child: Row(
             children: [
               HoldButton(
-                icon: Glifo.atras,
+                icon: Icons.arrow_back_rounded,
                 size: 74,
                 onDown: () => _hold(-1),
                 onUp: () {
@@ -1265,7 +1264,7 @@ class _HondaGameState extends State<HondaGame>
               ),
               const SizedBox(width: 12),
               HoldButton(
-                icon: Glifo.adelante,
+                icon: Icons.arrow_forward_rounded,
                 size: 74,
                 onDown: () => _hold(1),
                 onUp: () {
@@ -1380,25 +1379,28 @@ class _HondaGameState extends State<HondaGame>
                 child: const Column(
                   children: [
                     _Tip(
-                      Glifo.deslizar,
+                      Icons.swipe_rounded,
                       'Usa las flechas de abajo para moverte.',
                     ),
                     _Tip(
-                      Glifo.tocar,
+                      Icons.touch_app_rounded,
                       'Alinéate y toca el botón de la piedra para tirar.',
                     ),
                     _Tip(
-                      Glifo.escudo,
+                      Icons.shield_rounded,
                       'Rompe toda la muralla y después apúntale a Goliat.',
                     ),
-                    _Tip(Glifo.cuidado, 'Esquiva las rocas que tira Goliat.'),
+                    _Tip(
+                      Icons.warning_amber_rounded,
+                      'Esquiva las rocas que tira Goliat.',
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: _start,
-                icon: const GlifoIcon(Glifo.jugar),
+                icon: const Icon(Icons.play_arrow_rounded),
                 label: const Text('¡A jugar!'),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF43A047),
@@ -1423,7 +1425,7 @@ class _HondaGameState extends State<HondaGame>
 
 class _Tip extends StatelessWidget {
   const _Tip(this.icon, this.text);
-  final Glifo icon;
+  final IconData icon;
   final String text;
 
   @override
@@ -1431,7 +1433,7 @@ class _Tip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
       children: [
-        GlifoIcon(icon, color: const Color(0xFF5D4037)),
+        Icon(icon, color: const Color(0xFF5D4037)),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

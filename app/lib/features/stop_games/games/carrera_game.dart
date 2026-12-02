@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/game_image.dart';
 import 'game_common.dart';
 import 'side_sheep.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Niños: la ovejita corre sola; con un toque da un salto largo y suave.
 /// Junta premios y esquiva los obstáculos (chocar hace tropezar y pierde un
@@ -221,7 +220,7 @@ class _CarreraGameState extends State<CarreraGame>
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
           child: Row(
             children: [
-              const GlifoIcon(Glifo.reloj),
+              const Icon(Icons.timer_rounded),
               const SizedBox(width: 6),
               Expanded(
                 child: ClipRRect(

@@ -9,7 +9,6 @@ import '../../../core/ui/app_button.dart';
 import '../../adventure/adventure_map.dart';
 import '../../../games/trivia/trivia_repository.dart';
 import 'game_common.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Preguntas de la parada. Llegan del servidor (de los libros de la zona y
 /// sin repetir las vistas en 7 días); si no hay conexión se usan las de la
@@ -368,8 +367,10 @@ class _OrdenarGameState extends State<OrdenarGame> {
                                 ),
                               ),
                             ),
-                            GlifoIcon(
-                              _picked == i ? Glifo.tocar : Glifo.vertical,
+                            Icon(
+                              _picked == i
+                                  ? Icons.touch_app_rounded
+                                  : Icons.swap_vert_rounded,
                               color: _picked == i
                                   ? AppColors.gold
                                   : AppColors.textSecondary,

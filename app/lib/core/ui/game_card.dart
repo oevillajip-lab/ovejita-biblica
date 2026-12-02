@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
-import 'glifo.dart';
 
 /// Tarjeta de un minijuego en el menú. Colorida y grande para niños; blanca
 /// con borde dorado para jóvenes y adultos.
@@ -83,7 +82,7 @@ class GameCard extends StatelessWidget {
                   SizedBox(width: 56, child: picture),
                   const SizedBox(width: 16),
                   Expanded(child: Text(title, style: titleStyle)),
-                  const GlifoIcon(Glifo.siguiente, color: AppColors.gold),
+                  const Icon(Icons.chevron_right, color: AppColors.gold),
                 ],
               ),
       ),

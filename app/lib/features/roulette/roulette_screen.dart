@@ -28,7 +28,6 @@ import 'roulette_wheel.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/musica.dart';
 import '../../core/sound/vibrar.dart';
-import '../../core/ui/glifo.dart';
 
 /// ¡A girar! (estilo Preguntados). Se gira, sale una categoría y se
 /// responde una pregunta. Hay que ganar las 5 categorías antes de perder las
@@ -225,7 +224,7 @@ class _Menu extends StatelessWidget {
           AppButton(
             label: 'Jugar solo',
             color: PlayfulColors.green,
-            icon: const GlifoIcon(Glifo.persona),
+            icon: const Icon(Icons.person_rounded),
             onPressed: onSolo,
           ),
           // Los de 3 a 6 años juegan con dibujos: el desafío es de lectura.
@@ -234,7 +233,7 @@ class _Menu extends StatelessWidget {
             AppButton(
               label: 'Desafiar a un amigo',
               color: PlayfulColors.blue,
-              icon: const GlifoIcon(Glifo.amigos),
+              icon: const Icon(Icons.people_alt_rounded),
               onPressed: () => _desafiar(context),
             ),
             const DesafiosPanel(juego: JuegoDesafio.girar),
@@ -283,8 +282,10 @@ class _Game extends StatelessWidget {
             child: Row(
               children: [
                 for (var i = 0; i < _RouletteScreenState.maxLives; i++)
-                  GlifoIcon(
-                    i < lives ? Glifo.corazon : Glifo.corazonVacio,
+                  Icon(
+                    i < lives
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                     color: PlayfulColors.red,
                     size: 26,
                   ),
@@ -297,8 +298,10 @@ class _Game extends StatelessWidget {
                       backgroundColor: won.contains(c.id)
                           ? c.color
                           : const Color(0xFFE6E1D6),
-                      child: GlifoIcon(
-                        won.contains(c.id) ? Glifo.trofeo : c.icon,
+                      child: Icon(
+                        won.contains(c.id)
+                            ? Icons.emoji_events_rounded
+                            : c.icon,
                         size: 16,
                         color: won.contains(c.id)
                             ? Colors.white
@@ -468,7 +471,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                   children: [
                     Row(
                       children: [
-                        GlifoIcon(cat.icon, color: Colors.white, size: 30),
+                        Icon(cat.icon, color: Colors.white, size: 30),
                         const SizedBox(width: 8),
                         Expanded(
                           child: SceneText(
@@ -661,9 +664,9 @@ class _Option extends StatelessWidget {
                 ),
               ),
               if (state == _OptState.correct)
-                const GlifoIcon(Glifo.listo, color: Colors.white),
+                const Icon(Icons.check_circle, color: Colors.white),
               if (state == _OptState.wrong)
-                const GlifoIcon(Glifo.cerrar, color: Colors.white),
+                const Icon(Icons.cancel, color: Colors.white),
             ],
           ),
         ),

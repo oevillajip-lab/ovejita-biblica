@@ -8,7 +8,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import 'game_common.dart';
 import '../../../core/resources/recursos.dart';
-import '../../../core/ui/glifo.dart';
 
 /// Rompecabezas: la imagen está cortada en piezas mezcladas. Se toca una
 /// pieza y después otra para cambiarlas de lugar. Las que quedan en su lugar
@@ -246,8 +245,8 @@ class _RompecabezasGameState extends State<RompecabezasGame> {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                GlifoIcon(
-                                  Glifo.ver,
+                                Icon(
+                                  Icons.visibility_rounded,
                                   color: AppColors.textPrimary,
                                 ),
                                 SizedBox(width: 6),

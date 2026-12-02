@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import 'mascot_avatar.dart';
-import '../../core/ui/glifo.dart';
 
 /// Ventana de gestos: arriba tu ovejita y abajo los gestos. Cada uno que
 /// tocas, ella lo hace ahí mismo, sin cerrar. Con la X (o atrás) se cierra
@@ -125,7 +124,7 @@ class _VentanaGestosState extends State<_VentanaGestos> {
                   ),
                   IconButton.filled(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const GlifoIcon(Glifo.cerrar),
+                    icon: const Icon(Icons.close_rounded),
                     style: IconButton.styleFrom(
                       backgroundColor: ninos
                           ? PlayfulColors.red

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_style.dart';
 import 'roulette_category.dart';
-import '../../core/ui/glifo.dart';
 
 /// Ruleta de colores. `angle` es el giro actual (radianes). La flecha está
 /// arriba; `categoryAt` dice qué categoría queda bajo la flecha.
@@ -87,8 +86,8 @@ class RouletteWheel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlifoIcon(
-              done.contains(c.id) ? Glifo.trofeo : c.icon,
+            Icon(
+              done.contains(c.id) ? Icons.emoji_events_rounded : c.icon,
               color: Colors.white,
               size: 26,
             ),

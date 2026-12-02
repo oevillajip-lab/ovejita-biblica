@@ -10,7 +10,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/resources/recursos.dart';
-import '../../core/ui/glifo.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
 /// aparecen con un saltito y hablan con un globito. Avanza tocando o solo,
@@ -250,8 +249,8 @@ class _StoryPlayerState extends State<StoryPlayer> {
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
                       opacity: _canNext ? 1 : 0.3,
-                      child: const GlifoIcon(
-                        Glifo.tocar,
+                      child: const Icon(
+                        Icons.touch_app_rounded,
                         color: AppColors.textPrimary,
                       ),
                     ),
