@@ -493,7 +493,7 @@ class _ViajeraGameState extends State<ViajeraGame>
       for (final t in _things)
         if (t.peligro && t.x > _px + 0.06 && t.x - _px < _avisoDistancia)
           _aviso(t, h, w, sx),
-      if (_pistaCaja(h, sx) case final pista?) pista,
+      ?_pistaCaja(h, sx),
       // Sombra en el piso: la ovejita se ve apoyada y no flotando.
       ..._shadow(h, sx),
       Positioned(
