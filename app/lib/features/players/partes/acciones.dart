@@ -118,8 +118,10 @@ extension _JugadoresAcciones on _PlayersScreenState {
       );
       if (reason == 'rechazo') {
         final hasta = DateTime.tryParse('${r['libre_desde']}')?.toLocal();
-        if (hasta != null)
-          _redibujar(() => _esperas = {..._esperas, p.pid ?? '': hasta});
+        final pid = p.pid;
+        if (hasta != null && pid != null) {
+          _redibujar(() => _esperas = {..._esperas, pid: hasta});
+        }
       }
       return;
     }
