@@ -117,7 +117,8 @@ enum Glifo {
 }
 
 /// Un [Glifo] del tamaño pedido. [color] solo tiñe los que son texto
-/// (los dibujos y los emojis ya traen sus colores).
+/// (los dibujos y los emojis ya traen sus colores). Sin glifo (null) queda
+/// el espacio vacío, como un ícono sin dibujo.
 class GlifoIcon extends StatelessWidget {
   const GlifoIcon(
     this.glifo, {
@@ -127,22 +128,25 @@ class GlifoIcon extends StatelessWidget {
     this.semanticLabel,
   });
 
-  final Glifo glifo;
+  final Glifo? glifo;
   final double size;
   final Color? color;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final img = glifo.imagen;
+    final g = glifo;
+    if (g == null) return SizedBox(width: size, height: size);
+    final img = g.imagen;
     Widget hijo;
     if (img != null) {
       hijo = GameImage(img, semanticLabel: semanticLabel);
-      if (glifo.giro != 0)
-        hijo = Transform.rotate(angle: glifo.giro, child: hijo);
-      if (glifo.apagado) hijo = Opacity(opacity: 0.28, child: hijo);
+      if (g.giro != 0) {
+        hijo = Transform.rotate(angle: g.giro, child: hijo);
+      }
+      if (g.apagado) hijo = Opacity(opacity: 0.28, child: hijo);
     } else {
-      final texto = glifo.emoji ?? glifo.texto ?? '';
+      final texto = g.emoji ?? g.texto ?? '';
       hijo = FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -153,9 +157,7 @@ class GlifoIcon extends StatelessWidget {
             fontSize: size * 0.82,
             height: 1,
             fontWeight: FontWeight.w900,
-            color: glifo.emoji == null
-                ? (color ?? const Color(0xFF5D4037))
-                : null,
+            color: g.emoji == null ? (color ?? const Color(0xFF5D4037)) : null,
           ),
         ),
       );
