@@ -1,5 +1,5 @@
 // Envía notificaciones (Firebase Cloud Messaging v1) cuando un jugador hace
-// algo que le importa a otro: le toca jugar un duelo o un desafío, terminó,
+// algo que le importa a otro: le toca jugar un desafío, terminó,
 // lo rechazaron, le pidieron amistad, se la aceptaron, lo invitaron a un
 // rebaño, le mandaron un mensaje o pidieron entrar a su rebaño. Verifica en la base que el evento sea
 // real antes de avisar. La clave de Firebase está en el secreto
@@ -88,21 +88,6 @@ Deno.serve(async (req) => {
   if (!me) return Response.json({ ok: false }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const myName = await nameOf(me);
-
-  if (body.type === "duel" && body.duel_id) {
-    const { data: d } = await admin.from("duels").select("*").eq("id", body.duel_id).maybeSingle();
-    if (!d || (d.challenger !== me && d.opponent !== me)) return Response.json({ ok: false });
-    const rival = d.challenger === me ? d.opponent : d.challenger;
-    if (d.status === "done") {
-      const mine = d.challenger === me ? d.challenger_score : d.opponent_score;
-      const theirs = d.challenger === me ? d.opponent_score : d.challenger_score;
-      const msg = theirs > mine ? `¡Ganaste ${theirs} a ${mine}!` : theirs === mine ? `Empataron ${theirs} a ${mine}.` : `Ganó ${myName} ${mine} a ${theirs}.`;
-      return Response.json(await sendTo(rival, `Duelo con ${myName} terminado`, msg, { type: "duel_done", duel_id: String(d.id) }));
-    }
-    const rivalPending = d.challenger === me ? d.opponent_answers === null : d.challenger_answers === null;
-    if (!rivalPending) return Response.json({ ok: false });
-    return Response.json(await sendTo(rival, `${myName} te desafió`, "¡Te toca jugar tu turno del duelo de preguntas!", { type: "duel_turn", duel_id: String(d.id) }));
-  }
 
   // Modo desafío (Trivia y Girar): nuevo desafío, resultado o rechazo.
   if (body.type === "desafio" && body.desafio_id) {

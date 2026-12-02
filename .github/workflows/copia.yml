@@ -1,0 +1,66 @@
+# Copia de seguridad diaria de la base de Supabase (el plan gratuito no
+# guarda copias propias). Queda como artefacto privado del repositorio por
+# 30 días: Actions → "Copia de seguridad" → la ejecución del día → copia-AAAA-MM-DD.
+#
+# Qué guarda: el esquema y los datos del juego (public y ci) y las cuentas
+# (datos de auth). Con el secreto BACKUP_PASSWORD la copia sale cifrada
+# (gpg, AES256); sin él sale sin cifrar y la ejecución lo avisa.
+#
+# Restaurar (en una base vacía o tras un desastre):
+#   gpg -d copia.sql.gz.gpg | gunzip | psql "$DB_URL"   (o gunzip -c copia.sql.gz | psql ...)
+#
+# Secretos: SUPABASE_DB_URL; opcional BACKUP_PASSWORD.
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: copia
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      CLAVE: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Instalar pg_dump 17 (igual que el servidor)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Copiar
+        run: |
+          set -euo pipefail
+          if [ -z "${DB_URL}" ]; then echo "Falta el secreto SUPABASE_DB_URL"; exit 1; fi
+          D=/usr/lib/postgresql/17/bin
+          HOY=$(date -u +%F)
+          mkdir copia
+          {
+            $D/pg_dump "$DB_URL" --no-owner --no-privileges -n public -n ci
+            $D/pg_dump "$DB_URL" --data-only -n auth -t auth.users -t auth.identities
+          } | gzip -9 > "copia/copia-$HOY.sql.gz"
+          # Una copia vacía o rota no sirve: se verifica que tenga los perfiles.
+          gunzip -c "copia/copia-$HOY.sql.gz" | grep -q "COPY public.profiles"
+          if [ -n "${CLAVE}" ]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$CLAVE" \
+              --symmetric --cipher-algo AES256 -o "copia/copia-$HOY.sql.gz.gpg" "copia/copia-$HOY.sql.gz"
+            rm "copia/copia-$HOY.sql.gz"
+          else
+            echo "::warning::Sin BACKUP_PASSWORD la copia queda sin cifrar (solo la ve el dueño del repositorio)."
+          fi
+          ls -la copia
+          echo "HOY=$HOY" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: copia-${{ env.HOY }}
+          path: copia/
+          retention-days: 30

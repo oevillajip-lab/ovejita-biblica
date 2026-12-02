@@ -3,12 +3,15 @@
 # contraseña nunca está en el código ni en la app.
 # Lleva la cuenta en ci.migraciones: cada archivo se aplica una sola vez,
 # entero o nada (si falla, se deshace y la tarea queda en rojo).
+# Antes de tocar producción: todas las migraciones y las pruebas del servidor
+# corren en un Postgres vacío (job "probar"). Y en producción, cada migración
+# pasa por la guardia de datos: si borra filas sin declararlo, se deshace.
 name: Supabase
 
 on:
   push:
     branches: [main]
-    paths: ["supabase/migrations/**"]
+    paths: ["supabase/migrations/**", "supabase/pruebas/**", "supabase/aplicar_migracion.sh"]
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +19,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  probar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: prueba
+    steps:
+      - uses: actions/checkout@v6
+      - name: Instalar psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Migraciones y pruebas en una base vacía
+        run: supabase/pruebas/correr.sh
+
   migrar:
+    needs: probar
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -57,8 +82,7 @@ jobs:
             ya=$(q -c "select count(*) from ci.migraciones where archivo = '$n'")
             if [ "$ya" = "0" ]; then
               echo "Aplicando $n"
-              { cat "$f"; echo; echo "insert into ci.migraciones (archivo) values ('$n');"; } \
-                | psql "$DB_URL" -v ON_ERROR_STOP=1 -q -1 -f -
+              REGISTRAR=1 supabase/aplicar_migracion.sh "$f" "$DB_URL"
             fi
           done
           echo "Listo."
