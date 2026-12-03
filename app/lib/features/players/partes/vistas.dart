@@ -101,6 +101,11 @@ extension _JugadoresVistas on _PlayersScreenState {
             _title('Solicitudes de amistad'),
             for (final p in requests) _row(p),
           ],
+          // Lo que mandé y sigue esperando respuesta (se puede cancelar).
+          if (_orden.any((p) => p.friend == 'sent')) ...[
+            _title('Solicitudes enviadas'),
+            for (final p in _orden.where((p) => p.friend == 'sent')) _row(p),
+          ],
           DesafiosPanel(key: _desafios),
           _title(
             friends.isEmpty ? 'Mis amigos' : 'Mis amigos (${friends.length})',

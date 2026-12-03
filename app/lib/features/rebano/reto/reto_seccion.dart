@@ -210,6 +210,95 @@ class _RetoSeccionState extends State<RetoSeccion> {
     await _accion(() => _repo.editar(r.id, dias), 'No se pudo cambiar.');
   }
 
+  /// El pastor elige el pasaje del reto del día de su rebaño (solo hoy).
+  Future<void> _elegirPasaje() async {
+    final libros = await BibleRepository().books();
+    if (!mounted) return;
+    var libro = libros.where((b) => b.id == 'PSA').firstOrNull ?? libros.first;
+    var capitulo = 1;
+    var desde = 1;
+    var hasta = 5;
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, cambiar) {
+          DropdownButton<int> numero(int valor, int max, ValueChanged<int> f) =>
+              DropdownButton<int>(
+                value: valor.clamp(1, max),
+                items: [
+                  for (var n = 1; n <= max; n++)
+                    DropdownMenuItem(value: n, child: Text('$n')),
+                ],
+                onChanged: (n) => cambiar(() => f(n ?? 1)),
+              );
+          return AlertDialog(
+            title: const Text('Pasaje de hoy'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButton<BibleBook>(
+                  value: libro,
+                  isExpanded: true,
+                  items: [
+                    for (final b in libros)
+                      DropdownMenuItem(value: b, child: Text(b.name)),
+                  ],
+                  onChanged: (b) => cambiar(() {
+                    libro = b ?? libro;
+                    capitulo = 1;
+                  }),
+                ),
+                Row(
+                  children: [
+                    const Text('Capítulo '),
+                    numero(capitulo, libro.chapters, (n) => capitulo = n),
+                  ],
+                ),
+                Row(
+                  children: [
+                    const Text('Versículos '),
+                    numero(desde, 176, (n) {
+                      desde = n;
+                      if (hasta < n) hasta = n;
+                    }),
+                    const Text(' al '),
+                    numero(hasta, 176, (n) {
+                      hasta = n;
+                      if (desde > n) desde = n;
+                    }),
+                  ],
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Elegir'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (si != true || !mounted) return;
+    await _accion(() async {
+      final r = await AppScope.of(context).client.rpc<dynamic>(
+        'reto_dia_fijar',
+        params: {
+          'p_libro': libro.id,
+          'p_capitulo': capitulo,
+          'p_desde': desde,
+          'p_hasta': hasta,
+        },
+      );
+      return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    }, 'No se pudo elegir el pasaje.');
+  }
+
   Future<void> _cancelar(Reto r) async {
     final si = await showGameDialog(
       context,
@@ -240,7 +329,7 @@ class _RetoSeccionState extends State<RetoSeccion> {
               const SizedBox(height: 10),
               _semillas(e, semillas),
               const SizedBox(height: 10),
-              _retoDia(e, dia),
+              _retoDia(e, dia, reto.soyPastor),
               const SizedBox(height: 10),
               _reto(e, reto),
             ],

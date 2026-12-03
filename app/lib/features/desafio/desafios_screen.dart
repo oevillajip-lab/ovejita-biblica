@@ -4,14 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/offline/copia_local.dart';
-import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
-import '../../core/ui/app_button.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'desafios_panel.dart';
 import 'elegir_amigo_screen.dart';
 import 'estado_perlas.dart';
+import '../../core/ui/grilla/grilla_botones.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
@@ -119,29 +118,36 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                           BarraLiga(perlas: perlas),
                           const SizedBox(height: 16),
                         ],
-                        AppButton(
-                          label: 'Desafiar a un amigo',
-                          color: PlayfulColors.blue,
-                          onPressed: _amigo,
+                        GrillaBotones(
+                          pantalla: 'desafios',
+                          botones: [
+                            BotonGrilla(
+                              id: 'amigos',
+                              titulo: 'A un amigo',
+                              icono: Icons.people_alt_outlined,
+                              onTap: _amigo,
+                            ),
+                            BotonGrilla(
+                              id: 'jugar',
+                              titulo: 'Rival al azar',
+                              icono: Icons.shuffle_rounded,
+                              onTap: _azar,
+                            ),
+                            BotonGrilla(
+                              id: 'ranking',
+                              titulo: 'Ranking',
+                              icono: Icons.leaderboard_outlined,
+                              onTap: _ranking,
+                            ),
+                            BotonGrilla(
+                              id: 'rebano',
+                              titulo: 'Mi rebaño',
+                              icono: Icons.groups_outlined,
+                              onTap: _rebano,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 12),
-                        AppButton(
-                          label: 'Rival al azar',
-                          color: PlayfulColors.purple,
-                          onPressed: _azar,
-                        ),
-                        const SizedBox(height: 12),
-                        AppButton(
-                          label: 'Ranking',
-                          color: PlayfulColors.yellow,
-                          onPressed: _ranking,
-                        ),
-                        const SizedBox(height: 12),
-                        AppButton(
-                          label: 'Mi rebaño',
-                          color: PlayfulColors.green,
-                          onPressed: _rebano,
-                        ),
                         DesafiosPanel(key: _panel),
                       ],
                     ),

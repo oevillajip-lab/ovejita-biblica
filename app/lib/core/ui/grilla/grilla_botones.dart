@@ -108,7 +108,7 @@ class _GrillaBotonesState extends State<GrillaBotones> {
                 76.0,
                 150.0,
               )
-            : ancho * 0.9;
+            : ancho * 0.75;
         return TamanoComun(
           tamano: letra,
           child: Wrap(

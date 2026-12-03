@@ -63,32 +63,45 @@ extension _Tarjetas on _RetoSeccionState {
     );
   }
 
-  Widget _retoDia(EstiloDesafio e, RetoDia d) => Container(
+  Widget _retoDia(EstiloDesafio e, RetoDia d, bool pastor) => Container(
     padding: const EdgeInsets.all(14),
     decoration: e.tarjeta(destacar: !d.hecho),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Reto del día', style: e.nombre),
-              Text(
-                '${_nombre(d.ref)} · ${d.segundos} s · +${d.semillas} semillas',
-                style: e.suave,
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Reto del día', style: e.nombre),
+                  Text(
+                    '${_nombre(d.ref)} · ${d.segundos} s · +${d.semillas} semillas',
+                    style: e.suave,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            SizedBox(
+              width: 110,
+              child: AppButton(
+                label: d.hecho ? '¡Hecho!' : 'Leer',
+                color: PlayfulColors.green,
+                compact: true,
+                onPressed: d.hecho ? null : () => _leer(d.ref, tipo: 'dia'),
+              ),
+            ),
+          ],
         ),
-        SizedBox(
-          width: 110,
-          child: AppButton(
-            label: d.hecho ? '¡Hecho!' : 'Leer',
-            color: PlayfulColors.green,
-            compact: true,
-            onPressed: d.hecho ? null : () => _leer(d.ref, tipo: 'dia'),
+        if (pastor)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _elegirPasaje,
+              child: const Text('Elegir el pasaje de hoy'),
+            ),
           ),
-        ),
       ],
     ),
   );
