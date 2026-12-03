@@ -80,158 +80,81 @@ extension _RebanoVistas on _RebanoScreenState {
     ];
   }
 
-  /// Nombre, emblema, perlas y rango del rebaño.
-  Widget _cabecera(DatosRebano d, Rebano r, bool guardada) {
+  List<Widget> _conRebano(DatosRebano d, Rebano r, bool guardada) {
     final e = EstiloDesafio.de(context);
     final rango = d.rangos.de(r.rango);
     final siguiente = d.rangos.siguiente(r.rango);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: e.tarjeta(destacar: true),
-      child: Row(
-        children: [
-          EmblemaRebano(rango: rango, size: 84),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        r.nombre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: e.nombre,
-                      ),
-                    ),
-                    if (!guardada)
-                      SobreBoton(cuenta: _sinLeer, onTap: _mensajes, size: 44),
-                  ],
-                ),
-                Row(
-                  children: [
-                    PerlaCuenta(r.perlas, size: 30, color: e.texto),
-                    if (r.puesto case final puesto?) ...[
-                      const SizedBox(width: 10),
-                      Text('Puesto $puesto', style: e.suave),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: d.rangos.progreso(r.rango, r.perlas),
-                    minHeight: 10,
-                    backgroundColor: AppColors.apagado,
-                    color: e.acento,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  siguiente == null
-                      ? '¡El rango más alto!'
-                      : 'Faltan ${siguiente.desde - r.perlas} perlas para '
-                            '${siguiente.nombre}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: e.texto,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Cabecera y grilla de botones (sin scroll).
-  Widget _grillaRebano(DatosRebano d, Rebano r) {
-    final lleno = r.miembros.length >= d.maxMiembros;
-    Future<void> ir(Widget pantalla) async {
-      await Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => pantalla));
-      if (mounted) await _recargar();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
-      child: Column(
-        children: [
-          _cabecera(d, r, false),
-          const SizedBox(height: 12),
-          Expanded(
-            child: GrillaBotones(
-              pantalla: 'rebano',
-              botones: [
-                BotonGrilla(
-                  id: 'reto',
-                  titulo: 'Reto de lectura',
-                  icono: Icons.menu_book_rounded,
-                  onTap: () => ir(const RetoPantalla()),
-                ),
-                BotonGrilla(
-                  id: 'competencia',
-                  titulo: 'Competencia',
-                  icono: Icons.emoji_events_outlined,
-                  onTap: () => ir(const CompetenciaPantalla()),
-                ),
-                BotonGrilla(
-                  id: 'liga',
-                  titulo: 'Liga de Sabiduría',
-                  icono: Icons.auto_awesome,
-                  onTap: () => ir(const LigaSabiduriaScreen()),
-                ),
-                BotonGrilla(
-                  id: 'mensajes',
-                  titulo: 'Mensajes',
-                  icono: Icons.mail_outline,
-                  aviso: _sinLeer,
-                  onTap: _mensajes,
-                ),
-                BotonGrilla(
-                  id: 'miembros',
-                  titulo: 'Miembros',
-                  icono: Icons.groups_outlined,
-                  aviso: r.solicitudes.length,
-                  onTap: () => ir(const RebanoScreen(miembros: true)),
-                ),
-                BotonGrilla(
-                  id: 'invitar',
-                  titulo: 'Invitar',
-                  icono: Icons.person_add_alt_1_outlined,
-                  onTap: lleno ? null : _invitar,
-                ),
-                BotonGrilla(
-                  id: 'codigo',
-                  titulo: 'Código #${r.codigo}',
-                  icono: Icons.copy_rounded,
-                  onTap: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: '#${r.codigo}'),
-                    );
-                    if (mounted) {
-                      showGameToast(context, 'Código copiado: #${r.codigo}');
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _conRebano(DatosRebano d, Rebano r, bool guardada) {
-    final e = EstiloDesafio.de(context);
     final lleno = r.miembros.length >= d.maxMiembros;
     return [
-      _cabecera(d, r, guardada),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: e.tarjeta(destacar: true),
+        child: Row(
+          children: [
+            EmblemaRebano(rango: rango, size: 84),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.nombre,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: e.nombre,
+                        ),
+                      ),
+                      if (!guardada)
+                        SobreBoton(
+                          cuenta: _sinLeer,
+                          onTap: _mensajes,
+                          size: 44,
+                        ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      PerlaCuenta(r.perlas, size: 30, color: e.texto),
+                      if (r.puesto case final puesto?) ...[
+                        const SizedBox(width: 10),
+                        Text('Puesto $puesto', style: e.suave),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: d.rangos.progreso(r.rango, r.perlas),
+                      minHeight: 10,
+                      backgroundColor: AppColors.apagado,
+                      color: e.acento,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    siguiente == null
+                        ? '¡El rango más alto!'
+                        : 'Faltan ${siguiente.desde - r.perlas} perlas para '
+                              '${siguiente.nombre}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      // Semillas, reto del día y reto de lectura (necesitan conexión).
+      if (!guardada) const RetoSeccion(),
+      if (!guardada) const CompetenciaTarjeta(),
       const SizedBox(height: 10),
       _Tarjeta(
         titulo: '#${r.codigo}',
