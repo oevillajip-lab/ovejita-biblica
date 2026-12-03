@@ -25,6 +25,27 @@ destino = sql("select value ->> 'correo' from public.admin_config where key = 'a
 if not destino:
     raise SystemExit('Falta el correo del administrador en admin_config (alertas).')
 
+def enviar(asunto, texto):
+    if not (os.environ.get('SMTP_USER') and os.environ.get('SMTP_PASS')):
+        raise SystemExit('Faltan los secretos SMTP_USER y SMTP_PASS para mandar el correo.')
+    msg = EmailMessage()
+    msg['Subject'] = asunto
+    msg['From'] = os.environ.get('SMTP_SENDER') or os.environ['SMTP_USER']
+    msg['To'] = destino
+    msg.set_content(texto)
+    host = os.environ.get('SMTP_HOST') or 'smtp.gmail.com'
+    port = int(os.environ.get('SMTP_PORT') or 465)
+    with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context()) as s:
+        s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'])
+        s.send_message(msg)
+
+
+# Correo de prueba (botón de la tarea): comprueba que el envío funciona.
+if os.environ.get('PRUEBA') == 'true':
+    enviar('Ovi: correo de prueba', 'Si te llegó este correo, los avisos de errores de Ovi funcionan.')
+    print(f'Correo de prueba enviado a {destino}.')
+    raise SystemExit(0)
+
 filas = sql("""
 select coalesce(json_agg(x), '[]') from (
   select donde, mensaje, version, veces, jugadores, pila, hasta_id,
@@ -52,17 +73,7 @@ if not (os.environ.get('SMTP_USER') and os.environ.get('SMTP_PASS')):
     print('\n'.join(lineas))
     raise SystemExit('Faltan los secretos SMTP_USER y SMTP_PASS para mandar el correo.')
 
-msg = EmailMessage()
-msg['Subject'] = f'Ovi: {len(errores)} error(es) nuevo(s) en la app'
-msg['From'] = os.environ.get('SMTP_SENDER') or os.environ['SMTP_USER']
-msg['To'] = destino
-msg.set_content('\n'.join(lineas))
-
-host = os.environ.get('SMTP_HOST') or 'smtp.gmail.com'
-port = int(os.environ.get('SMTP_PORT') or 465)
-with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context()) as s:
-    s.login(os.environ['SMTP_USER'], os.environ['SMTP_PASS'])
-    s.send_message(msg)
+enviar(f'Ovi: {len(errores)} error(es) nuevo(s) en la app', '\n'.join(lineas))
 hasta = max(int(e['hasta_id']) for e in errores)
 sql(f'select public.errores_avisados({hasta})')
 print(f'Correo enviado con {len(errores)} error(es).')
