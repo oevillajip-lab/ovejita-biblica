@@ -1,3 +1,5 @@
+import '../globo_aviso.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
@@ -98,29 +100,11 @@ class _Boton extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             b.icono,
-            if (b.globo > 0)
-              Positioned(
-                right: -10,
-                top: -6,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 18),
-                  height: 18,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: PlayfulColors.red,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Text(
-                    b.globo > 99 ? '99+' : '${b.globo}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+            Positioned(
+              right: -10,
+              top: -6,
+              child: GloboAviso(b.globo, alto: 18),
+            ),
           ],
         ),
         const SizedBox(height: 2),

@@ -266,3 +266,63 @@ class _Engranaje extends StatelessWidget {
     ),
   );
 }
+
+/// «Para hacer» del rebaño: lo que falta, para que nadie se lo pierda (se
+/// ve hasta que se hace).
+class _ParaHacer extends StatelessWidget {
+  const _ParaHacer({required this.p});
+
+  final SinLeer p;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    final cosas = [
+      if (p.retoDia) (Icons.wb_sunny_rounded, 'Leé el reto del día (semillas)'),
+      if (p.reto)
+        (Icons.menu_book_rounded, 'Seguí con el reto de lectura del pastor'),
+      if (p.examen) (Icons.quiz_rounded, 'El examen del reto está abierto'),
+      if (p.competencia)
+        (Icons.emoji_events_rounded, 'Hay un duelo de rebaños en marcha'),
+      if (p.solicitudes > 0)
+        (
+          Icons.person_add_rounded,
+          '${p.solicitudes} quieren entrar (en Miembros)',
+        ),
+    ];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: e.tarjeta(destacar: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const GloboAviso(GloboAviso.alerta),
+              const SizedBox(width: 8),
+              Expanded(child: TextoUnaLinea('Para hacer', estilo: e.nombre)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final (icono, texto) in cosas)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Icon(icono, size: 20, color: e.acento),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      texto,
+                      style: TextStyle(fontSize: 15, color: e.texto),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -81,6 +81,34 @@ class Ayuda {
   }
 }
 
+/// Cómo se ve el botón de ayuda «?» (contenido: guias.json → «boton»).
+class EstiloBotonAyuda {
+  const EstiloBotonAyuda({
+    this.cadaSegundos = 6,
+    this.flecha = true,
+    this.textoFlecha = '¿Ayuda?',
+    this.color = 'azul',
+  });
+
+  /// Cada cuántos segundos se mueve para llamar la atención.
+  final int cadaSegundos;
+
+  /// Si aparece la flechita que lo señala.
+  final bool flecha;
+  final String textoFlecha;
+
+  /// Color del juego por nombre (azul, verde, naranja…) o '#RRGGBB'.
+  final String color;
+
+  factory EstiloBotonAyuda.desdeJson(Map<String, dynamic> j) =>
+      EstiloBotonAyuda(
+        cadaSegundos: ((j['cada_segundos'] as num?)?.toInt() ?? 6).clamp(2, 60),
+        flecha: j['flecha'] is bool ? j['flecha'] as bool : true,
+        textoFlecha: (j['texto_flecha'] as String?) ?? '¿Ayuda?',
+        color: (j['color'] as String?) ?? 'azul',
+      );
+}
+
 /// Las guías del juego: la guía completa (Ajustes), guías por nombre (las
 /// puede abrir un aviso del servidor) y las ayudas de primera vez.
 class Guias {
@@ -89,7 +117,11 @@ class Guias {
   static List<PasoGuia> _completa = const [];
   static Map<String, List<PasoGuia>> _guias = const {};
   static Map<String, Ayuda> _ayudas = const {};
+  static EstiloBotonAyuda _boton = const EstiloBotonAyuda();
   static Future<void>? _carga;
+
+  /// Cómo se ve el botón «?».
+  static EstiloBotonAyuda get boton => _boton;
 
   static Future<void> cargar() => _carga ??= _leer();
 
@@ -110,6 +142,11 @@ class Guias {
                 PasoGuia.desdeJson(Map<String, dynamic>.from(p as Map)),
             ],
       };
+      _boton = j['boton'] is Map
+          ? EstiloBotonAyuda.desdeJson(
+              Map<String, dynamic>.from(j['boton'] as Map),
+            )
+          : const EstiloBotonAyuda();
       _ayudas = {
         for (final e in ((j['ayudas'] as Map?) ?? const {}).entries)
           if (!'${e.key}'.startsWith('_'))

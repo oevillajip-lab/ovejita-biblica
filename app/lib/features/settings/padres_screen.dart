@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -86,56 +88,61 @@ class _PadresScreenState extends State<PadresScreen> {
     final e = EstiloDesafio.de(context);
     final d = _datos;
     final limite = (d?['limite_minutos'] as num?)?.toInt();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Para padres')),
-      body: _cargando
-          ? const Center(child: CircularProgressIndicator())
-          : d == null
-          ? const Center(child: Text('Necesitas conexión para ver esto.'))
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text('Esta semana', style: e.nombre),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    _dato(e, '${d['capitulos']}', 'capítulos leídos'),
-                    _dato(e, '${d['historias']}', 'historias vistas'),
-                    _dato(e, '${d['desafios']}', 'desafíos'),
-                    _dato(e, '${d['preguntas']}', 'preguntas acertadas'),
-                    _dato(e, '${d['minutos_hoy']}', 'minutos hoy'),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                for (final dia in (d['dias'] as List? ?? const []).cast<Map>())
-                  Text(
-                    '${dia['dia']}: ${dia['partidas']} partidas · ${dia['minutos']} min',
-                    style: e.suave,
+    return AyudaAlEntrar(
+      clave: 'padres',
+      flotante: true,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Para padres')),
+        body: _cargando
+            ? const Center(child: CircularProgressIndicator())
+            : d == null
+            ? const Center(child: Text('Necesitas conexión para ver esto.'))
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text('Esta semana', style: e.nombre),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      _dato(e, '${d['capitulos']}', 'capítulos leídos'),
+                      _dato(e, '${d['historias']}', 'historias vistas'),
+                      _dato(e, '${d['desafios']}', 'desafíos'),
+                      _dato(e, '${d['preguntas']}', 'preguntas acertadas'),
+                      _dato(e, '${d['minutos_hoy']}', 'minutos hoy'),
+                    ],
                   ),
-                const SizedBox(height: 16),
-                Text('Tiempo de juego por día', style: e.nombre),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final m in const [null, 30, 60, 90, 120])
-                      ChoiceChip(
-                        label: Text(m == null ? 'Sin límite' : '$m min'),
-                        selected: limite == m,
-                        onSelected: (_) => _limite(m),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Al llegar al límite no se pueden empezar partidas nuevas '
-                  'hasta el otro día. Leer la Biblia siempre se puede.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 14),
+                  for (final dia
+                      in (d['dias'] as List? ?? const []).cast<Map>())
+                    Text(
+                      '${dia['dia']}: ${dia['partidas']} partidas · ${dia['minutos']} min',
+                      style: e.suave,
+                    ),
+                  const SizedBox(height: 16),
+                  Text('Tiempo de juego por día', style: e.nombre),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final m in const [null, 30, 60, 90, 120])
+                        ChoiceChip(
+                          label: Text(m == null ? 'Sin límite' : '$m min'),
+                          selected: limite == m,
+                          onSelected: (_) => _limite(m),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Al llegar al límite no se pueden empezar partidas nuevas '
+                    'hasta el otro día. Leer la Biblia siempre se puede.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 

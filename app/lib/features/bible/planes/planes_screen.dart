@@ -1,3 +1,5 @@
+import '../../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_scope.dart';
@@ -95,34 +97,39 @@ class _PlanesScreenState extends State<PlanesScreen> {
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Planes de lectura', showHome: false),
-              Expanded(
-                child: FutureBuilder<List<Map<String, dynamic>>?>(
-                  future: _planes,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final planes = snap.data;
-                    if (planes == null) {
-                      return const Center(
-                        child: Text('Necesitas conexión para ver los planes.'),
+    return AyudaAlEntrar(
+      clave: 'planes',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Planes de lectura', showHome: false),
+                Expanded(
+                  child: FutureBuilder<List<Map<String, dynamic>>?>(
+                    future: _planes,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final planes = snap.data;
+                      if (planes == null) {
+                        return const Center(
+                          child: Text(
+                            'Necesitas conexión para ver los planes.',
+                          ),
+                        );
+                      }
+                      return ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [for (final p in planes) _plan(p, e)],
                       );
-                    }
-                    return ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [for (final p in planes) _plan(p, e)],
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

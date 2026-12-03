@@ -1,0 +1,19 @@
+{
+ "_ayuda": "Cómo habla la ovejita (se cambia sin compilar). motor: 'telefono' usa la voz del celular; 'servidor' usa una voz real de un servicio (Google, Azure, ElevenLabs…) a través de 'servidor.url', una dirección que devuelve el audio: {texto} y {voz} se reemplazan. Si el servicio falla, habla el teléfono. telefono.voz: nombre exacto de una voz del teléfono (vacío: elige sola la de mejor calidad si mejor_voz es true). velocidad: 0.1 a 1 (0.45 normal). tono: 0.5 a 2 (1 normal). La clave de un servicio pago nunca va en la url: se usa una función del servidor que la guarda.",
+ "motor": "telefono",
+ "telefono": {
+  "idiomas": [
+   "es-419",
+   "es-US",
+   "es-ES",
+   "es-MX"
+  ],
+  "velocidad": 0.45,
+  "tono": 1.05,
+  "mejor_voz": true
+ },
+ "servidor": {
+  "url": null,
+  "voz": null
+ }
+}

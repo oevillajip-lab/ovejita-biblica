@@ -196,7 +196,11 @@ extension _RebanoVistas on _RebanoScreenState {
                       ),
               ),
           ]
-        : <Widget>[const RetoSeccion(), const CompetenciaTarjeta()];
+        : <Widget>[
+            if (_pendiente.tareasRebano && !guardada) _ParaHacer(p: _pendiente),
+            const RetoSeccion(),
+            const CompetenciaTarjeta(),
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

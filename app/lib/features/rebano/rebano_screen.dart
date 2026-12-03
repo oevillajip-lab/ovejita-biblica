@@ -31,6 +31,7 @@ import '../desafio/boton_revancha.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/diseno.dart';
+import '../../core/ui/globo_aviso.dart';
 import '../../core/ui/disposicion/fila_botones.dart';
 
 part 'partes/acciones.dart';
@@ -77,6 +78,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
   /// Mensajes del rebaño sin leer (el numerito del sobre).
   int _sinLeer = 0;
 
+  /// Lo que queda por hacer en el rebaño (se marca hasta hacerlo).
+  SinLeer _pendiente = const SinLeer();
+
   /// Pestaña de abajo: miembros (true) o retos (false).
   bool _verMiembros = false;
 
@@ -94,7 +98,12 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   Future<void> _contarMensajes() async {
     final s = await SinLeer.pedir(context);
-    if (mounted) setState(() => _sinLeer = s.rebano);
+    if (mounted) {
+      setState(() {
+        _sinLeer = s.rebano;
+        _pendiente = s;
+      });
+    }
   }
 
   Future<void> _recargar() async {

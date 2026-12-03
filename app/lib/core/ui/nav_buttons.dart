@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../guias/boton_ayuda.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 
@@ -102,6 +103,11 @@ class GameTopBar extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: 12),
+          // El «?» de la ayuda de esta pantalla (si tiene).
+          if (AyudaLugar.de(context) case final clave?) ...[
+            BotonAyuda(clave: clave),
+            const SizedBox(width: 8),
+          ],
           if (trailing != null)
             trailing!
           else if (showHome)

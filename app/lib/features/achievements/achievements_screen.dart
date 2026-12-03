@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -123,52 +125,55 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Mis logros', showHome: false),
-              Expanded(
-                child: FutureBuilder<(TriviaStats, bool)?>(
-                  future: _stats,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final data = snap.data;
-                    if (data == null) {
-                      return const SinCopiaAviso(
-                        texto:
-                            'Tus logros se descargan la primera vez que '
-                            'entras con conexión. Vuelve cuando tengas '
-                            'internet.',
+    return AyudaAlEntrar(
+      clave: 'logros',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Mis logros', showHome: false),
+                Expanded(
+                  child: FutureBuilder<(TriviaStats, bool)?>(
+                    future: _stats,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final data = snap.data;
+                      if (data == null) {
+                        return const SinCopiaAviso(
+                          texto:
+                              'Tus logros se descargan la primera vez que '
+                              'entras con conexión. Vuelve cuando tengas '
+                              'internet.',
+                        );
+                      }
+                      final (stats, guardada) = data;
+                      final path = _Path(
+                        stats: stats,
+                        balance: state.talentos,
+                        currency: state.config.economy.coins,
+                        levelName: state.levelName,
+                        stepsName: state.config.economy.steps,
+                        level: state.level,
                       );
-                    }
-                    final (stats, guardada) = data;
-                    final path = _Path(
-                      stats: stats,
-                      balance: state.talentos,
-                      currency: state.config.economy.coins,
-                      levelName: state.levelName,
-                      stepsName: state.config.economy.steps,
-                      level: state.level,
-                    );
-                    if (!guardada) return path;
-                    return Column(
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                          child: CopiaGuardadaAviso(),
-                        ),
-                        Expanded(child: path),
-                      ],
-                    );
-                  },
+                      if (!guardada) return path;
+                      return Column(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: CopiaGuardadaAviso(),
+                          ),
+                          Expanded(child: path),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

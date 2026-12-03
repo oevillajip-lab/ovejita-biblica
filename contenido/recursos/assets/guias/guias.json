@@ -1,5 +1,5 @@
 {
- "_ayuda": "Guías del juego (se cambian sin compilar). 'guia_completa': los pasos de Ajustes → Ver guía completa. 'ayudas': la ventanita que sale la primera vez que se entra a cada lugar (la clave es el lugar; 'juego:<id>' para cada juego). Cada una: titulo, texto (mayores), texto_ninos (opcional), imagenes (rutas del contenido o icono:espiga / icono:talento / icono:lampara), gesto de la ovejita (happy, greeting, celebrating, thinking, playing, celebrating, greeting) y version: subirla hace que la ayuda vuelva a salir una vez. 'guias': guías por pasos con nombre; un aviso del servidor las abre (columna guia de anuncios; con abrir = true sale sola al entrar). Una ayuda también puede tener varias páginas: {\"version\":1,\"pasos\":[...]}.",
+ "_ayuda": "Guías del juego (se cambian sin compilar). 'guia_completa': los pasos de Ajustes → Ver guía completa. 'ayudas': la ventanita que sale la primera vez que se entra a cada lugar (la clave es el lugar; 'juego:<id>' para cada juego). Cada una: titulo, texto (mayores), texto_ninos (opcional), imagenes (rutas del contenido o icono:espiga / icono:talento / icono:lampara), gesto de la ovejita (happy, greeting, celebrating, thinking, playing, celebrating, greeting) y version: subirla hace que la ayuda vuelva a salir una vez. 'guias': guías por pasos con nombre; un aviso del servidor las abre (columna guia de anuncios; con abrir = true sale sola al entrar). Una ayuda también puede tener varias páginas: {\"version\":1,\"pasos\":[...]}. 'boton': cómo se ve el botón «?» de cada pantalla (cada_segundos que se mueve, flecha, texto_flecha, color). El «?» abre la misma ayuda que sale la primera vez.",
  "guia_completa": [
   {
    "titulo": "¡Bienvenido a Ovi: aventura bíblica!",
@@ -94,21 +94,104 @@
    "version": 1
   },
   "armario": {
-   "titulo": "El armario",
-   "gesto": "happy",
-   "texto": "Toca un accesorio para probártelo y guarda los que te gusten. Los nuevos se ganan jugando y en la Aventura.",
-   "texto_ninos": "Toca un accesorio para ponérselo a tu ovejita.",
-   "version": 1
+   "version": 2,
+   "pasos": [
+    {
+     "titulo": "Tu armario",
+     "texto": "Acá vestís a tu ovejita con gorros, anteojos, bufandas, ropa, cosas en la espalda y en la mano.",
+     "gesto": "happy",
+     "texto_ninos": "¡Vestí a tu ovejita!"
+    },
+    {
+     "titulo": "Cómo se ganan",
+     "texto": "Algunos accesorios ya son tuyos. Los que tienen candado se ganan avanzando en el mapa: al completar cada zona se abren los suyos.",
+     "gesto": "celebrating"
+    },
+    {
+     "titulo": "Muy pronto",
+     "texto": "Más adelante habrá accesorios especiales que se podrán comprar.",
+     "gesto": "thinking",
+     "imagenes": [
+      "icono:talento"
+     ]
+    }
+   ]
   },
   "rebano": {
-   "titulo": "Tu rebaño",
-   "gesto": "celebrating",
-   "imagenes": [
-    "assets/rebanos/rango-1.png"
-   ],
-   "texto": "Crea un rebaño o únete a uno (hasta 20 amigos). Se desafían, se mandan mensajes y las perlas de todos suman para subir de rango.",
-   "texto_ninos": "Un rebaño es un grupo de amigos que juega junto.",
-   "version": 1
+   "version": 2,
+   "pasos": [
+    {
+     "titulo": "Bienvenido a tu rebaño",
+     "texto": "Un rebaño es un grupo de hasta 20 jugadores. Se desafían aunque no sean amigos, se mandan mensajes y juntos leen la Biblia para crecer.",
+     "gesto": "greeting",
+     "imagenes": [
+      "assets/rebanos/rango-1.png"
+     ],
+     "texto_ninos": "Un rebaño es un grupo de amigos que juega y lee la Biblia junto."
+    },
+    {
+     "titulo": "El pastor",
+     "texto": "Quien crea el rebaño es el pastor: invita, acepta pedidos, saca miembros, pasa el mando, arma retos de lectura, elige el pasaje del día y reta a otros rebaños.",
+     "gesto": "thinking",
+     "imagenes": [
+      "icono:talento"
+     ]
+    },
+    {
+     "titulo": "Rangos con perlas",
+     "texto": "Las perlas que ganan los miembros en desafíos suman para el rebaño y lo suben de rango: Redil, Aprisco (50), Pradera (150), Valle (400) y Monte Sion (1000).",
+     "gesto": "celebrating",
+     "imagenes": [
+      "assets/rebanos/rango-1.png",
+      "assets/rebanos/rango-2.png",
+      "assets/rebanos/rango-3.png",
+      "assets/rebanos/rango-4.png",
+      "assets/rebanos/rango-5.png"
+     ]
+    },
+    {
+     "titulo": "Semillas y títulos",
+     "texto": "Las semillas se ganan leyendo y solo sirven en el rebaño: dan su título. Sembradores, Cultivadores (5.000), Cosechadores (25.000), Sabios (100.000) y Fieles (300.000).",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/rebanos/titulos/sembradores.png",
+      "assets/rebanos/titulos/cultivadores.png",
+      "assets/rebanos/titulos/cosechadores.png",
+      "assets/rebanos/titulos/sabios.png",
+      "assets/rebanos/titulos/fieles.png"
+     ]
+    },
+    {
+     "titulo": "Cómo se ganan semillas",
+     "texto": "Reto del día: 100 semillas por leer el pasaje (hasta 2.000 por mes). Retos del pastor: cada capítulo da semillas según su largo, y el examen da 20 por acierto (hasta 10.000 por mes en total).",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/iconos/semilla.png"
+     ]
+    },
+    {
+     "titulo": "Si salís del rebaño",
+     "texto": "Tus semillas se quedan en el rebaño: fueron tu aporte. Tus perlas sí te las llevás, y se le descuentan al rebaño.",
+     "gesto": "thinking",
+     "imagenes": [
+      "assets/iconos/semilla.png",
+      "assets/perlas/perla.png"
+     ]
+    },
+    {
+     "titulo": "Duelos de rebaños",
+     "texto": "El pastor puede retar a otros rebaños a una competencia de lectura. El equipo que más lee gana talentos para cada uno.",
+     "gesto": "celebrating",
+     "imagenes": [
+      "icono:talento"
+     ]
+    },
+    {
+     "titulo": "No te pierdas nada",
+     "texto": "Cuando el botón del rebaño tiene una marca roja, hay algo para hacer: el reto del día, un reto, un examen, un duelo o mensajes. Adentro está la lista «Para hacer».",
+     "gesto": "greeting"
+    }
+   ]
   },
   "jugadores": {
    "titulo": "Amigos y desafíos",
@@ -118,25 +201,62 @@
    "version": 1
   },
   "desafios": {
-   "titulo": "Desafíos",
-   "gesto": "playing",
-   "imagenes": [
-    "assets/perlas/perla.png"
-   ],
-   "texto": "Elige un juego y un amigo (o un rival al azar). Los dos juegan lo mismo y el que gana se lleva una perla. Las perlas te suben de liga.",
-   "texto_ninos": "Juega contra un amigo y gana perlas.",
-   "version": 1
+   "version": 2,
+   "pasos": [
+    {
+     "titulo": "Desafíos",
+     "texto": "Retá a un amigo o a alguien de tu rebaño: trivia, girar o un minijuego. Cada uno juega su turno y gana el que hace más.",
+     "gesto": "greeting",
+     "imagenes": [
+      "assets/perlas/perla.png"
+     ],
+     "texto_ninos": "Jugá contra un amigo y ganá perlas."
+    },
+    {
+     "titulo": "Qué se gana",
+     "texto": "Ganar da perlas (desde el nivel 3) y te sube en tu liga. Empatar o jugar bien también da espigas y talentos.",
+     "gesto": "celebrating",
+     "imagenes": [
+      "assets/perlas/perla.png",
+      "icono:espiga",
+      "icono:talento"
+     ]
+    },
+    {
+     "titulo": "Revancha y turnos",
+     "texto": "Cuando te toca, el botón de Desafíos tiene una marca roja. Si perdiste, podés pedir revancha.",
+     "gesto": "happy"
+    }
+   ]
   },
   "biblia": {
-   "titulo": "La Biblia",
-   "gesto": "thinking",
-   "imagenes": [
-    "assets/juegos/premios/estrella.png",
-    "assets/iconos/carta.png"
-   ],
-   "texto": "Elige un libro y un capítulo. Arriba puedes cambiar la versión de la Biblia, y en «Mi estudio» está todo lo que marques.",
-   "texto_ninos": "Elige un libro y un capítulo para leer.",
-   "version": 1
+   "version": 2,
+   "pasos": [
+    {
+     "titulo": "Tu Biblia",
+     "texto": "Leé cualquier libro y capítulo. Podés cambiar la versión, buscar palabras y seguir donde quedaste.",
+     "gesto": "happy",
+     "texto_ninos": "Leé la Biblia cuando quieras."
+    },
+    {
+     "titulo": "Leer y ganar",
+     "texto": "Una lectura corta de unos 30 segundos, con versículos que todavía no leíste: da una lamparita (hasta 5 por día) y queda marcada en tu Biblia.",
+     "gesto": "celebrating",
+     "imagenes": [
+      "icono:lampara"
+     ]
+    },
+    {
+     "titulo": "Mi estudio",
+     "texto": "Marcá versículos con colores, guardá favoritos y escribí notas. Todo queda en Mi estudio, donde también podés buscar.",
+     "gesto": "thinking"
+    },
+    {
+     "titulo": "Planes y progreso",
+     "texto": "Seguí un plan de lectura y mirá cuánto leíste. Podés compartir un versículo como imagen.",
+     "gesto": "happy"
+    }
+   ]
   },
   "lectura": {
    "titulo": "Leer y marcar",
@@ -270,6 +390,170 @@
    "texto": "Toca una pieza y después otra para cambiarlas de lugar. Arma la imagen antes de que se acabe el tiempo.",
    "texto_ninos": "Cambia las piezas de lugar y arma la imagen.",
    "version": 1
+  },
+  "ficha_rebano": {
+   "titulo": "Ficha del rebaño",
+   "texto": "Acá ves cualquier rebaño: su rango por perlas, su título por semillas y cada miembro con su liga, perlas y semillas. Si no tenés rebaño, podés pedir entrar.",
+   "gesto": "happy",
+   "imagenes": [
+    "assets/rebanos/rango-1.png",
+    "assets/rebanos/titulos/sembradores.png"
+   ],
+   "version": 1
+  },
+  "liga_sabiduria": {
+   "version": 1,
+   "pasos": [
+    {
+     "titulo": "Liga de Sabiduría",
+     "texto": "Es el ranking de rebaños por semillas, o sea, por lo que leen. Se puede ver el del mes o el de siempre.",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/iconos/semilla.png",
+      "assets/rebanos/titulos/sembradores.png",
+      "assets/rebanos/titulos/cultivadores.png"
+     ]
+    },
+    {
+     "titulo": "Cómo subir",
+     "texto": "Leé el reto del día, sumate a los retos del pastor y respondé bien el examen. Cada semilla suma para tu rebaño y su título.",
+     "gesto": "celebrating",
+     "imagenes": [
+      "assets/rebanos/titulos/sembradores.png",
+      "assets/rebanos/titulos/cultivadores.png",
+      "assets/rebanos/titulos/cosechadores.png",
+      "assets/rebanos/titulos/sabios.png",
+      "assets/rebanos/titulos/fieles.png"
+     ]
+    }
+   ]
+  },
+  "crear_reto": {
+   "titulo": "Armar un reto",
+   "texto": "Elegí un libro, desde qué capítulo hasta cuál y cuántos días dura. La grilla te muestra en verde lo que más leyó tu rebaño y con ★ lo que ya propusiste: «Elegir lo que menos leyeron» lo hace solo. Al final hay un examen.",
+   "gesto": "thinking",
+   "imagenes": [
+    "assets/iconos/semilla.png"
+   ],
+   "version": 1
+  },
+  "crear_competencia": {
+   "titulo": "Duelo de rebaños",
+   "texto": "Retá a otros rebaños a leer los mismos capítulos. Cada rebaño juega con su equipo; al terminar, los mejores ganan talentos.",
+   "gesto": "celebrating",
+   "imagenes": [
+    "icono:talento"
+   ],
+   "version": 1
+  },
+  "ranking": {
+   "version": 1,
+   "pasos": [
+    {
+     "titulo": "Ranking y ligas",
+     "texto": "Las perlas se ganan en desafíos y te suben de división: Pastorcito, Peregrino, Guardián, Sabio, Profeta y Rey (Bronce, Plata y Oro) y al final Diamante. Cada 5 perlas, una división.",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/insignias/pastorcito-bronce.png",
+      "assets/insignias/rey-oro.png",
+      "assets/insignias/diamante.png"
+     ]
+    },
+    {
+     "titulo": "Dos ligas que no se mezclan",
+     "texto": "Liga de Corderitos: hasta 11 años. Liga de Valientes: desde 12. Cada una lleva sus propias perlas.",
+     "gesto": "thinking",
+     "imagenes": [
+      "assets/ligas/corderitos.png",
+      "assets/ligas/valientes.png"
+     ]
+    },
+    {
+     "titulo": "Rebaños",
+     "texto": "También se ven los rebaños ordenados por sus perlas. Tocá uno para ver su ficha.",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/rebanos/rango-1.png"
+     ]
+    }
+   ]
+  },
+  "leer_y_ganar": {
+   "titulo": "Leer y ganar",
+   "texto": "Leé el pasaje con calma hasta que se llene el reloj y tocá OK. Ganás una lamparita (hasta 5 por día) y los versículos quedan leídos en tu Biblia.",
+   "gesto": "happy",
+   "imagenes": [
+    "icono:lampara"
+   ],
+   "version": 1
+  },
+  "planes": {
+   "titulo": "Planes de lectura",
+   "texto": "Elegí un plan y leé un poquito cada día. El plan te muestra qué toca hoy y cuánto te falta.",
+   "gesto": "happy",
+   "version": 1
+  },
+  "buscador": {
+   "titulo": "Buscar en la Biblia",
+   "texto": "Escribí una palabra o frase y te mostramos los versículos donde aparece. Tocá uno para leerlo.",
+   "gesto": "thinking",
+   "version": 1
+  },
+  "perfil": {
+   "titulo": "Tu perfil",
+   "texto": "Tu nombre de jugador lo ven todos y se puede cambiar una sola vez (tocá el lápiz). El nombre de tu ovejita y el color de tu ícono los cambiás cuando quieras.",
+   "gesto": "happy",
+   "texto_ninos": "Acá ponés el nombre de tu ovejita y tu color.",
+   "version": 1
+  },
+  "ajustes": {
+   "titulo": "Ajustes",
+   "texto": "Música, sonidos, voz, temas, Para padres y la guía completa. Desde acá también podés volver a ver todas las ayudas.",
+   "gesto": "happy",
+   "version": 1
+  },
+  "temas": {
+   "titulo": "Temas",
+   "texto": "Elegí cómo se ve el juego. El tema cambia los colores y el fondo, no lo que tenés.",
+   "gesto": "happy",
+   "version": 1
+  },
+  "padres": {
+   "titulo": "Para padres",
+   "texto": "Mirá cuánto juega tu hijo y poné un límite de minutos por día, protegido con tu PIN.",
+   "gesto": "thinking",
+   "version": 1
+  },
+  "logros": {
+   "titulo": "Logros",
+   "texto": "Cada logro avanza solo mientras jugás. Al completarlo, reclamá su premio.",
+   "gesto": "celebrating",
+   "imagenes": [
+    "icono:talento",
+    "icono:espiga"
+   ],
+   "version": 1
+  },
+  "historias": {
+   "titulo": "Historias",
+   "texto": "Mirá las historias de la Biblia. Las nuevas se abren a medida que avanzás en el mapa.",
+   "gesto": "happy",
+   "version": 1
+  },
+  "tienda": {
+   "titulo": "Tienda",
+   "texto": "Usá tus talentos para mejoras y juegos. Lo que comprás queda para siempre.",
+   "gesto": "happy",
+   "imagenes": [
+    "icono:talento"
+   ],
+   "version": 1
+  },
+  "maraton": {
+   "titulo": "Maratón",
+   "texto": "Un evento especial por tiempo limitado: jugá y sumá para ganar premios antes de que termine.",
+   "gesto": "celebrating",
+   "version": 1
   }
  },
  "guias": {
@@ -309,5 +593,11 @@
     "texto_ninos": "Toca una misión y te lleva a cumplirla."
    }
   ]
+ },
+ "boton": {
+  "cada_segundos": 6,
+  "flecha": true,
+  "texto_flecha": "¿Ayuda?",
+  "color": "azul"
  }
 }

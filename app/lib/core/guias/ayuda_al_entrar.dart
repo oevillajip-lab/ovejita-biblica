@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,14 +13,33 @@ import '../ui/economy_icons.dart';
 import '../ui/game_image.dart';
 import 'guias.dart';
 import '../ui/boton_leer.dart';
+import '../../features/mascot/ovejas_corriendo.dart';
+import 'boton_ayuda.dart';
 
 /// La primera vez que se entra a un lugar, muestra su ayuda (una sola
 /// ventanita). [clave] es el lugar en guias.json («armario», «juego:honda»…).
+///
+/// Además deja el botón «?» de esa ayuda: en la barra de arriba
+/// ([GameTopBar]) o, si la pantalla no la tiene, flotando arriba a la
+/// derecha ([flotante]).
 class AyudaAlEntrar extends StatefulWidget {
-  const AyudaAlEntrar({super.key, required this.clave, required this.child});
+  const AyudaAlEntrar({
+    super.key,
+    required this.clave,
+    required this.child,
+    this.flotante = false,
+    this.arriba = 8,
+  });
 
   final String? clave;
   final Widget child;
+
+  /// La pantalla no tiene barra de arriba: el «?» va flotando.
+  final bool flotante;
+
+  /// Distancia del «?» flotante al borde de arriba (debajo de la barra del
+  /// teléfono).
+  final double arriba;
 
   @override
   State<AyudaAlEntrar> createState() => _AyudaAlEntrarState();
@@ -48,7 +68,25 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final clave = widget.clave;
+    if (clave == null) return widget.child;
+    return AyudaLugar(
+      clave: clave,
+      child: !widget.flotante
+          ? widget.child
+          : Stack(
+              children: [
+                widget.child,
+                Positioned(
+                  top: MediaQuery.paddingOf(context).top + widget.arriba,
+                  right: 12,
+                  child: BotonAyuda(clave: clave),
+                ),
+              ],
+            ),
+    );
+  }
 }
 
 /// Ventanita de ayuda o guía: la ovejita, el título, la explicación y los
@@ -147,74 +185,100 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
     final ultimo = _i == n - 1;
     final paso = widget.pasos[_i];
     final mensaje = ultimo ? _mensaje : null;
-    return SingleChildScrollView(
-      child: VistaPasoGuia(
-        paso: paso,
-        pie: Column(
-          children: [
-            if (mensaje != null) ...[
-              Text(
-                mensaje,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  color: e.texto,
+    // Marco fijo: cambian las páginas y lo de abajo queda quieto. Lo que
+    // sobra de alto lo llenan ovejas de los juegos corriendo (la ovejita del
+    // jugador ya está arriba, en la tarjeta).
+    return LayoutBuilder(
+      builder: (context, box) {
+        final alto = math.min(box.maxHeight, 760.0);
+        return SizedBox(
+          height: alto,
+          child: Column(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: alto * 0.82),
+                child: SingleChildScrollView(
+                  child: _tarjeta(e, paso, n, ultimo, mensaje),
                 ),
               ),
-              const SizedBox(height: 10),
+              const Expanded(child: OvejasCorriendo()),
             ],
-            if (n > 1) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var j = 0; j < n; j++)
-                    Container(
-                      margin: const EdgeInsets.all(3),
-                      width: j == _i ? 20 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: j == _i ? e.acento : e.borde,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _tarjeta(
+    EstiloDesafio e,
+    PasoGuia paso,
+    int n,
+    bool ultimo,
+    String? mensaje,
+  ) {
+    return VistaPasoGuia(
+      paso: paso,
+      pie: Column(
+        children: [
+          if (mensaje != null) ...[
+            Text(
+              mensaje,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                color: e.texto,
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Visibility.maintain(
-                      visible: _i > 0,
-                      child: AppButton(
-                        label: 'Anterior',
-                        color: Colors.white,
-                        compact: true,
-                        onPressed: () => setState(() => _i--),
-                      ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (n > 1) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var j = 0; j < n; j++)
+                  Container(
+                    margin: const EdgeInsets.all(3),
+                    width: j == _i ? 20 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: j == _i ? e.acento : e.borde,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _botonPrincipal(paso, ultimo: ultimo, n: n),
-                  ),
-                ],
-              ),
-              if (!ultimo)
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(
-                    'Saltar',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: e.texto,
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Visibility.maintain(
+                    visible: _i > 0,
+                    child: AppButton(
+                      label: 'Anterior',
+                      color: Colors.white,
+                      compact: true,
+                      onPressed: () => setState(() => _i--),
                     ),
                   ),
                 ),
-            ] else
-              _botonPrincipal(paso, ultimo: true, n: 1),
-          ],
-        ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _botonPrincipal(paso, ultimo: ultimo, n: n),
+                ),
+              ],
+            ),
+            if (!ultimo)
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  'Saltar',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: e.texto),
+                ),
+              ),
+          ] else
+            _botonPrincipal(paso, ultimo: true, n: 1),
+        ],
       ),
     );
   }

@@ -1,3 +1,7 @@
+export 'pendientes.dart';
+
+import '../../core/ui/globo_aviso.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -21,60 +25,15 @@ import '../../core/servidor/mensajes_servidor.dart';
 /// Dibujo del sobre (contenido/recursos/assets/iconos/sobre.png).
 const sobreImagen = 'assets/iconos/sobre.png';
 
-/// Mensajes sin leer del rebaño y de amigos.
-class SinLeer {
-  const SinLeer({this.rebano = 0, this.amigos = 0});
-
-  final int rebano;
-  final int amigos;
-
-  /// Pide al servidor cuántos hay (sin conexión: ninguno).
-  static Future<SinLeer> pedir(BuildContext context) async {
-    final app = AppScope.of(context);
-    if (app.offline || app.auth.currentUser == null) return const SinLeer();
-    try {
-      final r = await app.client.rpc<dynamic>('mensajes_sin_leer');
-      if (r is! Map) return const SinLeer();
-      return SinLeer(
-        rebano: (r['rebano'] as num?)?.toInt() ?? 0,
-        amigos: (r['amigos'] as num?)?.toInt() ?? 0,
-      );
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'mensajes.pedir');
-      return const SinLeer();
-    }
-  }
-}
-
-/// Numerito rojo de «sin leer» (o nada si es cero).
+/// Numerito rojo de «sin leer» (o nada si es cero; «!» con
+/// [GloboAviso.alerta]).
 class Globo extends StatelessWidget {
   const Globo(this.cuenta, {super.key});
 
   final int cuenta;
 
   @override
-  Widget build(BuildContext context) {
-    if (cuenta <= 0) return const SizedBox.shrink();
-    return Container(
-      constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE53935),
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Colors.white, width: 2),
-      ),
-      child: Text(
-        cuenta > 99 ? '99+' : '$cuenta',
-        maxLines: 1,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GloboAviso(cuenta, alto: 22);
 }
 
 /// Botón redondo con el sobre y su numerito.

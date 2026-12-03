@@ -88,6 +88,8 @@ extension _HomeSecciones on _HomeScreenState {
             ),
           ),
           const SizedBox(width: 10),
+          const BotonAyuda(clave: 'inicio'),
+          const SizedBox(width: 8),
           // La campanita: avisos del juego.
           CampanaBoton(
             cuenta: _avisos,

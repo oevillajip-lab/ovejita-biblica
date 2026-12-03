@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -26,56 +28,59 @@ class TemasScreen extends StatelessWidget {
     builder: (context, _) {
       final temas = Temas.instancia.lista;
       final actual = Temas.instancia.actual.id;
-      return Scaffold(
-        body: AppBackground(
-          showHills: false,
-          child: PantallaFija(
-            margen: EdgeInsets.zero,
-            arriba: const [GameTopBar(title: 'Temas')],
-            cuerpo: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final ancho =
-                      (box.maxWidth - _separacion * (_columnas - 1)) /
-                      _columnas;
-                  final filas = (temas.length / _columnas).ceil();
-                  // Las tarjetas llenan el alto, sin estirarse de más.
-                  final libre =
-                      (box.maxHeight - _separacion * (filas - 1)) / filas;
-                  final alto = math.min(
-                    math.max(libre, ancho * 1.2),
-                    ancho * 1.7,
-                  );
-                  final ocupa = filas * alto + (filas - 1) * _separacion;
-                  final entran = ocupa <= box.maxHeight;
-                  final grilla = GridView.count(
-                    crossAxisCount: _columnas,
-                    mainAxisSpacing: _separacion,
-                    crossAxisSpacing: _separacion,
-                    childAspectRatio: ancho / alto,
-                    shrinkWrap: entran,
-                    physics: entran
-                        ? const NeverScrollableScrollPhysics()
-                        : null,
-                    padding: EdgeInsets.zero,
-                    children: [
-                      for (final t in temas)
-                        _Muestra(
-                          tema: t,
-                          elegido: t.id == actual,
-                          onTap: () => Temas.instancia.elegir(t.id),
-                        ),
-                    ],
-                  );
-                  if (!entran) return grilla;
-                  return Column(
-                    children: [
-                      grilla,
-                      const Expanded(child: OvejitaPaseando()),
-                    ],
-                  );
-                },
+      return AyudaAlEntrar(
+        clave: 'temas',
+        child: Scaffold(
+          body: AppBackground(
+            showHills: false,
+            child: PantallaFija(
+              margen: EdgeInsets.zero,
+              arriba: const [GameTopBar(title: 'Temas')],
+              cuerpo: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final ancho =
+                        (box.maxWidth - _separacion * (_columnas - 1)) /
+                        _columnas;
+                    final filas = (temas.length / _columnas).ceil();
+                    // Las tarjetas llenan el alto, sin estirarse de más.
+                    final libre =
+                        (box.maxHeight - _separacion * (filas - 1)) / filas;
+                    final alto = math.min(
+                      math.max(libre, ancho * 1.2),
+                      ancho * 1.7,
+                    );
+                    final ocupa = filas * alto + (filas - 1) * _separacion;
+                    final entran = ocupa <= box.maxHeight;
+                    final grilla = GridView.count(
+                      crossAxisCount: _columnas,
+                      mainAxisSpacing: _separacion,
+                      crossAxisSpacing: _separacion,
+                      childAspectRatio: ancho / alto,
+                      shrinkWrap: entran,
+                      physics: entran
+                          ? const NeverScrollableScrollPhysics()
+                          : null,
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (final t in temas)
+                          _Muestra(
+                            tema: t,
+                            elegido: t.id == actual,
+                            onTap: () => Temas.instancia.elegir(t.id),
+                          ),
+                      ],
+                    );
+                    if (!entran) return grilla;
+                    return Column(
+                      children: [
+                        grilla,
+                        const Expanded(child: OvejitaPaseando()),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

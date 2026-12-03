@@ -1,3 +1,5 @@
+import '../../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_scope.dart';
@@ -136,146 +138,149 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
     final e = EstiloDesafio.de(context);
     final libro = _libro;
     final caps = _capitulos;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Nuevo reto de lectura'),
-              Expanded(
-                child: libro == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: e.tarjeta(),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text('Libro', style: e.nombre),
-                                DropdownButton<BibleBook>(
-                                  value: libro,
-                                  isExpanded: true,
-                                  items: [
-                                    for (final b in _libros)
-                                      DropdownMenuItem(
-                                        value: b,
-                                        child: Text(b.name),
-                                      ),
-                                  ],
-                                  onChanged: (b) {
-                                    setState(() {
-                                      _libro = b;
-                                      _desde = 1;
-                                      _hasta = (b?.chapters ?? 1).clamp(1, 3);
-                                      _lectura = const [];
-                                    });
-                                    _cargarLectura();
-                                  },
-                                ),
-                                const SizedBox(height: 10),
-                                Text('Capítulos', style: e.nombre),
-                                Row(
-                                  children: [
-                                    const Text('Desde '),
-                                    _numero(
-                                      _desde,
-                                      libro.chapters,
-                                      (n) => setState(() {
-                                        _desde = n;
-                                        if (_hasta < n) _hasta = n;
-                                      }),
-                                    ),
-                                    const Text('  hasta '),
-                                    _numero(
-                                      _hasta,
-                                      libro.chapters,
-                                      (n) => setState(() {
-                                        _hasta = n;
-                                        if (_desde > n) _desde = n;
-                                      }),
-                                    ),
-                                  ],
-                                ),
-                                Text(
-                                  caps.length > _maximo
-                                      ? 'Máximo $_maximo capítulos por reto.'
-                                      : '${caps.length} capítulos',
-                                  style: e.suave,
-                                ),
-                                if (_lectura.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
-                                  LecturaRebanoGrilla(
-                                    capitulos: _lectura,
-                                    miembros: _miembros,
-                                    desde: _desde,
-                                    hasta: _hasta,
-                                    onElegir: (c) => setState(() {
-                                      final largo = _hasta - _desde;
-                                      _desde = c;
-                                      _hasta = (c + largo).clamp(
-                                        c,
-                                        libro.chapters,
-                                      );
-                                    }),
+    return AyudaAlEntrar(
+      clave: 'crear_reto',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Nuevo reto de lectura'),
+                Expanded(
+                  child: libro == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: e.tarjeta(),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text('Libro', style: e.nombre),
+                                  DropdownButton<BibleBook>(
+                                    value: libro,
+                                    isExpanded: true,
+                                    items: [
+                                      for (final b in _libros)
+                                        DropdownMenuItem(
+                                          value: b,
+                                          child: Text(b.name),
+                                        ),
+                                    ],
+                                    onChanged: (b) {
+                                      setState(() {
+                                        _libro = b;
+                                        _desde = 1;
+                                        _hasta = (b?.chapters ?? 1).clamp(1, 3);
+                                        _lectura = const [];
+                                      });
+                                      _cargarLectura();
+                                    },
                                   ),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: TextButton.icon(
-                                      onPressed: _menosLeido,
-                                      icon: const Icon(Icons.auto_awesome),
-                                      label: const Text(
-                                        'Elegir lo que menos leyeron',
+                                  const SizedBox(height: 10),
+                                  Text('Capítulos', style: e.nombre),
+                                  Row(
+                                    children: [
+                                      const Text('Desde '),
+                                      _numero(
+                                        _desde,
+                                        libro.chapters,
+                                        (n) => setState(() {
+                                          _desde = n;
+                                          if (_hasta < n) _hasta = n;
+                                        }),
+                                      ),
+                                      const Text('  hasta '),
+                                      _numero(
+                                        _hasta,
+                                        libro.chapters,
+                                        (n) => setState(() {
+                                          _hasta = n;
+                                          if (_desde > n) _desde = n;
+                                        }),
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    caps.length > _maximo
+                                        ? 'Máximo $_maximo capítulos por reto.'
+                                        : '${caps.length} capítulos',
+                                    style: e.suave,
+                                  ),
+                                  if (_lectura.isNotEmpty) ...[
+                                    const SizedBox(height: 12),
+                                    LecturaRebanoGrilla(
+                                      capitulos: _lectura,
+                                      miembros: _miembros,
+                                      desde: _desde,
+                                      hasta: _hasta,
+                                      onElegir: (c) => setState(() {
+                                        final largo = _hasta - _desde;
+                                        _desde = c;
+                                        _hasta = (c + largo).clamp(
+                                          c,
+                                          libro.chapters,
+                                        );
+                                      }),
+                                    ),
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton.icon(
+                                        onPressed: _menosLeido,
+                                        icon: const Icon(Icons.auto_awesome),
+                                        label: const Text(
+                                          'Elegir lo que menos leyeron',
+                                        ),
                                       ),
                                     ),
+                                  ],
+                                  const SizedBox(height: 10),
+                                  Text('Días', style: e.nombre),
+                                  Wrap(
+                                    spacing: 8,
+                                    children: [
+                                      for (
+                                        var n = widget.diasMin;
+                                        n <= widget.diasMax;
+                                        n++
+                                      )
+                                        ChoiceChip(
+                                          label: Text('$n'),
+                                          selected: _dias == n,
+                                          onSelected: (_) =>
+                                              setState(() => _dias = n),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Al terminar los días se abre el examen '
+                                    'final con preguntas de ese libro.',
+                                    style: e.suave,
                                   ),
                                 ],
-                                const SizedBox(height: 10),
-                                Text('Días', style: e.nombre),
-                                Wrap(
-                                  spacing: 8,
-                                  children: [
-                                    for (
-                                      var n = widget.diasMin;
-                                      n <= widget.diasMax;
-                                      n++
-                                    )
-                                      ChoiceChip(
-                                        label: Text('$n'),
-                                        selected: _dias == n,
-                                        onSelected: (_) =>
-                                            setState(() => _dias = n),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Al terminar los días se abre el examen '
-                                  'final con preguntas de ese libro.',
-                                  style: e.suave,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          AppButton(
-                            label: 'Crear reto',
-                            color: PlayfulColors.orange,
-                            busy: _creando,
-                            onPressed:
-                                caps.isEmpty ||
-                                    caps.length > _maximo ||
-                                    _creando
-                                ? null
-                                : _crear,
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+                            const SizedBox(height: 16),
+                            AppButton(
+                              label: 'Crear reto',
+                              color: PlayfulColors.orange,
+                              busy: _creando,
+                              onPressed:
+                                  caps.isEmpty ||
+                                      caps.length > _maximo ||
+                                      _creando
+                                  ? null
+                                  : _crear,
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

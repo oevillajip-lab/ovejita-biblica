@@ -6,10 +6,12 @@ import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/ui/disposicion/diseno_datos.dart';
 import 'mascot_avatar.dart';
+import 'ovejas_corriendo.dart';
 
-/// Relleno de los lugares vacíos (docs/diseno.md): si sobra alto, la
-/// ovejita del jugador camina de un lado al otro, con sus accesorios. Si el
-/// lugar es chico o el servidor lo apaga, queda vacío sin ocupar nada.
+/// Relleno de los lugares vacíos (docs/diseno.md): si sobra alto, ovejas de
+/// los juegos corren por ahí ([OvejasCorriendo]); si el servidor lo pide
+/// (relleno.protagonista), es la ovejita del jugador la que pasea, con sus
+/// accesorios. Si el lugar es chico o el servidor lo apaga, queda vacío.
 class OvejitaPaseando extends StatefulWidget {
   const OvejitaPaseando({super.key});
 
@@ -37,10 +39,12 @@ class _OvejitaPaseandoState extends State<OvejitaPaseando>
       valueListenable: DisenoDatos.instancia,
       builder: (context, diseno, _) => LayoutBuilder(
         builder: (context, box) {
-          if (mascota == null ||
-              !diseno.ovejitaPaseando ||
+          if (!diseno.ovejitaPaseando ||
               box.maxHeight < diseno.altoParaOvejita) {
             return const SizedBox.expand();
+          }
+          if (mascota == null || !diseno.rellenoProtagonista) {
+            return const OvejasCorriendo();
           }
           final tamano = math.min(box.maxHeight * 0.8, 160.0);
           final recorrido = math.max(0.0, box.maxWidth - tamano);

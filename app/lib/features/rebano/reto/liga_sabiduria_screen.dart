@@ -1,3 +1,4 @@
+import '../../../core/guias/ayuda_al_entrar.dart';
 import 'semilla.dart';
 import '../rebano_ficha_screen.dart';
 
@@ -43,104 +44,109 @@ class _LigaSabiduriaScreenState extends State<LigaSabiduriaScreen> {
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Liga de Sabiduría'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Este mes')),
-                    ButtonSegment(value: true, label: Text('General')),
-                  ],
-                  selected: {_general},
-                  onSelectionChanged: (s) => setState(() {
-                    _general = s.first;
-                    _datos = _cargar();
-                  }),
+    return AyudaAlEntrar(
+      clave: 'liga_sabiduria',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Liga de Sabiduría'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Este mes')),
+                      ButtonSegment(value: true, label: Text('General')),
+                    ],
+                    selected: {_general},
+                    onSelectionChanged: (s) => setState(() {
+                      _general = s.first;
+                      _datos = _cargar();
+                    }),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: FutureBuilder<Map<String, dynamic>?>(
-                  future: _datos,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final lista = (snap.data?['lista'] as List?) ?? const [];
-                    if (lista.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'Todavía ningún rebaño ganó semillas.',
-                          style: e.suave,
-                        ),
-                      );
-                    }
-                    return ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        for (final f in lista.cast<Map>())
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () =>
-                                abrirRebano(context, (f['id'] as num).toInt()),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.all(12),
-                              decoration: e.tarjeta(
-                                destacar: f['es_mio'] == true,
+                Expanded(
+                  child: FutureBuilder<Map<String, dynamic>?>(
+                    future: _datos,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final lista = (snap.data?['lista'] as List?) ?? const [];
+                      if (lista.isEmpty) {
+                        return Center(
+                          child: Text(
+                            'Todavía ningún rebaño ganó semillas.',
+                            style: e.suave,
+                          ),
+                        );
+                      }
+                      return ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          for (final f in lista.cast<Map>())
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => abrirRebano(
+                                context,
+                                (f['id'] as num).toInt(),
                               ),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 36,
-                                    child: Text(
-                                      '${f['puesto']}',
-                                      style: e.nombre,
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: e.tarjeta(
+                                  destacar: f['es_mio'] == true,
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 36,
+                                      child: Text(
+                                        '${f['puesto']}',
+                                        style: e.nombre,
+                                      ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${f['nombre']}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: e.nombre,
-                                        ),
-                                        TituloBrillante(
-                                          nombre:
-                                              '${(f['titulo'] as Map?)?['nombre'] ?? 'Sembradores'}',
-                                          color:
-                                              '${(f['titulo'] as Map?)?['color'] ?? 'gris'}',
-                                          icono:
-                                              (f['titulo'] as Map?)?['icono']
-                                                  as String?,
-                                          tamano: 13,
-                                        ),
-                                      ],
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${f['nombre']}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: e.nombre,
+                                          ),
+                                          TituloBrillante(
+                                            nombre:
+                                                '${(f['titulo'] as Map?)?['nombre'] ?? 'Sembradores'}',
+                                            color:
+                                                '${(f['titulo'] as Map?)?['color'] ?? 'gris'}',
+                                            icono:
+                                                (f['titulo'] as Map?)?['icono']
+                                                    as String?,
+                                            tamano: 13,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  SemillaCuenta(
-                                    ((f['semillas'] as num?) ?? 0).toInt(),
-                                    color: e.texto,
-                                  ),
-                                ],
+                                    SemillaCuenta(
+                                      ((f['semillas'] as num?) ?? 0).toInt(),
+                                      color: e.texto,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

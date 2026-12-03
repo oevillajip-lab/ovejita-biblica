@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -59,109 +61,112 @@ class _MaratonScreenState extends State<MaratonScreen> {
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
     final ev = widget.evento;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              GameTopBar(title: ev.titulo),
-              Expanded(
-                child: FutureBuilder<Map<String, dynamic>>(
-                  future: _datos,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snap.hasError) {
-                      Errores.anotar(
-                        snap.error!,
-                        snap.stackTrace,
-                        'maraton.cargar',
-                      );
-                      return const SinCopiaAviso(
-                        texto: 'Para ver el ranking hace falta conexión.',
-                      );
-                    }
-                    final d = snap.data ?? const {};
-                    final primeros = (d['primeros'] as List?) ?? const [];
-                    final yo = d['yo'] as Map?;
-                    final premios = (d['premios'] as List?) ?? const [];
-                    return ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: e.tarjeta(destacar: true),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (ev.mensaje.isNotEmpty)
-                                Text(ev.mensaje, style: e.nombre),
-                              const SizedBox(height: 4),
-                              TextoUnaLinea(
-                                _falta,
-                                estilo: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: e.acento,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              TextoUnaLinea(
-                                yo == null
-                                    ? 'Todavía no sumaste puntos: ¡juega!'
-                                    : 'Vas en el puesto ${yo['puesto']} con '
-                                          '${numeroCorto((yo['puntos'] as num).toInt())} puntos',
-                                estilo: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: e.texto,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (premios.isNotEmpty) ...[
-                          const SizedBox(height: 12),
+    return AyudaAlEntrar(
+      clave: 'maraton',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                GameTopBar(title: ev.titulo),
+                Expanded(
+                  child: FutureBuilder<Map<String, dynamic>>(
+                    future: _datos,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (snap.hasError) {
+                        Errores.anotar(
+                          snap.error!,
+                          snap.stackTrace,
+                          'maraton.cargar',
+                        );
+                        return const SinCopiaAviso(
+                          texto: 'Para ver el ranking hace falta conexión.',
+                        );
+                      }
+                      final d = snap.data ?? const {};
+                      final primeros = (d['primeros'] as List?) ?? const [];
+                      final yo = d['yo'] as Map?;
+                      final premios = (d['premios'] as List?) ?? const [];
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: e.tarjeta(),
+                            padding: const EdgeInsets.all(14),
+                            decoration: e.tarjeta(destacar: true),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Premios', style: e.nombre),
-                                for (final p in premios)
-                                  Text(
-                                    _premioTexto(
-                                      Map<String, dynamic>.from(p as Map),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                if (ev.mensaje.isNotEmpty)
+                                  Text(ev.mensaje, style: e.nombre),
+                                const SizedBox(height: 4),
+                                TextoUnaLinea(
+                                  _falta,
+                                  estilo: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: e.acento,
                                   ),
+                                ),
+                                const SizedBox(height: 6),
+                                TextoUnaLinea(
+                                  yo == null
+                                      ? 'Todavía no sumaste puntos: ¡juega!'
+                                      : 'Vas en el puesto ${yo['puesto']} con '
+                                            '${numeroCorto((yo['puntos'] as num).toInt())} puntos',
+                                  estilo: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: e.texto,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
+                          if (premios.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: e.tarjeta(),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Premios', style: e.nombre),
+                                  for (final p in premios)
+                                    Text(
+                                      _premioTexto(
+                                        Map<String, dynamic>.from(p as Map),
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          for (final f in primeros)
+                            _Fila(
+                              datos: Map<String, dynamic>.from(f as Map),
+                              e: e,
+                            ),
+                          if (primeros.isEmpty)
+                            Text(
+                              'Nadie sumó puntos todavía. ¡Sé el primero!',
+                              style: e.nombre,
+                            ),
                         ],
-                        const SizedBox(height: 12),
-                        for (final f in primeros)
-                          _Fila(
-                            datos: Map<String, dynamic>.from(f as Map),
-                            e: e,
-                          ),
-                        if (primeros.isEmpty)
-                          Text(
-                            'Nadie sumó puntos todavía. ¡Sé el primero!',
-                            style: e.nombre,
-                          ),
-                      ],
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

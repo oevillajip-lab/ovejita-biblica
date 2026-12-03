@@ -1,3 +1,5 @@
+import '../../core/guias/boton_ayuda.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -324,6 +326,8 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             style: TextStyle(color: e.texto, fontWeight: FontWeight.w800),
           ),
           actions: [
+            const BotonAyuda(clave: 'lectura'),
+
             PopupMenuButton<double>(
               tooltip: 'Tamaño de letra',
               icon: const Icon(Icons.text_fields),

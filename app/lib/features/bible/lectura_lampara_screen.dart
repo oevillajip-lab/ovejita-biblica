@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -239,111 +241,123 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     final versos = _versos;
     final libro = _libro;
     final total = _lectura?.segundos ?? 25;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Leer y ganar'),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFDF7),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: ninos ? PlayfulColors.outline : AppColors.goldSoft,
-                      width: ninos ? 3 : 1.5,
+    return AyudaAlEntrar(
+      clave: 'leer_y_ganar',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Leer y ganar'),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFDF7),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: ninos
+                            ? PlayfulColors.outline
+                            : AppColors.goldSoft,
+                        width: ninos ? 3 : 1.5,
+                      ),
                     ),
-                  ),
-                  child: versos == null || libro == null
-                      ? const Center(child: CircularProgressIndicator())
-                      : Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _titulo,
-                                      style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w900,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  _Reloj(faltan: _faltan, total: total),
-                                ],
-                              ),
-                            ),
-                            if (_todosLeidos)
+                    child: versos == null || libro == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : Column(
+                            children: [
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 18),
-                                child: Text(
-                                  '¡Ya leíste toda la Biblia! Este es uno para '
-                                  'repasar.',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            Expanded(
-                              child: ListView(
                                 padding: const EdgeInsets.fromLTRB(
                                   18,
-                                  4,
+                                  16,
                                   18,
-                                  18,
+                                  8,
                                 ),
-                                children: [
-                                  for (final v in versos)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Text.rich(
-                                        TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: '${v.number} ',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w800,
-                                                color: AppColors.gold,
-                                              ),
-                                            ),
-                                            TextSpan(text: v.text),
-                                          ],
-                                        ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        _titulo,
                                         style: TextStyle(
-                                          fontSize: 18,
-                                          height: 1.45,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
                                           color: AppColors.textPrimary,
                                         ),
                                       ),
                                     ),
-                                ],
+                                    _Reloj(faltan: _faltan, total: total),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                              if (_todosLeidos)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 18),
+                                  child: Text(
+                                    '¡Ya leíste toda la Biblia! Este es uno para '
+                                    'repasar.',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              Expanded(
+                                child: ListView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    18,
+                                    4,
+                                    18,
+                                    18,
+                                  ),
+                                  children: [
+                                    for (final v in versos)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 6,
+                                        ),
+                                        child: Text.rich(
+                                          TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: '${v.number} ',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: AppColors.gold,
+                                                ),
+                                              ),
+                                              TextSpan(text: v.text),
+                                            ],
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            height: 1.45,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: AppButton(
-                  label: _faltan > 0 ? 'Lee… faltan $_faltan s' : 'OK',
-                  color: PlayfulColors.green,
-                  busy: _enviando,
-                  icon: const LamparaIcon(size: 26),
-                  onPressed: _faltan > 0 || _lectura == null || _enviando
-                      ? null
-                      : _ok,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: AppButton(
+                    label: _faltan > 0 ? 'Lee… faltan $_faltan s' : 'OK',
+                    color: PlayfulColors.green,
+                    busy: _enviando,
+                    icon: const LamparaIcon(size: 26),
+                    onPressed: _faltan > 0 || _lectura == null || _enviando
+                        ? null
+                        : _ok,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

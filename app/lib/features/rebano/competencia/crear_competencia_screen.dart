@@ -1,3 +1,5 @@
+import '../../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_scope.dart';
@@ -110,150 +112,157 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
     final libro = _libro;
     final maxEquipo = _op('miembros', 3);
     final maxRebanos = _op('rebanos_max', 10) - 1;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Competencia de rebaños'),
-              Expanded(
-                child: libro == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          Text('Qué leen', style: e.nombre),
-                          DropdownButton<BibleBook>(
-                            value: libro,
-                            isExpanded: true,
-                            items: [
-                              for (final b in _libros)
-                                DropdownMenuItem(value: b, child: Text(b.name)),
-                            ],
-                            onChanged: (b) => setState(() {
-                              _libro = b;
-                              _desde = 1;
-                              _hasta = (b?.chapters ?? 1).clamp(1, 3);
-                            }),
-                          ),
-                          Row(
-                            children: [
-                              const Text('Capítulos '),
-                              DropdownButton<int>(
-                                value: _desde,
-                                items: [
-                                  for (var n = 1; n <= libro.chapters; n++)
-                                    DropdownMenuItem(
-                                      value: n,
-                                      child: Text('$n'),
-                                    ),
-                                ],
-                                onChanged: (n) => setState(() {
-                                  _desde = n ?? 1;
-                                  if (_hasta < _desde) _hasta = _desde;
-                                }),
-                              ),
-                              const Text(' al '),
-                              DropdownButton<int>(
-                                value: _hasta,
-                                items: [
-                                  for (var n = 1; n <= libro.chapters; n++)
-                                    DropdownMenuItem(
-                                      value: n,
-                                      child: Text('$n'),
-                                    ),
-                                ],
-                                onChanged: (n) => setState(() {
-                                  _hasta = n ?? 1;
-                                  if (_desde > _hasta) _desde = _hasta;
-                                }),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text('Días', style: e.nombre),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              for (
-                                var n = _op('dias_min', 3);
-                                n <= _op('dias_max', 5);
-                                n++
-                              )
-                                ChoiceChip(
-                                  label: Text('$n'),
-                                  selected: _dias == n,
-                                  onSelected: (_) => setState(() => _dias = n),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text('Jugadores por equipo', style: e.nombre),
-                          Text(
-                            'Entran los que más semillas tienen este mes en cada rebaño.',
-                            style: e.suave,
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            children: [
-                              for (
-                                var n = _op('equipo_min', 3);
-                                n <= maxEquipo;
-                                n++
-                              )
-                                ChoiceChip(
-                                  label: Text('$n'),
-                                  selected: _tamano == n,
-                                  onSelected: (_) =>
-                                      setState(() => _tamano = n),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Rebaños invitados (${_elegidos.length}/$maxRebanos)',
-                            style: e.nombre,
-                          ),
-                          for (final r in _candidatos)
-                            CheckboxListTile(
-                              value: _elegidos.contains(
-                                (r['id'] as num).toInt(),
-                              ),
-                              title: Text('${r['nombre']}'),
-                              subtitle: Text(
-                                '${r['miembros']} miembros · ${(r['titulo'] as Map?)?['nombre'] ?? ''}',
-                              ),
-                              onChanged:
-                                  ((r['miembros'] as num?)?.toInt() ?? 0) <
-                                      _tamano
-                                  ? null
-                                  : (v) => setState(() {
-                                      final id = (r['id'] as num).toInt();
-                                      if (v == true &&
-                                          _elegidos.length < maxRebanos) {
-                                        _elegidos.add(id);
-                                      } else {
-                                        _elegidos.remove(id);
-                                      }
-                                    }),
+    return AyudaAlEntrar(
+      clave: 'crear_competencia',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Competencia de rebaños'),
+                Expanded(
+                  child: libro == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            Text('Qué leen', style: e.nombre),
+                            DropdownButton<BibleBook>(
+                              value: libro,
+                              isExpanded: true,
+                              items: [
+                                for (final b in _libros)
+                                  DropdownMenuItem(
+                                    value: b,
+                                    child: Text(b.name),
+                                  ),
+                              ],
+                              onChanged: (b) => setState(() {
+                                _libro = b;
+                                _desde = 1;
+                                _hasta = (b?.chapters ?? 1).clamp(1, 3);
+                              }),
                             ),
-                          const SizedBox(height: 16),
-                          AppButton(
-                            label: 'Enviar invitaciones',
-                            color: PlayfulColors.purple,
-                            busy: _creando,
-                            onPressed:
-                                _elegidos.isEmpty ||
-                                    _creando ||
-                                    maxEquipo < _op('equipo_min', 3)
-                                ? null
-                                : _crear,
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+                            Row(
+                              children: [
+                                const Text('Capítulos '),
+                                DropdownButton<int>(
+                                  value: _desde,
+                                  items: [
+                                    for (var n = 1; n <= libro.chapters; n++)
+                                      DropdownMenuItem(
+                                        value: n,
+                                        child: Text('$n'),
+                                      ),
+                                  ],
+                                  onChanged: (n) => setState(() {
+                                    _desde = n ?? 1;
+                                    if (_hasta < _desde) _hasta = _desde;
+                                  }),
+                                ),
+                                const Text(' al '),
+                                DropdownButton<int>(
+                                  value: _hasta,
+                                  items: [
+                                    for (var n = 1; n <= libro.chapters; n++)
+                                      DropdownMenuItem(
+                                        value: n,
+                                        child: Text('$n'),
+                                      ),
+                                  ],
+                                  onChanged: (n) => setState(() {
+                                    _hasta = n ?? 1;
+                                    if (_desde > _hasta) _desde = _hasta;
+                                  }),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text('Días', style: e.nombre),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                for (
+                                  var n = _op('dias_min', 3);
+                                  n <= _op('dias_max', 5);
+                                  n++
+                                )
+                                  ChoiceChip(
+                                    label: Text('$n'),
+                                    selected: _dias == n,
+                                    onSelected: (_) =>
+                                        setState(() => _dias = n),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text('Jugadores por equipo', style: e.nombre),
+                            Text(
+                              'Entran los que más semillas tienen este mes en cada rebaño.',
+                              style: e.suave,
+                            ),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                for (
+                                  var n = _op('equipo_min', 3);
+                                  n <= maxEquipo;
+                                  n++
+                                )
+                                  ChoiceChip(
+                                    label: Text('$n'),
+                                    selected: _tamano == n,
+                                    onSelected: (_) =>
+                                        setState(() => _tamano = n),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Rebaños invitados (${_elegidos.length}/$maxRebanos)',
+                              style: e.nombre,
+                            ),
+                            for (final r in _candidatos)
+                              CheckboxListTile(
+                                value: _elegidos.contains(
+                                  (r['id'] as num).toInt(),
+                                ),
+                                title: Text('${r['nombre']}'),
+                                subtitle: Text(
+                                  '${r['miembros']} miembros · ${(r['titulo'] as Map?)?['nombre'] ?? ''}',
+                                ),
+                                onChanged:
+                                    ((r['miembros'] as num?)?.toInt() ?? 0) <
+                                        _tamano
+                                    ? null
+                                    : (v) => setState(() {
+                                        final id = (r['id'] as num).toInt();
+                                        if (v == true &&
+                                            _elegidos.length < maxRebanos) {
+                                          _elegidos.add(id);
+                                        } else {
+                                          _elegidos.remove(id);
+                                        }
+                                      }),
+                              ),
+                            const SizedBox(height: 16),
+                            AppButton(
+                              label: 'Enviar invitaciones',
+                              color: PlayfulColors.purple,
+                              busy: _creando,
+                              onPressed:
+                                  _elegidos.isEmpty ||
+                                      _creando ||
+                                      maxEquipo < _op('equipo_min', 3)
+                                  ? null
+                                  : _crear,
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

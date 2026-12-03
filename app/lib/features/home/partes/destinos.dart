@@ -56,7 +56,7 @@ extension _HomeDestinos on _HomeScreenState {
         titulo: 'Rebaño',
         imagen: 'assets/rebanos/rango-1.png',
         color: PlayfulColors.green,
-        globo: _sinLeer.rebano,
+        globo: _sinLeer.globoRebano,
         accion: () => _open(const RebanoScreen(), recursos: false),
       ),
       'album' => _Destino(
@@ -81,13 +81,14 @@ extension _HomeDestinos on _HomeScreenState {
         titulo: 'Amigos',
         icono: Icons.groups_rounded,
         color: PlayfulColors.blue,
-        globo: _sinLeer.amigos,
+        globo: _sinLeer.globoAmigos,
         accion: () => _open(const PlayersScreen(), recursos: false),
       ),
       'desafios' => _Destino(
         titulo: 'Desafíos',
         icono: Icons.sports_kabaddi_rounded,
         color: PlayfulColors.red,
+        globo: _sinLeer.desafios,
         accion: () => _open(const DesafiosScreen(), recursos: false),
       ),
       'jugar' => _Destino(

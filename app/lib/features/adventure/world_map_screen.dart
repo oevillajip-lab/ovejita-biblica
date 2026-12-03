@@ -124,6 +124,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     final prefs = state.preferences;
     return AyudaAlEntrar(
       clave: 'mapa',
+      flotante: true,
       child: Scaffold(
         backgroundColor: const Color(0xFF1F5E96),
         body: FutureBuilder<AdventureMap>(

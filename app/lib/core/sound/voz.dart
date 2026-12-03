@@ -1,13 +1,21 @@
 import 'dart:async';
 
+import 'dart:convert';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../errores/errores.dart';
+import '../resources/recursos.dart';
 
-/// La ovejita lee en voz alta (voz del teléfono, sin audios grabados): para
-/// los más chicos que todavía no leen.
+/// La ovejita lee en voz alta: para los más chicos que todavía no leen.
+///
+/// Cómo suena se cambia desde el contenido, sin compilar
+/// (assets/voz/voz.json): con la voz del teléfono (idioma, voz, velocidad y
+/// tono) o con una voz real de un servicio (motor «servidor»: una dirección
+/// que devuelve el audio del texto). Si el servicio falla, lee el teléfono.
 ///
 /// Reglas: lee solo lo que se pidió, y se calla sola apenas se elige una
 /// opción, cambia lo que hay en pantalla o se va a otra pantalla
@@ -18,7 +26,11 @@ class Voz {
   static final instancia = Voz._();
 
   final _tts = FlutterTts();
+  final _audio = AudioPlayer();
   bool _lista = false;
+
+  /// La configuración del contenido (la de siempre si no hay).
+  VozConfig _config = const VozConfig();
 
   /// Quién está hablando ahora (el botón o la historia que lo pidió; null:
   /// nadie). Los botones lo miran para mostrar «parar».
@@ -42,22 +54,92 @@ class Voz {
     if (_lista) return;
     _lista = true;
     try {
+      final j = jsonDecode(
+        await Recursos.instance.texto('assets/voz/voz.json'),
+      );
+      if (j is Map) _config = VozConfig.desdeJson(Map<String, dynamic>.from(j));
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'voz.config');
+    }
+    try {
       final idiomas = await _tts.getLanguages;
       final lista = idiomas is List
           ? [for (final i in idiomas) '$i']
           : const <String>[];
-      final idioma = [
-        'es-419',
-        'es-US',
-        'es-ES',
-        'es-MX',
-      ].where(lista.contains).firstOrNull;
-      await _tts.setLanguage(idioma ?? 'es-ES');
-      await _tts.setSpeechRate(0.45);
-      await _tts.setPitch(1.15);
+      final idioma = _config.idiomas.where(lista.contains).firstOrNull;
+      await _tts.setLanguage(idioma ?? _config.idiomas.first);
+      final voz = await _elegirVoz(idioma ?? _config.idiomas.first);
+      if (voz != null) await _tts.setVoice(voz);
+      await _tts.setSpeechRate(_config.velocidad);
+      await _tts.setPitch(_config.tono);
       await _tts.awaitSpeakCompletion(true);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'voz.preparar');
+    }
+  }
+
+  /// La voz del teléfono que pide el contenido (por nombre) o, si no, la
+  /// mejor del idioma (las de mejor calidad suenan menos a robot).
+  Future<Map<String, String>?> _elegirVoz(String idioma) async {
+    final voces = await _tts.getVoices;
+    if (voces is! List) return null;
+    final lista = [
+      for (final v in voces)
+        if (v is Map) {for (final e in v.entries) '${e.key}': '${e.value}'},
+    ];
+    Map<String, String>? elegida;
+    if (_config.vozNombre case final nombre?) {
+      elegida = lista.where((v) => v['name'] == nombre).firstOrNull;
+    }
+    if (elegida == null && _config.mejorVoz) {
+      final delIdioma =
+          lista
+              .where(
+                (v) => (v['locale'] ?? '').startsWith(idioma.split('-').first),
+              )
+              .toList()
+            ..sort((a, b) => _calidad(b).compareTo(_calidad(a)));
+      elegida = delIdioma.firstOrNull;
+    }
+    return elegida == null
+        ? null
+        : {
+            'name': elegida['name'] ?? '',
+            'locale': elegida['locale'] ?? idioma,
+          };
+  }
+
+  static int _calidad(Map<String, String> v) =>
+      (int.tryParse(v['quality'] ?? '') ?? 0) +
+      ((v['locale'] ?? '').startsWith('es-US') ||
+              (v['locale'] ?? '').startsWith('es-419')
+          ? 50
+          : 0);
+
+  /// Lee con el servicio del contenido; false si no hay o falló (entonces
+  /// lee el teléfono).
+  Future<bool> _leerConServicio(String texto, int turno) async {
+    final plantilla = _config.urlServicio;
+    if (_config.motor != 'servidor' || plantilla == null) return false;
+    try {
+      final url = plantilla
+          .replaceAll('{texto}', Uri.encodeComponent(texto))
+          .replaceAll('{voz}', Uri.encodeComponent(_config.vozServicio ?? ''));
+      await _audio.stop();
+      final fin = _audio.onPlayerComplete.first;
+      await _audio.play(UrlSource(url));
+      await Future.any([fin, _esperarCorte(turno)]);
+      return true;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'voz.servicio');
+      return false;
+    }
+  }
+
+  /// Termina cuando alguien corta la lectura (cambia el turno).
+  Future<void> _esperarCorte(int turno) async {
+    while (turno == _turno) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
     }
   }
 
@@ -93,6 +175,7 @@ class Voz {
       await _tts.stop();
       for (final parte in partes(texto)) {
         if (turno != _turno) return false;
+        if (await _leerConServicio(parte, turno)) continue;
         await _tts.speak(parte);
       }
     } catch (fallo, pila) {
@@ -110,6 +193,7 @@ class Voz {
     hablando.value = null;
     try {
       await _tts.stop();
+      await _audio.stop();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'voz.callar');
     }
@@ -146,6 +230,63 @@ class Voz {
     }
     if (b.isNotEmpty) partes.add(b.toString());
     return partes;
+  }
+}
+
+/// Cómo suena la voz (contenido: assets/voz/voz.json).
+class VozConfig {
+  const VozConfig({
+    this.motor = 'telefono',
+    this.idiomas = const ['es-419', 'es-US', 'es-ES', 'es-MX'],
+    this.velocidad = 0.45,
+    this.tono = 1.15,
+    this.vozNombre,
+    this.mejorVoz = true,
+    this.urlServicio,
+    this.vozServicio,
+  });
+
+  /// 'telefono' (voz del teléfono) o 'servidor' (voz real de un servicio).
+  final String motor;
+
+  /// Idiomas a probar, en orden.
+  final List<String> idiomas;
+  final double velocidad;
+  final double tono;
+
+  /// Nombre exacto de una voz del teléfono (si no, la mejor del idioma).
+  final String? vozNombre;
+
+  /// Elegir sola la voz de mejor calidad del idioma.
+  final bool mejorVoz;
+
+  /// Dirección que devuelve el audio: {texto} y {voz} se reemplazan.
+  final String? urlServicio;
+  final String? vozServicio;
+
+  factory VozConfig.desdeJson(Map<String, dynamic> j) {
+    final tel = j['telefono'] is Map
+        ? Map<String, dynamic>.from(j['telefono'] as Map)
+        : const <String, dynamic>{};
+    final srv = j['servidor'] is Map
+        ? Map<String, dynamic>.from(j['servidor'] as Map)
+        : const <String, dynamic>{};
+    final idiomas = [
+      for (final i in (tel['idiomas'] as List?) ?? const []) '$i',
+    ];
+    return VozConfig(
+      motor: (j['motor'] as String?) ?? 'telefono',
+      idiomas: idiomas.isEmpty ? const VozConfig().idiomas : idiomas,
+      velocidad: ((tel['velocidad'] as num?) ?? 0.45).toDouble().clamp(
+        0.1,
+        1.0,
+      ),
+      tono: ((tel['tono'] as num?) ?? 1.15).toDouble().clamp(0.5, 2.0),
+      vozNombre: tel['voz'] as String?,
+      mejorVoz: tel['mejor_voz'] is bool ? tel['mejor_voz'] as bool : true,
+      urlServicio: srv['url'] as String?,
+      vozServicio: srv['voz'] as String?,
+    );
   }
 }
 

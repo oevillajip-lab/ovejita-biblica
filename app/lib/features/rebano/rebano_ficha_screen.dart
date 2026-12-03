@@ -1,3 +1,4 @@
+import '../../core/guias/ayuda_al_entrar.dart';
 import 'reto/semilla.dart';
 
 import 'dart:async';
@@ -109,31 +110,34 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Rebaño'),
-              Expanded(
-                child: FutureBuilder<FichaRebano?>(
-                  future: _ficha,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final f = snap.data;
-                    if (f == null) {
-                      return const SinCopiaAviso(
-                        texto: 'Para ver este rebaño hace falta conexión.',
-                      );
-                    }
-                    return _contenido(f);
-                  },
+    return AyudaAlEntrar(
+      clave: 'ficha_rebano',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Rebaño'),
+                Expanded(
+                  child: FutureBuilder<FichaRebano?>(
+                    future: _ficha,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final f = snap.data;
+                      if (f == null) {
+                        return const SinCopiaAviso(
+                          texto: 'Para ver este rebaño hace falta conexión.',
+                        );
+                      }
+                      return _contenido(f);
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

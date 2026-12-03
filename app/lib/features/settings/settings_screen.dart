@@ -1,3 +1,6 @@
+import '../../core/guias/boton_ayuda.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_dialog.dart';
@@ -152,6 +155,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         actions: [
+          const BotonAyuda(clave: 'ajustes'),
+
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancelar'),
@@ -251,180 +256,188 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final email = widget.state.auth.currentUser?.email;
     final age = widget.state.ageGroup;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes')),
-      body: AbsorbPointer(
-        absorbing: _busy,
-        // Si la lista es más corta que la pantalla, abajo pasea la ovejita
-        // (sin huecos vacíos: docs/diseno.md).
-        child: ListaConOvejita(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            ListTile(
-              leading: PlayerAvatar(
-                characterId: widget.state.mascot?.characterId ?? 'ovejita',
-                colorId: widget.state.profile?.avatarColor,
-                size: 44,
-              ),
-              title: const Text('Mi perfil'),
-              subtitle: const Text(
-                'Tu nombre, el de tu ovejita y el color de tu ícono',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ProfileScreen(state: widget.state),
-                  ),
-                );
-                if (mounted) setState(() {});
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.palette_outlined, color: AppColors.gold),
-              title: const Text('Temas'),
-              subtitle: Text(
-                'Colores del juego: ${Temas.instancia.actual.nombre}',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const TemasScreen()),
-                );
-                if (mounted) setState(() {});
-              },
-            ),
-            if (email != null)
+    return AyudaAlEntrar(
+      clave: 'ajustes',
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Ajustes')),
+        body: AbsorbPointer(
+          absorbing: _busy,
+          // Si la lista es más corta que la pantalla, abajo pasea la ovejita
+          // (sin huecos vacíos: docs/diseno.md).
+          child: ListaConOvejita(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
               ListTile(
-                leading: Icon(Icons.person_outline, color: AppColors.gold),
-                title: const Text('Cuenta'),
-                subtitle: Text(email),
-              ),
-            ListTile(
-              leading: Icon(Icons.cake_outlined, color: AppColors.gold),
-              title: const Text('Edad del jugador'),
-              subtitle: Text(age.label),
-              trailing: Icon(
-                Icons.lock_outline,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
-              onTap: _changeAge,
-            ),
-            ListTile(
-              leading: Icon(Icons.pin_outlined, color: AppColors.gold),
-              title: const Text('PIN de adulto'),
-              subtitle: Text(switch (_hasPin) {
-                true => 'Activo',
-                false => 'Sin PIN: cualquiera puede cambiar la edad',
-                null => 'Cargando...',
-              }),
-              onTap: _hasPin == false
-                  ? () => _createOrResetPin(reset: false)
-                  : null,
-              trailing: _hasPin == true
-                  ? TextButton(
-                      onPressed: () => _createOrResetPin(reset: true),
-                      child: const Text('Olvidé el PIN'),
-                    )
-                  : null,
-            ),
-            ListTile(
-              leading: Icon(Icons.family_restroom, color: AppColors.gold),
-              title: const Text('Para padres'),
-              subtitle: const Text(
-                'Resumen de la semana y tiempo de juego por día',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PadresScreen()),
-              ),
-            ),
-            const Divider(height: 32),
-            const _SectionTitle('Sonido y avisos'),
-            ListenableBuilder(
-              listenable: widget.state.preferences,
-              builder: (context, _) {
-                final p = widget.state.preferences;
-                return Column(
-                  children: [
-                    _Toggle(
-                      icon: Icons.notifications_outlined,
-                      title: 'Notificaciones',
-                      subtitle:
-                          'Recordatorio del reto diario y avisos de desafíos',
-                      value: p.notifications,
-                      onChanged: p.setNotifications,
+                leading: PlayerAvatar(
+                  characterId: widget.state.mascot?.characterId ?? 'ovejita',
+                  colorId: widget.state.profile?.avatarColor,
+                  size: 44,
+                ),
+                title: const Text('Mi perfil'),
+                subtitle: const Text(
+                  'Tu nombre, el de tu ovejita y el color de tu ícono',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ProfileScreen(state: widget.state),
                     ),
-                    _Toggle(
-                      icon: Icons.mail_outline,
-                      title: 'Mensajes',
-                      subtitle: 'Avisos de mensajes del rebaño y de amigos',
-                      value: p.avisosMensajes,
-                      onChanged: _setAvisosMensajes,
-                    ),
-                    _Toggle(
-                      icon: Icons.volume_up_outlined,
-                      title: 'Sonidos',
-                      subtitle: 'Botones, aciertos y errores',
-                      value: p.sounds,
-                      onChanged: p.setSounds,
-                    ),
-                    _Toggle(
-                      icon: Icons.music_note_outlined,
-                      title: 'Música',
-                      subtitle: 'Música de fondo',
-                      value: p.music,
-                      onChanged: p.setMusic,
-                    ),
-                    _Toggle(
-                      icon: Icons.vibration,
-                      title: 'Vibración',
-                      subtitle: 'Golpes, caídas y errores',
-                      value: p.vibration,
-                      onChanged: p.setVibration,
-                    ),
-                  ],
-                );
-              },
-            ),
-            const Divider(height: 32),
-            SobreElJuego(
-              titulo: (t) => _SectionTitle(t),
-              onReiniciarAyudas: _reiniciarAyudas,
-            ),
-            const Divider(height: 32),
-            const _SectionTitle('Actualizaciones'),
-            const _UpdatesTile(),
-            const Divider(height: 32),
-            ListTile(
-              leading: Icon(Icons.logout, color: AppColors.gold),
-              title: const Text('Cerrar sesión'),
-              onTap: _signOut,
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: const Text(
-                'Borrar mi cuenta',
-                style: TextStyle(color: AppColors.error),
+                  );
+                  if (mounted) setState(() {});
+                },
               ),
-              onTap: _deleteAccount,
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: FutureBuilder<String>(
-                future: UpdateService.installedVersion(),
-                builder: (context, snap) => Text(
-                  '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
+              ListTile(
+                leading: Icon(Icons.palette_outlined, color: AppColors.gold),
+                title: const Text('Temas'),
+                subtitle: Text(
+                  'Colores del juego: ${Temas.instancia.actual.nombre}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TemasScreen(),
+                    ),
+                  );
+                  if (mounted) setState(() {});
+                },
+              ),
+              if (email != null)
+                ListTile(
+                  leading: Icon(Icons.person_outline, color: AppColors.gold),
+                  title: const Text('Cuenta'),
+                  subtitle: Text(email),
+                ),
+              ListTile(
+                leading: Icon(Icons.cake_outlined, color: AppColors.gold),
+                title: const Text('Edad del jugador'),
+                subtitle: Text(age.label),
+                trailing: Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                onTap: _changeAge,
+              ),
+              ListTile(
+                leading: Icon(Icons.pin_outlined, color: AppColors.gold),
+                title: const Text('PIN de adulto'),
+                subtitle: Text(switch (_hasPin) {
+                  true => 'Activo',
+                  false => 'Sin PIN: cualquiera puede cambiar la edad',
+                  null => 'Cargando...',
+                }),
+                onTap: _hasPin == false
+                    ? () => _createOrResetPin(reset: false)
+                    : null,
+                trailing: _hasPin == true
+                    ? TextButton(
+                        onPressed: () => _createOrResetPin(reset: true),
+                        child: const Text('Olvidé el PIN'),
+                      )
+                    : null,
+              ),
+              ListTile(
+                leading: Icon(Icons.family_restroom, color: AppColors.gold),
+                title: const Text('Para padres'),
+                subtitle: const Text(
+                  'Resumen de la semana y tiempo de juego por día',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PadresScreen()),
+                ),
+              ),
+              const Divider(height: 32),
+              const _SectionTitle('Sonido y avisos'),
+              ListenableBuilder(
+                listenable: widget.state.preferences,
+                builder: (context, _) {
+                  final p = widget.state.preferences;
+                  return Column(
+                    children: [
+                      _Toggle(
+                        icon: Icons.notifications_outlined,
+                        title: 'Notificaciones',
+                        subtitle:
+                            'Recordatorio del reto diario y avisos de desafíos',
+                        value: p.notifications,
+                        onChanged: p.setNotifications,
+                      ),
+                      _Toggle(
+                        icon: Icons.mail_outline,
+                        title: 'Mensajes',
+                        subtitle: 'Avisos de mensajes del rebaño y de amigos',
+                        value: p.avisosMensajes,
+                        onChanged: _setAvisosMensajes,
+                      ),
+                      _Toggle(
+                        icon: Icons.volume_up_outlined,
+                        title: 'Sonidos',
+                        subtitle: 'Botones, aciertos y errores',
+                        value: p.sounds,
+                        onChanged: p.setSounds,
+                      ),
+                      _Toggle(
+                        icon: Icons.music_note_outlined,
+                        title: 'Música',
+                        subtitle: 'Música de fondo',
+                        value: p.music,
+                        onChanged: p.setMusic,
+                      ),
+                      _Toggle(
+                        icon: Icons.vibration,
+                        title: 'Vibración',
+                        subtitle: 'Golpes, caídas y errores',
+                        value: p.vibration,
+                        onChanged: p.setVibration,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const Divider(height: 32),
+              SobreElJuego(
+                titulo: (t) => _SectionTitle(t),
+                onReiniciarAyudas: _reiniciarAyudas,
+              ),
+              const Divider(height: 32),
+              const _SectionTitle('Actualizaciones'),
+              const _UpdatesTile(),
+              const Divider(height: 32),
+              ListTile(
+                leading: Icon(Icons.logout, color: AppColors.gold),
+                title: const Text('Cerrar sesión'),
+                onTap: _signOut,
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.error,
+                ),
+                title: const Text(
+                  'Borrar mi cuenta',
+                  style: TextStyle(color: AppColors.error),
+                ),
+                onTap: _deleteAccount,
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: FutureBuilder<String>(
+                  future: UpdateService.installedVersion(),
+                  builder: (context, snap) => Text(
+                    '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );

@@ -43,7 +43,24 @@ class DisenoDatos {
     this.botones = const {},
     this.ovejitaPaseando = true,
     this.altoParaOvejita = 150,
+    this.rellenoProtagonista = false,
+    this.rellenoOvejas = ovejasPorDefecto,
   });
+
+  /// Ovejas de los juegos que corren en los lugares vacíos.
+  static const ovejasPorDefecto = [
+    'assets/juegos/mundo/oveja-1.png',
+    'assets/juegos/mundo/oveja-crema.png',
+    'assets/juegos/mundo/oveja-gris.png',
+    'assets/juegos/mundo/oveja-2.png',
+  ];
+
+  /// El relleno usa la ovejita del jugador (si no, ovejas de los juegos, así
+  /// la protagonista no sale dos veces en la misma pantalla).
+  final bool rellenoProtagonista;
+
+  /// Dibujos de las ovejas del relleno.
+  final List<String> rellenoOvejas;
 
   /// Botones a la izquierda de la ovejita en el inicio, de arriba abajo.
   final List<String> izquierda;
@@ -114,6 +131,8 @@ class DisenoDatos {
       altoParaOvejita: relleno['alto_minimo'] is num
           ? (relleno['alto_minimo'] as num).toDouble()
           : porDefecto.altoParaOvejita,
+      rellenoProtagonista: relleno['protagonista'] == true,
+      rellenoOvejas: _lista(relleno['ovejas']) ?? ovejasPorDefecto,
     );
   }
 

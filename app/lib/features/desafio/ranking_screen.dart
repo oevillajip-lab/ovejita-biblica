@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -85,92 +87,100 @@ class _RankingScreenState extends State<RankingScreen> {
     final grupo = GrupoLiga.de(AppScope.of(context).ageGroup);
     final datos = _tab == 2 ? null : (_datos[_tab] ??= _cargar(_tab));
     if (_tab == 2) _rebanos ??= _cargarRebanos();
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Ranking'),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-                child: CabeceraLiga(grupo: grupo),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: Row(
-                  children: [
-                    Expanded(child: _pestana(0, 'Mi liga')),
-                    const SizedBox(width: 8),
-                    Expanded(child: _pestana(1, 'Amigos')),
-                    const SizedBox(width: 8),
-                    Expanded(child: _pestana(2, 'Rebaños')),
-                  ],
+    return AyudaAlEntrar(
+      clave: 'ranking',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Ranking'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                  child: CabeceraLiga(grupo: grupo),
                 ),
-              ),
-              Expanded(
-                child: _tab == 2
-                    ? _listaRebanos()
-                    : FutureBuilder<(Ranking, bool)?>(
-                        future: datos,
-                        builder: (context, snap) {
-                          if (snap.connectionState != ConnectionState.done) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-                          final r = snap.data;
-                          if (snap.hasError || r == null) {
-                            return const SinCopiaAviso(
-                              texto:
-                                  'El ranking se descarga la primera vez que '
-                                  'entras con conexión.',
-                            );
-                          }
-                          final (ranking, guardada) = r;
-                          return RefreshIndicator(
-                            onRefresh: _recargar,
-                            child: ListView(
-                              padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-                              children: [
-                                if (guardada)
-                                  const Padding(
-                                    padding: EdgeInsets.only(bottom: 8),
-                                    child: CopiaGuardadaAviso(
-                                      texto:
-                                          'Sin conexión: ves el último ranking '
-                                          'guardado.',
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: Row(
+                    children: [
+                      Expanded(child: _pestana(0, 'Mi liga')),
+                      const SizedBox(width: 8),
+                      Expanded(child: _pestana(1, 'Amigos')),
+                      const SizedBox(width: 8),
+                      Expanded(child: _pestana(2, 'Rebaños')),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _tab == 2
+                      ? _listaRebanos()
+                      : FutureBuilder<(Ranking, bool)?>(
+                          future: datos,
+                          builder: (context, snap) {
+                            if (snap.connectionState != ConnectionState.done) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            final r = snap.data;
+                            if (snap.hasError || r == null) {
+                              return const SinCopiaAviso(
+                                texto:
+                                    'El ranking se descarga la primera vez que '
+                                    'entras con conexión.',
+                              );
+                            }
+                            final (ranking, guardada) = r;
+                            return RefreshIndicator(
+                              onRefresh: _recargar,
+                              child: ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  24,
+                                ),
+                                children: [
+                                  if (guardada)
+                                    const Padding(
+                                      padding: EdgeInsets.only(bottom: 8),
+                                      child: CopiaGuardadaAviso(
+                                        texto:
+                                            'Sin conexión: ves el último ranking '
+                                            'guardado.',
+                                      ),
                                     ),
-                                  ),
-                                if (ranking.miPuesto == null)
-                                  const Padding(
-                                    padding: EdgeInsets.only(bottom: 10),
-                                    child: SceneText(
-                                      'Gana tu primer desafío para entrar al '
-                                      'ranking.',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
+                                  if (ranking.miPuesto == null)
+                                    const Padding(
+                                      padding: EdgeInsets.only(bottom: 10),
+                                      child: SceneText(
+                                        'Gana tu primer desafío para entrar al '
+                                        'ranking.',
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                if (ranking.lista.isEmpty)
-                                  SceneText(
-                                    _tab == 0
-                                        ? 'Todavía nadie ganó desafíos en tu liga.'
-                                        : 'Tus amigos todavía no ganaron desafíos.',
-                                    fontSize: 16,
-                                  ),
-                                for (final f in ranking.lista)
-                                  _Fila(
-                                    fila: f,
-                                    onPerfil: () => _perfil(ranking.lista, f),
-                                  ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
+                                  if (ranking.lista.isEmpty)
+                                    SceneText(
+                                      _tab == 0
+                                          ? 'Todavía nadie ganó desafíos en tu liga.'
+                                          : 'Tus amigos todavía no ganaron desafíos.',
+                                      fontSize: 16,
+                                    ),
+                                  for (final f in ranking.lista)
+                                    _Fila(
+                                      fila: f,
+                                      onPerfil: () => _perfil(ranking.lista, f),
+                                    ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

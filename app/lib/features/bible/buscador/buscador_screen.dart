@@ -1,3 +1,5 @@
+import '../../../core/guias/ayuda_al_entrar.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -88,116 +90,121 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
   Widget build(BuildContext context) {
     final e = EstiloBiblia.de(context);
     final playful = AppStyleData.of(context).isPlayful;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Buscar en la Biblia', showHome: false),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _texto,
-                        autofocus: true,
-                        textInputAction: TextInputAction.search,
-                        onChanged: (_) => _buscarPronto(),
-                        onSubmitted: (_) => _buscar(),
-                        decoration: InputDecoration(
-                          hintText: 'Palabra o "frase entre comillas"',
-                          filled: true,
-                          fillColor: Colors.white,
-                          prefixIcon: const Icon(Icons.search),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ActionChip(
-                      label: Text(_repo.translation.abbreviation),
-                      avatar: const Icon(Icons.swap_horiz, size: 18),
-                      onPressed: _cambiarVersion,
-                    ),
-                  ],
-                ),
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    FilterChip(
-                      label: const Text('Similares'),
-                      selected: _similares,
-                      onSelected: (v) {
-                        setState(() => _similares = v);
-                        _buscar();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    for (final (a, t) in const [
-                      (Alcance.toda, 'Toda'),
-                      (Alcance.antiguo, 'Antiguo T.'),
-                      (Alcance.nuevo, 'Nuevo T.'),
-                    ]) ...[
-                      ChoiceChip(
-                        label: Text(t),
-                        selected: _alcance == a,
-                        onSelected: (_) {
-                          setState(() => _alcance = a);
-                          _buscar();
-                        },
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                  ],
-                ),
-              ),
-              Expanded(
-                child: _busqueda == null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'Escribe una palabra, por ejemplo «amor», y verás '
-                            'todos los versículos donde aparece.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: playful ? 18 : 16,
-                              color: AppColors.textSecondary,
+    return AyudaAlEntrar(
+      clave: 'buscador',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Buscar en la Biblia', showHome: false),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _texto,
+                          autofocus: true,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (_) => _buscarPronto(),
+                          onSubmitted: (_) => _buscar(),
+                          decoration: InputDecoration(
+                            hintText: 'Palabra o "frase entre comillas"',
+                            filled: true,
+                            fillColor: Colors.white,
+                            prefixIcon: const Icon(Icons.search),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                         ),
-                      )
-                    : FutureBuilder<Busqueda>(
-                        future: _busqueda,
-                        builder: (context, snap) {
-                          if (snap.hasError) {
-                            Errores.anotar(
-                              snap.error!,
-                              snap.stackTrace,
-                              'buscador.buscar',
-                            );
-                            return const Center(
-                              child: Text('No se pudo buscar en esta versión.'),
-                            );
-                          }
-                          final b = snap.data;
-                          if (b == null) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-                          return _resultados(b, e);
+                      ),
+                      const SizedBox(width: 8),
+                      ActionChip(
+                        label: Text(_repo.translation.abbreviation),
+                        avatar: const Icon(Icons.swap_horiz, size: 18),
+                        onPressed: _cambiarVersion,
+                      ),
+                    ],
+                  ),
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: const Text('Similares'),
+                        selected: _similares,
+                        onSelected: (v) {
+                          setState(() => _similares = v);
+                          _buscar();
                         },
                       ),
-              ),
-            ],
+                      const SizedBox(width: 8),
+                      for (final (a, t) in const [
+                        (Alcance.toda, 'Toda'),
+                        (Alcance.antiguo, 'Antiguo T.'),
+                        (Alcance.nuevo, 'Nuevo T.'),
+                      ]) ...[
+                        ChoiceChip(
+                          label: Text(t),
+                          selected: _alcance == a,
+                          onSelected: (_) {
+                            setState(() => _alcance = a);
+                            _buscar();
+                          },
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _busqueda == null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              'Escribe una palabra, por ejemplo «amor», y verás '
+                              'todos los versículos donde aparece.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: playful ? 18 : 16,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        )
+                      : FutureBuilder<Busqueda>(
+                          future: _busqueda,
+                          builder: (context, snap) {
+                            if (snap.hasError) {
+                              Errores.anotar(
+                                snap.error!,
+                                snap.stackTrace,
+                                'buscador.buscar',
+                              );
+                              return const Center(
+                                child: Text(
+                                  'No se pudo buscar en esta versión.',
+                                ),
+                              );
+                            }
+                            final b = snap.data;
+                            if (b == null) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            return _resultados(b, e);
+                          },
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

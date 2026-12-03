@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -100,77 +102,80 @@ class _TiendaScreenState extends State<TiendaScreen> {
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Tienda', showHome: false),
-              Expanded(
-                child: FutureBuilder<List<Map<String, dynamic>>?>(
-                  future: _items,
-                  builder: (context, snap) {
-                    if (snap.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final items = snap.data;
-                    if (items == null || items.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            items == null
-                                ? 'La tienda necesita conexión.'
-                                : 'Pronto habrá accesorios a la venta.',
-                            textAlign: TextAlign.center,
-                            style: e.suave,
-                          ),
-                        ),
-                      );
-                    }
-                    return GridView.count(
-                      crossAxisCount: 2,
-                      padding: const EdgeInsets.all(16),
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.78,
-                      children: [
-                        for (final i in items)
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: e.tarjeta(),
-                            child: Column(
-                              children: [
-                                Expanded(child: GameImage('${i['imagen']}')),
-                                Text(
-                                  '${i['nombre']}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: e.nombre,
-                                ),
-                                const SizedBox(height: 6),
-                                AppButton(
-                                  label: i['tengo'] == true
-                                      ? '¡Ya es tuyo!'
-                                      : '${i['precio']} talentos',
-                                  color: PlayfulColors.yellow,
-                                  compact: true,
-                                  busy: _comprando == '${i['id']}',
-                                  onPressed:
-                                      i['tengo'] == true || _comprando != null
-                                      ? null
-                                      : () => _comprar(i),
-                                ),
-                              ],
+    return AyudaAlEntrar(
+      clave: 'tienda',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Tienda', showHome: false),
+                Expanded(
+                  child: FutureBuilder<List<Map<String, dynamic>>?>(
+                    future: _items,
+                    builder: (context, snap) {
+                      if (snap.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final items = snap.data;
+                      if (items == null || items.isEmpty) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              items == null
+                                  ? 'La tienda necesita conexión.'
+                                  : 'Pronto habrá accesorios a la venta.',
+                              textAlign: TextAlign.center,
+                              style: e.suave,
                             ),
                           ),
-                      ],
-                    );
-                  },
+                        );
+                      }
+                      return GridView.count(
+                        crossAxisCount: 2,
+                        padding: const EdgeInsets.all(16),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.78,
+                        children: [
+                          for (final i in items)
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: e.tarjeta(),
+                              child: Column(
+                                children: [
+                                  Expanded(child: GameImage('${i['imagen']}')),
+                                  Text(
+                                    '${i['nombre']}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: e.nombre,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  AppButton(
+                                    label: i['tengo'] == true
+                                        ? '¡Ya es tuyo!'
+                                        : '${i['precio']} talentos',
+                                    color: PlayfulColors.yellow,
+                                    compact: true,
+                                    busy: _comprando == '${i['id']}',
+                                    onPressed:
+                                        i['tengo'] == true || _comprando != null
+                                        ? null
+                                        : () => _comprar(i),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

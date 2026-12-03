@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_dialog.dart';
@@ -111,84 +113,88 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final mascot = widget.state.mascot;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          'Mi perfil',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Center(
-            child: PlayerAvatar(
-              characterId: mascot?.characterId ?? 'ovejita',
-              colorId: _color,
-              size: 120,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            widget.state.levelName,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          if (_editandoNombre)
-            CampoNombreJugador(
-              state: widget.state,
-              controller: _playerName,
-              decoracion: _field('Tu nombre de jugador (lo ven todos)'),
-            )
-          else
-            _NombreFijo(
-              nombre: widget.state.profile?.displayName ?? '',
-              decoracion: _field('Tu nombre de jugador (lo ven todos)'),
-              onEditar: widget.state.profile?.nombreFijo ?? true
-                  ? null
-                  : _quiereCambiarNombre,
-            ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _mascotName,
-            maxLength: 30,
-            textCapitalization: TextCapitalization.words,
+    return AyudaAlEntrar(
+      clave: 'perfil',
+      flotante: true,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(
+            'Mi perfil',
             style: TextStyle(color: AppColors.textPrimary),
-            decoration: _field(
-              mascot?.characterId == 'ovejito'
-                  ? 'Nombre de tu carnerito'
-                  : 'Nombre de tu ovejita',
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Center(
+              child: PlayerAvatar(
+                characterId: mascot?.characterId ?? 'ovejita',
+                colorId: _color,
+                size: 120,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Color de tu ícono',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+            const SizedBox(height: 8),
+            Text(
+              widget.state.levelName,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          AvatarColorPicker(
-            selected: _color,
-            onChanged: (c) => setState(() => _color = c),
-          ),
-          const SizedBox(height: 28),
-          AppButton(
-            label: 'Guardar',
-            color: PlayfulColors.green,
-            busy: _saving,
-            onPressed: _save,
-          ),
-        ],
+            const SizedBox(height: 20),
+            if (_editandoNombre)
+              CampoNombreJugador(
+                state: widget.state,
+                controller: _playerName,
+                decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+              )
+            else
+              _NombreFijo(
+                nombre: widget.state.profile?.displayName ?? '',
+                decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+                onEditar: widget.state.profile?.nombreFijo ?? true
+                    ? null
+                    : _quiereCambiarNombre,
+              ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _mascotName,
+              maxLength: 30,
+              textCapitalization: TextCapitalization.words,
+              style: TextStyle(color: AppColors.textPrimary),
+              decoration: _field(
+                mascot?.characterId == 'ovejito'
+                    ? 'Nombre de tu carnerito'
+                    : 'Nombre de tu ovejita',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Color de tu ícono',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            AvatarColorPicker(
+              selected: _color,
+              onChanged: (c) => setState(() => _color = c),
+            ),
+            const SizedBox(height: 28),
+            AppButton(
+              label: 'Guardar',
+              color: PlayfulColors.green,
+              busy: _saving,
+              onPressed: _save,
+            ),
+          ],
+        ),
       ),
     );
   }

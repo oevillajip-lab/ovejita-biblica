@@ -1,3 +1,5 @@
+import '../../core/guias/ayuda_al_entrar.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
@@ -52,98 +54,107 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
         : StoryCatalog.all
               .where((h) => StoryCatalog.isUnlocked(h, stops, done))
               .length;
-    return Scaffold(
-      body: AppBackground(
-        showHills: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              const GameTopBar(title: 'Historias'),
-              if (map != null)
-                Container(
-                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xF2FFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFF5D4037),
-                      width: 2,
+    return AyudaAlEntrar(
+      clave: 'historias',
+      child: Scaffold(
+        body: AppBackground(
+          showHills: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const GameTopBar(title: 'Historias'),
+                if (map != null)
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.map_rounded, color: Color(0xFF6D4C41)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          open < StoryCatalog.all.length
-                              ? 'Descubriste $open de ${StoryCatalog.all.length}. '
-                                    '¡Avanza en la Aventura para descubrir más!'
-                              : '¡Descubriste todas las historias!',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF3E2723),
+                    decoration: BoxDecoration(
+                      color: const Color(0xF2FFFFFF),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFF5D4037),
+                        width: 2,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.map_rounded, color: Color(0xFF6D4C41)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            open < StoryCatalog.all.length
+                                ? 'Descubriste $open de ${StoryCatalog.all.length}. '
+                                      '¡Avanza en la Aventura para descubrir más!'
+                                : '¡Descubriste todas las historias!',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF3E2723),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              Expanded(
-                child: map == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : CustomScrollView(
-                        slivers: [
-                          // Por zona, en el orden de la aventura, cada una
-                          // con su título y cuántas se descubrieron.
-                          for (final z in map.zones)
-                            if (StoryCatalog.ofZone(z.id).isNotEmpty) ...[
-                              SliverToBoxAdapter(
-                                child: _TituloZona(
-                                  nombre: z.name,
-                                  abiertas: StoryCatalog.ofZone(z.id)
-                                      .where(
-                                        (h) => StoryCatalog.isUnlocked(
+                Expanded(
+                  child: map == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : CustomScrollView(
+                          slivers: [
+                            // Por zona, en el orden de la aventura, cada una
+                            // con su título y cuántas se descubrieron.
+                            for (final z in map.zones)
+                              if (StoryCatalog.ofZone(z.id).isNotEmpty) ...[
+                                SliverToBoxAdapter(
+                                  child: _TituloZona(
+                                    nombre: z.name,
+                                    abiertas: StoryCatalog.ofZone(z.id)
+                                        .where(
+                                          (h) => StoryCatalog.isUnlocked(
+                                            h,
+                                            stops,
+                                            done,
+                                          ),
+                                        )
+                                        .length,
+                                    total: StoryCatalog.ofZone(z.id).length,
+                                  ),
+                                ),
+                                SliverPadding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    14,
+                                    0,
+                                    14,
+                                    6,
+                                  ),
+                                  sliver: SliverGrid.count(
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    childAspectRatio: 0.92,
+                                    children: [
+                                      for (final h in StoryCatalog.ofZone(z.id))
+                                        _card(
                                           h,
-                                          stops,
-                                          done,
+                                          StoryCatalog.isUnlocked(
+                                            h,
+                                            stops,
+                                            done,
+                                          ),
                                         ),
-                                      )
-                                      .length,
-                                  total: StoryCatalog.ofZone(z.id).length,
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SliverPadding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  14,
-                                  0,
-                                  14,
-                                  6,
-                                ),
-                                sliver: SliverGrid.count(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
-                                  childAspectRatio: 0.92,
-                                  children: [
-                                    for (final h in StoryCatalog.ofZone(z.id))
-                                      _card(
-                                        h,
-                                        StoryCatalog.isUnlocked(h, stops, done),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                        ],
-                      ),
-              ),
-            ],
+                              ],
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 16),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
