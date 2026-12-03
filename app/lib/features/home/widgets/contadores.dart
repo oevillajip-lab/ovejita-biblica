@@ -1,4 +1,4 @@
-// Inicio: nivel, espigas, talentos, lamparitas y globito de cantidad.
+// Inicio: nivel, espigas, talentos y lamparitas.
 part of '../home_screen.dart';
 
 /// Nivel con su nombre ("Peregrino"), los Pasos y la barrita al próximo nivel.
