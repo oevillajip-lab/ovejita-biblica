@@ -214,8 +214,9 @@ extension _RebanoVistas on _RebanoScreenState {
                     await Clipboard.setData(
                       ClipboardData(text: '#${r.codigo}'),
                     );
-                    if (mounted)
+                    if (mounted) {
                       showGameToast(context, 'Código copiado: #${r.codigo}');
+                    }
                   },
                 ),
               ],
