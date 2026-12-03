@@ -78,7 +78,16 @@
   "pedido": "¡Corre y junta espigas!",
   "fondos": [
    "eden",
+   "eden",
+   "diluvio",
    "desierto",
+   "egipto",
+   "desierto",
+   "desierto",
+   "desierto",
+   "galilea",
+   "galilea",
+   "galilea",
    "galilea"
   ],
   "obstaculos": [

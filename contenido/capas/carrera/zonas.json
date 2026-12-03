@@ -1,0 +1,17 @@
+{
+ "_ayuda": "Qué fondo de carrera usa cada zona (0 no se usa). Se usa el primero de la lista que ya exista; los demás son respaldo mientras falte el propio.",
+ "zonas": {
+  "0": ["eden"],
+  "1": ["eden"],
+  "2": ["diluvio", "eden"],
+  "3": ["abraham", "desierto"],
+  "4": ["egipto", "desierto"],
+  "5": ["sinai", "desierto"],
+  "6": ["desierto"],
+  "7": ["jerico", "desierto"],
+  "8": ["david", "galilea"],
+  "9": ["belen", "galilea"],
+  "10": ["galilea"],
+  "11": ["pascua", "galilea"]
+ }
+}

@@ -9,7 +9,14 @@ detrás y se repite. Cada fondo se arma con 3 capas apiladas: **cielo**
 imagen de **1536×1024** con dos franjas iguales de 1536×512, una arriba y otra
 abajo. Así cada franja sale grande y no hay que recortar nada a mano.
 
-**Dónde se sube:** en esta carpeta, con el nombre exacto de la tabla. Al
+**Forma más simple (la que se usa):** una carpeta por escena con
+`cielo.png`, `fondo.png` y `base.png` (ej.: `diluvio/`). Cada capa puede ser
+una franja larga de cualquier tamaño; la base puede ser un tramo corto, que se
+repite. Si todavía no hay base propia, sirve una de
+`assets/juegos/viaje/base-*.png`. Qué fondo sale en cada zona se elige en
+`zonas.json` (con respaldo mientras falte el propio).
+
+**Dónde se sube (forma de a dos escenas):** en esta carpeta, con el nombre exacto de la tabla. Al
 subir, la tarea Contenido parte cada imagen por la mitad, apila las tres
 capas, guarda el fondo en `assets/juegos/fondos/carrera-<escena>.png` y lo suma
 a `juegos.json`. Todo sin compilar.
