@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -14,6 +16,9 @@ import 'estudio_biblia.dart';
 import 'marca.dart';
 import 'versiculo_vista.dart';
 import 'grupo_estudio.dart';
+import 'buscar_estudio.dart';
+import '../buscador/buscador_biblia.dart';
+import '../buscador/texto_resaltado.dart';
 import '../../../core/guias/ayuda_al_entrar.dart';
 
 /// Qué se ve en «Mi estudio».
@@ -52,8 +57,39 @@ class _EstudioScreenState extends State<EstudioScreen> {
   /// Filtro por color; null = todos los colores.
   String? _filtro;
 
-  /// Buscador: por libro, «Juan 3» o lo escrito en la nota.
+  /// Buscador: palabras del versículo, la nota o la cita («Juan 3:16»).
   final _buscar = TextEditingController();
+
+  /// Texto de cada versículo marcado en la versión elegida (para buscar).
+  Map<String, String> _textos = const {};
+
+  /// De qué versión y qué marcas son los [_textos] cargados.
+  String? _textosDe;
+
+  Map<String, List<String>> _sinonimos = const {};
+
+  /// Palabras encontradas, para marcarlas en las tarjetas.
+  final Set<String> _resaltar = {};
+
+  @override
+  void initState() {
+    super.initState();
+    BuscadorBiblia.sinonimos().then((s) {
+      if (mounted) setState(() => _sinonimos = s);
+    });
+  }
+
+  /// Carga el texto de los versículos marcados (un capítulo a la vez, del
+  /// teléfono). Las marcas de capítulo entero buscan en todo el capítulo.
+  Future<void> _cargarTextos(List<MarcaBiblia> marcas) async {
+    final repo = widget.repository;
+    final clave =
+        '${repo.translation.id}|${[for (final m in marcas) m.clave].join(',')}';
+    if (_textosDe == clave) return;
+    _textosDe = clave;
+    final textos = await BuscarEstudio.textos(repo, marcas);
+    if (mounted && _textosDe == clave) setState(() => _textos = textos);
+  }
 
   @override
   void dispose() {
@@ -65,15 +101,26 @@ class _EstudioScreenState extends State<EstudioScreen> {
   List<MarcaBiblia> _ordenar(List<MarcaBiblia> todas, List<BibleBook> libros) {
     final pos = {for (final (i, b) in libros.indexed) b.id: i};
     final nombres = {for (final b in libros) b.id: b.name};
-    final q = _sinTildes(_buscar.text.trim());
+    final consulta = BuscarEstudio.consulta(_buscar.text);
+    _resaltar.clear();
+    if (consulta.isNotEmpty) unawaited(_cargarTextos(todas));
     final lista = [
       for (final m in todas)
         if (_orden.incluye(m) &&
             (_filtro == null || m.color == _filtro) &&
-            (q.isEmpty ||
-                _sinTildes(
-                  '${nombres[m.libro] ?? m.libro} ${m.capitulo} ${m.nota}',
-                ).contains(q)))
+            (consulta.isEmpty ||
+                BuscarEstudio.coincide(
+                  consulta,
+                  BuscarEstudio.palabrasDe(
+                    libro: nombres[m.libro] ?? m.libro,
+                    capitulo: m.capitulo,
+                    versiculo: m.versiculo,
+                    texto: _textos[m.clave] ?? '',
+                    nota: m.nota,
+                  ),
+                  sinonimos: _sinonimos,
+                  resaltar: _resaltar,
+                )))
           m,
     ];
     lista.sort((a, b) {
@@ -83,15 +130,6 @@ class _EstudioScreenState extends State<EstudioScreen> {
       return c != 0 ? c : a.versiculo.compareTo(b.versiculo);
     });
     return lista;
-  }
-
-  static String _sinTildes(String s) {
-    const de = 'áéíóúüñ';
-    const a = 'aeiouun';
-    return [
-      for (final ch in s.toLowerCase().split(''))
-        de.contains(ch) ? a[de.indexOf(ch)] : ch,
-    ].join();
   }
 
   Future<void> _abrir(MarcaBiblia m, BibleBook libro) =>
@@ -156,7 +194,8 @@ class _EstudioScreenState extends State<EstudioScreen> {
                                 controller: _buscar,
                                 onChanged: (_) => setState(() {}),
                                 decoration: InputDecoration(
-                                  hintText: 'Buscar en mi estudio',
+                                  hintText:
+                                      'Buscar palabras, notas o «Juan 3:16»',
                                   prefixIcon: const Icon(Icons.search),
                                   filled: true,
                                   fillColor: Colors.white,
@@ -191,6 +230,7 @@ class _EstudioScreenState extends State<EstudioScreen> {
                                     hijos: [
                                       for (final m in g.marcas)
                                         _Tarjeta(
+                                          resaltar: _resaltar,
                                           marca: m,
                                           libro: libro,
                                           repository: widget.repository,
@@ -313,6 +353,7 @@ class _Tarjeta extends StatelessWidget {
     required this.repository,
     required this.e,
     required this.onTap,
+    this.resaltar = const {},
   });
 
   final MarcaBiblia marca;
@@ -320,6 +361,9 @@ class _Tarjeta extends StatelessWidget {
   final BibleRepository repository;
   final EstiloBiblia e;
   final VoidCallback onTap;
+
+  /// Palabras buscadas que se marcan en el texto (vacío: sin búsqueda).
+  final Set<String> resaltar;
 
   String get _referencia => marca.esCapitulo
       ? '${libro.name} ${marca.capitulo} · capítulo'
@@ -387,11 +431,11 @@ class _Tarjeta extends StatelessWidget {
                                 vertical: 2,
                               ),
                               color: color?.fondo,
-                              child: Text(
-                                t,
-                                maxLines: 4,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                              child: TextoResaltado(
+                                texto: t,
+                                palabras: resaltar,
+                                resalte: e.acento.withValues(alpha: 0.3),
+                                estilo: TextStyle(
                                   fontSize: 15,
                                   height: 1.4,
                                   color: AppColors.textPrimary,
