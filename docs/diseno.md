@@ -44,8 +44,22 @@ Piezas (en `app/lib/core/ui/disposicion/`):
 | `AjustarAlto` | Achica su contenido entero si no entra (preguntas largas). |
 | `BarraAbajo` | La barra fija, con numeritos y el botón del medio levantado. |
 | `DisenoDatos` | Lee `assets/diseno/diseno.json` del servidor. |
+| `FilaBotones` | Botones iguales en fila (ícono arriba, título abajo), llenan el ancho. |
 
-Y `features/mascot/ovejita_paseando.dart` para rellenar.
+Y en `features/mascot/`: `OvejitaPaseando` para rellenar un lugar y
+`ListaConOvejita`, una lista que si queda corta pone la ovejita en el
+hueco de abajo (Ajustes, Información, Guía).
+
+## Cómo quedó cada pantalla
+
+- **Inicio:** ovejita al centro con sus botones, Panza y barra de abajo.
+- **¡Jugar!:** modos arriba (se achican), minijuegos llenan el resto.
+- **Biblia:** seguir leyendo, fila Mi estudio / Buscar / Planes / Versión,
+  progreso, Antiguo/Nuevo y los libros en tres columnas con su barrita.
+- **Rebaño:** tarjeta del rebaño, fila Mensajes / Invitar / Código / Salir
+  y pestañas Retos / Miembros.
+- **Trivia:** pregunta y opciones se achican; «Siguiente» fijo abajo.
+- **Ajustes, Información, Guía:** listas sin huecos (`ListaConOvejita`).
 
 ## Qué se cambia sin compilar
 

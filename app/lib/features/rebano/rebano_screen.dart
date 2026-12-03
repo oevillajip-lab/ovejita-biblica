@@ -30,6 +30,8 @@ import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/ui/diseno.dart';
+import '../../core/ui/disposicion/fila_botones.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
@@ -74,6 +76,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   /// Mensajes del rebaño sin leer (el numerito del sobre).
   int _sinLeer = 0;
+
+  /// Pestaña de abajo: miembros (true) o retos (false).
+  bool _verMiembros = false;
 
   /// Con quién hay un desafío abierto o recién jugado (botón apagado).
   Map<String, EstadoDesafio> _desafiosCon = const {};
@@ -145,6 +150,28 @@ class _RebanoScreenState extends State<RebanoScreen> {
                         }
                         final (datos, guardada) = d;
                         final rebano = datos.rebano;
+                        if (rebano != null) {
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (guardada)
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom: 8),
+                                    child: CopiaGuardadaAviso(
+                                      texto:
+                                          'Sin conexión: ves la última copia '
+                                          'de tu rebaño.',
+                                    ),
+                                  ),
+                                Expanded(
+                                  child: _conRebano(datos, rebano, guardada),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
                         return RefreshIndicator(
                           onRefresh: _recargar,
                           child: ListView(
@@ -159,10 +186,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
                                         'rebaño.',
                                   ),
                                 ),
-                              if (rebano == null)
-                                ..._sinRebano(datos, guardada)
-                              else
-                                ..._conRebano(datos, rebano, guardada),
+                              ..._sinRebano(datos, guardada),
                             ],
                           ),
                         );

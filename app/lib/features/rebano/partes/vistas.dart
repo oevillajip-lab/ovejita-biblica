@@ -80,209 +80,246 @@ extension _RebanoVistas on _RebanoScreenState {
     ];
   }
 
-  List<Widget> _conRebano(DatosRebano d, Rebano r, bool guardada) {
+  Widget _conRebano(DatosRebano d, Rebano r, bool guardada) {
     final e = EstiloDesafio.de(context);
     final rango = d.rangos.de(r.rango);
     final siguiente = d.rangos.siguiente(r.rango);
     final lleno = r.miembros.length >= d.maxMiembros;
-    return [
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: e.tarjeta(destacar: true),
-        child: Row(
-          children: [
-            EmblemaRebano(rango: rango, size: 84),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          r.nombre,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: e.nombre,
-                        ),
-                      ),
-                      if (!guardada)
-                        SobreBoton(
-                          cuenta: _sinLeer,
-                          onTap: _mensajes,
-                          size: 44,
-                        ),
-                    ],
+    // Todo en una pantalla (docs/diseno.md): arriba el rebaño y sus
+    // botones; abajo, en pestañas, los retos o los miembros (se mueven solo
+    // dentro de su recuadro).
+    final verMiembros = _verMiembros || guardada;
+    final contenido = verMiembros
+        ? <Widget>[
+            if (r.solicitudes.isNotEmpty && !guardada) ...[
+              _titulo('Quieren entrar'),
+              for (final s in r.solicitudes)
+                _Tarjeta(
+                  destacar: true,
+                  izquierda: PlayerAvatar(
+                    characterId: s.personaje,
+                    colorId: s.color,
+                    size: 44,
                   ),
-                  Row(
-                    children: [
-                      PerlaCuenta(r.perlas, size: 30, color: e.texto),
-                      if (r.puesto case final puesto?) ...[
-                        const SizedBox(width: 10),
-                        Text('Puesto $puesto', style: e.suave),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: d.rangos.progreso(r.rango, r.perlas),
-                      minHeight: 10,
-                      backgroundColor: AppColors.apagado,
-                      color: e.acento,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    siguiente == null
-                        ? '¡El rango más alto!'
-                        : 'Faltan ${siguiente.desde - r.perlas} perlas para '
-                              '${siguiente.nombre}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: e.texto,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      // Semillas, reto del día y reto de lectura (necesitan conexión).
-      if (!guardada) const RetoSeccion(),
-      if (!guardada) const CompetenciaTarjeta(),
-      const SizedBox(height: 10),
-      _Tarjeta(
-        titulo: '#${r.codigo}',
-        detalle: 'Código del rebaño: pásalo para que entren',
-        accion: _boton('Copiar', PlayfulColors.blue, () async {
-          await Clipboard.setData(ClipboardData(text: '#${r.codigo}'));
-          if (mounted) showGameToast(context, 'Código copiado: #${r.codigo}');
-        }),
-      ),
-      if (!guardada && !lleno) ...[
-        const SizedBox(height: 4),
-        AppButton(
-          label: 'Invitar amigos',
-          color: PlayfulColors.green,
-          onPressed: _invitar,
-        ),
-      ],
-      if (r.solicitudes.isNotEmpty && !guardada) ...[
-        _titulo('Quieren entrar'),
-        for (final s in r.solicitudes)
-          _Tarjeta(
-            destacar: true,
-            izquierda: PlayerAvatar(
-              characterId: s.personaje,
-              colorId: s.color,
-              size: 44,
-            ),
-            titulo: s.nombre,
-            detalle: '',
-            extra: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Insignia(Liga.dePerlas(s.perlas), size: 24),
-                const SizedBox(width: 6),
-                PerlaCuenta(s.perlas, size: 18, color: e.texto),
-              ],
-            ),
-            accion: lleno
-                ? null
-                : Column(
+                  titulo: s.nombre,
+                  detalle: '',
+                  extra: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _boton(
-                        'Aceptar',
-                        PlayfulColors.green,
-                        () => _responderPedido(s, true),
-                      ),
-                      const SizedBox(height: 6),
-                      _boton(
-                        'Rechazar',
-                        PlayfulColors.red,
-                        () => _responderPedido(s, false),
-                      ),
+                      Insignia(Liga.dePerlas(s.perlas), size: 24),
+                      const SizedBox(width: 6),
+                      PerlaCuenta(s.perlas, size: 18, color: e.texto),
                     ],
                   ),
-          ),
-      ],
-      _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
-      for (final (i, m) in r.miembros.indexed)
-        _Tarjeta(
-          destacar: m.esYo,
-          izquierda: Row(
-            mainAxisSize: MainAxisSize.min,
+                  accion: lleno
+                      ? null
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _boton(
+                              'Aceptar',
+                              PlayfulColors.green,
+                              () => _responderPedido(s, true),
+                            ),
+                            const SizedBox(height: 6),
+                            _boton(
+                              'Rechazar',
+                              PlayfulColors.red,
+                              () => _responderPedido(s, false),
+                            ),
+                          ],
+                        ),
+                ),
+            ],
+            _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
+            for (final (i, m) in r.miembros.indexed)
+              _Tarjeta(
+                destacar: m.esYo,
+                izquierda: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: SceneText('${i + 1}', fontSize: 18),
+                    ),
+                    GestureDetector(
+                      onTap: () => _perfil(r, m),
+                      child: PlayerAvatar(
+                        characterId: m.personaje,
+                        colorId: m.color,
+                        size: 44,
+                      ),
+                    ),
+                  ],
+                ),
+                titulo: m.esYo ? '${m.nombre} (tú)' : m.nombre,
+                detalle: [
+                  if (m.esDueno) 'Pastor',
+                  if (m.online) 'En línea',
+                ].join(' · '),
+                extra: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Insignia(Liga.dePerlas(m.perlasLiga), size: 24),
+                    const SizedBox(width: 6),
+                    PerlaCuenta(m.perlas, size: 20, color: e.texto),
+                  ],
+                ),
+                accion: guardada || m.esYo
+                    ? null
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_desafiosCon[m.pid]?.revancha case final juego?)
+                            BotonRevancha(
+                              hasta: _desafiosCon[m.pid]?.libre,
+                              onTap: () => _revancha(m, juego),
+                              ancho: 110,
+                            )
+                          else
+                            _boton(
+                              _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
+                              PlayfulColors.orange,
+                              _desafiosCon.containsKey(m.pid)
+                                  ? null
+                                  : () => _desafiar(m),
+                            ),
+                          if (r.soyDueno) ...[
+                            const SizedBox(height: 6),
+                            _boton(
+                              'Opciones',
+                              PlayfulColors.purple,
+                              () => _opciones(m),
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
+          ]
+        : <Widget>[const RetoSeccion(), const CompetenciaTarjeta()];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: e.tarjeta(destacar: true),
+          child: Row(
             children: [
-              SizedBox(width: 28, child: SceneText('${i + 1}', fontSize: 18)),
-              GestureDetector(
-                onTap: () => _perfil(r, m),
-                child: PlayerAvatar(
-                  characterId: m.personaje,
-                  colorId: m.color,
-                  size: 44,
+              EmblemaRebano(rango: rango, size: 64),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            r.nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: e.nombre,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        PerlaCuenta(r.perlas, size: 30, color: e.texto),
+                        if (r.puesto case final puesto?) ...[
+                          const SizedBox(width: 10),
+                          Text('Puesto $puesto', style: e.suave),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: d.rangos.progreso(r.rango, r.perlas),
+                        minHeight: 10,
+                        backgroundColor: AppColors.apagado,
+                        color: e.acento,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      siguiente == null
+                          ? '¡El rango más alto!'
+                          : 'Faltan ${siguiente.desde - r.perlas} perlas para '
+                                '${siguiente.nombre}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: e.texto,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          titulo: m.esYo ? '${m.nombre} (tú)' : m.nombre,
-          detalle: [
-            if (m.esDueno) 'Pastor',
-            if (m.online) 'En línea',
-          ].join(' · '),
-          extra: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Insignia(Liga.dePerlas(m.perlasLiga), size: 24),
-              const SizedBox(width: 6),
-              PerlaCuenta(m.perlas, size: 20, color: e.texto),
-            ],
-          ),
-          accion: guardada || m.esYo
-              ? null
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_desafiosCon[m.pid]?.revancha case final juego?)
-                      BotonRevancha(
-                        hasta: _desafiosCon[m.pid]?.libre,
-                        onTap: () => _revancha(m, juego),
-                        ancho: 110,
-                      )
-                    else
-                      _boton(
-                        _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
-                        PlayfulColors.orange,
-                        _desafiosCon.containsKey(m.pid)
-                            ? null
-                            : () => _desafiar(m),
-                      ),
-                    if (r.soyDueno) ...[
-                      const SizedBox(height: 6),
-                      _boton(
-                        'Opciones',
-                        PlayfulColors.purple,
-                        () => _opciones(m),
-                      ),
-                    ],
-                  ],
-                ),
         ),
-      if (!guardada) ...[
-        const SizedBox(height: 14),
-        AppButton(
-          label: 'Salir del rebaño',
-          color: PlayfulColors.red,
-          compact: true,
-          onPressed: () => _salir(r),
+        const SizedBox(height: 10),
+        FilaBotones(
+          alto: 70,
+          botones: [
+            if (!guardada)
+              BotonFila(
+                titulo: 'Mensajes',
+                icono: Icons.mail_rounded,
+                color: PlayfulColors.blue,
+                globo: _sinLeer,
+                alTocar: _mensajes,
+              ),
+            if (!guardada && !lleno)
+              BotonFila(
+                titulo: 'Invitar',
+                icono: Icons.person_add_alt_1_rounded,
+                color: PlayfulColors.green,
+                alTocar: _invitar,
+              ),
+            BotonFila(
+              titulo: '#${r.codigo}',
+              icono: Icons.copy_rounded,
+              color: PlayfulColors.purple,
+              alTocar: () async {
+                await Clipboard.setData(ClipboardData(text: '#${r.codigo}'));
+                if (mounted) {
+                  showGameToast(context, 'Código copiado: #${r.codigo}');
+                }
+              },
+            ),
+            if (!guardada)
+              BotonFila(
+                titulo: 'Salir',
+                icono: Icons.logout_rounded,
+                color: PlayfulColors.red,
+                alTocar: () => _salir(r),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (!guardada)
+          _Pestanas(
+            izquierda: 'Retos',
+            derecha: 'Miembros ${r.miembros.length}/${d.maxMiembros}',
+            globoDerecha: r.solicitudes.length,
+            derechaElegida: verMiembros,
+            onCambio: (v) => _redibujar(() => _verMiembros = v),
+          ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _recargar,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 16),
+              children: contenido,
+            ),
+          ),
         ),
       ],
-    ];
+    );
   }
 
   Widget _titulo(String texto) {
@@ -307,4 +344,78 @@ extension _RebanoVistas on _RebanoScreenState {
       onPressed: onTap,
     ),
   );
+}
+
+/// Dos pestañas: la elegida en color, la otra blanca.
+class _Pestanas extends StatelessWidget {
+  const _Pestanas({
+    required this.izquierda,
+    required this.derecha,
+    required this.derechaElegida,
+    required this.onCambio,
+    this.globoDerecha = 0,
+  });
+
+  final String izquierda;
+  final String derecha;
+  final bool derechaElegida;
+  final ValueChanged<bool> onCambio;
+  final int globoDerecha;
+
+  @override
+  Widget build(BuildContext context) {
+    final playful = AppStyleData.of(context).isPlayful;
+    Widget pestana(String texto, bool valor, int globo) {
+      final elegida = derechaElegida == valor;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => onCambio(valor),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: elegida
+                  ? (playful ? PlayfulColors.blue : AppColors.gold)
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: TextoUnaLinea(
+                    texto,
+                    estilo: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: elegida ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (globo > 0) ...[const SizedBox(width: 6), Globo(globo)],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: playful ? 2.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          pestana(izquierda, false, 0),
+          pestana(derecha, true, globoDerecha),
+        ],
+      ),
+    );
+  }
 }

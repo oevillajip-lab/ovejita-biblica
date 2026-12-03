@@ -21,6 +21,7 @@ import 'widgets/sobre_el_juego.dart';
 import 'padres_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
+import '../mascot/lista_con_ovejita.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -252,7 +253,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(title: const Text('Ajustes')),
       body: AbsorbPointer(
         absorbing: _busy,
-        child: ListView(
+        // Si la lista es más corta que la pantalla, abajo pasea la ovejita
+        // (sin huecos vacíos: docs/diseno.md).
+        child: ListaConOvejita(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             ListTile(
