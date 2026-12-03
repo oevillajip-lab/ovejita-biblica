@@ -45,8 +45,11 @@ select pg_temp.debe(not (public.plan_revisar('marcos')->>'ok')::boolean, 'el pre
 -- Padres: límite de minutos.
 select pg_temp.debe((public.padres_limite(null, 10)->>'ok')::boolean, 'sin PIN creado, se puede poner el límite');
 reset role;
+-- La partida empieza ahora (siempre "hoy", a cualquier hora en que corra la
+-- prueba; una que empezó hace media hora cae en el día anterior pasada la
+-- medianoche) y dura 20 minutos: más que el límite de 10.
 insert into public.plays (user_id, slot, kind, started_at, finished_at)
-  values (:'caro', 'adultos', 'minijuego', now() - interval '30 minutes', now() - interval '10 minutes');
+  values (:'caro', 'adultos', 'minijuego', now(), now() + interval '20 minutes');
 select pg_temp.como(:'caro');
 select pg_temp.debe(public.start_play('minijuego')->>'reason' = 'limite_tiempo', 'pasado el límite, no empieza');
 select pg_temp.debe((public.padres_resumen(null)->>'ok')::boolean, 'el resumen para padres');
