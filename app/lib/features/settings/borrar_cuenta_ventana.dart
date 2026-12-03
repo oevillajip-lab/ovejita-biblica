@@ -91,7 +91,7 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               Text(
                 '$nombre se va a despedir para siempre. También se borra:',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   height: 1.35,
                   color: AppColors.textPrimary,
@@ -108,7 +108,7 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
                   child: Text(
                     '• $linea',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,

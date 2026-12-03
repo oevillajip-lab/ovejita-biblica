@@ -73,7 +73,7 @@ extension _RebanoAcciones on _RebanoScreenState {
       boton: 'Crear rebaño',
       largo: 24,
       aviso:
-          'Elígelo bien: el nombre del rebaño no se puede cambiar después. '
+          'Elegilo bien: el nombre del rebaño no se puede cambiar después. '
           'El código para invitar lo crea el juego y es único.',
     );
     if (nombre == null || !mounted) return;
@@ -151,7 +151,7 @@ extension _RebanoAcciones on _RebanoScreenState {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             children: [
-              const Text(
+              Text(
                 'Invitar a un amigo',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -161,7 +161,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'A los demás jugadores les puedes pasar el código del rebaño.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
@@ -199,7 +199,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                               ),
                             ),
                             if (invitados.contains(a['pid']))
-                              const Text(
+                              Text(
                                 'Invitación pendiente',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -299,7 +299,7 @@ extension _RebanoAcciones on _RebanoScreenState {
             children: [
               TextoUnaLinea(
                 r.nombre,
-                estilo: const TextStyle(
+                estilo: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -355,7 +355,7 @@ extension _RebanoAcciones on _RebanoScreenState {
       title: '¿Eliminar «${r.nombre}»?',
       message:
           'El rebaño, su nombre y sus semillas se borran para siempre. Tus '
-          'perlas te las quedas.',
+          'perlas te las quedás.',
       confirmLabel: 'Eliminar',
       cancelLabel: 'Volver',
       confirmColor: PlayfulColors.red,
@@ -371,7 +371,7 @@ extension _RebanoAcciones on _RebanoScreenState {
       message: ultimo
           ? 'Eres el último del rebaño: si sales, el rebaño se borra.'
           : 'Las semillas que sembraste se quedan en el rebaño: fueron tu '
-                'aporte y ya no son tuyas. Tus perlas sí te las llevas, y se '
+                'aporte y ya no son tuyas. Tus perlas sí te las llevás, y se '
                 'le descuentan al rebaño.'
                 '${r.soyDueno ? ' El mando pasa al miembro más antiguo.' : ''}',
       confirmLabel: 'Salir',
@@ -398,7 +398,7 @@ extension _RebanoAcciones on _RebanoScreenState {
               Text(
                 m.nombre,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,

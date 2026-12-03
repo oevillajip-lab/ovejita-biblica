@@ -3,23 +3,112 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../sound/voz.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 
-/// Botón 🔊: la ovejita lee [texto] en voz alta.
-class BotonLeer extends StatelessWidget {
+/// Parlante: la ovejita lee [texto] en voz alta. Al aparecer late un par de
+/// veces para que se vea que se puede tocar. Mientras lee, se vuelve
+/// «parar». Si el texto cambia o el botón desaparece (se eligió una
+/// opción, se pasó al siguiente), se calla.
+class BotonLeer extends StatefulWidget {
   const BotonLeer({super.key, required this.texto, this.tamano = 26});
 
   final String texto;
   final double tamano;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Leer en voz alta',
-    onPressed: () => unawaited(Voz.instancia.leer(texto)),
-    icon: Icon(
-      Icons.volume_up_rounded,
-      size: tamano,
-      color: PlayfulColors.blue,
-    ),
+  State<BotonLeer> createState() => _BotonLeerState();
+}
+
+class _BotonLeerState extends State<BotonLeer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _latido = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
   );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_latir());
+  }
+
+  /// Tres latidos al aparecer (no todo el tiempo: molestaría).
+  Future<void> _latir() async {
+    for (var i = 0; i < 3 && mounted; i++) {
+      await _latido.forward(from: 0);
+    }
+  }
+
+  @override
+  void didUpdateWidget(BotonLeer old) {
+    super.didUpdateWidget(old);
+    if (old.texto != widget.texto) {
+      Voz.instancia.callarSiEs(this);
+      unawaited(_latir());
+    }
+  }
+
+  @override
+  void dispose() {
+    Voz.instancia.callarSiEs(this);
+    _latido.dispose();
+    super.dispose();
+  }
+
+  void _tocar() {
+    final voz = Voz.instancia;
+    if (voz.hablando.value == this) {
+      unawaited(voz.callar());
+    } else {
+      unawaited(voz.leer(widget.texto, duenio: this));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppStyleData.of(context).isPlayful
+        ? PlayfulColors.blue
+        : AppColors.gold;
+    return ValueListenableBuilder(
+      valueListenable: Voz.instancia.hablando,
+      builder: (context, quien, _) {
+        final leyendo = quien == this;
+        return AnimatedBuilder(
+          animation: _latido,
+          builder: (context, child) {
+            final t = _latido.value;
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                // El anillo que se agranda y se apaga: «tócame».
+                if (!leyendo && _latido.isAnimating)
+                  Container(
+                    width: widget.tamano * (1.2 + t),
+                    height: widget.tamano * (1.2 + t),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: color.withValues(alpha: 1 - t),
+                        width: 2.5,
+                      ),
+                    ),
+                  ),
+                child!,
+              ],
+            );
+          },
+          child: IconButton(
+            tooltip: leyendo ? 'Parar' : 'Escuchar',
+            onPressed: _tocar,
+            icon: Icon(
+              leyendo ? Icons.stop_circle_rounded : Icons.volume_up_rounded,
+              size: widget.tamano,
+              color: leyendo ? PlayfulColors.red : color,
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

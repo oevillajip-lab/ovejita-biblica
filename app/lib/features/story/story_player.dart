@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,11 +11,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/resources/recursos.dart';
-import '../../core/ui/boton_leer.dart';
+import '../../core/sound/voz.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
-/// aparecen con un saltito y hablan con un globito. Avanza tocando o solo,
-/// después de unos segundos.
+/// aparecen con un saltito y hablan con un globito. La ovejita la va
+/// narrando sola (se apaga con el parlante del globito) y pasa al siguiente
+/// momento cuando termina de leer; también avanza tocando.
 class StoryPlayer extends StatefulWidget {
   const StoryPlayer({
     super.key,
@@ -45,10 +47,15 @@ class _StoryPlayerState extends State<StoryPlayer> {
 
   List<Momento> get _m => widget.historia.momentos;
 
+  /// Quién narra (para callar solo lo de esta historia).
+  final _narrador = Object();
+
   @override
   void initState() {
     super.initState();
+    Voz.instancia.narrar.addListener(_narrarCambio);
     _arm();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _narrar());
   }
 
   void _arm() {
@@ -58,11 +65,40 @@ class _StoryPlayerState extends State<StoryPlayer> {
     _min = Timer(Duration(seconds: widget.minSeconds), () {
       if (mounted) setState(() => _canNext = true);
     });
-    _auto = Timer(Duration(seconds: widget.autoSeconds), _next);
+    // Narrando, el momento dura lo que tarda en leerse (pasa al terminar);
+    // este tiempo queda por si la voz del teléfono no avisa.
+    final palabras = _m[_i].texto.split(RegExp(r'\s+')).length;
+    final segundos = Voz.instancia.narrar.value
+        ? math.max(widget.autoSeconds, (palabras * 0.6).ceil() + 4)
+        : widget.autoSeconds;
+    _auto = Timer(Duration(seconds: segundos), _next);
+  }
+
+  /// Lee el momento actual y, si lo leyó entero, pasa al siguiente.
+  void _narrar() {
+    if (!mounted || !Voz.instancia.narrar.value) return;
+    final i = _i;
+    Voz.instancia.leer(_m[i].texto, duenio: _narrador).then((entero) {
+      if (!entero || !mounted || _i != i) return;
+      _auto?.cancel();
+      _auto = Timer(const Duration(milliseconds: 1200), _next);
+    });
+  }
+
+  /// Se prendió o apagó la narración desde el parlante.
+  void _narrarCambio() {
+    if (!mounted) return;
+    setState(_arm);
+    if (Voz.instancia.narrar.value) {
+      _narrar();
+    } else {
+      Voz.instancia.callarSiEs(_narrador);
+    }
   }
 
   void _next() {
     if (!mounted) return;
+    Voz.instancia.callarSiEs(_narrador);
     if (_i >= _m.length - 1) {
       _min?.cancel();
       _auto?.cancel();
@@ -73,10 +109,13 @@ class _StoryPlayerState extends State<StoryPlayer> {
       _i++;
       _arm();
     });
+    _narrar();
   }
 
   @override
   void dispose() {
+    Voz.instancia.narrar.removeListener(_narrarCambio);
+    Voz.instancia.callarSiEs(_narrador);
     _min?.cancel();
     _auto?.cancel();
     super.dispose();
@@ -250,7 +289,7 @@ class _StoryPlayerState extends State<StoryPlayer> {
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
                       opacity: _canNext ? 1 : 0.3,
-                      child: const Icon(
+                      child: Icon(
                         Icons.touch_app_rounded,
                         color: AppColors.textPrimary,
                       ),
@@ -307,13 +346,14 @@ class _Bubble extends StatelessWidget {
                 )
               else
                 const Spacer(),
-              // La ovejita lee en voz alta (para los que todavía no leen).
-              BotonLeer(texto: text, tamano: 24),
+              // La ovejita narra sola; el parlante la calla o la vuelve a
+              // prender (queda guardado).
+              const _BotonNarrar(),
             ],
           ),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 19,
               height: 1.3,
               fontWeight: FontWeight.w700,
@@ -348,4 +388,23 @@ class _PopIn extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Parlante de las historias: prendido narra solo; tachado, en silencio.
+class _BotonNarrar extends StatelessWidget {
+  const _BotonNarrar();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Voz.instancia.narrar,
+    builder: (context, narrando, _) => IconButton(
+      tooltip: narrando ? 'Silenciar la narración' : 'Narrar la historia',
+      onPressed: () => unawaited(Voz.instancia.cambiarNarrar(!narrando)),
+      icon: Icon(
+        narrando ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+        size: 26,
+        color: narrando ? PlayfulColors.blue : PlayfulColors.red,
+      ),
+    ),
+  );
 }

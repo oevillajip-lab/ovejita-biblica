@@ -268,7 +268,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                   Expanded(
                                     child: Text(
                                       _titulo,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.w900,
                                         color: AppColors.textPrimary,
@@ -280,7 +280,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                               ),
                             ),
                             if (_todosLeidos)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 18),
                                 child: Text(
                                   '¡Ya leíste toda la Biblia! Este es uno para '
@@ -308,7 +308,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                           children: [
                                             TextSpan(
                                               text: '${v.number} ',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w800,
                                                 color: AppColors.gold,
@@ -317,7 +317,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                             TextSpan(text: v.text),
                                           ],
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 18,
                                           height: 1.45,
                                           color: AppColors.textPrimary,
@@ -378,7 +378,7 @@ class _Reloj extends StatelessWidget {
               ? const Icon(Icons.check_rounded, color: AppColors.success)
               : Text(
                   '$faltan',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: AppColors.textPrimary,

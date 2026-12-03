@@ -236,7 +236,7 @@ class _MissionCard extends StatelessWidget {
                 ),
                 Text(
                   '${m.progress}/${m.goal}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
@@ -265,7 +265,7 @@ class _MissionCard extends StatelessWidget {
                   ),
                 ),
                 if (m.claimed)
-                  const Text(
+                  Text(
                     '¡Cobrada!',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,

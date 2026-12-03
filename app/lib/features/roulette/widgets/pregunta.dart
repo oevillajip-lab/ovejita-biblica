@@ -170,7 +170,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                       ),
                       child: Text(
                         q.question,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.w700,
                           height: 1.3,
@@ -224,7 +224,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                               const SizedBox(height: 6),
                               Text(
                                 a.explanation!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   color: AppColors.textPrimary,
                                 ),
@@ -234,7 +234,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                               const SizedBox(height: 4),
                               Text(
                                 a.reference!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontStyle: FontStyle.italic,
                                   color: AppColors.textSecondary,
                                 ),

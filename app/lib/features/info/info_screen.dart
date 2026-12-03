@@ -23,6 +23,7 @@ import '../../core/update/update_service.dart';
 import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
+import '../mascot/lista_con_ovejita.dart';
 
 /// Textos de Información (contenido/recursos/assets/info/info.json: se
 /// cambian sin compilar).
@@ -73,7 +74,7 @@ class _ConInfoState extends State<_ConInfo> {
                           'entras con conexión.',
                     );
                   }
-                  return ListView(
+                  return ListaConOvejita(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                     children: widget.armar(context, info),
                   );
@@ -253,7 +254,7 @@ class InfoScreen extends StatelessWidget {
                 Text(
                   '«${info['frase']}»',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 1.35,
                     fontStyle: FontStyle.italic,

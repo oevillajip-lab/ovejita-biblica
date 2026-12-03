@@ -179,7 +179,7 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
               _Card(
                 child: Text(
                   q.question,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -215,7 +215,7 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
                 Text(
                   q.reference,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontStyle: FontStyle.italic,
                     color: AppColors.textSecondary,
                   ),
@@ -355,7 +355,7 @@ class _OrdenarGameState extends State<OrdenarGame> {
                           children: [
                             Text(
                               '${i + 1}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.gold,
                                 fontSize: 18,
@@ -365,7 +365,7 @@ class _OrdenarGameState extends State<OrdenarGame> {
                             Expanded(
                               child: Text(
                                 _items[i],
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
@@ -447,7 +447,7 @@ class _Choice extends StatelessWidget {
       color: bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.goldSoft, width: 1.5),
+        side: BorderSide(color: AppColors.goldSoft, width: 1.5),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),

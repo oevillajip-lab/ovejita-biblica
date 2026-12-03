@@ -21,6 +21,9 @@ import 'widgets/sobre_el_juego.dart';
 import 'padres_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
+import '../mascot/lista_con_ovejita.dart';
+import '../../core/theme/temas.dart';
+import '../temas/temas_screen.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -85,7 +88,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ListTile(
                 title: Text(g.label),
                 trailing: g == current
-                    ? const Icon(Icons.check, color: AppColors.gold)
+                    ? Icon(Icons.check, color: AppColors.gold)
                     : null,
                 onTap: () => Navigator.pop(context, g),
               ),
@@ -252,7 +255,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(title: const Text('Ajustes')),
       body: AbsorbPointer(
         absorbing: _busy,
-        child: ListView(
+        // Si la lista es más corta que la pantalla, abajo pasea la ovejita
+        // (sin huecos vacíos: docs/diseno.md).
+        child: ListaConOvejita(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             ListTile(
@@ -275,20 +280,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (mounted) setState(() {});
               },
             ),
+            ListTile(
+              leading: Icon(Icons.palette_outlined, color: AppColors.gold),
+              title: const Text('Temas'),
+              subtitle: Text(
+                'Colores del juego: ${Temas.instancia.actual.nombre}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const TemasScreen()),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
             if (email != null)
               ListTile(
-                leading: const Icon(
-                  Icons.person_outline,
-                  color: AppColors.gold,
-                ),
+                leading: Icon(Icons.person_outline, color: AppColors.gold),
                 title: const Text('Cuenta'),
                 subtitle: Text(email),
               ),
             ListTile(
-              leading: const Icon(Icons.cake_outlined, color: AppColors.gold),
+              leading: Icon(Icons.cake_outlined, color: AppColors.gold),
               title: const Text('Edad del jugador'),
               subtitle: Text(age.label),
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.lock_outline,
                 size: 18,
                 color: AppColors.textSecondary,
@@ -296,7 +312,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _changeAge,
             ),
             ListTile(
-              leading: const Icon(Icons.pin_outlined, color: AppColors.gold),
+              leading: Icon(Icons.pin_outlined, color: AppColors.gold),
               title: const Text('PIN de adulto'),
               subtitle: Text(switch (_hasPin) {
                 true => 'Activo',
@@ -314,7 +330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : null,
             ),
             ListTile(
-              leading: const Icon(Icons.family_restroom, color: AppColors.gold),
+              leading: Icon(Icons.family_restroom, color: AppColors.gold),
               title: const Text('Para padres'),
               subtitle: const Text(
                 'Resumen de la semana y tiempo de juego por día',
@@ -382,7 +398,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const _UpdatesTile(),
             const Divider(height: 32),
             ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.gold),
+              leading: Icon(Icons.logout, color: AppColors.gold),
               title: const Text('Cerrar sesión'),
               onTap: _signOut,
             ),
@@ -400,7 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 future: UpdateService.installedVersion(),
                 builder: (context, snap) => Text(
                   '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
@@ -425,7 +441,7 @@ class _SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.w700,
         color: AppColors.textSecondary,
       ),
@@ -493,7 +509,7 @@ class _UpdatesTileState extends State<_UpdatesTile> {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.system_update_rounded, color: AppColors.gold),
+      leading: Icon(Icons.system_update_rounded, color: AppColors.gold),
       title: const Text('Buscar actualización'),
       subtitle: FutureBuilder<String>(
         future: UpdateService.installedVersion(),

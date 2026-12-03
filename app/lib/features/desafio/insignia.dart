@@ -39,7 +39,7 @@ class EstiloDesafio {
       TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: texto);
 
   TextStyle get suave =>
-      const TextStyle(fontSize: 13, color: AppColors.textSecondary);
+      TextStyle(fontSize: 13, color: AppColors.textSecondary);
 }
 
 /// Insignia de una liga. Pastorcito sin división se ve apagada; en Diamante

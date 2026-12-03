@@ -94,17 +94,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   InputDecoration _field(String label) => InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: AppColors.textSecondary),
+    labelStyle: TextStyle(color: AppColors.textSecondary),
     filled: true,
     fillColor: Colors.white,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.goldSoft),
+      borderSide: BorderSide(color: AppColors.goldSoft),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+      borderSide: BorderSide(color: AppColors.gold, width: 1.5),
     ),
   );
 
@@ -114,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Mi perfil',
           style: TextStyle(color: AppColors.textPrimary),
         ),
@@ -133,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             widget.state.levelName,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -159,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: _mascotName,
             maxLength: 30,
             textCapitalization: TextCapitalization.words,
-            style: const TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(color: AppColors.textPrimary),
             decoration: _field(
               mascot?.characterId == 'ovejito'
                   ? 'Nombre de tu carnerito'
@@ -167,7 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Color de tu ícono',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -217,14 +217,14 @@ class _NombreFijo extends StatelessWidget {
             ? null
             : IconButton(
                 tooltip: 'Cambiar mi nombre',
-                icon: const Icon(Icons.edit_rounded, color: AppColors.gold),
+                icon: Icon(Icons.edit_rounded, color: AppColors.gold),
                 onPressed: editar,
               ),
         helperText: editar == null ? null : 'Se puede cambiar una sola vez',
       ),
       child: TextoUnaLinea(
         nombre,
-        estilo: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+        estilo: TextStyle(fontSize: 16, color: AppColors.textPrimary),
       ),
     );
   }

@@ -174,7 +174,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                               'Zona ${current + 1}: ${map.zones[current].name}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
                               ),

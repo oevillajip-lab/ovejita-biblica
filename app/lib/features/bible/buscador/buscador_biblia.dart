@@ -104,6 +104,10 @@ class BuscadorBiblia {
         return versos;
       }();
 
+  /// Los sinónimos del contenido (assets/biblia/sinonimos.json).
+  static Future<Map<String, List<String>>> sinonimos() =>
+      _sinonimos ??= _leerSinonimos();
+
   static Future<Map<String, List<String>>> _leerSinonimos() async {
     try {
       final j = jsonDecode(

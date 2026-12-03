@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,11 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/diseno.dart';
+import '../../core/ui/disposicion/ajustar_alto.dart';
+import '../../core/ui/disposicion/barra_abajo.dart';
+import '../../core/ui/disposicion/diseno_datos.dart';
+import '../../core/ui/disposicion/pantalla_fija.dart';
+import '../mascot/ovejita_paseando.dart';
 import '../../core/ui/economy_icons.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/update/update_service.dart';
@@ -48,6 +54,8 @@ import '../mascot/mascot_avatar.dart';
 import '../missions/missions_repository.dart';
 import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';
+import '../temas/temas_screen.dart';
+import '../../core/theme/temas.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/resources/recursos_barra.dart';
 import '../../core/ui/rewards.dart';
@@ -73,14 +81,18 @@ import '../bible/compartir/versiculo_dia.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
+part 'partes/destinos.dart';
+part 'partes/jugar.dart';
 part 'partes/secciones.dart';
 part 'widgets/botones.dart';
 part 'widgets/contadores.dart';
 part 'widgets/tarjetas.dart';
 
-/// Pantalla principal: nivel, Espigas y Talentos arriba; la ovejita con su
-/// panza para darle de comer; misiones, logros y los juegos disponibles para
-/// su rango de edad. Colorida para niños, minimalista para jóvenes y adultos.
+/// Pantalla principal, entera en una pantalla (docs/diseno.md): nivel,
+/// Espigas y Talentos arriba; la ovejita al medio con sus botones a los
+/// costados y su panza para darle de comer; abajo la barra (Amigos,
+/// Desafíos, ¡Jugar!, Misiones, Logros). Qué botón va dónde lo decide el
+/// servidor. Colorida para niños, minimalista (blanca) para mayores.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.state});
 
@@ -93,7 +105,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   /// Para las partes que están en otros archivos
   /// (setState solo se puede llamar desde la propia clase).
-  void _redibujar(VoidCallback cambio) => setState(cambio);
+  void _redibujar(VoidCallback cambio) {
+    setState(cambio);
+    _refrescoJugar.value++;
+  }
+
+  /// Avisa a la pantalla «¡Jugar!» (si está abierta) que se redibuje.
+  final _refrescoJugar = ValueNotifier(0);
 
   MascotMood? _mood = MascotMood.greeting;
 
@@ -103,10 +121,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late final AppLifecycleListener _vida;
   bool _feeding = false;
   int _claimable = 0;
-
-  /// Para llevar la pantalla a los minijuegos (misión «Juega partidas»).
-  final _scroll = ScrollController();
-  final _llaveMinijuegos = GlobalKey();
 
   /// Vuelve a mirar eventos y avisos del servidor cada pocos minutos.
   Timer? _relojServidor;
@@ -139,6 +153,9 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) return mostrarVersiculoDelDia(context);
       }),
     );
+    // Qué botón va dónde (servidor): al llegar se redibuja.
+    DisenoDatos.instancia.addListener(_disenoCambio);
+    unawaited(DisenoDatos.cargar());
     // Música de fondo según la edad (niños hasta 11 años).
     unawaited(Musica.instance.fondo(ninos: widget.state.ageGroup.isKid));
     // Escudos y frases de los modos (contenido): al llegar se redibuja.
@@ -220,11 +237,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
+    DisenoDatos.instancia.removeListener(_disenoCambio);
     _vida.dispose();
     _moodTimer?.cancel();
-    _scroll.dispose();
+    _refrescoJugar.dispose();
     _relojServidor?.cancel();
     super.dispose();
+  }
+
+  void _disenoCambio() {
+    if (mounted) _redibujar(() {});
   }
 
   @override
@@ -233,15 +255,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final mascot = state.mascot!;
     final config = state.config;
     final names = config.economy;
-    final allGames = GameRegistry.available(
-      config: config,
-      ageGroup: state.ageGroup,
-    );
-    // La trivia va en los modos de juego; el resto, en minijuegos.
-    final trivia = allGames.where((g) => g.id == 'trivia').firstOrNull;
-    final games = allGames.where((g) => g.id != 'trivia').toList();
-    // Modos de juego (pequeños, en una fila debajo de la liga).
-    final modos = _modos(state, trivia);
     final playful = AppStyleData.of(context).isPlayful;
 
     // El botón atrás del teléfono vuelve a la portada en lugar de cerrar la app.
@@ -254,21 +267,31 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: Scaffold(
           body: AppBackground(
-            child: SafeArea(
-              child: LayoutBuilder(
-                builder: (context, box) => ListView(
-                  controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            child: LayoutBuilder(
+              builder: (context, pantalla) => PantallaFija(
+                arriba: [
+                  ..._cabecera(state, mascot),
+                  // Recursos del juego que faltan descargar.
+                  const RecursosBarra(),
+                  if (state.offline)
+                    _SinConexionChip(pending: state.pendingCount),
+                  // Avisos y eventos del servidor: como mucho un cuarto de
+                  // la pantalla; si son más, se mueven dentro de su lugar.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: pantalla.maxHeight * 0.25,
+                    ),
+                    child: SingleChildScrollView(child: _avisosServidor()),
+                  ),
+                ],
+                cuerpo: Column(
                   children: [
-                    ..._cabecera(state, mascot),
-                    // Recursos del juego que faltan descargar.
-                    const RecursosBarra(),
-                    if (state.offline)
-                      _SinConexionChip(pending: state.pendingCount),
-                    // Avisos y eventos que manda el servidor.
-                    _avisosServidor(),
-                    _ovejaYBotones(mascot, box, playful),
-                    const SizedBox(height: 12),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                            _ovejaYBotones(mascot, box, playful),
+                      ),
+                    ),
                     _BellyCard(
                       hunger: mascot.hungerAt(DateTime.now(), config.hunger),
                       rules: config.hunger,
@@ -277,13 +300,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       busy: _feeding,
                       onFeed: _feed,
                     ),
-                    const SizedBox(height: 14),
-                    ..._amigosMisionesLogros(),
-                    ..._modosDeJuego(state, modos, playful),
-                    ..._minijuegos(state, mascot, games, playful),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                   ],
                 ),
+                abajo: _barraAbajo(),
               ),
             ),
           ),

@@ -258,7 +258,7 @@ class _RetoSeccionState extends State<RetoSeccion> {
                 if (sugerido)
                   const Text(
                     'Te sugerimos lo que menos leyó tu rebaño (unos 30 '
-                    'segundos). Puedes cambiarlo.',
+                    'segundos). Podés cambiarlo.',
                   ),
                 DropdownButton<BibleBook>(
                   value: libro,

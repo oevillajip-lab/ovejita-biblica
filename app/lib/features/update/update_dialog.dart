@@ -105,7 +105,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
               const SizedBox(height: 2),
               Text(
                 'Versión ${r.version}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -117,14 +117,14 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 const SizedBox(height: 6),
                 Text(
                   '${(_progress! * 100).round()} %',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 DancingSheep(characterId: characterId, size: 120),
-                const Text(
+                Text(
                   'No cierres el juego mientras se descarga.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary),
@@ -149,7 +149,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Novedades',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
@@ -159,7 +159,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                         const SizedBox(height: 4),
                         Text(
                           r.notes.trim(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 1.35,
                             color: AppColors.textPrimary,
@@ -191,7 +191,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(
+                    child: Text(
                       'Más tarde',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -200,7 +200,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     ),
                   ),
                 ] else
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       'Esta actualización es necesaria para seguir jugando.',

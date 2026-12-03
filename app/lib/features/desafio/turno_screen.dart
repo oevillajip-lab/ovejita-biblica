@@ -312,7 +312,7 @@ class _Pregunta extends StatelessWidget {
                 children: [
                   Text(
                     'Pregunta ${q.numero}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
@@ -320,7 +320,7 @@ class _Pregunta extends StatelessWidget {
                   const Spacer(),
                   Text(
                     'Aciertos: ${r?.aciertos ?? q.aciertos}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
@@ -373,7 +373,7 @@ class _Pregunta extends StatelessWidget {
           ),
           child: Text(
             q.pregunta,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               height: 1.3,

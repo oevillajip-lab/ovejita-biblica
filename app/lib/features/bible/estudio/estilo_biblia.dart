@@ -39,5 +39,5 @@ class EstiloBiblia {
       TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: texto);
 
   TextStyle get suave =>
-      const TextStyle(fontSize: 13, color: AppColors.textSecondary);
+      TextStyle(fontSize: 13, color: AppColors.textSecondary);
 }

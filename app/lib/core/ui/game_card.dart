@@ -55,7 +55,7 @@ class GameCard extends StatelessWidget {
               Shadow(color: PlayfulColors.outline, offset: Offset(0, -1.5)),
             ],
           )
-        : const TextStyle(
+        : TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -82,7 +82,7 @@ class GameCard extends StatelessWidget {
                   SizedBox(width: 56, child: picture),
                   const SizedBox(width: 16),
                   Expanded(child: Text(title, style: titleStyle)),
-                  const Icon(Icons.chevron_right, color: AppColors.gold),
+                  Icon(Icons.chevron_right, color: AppColors.gold),
                 ],
               ),
       ),

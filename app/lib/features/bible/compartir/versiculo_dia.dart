@@ -11,6 +11,7 @@ import '../../../core/ui/app_button.dart';
 import '../../desafio/insignia.dart';
 import '../bible_repository.dart';
 import 'compartir_versiculo.dart';
+import '../../../core/ui/boton_leer.dart';
 
 /// Versículo del día: una vez por día, al entrar al inicio (lista en el
 /// contenido: assets/biblia/versiculo_dia.json).
@@ -52,7 +53,13 @@ Future<void> mostrarVersiculoDelDia(BuildContext context) async {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Versículo del día', style: e.nombre),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(child: Text('Versículo del día', style: e.nombre)),
+                    BotonLeer(texto: '$texto. ${libro.name} $cap, $vers.'),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(
                   '«$texto»',

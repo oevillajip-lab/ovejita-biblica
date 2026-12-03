@@ -40,9 +40,13 @@ class _QuestionView extends StatelessWidget {
         ? (sending ? MascotMood.thinking : MascotMood.idle)
         : (answer!.correct ? MascotMood.celebrating : MascotMood.wrongAnswer);
 
-    return LayoutBuilder(
-      builder: (context, box) => ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+    // Todo entra en la pantalla (docs/diseno.md): la pregunta y sus
+    // opciones se achican si son largas, y «Siguiente» queda siempre fijo
+    // abajo, nunca escondido.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ProgressRow(
             number: number,
@@ -52,51 +56,69 @@ class _QuestionView extends StatelessWidget {
             answered: answered || sending,
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              MascotAvatar(
-                characterId: characterId,
-                mood: mood,
-                talking: !answered && !sending,
-                size: box.maxWidth * 0.3,
+          Expanded(
+            child: AjustarAlto(
+              child: LayoutBuilder(
+                builder: (context, box) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        MascotAvatar(
+                          characterId: characterId,
+                          mood: mood,
+                          talking: !answered && !sending,
+                          size: box.maxWidth * 0.3,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(child: _Bubble(text: question.question)),
+                        // Leer en voz alta la pregunta y sus opciones.
+                        BotonLeer(
+                          texto: [
+                            question.question,
+                            for (final (i, o) in question.options.indexed)
+                              'Opción ${i + 1}: $o.',
+                          ].join(' '),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    for (var i = 0; i < question.options.length; i++) ...[
+                      _OptionButton(
+                        label: question.options[i],
+                        letter: String.fromCharCode(65 + i),
+                        color: _answerColors[i % _answerColors.length],
+                        status: !answered
+                            ? (chosen == i
+                                  ? _OptionStatus.chosen
+                                  : _OptionStatus.normal)
+                            : i == answer!.correctIndex
+                            ? _OptionStatus.correct
+                            : (chosen == i
+                                  ? _OptionStatus.wrong
+                                  : _OptionStatus.dimmed),
+                        onTap: answered || sending ? null : () => onChoose(i),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (answered) ...[
+                      const SizedBox(height: 6),
+                      _Feedback(
+                        answer: answer!,
+                        timedOut: chosen == TriviaRepository.timeoutChoice,
+                        currency: currency,
+                        playful: playful,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
-              Expanded(child: _Bubble(text: question.question)),
-              // Leer en voz alta la pregunta y sus opciones.
-              BotonLeer(
-                texto: [
-                  question.question,
-                  for (final (i, o) in question.options.indexed)
-                    'Opción ${i + 1}: $o.',
-                ].join(' '),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 18),
-          for (var i = 0; i < question.options.length; i++) ...[
-            _OptionButton(
-              label: question.options[i],
-              letter: String.fromCharCode(65 + i),
-              color: _answerColors[i % _answerColors.length],
-              status: !answered
-                  ? (chosen == i ? _OptionStatus.chosen : _OptionStatus.normal)
-                  : i == answer!.correctIndex
-                  ? _OptionStatus.correct
-                  : (chosen == i ? _OptionStatus.wrong : _OptionStatus.dimmed),
-              onTap: answered || sending ? null : () => onChoose(i),
-            ),
-            const SizedBox(height: 10),
-          ],
           if (answered) ...[
-            const SizedBox(height: 6),
-            _Feedback(
-              answer: answer!,
-              timedOut: chosen == TriviaRepository.timeoutChoice,
-              currency: currency,
-              playful: playful,
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             AppButton(
               label: isLast ? 'Ver resultado' : 'Siguiente',
               color: PlayfulColors.green,
@@ -295,7 +317,7 @@ class _OptionButton extends StatelessWidget {
             children: [
               Text(
                 letter,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontWeight: FontWeight.w700,
                 ),
@@ -304,10 +326,7 @@ class _OptionButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
                 ),
               ),
               if (status == _OptionStatus.correct)

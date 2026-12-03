@@ -245,7 +245,7 @@ class _AdventureScreenState extends State<AdventureScreen>
                             ),
                             child: Text(
                               '$done / ${map.totalStops} paradas',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
                               ),
@@ -317,7 +317,7 @@ class _ZoneBanner extends StatelessWidget {
                     'Zona $number · ${zone.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -327,7 +327,7 @@ class _ZoneBanner extends StatelessWidget {
                     zone.ready
                         ? zone.reference
                         : '${zone.reference} · próximamente',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),

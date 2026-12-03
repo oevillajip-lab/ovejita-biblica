@@ -217,11 +217,11 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: AppColors.goldSoft),
+      borderSide: BorderSide(color: AppColors.goldSoft),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+      borderSide: BorderSide(color: AppColors.gold, width: 1.5),
     ),
   );
 }

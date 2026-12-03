@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../profile/age_group.dart';
 import 'app_colors.dart';
 import 'app_style.dart';
 import 'app_typography.dart';
+import 'temas.dart';
 
-/// Tema de la app. Claro, minimalista y con detalles dorados finos.
-/// Cambia de tipografía y tamaño de botones según el rango de edad.
+/// Tema de Flutter armado con el tema del juego que eligió el jugador
+/// (core/theme/temas.dart): estilo, colores, letra y tamaño de botones.
 abstract final class AppTheme {
   static const radius = 16.0;
 
-  static ThemeData forAgeGroup(AgeGroup group) {
-    final isKid = group.isKid;
+  static ThemeData de(Tema tema) {
+    final isKid = tema.colorido;
+    final familia = AppTypography.familyFor(tema.estilo);
     final minButtonHeight = isKid ? 64.0 : 48.0;
 
     final scheme =
@@ -27,15 +28,15 @@ abstract final class AppTheme {
 
     final goldBorder = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: const BorderSide(color: AppColors.gold, width: 1.5),
+      side: BorderSide(color: AppColors.gold, width: 1.5),
     );
 
     return ThemeData(
       useMaterial3: true,
-      extensions: [AppStyleData(AppStyle.forAgeGroup(group))],
+      extensions: [AppStyleData(tema.estilo)],
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: AppTypography.familyFor(group),
+      fontFamily: familia,
       appBarTheme: AppBarTheme(
         backgroundColor: isKid ? Colors.transparent : AppColors.background,
         foregroundColor: AppColors.textPrimary,
@@ -47,7 +48,7 @@ abstract final class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: const BorderSide(color: AppColors.goldSoft),
+          side: BorderSide(color: AppColors.goldSoft),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -56,9 +57,9 @@ abstract final class AppTheme {
           backgroundColor: AppColors.background,
           minimumSize: Size.fromHeight(minButtonHeight),
           shape: goldBorder,
-          side: const BorderSide(color: AppColors.gold, width: 1.5),
+          side: BorderSide(color: AppColors.gold, width: 1.5),
           textStyle: TextStyle(
-            fontFamily: AppTypography.familyFor(group),
+            fontFamily: familia,
             fontSize: isKid ? 20 : 16,
             fontWeight: FontWeight.w600,
           ),
@@ -68,12 +69,12 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.gold,
           textStyle: TextStyle(
-            fontFamily: AppTypography.familyFor(group),
+            fontFamily: familia,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
-      iconTheme: const IconThemeData(color: AppColors.gold),
+      iconTheme: IconThemeData(color: AppColors.gold),
     );
   }
 }

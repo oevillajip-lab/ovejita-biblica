@@ -104,7 +104,7 @@ class _BibleScreenState extends State<BibleScreen> {
                 child: Text(
                   '${book.name} · ${_leidosDe(book, leidos)}/${book.chapters} '
                   'leídos',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -141,7 +141,7 @@ class _BibleScreenState extends State<BibleScreen> {
                               Center(
                                 child: Text(
                                   '$c',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.textPrimary,
                                   ),
@@ -341,7 +341,7 @@ class _BibleScreenState extends State<BibleScreen> {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 16,
                                                     fontWeight: FontWeight.w700,
                                                     color:
@@ -377,7 +377,7 @@ class _BibleScreenState extends State<BibleScreen> {
                                 ),
                                 child: Text(
                                   _repo.translation.credit,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.textSecondary,
                                   ),

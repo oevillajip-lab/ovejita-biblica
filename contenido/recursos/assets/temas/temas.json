@@ -1,0 +1,11 @@
+{
+ "_ayuda": "Temas del juego (Ajustes → Temas; se cambian sin compilar). Salen en tres columnas, en este orden. Cada uno: 'id' (no cambiarlo: es lo que guarda el teléfono), 'nombre', 'estilo' ('ninos' = colorido con cielo y contornos gruesos; 'liso' = fondo de un color con bordes finos) y sus colores en #RRGGBB: 'fondo', 'superficie' (tarjetas), 'detalle' (textos, íconos y bordes destacados), 'borde' (bordes finos), 'apagado', 'texto' y 'texto_suave'. El de niños ('ninos') viene puesto para todos: no borrarlo.",
+ "temas": [
+  {"id": "ninos", "nombre": "Niños", "estilo": "ninos"},
+  {"id": "blanco", "nombre": "Blanco", "estilo": "liso", "fondo": "#FFFFFF", "superficie": "#FFFFFF", "detalle": "#C49A2C", "borde": "#DDB955", "apagado": "#E9E5DC", "texto": "#2B2B2B", "texto_suave": "#6B6B6B"},
+  {"id": "arena", "nombre": "Arena", "estilo": "liso", "fondo": "#F5EBDD", "superficie": "#FFF9F0", "detalle": "#8B5A2B", "borde": "#A47148", "apagado": "#E8DCC8", "texto": "#3B2A1E", "texto_suave": "#7A6352"},
+  {"id": "cielo", "nombre": "Cielo", "estilo": "liso", "fondo": "#E3F2FB", "superficie": "#FFFFFF", "detalle": "#1F3A68", "borde": "#2C4F86", "apagado": "#D3E3F0", "texto": "#14243F", "texto_suave": "#4A5D7A"},
+  {"id": "pastel", "nombre": "Pastel", "estilo": "liso", "fondo": "#FDEFF4", "superficie": "#FFFFFF", "detalle": "#5B3A70", "borde": "#3D3D4E", "apagado": "#EEE3EA", "texto": "#2E2A35", "texto_suave": "#6A6175"},
+  {"id": "menta", "nombre": "Menta", "estilo": "liso", "fondo": "#E6F5EE", "superficie": "#FFFFFF", "detalle": "#23634A", "borde": "#2F7A5C", "apagado": "#D5EADF", "texto": "#1C3329", "texto_suave": "#4F6B5F"}
+ ]
+}

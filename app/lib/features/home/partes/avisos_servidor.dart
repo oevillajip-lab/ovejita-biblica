@@ -13,6 +13,8 @@ extension _HomeAvisosServidor on _HomeScreenState {
     unawaited(_comprobarHora());
     unawaited(_cargarDesbloqueos());
     unawaited(_cargarRacha());
+    unawaited(DisenoDatos.cargar());
+    unawaited(Temas.instancia.cargar());
   }
 
   /// Racha de días seguidos: avisa al subir y cuando hay premio.

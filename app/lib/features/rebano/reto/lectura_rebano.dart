@@ -108,13 +108,13 @@ class _Celda extends StatelessWidget {
             children: [
               Text(
                 '${c.capitulo}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               if (c.propuesto)
-                const Positioned(
+                Positioned(
                   top: 1,
                   right: 3,
                   child: Text(

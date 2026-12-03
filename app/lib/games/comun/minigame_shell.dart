@@ -235,7 +235,7 @@ class _MinigameShellState extends State<MinigameShell> {
                             child: Text(
                               widget.description,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 19,
                                 height: 1.35,
                                 fontWeight: FontWeight.w600,
@@ -318,7 +318,7 @@ class _MinigameShellState extends State<MinigameShell> {
                                         _stars >= 2
                                             ? '¡Muy bien!'
                                             : '¡Buen intento!',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.textPrimary,

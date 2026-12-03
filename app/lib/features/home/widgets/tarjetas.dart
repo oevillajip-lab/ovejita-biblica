@@ -49,7 +49,7 @@ class _BellyCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Panza',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -61,7 +61,7 @@ class _BellyCard extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
@@ -248,7 +248,7 @@ class _SinConexionChip extends StatelessWidget {
                     : pending == 1
                     ? 'Sin conexión: 1 premio te espera al conectarte.'
                     : 'Sin conexión: $pending premios te esperan al conectarte.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,

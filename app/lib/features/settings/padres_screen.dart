@@ -129,7 +129,7 @@ class _PadresScreenState extends State<PadresScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Al llegar al límite no se pueden empezar partidas nuevas '
                   'hasta el otro día. Leer la Biblia siempre se puede.',
                   style: TextStyle(color: AppColors.textSecondary),

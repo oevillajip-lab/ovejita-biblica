@@ -122,7 +122,7 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
                 controller: widget.controller,
                 inputFormatters: formatoNombreJugador,
                 autocorrect: false,
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: widget.decoracion.copyWith(
                   helperText: 'Sin espacios. Puedes usar - y _',
                 ),
@@ -173,7 +173,7 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
                   ActionChip(
                     label: Text(
                       s,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),

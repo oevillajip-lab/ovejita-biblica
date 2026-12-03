@@ -1,4 +1,4 @@
-// Inicio: nivel, espigas, talentos, lamparitas y globito de cantidad.
+// Inicio: nivel, espigas, talentos y lamparitas.
 part of '../home_screen.dart';
 
 /// Nivel con su nombre ("Peregrino"), los Pasos y la barrita al próximo nivel.
@@ -55,7 +55,7 @@ class _LevelPill extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -80,14 +80,14 @@ class _LevelPill extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         '${level.steps}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 2),
-                      const PasosIcon(size: 13, color: AppColors.textSecondary),
+                      PasosIcon(size: 13, color: AppColors.textSecondary),
                     ],
                   ),
                 ],
@@ -133,7 +133,7 @@ class _Counter extends StatelessWidget {
                   child: Text(
                     numeroCorto(value),
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -220,7 +220,7 @@ class _LampCounterState extends State<_LampCounter> {
                 children: [
                   Text(
                     '$lamps/${AppState.lampsMax}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -230,7 +230,7 @@ class _LampCounterState extends State<_LampCounter> {
                   if (wait != null)
                     Text(
                       '${(wait.inSeconds / 60).ceil()} min',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
                         height: 1.1,
@@ -244,30 +244,4 @@ class _LampCounterState extends State<_LampCounter> {
       ),
     );
   }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 26,
-    height: 26,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: PlayfulColors.red,
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 2.5),
-    ),
-    child: Text(
-      '$count',
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w700,
-        fontSize: 13,
-      ),
-    ),
-  );
 }

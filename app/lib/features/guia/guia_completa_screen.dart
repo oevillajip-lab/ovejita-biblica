@@ -8,6 +8,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../desafio/insignia.dart';
+import '../mascot/lista_con_ovejita.dart';
 
 /// La guía completa del juego, paso a paso (Ajustes → Ver guía completa).
 /// Los pasos salen del contenido (assets/guias/guias.json).
@@ -83,9 +84,10 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                             controller: _paginas,
                             itemCount: pasos.length,
                             onPageChanged: (i) => setState(() => _i = i),
-                            itemBuilder: (context, i) => SingleChildScrollView(
+                            // Paso corto: abajo pasea la ovejita.
+                            itemBuilder: (context, i) => ListaConOvejita(
                               padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
-                              child: VistaPasoGuia(paso: pasos[i]),
+                              children: [VistaPasoGuia(paso: pasos[i])],
                             ),
                           ),
                   ),
