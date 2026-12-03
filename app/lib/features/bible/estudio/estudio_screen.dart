@@ -19,6 +19,7 @@ import 'grupo_estudio.dart';
 import 'buscar_estudio.dart';
 import '../buscador/buscador_biblia.dart';
 import '../buscador/texto_resaltado.dart';
+import '../../../core/ui/boton_leer.dart';
 import '../../../core/guias/ayuda_al_entrar.dart';
 
 /// Qué se ve en «Mi estudio».
@@ -414,6 +415,28 @@ class _Tarjeta extends StatelessWidget {
                                 height: 22,
                                 child: GameImage(imagenFavorito),
                               ),
+                            // Escuchar el versículo y la nota.
+                            FutureBuilder<String?>(
+                              future: _textos.putIfAbsent(
+                                '${repository.translation.id}:${marca.clave}',
+                                _texto,
+                              ),
+                              builder: (context, snap) {
+                                final t = snap.data;
+                                if (t == null && marca.nota.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return BotonLeer(
+                                  tamano: 22,
+                                  texto: [
+                                    '$_referencia.',
+                                    ?t,
+                                    if (marca.nota.isNotEmpty)
+                                      'Mi nota: ${marca.nota}',
+                                  ].join(' '),
+                                );
+                              },
+                            ),
                           ],
                         ),
                         FutureBuilder<String?>(

@@ -26,6 +26,7 @@ import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
+import '../../core/sound/voz.dart';
 import '../../core/ui/disposicion/ajustar_alto.dart';
 
 part 'widgets/pantallas.dart';
@@ -159,6 +160,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
   }
 
   Future<void> _choose(int choice) async {
+    // Ya eligió (o se acabó el tiempo): la ovejita deja de leer.
+    unawaited(Voz.instancia.callar());
     if (_phase != _Phase.asking) return;
     _timer?.cancel();
     setState(() {

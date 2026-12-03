@@ -28,6 +28,7 @@ import 'core/sound/musica.dart';
 import 'core/sound/vibrar.dart';
 import 'core/update/update_service.dart';
 import 'core/theme/temas.dart';
+import 'core/sound/voz.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -128,6 +129,9 @@ class _OviAppState extends State<OviApp> {
   /// portada no se reinicie al terminar de conectar.
   final _idle = ValueNotifier<int>(0);
 
+  /// La voz se calla al cambiar de pantalla.
+  final _voz = VozAlNavegar();
+
   /// Edad recordada del último uso (o 7 a 11 la primera vez).
   AgeGroup get _rememberedAge {
     final saved = widget.preferences.lastAgeGroup;
@@ -151,6 +155,7 @@ class _OviAppState extends State<OviApp> {
         debugShowCheckedModeBanner: false,
         // El tema que eligió el jugador (el de niños viene puesto).
         theme: AppTheme.de(Temas.instancia.actual),
+        navigatorObservers: [_voz],
         builder: (context, child) => AppScope(state: state, child: child!),
         home:
             state == null || !state.coverDone || state.stage == AppStage.loading

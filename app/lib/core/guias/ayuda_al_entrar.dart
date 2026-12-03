@@ -11,6 +11,7 @@ import '../ui/app_button.dart';
 import '../ui/economy_icons.dart';
 import '../ui/game_image.dart';
 import 'guias.dart';
+import '../ui/boton_leer.dart';
 
 /// La primera vez que se entra a un lugar, muestra su ayuda (una sola
 /// ventanita). [clave] es el lugar en guias.json («armario», «juego:honda»…).
@@ -246,14 +247,26 @@ class VistaPasoGuia extends StatelessWidget {
               accessories: mascot.equippedAccessories,
               size: 110,
             ),
-          Text(
-            paso.titulo,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: e.ninos ? 22 : 19,
-              fontWeight: FontWeight.w800,
-              color: e.texto,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  paso.titulo,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: e.ninos ? 22 : 19,
+                    fontWeight: FontWeight.w800,
+                    color: e.texto,
+                  ),
+                ),
+              ),
+              // Escuchar la ayuda (para los que todavía no leen).
+              BotonLeer(
+                texto: '${paso.titulo}. ${paso.textoPara(ninos: e.ninos)}',
+                tamano: 24,
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(

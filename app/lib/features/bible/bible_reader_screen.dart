@@ -19,6 +19,7 @@ import 'estudio/menu_marca.dart';
 import 'estudio/versiculo_vista.dart';
 import 'elegir_version.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/ui/boton_leer.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
 /// Cada versículo va en su renglón con el número destacado; al tocarlo se
@@ -334,6 +335,22 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 PopupMenuItem(value: 2, child: Text('Letra más grande')),
                 PopupMenuItem(value: -2, child: Text('Letra más chica')),
               ],
+            ),
+            // Escuchar el capítulo (se calla al cambiar de capítulo o salir).
+            FutureBuilder<List<BibleVerse>>(
+              future: _verses,
+              builder: (context, snap) {
+                final versos = snap.data;
+                if (versos == null || versos.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return BotonLeer(
+                  texto: [
+                    '${_book.name}, capítulo $_chapter.',
+                    for (final v in versos) '${v.number}. ${v.text}',
+                  ].join(' '),
+                );
+              },
             ),
             TextButton(
               onPressed: _cambiarVersion,
