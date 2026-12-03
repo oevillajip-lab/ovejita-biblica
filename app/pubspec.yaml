@@ -58,6 +58,9 @@ flutter:
     # Textos del contenido que el APK trae puestos (los arma
     # scripts/precarga.py al compilar; en el repositorio queda vacío).
     - assets/precarga/
+    # Lo básico del contenido con sus hashes (lo arma scripts/fabrica.py al
+    # compilar; en el repositorio queda la lista vacía).
+    - assets/fabrica/
 
   fonts:
     - family: Roboto

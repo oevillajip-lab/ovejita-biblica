@@ -265,6 +265,66 @@ extension _RebanoAcciones on _RebanoScreenState {
     );
   }
 
+  Future<void> _copiarCodigo(Rebano r) async {
+    await Clipboard.setData(ClipboardData(text: '#${r.codigo}'));
+    if (mounted) showGameToast(context, 'Código copiado: #${r.codigo}');
+  }
+
+  /// El engranaje del rebaño: lo poco que se usa (copiar el código y salir)
+  /// queda guardado aquí para que no esté a la vista todo el tiempo.
+  Future<void> _ajustes(Rebano r) async {
+    final elegido = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextoUnaLinea(
+                r.nombre,
+                estilo: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                label: 'Copiar el código #${r.codigo}',
+                color: PlayfulColors.blue,
+                compact: true,
+                icon: const Icon(Icons.copy_rounded),
+                onPressed: () => Navigator.pop(context, 'copiar'),
+              ),
+              const SizedBox(height: 18),
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, 'salir'),
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Salir del rebaño'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (elegido) {
+      case 'copiar':
+        await _copiarCodigo(r);
+      case 'salir':
+        await _salir(r);
+    }
+  }
+
   Future<void> _salir(Rebano r) async {
     final ultimo = r.miembros.length <= 1;
     final si = await showGameDialog(
@@ -272,7 +332,9 @@ extension _RebanoAcciones on _RebanoScreenState {
       title: '¿Salir de «${r.nombre}»?',
       message: ultimo
           ? 'Eres el último del rebaño: si sales, el rebaño se borra.'
-          : 'Tus perlas dejan de sumar para este rebaño.'
+          : 'Las semillas que sembraste se quedan en el rebaño: fueron tu '
+                'aporte y ya no son tuyas. Tus perlas sí te las llevas, y se '
+                'le descuentan al rebaño.'
                 '${r.soyDueno ? ' El mando pasa al miembro más antiguo.' : ''}',
       confirmLabel: 'Salir',
       cancelLabel: 'Quedarme',

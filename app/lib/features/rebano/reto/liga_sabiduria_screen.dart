@@ -1,3 +1,5 @@
+import '../rebano_ficha_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_scope.dart';
@@ -81,50 +83,58 @@ class _LigaSabiduriaScreenState extends State<LigaSabiduriaScreen> {
                       padding: const EdgeInsets.all(16),
                       children: [
                         for (final f in lista.cast<Map>())
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.all(12),
-                            decoration: e.tarjeta(
-                              destacar: f['es_mio'] == true,
-                            ),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 36,
-                                  child: Text(
-                                    '${f['puesto']}',
-                                    style: e.nombre,
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                abrirRebano(context, (f['id'] as num).toInt()),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: e.tarjeta(
+                                destacar: f['es_mio'] == true,
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 36,
+                                    child: Text(
+                                      '${f['puesto']}',
+                                      style: e.nombre,
+                                    ),
                                   ),
-                                ),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${f['nombre']}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: e.nombre,
-                                      ),
-                                      TituloBrillante(
-                                        nombre:
-                                            '${(f['titulo'] as Map?)?['nombre'] ?? 'Sembradores'}',
-                                        color:
-                                            '${(f['titulo'] as Map?)?['color'] ?? 'gris'}',
-                                        tamano: 13,
-                                      ),
-                                    ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${f['nombre']}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: e.nombre,
+                                        ),
+                                        TituloBrillante(
+                                          nombre:
+                                              '${(f['titulo'] as Map?)?['nombre'] ?? 'Sembradores'}',
+                                          color:
+                                              '${(f['titulo'] as Map?)?['color'] ?? 'gris'}',
+                                          icono:
+                                              (f['titulo'] as Map?)?['icono']
+                                                  as String?,
+                                          tamano: 13,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '${f['semillas']} 🌱',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    color: e.texto,
+                                  Text(
+                                    '${f['semillas']} 🌱',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: e.texto,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                       ],

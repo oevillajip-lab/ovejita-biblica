@@ -18,6 +18,7 @@ extension _Tarjetas on _RetoSeccionState {
               TituloBrillante(
                 nombre: s.tituloNombre,
                 color: s.tituloColor,
+                icono: s.tituloIcono,
                 tamano: 18,
               ),
               const Spacer(),

@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/resources/recursos.dart';
+import '../../../core/ui/game_image.dart';
+
 /// El título del rebaño por sus semillas (Sembradores → Fieles), que brilla
 /// más cuanto más alto: gris quieto, verde y azul titilando, violeta con
 /// destellos y dorado con estrellitas.
@@ -11,6 +14,7 @@ class TituloBrillante extends StatefulWidget {
     required this.nombre,
     required this.color,
     this.tamano = 15,
+    this.icono,
   });
 
   final String nombre;
@@ -18,6 +22,10 @@ class TituloBrillante extends StatefulWidget {
   /// gris, verde, azul, violeta o dorado (del servidor).
   final String color;
   final double tamano;
+
+  /// Ícono del título (imagen de contenido, del servidor). Mientras no esté
+  /// subida se ve una hojita del color del título.
+  final String? icono;
 
   @override
   State<TituloBrillante> createState() => _TituloBrillanteState();
@@ -54,6 +62,28 @@ class _TituloBrillanteState extends State<TituloBrillante>
 
   @override
   Widget build(BuildContext context) {
+    final lado = widget.tamano * 1.6;
+    final icono = widget.icono;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: lado,
+          child: icono != null && Recursos.instance.existe(icono)
+              ? GameImage(icono)
+              : Icon(
+                  Icons.spa_rounded,
+                  size: lado * 0.85,
+                  color: _colores[widget.color] ?? _colores['gris'],
+                ),
+        ),
+        SizedBox(width: widget.tamano * 0.3),
+        Flexible(child: _titulo(context)),
+      ],
+    );
+  }
+
+  Widget _titulo(BuildContext context) {
     final base = _colores[widget.color] ?? _colores['gris']!;
     final dorado = widget.color == 'dorado';
     final destellos = widget.color == 'violeta' || dorado;

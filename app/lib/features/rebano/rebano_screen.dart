@@ -12,6 +12,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/game_dialog.dart';
+import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';

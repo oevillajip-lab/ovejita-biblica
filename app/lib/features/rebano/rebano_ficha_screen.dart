@@ -7,6 +7,7 @@ import '../../core/push/push_service.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/diseno.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
@@ -18,6 +19,7 @@ import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
 import 'rebano_datos.dart';
 import 'rebano_screen.dart';
+import 'reto/titulo_brillante.dart';
 import '../../core/errores/errores.dart';
 
 /// Abre la ficha de un rebaño (o «Mi rebaño» si es el mío).
@@ -163,6 +165,16 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                     const SizedBox(height: 6),
                     PerlaCuenta(r.perlas, size: 30, color: e.texto),
                     const SizedBox(height: 4),
+                    TituloBrillante(
+                      nombre: '${f.titulo['nombre'] ?? 'Sembradores'}',
+                      color: '${f.titulo['color'] ?? 'gris'}',
+                      icono: f.titulo['icono'] as String?,
+                    ),
+                    TextoUnaLinea(
+                      '${f.semillas} 🌱 en total · ${f.semillasMes} este mes',
+                      estilo: e.suave,
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       '${r.puesto == null ? '' : 'Puesto ${r.puesto} · '}'
                       '${r.miembros.length}/${f.maxMiembros} miembros',
@@ -246,7 +258,21 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                       ),
                       Insignia(Liga.dePerlas(m.perlasLiga), size: 30),
                       const SizedBox(width: 6),
-                      PerlaCuenta(m.perlas, size: 20, color: e.texto),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          PerlaCuenta(m.perlas, size: 20, color: e.texto),
+                          Text(
+                            '${m.semillas} 🌱',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: e.texto,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

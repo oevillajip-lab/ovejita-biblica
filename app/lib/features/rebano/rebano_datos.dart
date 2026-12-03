@@ -53,6 +53,8 @@ class MiembroRebano {
       color = j['color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       perlasLiga = (j['perlas_liga'] as num?)?.toInt() ?? 0,
+      semillas = (j['semillas'] as num?)?.toInt() ?? 0,
+      semillasMes = (j['semillas_mes'] as num?)?.toInt() ?? 0,
       esDueno = j['es_dueno'] == true,
       esYo = j['es_yo'] == true,
       online = j['online'] == true;
@@ -67,6 +69,10 @@ class MiembroRebano {
 
   /// Todas sus perlas de la liga (para su división).
   final int perlasLiga;
+
+  /// Semillas que sembró en este rebaño (de siempre y del mes).
+  final int semillas;
+  final int semillasMes;
   final bool esDueno;
   final bool esYo;
   final bool online;
@@ -129,9 +135,19 @@ class FichaRebano {
       maxMiembros = (j['max_miembros'] as num?)?.toInt() ?? 20,
       esMio = j['es_mio'] == true,
       yaPedi = j['ya_pedi'] == true,
-      puedoPedir = j['puedo_pedir'] == true;
+      puedoPedir = j['puedo_pedir'] == true,
+      semillas = (j['semillas'] as num?)?.toInt() ?? 0,
+      semillasMes = (j['semillas_mes'] as num?)?.toInt() ?? 0,
+      titulo = Map<String, dynamic>.from(j['titulo'] as Map? ?? const {});
 
   final Rebano rebano;
+
+  /// Semillas del rebaño: de siempre (dan el título) y del mes.
+  final int semillas;
+  final int semillasMes;
+
+  /// Título por las semillas (nombre, color e ícono, del servidor).
+  final Map<String, dynamic> titulo;
   final RangosRebano rangos;
   final int maxMiembros;
   final bool esMio;

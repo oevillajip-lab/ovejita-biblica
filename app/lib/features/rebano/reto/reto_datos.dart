@@ -111,6 +111,7 @@ class SemillasRebano {
 
   String get tituloNombre => (titulo['nombre'] as String?) ?? 'Sembradores';
   String get tituloColor => (titulo['color'] as String?) ?? 'gris';
+  String? get tituloIcono => titulo['icono'] as String?;
 }
 
 /// Habla con las funciones del reto en el servidor.

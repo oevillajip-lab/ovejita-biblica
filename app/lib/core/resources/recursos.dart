@@ -146,12 +146,18 @@ class Recursos extends ChangeNotifier {
             '${(await getApplicationSupportDirectory()).path}/recursos',
           );
       await _dir!.create(recursive: true);
+      final fabrica = await _leerFabrica();
       final prefs = await SharedPreferences.getInstance();
       final guardado = prefs.getString(_prefsKey);
       if (guardado != null) {
         // Con la lista guardada ya se puede mostrar todo; la nueva llega
         // después y reemplaza lo que haya cambiado.
         _usar(_leer(jsonDecode(guardado) as List));
+        if (!_manifiestoListo.isCompleted) _manifiestoListo.complete();
+      } else if (fabrica.isNotEmpty) {
+        // Recién instalado (aunque sea sin conexión): lo que trae el APK.
+        _usar(fabrica.values.toList());
+        await _desempaquetar(fabrica);
         if (!_manifiestoListo.isCompleted) _manifiestoListo.complete();
       }
       final nuevo = await _traer();
@@ -163,6 +169,8 @@ class Recursos extends ChangeNotifier {
         _usar(nuevo);
         await _limpiar();
       }
+      // Lo que el servidor tiene igual a lo que trae el APK no se descarga.
+      await _desempaquetar(fabrica);
     } catch (e) {
       debugPrint('Recursos: no se pudo iniciar ($e)');
     } finally {
@@ -349,6 +357,53 @@ class Recursos extends ChangeNotifier {
     }
     _actualizarProgreso();
     notifyListeners();
+  }
+
+  /// Lo básico que trae el APK (assets/fabrica/, lo arma scripts/fabrica.py
+  /// al compilar con los mismos archivos y hashes publicados).
+  Future<Map<String, Recurso>> _leerFabrica() async {
+    if (_traerPrueba != null) return const {};
+    try {
+      final lista = _leer(
+        jsonDecode(
+          await rootBundle.loadString('assets/fabrica/manifiesto.json'),
+        ) as List,
+      );
+      return {for (final r in lista) r.clave: r};
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'recursos.fabrica');
+      return const {};
+    }
+  }
+
+  /// Pasa al teléfono los archivos del APK cuyo hash es el mismo que el del
+  /// servidor (si el servidor lo cambió, se baja el nuevo).
+  Future<void> _desempaquetar(Map<String, Recurso> fabrica) async {
+    final dir = _dir;
+    if (dir == null || fabrica.isEmpty) return;
+    var cambio = false;
+    for (final r in _manifiesto.values) {
+      if (_listos.containsKey(r.clave) || fabrica[r.clave]?.hash != r.hash) {
+        continue;
+      }
+      try {
+        final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
+        final f = File('${dir.path}/${r.nombreLocal}');
+        await f.writeAsBytes(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          flush: true,
+        );
+        _listos[r.clave] = f;
+        cambio = true;
+      } catch (fallo, pila) {
+        // Si no está en el APK, se baja del servidor como siempre.
+        Errores.anotar(fallo, pila, 'recursos.desempaquetar');
+      }
+    }
+    if (cambio) {
+      _actualizarProgreso();
+      notifyListeners();
+    }
   }
 
   /// Borra del teléfono lo que el servidor ya no tiene (o tiene en otra

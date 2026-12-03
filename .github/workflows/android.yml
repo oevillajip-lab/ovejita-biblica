@@ -92,6 +92,11 @@ jobs:
       - name: Precarga del contenido
         run: python3 ../scripts/precarga.py
 
+      - name: Lo básico del contenido dentro del APK (con sus hashes)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python3 ../scripts/fabrica.py
+
       - name: Compilar APK
         env:
           ANDROID_SIGNING_SEED: ${{ secrets.ANDROID_SIGNING_SEED }}

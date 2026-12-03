@@ -1,0 +1,5 @@
+# Lo arma scripts/fabrica.py al compilar; en el repositorio solo queda la
+# lista vacía.
+*
+!.gitignore
+!manifiesto.json

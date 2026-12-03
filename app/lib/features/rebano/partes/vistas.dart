@@ -107,13 +107,20 @@ extension _RebanoVistas on _RebanoScreenState {
                           style: e.nombre,
                         ),
                       ),
-                      if (!guardada)
+                      if (!guardada) ...[
                         SobreBoton(
                           cuenta: _sinLeer,
                           onTap: _mensajes,
                           size: 44,
                         ),
+                        _Engranaje(onTap: () => _ajustes(r)),
+                      ],
                     ],
+                  ),
+                  _CodigoRebano(
+                    codigo: r.codigo,
+                    color: e.texto,
+                    onCopiar: () => _copiarCodigo(r),
                   ),
                   Row(
                     children: [
@@ -155,20 +162,13 @@ extension _RebanoVistas on _RebanoScreenState {
       // Semillas, reto del día y reto de lectura (necesitan conexión).
       if (!guardada) const RetoSeccion(),
       if (!guardada) const CompetenciaTarjeta(),
-      const SizedBox(height: 10),
-      _Tarjeta(
-        titulo: '#${r.codigo}',
-        detalle: 'Código del rebaño: pásalo para que entren',
-        accion: _boton('Copiar', PlayfulColors.blue, () async {
-          await Clipboard.setData(ClipboardData(text: '#${r.codigo}'));
-          if (mounted) showGameToast(context, 'Código copiado: #${r.codigo}');
-        }),
-      ),
       if (!guardada && !lleno) ...[
-        const SizedBox(height: 4),
+        const SizedBox(height: 12),
         AppButton(
           label: 'Invitar amigos',
           color: PlayfulColors.green,
+          compact: true,
+          icon: const Icon(Icons.person_add_alt_1_rounded),
           onPressed: _invitar,
         ),
       ],
@@ -273,15 +273,6 @@ extension _RebanoVistas on _RebanoScreenState {
                   ],
                 ),
         ),
-      if (!guardada) ...[
-        const SizedBox(height: 14),
-        AppButton(
-          label: 'Salir del rebaño',
-          color: PlayfulColors.red,
-          compact: true,
-          onPressed: () => _salir(r),
-        ),
-      ],
     ];
   }
 

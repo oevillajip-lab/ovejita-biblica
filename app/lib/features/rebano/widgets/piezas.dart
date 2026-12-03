@@ -182,3 +182,66 @@ class _HojaTextoState extends State<_HojaTexto> {
     ),
   );
 }
+
+/// El código del rebaño, chiquito junto al nombre, con un ícono sutil para
+/// copiarlo.
+class _CodigoRebano extends StatelessWidget {
+  const _CodigoRebano({
+    required this.codigo,
+    required this.color,
+    required this.onCopiar,
+  });
+
+  final String codigo;
+  final Color color;
+  final VoidCallback onCopiar;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(8),
+    onTap: onCopiar,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: TextoUnaLinea(
+              '#$codigo',
+              estilo: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: color.withValues(alpha: 0.7),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(
+            Icons.copy_rounded,
+            size: 14,
+            color: color.withValues(alpha: 0.55),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Engranaje pequeño del cuadro del rebaño (abre copiar código y salir).
+class _Engranaje extends StatelessWidget {
+  const _Engranaje({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onTap,
+    tooltip: 'Ajustes del rebaño',
+    visualDensity: VisualDensity.compact,
+    icon: Icon(
+      Icons.settings_rounded,
+      size: 22,
+      color: EstiloDesafio.de(context).texto.withValues(alpha: 0.6),
+    ),
+  );
+}
