@@ -245,29 +245,3 @@ class _LampCounterState extends State<_LampCounter> {
     );
   }
 }
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 26,
-    height: 26,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: PlayfulColors.red,
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 2.5),
-    ),
-    child: Text(
-      '$count',
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w700,
-        fontSize: 13,
-      ),
-    ),
-  );
-}
