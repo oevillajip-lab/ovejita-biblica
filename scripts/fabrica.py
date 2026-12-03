@@ -42,11 +42,14 @@ def nombre_local(f):
 
 salida.mkdir(parents=True, exist_ok=True)
 for viejo in salida.iterdir():
-    viejo.unlink()
+    if viejo.name not in ('.gitignore', 'manifiesto.json'):
+        viejo.unlink()
 
 total = 0
 for f in filas:
-    with urllib.request.urlopen(f['url'], timeout=60) as r:
+    # Cloudflare rechaza el agente por defecto de Python (403): va con nombre.
+    pedido = urllib.request.Request(f['url'], headers={'User-Agent': 'ovi-fabrica/1.0'})
+    with urllib.request.urlopen(pedido, timeout=60) as r:
         datos = r.read()
     if hashlib.sha1(datos).hexdigest() != f['hash']:
         sys.exit(f"El archivo publicado no coincide con su hash: {f['clave']}")
