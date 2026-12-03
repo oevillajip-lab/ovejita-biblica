@@ -227,7 +227,7 @@ Future<bool> mandarFrase(
                         : 'Mensaje a $paraNombre',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,

@@ -289,11 +289,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
         backgroundColor: Colors.white,
         title: Text(
           _repo.translation.name,
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
           _repo.translation.credit,
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
           TextButton(
@@ -472,7 +472,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                           '(${_repo.translation.abbreviation}) · '
                           '${_repo.translation.license}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                             decoration: TextDecoration.underline,

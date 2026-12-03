@@ -140,7 +140,7 @@ extension _RebanoAcciones on _RebanoScreenState {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             children: [
-              const Text(
+              Text(
                 'Invitar a un amigo',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -150,7 +150,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'A los demás jugadores les puedes pasar el código del rebaño.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
@@ -188,7 +188,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                               ),
                             ),
                             if (invitados.contains(a['pid']))
-                              const Text(
+                              Text(
                                 'Invitación pendiente',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -298,7 +298,7 @@ extension _RebanoAcciones on _RebanoScreenState {
               Text(
                 m.nombre,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,

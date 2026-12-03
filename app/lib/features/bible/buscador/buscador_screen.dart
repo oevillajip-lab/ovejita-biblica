@@ -222,7 +222,7 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
         ),
         if (aviso != null) ...[
           const SizedBox(height: 6),
-          Text(aviso, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(aviso, style: TextStyle(color: AppColors.textSecondary)),
         ],
         const SizedBox(height: 8),
         if (!soloCantidad)
@@ -253,7 +253,7 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
               title: Text(
                 '${r.libro.name} ${r.capitulo}:${r.versiculo}'
                 '${r.porSinonimo ? ' (sinónimo)' : ''}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.gold,
                 ),
@@ -261,7 +261,7 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
               subtitle: TextoResaltado(
                 texto: r.texto,
                 palabras: palabras,
-                estilo: const TextStyle(
+                estilo: TextStyle(
                   fontSize: 16,
                   height: 1.4,
                   color: AppColors.textPrimary,

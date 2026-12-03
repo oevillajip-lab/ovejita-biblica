@@ -1,23 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta oficial. Debe coincidir con design/tokens.json.
+/// Paleta activa. Arranca con la clásica (blanco y dorado, igual que
+/// design/tokens.json) y cambia con el tema que elige el jugador
+/// (core/theme/temas.dart): por eso los colores del tema no son `const`.
 abstract final class AppColors {
-  static const background = Color(0xFFFFFFFF);
+  /// Fondo de las pantallas.
+  static Color background = const Color(0xFFFFFFFF);
 
-  /// Tarjetas y campos: blanco pleno (el destacado se nota por el borde).
-  static const surface = Color(0xFFFFFFFF);
+  /// Tarjetas y campos (el destacado se nota por el borde).
+  static Color surface = const Color(0xFFFFFFFF);
 
-  /// Dorado de oro pulido para textos, íconos y bordes.
-  static const gold = Color(0xFFC49A2C);
+  /// Color de detalle: textos, íconos y bordes destacados (dorado en el
+  /// tema clásico).
+  static Color gold = const Color(0xFFC49A2C);
 
-  /// Bordes finos de tarjetas y botones: dorado brillante.
-  static const goldSoft = Color(0xFFDDB955);
+  /// Bordes finos de tarjetas y botones.
+  static Color goldSoft = const Color(0xFFDDB955);
 
   /// Relleno apagado (botón deshabilitado, fondos de barras).
-  static const apagado = Color(0xFFE9E5DC);
+  static Color apagado = const Color(0xFFE9E5DC);
 
-  /// Oro pulido: brillo en diagonal para bordes de botones y destacados.
-  static const oroPulido = LinearGradient(
+  static Color textPrimary = const Color(0xFF2B2B2B);
+  static Color textSecondary = const Color(0xFF6B6B6B);
+
+  /// Brillo en diagonal para bordes de botones y destacados: oro pulido en
+  /// el tema clásico; en los demás, el color de detalle con brillo.
+  static LinearGradient get oroPulido {
+    if (gold == const Color(0xFFC49A2C)) return _oroClasico;
+    final claro = Color.lerp(gold, Colors.white, 0.55)!;
+    final oscuro = Color.lerp(gold, Colors.black, 0.18)!;
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [oscuro, claro, gold, claro, oscuro],
+      stops: const [0, 0.3, 0.55, 0.75, 1],
+    );
+  }
+
+  static const _oroClasico = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
@@ -29,8 +49,7 @@ abstract final class AppColors {
     ],
     stops: [0, 0.3, 0.55, 0.75, 1],
   );
-  static const textPrimary = Color(0xFF2B2B2B);
-  static const textSecondary = Color(0xFF6B6B6B);
+
   static const success = Color(0xFF5BAE7A);
   static const error = Color(0xFFE07A6B);
 }

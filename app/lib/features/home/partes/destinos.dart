@@ -128,6 +128,12 @@ extension _HomeDestinos on _HomeScreenState {
         color: PlayfulColors.blue,
         accion: () => _open(ProfileScreen(state: state), recursos: false),
       ),
+      'temas' => _Destino(
+        titulo: 'Temas',
+        icono: Icons.palette_rounded,
+        color: PlayfulColors.purple,
+        accion: () => _open(const TemasScreen(), recursos: false),
+      ),
       'ajustes' => _Destino(
         titulo: 'Ajustes',
         icono: Icons.settings_rounded,

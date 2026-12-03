@@ -79,7 +79,7 @@ class _GameDialog extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 height: 1.35,
                 color: AppColors.textPrimary,
@@ -96,7 +96,7 @@ class _GameDialog extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(
                   cancelLabel!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textSecondary,
                   ),
@@ -237,7 +237,7 @@ class _GameToastState extends State<_GameToast>
                   Expanded(
                     child: Text(
                       widget.message,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         height: 1.3,
                         fontWeight: FontWeight.w600,
@@ -297,7 +297,7 @@ class GamePill extends StatelessWidget {
         children: [
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,

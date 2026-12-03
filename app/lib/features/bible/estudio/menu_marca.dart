@@ -108,7 +108,7 @@ class _MenuMarca extends StatelessWidget {
                     t,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 1.4,
                       color: AppColors.textPrimary,
@@ -179,7 +179,7 @@ class _MenuMarca extends StatelessWidget {
                     m.nota,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontStyle: FontStyle.italic,
                       color: AppColors.textSecondary,
@@ -397,7 +397,7 @@ class _HojaNotaState extends State<_HojaNota> {
             maxLength: 1000,
             minLines: 3,
             maxLines: 8,
-            style: const TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: '¿Qué te enseña este versículo?',
               border: OutlineInputBorder(

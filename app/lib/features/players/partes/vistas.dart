@@ -179,7 +179,7 @@ extension _JugadoresVistas on _PlayersScreenState {
               style: TextStyle(color: e.texto, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 hintText: 'Código #OVI-... o nombre',
-                hintStyle: const TextStyle(color: AppColors.textSecondary),
+                hintStyle: TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: Colors.white,
                 isDense: true,
@@ -284,7 +284,7 @@ extension _JugadoresVistas on _PlayersScreenState {
           action = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Solicitud enviada',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
@@ -355,7 +355,7 @@ extension _JugadoresVistas on _PlayersScreenState {
                     'Nivel ${p.level} · ${p.stops} paradas',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),

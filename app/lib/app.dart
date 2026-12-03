@@ -27,6 +27,7 @@ import 'core/sound/sonidos.dart';
 import 'core/sound/musica.dart';
 import 'core/sound/vibrar.dart';
 import 'core/update/update_service.dart';
+import 'core/theme/temas.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -144,11 +145,12 @@ class _OviAppState extends State<OviApp> {
   Widget build(BuildContext context) {
     final state = _state;
     return ListenableBuilder(
-      listenable: state ?? _idle,
+      listenable: Listenable.merge([state ?? _idle, Temas.instancia]),
       builder: (context, _) => MaterialApp(
         title: 'OVI: AB',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.forAgeGroup(state?.ageGroup ?? _rememberedAge),
+        // El tema que eligió el jugador (el de niños viene puesto).
+        theme: AppTheme.de(Temas.instancia.actual),
         builder: (context, child) => AppScope(state: state, child: child!),
         home:
             state == null || !state.coverDone || state.stage == AppStage.loading

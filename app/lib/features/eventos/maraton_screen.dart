@@ -136,7 +136,7 @@ class _MaratonScreenState extends State<MaratonScreen> {
                                     _premioTexto(
                                       Map<String, dynamic>.from(p as Map),
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       color: AppColors.textPrimary,
                                     ),

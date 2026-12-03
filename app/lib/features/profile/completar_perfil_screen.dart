@@ -103,7 +103,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
 
   InputDecoration _campo(String label, EstiloDesafio e) => InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: AppColors.textSecondary),
+    labelStyle: TextStyle(color: AppColors.textSecondary),
     filled: true,
     fillColor: Colors.white,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -128,7 +128,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
     items: opciones,
     onChanged: onCambio,
     dropdownColor: Colors.white,
-    style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+    style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
     decoration: _campo(titulo, e),
   );
 
@@ -185,7 +185,7 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                         controller: _ovejita,
                         maxLength: 30,
                         textCapitalization: TextCapitalization.words,
-                        style: const TextStyle(color: AppColors.textPrimary),
+                        style: TextStyle(color: AppColors.textPrimary),
                         decoration: _campo(
                           ovejito
                               ? 'Nombre de tu carnerito'

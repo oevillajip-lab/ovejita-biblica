@@ -12,6 +12,7 @@ import 'steps/variant_step.dart';
 import 'steps/name_step.dart';
 import 'steps/pin_step.dart';
 import '../../core/errores/errores.dart';
+import '../../core/theme/temas.dart';
 
 /// Creación del personaje: rango de edad, ovejita u ovejito, nombre y, en
 /// perfiles de niños, un PIN de adulto.
@@ -79,8 +80,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Desde que se elige la edad, la pantalla ya usa el estilo de ese perfil.
-    final theme = AppTheme.forAgeGroup(_ageGroup ?? widget.state.ageGroup);
+    // El tema del juego (el de niños viene puesto; se cambia en Ajustes).
+    final theme = AppTheme.de(Temas.instancia.actual);
     // La barra va sobre la escena: de noche, en niños, letra clara.
     final barraClara =
         theme.extension<AppStyleData>()?.isPlayful == true &&

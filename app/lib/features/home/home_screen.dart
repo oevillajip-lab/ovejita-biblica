@@ -54,6 +54,8 @@ import '../mascot/mascot_avatar.dart';
 import '../missions/missions_repository.dart';
 import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';
+import '../temas/temas_screen.dart';
+import '../../core/theme/temas.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/resources/recursos_barra.dart';
 import '../../core/ui/rewards.dart';

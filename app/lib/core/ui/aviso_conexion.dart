@@ -152,7 +152,7 @@ class _DescargandoState extends State<_Descargando> {
                 color: playful ? PlayfulColors.green : AppColors.textPrimary,
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Preparando todo…',
                 style: TextStyle(
                   fontSize: 20,
@@ -173,7 +173,7 @@ class _DescargandoState extends State<_Descargando> {
               const SizedBox(height: 8),
               Text(
                 '${(p.fraccion * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
@@ -201,7 +201,7 @@ class PremioPendienteAviso extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFB9D7F5), width: 2.5),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SinConexionDibujo(size: 44),
@@ -253,7 +253,7 @@ class CopiaGuardadaAviso extends StatelessWidget {
           Expanded(
             child: Text(
               texto,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 1.3,
                 fontWeight: FontWeight.w700,
@@ -294,7 +294,7 @@ class SinCopiaAviso extends StatelessWidget {
               Text(
                 texto,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   height: 1.3,
                   fontWeight: FontWeight.w700,

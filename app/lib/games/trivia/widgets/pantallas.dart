@@ -72,7 +72,7 @@ class _Feedback extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               answer.explanation!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 height: 1.3,
                 color: AppColors.textPrimary,
@@ -83,15 +83,11 @@ class _Feedback extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(
-                  Icons.menu_book_outlined,
-                  size: 18,
-                  color: AppColors.gold,
-                ),
+                Icon(Icons.menu_book_outlined, size: 18, color: AppColors.gold),
                 const SizedBox(width: 6),
                 Text(
                   answer.reference!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontStyle: FontStyle.italic,
                     color: AppColors.textSecondary,
                   ),

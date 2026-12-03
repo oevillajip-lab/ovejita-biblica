@@ -323,7 +323,7 @@ class _Fila extends StatelessWidget {
                       child: Text(
                         _detalle,
                         maxLines: 1,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),

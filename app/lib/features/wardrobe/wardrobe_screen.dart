@@ -70,7 +70,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       showGameToast(
         context,
         'Lo ganás al completar la zona "$where".',
-        icon: const Icon(Icons.lock_rounded, color: AppColors.textPrimary),
+        icon: Icon(Icons.lock_rounded, color: AppColors.textPrimary),
       );
       return;
     }
@@ -324,7 +324,7 @@ class _ItemTile extends StatelessWidget {
                     // cuando se gana.
                     if (count > 0) GameImage(item.image),
                     if (count <= 0)
-                      const Center(
+                      Center(
                         child: Icon(
                           Icons.lock_rounded,
                           color: AppColors.textPrimary,
@@ -361,7 +361,7 @@ class _ItemTile extends StatelessWidget {
                 item.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,

@@ -123,9 +123,9 @@ class _BotonOro extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: IconTheme.merge(
-                        data: const IconThemeData(color: AppColors.gold),
+                        data: IconThemeData(color: AppColors.gold),
                         child: DefaultTextStyle.merge(
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,

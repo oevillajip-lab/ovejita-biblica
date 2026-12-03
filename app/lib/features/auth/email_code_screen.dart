@@ -151,7 +151,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                           ? 'Escribe tu contraseña nueva.'
                           : 'Te mandamos un código a\n${widget.email}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         height: 1.35,
                         fontWeight: FontWeight.w600,
@@ -166,7 +166,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                         autofillHints: const [AutofillHints.oneTimeCode],
                         maxLength: 8,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 34,
                           letterSpacing: 12,
                           fontWeight: FontWeight.w800,

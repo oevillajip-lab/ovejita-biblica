@@ -49,7 +49,7 @@ class BarraAbajo extends StatelessWidget {
         color: ninos ? PlayfulColors.outline : Colors.white,
         border: ninos
             ? null
-            : const Border(top: BorderSide(color: AppColors.apagado)),
+            : Border(top: BorderSide(color: AppColors.apagado)),
       ),
       child: LayoutBuilder(
         builder: (context, box) {

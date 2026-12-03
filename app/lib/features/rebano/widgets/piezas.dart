@@ -140,7 +140,7 @@ class _HojaTextoState extends State<_HojaTexto> {
         Text(
           widget.titulo,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -153,7 +153,7 @@ class _HojaTextoState extends State<_HojaTexto> {
           maxLength: widget.largo,
           textCapitalization: TextCapitalization.sentences,
           onSubmitted: (_) => _listo(),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
@@ -164,11 +164,11 @@ class _HojaTextoState extends State<_HojaTexto> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.goldSoft),
+              borderSide: BorderSide(color: AppColors.goldSoft),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+              borderSide: BorderSide(color: AppColors.gold, width: 1.5),
             ),
           ),
         ),

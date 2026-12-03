@@ -268,7 +268,7 @@ class _Tarjeta extends StatelessWidget {
                 ),
                 Text(
                   version,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     color: AppColors.textSecondary,
                   ),

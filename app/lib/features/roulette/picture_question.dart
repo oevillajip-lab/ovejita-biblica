@@ -70,7 +70,7 @@ class _PictureQuestionPageState extends State<PictureQuestionPage> {
                     child: Text(
                       '¿Dónde está ${_answer.nombre}?',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.textPrimary,

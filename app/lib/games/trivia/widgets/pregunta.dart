@@ -317,7 +317,7 @@ class _OptionButton extends StatelessWidget {
             children: [
               Text(
                 letter,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontWeight: FontWeight.w700,
                 ),
@@ -326,10 +326,7 @@ class _OptionButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
                 ),
               ),
               if (status == _OptionStatus.correct)

@@ -37,7 +37,7 @@ class _TestDots extends StatelessWidget {
                 i < stars.length
                     ? '★' * stars[i] + '☆' * (3 - stars[i])
                     : '${i + 1}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
@@ -102,7 +102,7 @@ class _Between extends StatelessWidget {
                   ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
                   : 'Vamos a la prueba ${done + 1} de $total.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -171,7 +171,7 @@ class _Intro extends StatelessWidget {
                       color: const Color(0xFFFFE08A),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
+                    child: Text(
                       'DESAFÍO FINAL DE LA ZONA',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
@@ -183,7 +183,7 @@ class _Intro extends StatelessWidget {
                 Text(
                   stop.title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -193,7 +193,7 @@ class _Intro extends StatelessWidget {
                 Text(
                   stop.summary,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     height: 1.35,
                     color: AppColors.textPrimary,
@@ -228,11 +228,8 @@ class _Intro extends StatelessWidget {
           Center(
             child: TextButton.icon(
               onPressed: onRead,
-              icon: const Icon(
-                Icons.menu_book_rounded,
-                color: AppColors.textPrimary,
-              ),
-              label: const Text(
+              icon: Icon(Icons.menu_book_rounded, color: AppColors.textPrimary),
+              label: Text(
                 'Leer la historia en la Biblia',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -305,7 +302,7 @@ class _Result extends StatelessWidget {
             child: saving
                 ? const Center(child: CircularProgressIndicator())
                 : reward == null
-                ? const Text(
+                ? Text(
                     'No se pudo guardar tu avance. Revisa tu conexión y juega de nuevo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -324,7 +321,7 @@ class _Result extends StatelessWidget {
                                   : '¡Parada completada!')
                             : '¡Bien jugado!',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -336,7 +333,7 @@ class _Result extends StatelessWidget {
                       else if (stars > 0 &&
                           reward!['first_time'] != true &&
                           n('steps_awarded') == 0)
-                        const Text(
+                        Text(
                           'Los premios se ganan la primera vez que completas la parada.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textSecondary),

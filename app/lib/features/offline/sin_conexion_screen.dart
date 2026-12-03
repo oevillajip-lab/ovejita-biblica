@@ -56,7 +56,7 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                       width: playful ? 3 : 1.5,
                     ),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       SinConexionDibujo(size: 110),
                       SizedBox(height: 18),

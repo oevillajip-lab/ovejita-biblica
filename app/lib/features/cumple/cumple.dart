@@ -223,7 +223,7 @@ class _CumpleScreenState extends State<CumpleScreen> {
                           Text(
                             s.referencia ?? '',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textSecondary,

@@ -98,7 +98,7 @@ class _AgeOption extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       hint,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),

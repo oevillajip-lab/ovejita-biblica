@@ -22,3 +22,4 @@ assets/biblia/palabras_comunes.json
 assets/biblia/versiculo_dia.json
 assets/diseno/diseno.json
 assets/compartir/compartir.json
+assets/temas/temas.json

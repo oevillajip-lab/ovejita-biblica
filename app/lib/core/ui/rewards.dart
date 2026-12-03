@@ -103,7 +103,7 @@ Future<void> showLevelUp(BuildContext context, int level) {
             Text(
               '¡Subiste al nivel $level!',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -113,7 +113,7 @@ Future<void> showLevelUp(BuildContext context, int level) {
             Text(
               'Ahora eres $name',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,

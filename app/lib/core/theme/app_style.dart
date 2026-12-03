@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../profile/age_group.dart';
-
-/// Los dos estilos visuales de la app.
+/// Los dos estilos visuales de la app. Cuál se usa lo decide el tema que
+/// elige el jugador (core/theme/temas.dart), no la edad.
 enum AppStyle {
-  /// Niños (3 a 11 años): colorido, botones gruesos con contorno, cielo y pasto.
+  /// Colorido: botones gruesos con contorno, cielo y pasto (el de niños,
+  /// que viene puesto para todos).
   playful,
 
-  /// Jóvenes y adultos: blanco, minimalista, detalles dorados finos.
-  minimal;
-
-  static AppStyle forAgeGroup(AgeGroup group) =>
-      group.isKid ? playful : minimal;
+  /// Liso y fino: fondo de un color, bordes y detalles finos.
+  minimal,
 }
 
 /// Colores del estilo colorido (niños). Deben coincidir con design/tokens.json.

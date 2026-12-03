@@ -103,7 +103,7 @@ class _SideButton extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -395,7 +395,7 @@ class _MiniGameTile extends StatelessWidget {
                     ),
                     child: TextoUnaLinea(
                       apagado,
-                      estilo: const TextStyle(
+                      estilo: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         color: AppColors.textPrimary,
@@ -456,7 +456,7 @@ class _MiniGameTile extends StatelessWidget {
                       ),
                       child: Text(
                         'Nv $level',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
                           color: AppColors.textPrimary,

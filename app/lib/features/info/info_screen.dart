@@ -254,7 +254,7 @@ class InfoScreen extends StatelessWidget {
                 Text(
                   '«${info['frase']}»',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 1.35,
                     fontStyle: FontStyle.italic,

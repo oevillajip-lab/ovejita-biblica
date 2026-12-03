@@ -250,7 +250,7 @@ class _StoryPlayerState extends State<StoryPlayer> {
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
                       opacity: _canNext ? 1 : 0.3,
-                      child: const Icon(
+                      child: Icon(
                         Icons.touch_app_rounded,
                         color: AppColors.textPrimary,
                       ),
@@ -313,7 +313,7 @@ class _Bubble extends StatelessWidget {
           ),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 19,
               height: 1.3,
               fontWeight: FontWeight.w700,

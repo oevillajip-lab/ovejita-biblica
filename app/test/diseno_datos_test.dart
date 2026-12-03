@@ -22,6 +22,7 @@ const _conocidos = {
   'logros',
   'avisos',
   'perfil',
+  'temas',
   'ajustes',
 };
 

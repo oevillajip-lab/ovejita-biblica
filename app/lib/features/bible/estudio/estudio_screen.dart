@@ -391,7 +391,7 @@ class _Tarjeta extends StatelessWidget {
                                 t,
                                 maxLines: 4,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   height: 1.4,
                                   color: AppColors.textPrimary,
@@ -416,7 +416,7 @@ class _Tarjeta extends StatelessWidget {
                                   marca.nota,
                                   maxLines: 4,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontStyle: FontStyle.italic,
                                     color: AppColors.textSecondary,

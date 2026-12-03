@@ -24,7 +24,7 @@ class RecursosBarra extends StatelessWidget {
                   value: '${(p.fraccion * 100).round()} por ciento',
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.cloud_download_rounded,
                         size: 18,
                         color: AppColors.textPrimary,
@@ -44,7 +44,7 @@ class RecursosBarra extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Descargando ${(p.fraccion * 100).round()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
