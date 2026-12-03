@@ -14,15 +14,15 @@ import 'bible_repository.dart';
 import 'progreso_biblia.dart';
 import 'buscador/buscador_screen.dart';
 import 'planes/planes_screen.dart';
+import '../../core/ui/game_image.dart';
+import '../../core/ui/numeros.dart';
 import 'estudio/estudio_biblia.dart';
 import 'estudio/estudio_screen.dart';
 import 'estudio/versiculo_vista.dart';
 import '../../core/ui/diseno.dart';
 import 'elegir_version.dart';
+import 'estudio/estilo_biblia.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
-import '../../core/ui/disposicion/fila_botones.dart';
-
-part 'partes/inicio_biblia.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -228,54 +228,162 @@ class _BibleScreenState extends State<BibleScreen> {
                                 .firstOrNull;
                             if (b != null) lastLabel = '${b.name} ${p.last}';
                           }
-                          // Todo en una pantalla (docs/diseno.md): arriba
-                          // seguir leyendo y los botones, y los libros
-                          // llenan lo que queda (se mueven dentro de su
-                          // recuadro si no entran).
-                          return Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (lastLabel != null) ...[
-                                  AppButton(
-                                    label: 'Seguir leyendo: $lastLabel',
-                                    color: PlayfulColors.green,
+                          return ListView(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                            children: [
+                              if (lastLabel != null) ...[
+                                AppButton(
+                                  label: 'Seguir leyendo: $lastLabel',
+                                  color: PlayfulColors.green,
+                                  compact: true,
+                                  icon: const Icon(Icons.menu_book_rounded),
+                                  onPressed: () => _continueReading(last!),
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+                              _BotonVersion(
+                                version: _repo.translation,
+                                onTap: _cambiarVersion,
+                              ),
+                              // Mi progreso de lectura (público o privado).
+                              if (!AppScope.of(context).offline)
+                                if (AppScope.of(context).auth.currentUser?.id
+                                    case final yo?)
+                                  ProgresoBiblia(pid: yo),
+                              const SizedBox(height: 14),
+                              // Mi estudio: lo marcado con colores,
+                              // favoritos y notas.
+                              ListenableBuilder(
+                                listenable: EstudioBiblia.instancia,
+                                builder: (context, _) {
+                                  final n =
+                                      EstudioBiblia.instancia.marcas.length;
+                                  return AppButton(
+                                    label: n == 0
+                                        ? 'Mi estudio'
+                                        : 'Mi estudio · ${numeroCorto(n)}',
+                                    color: PlayfulColors.purple,
                                     compact: true,
-                                    icon: const Icon(Icons.menu_book_rounded),
-                                    onPressed: () => _continueReading(last!),
+                                    icon: const SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: GameImage(imagenFavorito),
+                                    ),
+                                    onPressed: _abrirEstudio,
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 10),
+                              AppButton(
+                                label: 'Buscar en la Biblia',
+                                color: PlayfulColors.blue,
+                                compact: true,
+                                icon: const Icon(Icons.search_rounded),
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        BuscadorScreen(repository: _repo),
                                   ),
-                                  const SizedBox(height: 10),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              AppButton(
+                                label: 'Planes de lectura',
+                                color: PlayfulColors.orange,
+                                compact: true,
+                                icon: const Icon(Icons.event_note_outlined),
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        PlanesScreen(repository: _repo),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              _TestamentSwitch(
+                                newTestament: _newTestament,
+                                onChanged: (v) =>
+                                    setState(() => _newTestament = v),
+                              ),
+                              const SizedBox(height: 14),
+                              GridView.count(
+                                crossAxisCount: 2,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: 2.8,
+                                children: [
+                                  for (final b in shown)
+                                    Material(
+                                      color: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        side: BorderSide(
+                                          color: playful
+                                              ? PlayfulColors.outline
+                                              : AppColors.goldSoft,
+                                          width: playful ? 2.5 : 1,
+                                        ),
+                                      ),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(16),
+                                        onTap: () => _pickChapter(b),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  b.name,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                '${_leidosDe(b, leidos)}/${b.chapters}',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color:
+                                                      _leidosDe(b, leidos) ==
+                                                          b.chapters
+                                                      ? AppColors.success
+                                                      : AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                 ],
-                                _botones(context),
-                                // Mi progreso de lectura (público o privado).
-                                if (!AppScope.of(context).offline)
-                                  if (AppScope.of(context).auth.currentUser?.id
-                                      case final yo?)
-                                    ProgresoBiblia(pid: yo),
-                                const SizedBox(height: 10),
-                                _TestamentSwitch(
-                                  newTestament: _newTestament,
-                                  onChanged: (v) =>
-                                      setState(() => _newTestament = v),
+                              ),
+                              const SizedBox(height: 20),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.92),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                const SizedBox(height: 10),
-                                Expanded(
-                                  child: _libros(shown, leidos, playful),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
+                                child: Text(
                                   _repo.translation.credit,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           );
                         },
                       );
@@ -342,6 +450,52 @@ class _TestamentSwitch extends StatelessWidget {
           tab('Antiguo Testamento', false),
           tab('Nuevo Testamento', true),
         ],
+      ),
+    );
+  }
+}
+
+/// «Versión: Nueva Biblia Viva (NBV)» — al tocarlo se elige otra.
+class _BotonVersion extends StatelessWidget {
+  const _BotonVersion({required this.version, required this.onTap});
+
+  final BibleTranslation version;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloBiblia.de(context);
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        side: BorderSide(color: e.borde, width: e.anchoBorde),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextoUnaLinea(
+                  'Versión: ${version.name} (${version.abbreviation})',
+                  estilo: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: e.texto,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Cambiar',
+                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -54,8 +54,9 @@ hueco de abajo (Ajustes, Información, Guía).
 
 - **Inicio:** ovejita al centro con sus botones, Panza y barra de abajo.
 - **¡Jugar!:** modos arriba (se achican), minijuegos llenan el resto.
-- **Biblia:** seguir leyendo, fila Mi estudio / Buscar / Planes / Versión,
-  progreso, Antiguo/Nuevo y los libros en tres columnas con su barrita.
+- **Biblia:** queda con su diseño de lista (seguir leyendo, versión,
+  progreso, Mi estudio, Buscar, Planes y los libros en dos columnas): el
+  molde de botones en fila no se usa ahí por decisión de Ozz.
 - **Rebaño:** tarjeta del rebaño, fila Mensajes / Invitar / Código / Salir
   y pestañas Retos / Miembros.
 - **Trivia:** pregunta y opciones se achican; «Siguiente» fijo abajo.
