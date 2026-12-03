@@ -8,7 +8,9 @@ ese. Lo bloqueado (zonas, versiones de la Biblia, accesorios) no viene: se
 baja al desbloquearlo.
 
 Uso: DB_URL=... python3 scripts/fabrica.py
-Si un archivo no se puede bajar o su hash no coincide, falla: no se compila
+Si mientras tanto la tarea Contenido está subiendo (los archivos nuevos ya
+están pero la lista todavía tiene el hash viejo), espera y vuelve a leer la
+lista. Si después de varios intentos sigue sin coincidir, falla: no se compila
 un APK con la fábrica incompleta."""
 import hashlib
 import json
@@ -16,6 +18,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
 import urllib.request
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
@@ -25,12 +28,17 @@ db = os.environ.get('DB_URL')
 if not db:
     sys.exit('Falta DB_URL (secreto SUPABASE_DB_URL) para leer la lista publicada.')
 
-filas = json.loads(subprocess.run(
-    ['psql', db, '-qtAX', '-c',
-     "select coalesce(json_agg(json_build_object('clave', clave, 'url', url, "
-     "'hash', hash, 'bytes', bytes, 'grupo', grupo, 'orden', orden) "
-     "order by clave), '[]') from public.recursos where grupo = 'base'"],
-    check=True, capture_output=True, text=True).stdout)
+INTENTOS = 8
+ESPERA = 30  # segundos entre intentos
+
+
+def leer_lista():
+    return json.loads(subprocess.run(
+        ['psql', db, '-qtAX', '-c',
+         "select coalesce(json_agg(json_build_object('clave', clave, 'url', url, "
+         "'hash', hash, 'bytes', bytes, 'grupo', grupo, 'orden', orden) "
+         "order by clave), '[]') from public.recursos where grupo = 'base'"],
+        check=True, capture_output=True, text=True).stdout)
 
 
 def nombre_local(f):
@@ -40,21 +48,34 @@ def nombre_local(f):
     return f['hash'] + (archivo[archivo.rfind('.'):] if '.' in archivo else '')
 
 
-salida.mkdir(parents=True, exist_ok=True)
-for viejo in salida.iterdir():
-    if viejo.name not in ('.gitignore', 'manifiesto.json'):
-        viejo.unlink()
-
-total = 0
-for f in filas:
+def bajar(url):
     # Cloudflare rechaza el agente por defecto de Python (403): va con nombre.
-    pedido = urllib.request.Request(f['url'], headers={'User-Agent': 'ovi-fabrica/1.0'})
+    pedido = urllib.request.Request(url, headers={'User-Agent': 'ovi-fabrica/1.0'})
     with urllib.request.urlopen(pedido, timeout=60) as r:
-        datos = r.read()
-    if hashlib.sha1(datos).hexdigest() != f['hash']:
-        sys.exit(f"El archivo publicado no coincide con su hash: {f['clave']}")
-    (salida / nombre_local(f)).write_bytes(datos)
-    total += len(datos)
+        return r.read()
+
+
+salida.mkdir(parents=True, exist_ok=True)
+for intento in range(1, INTENTOS + 1):
+    filas = leer_lista()
+    for viejo in salida.iterdir():
+        if viejo.name not in ('.gitignore', 'manifiesto.json'):
+            viejo.unlink()
+    total = 0
+    distinto = None
+    for f in filas:
+        datos = bajar(f['url'])
+        if hashlib.sha1(datos).hexdigest() != f['hash']:
+            distinto = f['clave']
+            break
+        (salida / nombre_local(f)).write_bytes(datos)
+        total += len(datos)
+    if distinto is None:
+        break
+    if intento == INTENTOS:
+        sys.exit(f'El archivo publicado no coincide con su hash: {distinto}')
+    print(f'{distinto}: el contenido se está subiendo; reintento en {ESPERA} s ({intento}/{INTENTOS})')
+    time.sleep(ESPERA)
 
 (salida / 'manifiesto.json').write_text(json.dumps(filas, ensure_ascii=False), encoding='utf-8')
 print(f'Fábrica: {len(filas)} archivos, {total // 1024} KB')
