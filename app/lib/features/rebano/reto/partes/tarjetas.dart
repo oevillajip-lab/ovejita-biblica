@@ -53,9 +53,9 @@ extension _Tarjetas on _RetoSeccionState {
                     ),
                   ),
                 ),
-                Text(
-                  '${m['mes']} 🌱',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: e.texto),
+                SemillaCuenta(
+                  ((m['mes'] as num?) ?? 0).toInt(),
+                  color: e.texto,
                 ),
               ],
             ),

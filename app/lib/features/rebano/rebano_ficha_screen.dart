@@ -1,3 +1,5 @@
+import 'reto/semilla.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -170,9 +172,16 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                       color: '${f.titulo['color'] ?? 'gris'}',
                       icono: f.titulo['icono'] as String?,
                     ),
-                    TextoUnaLinea(
-                      '${f.semillas} 🌱 en total · ${f.semillasMes} este mes',
-                      estilo: e.suave,
+                    Row(
+                      children: [
+                        SemillaCuenta(f.semillas, color: e.texto),
+                        Flexible(
+                          child: TextoUnaLinea(
+                            ' en total · ${f.semillasMes} este mes',
+                            estilo: e.suave,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -263,14 +272,7 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           PerlaCuenta(m.perlas, size: 20, color: e.texto),
-                          Text(
-                            '${m.semillas} 🌱',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: e.texto,
-                            ),
-                          ),
+                          SemillaCuenta(m.semillas, size: 13, color: e.texto),
                         ],
                       ),
                     ],

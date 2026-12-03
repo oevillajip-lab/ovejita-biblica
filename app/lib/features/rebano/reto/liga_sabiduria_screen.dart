@@ -1,3 +1,4 @@
+import 'semilla.dart';
 import '../rebano_ficha_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -126,12 +127,9 @@ class _LigaSabiduriaScreenState extends State<LigaSabiduriaScreen> {
                                       ],
                                     ),
                                   ),
-                                  Text(
-                                    '${f['semillas']} 🌱',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      color: e.texto,
-                                    ),
+                                  SemillaCuenta(
+                                    ((f['semillas'] as num?) ?? 0).toInt(),
+                                    color: e.texto,
                                   ),
                                 ],
                               ),
