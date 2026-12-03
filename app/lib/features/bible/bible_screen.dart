@@ -7,25 +7,24 @@ import '../../core/sound/musica.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
-import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import 'bible_reader_screen.dart';
 import 'bible_repository.dart';
 import 'progreso_biblia.dart';
 import 'buscador/buscador_screen.dart';
-import '../../core/ui/game_image.dart';
-import '../../core/ui/numeros.dart';
+import 'planes/planes_screen.dart';
+import '../../core/ui/grilla/grilla_botones.dart';
 import 'estudio/estudio_biblia.dart';
 import 'estudio/estudio_screen.dart';
-import 'estudio/versiculo_vista.dart';
-import '../../core/ui/diseno.dart';
 import 'elegir_version.dart';
-import 'estudio/estilo_biblia.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
-  const BibleScreen({super.key});
+  const BibleScreen({super.key, this.libros = false});
+
+  /// La página «Libros» (la principal muestra la grilla de botones).
+  final bool libros;
 
   @override
   State<BibleScreen> createState() => _BibleScreenState();
@@ -175,6 +174,75 @@ class _BibleScreenState extends State<BibleScreen> {
   static int _leidosDe(BibleBook b, Set<String> leidos) =>
       leidos.where((r) => r.startsWith('${b.id}:')).length;
 
+  /// La Biblia en una pantalla: grilla de botones (desde el contenido).
+  Widget _grilla(String? seguir, String? last) {
+    final yo = AppScope.of(context).auth.currentUser?.id;
+    Future<void> ir(Widget w) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: GrillaBotones(
+        pantalla: 'biblia',
+        botones: [
+          BotonGrilla(
+            id: 'seguir',
+            titulo: seguir == null ? 'Empezar a leer' : 'Seguir: $seguir',
+            icono: Icons.menu_book_rounded,
+            onTap: last == null
+                ? () => ir(const BibleScreen(libros: true))
+                : () => _continueReading(last),
+          ),
+          BotonGrilla(
+            id: 'libros',
+            titulo: 'Libros',
+            icono: Icons.library_books_outlined,
+            onTap: () => ir(const BibleScreen(libros: true)),
+          ),
+          BotonGrilla(
+            id: 'buscar',
+            titulo: 'Buscar',
+            icono: Icons.search_rounded,
+            onTap: () => ir(BuscadorScreen(repository: _repo)),
+          ),
+          BotonGrilla(
+            id: 'estudio',
+            titulo: 'Mi estudio',
+            icono: Icons.bookmark_outline,
+            aviso: 0,
+            onTap: _abrirEstudio,
+          ),
+          BotonGrilla(
+            id: 'planes',
+            titulo: 'Planes',
+            icono: Icons.event_note_outlined,
+            onTap: () => ir(PlanesScreen(repository: _repo)),
+          ),
+          BotonGrilla(
+            id: 'version',
+            titulo: 'Versión: ${_repo.translation.abbreviation}',
+            icono: Icons.translate_rounded,
+            onTap: _cambiarVersion,
+          ),
+          if (yo != null)
+            BotonGrilla(
+              id: 'progreso',
+              titulo: 'Mi progreso',
+              icono: Icons.insights_outlined,
+              onTap: () => ir(
+                Scaffold(
+                  appBar: AppBar(title: const Text('Mi progreso')),
+                  body: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [ProgresoBiblia(pid: yo)],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _continueReading(String last) async {
     final parts = last.split(':');
     final book = await _repo.book(parts.first);
@@ -196,7 +264,10 @@ class _BibleScreenState extends State<BibleScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Biblia', showHome: false),
+                GameTopBar(
+                  title: widget.libros ? 'Libros' : 'Biblia',
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<BibleBook>>(
                     future: _books,
@@ -227,65 +298,12 @@ class _BibleScreenState extends State<BibleScreen> {
                                 .firstOrNull;
                             if (b != null) lastLabel = '${b.name} ${p.last}';
                           }
+                          if (!widget.libros) {
+                            return _grilla(lastLabel, last);
+                          }
                           return ListView(
                             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                             children: [
-                              if (lastLabel != null) ...[
-                                AppButton(
-                                  label: 'Seguir leyendo: $lastLabel',
-                                  color: PlayfulColors.green,
-                                  compact: true,
-                                  icon: const Icon(Icons.menu_book_rounded),
-                                  onPressed: () => _continueReading(last!),
-                                ),
-                                const SizedBox(height: 14),
-                              ],
-                              _BotonVersion(
-                                version: _repo.translation,
-                                onTap: _cambiarVersion,
-                              ),
-                              // Mi progreso de lectura (público o privado).
-                              if (!AppScope.of(context).offline)
-                                if (AppScope.of(context).auth.currentUser?.id
-                                    case final yo?)
-                                  ProgresoBiblia(pid: yo),
-                              const SizedBox(height: 14),
-                              // Mi estudio: lo marcado con colores,
-                              // favoritos y notas.
-                              ListenableBuilder(
-                                listenable: EstudioBiblia.instancia,
-                                builder: (context, _) {
-                                  final n =
-                                      EstudioBiblia.instancia.marcas.length;
-                                  return AppButton(
-                                    label: n == 0
-                                        ? 'Mi estudio'
-                                        : 'Mi estudio · ${numeroCorto(n)}',
-                                    color: PlayfulColors.purple,
-                                    compact: true,
-                                    icon: const SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: GameImage(imagenFavorito),
-                                    ),
-                                    onPressed: _abrirEstudio,
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 10),
-                              AppButton(
-                                label: 'Buscar en la Biblia',
-                                color: PlayfulColors.blue,
-                                compact: true,
-                                icon: const Icon(Icons.search_rounded),
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        BuscadorScreen(repository: _repo),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
                               _TestamentSwitch(
                                 newTestament: _newTestament,
                                 onChanged: (v) =>
@@ -442,47 +460,3 @@ class _TestamentSwitch extends StatelessWidget {
 }
 
 /// «Versión: Nueva Biblia Viva (NBV)» — al tocarlo se elige otra.
-class _BotonVersion extends StatelessWidget {
-  const _BotonVersion({required this.version, required this.onTap});
-
-  final BibleTranslation version;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = EstiloBiblia.de(context);
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
-        side: BorderSide(color: e.borde, width: e.anchoBorde),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextoUnaLinea(
-                  'Versión: ${version.name} (${version.abbreviation})',
-                  estilo: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: e.texto,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Cambiar',
-                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

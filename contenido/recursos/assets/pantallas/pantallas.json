@@ -1,0 +1,7 @@
+{
+ "_ayuda": "Grillas de botones de cada pantalla (se cambia sin compilar). Por pantalla: 'columnas' (2 o 3; si un texto no entra, pasa sola a 2) y 'botones': por id, 'titulo', 'icono' (ruta de una imagen del contenido, por ejemplo assets/iconos/carta.png), 'orden' (más bajo, primero) y 'visible' (false lo oculta). Ids: biblia: seguir, version, estudio, buscar, planes, progreso, libros. rebano: reto, reto_dia, competencia, semillas, liga, mensajes, invitar, miembros, codigo. ajustes: perfil, edad, pin, notificaciones, mensajes, sonidos, musica, vibracion, padres_resumen, sobre, actualizaciones, cerrar, borrar. desafios: jugar, amigos, ranking, rebano, historial.",
+ "biblia": {"columnas": 3, "botones": {}},
+ "rebano": {"columnas": 3, "botones": {}},
+ "ajustes": {"columnas": 3, "botones": {}},
+ "desafios": {"columnas": 3, "botones": {}}
+}

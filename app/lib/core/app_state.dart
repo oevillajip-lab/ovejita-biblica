@@ -30,6 +30,7 @@ import 'progress/player_level.dart';
 import 'resources/recursos.dart';
 import 'settings/app_preferences.dart';
 import 'mascot/reacciones.dart';
+import 'servidor/mensajes_servidor.dart';
 
 part 'app_state/billetera.dart';
 part 'app_state/conexion.dart';

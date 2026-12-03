@@ -1,0 +1,181 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/app_scope.dart';
+import '../../../core/app_state.dart';
+import '../../../core/errores/errores.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_style.dart';
+import '../../../core/ui/app_background.dart';
+import '../../../core/ui/app_button.dart';
+import '../../../core/ui/game_dialog.dart';
+import '../../../core/ui/nav_buttons.dart';
+import '../../desafio/insignia.dart';
+import '../bible_repository.dart';
+import '../lectura_lampara_screen.dart';
+
+/// Planes de lectura (servidor: planes_lista): «Juan en 21 días»… Cada
+/// capítulo se lee con su reloj y, al terminar el plan, hay premio.
+class PlanesScreen extends StatefulWidget {
+  const PlanesScreen({super.key, required this.repository});
+
+  final BibleRepository repository;
+
+  @override
+  State<PlanesScreen> createState() => _PlanesScreenState();
+}
+
+class _PlanesScreenState extends State<PlanesScreen> {
+  Future<List<Map<String, dynamic>>?>? _planes;
+  Map<String, String> _libros = const {};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _planes ??= _cargar();
+  }
+
+  Future<List<Map<String, dynamic>>?> _cargar() async {
+    try {
+      final libros = await widget.repository.books();
+      _libros = {for (final b in libros) b.id: b.name};
+      if (!mounted) return null;
+      final r = await AppScope.of(context).client.rpc<dynamic>('planes_lista');
+      return [
+        for (final p in (r as List? ?? const []))
+          Map<String, dynamic>.from(p as Map),
+      ];
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'planes.cargar');
+      return null;
+    }
+  }
+
+  Future<void> _seguir(Map<String, dynamic> plan) async {
+    final app = AppScope.of(context);
+    final client = app.client;
+    final id = '${plan['id']}';
+    try {
+      if (plan['empezado'] == null) {
+        await client.rpc<dynamic>('plan_empezar', params: {'p_id': id});
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'planes.empezar');
+      return;
+    }
+    final leidos = app.capitulosLeidos;
+    final capitulos = [
+      for (final c in (plan['capitulos'] as List? ?? const [])) '$c',
+    ];
+    final siguiente = capitulos.where((c) => !leidos.contains(c)).firstOrNull;
+    if (siguiente != null && mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LecturaLamparaScreen(ref: siguiente),
+        ),
+      );
+    }
+    try {
+      final r = await client.rpc<dynamic>('plan_revisar', params: {'p_id': id});
+      if (r is Map && r['terminado'] == true && mounted) {
+        app.applyTotals(Map<String, dynamic>.from(r));
+        await showGameDialog(
+          context,
+          title: '¡Terminaste ${plan['nombre']}!',
+          message:
+              'Ganaste ${r['premio']} ${app.config.economy.coins}. ¡Qué bien!',
+          confirmLabel: '¡Gracias!',
+        );
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'planes.revisar');
+    }
+    if (mounted) setState(() => _planes = _cargar());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstiloDesafio.de(context);
+    return Scaffold(
+      body: AppBackground(
+        showHills: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              const GameTopBar(title: 'Planes de lectura', showHome: false),
+              Expanded(
+                child: FutureBuilder<List<Map<String, dynamic>>?>(
+                  future: _planes,
+                  builder: (context, snap) {
+                    if (snap.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final planes = snap.data;
+                    if (planes == null) {
+                      return const Center(
+                        child: Text('Necesitas conexión para ver los planes.'),
+                      );
+                    }
+                    return ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [for (final p in planes) _plan(p, e)],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _plan(Map<String, dynamic> p, EstiloDesafio e) {
+    final caps = [for (final c in (p['capitulos'] as List? ?? const [])) '$c'];
+    final leidos = (p['leidos'] as num?)?.toInt() ?? 0;
+    final terminado = p['terminado'] != null;
+    final siguiente = caps
+        .where((c) => !AppScope.of(context).capitulosLeidos.contains(c))
+        .firstOrNull;
+    final nombreSiguiente = siguiente == null
+        ? ''
+        : '${_libros[siguiente.split(':').first] ?? ''} ${siguiente.split(':').last}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: e.tarjeta(destacar: p['empezado'] != null && !terminado),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('${p['nombre']}', style: e.nombre),
+          Text(
+            '${p['descripcion']} · premio ${p['premio']} talentos',
+            style: e.suave,
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: caps.isEmpty ? 0 : leidos / caps.length,
+              minHeight: 10,
+              backgroundColor: AppColors.apagado,
+              color: e.acento,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text('$leidos de ${caps.length} capítulos', style: e.suave),
+          const SizedBox(height: 8),
+          AppButton(
+            label: terminado
+                ? '¡Plan terminado!'
+                : p['empezado'] == null
+                ? 'Empezar'
+                : 'Leer $nombreSiguiente',
+            color: terminado ? Colors.white : PlayfulColors.green,
+            compact: true,
+            onPressed: terminado ? null : () => _seguir(p),
+          ),
+        ],
+      ),
+    );
+  }
+}

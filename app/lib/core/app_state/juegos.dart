@@ -65,7 +65,15 @@ extension AppStateJuegos on AppState {
               'También ganas una leyendo un capítulo de la Biblia.',
         );
       }
-      return (playId: null, error: 'No se pudo empezar. Intenta de nuevo.');
+      return (
+        playId: null,
+        error: MensajesServidor.de(
+          data['reason'] as String?,
+          data['reason'] == 'limite_tiempo'
+              ? 'Por hoy ya jugaste el tiempo que eligieron tus padres. ¡Mañana más!'
+              : 'No se pudo empezar. Intenta de nuevo.',
+        ),
+      );
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.startPlay');
       return _startOffline(kind);

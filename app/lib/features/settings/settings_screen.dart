@@ -18,6 +18,8 @@ import '../../core/ui/player_avatar.dart';
 import '../profile/profile_screen.dart';
 import 'borrar_cuenta_ventana.dart';
 import 'widgets/sobre_el_juego.dart';
+import 'padres_screen.dart';
+import '../../core/ui/grilla/grilla_botones.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
 
@@ -243,160 +245,188 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  /// Abre una página sencilla con [hijo] (Sobre el juego, actualizaciones).
+  Future<void> _pagina(String titulo, Widget hijo) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: Text(titulo)),
+            body: ListView(children: [hijo]),
+          ),
+        ),
+      );
+
+  Future<void> _pin() async {
+    if (_hasPin == false) return _createOrResetPin(reset: false);
+    if (_hasPin == true) return _createOrResetPin(reset: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final email = widget.state.auth.currentUser?.email;
     final age = widget.state.ageGroup;
+    final p = widget.state.preferences;
+    String si(bool v) => v ? 'Sí' : 'No';
     return Scaffold(
       appBar: AppBar(title: const Text('Ajustes')),
       body: AbsorbPointer(
         absorbing: _busy,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            ListTile(
-              leading: PlayerAvatar(
-                characterId: widget.state.mascot?.characterId ?? 'ovejita',
-                colorId: widget.state.profile?.avatarColor,
-                size: 44,
-              ),
-              title: const Text('Mi perfil'),
-              subtitle: const Text(
-                'Tu nombre, el de tu ovejita y el color de tu ícono',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ProfileScreen(state: widget.state),
-                  ),
-                );
-                if (mounted) setState(() {});
-              },
-            ),
-            if (email != null)
-              ListTile(
-                leading: const Icon(
-                  Icons.person_outline,
-                  color: AppColors.gold,
-                ),
-                title: const Text('Cuenta'),
-                subtitle: Text(email),
-              ),
-            ListTile(
-              leading: const Icon(Icons.cake_outlined, color: AppColors.gold),
-              title: const Text('Edad del jugador'),
-              subtitle: Text(age.label),
-              trailing: const Icon(
-                Icons.lock_outline,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
-              onTap: _changeAge,
-            ),
-            ListTile(
-              leading: const Icon(Icons.pin_outlined, color: AppColors.gold),
-              title: const Text('PIN de adulto'),
-              subtitle: Text(switch (_hasPin) {
-                true => 'Activo',
-                false => 'Sin PIN: cualquiera puede cambiar la edad',
-                null => 'Cargando...',
-              }),
-              onTap: _hasPin == false
-                  ? () => _createOrResetPin(reset: false)
-                  : null,
-              trailing: _hasPin == true
-                  ? TextButton(
-                      onPressed: () => _createOrResetPin(reset: true),
-                      child: const Text('Olvidé el PIN'),
-                    )
-                  : null,
-            ),
-            const Divider(height: 32),
-            const _SectionTitle('Sonido y avisos'),
-            ListenableBuilder(
-              listenable: widget.state.preferences,
-              builder: (context, _) {
-                final p = widget.state.preferences;
-                return Column(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+            child: Column(
+              children: [
+                Row(
                   children: [
-                    _Toggle(
-                      icon: Icons.notifications_outlined,
-                      title: 'Notificaciones',
-                      subtitle:
-                          'Recordatorio del reto diario y avisos de desafíos',
-                      value: p.notifications,
-                      onChanged: p.setNotifications,
+                    PlayerAvatar(
+                      characterId:
+                          widget.state.mascot?.characterId ?? 'ovejita',
+                      colorId: widget.state.profile?.avatarColor,
+                      size: 40,
                     ),
-                    _Toggle(
-                      icon: Icons.mail_outline,
-                      title: 'Mensajes',
-                      subtitle: 'Avisos de mensajes del rebaño y de amigos',
-                      value: p.avisosMensajes,
-                      onChanged: _setAvisosMensajes,
-                    ),
-                    _Toggle(
-                      icon: Icons.volume_up_outlined,
-                      title: 'Sonidos',
-                      subtitle: 'Botones, aciertos y errores',
-                      value: p.sounds,
-                      onChanged: p.setSounds,
-                    ),
-                    _Toggle(
-                      icon: Icons.music_note_outlined,
-                      title: 'Música',
-                      subtitle: 'Música de fondo',
-                      value: p.music,
-                      onChanged: p.setMusic,
-                    ),
-                    _Toggle(
-                      icon: Icons.vibration,
-                      title: 'Vibración',
-                      subtitle: 'Golpes, caídas y errores',
-                      value: p.vibration,
-                      onChanged: p.setVibration,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        email ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                   ],
-                );
-              },
-            ),
-            const Divider(height: 32),
-            SobreElJuego(
-              titulo: (t) => _SectionTitle(t),
-              onReiniciarAyudas: _reiniciarAyudas,
-            ),
-            const Divider(height: 32),
-            const _SectionTitle('Actualizaciones'),
-            const _UpdatesTile(),
-            const Divider(height: 32),
-            ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.gold),
-              title: const Text('Cerrar sesión'),
-              onTap: _signOut,
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: const Text(
-                'Borrar mi cuenta',
-                style: TextStyle(color: AppColors.error),
-              ),
-              onTap: _deleteAccount,
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: FutureBuilder<String>(
-                future: UpdateService.installedVersion(),
-                builder: (context, snap) => Text(
-                  '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: p,
+                    builder: (context, _) => GrillaBotones(
+                      pantalla: 'ajustes',
+                      botones: [
+                        BotonGrilla(
+                          id: 'perfil',
+                          titulo: 'Mi perfil',
+                          icono: Icons.face_outlined,
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ProfileScreen(state: widget.state),
+                              ),
+                            );
+                            if (mounted) setState(() {});
+                          },
+                        ),
+                        BotonGrilla(
+                          id: 'edad',
+                          titulo: 'Edad: ${age.label}',
+                          icono: Icons.cake_outlined,
+                          onTap: _changeAge,
+                        ),
+                        BotonGrilla(
+                          id: 'pin',
+                          titulo: switch (_hasPin) {
+                            true => 'PIN: activo',
+                            false => 'Crear PIN',
+                            null => 'PIN…',
+                          },
+                          icono: Icons.pin_outlined,
+                          onTap: _hasPin == null ? null : _pin,
+                        ),
+                        BotonGrilla(
+                          id: 'padres_resumen',
+                          titulo: 'Para padres',
+                          icono: Icons.family_restroom,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PadresScreen(),
+                            ),
+                          ),
+                        ),
+                        BotonGrilla(
+                          id: 'notificaciones',
+                          titulo: 'Avisos: ${si(p.notifications)}',
+                          icono: p.notifications
+                              ? Icons.notifications_active_outlined
+                              : Icons.notifications_off_outlined,
+                          onTap: () => p.setNotifications(!p.notifications),
+                        ),
+                        BotonGrilla(
+                          id: 'mensajes',
+                          titulo: 'Mensajes: ${si(p.avisosMensajes)}',
+                          icono: Icons.mail_outline,
+                          onTap: () => _setAvisosMensajes(!p.avisosMensajes),
+                        ),
+                        BotonGrilla(
+                          id: 'sonidos',
+                          titulo: 'Sonidos: ${si(p.sounds)}',
+                          icono: p.sounds
+                              ? Icons.volume_up_outlined
+                              : Icons.volume_off_outlined,
+                          onTap: () => p.setSounds(!p.sounds),
+                        ),
+                        BotonGrilla(
+                          id: 'musica',
+                          titulo: 'Música: ${si(p.music)}',
+                          icono: p.music
+                              ? Icons.music_note_outlined
+                              : Icons.music_off_outlined,
+                          onTap: () => p.setMusic(!p.music),
+                        ),
+                        BotonGrilla(
+                          id: 'vibracion',
+                          titulo: 'Vibración: ${si(p.vibration)}',
+                          icono: Icons.vibration,
+                          onTap: () => p.setVibration(!p.vibration),
+                        ),
+                        BotonGrilla(
+                          id: 'sobre',
+                          titulo: 'Sobre el juego',
+                          icono: Icons.info_outline,
+                          onTap: () => _pagina(
+                            'Sobre el juego',
+                            SobreElJuego(
+                              titulo: (t) => _SectionTitle(t),
+                              onReiniciarAyudas: _reiniciarAyudas,
+                            ),
+                          ),
+                        ),
+                        BotonGrilla(
+                          id: 'actualizaciones',
+                          titulo: 'Actualizar',
+                          icono: Icons.system_update_outlined,
+                          onTap: () =>
+                              _pagina('Actualizaciones', const _UpdatesTile()),
+                        ),
+                        BotonGrilla(
+                          id: 'cerrar',
+                          titulo: 'Cerrar sesión',
+                          icono: Icons.logout,
+                          onTap: _signOut,
+                        ),
+                        BotonGrilla(
+                          id: 'borrar',
+                          titulo: 'Borrar cuenta',
+                          icono: Icons.delete_outline,
+                          color: AppColors.error,
+                          onTap: _deleteAccount,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+                FutureBuilder<String>(
+                  future: UpdateService.installedVersion(),
+                  builder: (context, snap) => Text(
+                    '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-          ],
+          ),
         ),
       ),
     );
@@ -422,33 +452,6 @@ class _SectionTitle extends StatelessWidget {
 }
 
 /// Fila que abre otra pantalla.
-class _Toggle extends StatelessWidget {
-  const _Toggle({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SwitchListTile(
-    secondary: Icon(icon, color: AppColors.gold),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    value: value,
-    activeThumbColor: AppColors.gold,
-    onChanged: onChanged,
-  );
-}
-
-/// Versión instalada y botón para buscar una nueva.
 class _UpdatesTile extends StatefulWidget {
   const _UpdatesTile();
 

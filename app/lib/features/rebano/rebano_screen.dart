@@ -24,8 +24,10 @@ import '../desafio/perla.dart';
 import '../desafio/liga.dart';
 import 'mensajes.dart';
 import 'rebano_datos.dart';
-import 'reto/reto_seccion.dart';
-import 'competencia/competencia_tarjeta.dart';
+import 'reto/reto_pantalla.dart';
+import 'reto/liga_sabiduria_screen.dart';
+import 'competencia/competencia_pantalla.dart';
+import '../../core/ui/grilla/grilla_botones.dart';
 import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/servidor/mensajes_servidor.dart';
@@ -40,7 +42,11 @@ part 'widgets/piezas.dart';
 /// aunque no sean amigos. Sin rebaño: crear uno, entrar con un código o
 /// aceptar una invitación.
 class RebanoScreen extends StatefulWidget {
-  const RebanoScreen({super.key});
+  const RebanoScreen({super.key, this.miembros = false});
+
+  /// La página «Miembros»: código, invitaciones, pedidos y la lista (la
+  /// pantalla principal muestra la grilla de botones).
+  final bool miembros;
 
   @override
   State<RebanoScreen> createState() => _RebanoScreenState();
@@ -123,7 +129,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Mi rebaño'),
+                GameTopBar(title: widget.miembros ? 'Miembros' : 'Mi rebaño'),
                 Expanded(
                   child: AbsorbPointer(
                     absorbing: _ocupado,
@@ -145,6 +151,11 @@ class _RebanoScreenState extends State<RebanoScreen> {
                         }
                         final (datos, guardada) = d;
                         final rebano = datos.rebano;
+                        // Pantalla principal: la cabecera y la grilla de
+                        // botones, todo en una pantalla.
+                        if (!widget.miembros && rebano != null && !guardada) {
+                          return _grillaRebano(datos, rebano);
+                        }
                         return RefreshIndicator(
                           onRefresh: _recargar,
                           child: ListView(
