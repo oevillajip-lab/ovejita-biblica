@@ -26,6 +26,7 @@ import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
+import '../../core/ui/disposicion/ajustar_alto.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';

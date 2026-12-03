@@ -15,9 +15,10 @@ import '../../../core/theme/app_style.dart';
 import '../../../core/ui/app_button.dart';
 import '../../../core/ui/aviso_conexion.dart';
 import '../../../core/ui/game_dialog.dart';
+import 'fondo_compartir.dart';
 
-/// Comparte un versículo como imagen (con el logo de Ovi y un mosaico
-/// suave de fondo) y el mensaje con el enlace del juego. El servidor decide
+/// Comparte un versículo como imagen (con el logo de Ovi repetido apenas
+/// visible de fondo, armado desde el servidor: fondo_compartir.dart) y el mensaje con el enlace del juego. El servidor decide
 /// si se puede (dos por día, el segundo 12 horas después) y lo cuenta.
 Future<void> compartirVersiculo(
   BuildContext context, {
@@ -96,6 +97,17 @@ class _VistaState extends State<_Vista> {
   bool _historia = false;
   bool _enviando = false;
 
+  /// El fondo (servidor); hasta que llega no se comparte.
+  FondoCompartir? _fondo;
+
+  @override
+  void initState() {
+    super.initState();
+    FondoCompartir.cargar().then((f) {
+      if (mounted) setState(() => _fondo = f);
+    });
+  }
+
   Future<void> _compartir() async {
     setState(() => _enviando = true);
     final app = AppScope.of(context);
@@ -169,6 +181,7 @@ class _VistaState extends State<_Vista> {
                     width: 360,
                     height: _historia ? 640 : 360,
                     child: _Tarjeta(
+                      fondo: _fondo ?? const FondoCompartir(),
                       cita: widget.cita,
                       texto: widget.texto,
                       version: widget.version,
@@ -183,9 +196,9 @@ class _VistaState extends State<_Vista> {
             AppButton(
               label: 'Compartir',
               color: PlayfulColors.green,
-              busy: _enviando,
+              busy: _enviando || _fondo == null,
               icon: const Icon(Icons.share_rounded),
-              onPressed: _enviando ? null : _compartir,
+              onPressed: _enviando || _fondo == null ? null : _compartir,
             ),
           ],
         ),
@@ -194,9 +207,11 @@ class _VistaState extends State<_Vista> {
   }
 }
 
-/// La imagen: mosaico suave, versículo, cita, versión y logo.
+/// La imagen: marca de fondo apenas visible, versículo, cita, versión y
+/// logo.
 class _Tarjeta extends StatelessWidget {
   const _Tarjeta({
+    required this.fondo,
     required this.cita,
     required this.texto,
     required this.version,
@@ -204,6 +219,7 @@ class _Tarjeta extends StatelessWidget {
     required this.semilla,
   });
 
+  final FondoCompartir fondo;
   final String cita;
   final String texto;
   final String version;
@@ -216,7 +232,6 @@ class _Tarjeta extends StatelessWidget {
     final largo = texto.length;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF7),
         border: Border.all(
           color: ninos ? PlayfulColors.outline : AppColors.goldSoft,
           width: ninos ? 6 : 3,
@@ -224,7 +239,9 @@ class _Tarjeta extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned.fill(child: CustomPaint(painter: _Mosaico(semilla))),
+          Positioned.fill(
+            child: CustomPaint(painter: MosaicoMarca(fondo, semilla)),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(26, 26, 26, 18),
             child: Column(
@@ -260,15 +277,20 @@ class _Tarjeta extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset('assets/branding/logo.png', height: 28),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Ovi: aventura bíblica',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                    if (fondo.marca case final marca?)
+                      RawImage(image: marca, height: 28)
+                    else
+                      Image.asset(FondoCompartir.logoApp, height: 28),
+                    if (fondo.textoAbajo.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        fondo.textoAbajo,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ],
@@ -278,42 +300,4 @@ class _Tarjeta extends StatelessWidget {
       ),
     );
   }
-}
-
-/// «Ovi: aventura bíblica» repetido chiquito, en gris al 10 %, en ángulos al
-/// azar (siempre igual para el mismo versículo).
-class _Mosaico extends CustomPainter {
-  _Mosaico(this.semilla);
-
-  final int semilla;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rnd = math.Random(semilla);
-    final estilo = TextStyle(
-      fontSize: 9,
-      fontWeight: FontWeight.w700,
-      color: Colors.grey.withValues(alpha: 0.10),
-    );
-    final texto = TextPainter(
-      text: TextSpan(text: 'Ovi: aventura bíblica', style: estilo),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    for (var y = 6.0; y < size.height; y += 26) {
-      for (
-        var x = -20.0 + rnd.nextDouble() * 20;
-        x < size.width;
-        x += texto.width + 18
-      ) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate((rnd.nextDouble() - 0.5) * 0.6);
-        texto.paint(canvas, Offset.zero);
-        canvas.restore();
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Mosaico old) => old.semilla != semilla;
 }

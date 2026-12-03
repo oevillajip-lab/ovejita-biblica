@@ -1,0 +1,85 @@
+# Diseño de pantallas: el molde de Ovi
+
+Guía para que todas las pantallas se vean ordenadas y para que cambiar el
+diseño no sea un lío. Complementa `guia-de-estilo.md` (colores, letras) y
+las reglas de `core/ui/diseno.dart` (textos en una línea, tamaño común).
+
+## Las cuatro reglas
+
+1. **Todo entra en una pantalla.** El marco no hace scroll nunca. Si algo
+   no entra, se achica (`AjustarAlto`) o se reparte (Expanded/Flexible).
+   Las listas que de verdad son largas (libros, capítulos, miembros) se
+   mueven solo dentro de su propio recuadro.
+2. **Los botones importantes siempre a la vista.** «Siguiente», «Comer»,
+   «Compartir»: fijos abajo, fuera de la parte que se achica.
+3. **Sin espacios vacíos.** Si sobra lugar, las tarjetas y los dibujos se
+   estiran; si sobra mucho, va `OvejitaPaseando` (la ovejita del jugador
+   caminando). El servidor la prende o apaga.
+4. **Niños y mayores con el mismo orden.** Cambian colores y bordes
+   (niños: colores y contorno grueso; mayores: fondo blanco y dorado),
+   nunca el lugar de las cosas.
+
+## El molde
+
+```
+┌──────────────────────────────┐
+│ arriba: perfil, nivel,       │  fijo
+│ campanita, ajustes, puntos   │
+├──────────────────────────────┤
+│                              │
+│ cuerpo: ocupa todo lo que    │  se adapta
+│ sobra (sin scroll del marco) │
+│                              │
+├──────────────────────────────┤
+│ barra de abajo (5 botones,   │  fija
+│ el del medio grande)         │
+└──────────────────────────────┘
+```
+
+Piezas (en `app/lib/core/ui/disposicion/`):
+
+| Pieza | Para qué |
+|---|---|
+| `PantallaFija` | El molde: arriba, cuerpo que llena, barra abajo. |
+| `AjustarAlto` | Achica su contenido entero si no entra (preguntas largas). |
+| `BarraAbajo` | La barra fija, con numeritos y el botón del medio levantado. |
+| `DisenoDatos` | Lee `assets/diseno/diseno.json` del servidor. |
+
+Y `features/mascot/ovejita_paseando.dart` para rellenar.
+
+## Qué se cambia sin compilar
+
+`contenido/recursos/assets/diseno/diseno.json`:
+
+- `inicio.izquierda` / `inicio.derecha`: los botones al costado de la
+  ovejita, de arriba abajo.
+- `barra`: la barra de abajo, de izquierda a derecha (`jugar` va grande).
+- `botones.<id>`: `titulo`, `color` (azul, amarillo, naranja, verde,
+  morado, rojo o `#RRGGBB`) e `imagen` (un dibujo del contenido en lugar
+  del ícono).
+- `relleno`: `ovejita_paseando` y `alto_minimo`.
+
+Botones que la app conoce: armario, gestos, rebano, album, historias,
+biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos,
+perfil, ajustes. Uno desconocido se saltea (así un archivo nuevo no rompe
+una app vieja). La prueba `app/test/diseno_datos_test.dart` revisa que el
+archivo solo nombre botones conocidos.
+
+`contenido/recursos/assets/compartir/compartir.json`: el fondo de la imagen
+para compartir un versículo (la marca repetida, opacidad, tamaños, giro).
+
+## Agregar un destino nuevo (esto sí compila)
+
+1. Sumarlo en `features/home/partes/destinos.dart` (título, ícono, color,
+   qué abre).
+2. Agregarlo a `_conocidos` en la prueba y a esta lista.
+3. Desde ahí, ponerlo o sacarlo de cualquier lugar es solo el JSON.
+
+## Pantalla nueva: lista de control
+
+- [ ] Usa `PantallaFija` (o una Column con Expanded); nada de ListView en
+      el marco.
+- [ ] Probada en un teléfono chico: nada se sale ni queda tapado.
+- [ ] Los botones de acción quedan fijos abajo.
+- [ ] Los lugares grandes vacíos llevan `OvejitaPaseando` o se estiran.
+- [ ] Textos con `TextoUnaLinea` / `TamanoComun`.

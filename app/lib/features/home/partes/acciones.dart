@@ -154,6 +154,7 @@ extension _HomeAcciones on _HomeScreenState {
       unawaited(widget.state.loadWallet());
       unawaited(_contarMensajes());
       _cargarServidor();
+      _refrescoJugar.value++;
     }
   }
 
@@ -180,17 +181,6 @@ extension _HomeAcciones on _HomeScreenState {
       case final String k when k.startsWith('trivia'):
         await _abrirTrivia();
     }
-  }
-
-  /// Baja la pantalla de inicio hasta los minijuegos.
-  Future<void> _irAMinijuegos() async {
-    final destino = _llaveMinijuegos.currentContext;
-    if (destino == null) return;
-    await Scrollable.ensureVisible(
-      destino,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeOutCubic,
-    );
   }
 
   /// La Trivia (la misma que el recuadro de modos).

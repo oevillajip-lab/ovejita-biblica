@@ -1,0 +1,183 @@
+// Inicio: los destinos que la app conoce por su nombre. El servidor
+// (assets/diseno/diseno.json) decide dónde va cada uno y cómo se ve.
+part of '../home_screen.dart';
+
+/// Un lugar al que lleva un botón.
+class _Destino {
+  const _Destino({
+    required this.titulo,
+    required this.color,
+    required this.accion,
+    this.icono,
+    this.imagen,
+    this.globo = 0,
+  }) : assert(icono != null || imagen != null);
+
+  final String titulo;
+  final Color color;
+  final VoidCallback accion;
+  final IconData? icono;
+
+  /// Dibujo del juego en lugar del ícono.
+  final String? imagen;
+  final int globo;
+
+  /// Con lo que mande el servidor para este botón encima.
+  _Destino con(BotonDiseno? d) => d == null
+      ? this
+      : _Destino(
+          titulo: d.titulo ?? titulo,
+          color: d.color ?? color,
+          accion: accion,
+          icono: icono,
+          imagen: d.imagen ?? imagen,
+          globo: globo,
+        );
+}
+
+extension _HomeDestinos on _HomeScreenState {
+  /// El destino [id] (null si la app no lo conoce: se saltea).
+  _Destino? _destino(String id) {
+    final state = widget.state;
+    final d = switch (id) {
+      'armario' => _Destino(
+        titulo: 'Armario',
+        icono: Icons.checkroom_rounded,
+        color: PlayfulColors.purple,
+        accion: () => _open(const WardrobeScreen()),
+      ),
+      'gestos' => _Destino(
+        titulo: 'Gestos',
+        icono: Icons.mood_rounded,
+        color: PlayfulColors.orange,
+        accion: _showMoods,
+      ),
+      'rebano' => _Destino(
+        titulo: 'Rebaño',
+        imagen: 'assets/rebanos/rango-1.png',
+        color: PlayfulColors.green,
+        globo: _sinLeer.rebano,
+        accion: () => _open(const RebanoScreen(), recursos: false),
+      ),
+      'album' => _Destino(
+        titulo: 'Álbum',
+        icono: Icons.auto_stories_rounded,
+        color: PlayfulColors.blue,
+        accion: () => _open(const AlbumScreen()),
+      ),
+      'historias' => _Destino(
+        titulo: 'Historias',
+        icono: Icons.movie_filter_rounded,
+        color: PlayfulColors.green,
+        accion: () => _open(const StoryPickerScreen()),
+      ),
+      'biblia' => _Destino(
+        titulo: 'Biblia',
+        icono: Icons.menu_book_rounded,
+        color: PlayfulColors.yellow,
+        accion: () => _open(const BibleScreen(), recursos: false),
+      ),
+      'amigos' => _Destino(
+        titulo: 'Amigos',
+        icono: Icons.groups_rounded,
+        color: PlayfulColors.blue,
+        globo: _sinLeer.amigos,
+        accion: () => _open(const PlayersScreen(), recursos: false),
+      ),
+      'desafios' => _Destino(
+        titulo: 'Desafíos',
+        icono: Icons.sports_kabaddi_rounded,
+        color: PlayfulColors.red,
+        accion: () => _open(const DesafiosScreen(), recursos: false),
+      ),
+      'jugar' => _Destino(
+        titulo: '¡Jugar!',
+        icono: Icons.play_arrow_rounded,
+        color: PlayfulColors.orange,
+        accion: _abrirJugar,
+      ),
+      'aventura' => _Destino(
+        titulo: 'Aventura',
+        icono: Icons.map_rounded,
+        color: PlayfulColors.orange,
+        accion: () => _open(const WorldMapScreen()),
+      ),
+      'misiones' => _Destino(
+        titulo: 'Misiones',
+        icono: Icons.flag_rounded,
+        color: PlayfulColors.orange,
+        globo: _claimable,
+        accion: _abrirMisiones,
+      ),
+      'logros' => _Destino(
+        titulo: 'Logros',
+        icono: Icons.emoji_events_rounded,
+        color: PlayfulColors.purple,
+        accion: () => _open(const AchievementsScreen(), recursos: false),
+      ),
+      'avisos' => _Destino(
+        titulo: 'Avisos',
+        icono: Icons.notifications_rounded,
+        color: PlayfulColors.yellow,
+        globo: _avisos,
+        accion: () => _open(const AvisosScreen(), recursos: false),
+      ),
+      'perfil' => _Destino(
+        titulo: 'Perfil',
+        icono: Icons.person_rounded,
+        color: PlayfulColors.blue,
+        accion: () => _open(ProfileScreen(state: state), recursos: false),
+      ),
+      'ajustes' => _Destino(
+        titulo: 'Ajustes',
+        icono: Icons.settings_rounded,
+        color: PlayfulColors.blue,
+        accion: () => _open(SettingsScreen(state: state), recursos: false),
+      ),
+      _ => null,
+    };
+    return d?.con(DisenoDatos.instancia.value.botones[id]);
+  }
+
+  /// Los destinos de una lista del diseño (los que la app no conoce se
+  /// saltean, para que un archivo nuevo no rompa una app vieja).
+  List<(String, _Destino)> _destinos(List<String> ids) => [
+    for (final id in ids)
+      if (_destino(id) case final d?) (id, d),
+  ];
+
+  /// La barra de abajo armada desde el diseño.
+  Widget _barraAbajo() {
+    final ninos = AppStyleData.of(context).isPlayful;
+    return BarraAbajo(
+      botones: [
+        for (final (id, d) in _destinos(DisenoDatos.instancia.value.barra))
+          BotonBarra(
+            titulo: d.titulo,
+            color: d.color,
+            globo: d.globo,
+            destacado: id == 'jugar',
+            alTocar: d.accion,
+            icono: _dibujo(
+              d,
+              tamano: id == 'jugar' ? 34 : 26,
+              color: ninos
+                  ? Colors.white
+                  : (id == 'jugar'
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// El ícono o la imagen de un destino.
+  Widget _dibujo(_Destino d, {required double tamano, required Color color}) {
+    final imagen = d.imagen;
+    if (imagen != null) {
+      return SizedBox.square(dimension: tamano, child: GameImage(imagen));
+    }
+    return Icon(d.icono, size: tamano, color: color);
+  }
+}
