@@ -63,6 +63,14 @@ class _QuestionView extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(child: _Bubble(text: question.question)),
+              // Leer en voz alta la pregunta y sus opciones.
+              BotonLeer(
+                texto: [
+                  question.question,
+                  for (final (i, o) in question.options.indexed)
+                    'Opción ${i + 1}: $o.',
+                ].join(' '),
+              ),
             ],
           ),
           const SizedBox(height: 18),

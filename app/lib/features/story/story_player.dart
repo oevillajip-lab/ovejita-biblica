@@ -10,6 +10,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/ui/boton_leer.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
 /// aparecen con un saltito y hablan con un globito. Avanza tocando o solo,
@@ -291,15 +292,25 @@ class _Bubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (name != null)
-            Text(
-              name!,
-              style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 15,
-                color: Color(0xFFB4541E),
-              ),
-            ),
+          Row(
+            children: [
+              if (name != null)
+                Expanded(
+                  child: Text(
+                    name!,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      color: Color(0xFFB4541E),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
+              // La ovejita lee en voz alta (para los que todavía no leen).
+              BotonLeer(texto: text, tamano: 24),
+            ],
+          ),
           Text(
             text,
             style: const TextStyle(

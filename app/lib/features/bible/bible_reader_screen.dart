@@ -206,6 +206,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     capitulo: _chapter,
     versiculo: v.number,
     texto: v.text,
+    version: widget.repository.translation.name,
   );
 
   Future<void> _startReadTimer() async {

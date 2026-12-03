@@ -12,6 +12,7 @@ import 'estilo_biblia.dart';
 import 'estudio_biblia.dart';
 import 'marca.dart';
 import 'versiculo_vista.dart';
+import '../compartir/compartir_versiculo.dart';
 
 /// Menú al tocar un versículo (o el capítulo): color, favorito, nota y
 /// copiar. Lo que se elige se guarda enseguida.
@@ -22,6 +23,7 @@ Future<void> mostrarMenuMarca(
   required int capitulo,
   required int versiculo,
   String? texto,
+  String version = '',
 }) => showModalBottomSheet<void>(
   context: context,
   backgroundColor: Colors.white,
@@ -35,6 +37,7 @@ Future<void> mostrarMenuMarca(
     capitulo: capitulo,
     versiculo: versiculo,
     texto: texto,
+    version: version,
   ),
 );
 
@@ -45,8 +48,10 @@ class _MenuMarca extends StatelessWidget {
     required this.capitulo,
     required this.versiculo,
     required this.texto,
+    required this.version,
   });
 
+  final String version;
   final String libro;
   final String nombreLibro;
   final int capitulo;
@@ -145,6 +150,29 @@ class _MenuMarca extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (versiculo > 0 && texto != null) ...[
+                  const SizedBox(height: 10),
+                  _Opcion(
+                    imagen: imagenFavorito,
+                    texto: 'Compartir',
+                    activo: false,
+                    e: e,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      unawaited(
+                        compartirVersiculo(
+                          context,
+                          libro: libro,
+                          nombreLibro: nombreLibro,
+                          capitulo: capitulo,
+                          versiculo: versiculo,
+                          texto: texto!,
+                          version: version,
+                        ),
+                      );
+                    },
+                  ),
+                ],
                 if (m.nota.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Text(

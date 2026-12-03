@@ -69,6 +69,7 @@ import '../../core/guias/guias.dart';
 import '../../core/servidor/reloj.dart';
 import '../../core/servidor/desbloqueos.dart';
 import '../reloj/hora_incorrecta_screen.dart';
+import '../bible/compartir/versiculo_dia.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
@@ -116,6 +117,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// La pantalla de «hora incorrecta» está abierta.
   bool _horaMal = false;
 
+  /// Última racha avisada (para no repetir el aviso cada 5 minutos).
+  int? _rachaAvisada;
+
   /// Mensajes sin leer (el numerito del botón Rebaño).
   SinLeer _sinLeer = const SinLeer();
 
@@ -129,6 +133,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
+    // Versículo del día (una vez por día), después de las otras ventanas.
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (mounted) return mostrarVersiculoDelDia(context);
+      }),
+    );
     // Música de fondo según la edad (niños hasta 11 años).
     unawaited(Musica.instance.fondo(ninos: widget.state.ageGroup.isKid));
     // Escudos y frases de los modos (contenido): al llegar se redibuja.

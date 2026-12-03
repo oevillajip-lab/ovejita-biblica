@@ -1,0 +1,319 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../core/app_scope.dart';
+import '../../../core/errores/errores.dart';
+import '../../../core/servidor/mensajes_servidor.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_style.dart';
+import '../../../core/ui/app_button.dart';
+import '../../../core/ui/aviso_conexion.dart';
+import '../../../core/ui/game_dialog.dart';
+
+/// Comparte un versículo como imagen (con el logo de Ovi y un mosaico
+/// suave de fondo) y el mensaje con el enlace del juego. El servidor decide
+/// si se puede (dos por día, el segundo 12 horas después) y lo cuenta.
+Future<void> compartirVersiculo(
+  BuildContext context, {
+  required String libro,
+  required String nombreLibro,
+  required int capitulo,
+  required int versiculo,
+  required String texto,
+  required String version,
+}) async {
+  final app = AppScope.of(context);
+  Map<String, dynamic> estado;
+  try {
+    final r = await app.client.rpc<dynamic>('compartir_estado');
+    estado = r is Map ? Map<String, dynamic>.from(r) : const {};
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, 'compartir.estado');
+    if (context.mounted) await mostrarAvisoConexion(context);
+    return;
+  }
+  if (!context.mounted) return;
+  final libre = DateTime.tryParse('${estado['libre_desde']}')?.toLocal();
+  if (libre != null) {
+    await showGameDialog(
+      context,
+      title: 'Ya compartiste hace poco',
+      message: 'Podrás compartir otro versículo ${_falta(libre)}.',
+    );
+    return;
+  }
+  final cita = '$nombreLibro $capitulo:$versiculo';
+  final mensaje = ('${estado['mensaje'] ?? '«{texto}» — {cita}\n{enlace}'}')
+      .replaceAll('{texto}', texto)
+      .replaceAll('{cita}', cita)
+      .replaceAll('{enlace}', '${estado['enlace'] ?? ''}');
+  await showDialog<void>(
+    context: context,
+    builder: (_) => _Vista(
+      ref: '$libro:$capitulo:$versiculo',
+      cita: cita,
+      texto: texto,
+      version: version,
+      mensaje: mensaje,
+    ),
+  );
+}
+
+String _falta(DateTime hora) {
+  final m = hora.difference(DateTime.now()).inMinutes;
+  if (m < 60) return 'en ${math.max(1, m)} min';
+  return 'en ${(m / 60).ceil()} h';
+}
+
+/// Vista previa: se elige cuadrado o historia y se comparte.
+class _Vista extends StatefulWidget {
+  const _Vista({
+    required this.ref,
+    required this.cita,
+    required this.texto,
+    required this.version,
+    required this.mensaje,
+  });
+
+  final String ref;
+  final String cita;
+  final String texto;
+  final String version;
+  final String mensaje;
+
+  @override
+  State<_Vista> createState() => _VistaState();
+}
+
+class _VistaState extends State<_Vista> {
+  final _llave = GlobalKey();
+  bool _historia = false;
+  bool _enviando = false;
+
+  Future<void> _compartir() async {
+    setState(() => _enviando = true);
+    final app = AppScope.of(context);
+    try {
+      final r = await app.client.rpc<dynamic>(
+        'compartir_versiculo',
+        params: {
+          'p_ref': widget.ref,
+          'p_version': widget.version,
+          'p_formato': _historia ? 'historia' : 'cuadrado',
+        },
+      );
+      if (r is Map && r['ok'] != true) {
+        if (!mounted) return;
+        setState(() => _enviando = false);
+        await showGameDialog(
+          context,
+          title: 'No se pudo compartir',
+          message: MensajesServidor.de(
+            r['reason'] as String?,
+            'Intenta de nuevo más tarde.',
+          ),
+        );
+        return;
+      }
+      final boundary =
+          _llave.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final imagen = await boundary.toImage(
+        pixelRatio: 1080 / boundary.size.width,
+      );
+      final datos = await imagen.toByteData(format: ui.ImageByteFormat.png);
+      if (datos == null) return;
+      final dir = await getTemporaryDirectory();
+      final archivo = File('${dir.path}/ovi_versiculo.png');
+      await archivo.writeAsBytes(datos.buffer.asUint8List());
+      await SharePlus.instance.share(
+        ShareParams(text: widget.mensaje, files: [XFile(archivo.path)]),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'compartir.enviar');
+      if (mounted) setState(() => _enviando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ninos = AppStyleData.of(context).isPlayful;
+    return Dialog(
+      insetPadding: const EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Cuadrado')),
+                ButtonSegment(value: true, label: Text('Historia')),
+              ],
+              selected: {_historia},
+              onSelectionChanged: (s) => setState(() => _historia = s.first),
+            ),
+            const SizedBox(height: 12),
+            Flexible(
+              child: FittedBox(
+                child: RepaintBoundary(
+                  key: _llave,
+                  child: SizedBox(
+                    width: 360,
+                    height: _historia ? 640 : 360,
+                    child: _Tarjeta(
+                      cita: widget.cita,
+                      texto: widget.texto,
+                      version: widget.version,
+                      ninos: ninos,
+                      semilla: widget.ref.hashCode,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppButton(
+              label: 'Compartir',
+              color: PlayfulColors.green,
+              busy: _enviando,
+              icon: const Icon(Icons.share_rounded),
+              onPressed: _enviando ? null : _compartir,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// La imagen: mosaico suave, versículo, cita, versión y logo.
+class _Tarjeta extends StatelessWidget {
+  const _Tarjeta({
+    required this.cita,
+    required this.texto,
+    required this.version,
+    required this.ninos,
+    required this.semilla,
+  });
+
+  final String cita;
+  final String texto;
+  final String version;
+  final bool ninos;
+  final int semilla;
+
+  @override
+  Widget build(BuildContext context) {
+    final acento = ninos ? PlayfulColors.orange : AppColors.gold;
+    final largo = texto.length;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFDF7),
+        border: Border.all(
+          color: ninos ? PlayfulColors.outline : AppColors.goldSoft,
+          width: ninos ? 6 : 3,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _Mosaico(semilla))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 26, 26, 18),
+            child: Column(
+              children: [
+                const Spacer(),
+                Text(
+                  '«$texto»',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: largo > 260 ? 15 : (largo > 140 ? 18 : 22),
+                    height: 1.35,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  cita,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: acento,
+                  ),
+                ),
+                Text(
+                  version,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset('assets/branding/logo.png', height: 28),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Ovi: aventura bíblica',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Ovi: aventura bíblica» repetido chiquito, en gris al 10 %, en ángulos al
+/// azar (siempre igual para el mismo versículo).
+class _Mosaico extends CustomPainter {
+  _Mosaico(this.semilla);
+
+  final int semilla;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rnd = math.Random(semilla);
+    final estilo = TextStyle(
+      fontSize: 9,
+      fontWeight: FontWeight.w700,
+      color: Colors.grey.withValues(alpha: 0.10),
+    );
+    final texto = TextPainter(
+      text: TextSpan(text: 'Ovi: aventura bíblica', style: estilo),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    for (var y = 6.0; y < size.height; y += 26) {
+      for (
+        var x = -20.0 + rnd.nextDouble() * 20;
+        x < size.width;
+        x += texto.width + 18
+      ) {
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate((rnd.nextDouble() - 0.5) * 0.6);
+        texto.paint(canvas, Offset.zero);
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Mosaico old) => old.semilla != semilla;
+}

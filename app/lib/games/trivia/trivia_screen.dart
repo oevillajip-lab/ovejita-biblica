@@ -25,6 +25,7 @@ import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/ui/boton_leer.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';

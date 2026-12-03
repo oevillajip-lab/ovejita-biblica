@@ -12,6 +12,26 @@ extension _HomeAvisosServidor on _HomeScreenState {
     unawaited(MensajesServidor.cargar(cliente));
     unawaited(_comprobarHora());
     unawaited(_cargarDesbloqueos());
+    unawaited(_cargarRacha());
+  }
+
+  /// Racha de días seguidos: avisa al subir y cuando hay premio.
+  Future<void> _cargarRacha() async {
+    try {
+      final r = await widget.state.client.rpc<dynamic>('racha_hoy');
+      if (r is! Map || !mounted) return;
+      final actual = (r['actual'] as num?)?.toInt() ?? 0;
+      final premio = r['premio'];
+      if (premio is Map) {
+        unawaited(widget.state.loadWallet());
+        showGameToast(context, '🔥 ¡$actual días seguidos! Ganaste un premio.');
+      } else if (r['hoy'] == true && actual > 1 && _rachaAvisada != actual) {
+        showGameToast(context, '🔥 Racha: $actual días seguidos');
+      }
+      _rachaAvisada = actual;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'inicio.racha');
+    }
   }
 
   /// Juegos con candado (y el regalo de bienvenida de los nuevos).
