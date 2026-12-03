@@ -5,6 +5,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/diseno.dart';
 import '../../core/ui/player_avatar.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/errores/errores.dart';
@@ -31,6 +32,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late String _color = widget.state.profile?.avatarColor ?? 'celeste';
   bool _saving = false;
 
+  /// El nombre se edita solo después de confirmar (se cambia una sola vez).
+  bool _editandoNombre = false;
+
   @override
   void dispose() {
     _playerName.dispose();
@@ -43,19 +47,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       showGameToast(context, 'Tu ovejita necesita un nombre.');
       return;
     }
-    if (_playerName.text.trim().length < 3) {
+    if (_editandoNombre && _playerName.text.trim().length < 3) {
       showGameToast(context, 'Tu nombre necesita al menos 3 letras.');
       return;
     }
     setState(() => _saving = true);
     try {
-      final problema = await guardarNombreJugador(
-        widget.state,
-        _playerName.text,
-      );
-      if (problema != null) {
-        if (mounted) showGameToast(context, problema);
-        return;
+      if (_editandoNombre) {
+        final problema = await guardarNombreJugador(
+          widget.state,
+          _playerName.text,
+        );
+        if (problema != null) {
+          if (mounted) showGameToast(context, problema);
+          return;
+        }
       }
       await widget.state.updateProfile(
         avatarColor: _color,
@@ -70,6 +76,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// El lápiz: avisa que el nombre se cambia una sola vez.
+  Future<void> _quiereCambiarNombre() async {
+    final si = await showGameDialog(
+      context,
+      title: '¿Cambiar tu nombre?',
+      message:
+          'Tu nombre se puede cambiar una sola vez. Después de este cambio '
+          'queda fijo para siempre.',
+      confirmLabel: 'Cambiarlo',
+      cancelLabel: 'Dejarlo así',
+    );
+    if (si && mounted) setState(() => _editandoNombre = true);
   }
 
   InputDecoration _field(String label) => InputDecoration(
@@ -120,11 +140,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          CampoNombreJugador(
-            state: widget.state,
-            controller: _playerName,
-            decoracion: _field('Tu nombre de jugador (lo ven todos)'),
-          ),
+          if (_editandoNombre)
+            CampoNombreJugador(
+              state: widget.state,
+              controller: _playerName,
+              decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+            )
+          else
+            _NombreFijo(
+              nombre: widget.state.profile?.displayName ?? '',
+              decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+              onEditar: widget.state.profile?.nombreFijo ?? true
+                  ? null
+                  : _quiereCambiarNombre,
+            ),
           const SizedBox(height: 8),
           TextField(
             controller: _mascotName,
@@ -160,6 +189,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: _save,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// El nombre de jugador sin poder escribirlo; con lápiz mientras le quede
+/// su único cambio.
+class _NombreFijo extends StatelessWidget {
+  const _NombreFijo({
+    required this.nombre,
+    required this.decoracion,
+    required this.onEditar,
+  });
+
+  final String nombre;
+  final InputDecoration decoracion;
+  final VoidCallback? onEditar;
+
+  @override
+  Widget build(BuildContext context) {
+    final editar = onEditar;
+    return InputDecorator(
+      decoration: decoracion.copyWith(
+        enabled: false,
+        suffixIcon: editar == null
+            ? null
+            : IconButton(
+                tooltip: 'Cambiar mi nombre',
+                icon: const Icon(Icons.edit_rounded, color: AppColors.gold),
+                onPressed: editar,
+              ),
+        helperText: editar == null ? null : 'Se puede cambiar una sola vez',
+      ),
+      child: TextoUnaLinea(
+        nombre,
+        estilo: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
       ),
     );
   }

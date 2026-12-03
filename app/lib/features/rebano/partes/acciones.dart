@@ -72,8 +72,19 @@ extension _RebanoAcciones on _RebanoScreenState {
       pista: 'Por ejemplo: Los del Jordán',
       boton: 'Crear rebaño',
       largo: 24,
+      aviso:
+          'Elígelo bien: el nombre del rebaño no se puede cambiar después. '
+          'El código para invitar lo crea el juego y es único.',
     );
     if (nombre == null || !mounted) return;
+    final seguro = await showGameDialog(
+      context,
+      title: '¿Tu rebaño se llamará «$nombre»?',
+      message: 'Este nombre queda para siempre.',
+      confirmLabel: 'Crear',
+      cancelLabel: 'Cambiarlo',
+    );
+    if (!seguro || !mounted) return;
     final r = await _llamar('rebano_crear', {'p_nombre': nombre});
     if (r?['ok'] == true && mounted) {
       showGameToast(context, '¡Tu rebaño «$nombre» ya está listo!');
@@ -303,14 +314,25 @@ extension _RebanoAcciones on _RebanoScreenState {
                 onPressed: () => Navigator.pop(context, 'copiar'),
               ),
               const SizedBox(height: 18),
-              TextButton.icon(
-                onPressed: () => Navigator.pop(context, 'salir'),
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Salir del rebaño'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+              // Solo, el pastor elimina el rebaño; si hay más, se sale.
+              if (r.soyDueno && r.miembros.length <= 1)
+                TextButton.icon(
+                  onPressed: () => Navigator.pop(context, 'eliminar'),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: const Text('Eliminar el rebaño'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                  ),
+                )
+              else
+                TextButton.icon(
+                  onPressed: () => Navigator.pop(context, 'salir'),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Salir del rebaño'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -322,7 +344,23 @@ extension _RebanoAcciones on _RebanoScreenState {
         await _copiarCodigo(r);
       case 'salir':
         await _salir(r);
+      case 'eliminar':
+        await _eliminar(r);
     }
+  }
+
+  Future<void> _eliminar(Rebano r) async {
+    final si = await showGameDialog(
+      context,
+      title: '¿Eliminar «${r.nombre}»?',
+      message:
+          'El rebaño, su nombre y sus semillas se borran para siempre. Tus '
+          'perlas te las quedas.',
+      confirmLabel: 'Eliminar',
+      cancelLabel: 'Volver',
+      confirmColor: PlayfulColors.red,
+    );
+    if (si && mounted) await _llamar('rebano_eliminar');
   }
 
   Future<void> _salir(Rebano r) async {

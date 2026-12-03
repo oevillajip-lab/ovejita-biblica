@@ -10,6 +10,7 @@ import '../../../core/ui/game_dialog.dart';
 import '../../../core/ui/nav_buttons.dart';
 import '../../bible/bible_repository.dart';
 import '../../desafio/insignia.dart';
+import 'lectura_rebano.dart';
 import 'reto_datos.dart';
 
 /// El pastor arma el reto: un libro, desde qué capítulo hasta cuál, y
@@ -36,6 +37,10 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
   late int _dias = widget.diasMin;
   bool _creando = false;
 
+  /// Qué leyó el rebaño del libro elegido.
+  List<CapituloRebano> _lectura = const [];
+  int _miembros = 0;
+
   static const _maximo = 60;
 
   @override
@@ -53,9 +58,38 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
         _libro = libros.where((b) => b.id == 'JOH').firstOrNull ?? libros.first;
         _hasta = 3;
       });
+      await _cargarLectura();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'crear_reto.cargar');
     }
+  }
+
+  Future<void> _cargarLectura() async {
+    final libro = _libro;
+    if (libro == null) return;
+    try {
+      final r = await RetoRepositorio(AppScope.of(context).client)
+          .lectura(libro.id);
+      if (!mounted || _libro != libro) return;
+      setState(() {
+        _miembros = (r['miembros'] as num?)?.toInt() ?? 0;
+        _lectura = [
+          for (final c in (r['capitulos'] as List?) ?? const [])
+            CapituloRebano(Map<String, dynamic>.from(c as Map)),
+        ];
+      });
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'crear_reto.lectura');
+    }
+  }
+
+  void _menosLeido() {
+    final tramo = loMenosLeido(_lectura, _hasta - _desde + 1);
+    if (tramo == null) return;
+    setState(() {
+      _desde = tramo.$1;
+      _hasta = tramo.$2;
+    });
   }
 
   List<String> get _capitulos {
@@ -132,11 +166,15 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                         child: Text(b.name),
                                       ),
                                   ],
-                                  onChanged: (b) => setState(() {
-                                    _libro = b;
-                                    _desde = 1;
-                                    _hasta = (b?.chapters ?? 1).clamp(1, 3);
-                                  }),
+                                  onChanged: (b) {
+                                    setState(() {
+                                      _libro = b;
+                                      _desde = 1;
+                                      _hasta = (b?.chapters ?? 1).clamp(1, 3);
+                                      _lectura = const [];
+                                    });
+                                    _cargarLectura();
+                                  },
                                 ),
                                 const SizedBox(height: 10),
                                 Text('Capítulos', style: e.nombre),
@@ -168,6 +206,33 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                       : '${caps.length} capítulos',
                                   style: e.suave,
                                 ),
+                                if (_lectura.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  LecturaRebanoGrilla(
+                                    capitulos: _lectura,
+                                    miembros: _miembros,
+                                    desde: _desde,
+                                    hasta: _hasta,
+                                    onElegir: (c) => setState(() {
+                                      final largo = _hasta - _desde;
+                                      _desde = c;
+                                      _hasta = (c + largo).clamp(
+                                        c,
+                                        libro.chapters,
+                                      );
+                                    }),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TextButton.icon(
+                                      onPressed: _menosLeido,
+                                      icon: const Icon(Icons.auto_awesome),
+                                      label: const Text(
+                                        'Elegir lo que menos leyeron',
+                                      ),
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 10),
                                 Text('Días', style: e.nombre),
                                 Wrap(

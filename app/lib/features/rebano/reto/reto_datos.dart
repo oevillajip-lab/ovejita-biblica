@@ -133,6 +133,14 @@ class RetoRepositorio {
   Future<SemillasRebano> semillas() async =>
       SemillasRebano(await _rpc('rebano_semillas'));
 
+  /// Qué leyó el rebaño de un libro (para el pastor).
+  Future<Map<String, dynamic>> lectura(String libro) =>
+      _rpc('rebano_lectura', {'p_libro': libro});
+
+  /// Pasaje de ~30 s que menos leyó el rebaño y que no se propuso.
+  Future<Map<String, dynamic>> pasajeSugerido() =>
+      _rpc('rebano_pasaje_sugerido');
+
   Future<Map<String, dynamic>> crear(List<String> capitulos, int dias) =>
       _rpc('reto_crear', {'p_capitulos': capitulos, 'p_dias': dias});
   Future<Map<String, dynamic>> editar(int id, int dias) =>

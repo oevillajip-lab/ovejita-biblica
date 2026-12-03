@@ -83,6 +83,7 @@ Future<String?> _pedirTexto(
   required String pista,
   required String boton,
   required int largo,
+  String? aviso,
 }) => showModalBottomSheet<String>(
   context: context,
   backgroundColor: Colors.white,
@@ -90,8 +91,13 @@ Future<String?> _pedirTexto(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
-  builder: (_) =>
-      _HojaTexto(titulo: titulo, pista: pista, boton: boton, largo: largo),
+  builder: (_) => _HojaTexto(
+    titulo: titulo,
+    pista: pista,
+    boton: boton,
+    largo: largo,
+    aviso: aviso,
+  ),
 );
 
 class _HojaTexto extends StatefulWidget {
@@ -100,8 +106,11 @@ class _HojaTexto extends StatefulWidget {
     required this.pista,
     required this.boton,
     required this.largo,
+    this.aviso,
   });
 
+  /// Texto chico debajo del título (por ejemplo, que no se cambia más).
+  final String? aviso;
   final String titulo;
   final String pista;
   final String boton;
@@ -146,6 +155,18 @@ class _HojaTextoState extends State<_HojaTexto> {
             color: AppColors.textPrimary,
           ),
         ),
+        if (widget.aviso case final aviso?) ...[
+          const SizedBox(height: 6),
+          Text(
+            aviso,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         TextField(
           controller: _control,

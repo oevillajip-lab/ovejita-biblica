@@ -220,6 +220,23 @@ class _RetoSeccionState extends State<RetoSeccion> {
     var capitulo = 1;
     var desde = 1;
     var hasta = 5;
+    // Arranca con lo que menos leyó el rebaño (y que no propuso antes).
+    var sugerido = false;
+    try {
+      final s = await RetoRepositorio(AppScope.of(context).client)
+          .pasajeSugerido();
+      final b = libros.where((x) => x.id == s['libro']).firstOrNull;
+      if (b != null) {
+        libro = b;
+        capitulo = (s['capitulo'] as num?)?.toInt() ?? 1;
+        desde = (s['desde'] as num?)?.toInt() ?? 1;
+        hasta = (s['hasta'] as num?)?.toInt() ?? desde;
+        sugerido = true;
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'reto_seccion.pasaje_sugerido');
+    }
+    if (!mounted) return;
     final si = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -238,6 +255,11 @@ class _RetoSeccionState extends State<RetoSeccion> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (sugerido)
+                  const Text(
+                    'Te sugerimos lo que menos leyó tu rebaño (unos 30 '
+                    'segundos). Puedes cambiarlo.',
+                  ),
                 DropdownButton<BibleBook>(
                   value: libro,
                   isExpanded: true,

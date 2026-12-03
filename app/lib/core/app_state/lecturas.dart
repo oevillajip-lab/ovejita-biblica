@@ -212,6 +212,8 @@ extension AppStateLecturas on AppState {
         );
         if (data['ok'] == true) {
           semillasUltimaLectura = (data['semillas'] as num?)?.toInt() ?? 0;
+          // Una lectura corta que completó su capítulo: queda leído.
+          if (data['capitulo'] case final String cap) _marcarLeido(cap);
           if (l.tipo == 'dia') return PremioLectura.ninguno;
           _bibleReadToday = ((data['quedan'] as num?) ?? 0) <= 0;
           applyTotals(data);

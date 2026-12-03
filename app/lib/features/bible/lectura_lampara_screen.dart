@@ -16,9 +16,11 @@ import '../../core/errores/errores.dart';
 import 'bible_repository.dart';
 import '../../core/sound/sonidos.dart';
 
-/// Leer para ganar una Lámpara (jóvenes y adultos): un capítulo al azar que
-/// todavía no leyó, en un recuadro con temporizador. Al terminar el tiempo
-/// se habilita "OK" y recibe la Lámpara; el capítulo queda marcado.
+/// Leer para ganar una Lámpara (jóvenes y adultos): una lectura corta
+/// (~30 s) de versículos que todavía no leyó, que sugiere el servidor, en un
+/// recuadro con temporizador. Al terminar el tiempo se habilita "OK" y
+/// recibe la Lámpara; los versículos quedan leídos (y el capítulo, cuando se
+/// completa). Sin conexión, un capítulo al azar que no leyó.
 class LecturaLamparaScreen extends StatefulWidget {
   const LecturaLamparaScreen({super.key, this.ref, this.tipo = 'capitulo'});
 
@@ -74,7 +76,13 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     }
     final pedido = widget.ref;
     if (pedido != null) {
-      await _abrirPedido(app, libros, pedido);
+      await _abrirPedido(app, libros, pedido, widget.tipo);
+      return;
+    }
+    final sugerida = await _sugerida(app);
+    if (!mounted) return;
+    if (sugerida != null) {
+      await _abrirPedido(app, libros, sugerida, 'pasaje');
       return;
     }
     final leidos = app.capitulosLeidos;
@@ -112,11 +120,28 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     });
   }
 
-  /// Abre el capítulo o pasaje pedido (reto del rebaño o reto del día).
+  /// La lectura corta que sugiere el servidor ('JOH:1:1-12'), o null sin
+  /// conexión o si ya leyó toda la Biblia.
+  Future<String?> _sugerida(AppState app) async {
+    if (app.offline) return null;
+    try {
+      final r = await app.client
+          .rpc<dynamic>('lectura_sugerida')
+          .timeout(const Duration(seconds: 8));
+      return r is Map ? r['ref'] as String? : null;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'lectura_lampara_screen.sugerida');
+      return null;
+    }
+  }
+
+  /// Abre el capítulo o pasaje pedido (reto del rebaño, reto del día o la
+  /// lectura corta sugerida).
   Future<void> _abrirPedido(
     AppState app,
     List<BibleBook> libros,
     String pedido,
+    String tipo,
   ) async {
     final partes = pedido.split(':');
     final libro = libros.where((b) => b.id == partes.first).firstOrNull;
@@ -137,7 +162,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       ];
     }
     if (!mounted) return;
-    final lectura = await app.empezarLectura(widget.tipo, pedido);
+    final lectura = await app.empezarLectura(tipo, pedido);
     if (!mounted) return;
     setState(() {
       _libro = libro;
@@ -181,12 +206,11 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       context,
       title: switch (premio) {
         PremioLectura.lampara => '¡Ganaste una Lámpara!',
-        PremioLectura.pendiente => '¡Leíste el capítulo!',
-        PremioLectura.ninguno => '¡Leíste el capítulo!',
+        PremioLectura.pendiente => '¡Leíste $_titulo!',
+        PremioLectura.ninguno => '¡Leíste $_titulo!',
       },
       message: switch (premio) {
-        PremioLectura.lampara =>
-          '${_libro!.name} $_capitulo quedó marcado en tu Biblia.',
+        PremioLectura.lampara => '$_titulo quedó marcado en tu Biblia.',
         PremioLectura.pendiente =>
           'Tu Lámpara llega cuando vuelvas a tener conexión.',
         PremioLectura.ninguno =>
@@ -197,6 +221,16 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       confirmLabel: '¡Genial!',
     );
     if (mounted) Navigator.of(context).pop();
+  }
+
+  /// 'Juan 1:1-12' o 'Juan 1'.
+  String get _titulo {
+    final nombre = '${_libro?.name ?? ''} $_capitulo';
+    return switch (_rango) {
+      (final d, final h) when d == h => '$nombre:$d',
+      (final d, final h) => '$nombre:$d-$h',
+      null => nombre,
+    };
   }
 
   @override
@@ -233,11 +267,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      switch (_rango) {
-                                        (final d, final h) =>
-                                          '${libro.name} $_capitulo:$d-$h',
-                                        null => '${libro.name} $_capitulo',
-                                      },
+                                      _titulo,
                                       style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.w900,
