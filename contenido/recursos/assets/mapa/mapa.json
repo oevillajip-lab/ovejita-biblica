@@ -243,15 +243,15 @@
    "nombre": "El arca y el diluvio",
    "referencia": "Génesis 6-9",
    "imagen": "assets/mapa/zonas/02-diluvio.webp",
-   "ancho": 1080,
-   "alto": 2120,
+   "ancho": 1438,
+   "alto": 2576,
    "paradas": [
     {
      "titulo": "Noé obedece a Dios",
      "libro": "GEN",
      "capitulo": 6,
      "x": 0.5,
-     "y": 0.9444,
+     "y": 0.901,
      "resumen": "Dios le pidió a Noé que construyera un arca, y Noé obedeció.",
      "ninos": {
       "tipo": "carrera",
@@ -272,8 +272,8 @@
      "titulo": "Construyendo el arca",
      "libro": "GEN",
      "capitulo": 6,
-     "x": 0.2275,
-     "y": 0.7929,
+     "x": 0.514,
+     "y": 0.762,
      "resumen": "Noé y su familia trabajaron mucho construyendo el arca de madera.",
      "ninos": {
       "tipo": "atrapar",
@@ -292,8 +292,8 @@
      "titulo": "Los animales entran al arca",
      "libro": "GEN",
      "capitulo": 7,
-     "x": 0.7929,
-     "y": 0.7645,
+     "x": 0.514,
+     "y": 0.498,
      "resumen": "Los animales entraron al arca de dos en dos: macho y hembra.",
      "ninos": {
       "tipo": "elegir",
@@ -314,8 +314,8 @@
      "titulo": "La lluvia y el arca flota",
      "libro": "GEN",
      "capitulo": 7,
-     "x": 0.3856,
-     "y": 0.5221,
+     "x": 0.657,
+     "y": 0.411,
      "resumen": "Llovió cuarenta días y cuarenta noches, y el arca flotaba sobre el agua.",
      "ninos": {
       "tipo": "elegir",
@@ -336,8 +336,8 @@
      "titulo": "La paloma y la ramita",
      "libro": "GEN",
      "capitulo": 8,
-     "x": 0.2409,
-     "y": 0.3395,
+     "x": 0.536,
+     "y": 0.307,
      "resumen": "Noé soltó una paloma y volvió con una ramita de olivo: ¡la tierra se secaba!",
      "ninos": {
       "tipo": "elegir",
@@ -357,8 +357,8 @@
      "titulo": "El arco iris: una promesa",
      "libro": "GEN",
      "capitulo": 9,
-     "x": 0.4987,
-     "y": 0.2327,
+     "x": 0.486,
+     "y": 0.17,
      "resumen": "Dios puso el arco iris en el cielo como señal de su promesa.",
      "ninos": {
       "tipo": "atrapar",
