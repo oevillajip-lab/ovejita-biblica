@@ -50,6 +50,6 @@ class PlayerProfile {
     'avatar_color': avatarColor,
     'cumple_dia': cumpleDia,
     'cumple_mes': cumpleMes,
-    'nombre_cambios': nombreCambios,
+    // nombre_cambios no se manda: lo lleva el servidor.
   };
 }
