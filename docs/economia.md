@@ -84,7 +84,7 @@ reales se mide cuántos talentos gana por día la mitad de los jugadores y el
 ## Rebaños: rangos (perlas) y títulos (semillas)
 
 Fórmula: `umbral = ritmo del rebaño de referencia por día × días que queremos
-que le cueste`, y cada nivel pide además miembros **activos** (entraron al
+que le cueste`, (los mínimos de miembros activos quedaron en 0: al rebaño solo le suma lo ganado estando en él; antes se pedían activos que entraron al
 juego en los últimos 14 días, `rebanos.activos_dias`). Si dejan de jugar, el
 rebaño baja; el historial (`rebano_historial`) guarda lo más alto que
 alcanzó. Las semillas cuentan solo mientras quien las sembró sigue en el

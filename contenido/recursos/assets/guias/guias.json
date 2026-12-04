@@ -124,7 +124,7 @@
    ]
   },
   "rebano": {
-   "version": 3,
+   "version": 4,
    "pasos": [
     {
      "titulo": "Bienvenido a tu rebaño",
@@ -145,7 +145,7 @@
     },
     {
      "titulo": "Rangos con perlas",
-     "texto": "Las perlas que ganan los miembros en desafíos suben el rango del rebaño. Cada rango pide perlas y miembros activos (que jugaron en los últimos 14 días): Aprisco 1.000 y 5, Pradera 5.000 y 10, Valle 15.000 y 15, Monte Sion 35.000 y 20. Si dejan de jugar, el rebaño baja.",
+     "texto": "Las perlas que ganan los miembros en desafíos mientras están en el rebaño lo suben de rango: Aprisco 1.000, Pradera 5.000, Valle 15.000 y Monte Sion 35.000. Lo que cada uno ganó antes de entrar no cuenta: suma el que juega.",
      "gesto": "celebrating",
      "imagenes": [
       "assets/rebanos/rango-1.png",
@@ -157,7 +157,7 @@
     },
     {
      "titulo": "Semillas y títulos",
-     "texto": "Las semillas se ganan leyendo y dan el título del rebaño. También piden miembros activos: Cultivadores 100.000 y 5, Cosechadores 500.000 y 10, Sabios 1.500.000 y 15, Fieles 3.500.000 y 20.",
+     "texto": "Las semillas se ganan leyendo estando en el rebaño y dan su título: Cultivadores 100.000, Cosechadores 500.000, Sabios 1.500.000 y Fieles 3.500.000.",
      "gesto": "happy",
      "imagenes": [
       "assets/rebanos/titulos/sembradores.png",
