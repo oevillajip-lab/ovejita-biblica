@@ -91,6 +91,12 @@ async function sendTo(userId: string, title: string, body: string, data: Record<
   return { sent };
 }
 
+// Horas para jugar un desafío: del servidor (desafios.vence_horas).
+async function horasDesafio(): Promise<number> {
+  const { data } = await admin.from("app_config").select("value").eq("key", "desafios").maybeSingle();
+  return Number(data?.value?.vence_horas ?? 24);
+}
+
 async function nameOf(userId: string): Promise<string> {
   const { data: p } = await admin.from("profiles").select("display_name").eq("user_id", userId).maybeSingle();
   const { data: m } = await admin.from("mascots").select("name").eq("user_id", userId).maybeSingle();
@@ -122,7 +128,7 @@ Deno.serve(async (req) => {
       const titulo = d.revancha_de
         ? `${myName} te pide la revancha en ${juego}`
         : `${myName} te desafió a ${juego}`;
-      return Response.json(await sendTo(otro, titulo, "¡Te toca jugar! Tienes 24 horas.", datos));
+      return Response.json(await sendTo(otro, titulo, `¡Te toca jugar! Tienes ${await horasDesafio()} horas.`, datos));
     }
     if (d.estado === "rechazado" && d.rival === me) {
       return Response.json(await sendTo(otro, "Desafío rechazado", `${myName} no aceptó tu desafío de ${juego}.`, datos));
@@ -223,7 +229,7 @@ Deno.serve(async (req) => {
       return Response.json(await sendTo(body.to, "Nueva solicitud de amistad", `${myName} quiere ser tu amigo en Ovi.`, { type: "friend_request" }));
     }
     if (body.type === "friend_accepted" && f.status === "accepted") {
-      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `${myName} y vos ya son amigos. ¡Desafialo!`, { type: "friend_accepted" }));
+      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `Tú y ${myName} ya son amigos. ¡Desafíalo!`, { type: "friend_accepted" }));
     }
   }
   return Response.json({ ok: false });
