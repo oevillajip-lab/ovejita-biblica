@@ -242,7 +242,7 @@
    "id": "diluvio",
    "nombre": "El arca y el diluvio",
    "referencia": "Génesis 6-9",
-   "imagen": "assets/mapa/zonas/02-diluvio.webp",
+   "imagen": "assets/mapa/zonas/02-diluvio-b.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -272,8 +272,8 @@
      "titulo": "Construyendo el arca",
      "libro": "GEN",
      "capitulo": 6,
-     "x": 0.514,
-     "y": 0.762,
+     "x": 0.659,
+     "y": 0.565,
      "resumen": "Noé y su familia trabajaron mucho construyendo el arca de madera.",
      "ninos": {
       "tipo": "atrapar",
