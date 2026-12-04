@@ -2509,17 +2509,230 @@
    "id": "pablo",
    "nombre": "Los viajes de Pablo",
    "referencia": "Hechos 13-28",
-   "imagen": null,
-   "ancho": 1080,
-   "alto": 0,
-   "paradas": [],
+   "imagen": "assets/mapa/zonas/12-pablo.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Saulo ve una gran luz",
+     "libro": "ACT",
+     "capitulo": 9,
+     "x": 0.377,
+     "y": 0.912,
+     "resumen": "Saulo iba camino a Damasco cuando una luz del cielo lo rodeó. Jesús le habló y su vida cambió para siempre.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa la luz del cielo!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2C3E7A"
+     }
+    },
+    {
+     "titulo": "La canasta en la muralla",
+     "libro": "ACT",
+     "capitulo": 9,
+     "x": 0.449,
+     "y": 0.757,
+     "resumen": "Unos querían atrapar a Pablo, pero sus amigos lo bajaron por la muralla dentro de una canasta, de noche.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que usaron para bajar a Pablo",
+      "correctos": [
+       "mundo/canasta"
+      ],
+      "otros": [
+       "mundo/barril",
+       "mundo/caja",
+       "mundo/carretilla",
+       "mundo/tinaja"
+      ]
+     }
+    },
+    {
+     "titulo": "Pablo viaja en barco",
+     "libro": "ACT",
+     "capitulo": 13,
+     "x": 0.789,
+     "y": 0.602,
+     "resumen": "Pablo y Bernabé subieron a un barco para llevar las buenas noticias de Jesús a muchas ciudades.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre al puerto y junta espigas!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Cantan en la cárcel",
+     "libro": "ACT",
+     "capitulo": 16,
+     "x": 0.485,
+     "y": 0.485,
+     "resumen": "Pablo y Silas cantaban a Dios en la cárcel. Hubo un terremoto, se abrieron las puertas y el carcelero creyó en Jesús.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las notas de alabanza!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#3B3355"
+     }
+    },
+    {
+     "titulo": "El naufragio",
+     "libro": "ACT",
+     "capitulo": 27,
+     "x": 0.732,
+     "y": 0.311,
+     "resumen": "El barco de Pablo se rompió en una tormenta, pero Dios cuidó a todos y llegaron sanos a una isla.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre por la playa de la isla!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/ola",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Cartas desde Roma",
+     "libro": "ACT",
+     "capitulo": 28,
+     "x": 0.434,
+     "y": 0.148,
+     "resumen": "En Roma, Pablo siguió hablando de Jesús y escribió cartas para animar a las iglesias. ¡Hoy las leemos en la Biblia!",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que usaba Pablo para escribir cartas",
+      "correctos": [
+       "objetos/tablas"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/arca"
+      ]
+     }
+    }
+   ],
    "general": {
     "mapa": "general",
     "x": 0.2338,
     "y": 0.2721,
     "etiqueta": "Viajes de Pablo",
     "lado": "bottom"
-   }
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué vio Saulo en el camino a Damasco?",
+     "opciones": [
+      "Una nube",
+      "Una gran luz",
+      "Un ángel con espada",
+      "Un río"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 9:3"
+    },
+    {
+     "pregunta": "¿Cómo escapó Pablo de Damasco?",
+     "opciones": [
+      "En un barco",
+      "En una canasta por la muralla",
+      "Por un túnel",
+      "A caballo"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 9:25"
+    },
+    {
+     "pregunta": "¿Con quién hizo Pablo su primer viaje?",
+     "opciones": [
+      "Con Pedro",
+      "Con Bernabé",
+      "Con Juan",
+      "Con Lucas"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 13:2"
+    },
+    {
+     "pregunta": "¿Qué hacían Pablo y Silas en la cárcel?",
+     "opciones": [
+      "Dormían",
+      "Cantaban a Dios",
+      "Lloraban",
+      "Escapaban"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 16:25"
+    },
+    {
+     "pregunta": "¿Qué le pasó al barco de Pablo?",
+     "opciones": [
+      "Llegó tranquilo",
+      "Naufragó en una tormenta",
+      "Se perdió en el desierto",
+      "Volvió atrás"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 27:41"
+    },
+    {
+     "pregunta": "¿A qué ciudad llegó Pablo al final de su viaje?",
+     "opciones": [
+      "Jerusalén",
+      "Roma",
+      "Belén",
+      "Nínive"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 28:16"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Damasco",
+     "b": "Una gran luz"
+    },
+    {
+     "a": "La muralla",
+     "b": "Una canasta"
+    },
+    {
+     "a": "Bernabé",
+     "b": "Compañero de viaje"
+    },
+    {
+     "a": "La cárcel",
+     "b": "Cantos y terremoto"
+    },
+    {
+     "a": "Roma",
+     "b": "Cartas a las iglesias"
+    }
+   ]
   }
  ],
  "mapas": {
