@@ -2304,15 +2304,15 @@
    "nombre": "Jerusalén y la Pascua",
    "referencia": "Lucas 19-24",
    "imagen": "assets/mapa/zonas/11-pascua.webp",
-   "ancho": 1080,
-   "alto": 1705,
+   "ancho": 1438,
+   "alto": 2576,
    "paradas": [
     {
      "titulo": "Jesús entra a Jerusalén",
      "libro": "LUK",
      "capitulo": 19,
-     "x": 0.4798,
-     "y": 0.9581,
+     "x": 0.551,
+     "y": 0.951,
      "resumen": "La gente recibió a Jesús en Jerusalén con ramas de palmera.",
      "ninos": {
       "tipo": "atrapar",
@@ -2330,8 +2330,8 @@
      "titulo": "La última cena",
      "libro": "LUK",
      "capitulo": 22,
-     "x": 0.2921,
-     "y": 0.5419,
+     "x": 0.747,
+     "y": 0.796,
      "resumen": "Jesús compartió el pan con sus amigos en la última cena.",
      "ninos": {
       "tipo": "elegir",
@@ -2351,8 +2351,8 @@
      "titulo": "En el huerto de los olivos",
      "libro": "LUK",
      "capitulo": 22,
-     "x": 0.751,
-     "y": 0.4273,
+     "x": 0.503,
+     "y": 0.563,
      "resumen": "Jesús oró a su Padre en el huerto de los olivos.",
      "ninos": {
       "tipo": "elegir",
@@ -2372,8 +2372,8 @@
      "titulo": "La cruz",
      "libro": "LUK",
      "capitulo": 23,
-     "x": 0.2886,
-     "y": 0.3291,
+     "x": 0.242,
+     "y": 0.338,
      "resumen": "Jesús dio su vida en la cruz por amor a nosotros.",
      "ninos": {
       "tipo": "atrapar",
@@ -2391,8 +2391,8 @@
      "titulo": "¡Jesús resucitó!",
      "libro": "LUK",
      "capitulo": 24,
-     "x": 0.4937,
-     "y": 0.2454,
+     "x": 0.626,
+     "y": 0.159,
      "resumen": "¡La tumba estaba vacía: Jesús resucitó!",
      "ninos": {
       "tipo": "atrapar",
