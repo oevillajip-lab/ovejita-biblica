@@ -96,6 +96,12 @@
    "assets/rompecabezas/profetas-daniel.webp",
    "assets/rompecabezas/profetas-jonas.webp",
    "assets/rompecabezas/profetas-ester.webp"
+  ],
+  "belen": [
+   "assets/rompecabezas/belen-anuncio.webp",
+   "assets/rompecabezas/belen-pesebre.webp",
+   "assets/rompecabezas/belen-sabios.webp",
+   "assets/rompecabezas/belen-templo.webp"
   ]
  },
  "carrera_por_defecto": {
