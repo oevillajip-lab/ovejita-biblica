@@ -202,6 +202,10 @@ class Recursos extends ChangeNotifier {
     return _manifiesto.keys.toList();
   }
 
+  /// Huella (hash) publicada de un archivo; cambia cuando el servidor
+  /// sube una versión nueva. Null si todavía no se conoce.
+  String? huella(String clave) => _manifiesto[clave]?.hash;
+
   /// Imagen de una ruta: del teléfono, del servidor o del APK.
   ImageProvider imagen(String clave) {
     final carpeta = _carpeta;

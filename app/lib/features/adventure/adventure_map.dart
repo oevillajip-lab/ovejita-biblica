@@ -397,6 +397,11 @@ class AdventureMap {
 
   static AdventureMap? _cache;
 
+  /// Huella de mapa.json con la que se armó [_cache]: si el servidor sube
+  /// otro mapa, la próxima vez que se abra se lee de nuevo.
+  static String? _cacheHuella;
+  static const _archivo = 'assets/mapa/mapa.json';
+
   /// El mapa ya leído (null si todavía no se cargó).
   static AdventureMap? get cached => _cache;
 
@@ -414,10 +419,12 @@ class AdventureMap {
   }
 
   static Future<AdventureMap> load({AssetBundle? bundle}) async {
-    if (_cache != null) return _cache!;
+    final huella = Recursos.instance.huella(_archivo);
+    if (_cache != null && huella == _cacheHuella) return _cache!;
     final raw = jsonDecode(
-      await Recursos.instance.texto('assets/mapa/mapa.json', bundle: bundle),
+      await Recursos.instance.texto(_archivo, bundle: bundle),
     ) as Map<String, dynamic>;
+    _cacheHuella = huella;
     return _cache = AdventureMap(
       [
         for (final z in raw['zonas'] as List)
