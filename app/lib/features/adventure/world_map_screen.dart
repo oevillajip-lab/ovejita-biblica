@@ -147,10 +147,10 @@ class _WorldMapScreenState extends State<WorldMapScreen>
   void _toast(String msg) => showGameToast(context, msg);
 
   /// Abre acercado y con el lugar actual en el centro (como Logros).
-  void _centerOn(Size screen, Size map, Offset pin, double zoom) {
+  void _centerOn(Size screen, Size map, Offset pin, double zoom, double max) {
     if (_laidOut == screen) return;
     _laidOut = screen;
-    final s = zoom.clamp(1.0, _zoomMax).toDouble();
+    final s = zoom.clamp(1.0, max).toDouble();
     final dx = (screen.width / 2 - pin.dx * s)
         .clamp(screen.width - map.width * s, 0.0)
         .toDouble();
@@ -161,8 +161,6 @@ class _WorldMapScreenState extends State<WorldMapScreen>
       ..translateByDouble(dx, dy, 0, 1)
       ..scaleByDouble(s, s, 1, 1);
   }
-
-  static const _zoomMax = 3.0;
 
   @override
   Widget build(BuildContext context) {
@@ -278,6 +276,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                 Size(w, h),
                                 local(focus.x, focus.y),
                                 view.zoom,
+                                view.zoomMax,
                               );
                               return Stack(
                                 children: [
@@ -285,14 +284,36 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                     transformationController: _view,
                                     constrained: false,
                                     minScale: 1,
-                                    maxScale: _zoomMax,
+                                    maxScale: view.zoomMax,
                                     child: SizedBox(
                                       width: w,
                                       height: h,
-                                      child: GameImage(
-                                        view.image,
-                                        fit: BoxFit.fill,
-                                        filterQuality: FilterQuality.high,
+                                      child: Stack(
+                                        children: [
+                                          Positioned.fill(
+                                            child: GameImage(
+                                              view.image,
+                                              fit: BoxFit.fill,
+                                              filterQuality: FilterQuality.high,
+                                            ),
+                                          ),
+                                          for (final i in view.iconos)
+                                            Positioned(
+                                              left: (i.x - i.ancho / 2) * w,
+                                              top:
+                                                  i.y * h -
+                                                  i.alto * h * i.ancla,
+                                              width: i.ancho * w,
+                                              height: i.alto * h,
+                                              child: IgnorePointer(
+                                                child: GameImage(
+                                                  i.imagen,
+                                                  filterQuality:
+                                                      FilterQuality.high,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                   ),

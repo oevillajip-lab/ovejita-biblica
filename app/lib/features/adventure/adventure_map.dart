@@ -242,6 +242,48 @@ class MapLugar {
   );
 }
 
+/// Dibujo decorativo sobre el mapa (pirámides, arca, palmeras…). Todo en
+/// fracciones del mapa, así se agrega o se mueve desde mapa.json.
+class MapIcono {
+  const MapIcono({
+    required this.imagen,
+    required this.x,
+    required this.y,
+    required this.ancho,
+    required this.alto,
+    this.ancla = 0.75,
+  });
+
+  final String imagen;
+
+  /// Punto del mapa (0..1) donde se apoya el dibujo.
+  final double x;
+  final double y;
+
+  /// Tamaño en fracción del ancho y del alto del mapa.
+  final double ancho;
+  final double alto;
+
+  /// Qué parte del dibujo (0 arriba, 1 abajo) cae sobre el punto.
+  final double ancla;
+
+  static MapIcono? fromJson(Map<String, dynamic> j) {
+    final img = j['imagen'];
+    final x = j['x'], y = j['y'], an = j['ancho'], al = j['alto'];
+    if (img is! String || x is! num || y is! num || an is! num || al is! num) {
+      return null;
+    }
+    return MapIcono(
+      imagen: img,
+      x: x.toDouble(),
+      y: y.toDouble(),
+      ancho: an.toDouble(),
+      alto: al.toDouble(),
+      ancla: (j['ancla'] as num?)?.toDouble() ?? 0.75,
+    );
+  }
+}
+
 class MapOverview {
   const MapOverview({
     required this.image,
@@ -251,7 +293,15 @@ class MapOverview {
     this.regions = const [],
     this.zoom = 1.4,
     this.lugares = const [],
+    this.iconos = const [],
+    this.zoomMax = 2.0,
   });
+
+  /// Dibujos decorativos encima del mapa.
+  final List<MapIcono> iconos;
+
+  /// Acercamiento máximo (desde mapa.json, campo "zoom_max").
+  final double zoomMax;
 
   /// Lugares de la Biblia marcados en el mapa.
   final List<MapLugar> lugares;
@@ -283,6 +333,11 @@ class MapOverview {
         if (l is Map && l['x'] is num && l['y'] is num)
           MapLugar.fromJson(Map<String, dynamic>.from(l)),
     ],
+    iconos: [
+      for (final i in (j['iconos'] as List?) ?? const [])
+        if (i is Map) ?MapIcono.fromJson(Map<String, dynamic>.from(i)),
+    ],
+    zoomMax: ((j['zoom_max'] as num?)?.toDouble() ?? 2.0).clamp(1.0, 4.0),
   );
 }
 
@@ -328,6 +383,10 @@ class AdventureMap {
     if (!context.mounted) return;
     for (final v in map.maps.values) {
       unawaited(precacheImage(Recursos.instance.imagen(v.image), context));
+      for (final i in v.iconos) {
+        if (i.imagen.startsWith('http')) continue;
+        unawaited(precacheImage(Recursos.instance.imagen(i.imagen), context));
+      }
     }
   }
 
