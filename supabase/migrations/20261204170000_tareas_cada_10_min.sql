@@ -15,8 +15,8 @@ begin
      or not exists (select 1 from pg_available_extensions where name = 'pg_net') then
     return false;
   end if;
-  execute 'create extension if not exists pg_cron';
-  execute 'create extension if not exists pg_net';
+  execute 'create extension if not exists pg_cron with schema pg_catalog';
+  execute 'create extension if not exists pg_net with schema extensions';
   -- Reemplaza la tarea si ya estaba (mismo nombre).
   execute $c$
     select cron.schedule('difundir-cada-10-min', '*/10 * * * *',
