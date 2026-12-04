@@ -1,6 +1,6 @@
 {
  "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva).",
- "barrer": false,
+ "barrer": true,
  "grupos": [
   {
    "id": "aventura",
