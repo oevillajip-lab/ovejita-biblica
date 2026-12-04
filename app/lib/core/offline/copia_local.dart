@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../app_state.dart';
+import '../errores/errores.dart';
 import 'sesion_guardada.dart';
 
 /// Lo que se muestra en una pantalla: lo recién traído del servidor o la
@@ -41,9 +42,10 @@ abstract final class CopiaLocal {
           unawaited(SesionGuardada.merge(user.id, {_clave(clave): datos}));
         }
         return Copia(datos, guardada: false);
-      } on Object {
-        // Sin respuesta: se confirma la conexión (si se cortó, la app pasa a
-        // modo sin conexión) y se usa la copia.
+      } on Object catch (fallo, pila) {
+        // Sin respuesta: queda anotado, se confirma la conexión (si se
+        // cortó, la app pasa a modo sin conexión) y se usa la copia.
+        Errores.anotar(fallo, pila, 'copia_local.$clave');
         unawaited(state.checkConnection());
       }
     }

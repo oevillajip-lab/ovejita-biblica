@@ -24,27 +24,7 @@ class _LevelPill extends StatelessWidget {
         decoration: _cardDecoration(playful),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: playful ? PlayfulColors.purple : Colors.white,
-                border: Border.all(
-                  color: playful ? PlayfulColors.outline : AppColors.gold,
-                  width: playful ? 2.5 : 1,
-                ),
-              ),
-              child: Text(
-                '${level.level}',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: playful ? Colors.white : AppColors.gold,
-                ),
-              ),
-            ),
+            SelloNivel(nivel: level.level),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

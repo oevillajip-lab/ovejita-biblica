@@ -142,6 +142,26 @@ aceptar cruza los objetos en un solo paso. Si alguno ya no tiene lo suyo, se
 cancela y nadie pierde nada. Cada paso manda una notificación que lleva a
 la pantalla de intercambios (`ir`: `intercambios`).
 
+## Niveles por Pasos (app_config `economy`)
+
+- `niveles`: un elemento por nivel con `nombre`, `sello` (imagen de
+  `assets/niveles/`) y `texto` (lo que se lee al tocar el sello). Si todos
+  llevan `pasos`, esos son los Pasos para llegar a cada uno; si no, la
+  fórmula con `economia.niveles.base`. Pasado el último, cada nivel extra
+  pide el último salto y suma estrellas al nombre. Agregar un nivel especial
+  = agregar un elemento al final.
+- `levels`: solo los nombres (para la versión anterior de la app).
+
+## Ligas de desafíos (app_config `ligas`)
+
+- `umbrales`: perlas ganadas en total para llegar a cada uno de los 21 pasos
+  (Pastorcito Bronce… Rey Oro, Diamante I, II y III). Hoy: 20, 50, 100 …
+  3.650 (unos 2 años para el jugador muy activo).
+- `ligas` (7 nombres) y `divisiones` (3 nombres).
+- Desafío que nadie jugó en 24 horas: se vence solo (la tarea de cada 10
+  minutos), desaparece de la lista y al que desafió le llega «Fulano no
+  jugó».
+
 ## Ventanas del servidor (avisos con páginas y regalo)
 
 ```sql

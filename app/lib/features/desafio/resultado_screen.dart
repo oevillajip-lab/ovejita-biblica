@@ -14,6 +14,7 @@ import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import 'desafio_repository.dart';
+import 'elegir_amigo_screen.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'marcador_tarjeta.dart';
@@ -100,6 +101,16 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     return 'Se decidió por: ${motivoDe(decidio, d.juego)}';
   }
 
+  /// «: le quedan 5 h para jugar» según cuándo vence (no siempre 24 h).
+  static String _falta(DateTime? vence) {
+    if (vence == null) return '';
+    final m = vence.difference(DateTime.now()).inMinutes;
+    if (m <= 0) return '';
+    return m < 60
+        ? ': le quedan ${m.clamp(1, 59)} min para jugar'
+        : ': le quedan ${(m / 60).floor()} h para jugar';
+  }
+
   /// Con la perla de esta partida subió de división.
   static bool _subio(Desafio d) =>
       d.premioDe('perla') > 0 &&
@@ -111,12 +122,28 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
     final e = EstiloDesafio.de(context);
     final (String titulo, String detalle, MascotMood cara) = !d.terminado
-        ? (
-            '¡Listo!',
-            '${_mayuscula(d.miResumen)}. Ahora le toca a ${d.otroNombre}: '
-                'tiene 24 horas para jugar.',
-            MascotMood.happy,
-          )
+        ? switch (d.estado) {
+            'rechazado' => (
+              d.soyRetador ? 'No aceptó' : 'Rechazado',
+              d.soyRetador
+                  ? '${d.otroNombre} no aceptó tu desafío.'
+                  : 'Rechazaste el desafío de ${d.otroNombre}.',
+              MascotMood.idle,
+            ),
+            'vencido' || 'anulado' => (
+              'No se jugó',
+              d.soyRetador
+                  ? '${d.otroNombre} no jugó a tiempo.'
+                  : 'No jugaste a tiempo este desafío.',
+              MascotMood.idle,
+            ),
+            _ => (
+              '¡Listo!',
+              '${_mayuscula(d.miResumen)}. Ahora le toca a ${d.otroNombre}'
+                  '${_falta(d.vence)}.',
+              MascotMood.happy,
+            ),
+          }
         : switch ((d.resultado, d.abandono)) {
             (_, 'yo') => (
               'Abandonaste',
@@ -200,6 +227,20 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                     if (d.terminado) ...[
                       const SizedBox(height: 14),
                       BarraLiga(perlas: d.perlas, subio: _subio(d)),
+                    ],
+                    // Revancha: en el desafío original que todavía no la tuvo
+                    // (el servidor decide si aún vale).
+                    if (d.terminado &&
+                        d.revanchaDe == null &&
+                        d.revanchaId == null &&
+                        d.otro != null) ...[
+                      const SizedBox(height: 16),
+                      AppButton(
+                        label: 'Revancha',
+                        color: PlayfulColors.red,
+                        onPressed: () =>
+                            pedirRevancha(context, d.otro!, d.juego),
+                      ),
                     ],
                     const SizedBox(height: 20),
                     AppButton(

@@ -59,6 +59,7 @@ extension _HomeDestinos on _HomeScreenState {
         globo: _sinLeer.globoRebano,
         accion: () => _open(const RebanoScreen(), recursos: false),
       ),
+      'tesoros' => _tesoros(),
       'album' => _Destino(
         titulo: 'Álbum',
         icono: Icons.auto_stories_rounded,
@@ -173,6 +174,48 @@ extension _HomeDestinos on _HomeScreenState {
             globo: conDiseno.globo,
             accion: () => unawaited(_irA(accion)),
           );
+  }
+
+  /// Tesoros: el estante del jugador como botón (el dibujo de su estante
+  /// más caro). Sin estante, explica qué es y lleva a la tienda.
+  _Destino _tesoros() {
+    final state = widget.state;
+    final catalog = AccessoryCatalog.cached;
+    final propios = catalog == null
+        ? const <Accessory>[]
+        : Estantes.propios(catalog, state.ownedAccessories);
+    return _Destino(
+      titulo: 'Tesoros',
+      icono: propios.isEmpty ? Icons.auto_awesome_rounded : null,
+      imagen: propios.lastOrNull?.icono,
+      color: PlayfulColors.yellow,
+      accion: () => unawaited(_abrirTesoros(propios)),
+    );
+  }
+
+  Future<void> _abrirTesoros(List<Accessory> propios) async {
+    final mascot = widget.state.mascot;
+    if (propios.isEmpty || mascot == null) {
+      final ir = await showGameDialog(
+        context,
+        title: 'Tus tesoros',
+        message:
+            'Los tesoros que ganas se guardan en tus cajones. Para que tus '
+            'amigos los vean, consigue un estante en la tienda y ponlos '
+            'ahí.',
+        confirmLabel: 'Ir a la tienda',
+        cancelLabel: 'Ahora no',
+      );
+      if (ir && mounted) await _open(const TiendaScreen());
+      return;
+    }
+    if (!mounted) return;
+    await abrirEstante(
+      context,
+      estantes: propios,
+      puestos: mascot.equippedAccessories,
+      editable: true,
+    );
   }
 
   /// Los destinos de una lista del diseño (los que la app no conoce se

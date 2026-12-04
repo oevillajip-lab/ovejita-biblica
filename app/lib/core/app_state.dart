@@ -79,6 +79,7 @@ class AppState extends ChangeNotifier {
        _characters = characterRepository {
     // Niveles con la base del servidor (economia.niveles.base).
     PlayerLevel.base = config.reglas.nivelBase;
+    PlayerLevel.pasosPorNivel = config.economy.pasosPorNivel;
     // Las historias vistas se guardan en el servidor, en la partida actual.
     StoryCatalog.alVer = _historiaVista;
   }

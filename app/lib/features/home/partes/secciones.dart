@@ -101,7 +101,7 @@ extension _HomeSecciones on _HomeScreenState {
           // el detalle.
           Expanded(
             child: GestureDetector(
-              onTap: () => _verNivel(state),
+              onTap: () => unawaited(mostrarMiNivel(context)),
               child: _LevelPill(
                 level: state.level,
                 name: state.levelName,
@@ -197,44 +197,28 @@ extension _HomeSecciones on _HomeScreenState {
     );
   }
 
-  /// Detalle del nivel: cuántos Pasos hay y cuántos faltan para el próximo.
-  void _verNivel(AppState state) {
-    final l = state.level;
-    final names = state.config.economy;
-    final siguiente = names.levelName(l.level + 1);
-    unawaited(
-      showGameDialog(
-        context,
-        title: 'Nivel ${l.level}: ${state.levelName}',
-        message:
-            'Tienes ${l.steps} ${names.steps}.\n'
-            'Te faltan ${l.toNext} para el nivel ${l.level + 1}: $siguiente.\n\n'
-            'Ganas ${names.steps} jugando, leyendo la Biblia y completando '
-            'misiones.',
-        picture: SizedBox(
-          width: 220,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: l.progress,
-              minHeight: 14,
-              backgroundColor: AppColors.apagado,
-              color: PlayfulColors.purple,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// La ovejita en el medio con los botones a los costados. Ocupa todo el
   /// alto que le da [box]: la ovejita crece o se achica para llenarlo, y
   /// los botones se achican si no entran. Qué botones van y en qué orden
   /// lo decide el servidor (assets/diseno/diseno.json).
   Widget _ovejaYBotones(Mascot mascot, BoxConstraints box, bool playful) {
     final diseno = DisenoDatos.instancia.value;
+    // La ovejita llena el ancho que queda entre los botones (sin pasarse
+    // del alto, dejando lugar para su nombre).
+    final ancho = box.maxWidth - 2 * 76;
+    final tamano = math.max(60.0, math.min(ancho * 0.95, box.maxHeight - 40));
+    // Alto justo para la ovejita o los botones (lo que sea más alto): así no
+    // quedan huecos y la panza sube; lo que sobra se reparte arriba y abajo.
+    final botones = math.max(
+      _destinos(diseno.izquierda).length,
+      _destinos(diseno.derecha).length,
+    );
+    final alto = math.min(
+      box.maxHeight,
+      math.max(tamano * 1220 / 900 + 48, botones * 92.0),
+    );
     Widget columna(List<String> ids) => SizedBox(
-      height: box.maxHeight,
+      height: alto,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
@@ -255,42 +239,41 @@ extension _HomeSecciones on _HomeScreenState {
         ),
       ),
     );
-    // La ovejita llena el lugar que queda (sin pasarse del alto, dejando
-    // lugar para su nombre).
-    final ancho = box.maxWidth - 2 * 76;
-    final tamano = math.max(60.0, math.min(ancho * 0.95, box.maxHeight - 40));
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        columna(diseno.izquierda),
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Con su estante de fondo y lo que tenga al lado. Dormida:
-                // se despierta sorprendida; despierta: se pone contenta.
-                OvejitaEscena(
-                  characterId: mascot.characterId,
-                  mood: _mood ?? _restingMood(mascot),
-                  accessories: mascot.equippedAccessories,
-                  size: tamano,
-                  editable: true,
-                  onTapOvejita: () => _dormida
-                      ? _despertar()
-                      : _setMoodFor(
-                          MascotMood.happy,
-                          const Duration(seconds: 2),
-                        ),
-                ),
-                _NameTag(name: mascot.name, playful: playful),
-              ],
+    return SizedBox(
+      height: alto,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          columna(diseno.izquierda),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Con su estante de fondo y lo que tenga al lado. Dormida:
+                  // se despierta sorprendida; despierta: se pone contenta.
+                  OvejitaEscena(
+                    characterId: mascot.characterId,
+                    mood: _mood ?? _restingMood(mascot),
+                    accessories: mascot.equippedAccessories,
+                    size: tamano,
+                    editable: true,
+                    onTapOvejita: () => _dormida
+                        ? _despertar()
+                        : _setMoodFor(
+                            MascotMood.happy,
+                            const Duration(seconds: 2),
+                          ),
+                  ),
+                  _NameTag(name: mascot.name, playful: playful),
+                ],
+              ),
             ),
           ),
-        ),
-        columna(diseno.derecha),
-      ],
+          columna(diseno.derecha),
+        ],
+      ),
     );
   }
 

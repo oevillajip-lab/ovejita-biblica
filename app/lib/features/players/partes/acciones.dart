@@ -170,10 +170,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
     final id = p.pid;
     if (id == null) return;
     await desafiarDesdeAmigos(context, id);
-    if (mounted) {
-      await _reload();
-      await _desafios.currentState?.recargar();
-    }
+    if (mounted) await _reload();
   }
 
   /// Revancha del desafío que me hizo (el mismo juego).
@@ -181,10 +178,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
     final id = p.pid;
     if (id == null) return;
     await pedirRevancha(context, id, juego);
-    if (mounted) {
-      await _reload();
-      await _desafios.currentState?.recargar();
-    }
+    if (mounted) await _reload();
   }
 
   /// Abre el perfil del jugador; con las flechas se recorre toda la lista

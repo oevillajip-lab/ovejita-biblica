@@ -29,6 +29,7 @@ import 'core/sound/vibrar.dart';
 import 'core/update/update_service.dart';
 import 'core/theme/temas.dart';
 import 'core/sound/voz.dart';
+import 'features/desafio/liga.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -76,6 +77,8 @@ class _OviAppState extends State<OviApp> {
     unawaited(Musica.instance.fondo(ninos: _rememberedAge.isKid));
     final client = Supabase.instance.client;
     final config = await RemoteConfigService(client).load();
+    // Escala y nombres de las ligas de desafíos (del servidor).
+    Liga.configurar(config.ligas);
     final state = AppState(
       client: client,
       config: config,

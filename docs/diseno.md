@@ -84,7 +84,7 @@ hueco de abajo (Ajustes, Información, Guía).
   "assets/eventos/navidad.png", "accion": "zona:belen"}`.
 - `relleno`: `ovejita_paseando` y `alto_minimo`.
 
-Botones que la app conoce: armario, gestos, rebano, album, historias,
+Botones que la app conoce: armario, tesoros (el estante de tesoros), gestos, rebano, album, historias,
 biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos,
 perfil, ajustes. Uno desconocido (sin `accion`) se saltea (así un archivo nuevo no rompe
 una app vieja). La prueba `app/test/diseno_datos_test.dart` revisa que el

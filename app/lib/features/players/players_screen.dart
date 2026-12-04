@@ -14,7 +14,6 @@ import '../../core/ui/player_avatar.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/push/push_service.dart';
 import '../desafio/desafio_repository.dart';
-import '../desafio/desafios_panel.dart';
 import '../desafio/elegir_amigo_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/liga.dart';
@@ -63,8 +62,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
   /// Jugadores en el orden en que se muestran (para pasar de un perfil al
   /// siguiente).
   List<_Player> _orden = const [];
-
-  final _desafios = GlobalKey<DesafiosPanelState>();
 
   /// Mensajes de amigos sin leer.
   int _sinLeer = 0;

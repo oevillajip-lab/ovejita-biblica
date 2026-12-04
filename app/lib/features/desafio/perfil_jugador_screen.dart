@@ -14,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/ovejita_escena.dart';
+import '../niveles/niveles.dart';
 import 'desafio_repository.dart';
 import '../bible/progreso_biblia.dart';
 import 'insignia.dart';
@@ -157,6 +158,14 @@ class _PerfilState extends State<_Perfil> {
           return const Center(child: CircularProgressIndicator());
         }
         final datos = snap.data?.datos;
+        // El servidor respondió pero no lo deja ver (es de la otra edad:
+        // niños y mayores no se ven los perfiles).
+        if (snap.data != null && !snap.data!.guardada && datos == null) {
+          return const SinCopiaAviso(
+            texto:
+                'Este perfil no se puede ver: es de un jugador de otra edad.',
+          );
+        }
         if (datos is! Map) {
           return const SinCopiaAviso(
             texto:
@@ -261,11 +270,20 @@ class _Contenido extends StatelessWidget {
                   e: e,
                 ),
               ),
+              // Su sello de nivel con el nombre (como en el inicio).
               Expanded(
-                child: _Dato(
-                  titulo: 'Nivel',
-                  valor: numeroCorto(_n(p['nivel'])),
-                  e: e,
+                child: Row(
+                  children: [
+                    SelloNivel(nivel: _n(p['nivel']).clamp(1, 999), size: 40),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _Dato(
+                        titulo: 'Nivel ${_n(p['nivel'])}',
+                        valor: names.levelName(_n(p['nivel']).clamp(1, 999)),
+                        e: e,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -465,6 +483,7 @@ class _Dato extends StatelessWidget {
       Text(
         valor,
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w800,

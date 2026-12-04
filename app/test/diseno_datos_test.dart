@@ -9,6 +9,7 @@ import 'package:ovejita_biblica/core/ui/disposicion/diseno_datos.dart';
 /// Los botones que la app sabe abrir (features/home/partes/destinos.dart).
 const _conocidos = {
   'armario',
+  'tesoros',
   'gestos',
   'rebano',
   'album',

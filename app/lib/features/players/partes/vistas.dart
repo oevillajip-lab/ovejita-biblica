@@ -106,7 +106,7 @@ extension _JugadoresVistas on _PlayersScreenState {
             _title('Solicitudes enviadas'),
             for (final p in _orden.where((p) => p.friend == 'sent')) _row(p),
           ],
-          DesafiosPanel(key: _desafios),
+          // Los desafíos van en su propia pestaña (Desafíos), no aquí.
           _title(
             friends.isEmpty ? 'Mis amigos' : 'Mis amigos (${friends.length})',
           ),

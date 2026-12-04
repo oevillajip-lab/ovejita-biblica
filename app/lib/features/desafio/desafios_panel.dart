@@ -22,7 +22,11 @@ import '../../core/ui/diseno.dart';
 /// Mis desafíos (de un juego o de todos): los que me tocan, los que
 /// esperan al otro y los resultados. Sin conexión muestra la última copia.
 class DesafiosPanel extends StatefulWidget {
-  const DesafiosPanel({super.key, this.juego, this.titulo = true});
+  const DesafiosPanel({super.key, this.juego, this.titulo = true, this.abrir});
+
+  /// Desafío a abrir apenas carga la lista (al tocar su notificación): su
+  /// resultado (con la revancha) o, si me toca, mi turno.
+  final int? abrir;
 
   /// Solo los de este juego (null: todos).
   final JuegoDesafio? juego;
@@ -58,7 +62,32 @@ class DesafiosPanelState extends State<DesafiosPanel> {
             .toList();
         _guardada = copia.guardada;
       });
+      _abrirPedido();
     });
+  }
+
+  bool _yaAbierto = false;
+
+  /// El desafío de la notificación, una sola vez.
+  void _abrirPedido() {
+    final id = widget.abrir;
+    if (id == null || _yaAbierto || _guardada) return;
+    final d = _lista.where((x) => x.id == id).firstOrNull;
+    if (d == null) return;
+    _yaAbierto = true;
+    if (d.meToca) {
+      unawaited(
+        _abrir(
+          pantallaDeTurno(
+            desafioId: d.id,
+            juego: d.juego,
+            otroNombre: d.otroNombre,
+          ),
+        ),
+      );
+    } else if (d.estado != 'anulado') {
+      unawaited(_abrir(ResultadoScreen(desafio: d)));
+    }
   }
 
   Future<void> _abrir(Widget pantalla) async {

@@ -13,13 +13,35 @@ class PlayerLevel {
   /// configuración.
   static int base = 100;
 
-  static int startOf(int level) => base * level * (level - 1);
+  /// Pasos de cada nivel (economy.niveles con «pasos»); null: la fórmula.
+  /// Pasado el último, cada nivel más pide el último salto (igual que el
+  /// servidor).
+  static List<int>? pasosPorNivel;
 
-  int get level => math.max(
-    1,
-    ((1 + math.sqrt(1 + 4.0 * math.max(steps, 0) / math.max(base, 1))) / 2)
-        .floor(),
-  );
+  static int startOf(int level) {
+    final l = pasosPorNivel;
+    if (l != null && l.isNotEmpty) {
+      if (level <= 1) return 0;
+      if (level <= l.length) return l[level - 1];
+      final salto = math.max(l.last - (l.length > 1 ? l[l.length - 2] : 0), 1);
+      return l.last + (level - l.length) * salto;
+    }
+    return base * level * (level - 1);
+  }
+
+  int get level {
+    final s = math.max(steps, 0);
+    final l = pasosPorNivel;
+    if (l != null && l.isNotEmpty) {
+      if (s < l.last) return math.max(1, l.where((p) => p <= s).length);
+      final salto = math.max(l.last - (l.length > 1 ? l[l.length - 2] : 0), 1);
+      return l.length + (s - l.last) ~/ salto;
+    }
+    return math.max(
+      1,
+      ((1 + math.sqrt(1 + 4.0 * s / math.max(base, 1))) / 2).floor(),
+    );
+  }
 
   /// Pasos que faltan para el próximo nivel.
   int get toNext => startOf(level + 1) - steps;

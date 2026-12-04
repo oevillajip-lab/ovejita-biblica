@@ -20,10 +20,16 @@
    "texto_ninos": "Espigas para comer, talentos para mejorar, lamparitas para jugar y perlas que ganas en desafíos."
   },
   {
-   "titulo": "Pasos y nivel",
+   "titulo": "Pasos, nivel y sello",
    "gesto": "playing",
-   "texto": "Todo lo que juegas suma pasos, y con los pasos subes de nivel.",
-   "texto_ninos": "¡Cada vez que juegas sumas pasos y subes de nivel!"
+   "imagenes": [
+    "assets/niveles/semillita.png",
+    "assets/niveles/explorador.png",
+    "assets/niveles/pescador.png",
+    "assets/niveles/siervo-fiel-de-oro.png"
+   ],
+   "texto": "Todo lo que juegas, lees y completas suma Pasos, y con los Pasos subes de nivel: de Semillita a Siervo fiel de oro. Cada nivel tiene su sello. Toca tu sello arriba en el inicio para ver qué significa, cuánto te falta y todos los niveles.",
+   "texto_ninos": "¡Cada vez que juegas sumas Pasos y subes de nivel! Toca tu sello para ver todos los niveles."
   },
   {
    "titulo": "Modos y juegos",
@@ -66,13 +72,13 @@
     "assets/ligas/valientes.png",
     "assets/perlas/perla.png"
    ],
-   "texto": "Únete a un rebaño (hasta 20 amigos): se desafían, se mandan mensajes y sus perlas suman para subir de rango. Con perlas subes de liga y en el ranking ves quién va primero.",
+   "texto": "Únete a un rebaño (hasta 20 amigos de tu misma edad): se desafían, se mandan mensajes y sus perlas suman para subir de rango. Cada desafío ganado es una perla; con las perlas subes de liga (de Pastorcito a Diamante) y en el ranking ves quién va primero. Las ligas de los desafíos son distintas de tu nivel por Pasos.",
    "texto_ninos": "Juega en un rebaño con tus amigos, gana perlas y sube en el ranking."
   },
   {
    "titulo": "Desafíos y revancha",
    "gesto": "playing",
-   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Si te desafían, tienes revancha durante 24 horas.",
+   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Tu amigo tiene 24 horas para jugar; si no juega, el desafío desaparece y te avisamos. Al terminar, puedes pedir la revancha desde el resultado o la notificación.",
    "texto_ninos": "Desafía a un amigo. Si te ganan, ¡pide la revancha!"
   },
   {
@@ -89,7 +95,7 @@
   "inicio": {
    "titulo": "¡Bienvenido a Ovi!",
    "gesto": "greeting",
-   "texto": "Este es tu inicio: tu ovejita, tus espigas, talentos y lamparitas, y los modos de juego. Dale de comer cuando tenga hambre. La guía completa está en Ajustes.",
+   "texto": "Este es tu inicio: tu ovejita, tu nivel con su sello (tócalo para ver qué significa), tus espigas, talentos y lamparitas, y los modos de juego. Dale de comer cuando tenga hambre. La guía completa está en Ajustes.",
    "texto_ninos": "¡Hola! Aquí está tu ovejita. Dale de comer y elige a qué jugar.",
    "version": 1
   },
@@ -584,6 +590,32 @@
      "titulo": "Cómo funciona",
      "gesto": "thinking",
      "texto": "Tu amigo ve tu oferta y te ofrece algo de la misma clase, o acepta tu regalo. Si a ti te gusta, aceptas y los objetos se cruzan. El juego te avisa si tu amigo ya tiene ese objeto."
+    }
+   ]
+  },
+  "niveles": {
+   "version": 1,
+   "pasos": [
+    {
+     "titulo": "Tu nivel",
+     "gesto": "happy",
+     "imagenes": [
+      "assets/niveles/semillita.png",
+      "assets/niveles/caminante.png",
+      "assets/niveles/sembrador.png"
+     ],
+     "texto": "Este es el sello de tu nivel. Subes de nivel sumando Pasos: jugando, leyendo la Biblia y completando misiones.",
+     "texto_ninos": "¡Este es tu sello! Juega y lee para ganar Pasos y subir de nivel."
+    },
+    {
+     "titulo": "Todos los niveles",
+     "gesto": "celebrating",
+     "imagenes": [
+      "assets/niveles/pescador.png",
+      "assets/niveles/discipulo.png",
+      "assets/niveles/siervo-fiel-de-oro.png"
+     ],
+     "texto": "Toca «Ver todos los niveles» para conocer cada sello y qué significa. El más alto es Siervo fiel de oro."
     }
    ]
   }

@@ -17,24 +17,54 @@ enum GrupoLiga {
   static GrupoLiga de(AgeGroup edad) => edad.isKid ? corderitos : valientes;
 }
 
-/// Divisiones dentro de cada liga. Se sube con las perlas ganadas en total (gastar
-/// perlas no baja la liga, y por ahora nunca se baja): cada 5 perlas, una
-/// división. Con menos de 5 se es Pastorcito sin división; después vienen
-/// Pastorcito, Peregrino, Guardián, Sabio, Profeta y Rey en Bronce, Plata y
-/// Oro, y al final Diamante I, II y III (desde ahí las perlas siguen
-/// sumando).
+/// Divisiones dentro de cada liga. Se sube con las perlas ganadas en total
+/// (gastar perlas no baja la liga). Cuántas perlas pide cada paso y los
+/// nombres vienen del servidor (app_config 'ligas': umbrales, ligas,
+/// divisiones), así se ajustan sin compilar: 21 pasos (seis ligas con
+/// Bronce, Plata y Oro, y Diamante I, II y III).
 class Liga {
   const Liga._(this.perlas, this.paso);
 
   factory Liga.dePerlas(int perlas) {
     final p = perlas < 0 ? 0 : perlas;
-    final paso = p ~/ perlasPorPaso;
-    return Liga._(p, paso > ultimoPaso ? ultimoPaso : paso);
+    var paso = 0;
+    while (paso < ultimoPaso && p >= umbrales[paso]) {
+      paso++;
+    }
+    return Liga._(p, paso);
   }
 
-  static const perlasPorPaso = 5;
+  /// Perlas para llegar a cada paso (del 1 al 21). Las pone el servidor.
+  static List<int> umbrales = umbralesPorDefecto;
 
-  static const ligas = [
+  static const umbralesPorDefecto = [
+    20, 50, 100, 180, 270, 375, 500, 650, 825, 975, 1150, //
+    1350, 1550, 1800, 2050, 2250, 2550, 2800, 3050, 3350, 3650,
+  ];
+
+  /// Lo que manda el servidor (app_config 'ligas'). Lo que no sirve se
+  /// ignora y queda lo de siempre.
+  static void configurar(Map<String, dynamic> j) {
+    final u = j['umbrales'];
+    if (u is List && u.length == ultimoPaso && u.every((x) => x is num)) {
+      final l = [for (final x in u) (x as num).toInt()];
+      var ok = l.first > 0;
+      for (var i = 1; i < l.length; i++) {
+        ok = ok && l[i] > l[i - 1];
+      }
+      if (ok) umbrales = l;
+    }
+    final n = j['ligas'];
+    if (n is List && n.length == 7 && n.every((x) => x is String)) {
+      ligas = [for (final x in n) x as String];
+    }
+    final d = j['divisiones'];
+    if (d is List && d.length == 3 && d.every((x) => x is String)) {
+      divisiones = [for (final x in d) x as String];
+    }
+  }
+
+  static List<String> ligas = const [
     'Pastorcito',
     'Peregrino',
     'Guardián',
@@ -54,7 +84,7 @@ class Liga {
     'rey',
   ];
 
-  static const divisiones = ['Bronce', 'Plata', 'Oro'];
+  static List<String> divisiones = const ['Bronce', 'Plata', 'Oro'];
   static const _metales = ['bronce', 'plata', 'oro'];
   static const _romanos = ['I', 'II', 'III'];
 
@@ -95,14 +125,17 @@ class Liga {
     return 'assets/insignias/${_archivos[ligaIndex]}-${_metales[division]}.png';
   }
 
+  /// Perlas con las que empieza el paso [p].
+  static int inicio(int p) => p <= 0 ? 0 : umbrales[p - 1];
+
   /// La siguiente división (null en la máxima).
-  Liga? get siguiente =>
-      esMaxima ? null : Liga.dePerlas((paso + 1) * perlasPorPaso);
+  Liga? get siguiente => esMaxima ? null : Liga.dePerlas(umbrales[paso]);
 
   /// Perlas que faltan para la siguiente división (null en la máxima).
-  int? get faltan => esMaxima ? null : (paso + 1) * perlasPorPaso - perlas;
+  int? get faltan => esMaxima ? null : umbrales[paso] - perlas;
 
   /// Avance dentro de la división actual, de 0 a 1.
-  double get progreso =>
-      esMaxima ? 1 : (perlas - paso * perlasPorPaso) / perlasPorPaso.toDouble();
+  double get progreso => esMaxima
+      ? 1
+      : (perlas - inicio(paso)) / (umbrales[paso] - inicio(paso)).toDouble();
 }

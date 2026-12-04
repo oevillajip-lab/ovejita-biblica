@@ -23,7 +23,10 @@ import '../../core/guias/ayuda_al_entrar.dart';
 /// azar, el ranking y todos mis desafíos (los que me tocan y los
 /// resultados). Solo los desafíos suben en la liga; jugar solo no cuenta.
 class DesafiosScreen extends StatefulWidget {
-  const DesafiosScreen({super.key});
+  const DesafiosScreen({super.key, this.abrir});
+
+  /// Desafío a abrir al entrar (desde su notificación).
+  final int? abrir;
 
   @override
   State<DesafiosScreen> createState() => _DesafiosScreenState();
@@ -142,7 +145,7 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                           color: PlayfulColors.green,
                           onPressed: _rebano,
                         ),
-                        DesafiosPanel(key: _panel),
+                        DesafiosPanel(key: _panel, abrir: widget.abrir),
                       ],
                     ),
                   ),

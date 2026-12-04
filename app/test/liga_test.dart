@@ -4,41 +4,51 @@ import 'package:ovejita_biblica/core/profile/age_group.dart';
 import 'package:ovejita_biblica/features/desafio/liga.dart';
 
 void main() {
-  test('con menos de 5 perlas es Pastorcito sin división', () {
-    final l = Liga.dePerlas(4);
+  tearDown(() => Liga.umbrales = Liga.umbralesPorDefecto);
+
+  test('con menos de 20 perlas es Pastorcito sin división', () {
+    final l = Liga.dePerlas(19);
     expect(l.nombre, 'Pastorcito');
     expect(l.sinDivision, isTrue);
     expect(l.faltan, 1);
     expect(l.siguiente!.nombre, 'Pastorcito Bronce');
   });
 
-  test('cada 5 perlas sube una división', () {
-    expect(Liga.dePerlas(5).nombre, 'Pastorcito Bronce');
-    expect(Liga.dePerlas(10).nombre, 'Pastorcito Plata');
-    expect(Liga.dePerlas(15).nombre, 'Pastorcito Oro');
-    expect(Liga.dePerlas(20).nombre, 'Peregrino Bronce');
-    expect(Liga.dePerlas(40).nombre, 'Guardián Plata');
-    expect(Liga.dePerlas(90).nombre, 'Rey Oro');
-  });
-
-  test('Diamante I, II y III, y ahí se queda', () {
-    expect(Liga.dePerlas(95).nombre, 'Diamante I');
-    expect(Liga.dePerlas(100).nombre, 'Diamante II');
-    final max = Liga.dePerlas(105);
+  test('la escala de siempre: 20, 50, 100… hasta 3650', () {
+    expect(Liga.dePerlas(20).nombre, 'Pastorcito Bronce');
+    expect(Liga.dePerlas(50).nombre, 'Pastorcito Plata');
+    expect(Liga.dePerlas(100).nombre, 'Pastorcito Oro');
+    expect(Liga.dePerlas(180).nombre, 'Peregrino Bronce');
+    expect(Liga.dePerlas(2800).nombre, 'Rey Oro');
+    expect(Liga.dePerlas(3050).nombre, 'Diamante I');
+    final max = Liga.dePerlas(3650);
     expect(max.nombre, 'Diamante III');
     expect(max.romano, 'III');
     expect(max.esMaxima, isTrue);
     expect(max.faltan, isNull);
-    expect(Liga.dePerlas(400).nombre, 'Diamante III');
+    expect(Liga.dePerlas(99999).nombre, 'Diamante III');
   });
 
-  test('insignias y comparación de ligas', () {
-    expect(Liga.dePerlas(41).insignia, 'assets/insignias/guardian-plata.png');
-    expect(Liga.dePerlas(96).insignia, 'assets/insignias/diamante.png');
-    expect(Liga.dePerlas(18).ligaIndex, 0);
-    expect(Liga.dePerlas(21).ligaIndex, 1);
-    expect(Liga.dePerlas(7).faltan, 3);
-    expect(Liga.dePerlas(7).progreso, closeTo(0.4, 1e-9));
+  test('insignias, avance y comparación', () {
+    expect(Liga.dePerlas(650).insignia, 'assets/insignias/guardian-plata.png');
+    expect(Liga.dePerlas(3100).insignia, 'assets/insignias/diamante.png');
+    expect(Liga.dePerlas(100).ligaIndex, 0);
+    expect(Liga.dePerlas(180).ligaIndex, 1);
+    expect(Liga.dePerlas(35).faltan, 15);
+    expect(Liga.dePerlas(35).progreso, closeTo(0.5, 1e-9));
+  });
+
+  test('el servidor cambia la escala y los nombres; lo roto se ignora', () {
+    Liga.configurar({
+      'umbrales': [for (var i = 1; i <= 21; i++) i * 10],
+      'divisiones': ['Uno', 'Dos', 'Tres'],
+    });
+    expect(Liga.dePerlas(10).nombre, 'Pastorcito Uno');
+    Liga.configurar({
+      'umbrales': [5, 3],
+    });
+    expect(Liga.umbrales.length, 21);
+    Liga.divisiones = const ['Bronce', 'Plata', 'Oro'];
   });
 
   test('hasta 11 años es Corderitos y desde 12 Valientes', () {

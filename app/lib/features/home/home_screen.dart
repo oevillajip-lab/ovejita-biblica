@@ -34,6 +34,8 @@ import '../../games/mas_juegos.dart';
 import '../achievements/achievements_screen.dart';
 import '../album/album_screen.dart';
 import '../../core/accessories/accessory_catalog.dart';
+import '../../core/accessories/estantes.dart';
+import '../mascot/estante_ventana.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/push/push_service.dart';
@@ -79,6 +81,7 @@ import '../desafio/ranking_screen.dart';
 import '../rebano/reto/liga_sabiduria_screen.dart';
 import '../wardrobe/tienda_screen.dart';
 import '../intercambios/intercambios_screen.dart';
+import '../niveles/niveles.dart';
 import '../settings/voz_screen.dart';
 import '../settings/padres_screen.dart';
 import '../guia/guia_completa_screen.dart';
@@ -213,38 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
         PushService.start(
           onOpen: (data) {
             if (!mounted) return;
-            final t = '${data['type'] ?? ''}';
-            // «ir»: a cualquier lugar del juego (como los botones de los
-            // avisos).
-            final ir = '${data['ir'] ?? ''}';
-            if (ir.isNotEmpty) {
-              unawaited(_irA(ir));
-            } else if (t == 'desafio') {
-              _open(const DesafiosScreen(), recursos: false);
-            } else if (t == 'rebano' ||
-                (t == 'mensaje' && data['canal'] == 'rebano')) {
-              _open(const RebanoScreen(), recursos: false);
-            } else if (t == 'mensaje') {
-              _open(const MensajesScreen(rebano: false), recursos: false);
-            } else if (t.startsWith('friend')) {
-              _open(const PlayersScreen(), recursos: false);
-            } else if (t == 'donar') {
-              _open(const DonacionesScreen(), recursos: false);
-            } else if (t == 'mision') {
-              // Misión secreta: directo a su zona en la Aventura.
-              unawaited(
-                EventosServidor.instancia.cargarMisiones(widget.state.client),
-              );
-              final z =
-                  AdventureMap.cached?.zoneIndex('${data['zona'] ?? ''}') ?? -1;
-              _open(
-                z >= 0
-                    ? AdventureScreen(initialZone: z)
-                    : const WorldMapScreen(),
-              );
-            } else if (t == 'servidor' || t == 'cumple') {
-              _open(const AvisosScreen(), recursos: false);
-            }
+            _abrirAviso(data);
           },
           onForeground: (title, body, data) {
             if (!mounted || title.isEmpty) return;
@@ -258,8 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? null
                     : SnackBarAction(
                         label: 'Ver',
-                        onPressed: () =>
-                            _open(const PlayersScreen(), recursos: false),
+                        onPressed: () => _abrirAviso(data),
                       ),
               ),
             );
@@ -272,6 +243,43 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Una vez por sesión: si hay una versión publicada más nueva, muestra el
   /// cartel de actualización.
   static bool _updateChecked = false;
+
+  /// Lo que abre una notificación (al tocarla o con «Ver» si llegó con la
+  /// app abierta): «ir» lleva a cualquier lugar; si no, según su tipo.
+  void _abrirAviso(Map<String, dynamic> data) {
+    final t = '${data['type'] ?? ''}';
+    // «ir»: a cualquier lugar del juego (como los botones de los
+    // avisos).
+    final ir = '${data['ir'] ?? ''}';
+    if (ir.isNotEmpty) {
+      unawaited(_irA(ir));
+    } else if (t == 'desafio' || t == 'desafio_vencido') {
+      // Al resultado (con la revancha) o a mi turno.
+      _open(
+        DesafiosScreen(
+          abrir: t == 'desafio'
+              ? int.tryParse('${data['desafio_id'] ?? ''}')
+              : null,
+        ),
+        recursos: false,
+      );
+    } else if (t == 'rebano' || (t == 'mensaje' && data['canal'] == 'rebano')) {
+      _open(const RebanoScreen(), recursos: false);
+    } else if (t == 'mensaje') {
+      _open(const MensajesScreen(rebano: false), recursos: false);
+    } else if (t.startsWith('friend')) {
+      _open(const PlayersScreen(), recursos: false);
+    } else if (t == 'donar') {
+      _open(const DonacionesScreen(), recursos: false);
+    } else if (t == 'mision') {
+      // Misión secreta: directo a su zona en la Aventura.
+      unawaited(EventosServidor.instancia.cargarMisiones(widget.state.client));
+      final z = AdventureMap.cached?.zoneIndex('${data['zona'] ?? ''}') ?? -1;
+      _open(z >= 0 ? AdventureScreen(initialZone: z) : const WorldMapScreen());
+    } else if (t == 'servidor' || t == 'cumple') {
+      _open(const AvisosScreen(), recursos: false);
+    }
+  }
 
   @override
   void dispose() {
@@ -324,9 +332,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: SingleChildScrollView(child: _avisosServidor()),
                   ),
                 ],
+                // La ovejita con sus botones y la panza, juntas y centradas
+                // en el alto que queda (sin huecos entre ellas).
                 cuerpo: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Expanded(
+                    Flexible(
                       child: LayoutBuilder(
                         builder: (context, box) =>
                             _ovejaYBotones(mascot, box, playful),

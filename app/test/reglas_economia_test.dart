@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ovejita_biblica/core/economy/economy_names.dart';
 import 'package:ovejita_biblica/core/economy/reglas_economia.dart';
 import 'package:ovejita_biblica/core/offline/lamparas.dart';
 import 'package:ovejita_biblica/core/progress/player_level.dart';
 
 void main() {
-  tearDown(() => PlayerLevel.base = 100);
+  tearDown(() {
+    PlayerLevel.base = 100;
+    PlayerLevel.pasosPorNivel = null;
+  });
 
   test('lámparas y niveles se leen de app_config.economia', () {
     final r = ReglasEconomia.fromJson({
@@ -34,5 +38,42 @@ void main() {
     expect(l.maximo, 8);
     expect(l.recarga, 1200);
     expect(l.cantidad, 3);
+  });
+
+  test('niveles del servidor: nombre, sello, texto y Pasos de cada uno', () {
+    final n = EconomyNames.fromJson({
+      'levels': ['Viejo'],
+      'niveles': [
+        {
+          'nombre': 'A',
+          'sello': 'assets/niveles/a.png',
+          'texto': 'x',
+          'pasos': 0,
+        },
+        {'nombre': 'B', 'pasos': 100},
+        {'nombre': 'C', 'pasos': 300},
+      ],
+    });
+    expect(n.levelName(2), 'B');
+    expect(n.levelName(4), 'C ★');
+    expect(n.nivel(1)!.sello, 'assets/niveles/a.png');
+    expect(n.nivel(9)!.nombre, 'C');
+    expect(n.pasosPorNivel, [0, 100, 300]);
+    // Igual que level_for_steps en el servidor.
+    PlayerLevel.pasosPorNivel = n.pasosPorNivel;
+    expect(const PlayerLevel(99).level, 1);
+    expect(const PlayerLevel(100).level, 2);
+    expect(const PlayerLevel(499).level, 3);
+    expect(const PlayerLevel(500).level, 4);
+    expect(PlayerLevel.startOf(5), 700);
+    // Sin pasos en todos: la fórmula.
+    expect(
+      EconomyNames.fromJson({
+        'niveles': [
+          {'nombre': 'A'},
+        ],
+      }).pasosPorNivel,
+      isNull,
+    );
   });
 }
