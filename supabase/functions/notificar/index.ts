@@ -38,14 +38,28 @@ async function accessToken(sa: Sa): Promise<string> {
   return cachedToken.value;
 }
 
+// Deja anotado cada envío (push_envios) para saber si a alguien le llegó.
+async function anotar(userId: string, tipo: string, telefonos: number, enviados: number, motivo: string | null) {
+  const { error } = await admin.from("push_envios").insert({ user_id: userId, tipo, telefonos, enviados, motivo });
+  if (error) console.error(`push_envios: ${error.message}`);
+}
+
 async function sendTo(userId: string, title: string, body: string, data: Record<string, string>) {
+  const tipo = data.type ?? "";
   const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
-  if (!raw) return { sent: 0, reason: "no_fcm_secret" };
+  if (!raw) {
+    await anotar(userId, tipo, 0, 0, "no_fcm_secret");
+    return { sent: 0, reason: "no_fcm_secret" };
+  }
   const sa = JSON.parse(raw) as Sa;
   const { data: rows } = await admin.from("push_tokens").select("token").eq("user_id", userId);
-  if (!rows?.length) return { sent: 0, reason: "no_tokens" };
+  if (!rows?.length) {
+    await anotar(userId, tipo, 0, 0, "sin_telefono");
+    return { sent: 0, reason: "no_tokens" };
+  }
   const token = await accessToken(sa);
   let sent = 0;
+  let motivo: string | null = null;
   for (const r of rows) {
     const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
       method: "POST",
@@ -66,11 +80,14 @@ async function sendTo(userId: string, title: string, body: string, data: Record<
       const err = await res.text();
       if (res.status === 404 || err.includes("UNREGISTERED")) {
         await admin.from("push_tokens").delete().eq("token", r.token);
+        motivo = "telefono_dado_de_baja";
       } else {
         console.error(`FCM ${res.status}: ${err}`);
+        motivo = `fcm_${res.status}: ${err.slice(0, 200)}`;
       }
     }
   }
+  await anotar(userId, tipo, rows.length, sent, motivo);
   return { sent };
 }
 
