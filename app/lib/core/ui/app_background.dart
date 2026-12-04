@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
+import '../theme/temas.dart';
 
 /// Momento del día para la escena.
 enum DayPhase {
@@ -116,15 +117,16 @@ abstract final class TextoFondo {
 
   /// Títulos y textos principales.
   static Color fuerte(BuildContext context) {
-    if (_noche(context)) return Colors.white;
+    if (_noche(context)) return Temas.instancia.nocheTexto;
     return AppStyleData.of(context).isPlayful
         ? PlayfulColors.outline
         : AppColors.textPrimary;
   }
 
   /// Textos secundarios (versión, aclaraciones).
-  static Color suave(BuildContext context) =>
-      _noche(context) ? const Color(0xFFDCE6F5) : AppColors.textSecondary;
+  static Color suave(BuildContext context) => _noche(context)
+      ? Temas.instancia.nocheTextoSuave
+      : AppColors.textSecondary;
 }
 
 class _ScenePainter extends CustomPainter {

@@ -65,6 +65,8 @@ class Tema {
     );
   }
 
+  static Color? color(Object? v) => _color(v);
+
   static Color? _color(Object? v) {
     if (v is! String) return null;
     final hex = v.startsWith('#') ? v.substring(1) : v;
@@ -147,6 +149,11 @@ class Temas extends ChangeNotifier {
 
   List<Tema> get lista => _lista;
 
+  /// Letra sobre el fondo de noche (cielo oscuro). Vienen puestas en la app
+  /// y se cambian desde temas.json, bloque "noche".
+  Color nocheTexto = const Color(0xFFFFFFFF);
+  Color nocheTextoSuave = const Color(0xFFDCE6F5);
+
   /// El tema puesto (si el guardado ya no existe, el de niños).
   Tema get actual =>
       _lista.where((t) => t.id == _id).firstOrNull ??
@@ -171,6 +178,11 @@ class Temas extends ChangeNotifier {
       final j = jsonDecode(
         await Recursos.instance.texto('assets/temas/temas.json'),
       );
+      final noche = j is Map ? j['noche'] : null;
+      if (noche is Map) {
+        nocheTexto = Tema.color(noche['texto']) ?? nocheTexto;
+        nocheTextoSuave = Tema.color(noche['texto_suave']) ?? nocheTextoSuave;
+      }
       final temas = j is Map ? j['temas'] : null;
       if (temas is! List) return;
       final lista = [

@@ -7,14 +7,30 @@ extension _HomeSecciones on _HomeScreenState {
   List<Widget> _modos(AppState state, GameModule? trivia) {
     final config = state.config;
     return <Widget>[
-      _ModeTile(
-        compacto: true,
-        clave: 'aventura',
-        title: 'Aventura',
-        subtitle: 'El mapa de la Biblia',
-        icon: Icons.map_rounded,
-        color: PlayfulColors.orange,
-        onTap: () => _open(const WorldMapScreen()),
+      // Con una misión secreta activa, un «!» en la esquina.
+      ListenableBuilder(
+        listenable: EventosServidor.instancia,
+        builder: (context, child) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            child!,
+            if (EventosServidor.instancia.misiones.isNotEmpty)
+              const Positioned(
+                top: -6,
+                right: -4,
+                child: IgnorePointer(child: GloboAviso(GloboAviso.alerta)),
+              ),
+          ],
+        ),
+        child: _ModeTile(
+          compacto: true,
+          clave: 'aventura',
+          title: 'Aventura',
+          subtitle: 'El mapa de la Biblia',
+          icon: Icons.map_rounded,
+          color: PlayfulColors.orange,
+          onTap: () => _open(const WorldMapScreen()),
+        ),
       ),
       if (trivia == null && state.ageGroup == AgeGroup.kids3to6)
         _ModeTile(

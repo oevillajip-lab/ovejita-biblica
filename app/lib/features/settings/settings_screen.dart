@@ -1,3 +1,4 @@
+import '../../core/ui/app_background.dart';
 import '../../core/guias/boton_ayuda.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 
@@ -22,11 +23,14 @@ import '../profile/profile_screen.dart';
 import 'borrar_cuenta_ventana.dart';
 import 'widgets/sobre_el_juego.dart';
 import 'padres_screen.dart';
+import 'voz_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
 import '../mascot/lista_con_ovejita.dart';
 import '../../core/theme/temas.dart';
 import '../temas/temas_screen.dart';
+
+part 'widgets/piezas.dart';
 
 /// Ajustes: rango de edad (protegido con PIN de adulto), PIN, cerrar sesión
 /// y borrar la cuenta (obligatorio para publicar en el App Store).
@@ -397,6 +401,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   );
                 },
               ),
+              ListTile(
+                leading: Icon(
+                  Icons.record_voice_over_outlined,
+                  color: AppColors.gold,
+                ),
+                title: const Text('Voz de la ovejita'),
+                subtitle: const Text('Qué tan rápido lee y con qué voz'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const VozScreen()),
+                ),
+              ),
               const Divider(height: 32),
               SobreElJuego(
                 titulo: (t) => _SectionTitle(t),
@@ -440,102 +456,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontWeight: FontWeight.w700,
-        color: AppColors.textSecondary,
-      ),
-    ),
-  );
-}
-
-/// Fila que abre otra pantalla.
-class _Toggle extends StatelessWidget {
-  const _Toggle({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SwitchListTile(
-    secondary: Icon(icon, color: AppColors.gold),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    value: value,
-    activeThumbColor: AppColors.gold,
-    onChanged: onChanged,
-  );
-}
-
-/// Versión instalada y botón para buscar una nueva.
-class _UpdatesTile extends StatefulWidget {
-  const _UpdatesTile();
-
-  @override
-  State<_UpdatesTile> createState() => _UpdatesTileState();
-}
-
-class _UpdatesTileState extends State<_UpdatesTile> {
-  bool _checking = false;
-
-  Future<void> _check() async {
-    setState(() => _checking = true);
-    AppRelease? release;
-    String? error;
-    try {
-      release = await UpdateService(AppScope.of(context).client).check();
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'settings_screen.check');
-      error = 'No hay conexión. Intenta de nuevo.';
-    }
-    if (!mounted) return;
-    setState(() => _checking = false);
-    if (release != null) {
-      await showUpdateDialog(context, release);
-      return;
-    }
-    showGameToast(context, error ?? 'Tienes la última versión.');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(Icons.system_update_rounded, color: AppColors.gold),
-      title: const Text('Buscar actualización'),
-      subtitle: FutureBuilder<String>(
-        future: UpdateService.installedVersion(),
-        builder: (context, snap) =>
-            Text('Versión instalada: ${snap.data ?? AppInfo.version}'),
-      ),
-      trailing: _checking
-          ? const SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            )
-          : const Icon(Icons.chevron_right_rounded),
-      onTap: _checking ? null : _check,
     );
   }
 }

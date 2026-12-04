@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/app_background.dart';
 import '../../core/app_scope.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/push/push_service.dart';
@@ -178,7 +179,6 @@ class _Serie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final e = EstiloDesafio.de(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -189,7 +189,7 @@ class _Serie extends StatelessWidget {
             estilo: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: e.texto,
+              color: TextoFondo.fuerte(context),
             ),
           ),
         ),

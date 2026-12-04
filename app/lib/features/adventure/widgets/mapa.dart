@@ -13,7 +13,15 @@ class _Place {
     required this.ready,
     this.zone,
     this.opens,
+    this.zonas = const [],
   });
+
+  /// Ids de las zonas de este lugar (una, o las de la región).
+  final List<String> zonas;
+
+  /// Alguna de sus zonas tiene una misión secreta activa.
+  bool tieneMision(EventosServidor ev) =>
+      ev.misiones.any((m) => zonas.contains(m.zona));
 
   final String label;
   final double x;
@@ -124,8 +132,11 @@ class _ZonePin extends StatelessWidget {
     required this.anim,
     required this.avatar,
     required this.onTap,
+    this.secreta = false,
   });
 
+  /// Hay una misión secreta aquí: un «!» que salta.
+  final bool secreta;
   final bool showLabel;
   final String label;
   final String side;
@@ -275,6 +286,18 @@ class _ZonePin extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                ),
+              if (secreta)
+                Positioned(
+                  left: avatar == null
+                      ? labelW + pinW - 10
+                      : labelW + pinW / 2 + 24,
+                  top:
+                      (avatar == null ? 68 - 18 : 68 + pinH - 104) -
+                      math.sin(anim.value * math.pi * 4).abs() * 10,
+                  child: IgnorePointer(
+                    child: GloboAviso(GloboAviso.alerta, alto: 26),
                   ),
                 ),
               if (showLabel)

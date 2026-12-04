@@ -185,7 +185,7 @@ class _Encabezado extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: estilo.texto,
+                color: TextoFondo.fuerte(context),
               ),
             ),
           ),

@@ -95,12 +95,14 @@ extension _HomeDestinos on _HomeScreenState {
         titulo: '¡Jugar!',
         icono: Icons.play_arrow_rounded,
         color: PlayfulColors.orange,
+        globo: _misionSecreta,
         accion: _abrirJugar,
       ),
       'aventura' => _Destino(
         titulo: 'Aventura',
         icono: Icons.map_rounded,
         color: PlayfulColors.orange,
+        globo: _misionSecreta,
         accion: () => _open(const WorldMapScreen()),
       ),
       'misiones' => _Destino(
@@ -152,6 +154,10 @@ extension _HomeDestinos on _HomeScreenState {
     for (final id in ids)
       if (_destino(id) case final d?) (id, d),
   ];
+
+  /// «!» si hay una misión secreta activa en la Aventura.
+  int get _misionSecreta =>
+      EventosServidor.instancia.misiones.isEmpty ? 0 : GloboAviso.alerta;
 
   /// La barra de abajo armada desde el diseño.
   Widget _barraAbajo() {

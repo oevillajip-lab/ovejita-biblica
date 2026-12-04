@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/desafio/insignia.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../app_scope.dart';
+import '../app_state.dart';
 import '../mascot/mascot_mood.dart';
 import '../theme/app_style.dart';
 import '../ui/app_button.dart';
 import '../ui/economy_icons.dart';
 import '../ui/game_image.dart';
+import '../servidor/eventos.dart';
 import 'guias.dart';
 import '../ui/boton_leer.dart';
 import '../../features/mascot/ovejas_corriendo.dart';
@@ -59,11 +61,61 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
     if (usuario == null) return;
     await Guias.cargar();
     final ayuda = Guias.ayuda(clave);
-    if (ayuda == null || !mounted) return;
-    if (await Guias.yaVista(usuario, clave, ayuda.version)) return;
-    await Guias.marcarVista(usuario, clave, ayuda.version);
-    if (!mounted) return;
-    await mostrarGuia(context, ayuda.pasos);
+    if (ayuda != null &&
+        mounted &&
+        !await Guias.yaVista(usuario, clave, ayuda.version)) {
+      await Guias.marcarVista(usuario, clave, ayuda.version);
+      if (!mounted) return;
+      await mostrarGuia(context, ayuda.pasos);
+    }
+    await _avisosDelLugar(clave);
+  }
+
+  /// Avisos que se ven una vez por sesión (los «cada vez»).
+  static final _vistosEnSesion = <int>{};
+
+  /// Avisos del servidor para este lugar: salen al entrar, después de la
+  /// ayuda. Si traen regalo, se cobra en la ventana.
+  Future<void> _avisosDelLugar(String clave) async {
+    final ev = EventosServidor.instancia;
+    final app = AppScope.maybeOf(context);
+    if (app == null) return;
+    for (final a in ev.anunciosDe(clave)) {
+      if (!mounted || !_vistosEnSesion.add(a.id)) continue;
+      var pasos = a.pasos;
+      final guia = a.guia;
+      if (pasos.isEmpty && guia != null) pasos = Guias.guia(guia) ?? const [];
+      if (pasos.isEmpty) {
+        pasos = [
+          PasoGuia(
+            titulo: a.titulo,
+            texto: a.texto,
+            textoNinos: null,
+            imagenes: [?a.imagen],
+            gesto: 'celebrating',
+            version: 1,
+          ),
+        ];
+      }
+      final conRegalo = a.regalo != null && !a.cobrado;
+      var cobrado = a.cobrado;
+      await mostrarGuia(
+        context,
+        pasos,
+        regalo: conRegalo,
+        cobrar: () async {
+          final r = await ev.cobrarRegalo(app.client, a.id);
+          if (r == null) return null;
+          if (r['ok'] == true || r['reason'] == 'ya_cobrado') cobrado = true;
+          if (r['ok'] != true) return 'Este regalo ya no está disponible.';
+          app.applyTotals(r);
+          return '¡Listo! Ya tienes tu regalo.';
+        },
+      );
+      if (!a.cadaVez && (a.regalo == null || cobrado)) {
+        await ev.cerrarAnuncio(app.client, a.id);
+      }
+    }
   }
 
   @override

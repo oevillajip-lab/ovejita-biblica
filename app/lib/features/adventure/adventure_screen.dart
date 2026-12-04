@@ -13,9 +13,13 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
 import '../stop_games/stop_game_screen.dart';
+import '../../core/servidor/eventos.dart';
+import '../../core/ui/globo_aviso.dart';
 import 'adventure_map.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/app_state.dart';
+
+part 'widgets/paradas.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
 /// zona por zona. Cada parada es una historia; al completarla se abre la
@@ -148,6 +152,39 @@ class _AdventureScreenState extends State<AdventureScreen>
     );
   }
 
+  /// Misión secreta: se juega como una parada (sin gastar Lámpara) cuando
+  /// el viaje ya llegó a esa zona.
+  Future<void> _openMision(
+    AdventureMap map,
+    int zoneIndex,
+    MisionSecreta m,
+  ) async {
+    final app = AppScope.of(context);
+    final zone = map.zones[zoneIndex];
+    final first = map.firstStopIndex(zoneIndex);
+    if (app.preferences.mapStopsDone < first ||
+        zoneIndex >= app.zonesUnlocked) {
+      showGameToast(
+        context,
+        '¡Misión secreta! Llega hasta ${zone.name} para jugarla.',
+      );
+      return;
+    }
+    if (!await asegurarRecursos(context) || !mounted) return;
+    final parada = m.parada.clamp(0, zone.stops.length - 1);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StopGameScreen(
+          zone: zone,
+          zoneNumber: zoneIndex + 1,
+          stopIndex: parada,
+          globalIndex: first + parada,
+          secreta: m,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -163,7 +200,7 @@ class _AdventureScreenState extends State<AdventureScreen>
             return const Center(child: CircularProgressIndicator());
           }
           return ListenableBuilder(
-            listenable: prefs,
+            listenable: Listenable.merge([prefs, EventosServidor.instancia]),
             builder: (context, _) {
               final done = prefs.mapStopsDone;
               return Stack(
@@ -203,6 +240,10 @@ class _AdventureScreenState extends State<AdventureScreen>
                                 size: 52,
                               ),
                               onStop: (si) => _openStop(map, zi, si),
+                              misiones: EventosServidor.instancia.misionesDe(
+                                zone.id,
+                              ),
+                              onMision: (m) => _openMision(map, zi, m),
                             ),
                           );
                         } else {
@@ -376,6 +417,8 @@ class _ZoneView extends StatelessWidget {
     required this.bob,
     required this.avatar,
     required this.onStop,
+    this.misiones = const [],
+    required this.onMision,
   });
 
   final MapZone zone;
@@ -385,6 +428,8 @@ class _ZoneView extends StatelessWidget {
   final Animation<double> bob;
   final Widget avatar;
   final ValueChanged<int> onStop;
+  final List<MisionSecreta> misiones;
+  final ValueChanged<MisionSecreta> onMision;
 
   @override
   Widget build(BuildContext context) {
@@ -424,6 +469,25 @@ class _ZoneView extends StatelessWidget {
               size: size,
               onTap: () => onStop(i),
             ),
+          for (final m in misiones)
+            _MarcaSecreta(
+              mision: m,
+              x:
+                  (m.x ??
+                      (zone.stops[m.parada.clamp(0, zone.stops.length - 1)].x +
+                              0.1)
+                          .clamp(0.08, 0.92)) *
+                  width,
+              y:
+                  (m.y ??
+                      (zone.stops[m.parada.clamp(0, zone.stops.length - 1)].y -
+                              0.05)
+                          .clamp(0.05, 0.95)) *
+                  height,
+              size: size,
+              bob: bob,
+              onTap: () => onMision(m),
+            ),
           // La ovejita del jugador, saltando sobre la parada actual.
           if (done >= firstIndex && done < firstIndex + zone.stops.length)
             AnimatedBuilder(
@@ -439,82 +503,6 @@ class _ZoneView extends StatelessWidget {
               child: avatar,
             ),
         ],
-      ),
-    );
-  }
-}
-
-enum _StopStatus { done, current, locked }
-
-class _StopMarker extends StatelessWidget {
-  const _StopMarker({
-    required this.stop,
-    required this.number,
-    required this.status,
-    required this.left,
-    required this.top,
-    required this.size,
-    required this.onTap,
-  });
-
-  final MapStop stop;
-  final int number;
-  final _StopStatus status;
-  final double left;
-  final double top;
-  final double size;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (Color bg, Widget child) = switch (status) {
-      _StopStatus.done => (
-        PlayfulColors.green,
-        Icon(Icons.check_rounded, color: Colors.white, size: size * 0.55),
-      ),
-      _StopStatus.current => (
-        PlayfulColors.yellow,
-        Text(
-          '$number',
-          style: TextStyle(
-            fontSize: size * 0.4,
-            fontWeight: FontWeight.w800,
-            color: PlayfulColors.outline,
-          ),
-        ),
-      ),
-      _StopStatus.locked => (
-        const Color(0xFFE3DED3),
-        Icon(
-          Icons.lock_rounded,
-          color: const Color(0xFF6F6A60),
-          size: size * 0.4,
-        ),
-      ),
-    };
-    return Positioned(
-      left: left,
-      top: top,
-      width: size,
-      height: size,
-      child: Semantics(
-        button: true,
-        label: 'Parada $number: ${stop.title}',
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: bg,
-              shape: BoxShape.circle,
-              border: Border.all(color: PlayfulColors.outline, width: 3.5),
-              boxShadow: const [
-                BoxShadow(color: Color(0x55000000), offset: Offset(0, 4)),
-              ],
-            ),
-            child: child,
-          ),
-        ),
       ),
     );
   }

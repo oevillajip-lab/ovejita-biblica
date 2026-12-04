@@ -68,7 +68,20 @@ class Anuncio {
     this.pasos = const [],
     this.regalo,
     this.cobrado = false,
+    this.lugar,
+    this.cadaVez = false,
   });
+
+  /// Lugar del juego donde sale al entrar (clave de guias.json, o
+  /// «juego:*» para cualquier juego). Sin lugar, va al inicio.
+  final String? lugar;
+
+  /// Sale en cada visita (una vez por sesión) mientras esté activo.
+  final bool cadaVez;
+
+  /// Este aviso es para el lugar [clave].
+  bool esDe(String clave) =>
+      lugar == clave || (lugar == 'juego:*' && clave.startsWith('juego:'));
 
   final int id;
   final String titulo;
@@ -112,6 +125,58 @@ class Anuncio {
       _ => null,
     },
     cobrado: j['cobrado'] == true,
+    lugar: switch (j['lugar']) {
+      final String l when l.isNotEmpty => l,
+      _ => null,
+    },
+    cadaVez: j['cada_vez'] == true,
+  );
+}
+
+/// Misión extra de una zona de la Aventura, anunciada desde el servidor.
+class MisionSecreta {
+  const MisionSecreta({
+    required this.id,
+    required this.zona,
+    required this.parada,
+    required this.titulo,
+    required this.texto,
+    this.x,
+    this.y,
+    this.premio = const {},
+  });
+
+  final int id;
+  final String zona;
+
+  /// Parada de la zona cuyos juegos y lectura usa.
+  final int parada;
+  final String titulo;
+  final String texto;
+
+  /// Dónde sale el «!» sobre el mapa de la zona (0 a 1); null = junto a su
+  /// parada.
+  final double? x;
+  final double? y;
+
+  /// {talentos, espigas, lamparas, pasos}.
+  final Map<String, int> premio;
+
+  factory MisionSecreta.desdeJson(Map<String, dynamic> j) => MisionSecreta(
+    id: (j['id'] as num).toInt(),
+    zona: (j['zona'] as String?) ?? '',
+    parada: (j['parada'] as num?)?.toInt() ?? 0,
+    titulo: (j['titulo'] as String?) ?? '',
+    texto: (j['texto'] as String?) ?? '',
+    x: (j['x'] as num?)?.toDouble(),
+    y: (j['y'] as num?)?.toDouble(),
+    premio: switch (j['premio']) {
+      final Map r => {
+        for (final e in r.entries)
+          if (e.value is num) '${e.key}': (e.value as num).toInt(),
+      },
+      _ => const {},
+    },
   );
 }
 
@@ -129,7 +194,27 @@ class EventosServidor extends ChangeNotifier {
     for (final e in _eventos)
       if (e.hasta.isAfter(DateTime.now())) e,
   ];
-  List<Anuncio> get anuncios => _anuncios;
+  List<MisionSecreta> _misiones = const [];
+
+  /// Avisos del inicio (los de un lugar salen al entrar ahí).
+  List<Anuncio> get anuncios => [
+    for (final a in _anuncios)
+      if (a.lugar == null) a,
+  ];
+
+  /// Avisos que salen al entrar al lugar [clave].
+  List<Anuncio> anunciosDe(String clave) => [
+    for (final a in _anuncios)
+      if (a.esDe(clave)) a,
+  ];
+
+  /// Misiones secretas activas que todavía no se hicieron.
+  List<MisionSecreta> get misiones => _misiones;
+
+  List<MisionSecreta> misionesDe(String zona) => [
+    for (final m in _misiones)
+      if (m.zona == zona) m,
+  ];
 
   /// El mayor premio extra activo para un juego (1 si no hay).
   double multiplicadorDe(String juego) {
@@ -176,6 +261,49 @@ class EventosServidor extends ChangeNotifier {
       notifyListeners();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'eventos.cargar');
+    }
+    await cargarMisiones(cliente);
+  }
+
+  Future<void> cargarMisiones(SupabaseClient cliente) async {
+    try {
+      final ms = await cliente.rpc<dynamic>('misiones_secretas_activas');
+      _misiones = [
+        if (ms is List)
+          for (final j in ms)
+            MisionSecreta.desdeJson(Map<String, dynamic>.from(j as Map)),
+      ];
+      notifyListeners();
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'eventos.cargarMisiones');
+    }
+  }
+
+  /// Termina una misión secreta. Devuelve la respuesta del servidor (con
+  /// el premio y los totales) o null sin conexión.
+  Future<Map<String, dynamic>?> completarMision(
+    SupabaseClient cliente,
+    int id,
+    int estrellas,
+  ) async {
+    try {
+      final r = await cliente.rpc<dynamic>(
+        'mision_secreta_completar',
+        params: {'p_id': id, 'p_estrellas': estrellas},
+      );
+      if (r is! Map) return null;
+      final m = Map<String, dynamic>.from(r);
+      if (m['ok'] == true || m['reason'] == 'ya_hecha') {
+        _misiones = [
+          for (final x in _misiones)
+            if (x.id != id) x,
+        ];
+        notifyListeners();
+      }
+      return m;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'eventos.completarMision');
+      return null;
     }
   }
 

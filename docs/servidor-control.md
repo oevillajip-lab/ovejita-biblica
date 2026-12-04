@@ -134,3 +134,43 @@ están en la tabla `reto_dia_pasajes` (uno por día, en orden).
 
 Sanciones: tabla `sanciones` (para levantar una: `delete from sanciones where
 user_id = '…'`). Sospechas: tabla `desafio_sospechas`.
+
+## Avisos al entrar a un lugar (`anuncios.lugar`)
+
+Un aviso con `lugar` no sale en el inicio: sale al entrar a ese lugar,
+después de su ayuda. El lugar es la clave de `guias.json` (`historias`,
+`rebano`, `mapa`, `juego:honda`…) o `juego:*` para cualquier juego. Con
+`cada_vez = true` sale en cada visita (una vez por sesión) mientras esté
+activo; si no, una sola vez. Puede traer páginas, imagen y regalo como los
+demás.
+
+```sql
+insert into anuncios (titulo, texto, lugar, cada_vez, hasta)
+values ('¡Historias nuevas!', 'Ya están las de Pablo.', 'historias', false, now() + interval '7 days');
+```
+
+## Misiones secretas (tabla `misiones_secretas`)
+
+Una misión extra en una zona de la Aventura. Mientras está activa se ve un
+«!» que salta en el botón Aventura, en el lugar del mapa general y sobre el
+mapa de la zona. Con `notificar` (por defecto sí) llega una notificación que
+lleva directo a la zona. Se juega como una parada (`parada` = cuál, 0 la
+primera) sin gastar Lámpara; el premio se cobra una vez, con al menos una
+estrella. `x`, `y` (0 a 1) ubican el «!» en el mapa de la zona; sin dato, va
+junto a su parada.
+
+```sql
+insert into misiones_secretas (zona, parada, titulo, texto, talentos, espigas, lamparas, hasta)
+values ('egipto', 2, 'El sueño perdido', 'José necesita tu ayuda.', 10, 30, 1, now() + interval '3 days');
+```
+
+## Voz (assets/voz/voz.json)
+
+Cada jugador elige en Ajustes → Voz de la ovejita la velocidad y una voz de
+su teléfono. `telefono.forzar: true` hace que valga lo del archivo para
+todos.
+
+## Letra sobre el cielo de noche (assets/temas/temas.json, bloque `noche`)
+
+`texto` y `texto_suave`: color de la letra que va directo sobre el fondo de
+noche en el tema de niños. Los textos sobre el fondo usan `TextoFondo`.

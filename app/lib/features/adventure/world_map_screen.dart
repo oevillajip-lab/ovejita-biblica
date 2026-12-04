@@ -11,6 +11,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/player_avatar.dart';
+import '../../core/servidor/eventos.dart';
+import '../../core/ui/globo_aviso.dart';
 import 'adventure_map.dart';
 import 'adventure_screen.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
@@ -61,6 +63,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
             last: i,
             ready: map.zones[i].ready,
             zone: i,
+            zonas: [map.zones[i].id],
           ),
       for (final r in view.regions)
         () {
@@ -75,6 +78,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
             last: idx.last,
             ready: true,
             opens: r.opens,
+            zonas: r.zoneIds,
           );
         }(),
     ];
@@ -152,8 +156,9 @@ class _WorldMapScreenState extends State<WorldMapScreen>
               return const Center(child: CircularProgressIndicator());
             }
             final places = _places(map, view);
+            final ev = EventosServidor.instancia;
             return ListenableBuilder(
-              listenable: prefs,
+              listenable: Listenable.merge([prefs, ev]),
               builder: (context, _) {
                 final done = prefs.mapStopsDone;
                 final current = map.currentZone(done);
@@ -366,6 +371,9 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                         size: 84,
                                                       )
                                                     : null,
+                                                secreta: places[i].tieneMision(
+                                                  ev,
+                                                ),
                                                 onTap: () =>
                                                     _open(map, places[i], done),
                                               ),

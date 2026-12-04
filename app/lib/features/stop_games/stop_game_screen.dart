@@ -44,6 +44,7 @@ import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
+import '../../core/servidor/eventos.dart';
 
 part 'partes/juegos.dart';
 part 'widgets/pantallas.dart';
@@ -83,7 +84,12 @@ class StopGameScreen extends StatefulWidget {
     required this.zoneNumber,
     required this.stopIndex,
     required this.globalIndex,
+    this.secreta,
   });
+
+  /// Misión secreta del servidor: usa los juegos de esta parada, no gasta
+  /// Lámpara ni mueve el mapa, y su premio se cobra una sola vez.
+  final MisionSecreta? secreta;
 
   final MapZone zone;
   final int zoneNumber;
@@ -120,17 +126,43 @@ class _StopGameScreenState extends State<StopGameScreen> {
     return null;
   }
 
-  MapStop get _stop => widget.zone.stops[widget.stopIndex];
+  MapStop get _stop {
+    final base = widget.zone.stops[widget.stopIndex];
+    final m = widget.secreta;
+    if (m == null) return base;
+    return MapStop(
+      title: m.titulo,
+      summary: m.texto.isEmpty ? base.summary : m.texto,
+      bookId: base.bookId,
+      chapter: base.chapter,
+      x: base.x,
+      y: base.y,
+      kidsGame: base.kidsGame,
+    );
+  }
 
   /// La última parada de cada zona es su desafío final.
-  bool get _isFinal => widget.stopIndex == widget.zone.stops.length - 1;
+  bool get _isFinal =>
+      widget.secreta == null &&
+      widget.stopIndex == widget.zone.stops.length - 1;
 
   List<String> get _books =>
       {for (final st in widget.zone.stops) st.bookId}.toList();
 
   Future<void> _start() async {
-    setState(() => _phase = _Phase.starting);
     final app = AppScope.of(context);
+    if (widget.secreta != null) {
+      setState(() {
+        _playId = 0;
+        _plan = _makePlan(app.ageGroup);
+        _testStars.clear();
+        _reward = null;
+        _round++;
+        _phase = _Phase.playing;
+      });
+      return;
+    }
+    setState(() => _phase = _Phase.starting);
     final play = await app.startPlay('parada');
     if (!mounted) return;
     if (play.playId == null) {
@@ -172,7 +204,10 @@ class _StopGameScreenState extends State<StopGameScreen> {
     unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
-    final data = await app.completeStop(_playId!, widget.globalIndex, stars);
+    final m = widget.secreta;
+    final data = m == null
+        ? await app.completeStop(_playId!, widget.globalIndex, stars)
+        : await _completarSecreta(app, m, stars);
     if (!mounted) return;
     setState(() {
       _reward = data;
@@ -194,6 +229,23 @@ class _StopGameScreenState extends State<StopGameScreen> {
     }
     final after = app.level.level;
     if (data != null && after > before) await showLevelUp(context, after);
+  }
+
+  /// Premio de la misión secreta (sin estrellas no se cobra).
+  Future<Map<String, dynamic>?> _completarSecreta(
+    AppState app,
+    MisionSecreta m,
+    int stars,
+  ) async {
+    if (stars < 1) return const {};
+    final r = await EventosServidor.instancia.completarMision(
+      app.client,
+      m.id,
+      stars,
+    );
+    if (r == null) return null;
+    if (r['ok'] == true) app.applyTotals(r);
+    return {...r, 'first_time': r['ok'] == true};
   }
 
   int _level(AppScopeData s) => gameLevel(s.ageGroup);
@@ -224,7 +276,9 @@ class _StopGameScreenState extends State<StopGameScreen> {
             child: Column(
               children: [
                 GameTopBar(
-                  title: _isFinal ? 'Desafío final' : widget.zone.name,
+                  title: widget.secreta != null
+                      ? 'Misión secreta'
+                      : (_isFinal ? 'Desafío final' : widget.zone.name),
                   showHome: false,
                 ),
                 if (_phase == _Phase.playing || _phase == _Phase.between)

@@ -1,5 +1,6 @@
 {
  "_ayuda": "Temas del juego (Ajustes → Temas; se cambian sin compilar). Salen en tres columnas, en este orden. Cada uno: 'id' (no cambiarlo: es lo que guarda el teléfono), 'nombre', 'estilo' ('ninos' = colorido con cielo y contornos gruesos; 'liso' = fondo de un color con bordes finos) y sus colores en #RRGGBB: 'fondo', 'superficie' (tarjetas), 'detalle' (textos, íconos y bordes destacados), 'borde' (bordes finos), 'apagado', 'texto' y 'texto_suave'. El de niños ('ninos') viene puesto para todos: no borrarlo.",
+ "noche": {"_ayuda": "Color de la letra que va directo sobre el cielo de noche (19 a 6 h) en el tema de niños.", "texto": "#FFFFFF", "texto_suave": "#DCE6F5"},
  "temas": [
   {"id": "ninos", "nombre": "Niños", "estilo": "ninos"},
   {"id": "blanco", "nombre": "Blanco", "estilo": "liso", "fondo": "#FFFFFF", "superficie": "#FFFFFF", "detalle": "#C49A2C", "borde": "#DDB955", "apagado": "#E9E5DC", "texto": "#2B2B2B", "texto_suave": "#6B6B6B"},

@@ -1,5 +1,5 @@
 {
- "_ayuda": "Cómo habla la ovejita (se cambia sin compilar). motor: 'telefono' usa la voz del celular; 'servidor' usa una voz real de un servicio (Google, Azure, ElevenLabs…) a través de 'servidor.url', una dirección que devuelve el audio: {texto} y {voz} se reemplazan. Si el servicio falla, habla el teléfono. telefono.voz: nombre exacto de una voz del teléfono (vacío: elige sola la de mejor calidad si mejor_voz es true). velocidad: 0.1 a 1 (0.45 normal). tono: 0.5 a 2 (1 normal). La clave de un servicio pago nunca va en la url: se usa una función del servidor que la guarda.",
+ "_ayuda": "Cómo habla la ovejita (se cambia sin compilar). motor: 'telefono' usa la voz del celular; 'servidor' usa una voz real de un servicio (Google, Azure, ElevenLabs…) a través de 'servidor.url', una dirección que devuelve el audio: {texto} y {voz} se reemplazan. Si el servicio falla, habla el teléfono. telefono.voz: nombre exacto de una voz del teléfono (vacío: elige sola la de mejor calidad si mejor_voz es true). velocidad: 0.1 a 1 (0.45 normal). tono: 0.5 a 2 (1 normal). La clave de un servicio pago nunca va en la url: se usa una función del servidor que la guarda. Cada jugador puede elegir en Ajustes → Voz su velocidad y una voz de su teléfono; telefono.forzar: true hace que valga lo de este archivo para todos.",
  "motor": "telefono",
  "telefono": {
   "idiomas": [
@@ -10,7 +10,8 @@
   ],
   "velocidad": 0.45,
   "tono": 1.05,
-  "mejor_voz": true
+  "mejor_voz": true,
+  "forzar": false
  },
  "servidor": {
   "url": null,

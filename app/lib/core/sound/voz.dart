@@ -45,6 +45,18 @@ class Voz {
   int _turno = 0;
 
   static const _claveNarrar = 'voz_narrar';
+  static const _claveVelocidad = 'voz_velocidad';
+  static const _claveVozNombre = 'voz_nombre';
+
+  /// Lo que eligió el jugador en Ajustes (null: lo del servidor).
+  final velocidadJugador = ValueNotifier<double?>(null);
+  final vozJugador = ValueNotifier<String?>(null);
+
+  /// Velocidad con que lee ahora (la del jugador, salvo que el servidor la
+  /// fuerce).
+  double get velocidad => _config.forzar
+      ? _config.velocidad
+      : (velocidadJugador.value ?? _config.velocidad);
 
   /// Android lee como mucho unos 4000 caracteres de una vez: lo largo (un
   /// capítulo) se lee en partes.
@@ -70,7 +82,7 @@ class Voz {
       await _tts.setLanguage(idioma ?? _config.idiomas.first);
       final voz = await _elegirVoz(idioma ?? _config.idiomas.first);
       if (voz != null) await _tts.setVoice(voz);
-      await _tts.setSpeechRate(_config.velocidad);
+      await _tts.setSpeechRate(velocidad);
       await _tts.setPitch(_config.tono);
       await _tts.awaitSpeakCompletion(true);
     } catch (fallo, pila) {
@@ -88,7 +100,12 @@ class Voz {
         if (v is Map) {for (final e in v.entries) '${e.key}': '${e.value}'},
     ];
     Map<String, String>? elegida;
-    if (_config.vozNombre case final nombre?) {
+    final delJugador = _config.forzar ? null : vozJugador.value;
+    if (delJugador != null) {
+      elegida = lista.where((v) => v['name'] == delJugador).firstOrNull;
+    }
+    if (elegida == null && _config.vozNombre != null) {
+      final nombre = _config.vozNombre;
       elegida = lista.where((v) => v['name'] == nombre).firstOrNull;
     }
     if (elegida == null && _config.mejorVoz) {
@@ -143,11 +160,77 @@ class Voz {
     }
   }
 
-  /// Al abrir la app: si el jugador apagó la narración de las historias.
+  /// Las voces en español que tiene el teléfono (para elegir en Ajustes),
+  /// las de mejor calidad primero.
+  Future<List<({String nombre, String idioma})>> voces() async {
+    try {
+      await _preparar();
+      final voces = await _tts.getVoices;
+      if (voces is! List) return const [];
+      final lista =
+          [
+              for (final v in voces)
+                if (v is Map)
+                  {for (final e in v.entries) '${e.key}': '${e.value}'},
+            ].where((v) => (v['locale'] ?? '').startsWith('es')).toList()
+            ..sort((a, b) => _calidad(b).compareTo(_calidad(a)));
+      return [
+        for (final v in lista)
+          (nombre: v['name'] ?? '', idioma: v['locale'] ?? ''),
+      ];
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'voz.voces');
+      return const [];
+    }
+  }
+
+  /// El servidor fija la voz y la velocidad (el jugador no las cambia).
+  Future<bool> servidorFuerza() async {
+    await _preparar();
+    return _config.forzar;
+  }
+
+  /// Guarda la velocidad elegida (null: la del servidor) y la aplica.
+  Future<void> cambiarVelocidad(double? v) async {
+    velocidadJugador.value = v;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (v == null) {
+        await p.remove(_claveVelocidad);
+      } else {
+        await p.setDouble(_claveVelocidad, v);
+      }
+      await _tts.setSpeechRate(velocidad);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'voz.velocidad');
+    }
+  }
+
+  /// Guarda la voz elegida (null: la del servidor) y la aplica.
+  Future<void> cambiarVoz(String? nombre) async {
+    vozJugador.value = nombre;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (nombre == null) {
+        await p.remove(_claveVozNombre);
+      } else {
+        await p.setString(_claveVozNombre, nombre);
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'voz.cambiarVoz');
+    }
+    // Se vuelve a preparar con la voz nueva en la próxima lectura.
+    _lista = false;
+  }
+
+  /// Al abrir la app: si el jugador apagó la narración de las historias y
+  /// la voz y velocidad que eligió.
   Future<void> iniciar() async {
     try {
       final p = await SharedPreferences.getInstance();
       narrar.value = p.getBool(_claveNarrar) ?? true;
+      velocidadJugador.value = p.getDouble(_claveVelocidad);
+      vozJugador.value = p.getString(_claveVozNombre);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'voz.iniciar');
     }
@@ -244,7 +327,11 @@ class VozConfig {
     this.mejorVoz = true,
     this.urlServicio,
     this.vozServicio,
+    this.forzar = false,
   });
+
+  /// La voz y la velocidad del servidor ganan a lo que eligió el jugador.
+  final bool forzar;
 
   /// 'telefono' (voz del teléfono) o 'servidor' (voz real de un servicio).
   final String motor;
@@ -286,6 +373,7 @@ class VozConfig {
       mejorVoz: tel['mejor_voz'] is bool ? tel['mejor_voz'] as bool : true,
       urlServicio: srv['url'] as String?,
       vozServicio: srv['voz'] as String?,
+      forzar: tel['forzar'] == true,
     );
   }
 }

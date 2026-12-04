@@ -211,7 +211,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: estilo.textoSuave,
+                    color: TextoFondo.suave(context),
                   ),
                 ),
               ),

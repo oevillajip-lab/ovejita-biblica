@@ -70,6 +70,8 @@ import '../../core/errores/errores.dart';
 import '../../core/config/remote_config.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/servidor/eventos.dart';
+import '../../core/ui/globo_aviso.dart';
+import '../adventure/adventure_screen.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../eventos/maraton_screen.dart';
 import '../desafio/insignia.dart';
@@ -205,6 +207,18 @@ class _HomeScreenState extends State<HomeScreen> {
               _open(const MensajesScreen(rebano: false), recursos: false);
             } else if (t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
+            } else if (t == 'mision') {
+              // Misión secreta: directo a su zona en la Aventura.
+              unawaited(
+                EventosServidor.instancia.cargarMisiones(widget.state.client),
+              );
+              final z =
+                  AdventureMap.cached?.zoneIndex('${data['zona'] ?? ''}') ?? -1;
+              _open(
+                z >= 0
+                    ? AdventureScreen(initialZone: z)
+                    : const WorldMapScreen(),
+              );
             } else if (t == 'servidor' || t == 'cumple') {
               _open(const AvisosScreen(), recursos: false);
             }
@@ -305,7 +319,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 10),
                   ],
                 ),
-                abajo: _barraAbajo(),
+                abajo: ListenableBuilder(
+                  listenable: EventosServidor.instancia,
+                  builder: (context, _) => _barraAbajo(),
+                ),
               ),
             ),
           ),
