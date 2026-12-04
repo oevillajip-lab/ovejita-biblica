@@ -72,6 +72,11 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
         return;
       }
       if (_ovejita.text.trim() != (app.mascot?.name ?? '')) {
+        final feo = await app.problemaNombreOvejita(_ovejita.text);
+        if (feo != null) {
+          if (mounted) showGameToast(context, feo);
+          return;
+        }
         await app.updateProfile(mascotName: _ovejita.text.trim());
       }
       final perfil = app.profile;

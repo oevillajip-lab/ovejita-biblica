@@ -192,6 +192,26 @@ extension AppStateSesion on AppState {
         !p.tieneCumple;
   }
 
+  /// Problema con el nombre de la ovejita (palabras feas) o null si sirve.
+  /// Sin conexión no frena: el servidor igual lo cambia por «Ovi» al guardar.
+  Future<String?> problemaNombreOvejita(String nombre) async {
+    try {
+      final r = await _client.rpc<dynamic>(
+        'nombre_limpio',
+        params: {'p_nombre': nombre.trim()},
+      );
+      if (r is Map && r['ok'] == false) {
+        return MensajesServidor.de(
+          '${r['reason']}',
+          'Ese nombre no se puede usar. Elige uno bonito.',
+        );
+      }
+    } on Object catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'sesion.problemaNombreOvejita');
+    }
+    return null;
+  }
+
   /// ¿El nombre está libre? {libre, reason, sugerencias}.
   Future<Map<String, dynamic>> comprobarNombre(String nombre) async {
     final r = await _client.rpc<dynamic>(

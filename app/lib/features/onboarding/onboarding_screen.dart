@@ -52,6 +52,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   };
 
   Future<void> _next() async {
+    // El nombre de la ovejita: sin palabras feas.
+    if (_step == 2) {
+      final problema = await widget.state.problemaNombreOvejita(_name);
+      if (!mounted) return;
+      if (problema != null) {
+        setState(() => _error = problema);
+        return;
+      }
+      setState(() => _error = null);
+    }
     if (_step < _lastStep) {
       setState(() => _step++);
       return;
