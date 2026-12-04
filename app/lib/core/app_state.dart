@@ -77,6 +77,8 @@ class AppState extends ChangeNotifier {
        _profiles = ProfileRepository(client),
        _mascots = MascotRepository(client),
        _characters = characterRepository {
+    // Niveles con la base del servidor (economia.niveles.base).
+    PlayerLevel.base = config.reglas.nivelBase;
     // Las historias vistas se guardan en el servidor, en la partida actual.
     StoryCatalog.alVer = _historiaVista;
   }
@@ -194,14 +196,14 @@ class AppState extends ChangeNotifier {
   // el servidor; aquí solo se muestra.
   // ---------------------------------------------------------------------
 
-  /// Máximo de Lámparas que se recargan solas.
-  static const lampsMax = 5;
-
-  /// Cada cuánto se recarga una Lámpara.
-  static const lampRefill = Duration(minutes: 30);
+  /// Máximo de Lámparas que se recargan solas (lo dice el servidor).
+  int get lampsMax => _lamparas.maximo;
 
   String? _slot;
-  final _lamparas = Lamparas(maximo: lampsMax, recarga: lampRefill.inSeconds);
+  late final _lamparas = Lamparas(
+    maximo: config.reglas.lamparasMax,
+    recarga: config.reglas.recargaSegundos,
+  );
   int _stopsDone = 0;
   int _zonesUnlocked = 1;
   bool _bibleReadToday = false;

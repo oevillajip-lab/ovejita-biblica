@@ -19,7 +19,12 @@ extension AppStateBilletera on AppState {
   void _applyLamps(Map<String, dynamic> data) {
     final l = (data['lamps'] as num?)?.toInt();
     if (l == null) return;
-    _lamparas.delServidor(l, (data['next_lamp_in'] as num?)?.toInt());
+    _lamparas.delServidor(
+      l,
+      (data['next_lamp_in'] as num?)?.toInt(),
+      tope: (data['lamps_max'] as num?)?.toInt(),
+      segundos: (data['lamps_recarga'] as num?)?.toInt(),
+    );
     _guardarLamparas();
   }
 

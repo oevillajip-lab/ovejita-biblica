@@ -84,7 +84,10 @@ se agrega su fila.
 
 Todos los números de premios, topes y recargas, sin compilar:
 
-- `lamparas`: máximo y minutos de recarga.
+- `lamparas`: máximo que se recarga solo y minutos de recarga (la app los
+  lee de aquí; un jugador nuevo arranca con el máximo).
+- `niveles.base`: el nivel L empieza en base × L × (L − 1) Pasos (100 por
+  defecto; con 50 se sube el doble de rápido).
 - `trivia`: pasos por acierto, racha, espigas por día, respuestas por partida.
 - `paradas`: premios de cada parada y de la final de zona, repeticiones por
   día y segundos mínimos para cerrar una parada.
@@ -103,6 +106,25 @@ update app_config set value = jsonb_set(value, '{lamparas,recarga_min}', '20') w
 Reglas fijas: sin conexión no hay Lámparas, ni maratón, ni multiplicador, y
 los topes del día son los del día en que llega la partida. El multiplicador
 (×N) vale en minijuegos, trivia, ruleta y paradas del mapa.
+
+### Todo lo demás de la economía
+
+| Qué | Dónde |
+|---|---|
+| Talentos, espigas y lámparas de minijuegos (por partida y por día) | app_config `minigames.caps` |
+| Precios de las piedras de la honda | app_config `minigames.shop` |
+| Lámparas por leer: cuántas por día, segundos por capítulo, lámparas por lectura | app_config `lamparas` (`lectura_por_dia`, `segundos_capitulo`, `por_lectura`, `tope`) |
+| Lo que cuesta abrir cada zona | app_config `map.unlock_cost` |
+| Precio de cada juego con candado y regalo de bienvenida | app_config `desbloqueos` |
+| Premios de desafíos, racha, cumpleaños y competencias | app_config `desafios`, `racha`, `cumple`, `competencias` |
+| Comida (espigas por comida) | app_config `hambre.comida_espigas` |
+| Misiones diarias y sus premios | tabla `mission_templates` |
+| Tienda (precio) y nivel desde el que se compra | `contenido/accesorios.json` (`precio`, `nivel`) → tablas `tienda` y `accessory_catalog` |
+| Nombres de las monedas y de los niveles | app_config `economy` |
+
+Cada partida cuesta una lámpara: es la unidad del juego. Lo que se ajusta es
+cuántas hay, cada cuánto se recargan y cuántas se ganan. Las cuentas de
+tiempos y precios están en docs/economia.md.
 
 ## Ventanas del servidor (avisos con páginas y regalo)
 

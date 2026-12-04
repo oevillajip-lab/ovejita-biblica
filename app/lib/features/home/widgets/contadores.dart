@@ -184,7 +184,7 @@ class _LampCounterState extends State<_LampCounter> {
     showGameDialog(
       context,
       picture: const LamparaIcon(size: 64),
-      title: 'Lámparas: ${state.lamps} de ${AppState.lampsMax}',
+      title: 'Lámparas: ${state.lamps} de ${state.lampsMax}',
       message:
           'Cada partida usa una Lámpara. '
           '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
@@ -219,7 +219,7 @@ class _LampCounterState extends State<_LampCounter> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$lamps/${AppState.lampsMax}',
+                    '$lamps/${state.lampsMax}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

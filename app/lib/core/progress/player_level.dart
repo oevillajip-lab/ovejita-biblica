@@ -1,17 +1,25 @@
 import 'dart:math' as math;
 
 /// Niveles según los Pasos. Misma fórmula que `level_for_steps` en el
-/// servidor: el nivel L empieza en 100 * L * (L - 1) Pasos.
+/// servidor: el nivel L empieza en [base] * L * (L - 1) Pasos, con [base]
+/// de app_config (economia.niveles.base).
 class PlayerLevel {
   const PlayerLevel(this.steps);
 
   /// Pasos acumulados (experiencia).
   final int steps;
 
-  static int startOf(int level) => 100 * level * (level - 1);
+  /// Pasos del nivel 2 (economia.niveles.base). La pone la app al leer la
+  /// configuración.
+  static int base = 100;
 
-  int get level =>
-      math.max(1, ((1 + math.sqrt(1 + math.max(steps, 0) / 25.0)) / 2).floor());
+  static int startOf(int level) => base * level * (level - 1);
+
+  int get level => math.max(
+    1,
+    ((1 + math.sqrt(1 + 4.0 * math.max(steps, 0) / math.max(base, 1))) / 2)
+        .floor(),
+  );
 
   /// Pasos que faltan para el próximo nivel.
   int get toNext => startOf(level + 1) - steps;

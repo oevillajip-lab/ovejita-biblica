@@ -58,11 +58,11 @@ class Lamparas {
 
   final RelojSeguro reloj;
 
-  /// Máximo que se recarga solo.
-  final int maximo;
+  /// Máximo que se recarga solo (puede cambiarlo el servidor).
+  int maximo;
 
-  /// Segundos por Lámpara.
-  final int recarga;
+  /// Segundos por Lámpara (puede cambiarlo el servidor).
+  int recarga;
 
   int _base = 5;
 
@@ -88,7 +88,9 @@ class Lamparas {
 
   /// Lo que dijo el servidor: [cantidad] y segundos que faltan para la
   /// próxima.
-  void delServidor(int cantidad, int? faltan) {
+  void delServidor(int cantidad, int? faltan, {int? tope, int? segundos}) {
+    if (tope != null && tope > 0) maximo = tope;
+    if (segundos != null && segundos > 0) recarga = segundos;
     _base = cantidad;
     _avance = faltan == null ? 0 : (recarga - faltan).clamp(0, recarga);
     _ancla = reloj.abierto;

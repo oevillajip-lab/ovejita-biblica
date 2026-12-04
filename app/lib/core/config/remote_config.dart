@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../economy/economy_names.dart';
+import '../economy/reglas_economia.dart';
 import '../mascot/mascot.dart';
 import '../profile/age_group.dart';
 import '../errores/errores.dart';
@@ -64,9 +65,13 @@ class RemoteConfig {
     required this.features,
     required this.games,
     this.hunger = HungerRules.defaults,
+    this.reglas = ReglasEconomia.defaults,
   });
 
   final String mainCharacterId;
+
+  /// Lámparas y niveles (app_config 'economia').
+  final ReglasEconomia reglas;
 
   /// Reglas del hambre de la ovejita.
   final HungerRules hunger;
@@ -244,6 +249,11 @@ class RemoteConfigService {
         hunger: values['hambre'] is Map<String, dynamic>
             ? HungerRules.fromJson(values['hambre'] as Map<String, dynamic>)
             : HungerRules.defaults,
+        reglas: values['economia'] is Map<String, dynamic>
+            ? ReglasEconomia.fromJson(
+                values['economia'] as Map<String, dynamic>,
+              )
+            : ReglasEconomia.defaults,
       );
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'remote_config.load');
