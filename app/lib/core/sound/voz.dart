@@ -29,6 +29,18 @@ class Voz {
   final _audio = AudioPlayer();
   bool _lista = false;
 
+  /// Mascota del jugador ('ovejita', 'ovejito'...): cada una puede tener su
+  /// voz (voz.json → por_personaje). La pone la app al cargar o cambiar.
+  String? _personaje;
+  set personaje(String? id) {
+    if (id == _personaje) return;
+    _personaje = id;
+    _lista = false;
+  }
+
+  /// Lo de voz.json para la mascota actual (null: lo general).
+  VozPersonaje? get _dePersonaje => _config.porPersonaje[_personaje];
+
   /// La configuración del contenido (la de siempre si no hay).
   VozConfig _config = const VozConfig();
 
@@ -54,9 +66,10 @@ class Voz {
 
   /// Velocidad con que lee ahora (la del jugador, salvo que el servidor la
   /// fuerce).
-  double get velocidad => _config.forzar
-      ? _config.velocidad
-      : (velocidadJugador.value ?? _config.velocidad);
+  double get velocidad {
+    final base = _dePersonaje?.velocidad ?? _config.velocidad;
+    return _config.forzar ? base : (velocidadJugador.value ?? base);
+  }
 
   /// Android lee como mucho unos 4000 caracteres de una vez: lo largo (un
   /// capítulo) se lee en partes.
@@ -83,7 +96,7 @@ class Voz {
       final voz = await _elegirVoz(idioma ?? _config.idiomas.first);
       if (voz != null) await _tts.setVoice(voz);
       await _tts.setSpeechRate(velocidad);
-      await _tts.setPitch(_config.tono);
+      await _tts.setPitch(_dePersonaje?.tono ?? _config.tono);
       await _tts.awaitSpeakCompletion(true);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'voz.preparar');
@@ -103,6 +116,17 @@ class Voz {
     final delJugador = _config.forzar ? null : vozJugador.value;
     if (delJugador != null) {
       elegida = lista.where((v) => v['name'] == delJugador).firstOrNull;
+    }
+    // La voz de la mascota: por nombre exacto o por su número en la lista
+    // de Ajustes → Voz (el mismo orden: español, las mejores primero).
+    final pj = _dePersonaje;
+    if (elegida == null && pj?.nombre != null) {
+      elegida = lista.where((v) => v['name'] == pj!.nombre).firstOrNull;
+    }
+    if (elegida == null && pj?.numero != null) {
+      final orden = _ordenadas(lista);
+      final i = pj!.numero! - 1;
+      if (i >= 0 && i < orden.length) elegida = orden[i];
     }
     if (elegida == null && _config.vozNombre != null) {
       final nombre = _config.vozNombre;
@@ -126,6 +150,12 @@ class Voz {
           };
   }
 
+  /// Las voces en español, las de mejor calidad primero (el orden de
+  /// Ajustes → Voz).
+  static List<Map<String, String>> _ordenadas(List<Map<String, String>> l) =>
+      l.where((v) => (v['locale'] ?? '').startsWith('es')).toList()
+        ..sort((a, b) => _calidad(b).compareTo(_calidad(a)));
+
   static int _calidad(Map<String, String> v) =>
       (int.tryParse(v['quality'] ?? '') ?? 0) +
       ((v['locale'] ?? '').startsWith('es-US') ||
@@ -141,7 +171,12 @@ class Voz {
     try {
       final url = plantilla
           .replaceAll('{texto}', Uri.encodeComponent(texto))
-          .replaceAll('{voz}', Uri.encodeComponent(_config.vozServicio ?? ''));
+          .replaceAll(
+            '{voz}',
+            Uri.encodeComponent(
+              _dePersonaje?.vozServicio ?? _config.vozServicio ?? '',
+            ),
+          );
       await _audio.stop();
       final fin = _audio.onPlayerComplete.first;
       await _audio.play(UrlSource(url));
@@ -167,13 +202,10 @@ class Voz {
       await _preparar();
       final voces = await _tts.getVoices;
       if (voces is! List) return const [];
-      final lista =
-          [
-              for (final v in voces)
-                if (v is Map)
-                  {for (final e in v.entries) '${e.key}': '${e.value}'},
-            ].where((v) => (v['locale'] ?? '').startsWith('es')).toList()
-            ..sort((a, b) => _calidad(b).compareTo(_calidad(a)));
+      final lista = _ordenadas([
+        for (final v in voces)
+          if (v is Map) {for (final e in v.entries) '${e.key}': '${e.value}'},
+      ]);
       return [
         for (final v in lista)
           (nombre: v['name'] ?? '', idioma: v['locale'] ?? ''),
@@ -328,7 +360,11 @@ class VozConfig {
     this.urlServicio,
     this.vozServicio,
     this.forzar = false,
+    this.porPersonaje = const {},
   });
+
+  /// Voz de cada mascota ('ovejita', 'ovejito'...).
+  final Map<String, VozPersonaje> porPersonaje;
 
   /// La voz y la velocidad del servidor ganan a lo que eligió el jugador.
   final bool forzar;
@@ -374,8 +410,45 @@ class VozConfig {
       urlServicio: srv['url'] as String?,
       vozServicio: srv['voz'] as String?,
       forzar: tel['forzar'] == true,
+      porPersonaje: {
+        if (j['por_personaje'] case final Map m)
+          for (final e in m.entries)
+            if (e.value is Map)
+              '${e.key}': VozPersonaje.desdeJson(
+                Map<String, dynamic>.from(e.value as Map),
+              ),
+      },
     );
   }
+}
+
+/// La voz de una mascota: número en la lista de Ajustes → Voz (cambia según
+/// el teléfono; si no hay tantas, se usa la general), nombre exacto, tono,
+/// velocidad y la voz del servicio (motor «servidor»).
+class VozPersonaje {
+  const VozPersonaje({
+    this.numero,
+    this.nombre,
+    this.tono,
+    this.velocidad,
+    this.vozServicio,
+  });
+
+  final int? numero;
+  final String? nombre;
+  final double? tono;
+  final double? velocidad;
+  final String? vozServicio;
+
+  factory VozPersonaje.desdeJson(Map<String, dynamic> j) => VozPersonaje(
+    numero: (j['voz'] as num?)?.toInt(),
+    nombre: j['nombre'] is String && (j['nombre'] as String).isNotEmpty
+        ? j['nombre'] as String
+        : null,
+    tono: (j['tono'] as num?)?.toDouble().clamp(0.5, 2.0),
+    velocidad: (j['velocidad'] as num?)?.toDouble().clamp(0.1, 1.0),
+    vozServicio: j['voz_servicio'] as String?,
+  );
 }
 
 /// Se calla al ir a otra pantalla o volver (también al abrir una ventana).

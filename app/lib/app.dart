@@ -101,6 +101,8 @@ class _OviAppState extends State<OviApp> {
     if (state == null) return;
     // Música de fondo de niños (hasta 11 años) o de jóvenes y adultos:
     // cambia apenas se cambia el rango de edad.
+    // La voz de la ovejita según la mascota elegida (voz.json → por_personaje).
+    Voz.instancia.personaje = state.mascot?.characterId;
     final ninos = state.ageGroup.isKid;
     if (ninos != _musicaNinos) {
       _musicaNinos = ninos;

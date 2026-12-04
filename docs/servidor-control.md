@@ -208,6 +208,13 @@ Cada jugador elige en Ajustes → Voz de la ovejita la velocidad y una voz de
 su teléfono. `telefono.forzar: true` hace que valga lo del archivo para
 todos.
 
+- `por_personaje`: la voz de cada mascota. Ejemplo:
+  `{"ovejita": {"voz": 3}, "ovejito": {"voz": 9}}`. `voz` es el número que
+  se ve en Ajustes → Voz (cambia según el teléfono; si no tiene tantas, usa
+  la general). También `nombre` (exacto), `tono`, `velocidad` y
+  `voz_servicio`. Lo que el jugador elige en Ajustes gana, salvo con
+  `telefono.forzar`.
+
 ## Letra sobre el cielo de noche (assets/temas/temas.json, bloque `noche`)
 
 `texto` y `texto_suave`: color de la letra que va directo sobre el fondo de
