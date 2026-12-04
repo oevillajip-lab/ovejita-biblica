@@ -3938,7 +3938,7 @@
  ],
  "mapas": {
   "general": {
-   "imagen": "assets/mapa/general.webp",
+   "imagen": "assets/mapa/mundo.webp",
    "ancho": 4096,
    "alto": 2595,
    "regiones": [
