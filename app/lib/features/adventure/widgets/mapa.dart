@@ -151,6 +151,9 @@ class _ZonePin extends StatelessWidget {
   static const pinW = 34.0;
   static const pinH = 44.0;
 
+  /// Muy cerca del borde de arriba del mapa: la ovejita va debajo del punto.
+  bool get avatarAbajo => y < 120;
+
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
@@ -266,6 +269,33 @@ class _ZonePin extends StatelessWidget {
                     child: GestureDetector(onTap: onTap, child: pin),
                   ),
                 )
+              else if (avatarAbajo)
+                // Lugar pegado al borde de arriba: la ovejita cuelga debajo
+                // del punto, así no se corta ni hace falta dejar aire.
+                Positioned(
+                  left: labelW + pinW / 2 - 42,
+                  top: 68 + pinH - 2 - bounce,
+                  child: Semantics(
+                    button: true,
+                    label: 'Zona $number: $label (estás aquí)',
+                    child: GestureDetector(
+                      onTap: onTap,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Transform.flip(
+                            flipY: true,
+                            child: CustomPaint(
+                              size: const Size(18, 12),
+                              painter: _PointerPainter(),
+                            ),
+                          ),
+                          avatar!,
+                        ],
+                      ),
+                    ),
+                  ),
+                )
               else
                 Positioned(
                   left: labelW + pinW / 2 - 42,
@@ -312,7 +342,9 @@ class _ZonePin extends StatelessWidget {
                       : (avatar == null && side == 'left'
                             ? labelW + pinW + 4
                             : 0),
-                  top: avatar != null || side == 'bottom'
+                  top: avatar != null && avatarAbajo
+                      ? 68 + pinH + 100
+                      : avatar != null || side == 'bottom'
                       ? 68 + pinH + 2
                       : 68 + 12,
                   child: Align(

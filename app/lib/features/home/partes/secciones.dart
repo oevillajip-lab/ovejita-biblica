@@ -96,26 +96,17 @@ extension _HomeSecciones on _HomeScreenState {
             ),
           ),
           const SizedBox(width: 8),
+          // El nivel ocupa todo el ancho: se lee entero y al tocarlo se ve
+          // el detalle.
           Expanded(
-            child: _LevelPill(
-              level: state.level,
-              name: state.levelName,
-              stepsName: names.steps,
+            child: GestureDetector(
+              onTap: () => _verNivel(state),
+              child: _LevelPill(
+                level: state.level,
+                name: state.levelName,
+                stepsName: names.steps,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          const BotonAyuda(clave: 'inicio'),
-          const SizedBox(width: 8),
-          // La campanita: avisos del juego.
-          CampanaBoton(
-            cuenta: _avisos,
-            onTap: () => _open(const AvisosScreen(), recursos: false),
-          ),
-          const SizedBox(width: 8),
-          _RoundButton(
-            icon: Icons.settings_outlined,
-            tooltip: 'Ajustes',
-            onTap: () => _open(SettingsScreen(state: state), recursos: false),
           ),
         ],
       ),
@@ -137,7 +128,60 @@ extension _HomeSecciones on _HomeScreenState {
           _LampCounter(state: state),
         ],
       ),
+      const SizedBox(height: 8),
+      // Ayuda, avisos y ajustes: chiquitos, a la derecha, en el cielo libre.
+      Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          const _Chico(child: BotonAyuda(clave: 'inicio')),
+          const SizedBox(width: 8),
+          _Chico(
+            child: CampanaBoton(
+              cuenta: _avisos,
+              onTap: () => _open(const AvisosScreen(), recursos: false),
+            ),
+          ),
+          const SizedBox(width: 8),
+          _Chico(
+            child: _RoundButton(
+              icon: Icons.settings_outlined,
+              tooltip: 'Ajustes',
+              onTap: () => _open(SettingsScreen(state: state), recursos: false),
+            ),
+          ),
+        ],
+      ),
     ];
+  }
+
+  /// Detalle del nivel: cuántos Pasos hay y cuántos faltan para el próximo.
+  void _verNivel(AppState state) {
+    final l = state.level;
+    final names = state.config.economy;
+    final siguiente = names.levelName(l.level + 1);
+    unawaited(
+      showGameDialog(
+        context,
+        title: 'Nivel ${l.level}: ${state.levelName}',
+        message:
+            'Tienes ${l.steps} ${names.steps}.\n'
+            'Te faltan ${l.toNext} para el nivel ${l.level + 1}: $siguiente.\n\n'
+            'Ganas ${names.steps} jugando, leyendo la Biblia y completando '
+            'misiones.',
+        picture: SizedBox(
+          width: 220,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: l.progress,
+              minHeight: 14,
+              backgroundColor: AppColors.apagado,
+              color: PlayfulColors.purple,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// La ovejita en el medio con los botones a los costados. Ocupa todo el

@@ -490,3 +490,14 @@ BoxDecoration _cardDecoration(bool playful, {double radius = 30}) =>
         width: playful ? 3 : 1,
       ),
     );
+
+/// Un botón redondo de la cabecera, más chico.
+class _Chico extends StatelessWidget {
+  const _Chico({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: 42, height: 42, child: FittedBox(child: child));
+}

@@ -115,10 +115,6 @@ class _WorldMapScreenState extends State<WorldMapScreen>
 
   void _toast(String msg) => showGameToast(context, msg);
 
-  /// Espacio libre arriba del mapa para que la ovejita del lugar actual no
-  /// quede cortada cuando el lugar está pegado al borde.
-  static const _aire = 130.0;
-
   /// Abre acercado y con el lugar actual en el centro (como Logros).
   void _centerOn(Size screen, Size map, Offset pin, double zoom) {
     if (_laidOut == screen) return;
@@ -128,7 +124,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
         .clamp(screen.width - map.width * s, 0.0)
         .toDouble();
     final dy = (screen.height / 2 - pin.dy * s)
-        .clamp(math.min(screen.height - map.height * s, 0.0), _aire)
+        .clamp(math.min(screen.height - map.height * s, 0.0), 0.0)
         .toDouble();
     _view.value = Matrix4.identity()
       ..translateByDouble(dx, dy, 0, 1)
@@ -257,9 +253,6 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                   InteractiveViewer(
                                     transformationController: _view,
                                     constrained: false,
-                                    boundaryMargin: const EdgeInsets.only(
-                                      top: _aire,
-                                    ),
                                     minScale: 1,
                                     maxScale: _zoomMax,
                                     child: SizedBox(
