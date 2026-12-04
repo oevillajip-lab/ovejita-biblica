@@ -1644,15 +1644,15 @@
    "nombre": "David y Jerusalén",
    "referencia": "1 Samuel 16 - 1 Reyes 8",
    "imagen": "assets/mapa/zonas/08-david.webp",
-   "ancho": 1080,
-   "alto": 2246,
+   "ancho": 1438,
+   "alto": 2576,
    "paradas": [
     {
      "titulo": "David, el pastor",
      "libro": "1SA",
      "capitulo": 16,
-     "x": 0.5035,
-     "y": 0.9404,
+     "x": 0.759,
+     "y": 0.893,
      "resumen": "David cuidaba las ovejas de su papá y las protegía.",
      "ninos": {
       "tipo": "elegir",
@@ -1673,8 +1673,8 @@
      "titulo": "David y Goliat",
      "libro": "1SA",
      "capitulo": 17,
-     "x": 0.6205,
-     "y": 0.74,
+     "x": 0.406,
+     "y": 0.757,
      "resumen": "Con una honda y una piedra, y confiando en Dios, David venció a Goliat.",
      "ninos": {
       "tipo": "elegir",
@@ -1695,8 +1695,8 @@
      "titulo": "David y Jonatán",
      "libro": "1SA",
      "capitulo": 18,
-     "x": 0.792,
-     "y": 0.6017,
+     "x": 0.784,
+     "y": 0.505,
      "resumen": "Jonatán fue el mejor amigo de David.",
      "ninos": {
       "tipo": "atrapar",
@@ -1715,8 +1715,8 @@
      "titulo": "David, rey de Israel",
      "libro": "2SA",
      "capitulo": 5,
-     "x": 0.2149,
-     "y": 0.5123,
+     "x": 0.519,
+     "y": 0.396,
      "resumen": "David llegó a ser rey y tocaba el arpa para alabar a Dios.",
      "ninos": {
       "tipo": "elegir",
@@ -1737,8 +1737,8 @@
      "titulo": "Salomón construye el templo",
      "libro": "1KI",
      "capitulo": 6,
-     "x": 0.2487,
-     "y": 0.3452,
+     "x": 0.384,
+     "y": 0.202,
      "resumen": "Salomón, hijo de David, construyó el templo de Dios.",
      "ninos": {
       "tipo": "atrapar",
