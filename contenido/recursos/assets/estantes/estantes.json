@@ -1,0 +1,232 @@
+{
+ "_ayuda": "Estantes para mostrar tesoros a los amigos. 'lugares' es la grilla de huecos sobre la imagen (0 a 1). 'talentos' = precio en la tienda (0 = el primero, gratis). Se cambia sin compilar.",
+ "titulo": "Estantes",
+ "texto": "Para mostrar tus tesoros a tus amigos. Cada tesoro que ganás va a tus cajones; para que otros lo vean, ponelo en un estante. Si se llena, conseguí uno más grande.",
+ "estantes": [
+  {
+   "id": "estante-01",
+   "nombre": "Estantito de madera",
+   "texto": "Un estante chiquito para tus dos primeros tesoros. «Donde esté tu tesoro, allí estará también tu corazón» (Mateo 6:21).",
+   "imagen": "assets/estantes/estante-01.png",
+   "lugares": {
+    "columnas": 2,
+    "filas": 1,
+    "x0": 0.13,
+    "y0": 0.25,
+    "x1": 0.87,
+    "y1": 0.68
+   },
+   "talentos": 0
+  },
+  {
+   "id": "estante-02",
+   "nombre": "Repisa del techito",
+   "texto": "Tres lugares bajo un techito, como la casa construida sobre la roca (Mateo 7:24).",
+   "imagen": "assets/estantes/estante-02.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 1,
+    "x0": 0.09,
+    "y0": 0.4,
+    "x1": 0.91,
+    "y1": 0.83
+   },
+   "talentos": 150
+  },
+  {
+   "id": "estante-03",
+   "nombre": "Casillero cuadrado",
+   "texto": "Cuatro lugares bien ordenados para guardar lo que vas ganando en el camino.",
+   "imagen": "assets/estantes/estante-03.png",
+   "lugares": {
+    "columnas": 2,
+    "filas": 2,
+    "x0": 0.07,
+    "y0": 0.1,
+    "x1": 0.93,
+    "y1": 0.92
+   },
+   "talentos": 300
+  },
+  {
+   "id": "estante-04",
+   "nombre": "Nicho de barro",
+   "texto": "Hecho de barro, como las vasijas del alfarero: Dios nos forma con amor (Jeremías 18:6).",
+   "imagen": "assets/estantes/estante-04.png",
+   "lugares": {
+    "columnas": 2,
+    "filas": 2,
+    "x0": 0.17,
+    "y0": 0.18,
+    "x1": 0.87,
+    "y1": 0.95
+   },
+   "talentos": 350
+  },
+  {
+   "id": "estante-05",
+   "nombre": "Repisa blanca y lila",
+   "texto": "Una repisa clarita con cuatro lugares, limpia como un corazón nuevo (Salmo 51:10).",
+   "imagen": "assets/estantes/estante-05.png",
+   "lugares": {
+    "columnas": 2,
+    "filas": 2,
+    "x0": 0.08,
+    "y0": 0.2,
+    "x1": 0.92,
+    "y1": 0.9
+   },
+   "talentos": 400
+  },
+  {
+   "id": "estante-06",
+   "nombre": "Estante del hogar",
+   "texto": "Seis lugares de madera cálida, como la mesa de una casa llena de gente querida.",
+   "imagen": "assets/estantes/estante-06.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 2,
+    "x0": 0.07,
+    "y0": 0.1,
+    "x1": 0.93,
+    "y1": 0.9
+   },
+   "talentos": 700
+  },
+  {
+   "id": "estante-07",
+   "nombre": "Estante del carpintero",
+   "texto": "Madera clara del taller de José, el carpintero de Nazaret (Mateo 13:55).",
+   "imagen": "assets/estantes/estante-07.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 2,
+    "x0": 0.07,
+    "y0": 0.1,
+    "x1": 0.93,
+    "y1": 0.9
+   },
+   "talentos": 800
+  },
+  {
+   "id": "estante-08",
+   "nombre": "Estante del templo",
+   "texto": "De piedra con columnas, como los muros del templo de Jerusalén (1 Reyes 6).",
+   "imagen": "assets/estantes/estante-08.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 2,
+    "x0": 0.1,
+    "y0": 0.13,
+    "x1": 0.9,
+    "y1": 0.88
+   },
+   "talentos": 1000
+  },
+  {
+   "id": "estante-09",
+   "nombre": "Estante con cajoncitos",
+   "texto": "Ocho lugares y cajoncitos abajo para lo que todavía no mostrás.",
+   "imagen": "assets/estantes/estante-09.png",
+   "lugares": {
+    "columnas": 4,
+    "filas": 2,
+    "x0": 0.05,
+    "y0": 0.08,
+    "x1": 0.95,
+    "y1": 0.72
+   },
+   "talentos": 1200
+  },
+  {
+   "id": "estante-10",
+   "nombre": "Vitrina del jardín",
+   "texto": "Nueve lugares en verde, como el jardín del Edén donde todo era bueno (Génesis 2).",
+   "imagen": "assets/estantes/estante-10.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 3,
+    "x0": 0.08,
+    "y0": 0.1,
+    "x1": 0.92,
+    "y1": 0.9
+   },
+   "talentos": 1500
+  },
+  {
+   "id": "estante-11",
+   "nombre": "Ropero de puertas",
+   "texto": "Un ropero alto con sus puertas abiertas para que todos vean tus tesoros.",
+   "imagen": "assets/estantes/estante-11.png",
+   "lugares": {
+    "columnas": 2,
+    "filas": 4,
+    "x0": 0.24,
+    "y0": 0.09,
+    "x1": 0.79,
+    "y1": 0.89
+   },
+   "talentos": 1800
+  },
+  {
+   "id": "estante-12",
+   "nombre": "Gran estante tallado",
+   "texto": "Doce lugares, uno por cada tribu de Israel (Génesis 49).",
+   "imagen": "assets/estantes/estante-12.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 4,
+    "x0": 0.1,
+    "y0": 0.17,
+    "x1": 0.9,
+    "y1": 0.93
+   },
+   "talentos": 2500
+  },
+  {
+   "id": "estante-13",
+   "nombre": "Vitrina blanca y dorada",
+   "texto": "Doce lugares con detalles de oro, elegante como un palacio.",
+   "imagen": "assets/estantes/estante-13.png",
+   "lugares": {
+    "columnas": 3,
+    "filas": 4,
+    "x0": 0.15,
+    "y0": 0.13,
+    "x1": 0.85,
+    "y1": 0.85
+   },
+   "talentos": 3000
+  },
+  {
+   "id": "estante-14",
+   "nombre": "Pared de estantes",
+   "texto": "Dieciséis lugares para una colección grande, como una pared llena de recuerdos del viaje.",
+   "imagen": "assets/estantes/estante-14.png",
+   "lugares": {
+    "columnas": 4,
+    "filas": 4,
+    "x0": 0.05,
+    "y0": 0.06,
+    "x1": 0.95,
+    "y1": 0.97
+   },
+   "talentos": 4000
+  },
+  {
+   "id": "estante-15",
+   "nombre": "Vitrina real de oro",
+   "texto": "La vitrina del rey, con piedras azules: dieciséis lugares para tus mejores tesoros (1 Reyes 10:18).",
+   "imagen": "assets/estantes/estante-15.png",
+   "lugares": {
+    "columnas": 4,
+    "filas": 4,
+    "x0": 0.09,
+    "y0": 0.1,
+    "x1": 0.91,
+    "y1": 0.9
+   },
+   "talentos": 6000
+  }
+ ]
+}
