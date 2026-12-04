@@ -37,6 +37,9 @@ from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONT = os.path.join(RAIZ, 'contenido')
+# Cuántas zonas tiene el mapa (la última es la de «terminar el mapa»).
+with open(os.path.join(CONT, 'recursos', 'assets', 'mapa', 'mapa.json'), encoding='utf-8') as _f:
+    ZONAS_DEL_MAPA = len(json.load(_f)['zonas'])
 # Carpeta donde se preparan los archivos para Cloudflare R2 (vacía en cada
 # corrida): <dir>/accesorios/... y <dir>/recursos/... La tarea Contenido la
 # sube al bucket y borra del bucket lo que ya no está.
@@ -102,7 +105,8 @@ def archivos(lugar):
         partes = [p.lower() for p in os.path.relpath(raiz, base).split(os.sep) if p != '.']
         zona = None
         if partes and partes[0] == 'bloqueados':
-            zona = 11
+            # Sin zona: se gana al terminar el mapa (la última zona).
+            zona = ZONAS_DEL_MAPA
             if len(partes) > 1 and re.match(r'zona-?(\d+)$', partes[1]):
                 zona = int(re.match(r'zona-?(\d+)$', partes[1]).group(1))
         for f in sorted(files):

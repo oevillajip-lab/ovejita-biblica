@@ -178,7 +178,7 @@
  {
   "zona": "david",
   "titulo": "David y los profetas",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "texto": "Soy David, un pastorcito. Cuidaba las ovejas y le cantaba a Dios.",
@@ -213,7 +213,7 @@
  {
   "zona": "belen",
   "titulo": "Nace Jesús",
-  "fondo": "assets/mapa/zonas/09-belen.webp",
+  "fondo": "assets/mapa/zonas/12-belen.webp",
   "momentos": [
    {
     "texto": "¡Alégrate, María! Vas a tener un hijo y lo llamarás Jesús.",
@@ -248,7 +248,7 @@
  {
   "zona": "galilea",
   "titulo": "Jesús y sus amigos",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "texto": "Cuando Jesús era niño, crecía en sabiduría y en amor.",
@@ -279,7 +279,7 @@
  {
   "zona": "pascua",
   "titulo": "¡Jesús vive!",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "texto": "Jesús dio su vida por amor a todos nosotros."
@@ -937,7 +937,7 @@
  {
   "zona": "david",
   "titulo": "David, el pastorcito elegido",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "texto": "Dios envió al profeta Samuel a la casa de Isaí para elegir un nuevo rey."
@@ -964,7 +964,7 @@
  {
   "zona": "david",
   "titulo": "Salomón y su gran pedido",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "quien": "salomon",
@@ -992,7 +992,7 @@
  {
   "zona": "david",
   "titulo": "Elías y los cuervos",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "quien": "elias",
@@ -1020,7 +1020,7 @@
  {
   "zona": "david",
   "titulo": "Daniel y los leones",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "quien": "daniel",
@@ -1048,7 +1048,7 @@
  {
   "zona": "david",
   "titulo": "Jonás y el gran pez",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "quien": "jonas",
@@ -1076,7 +1076,7 @@
  {
   "zona": "david",
   "titulo": "La reina Ester",
-  "fondo": "assets/mapa/zonas/08-david.webp",
+  "fondo": "assets/mapa/zonas/09-david.webp",
   "momentos": [
    {
     "quien": "ester",
@@ -1104,7 +1104,7 @@
  {
   "zona": "belen",
   "titulo": "El ángel visita a María",
-  "fondo": "assets/mapa/zonas/09-belen.webp",
+  "fondo": "assets/mapa/zonas/12-belen.webp",
   "momentos": [
    {
     "quien": "angel_gabriel",
@@ -1134,7 +1134,7 @@
  {
   "zona": "belen",
   "titulo": "Los pastores y los ángeles",
-  "fondo": "assets/mapa/zonas/09-belen.webp",
+  "fondo": "assets/mapa/zonas/12-belen.webp",
   "momentos": [
    {
     "quien": "pastor_belen",
@@ -1163,7 +1163,7 @@
  {
   "zona": "belen",
   "titulo": "Los sabios y la estrella",
-  "fondo": "assets/mapa/zonas/09-belen.webp",
+  "fondo": "assets/mapa/zonas/12-belen.webp",
   "momentos": [
    {
     "quien": "sabio_oro",
@@ -1192,7 +1192,7 @@
  {
   "zona": "galilea",
   "titulo": "Jesús perdido en el templo",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "texto": "Cuando Jesús tenía doce años, fue con su familia a Jerusalén."
@@ -1219,7 +1219,7 @@
  {
   "zona": "galilea",
   "titulo": "La pesca milagrosa",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "quien": "pedro",
@@ -1249,7 +1249,7 @@
  {
   "zona": "galilea",
   "titulo": "Jesús calma la tormenta",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "texto": "Jesús y sus discípulos cruzaban el lago en una barca."
@@ -1277,7 +1277,7 @@
  {
   "zona": "galilea",
   "titulo": "Zaqueo en el árbol",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "quien": "zaqueo",
@@ -1307,7 +1307,7 @@
  {
   "zona": "galilea",
   "titulo": "Lázaro, ¡sal fuera!",
-  "fondo": "assets/mapa/zonas/10-galilea.webp",
+  "fondo": "assets/mapa/zonas/13-galilea.webp",
   "momentos": [
    {
     "quien": "marta",
@@ -1336,7 +1336,7 @@
  {
   "zona": "pascua",
   "titulo": "La última cena",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "texto": "Jesús se reunió con sus amigos para celebrar la Pascua."
@@ -1364,7 +1364,7 @@
  {
   "zona": "pascua",
   "titulo": "¡La tumba está vacía!",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "texto": "El domingo muy temprano, unas mujeres fueron a la tumba de Jesús."
@@ -1391,7 +1391,7 @@
  {
   "zona": "pascua",
   "titulo": "Tomás ve y cree",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "quien": "tomas",
@@ -1421,7 +1421,7 @@
  {
   "zona": "pascua",
   "titulo": "Pentecostés",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "texto": "Antes de subir al cielo, Jesús prometió enviar al Espíritu Santo."
@@ -1448,7 +1448,7 @@
  {
   "zona": "pascua",
   "titulo": "Saulo cambia de camino",
-  "fondo": "assets/mapa/zonas/11-pascua.webp",
+  "fondo": "assets/mapa/zonas/14-pascua.webp",
   "momentos": [
    {
     "texto": "Saulo perseguía a los que creían en Jesús."
@@ -1469,6 +1469,533 @@
    },
    {
     "texto": "Dios puede cambiar cualquier corazón."
+   }
+  ]
+ },
+ {
+  "zona": "jueces",
+  "titulo": "Débora, la jueza valiente",
+  "fondo": "assets/mapa/zonas/08-jueces.webp",
+  "momentos": [
+   {
+    "texto": "Después de Josué, el pueblo se olvidaba de Dios y pasaba tiempos difíciles."
+   },
+   {
+    "texto": "¡Hola! Soy Débora. Me sentaba bajo una palmera para ayudar a la gente con la sabiduría de Dios.",
+    "quien": "debora"
+   },
+   {
+    "texto": "Cuando llegaron los enemigos, le dije a Barac: «¡Vamos! Dios va delante de nosotros».",
+    "quien": "debora"
+   },
+   {
+    "texto": "Y Dios les dio la victoria. ¡Con Dios, una mujer valiente cambió la historia!"
+   }
+  ]
+ },
+ {
+  "zona": "jueces",
+  "titulo": "Gedeón y los 300",
+  "fondo": "assets/mapa/zonas/08-jueces.webp",
+  "momentos": [
+   {
+    "texto": "Un ángel encontró a Gedeón escondido, sacudiendo el trigo, y le dijo: «Dios está contigo, valiente»."
+   },
+   {
+    "texto": "Gedeón pidió una señal: el vellón amaneció mojado de rocío y el suelo seco. ¡Dios le respondió!"
+   },
+   {
+    "texto": "Dios le dijo que llevara solo 300 hombres, con trompetas, cántaros y antorchas."
+   },
+   {
+    "texto": "Tocaron las trompetas, rompieron los cántaros y los enemigos huyeron. ¡La victoria fue de Dios!"
+   }
+  ]
+ },
+ {
+  "zona": "jueces",
+  "titulo": "La fuerza de Sansón",
+  "fondo": "assets/mapa/zonas/08-jueces.webp",
+  "momentos": [
+   {
+    "texto": "Dios le dio a Sansón una fuerza enorme: ¡venció a un león con sus manos!",
+    "quien": "sanson"
+   },
+   {
+    "texto": "Pero Sansón no siempre obedeció y perdió su fuerza cuando le cortaron el cabello."
+   },
+   {
+    "texto": "Al final oró: «Señor, acuérdate de mí». Y Dios le dio fuerzas una vez más.",
+    "quien": "sanson"
+   },
+   {
+    "texto": "Sansón aprendió que su fuerza venía de Dios, no de él mismo."
+   }
+  ]
+ },
+ {
+  "zona": "jueces",
+  "titulo": "Rut, una amiga fiel",
+  "fondo": "assets/mapa/zonas/08-jueces.webp",
+  "momentos": [
+   {
+    "texto": "Noemí se quedó sola, y su nuera Rut no quiso dejarla."
+   },
+   {
+    "texto": "«A donde tú vayas, iré yo. Tu pueblo será mi pueblo y tu Dios será mi Dios».",
+    "quien": "rut"
+   },
+   {
+    "texto": "Rut juntaba espigas en el campo de Booz, y él la cuidó con bondad."
+   },
+   {
+    "texto": "Rut y Booz se casaron. ¡Su bisnieto fue el rey David!"
+   }
+  ]
+ },
+ {
+  "zona": "jueces",
+  "titulo": "Samuel escucha a Dios",
+  "fondo": "assets/mapa/zonas/08-jueces.webp",
+  "momentos": [
+   {
+    "texto": "Ana le pidió a Dios un hijo, y Dios le dio a Samuel."
+   },
+   {
+    "texto": "Samuel servía en el templo. Una noche oyó: «¡Samuel, Samuel!»",
+    "quien": "samuel_nino"
+   },
+   {
+    "texto": "Pensó que era Elí, pero era Dios. Entonces dijo: «Habla, que tu siervo escucha».",
+    "quien": "samuel_nino"
+   },
+   {
+    "texto": "Samuel creció escuchando a Dios toda su vida. ¡Dios también habla con los niños!"
+   }
+  ]
+ },
+ {
+  "zona": "elias",
+  "titulo": "Elías y los cuervos",
+  "fondo": "assets/mapa/zonas/10-elias.webp",
+  "momentos": [
+   {
+    "texto": "Hubo un tiempo sin lluvia. Dios mandó a Elías a esconderse junto a un arroyo.",
+    "quien": "elias"
+   },
+   {
+    "texto": "¡Cada mañana y cada tarde, unos cuervos le llevaban pan y carne!"
+   },
+   {
+    "texto": "Después, una viuda compartió con él lo poco que tenía."
+   },
+   {
+    "texto": "Dios hizo que su harina y su aceite no se acabaran. ¡Dios cuida a los que confían en él!"
+   }
+  ]
+ },
+ {
+  "zona": "elias",
+  "titulo": "Fuego en el monte Carmelo",
+  "fondo": "assets/mapa/zonas/10-elias.webp",
+  "momentos": [
+   {
+    "texto": "Muchos adoraban a Baal, un dios falso. Elías los desafió en el monte Carmelo.",
+    "quien": "elias"
+   },
+   {
+    "texto": "Los profetas de Baal gritaron todo el día, pero no pasó nada."
+   },
+   {
+    "texto": "Elías oró con calma y Dios mandó fuego del cielo que quemó todo el altar.",
+    "quien": "elias"
+   },
+   {
+    "texto": "El pueblo gritó: «¡El Señor es Dios!». Y después llovió sobre la tierra seca."
+   }
+  ]
+ },
+ {
+  "zona": "elias",
+  "titulo": "El carro de fuego",
+  "fondo": "assets/mapa/zonas/10-elias.webp",
+  "momentos": [
+   {
+    "texto": "Eliseo seguía a Elías a todas partes y no quería separarse de él."
+   },
+   {
+    "texto": "Elías golpeó el río Jordán con su manto y el agua se abrió para que cruzaran.",
+    "quien": "elias"
+   },
+   {
+    "texto": "De pronto apareció un carro de fuego, y Elías subió al cielo en un torbellino."
+   },
+   {
+    "texto": "Eliseo recogió el manto de Elías y siguió sirviendo a Dios con poder."
+   }
+  ]
+ },
+ {
+  "zona": "elias",
+  "titulo": "Naamán se sana",
+  "fondo": "assets/mapa/zonas/10-elias.webp",
+  "momentos": [
+   {
+    "texto": "Naamán era un general muy importante, pero estaba enfermo de lepra."
+   },
+   {
+    "texto": "Una niña que servía en su casa le contó del profeta Eliseo."
+   },
+   {
+    "texto": "Eliseo le dijo que se lavara siete veces en el río Jordán."
+   },
+   {
+    "texto": "Naamán obedeció y quedó sano. ¡Dios ama a todas las personas!"
+   }
+  ]
+ },
+ {
+  "zona": "profetas",
+  "titulo": "Jonás y el gran pez",
+  "fondo": "assets/mapa/zonas/11-profetas.webp",
+  "momentos": [
+   {
+    "texto": "Dios le pidió a Jonás que fuera a Nínive, pero él se subió a un barco para escapar.",
+    "quien": "jonas"
+   },
+   {
+    "texto": "Vino una gran tormenta, y un gran pez se tragó a Jonás."
+   },
+   {
+    "texto": "Dentro del pez, Jonás oró y Dios lo escuchó.",
+    "quien": "jonas"
+   },
+   {
+    "texto": "Jonás fue a Nínive, la gente se arrepintió y Dios los perdonó. ¡Dios es compasivo!"
+   }
+  ]
+ },
+ {
+  "zona": "profetas",
+  "titulo": "Tres amigos y el horno",
+  "fondo": "assets/mapa/zonas/11-profetas.webp",
+  "momentos": [
+   {
+    "texto": "El rey Nabucodonosor hizo una estatua de oro y mandó que todos la adoraran."
+   },
+   {
+    "texto": "Sadrac, Mesac y Abed-nego dijeron: «Solo adoramos a Dios»."
+   },
+   {
+    "texto": "Los echaron a un horno de fuego, ¡pero había alguien más caminando con ellos!"
+   },
+   {
+    "texto": "Salieron sin una sola quemadura. El rey reconoció que su Dios es grande."
+   }
+  ]
+ },
+ {
+  "zona": "profetas",
+  "titulo": "Daniel y los leones",
+  "fondo": "assets/mapa/zonas/11-profetas.webp",
+  "momentos": [
+   {
+    "texto": "Daniel oraba a Dios tres veces al día, aunque estaba prohibido.",
+    "quien": "daniel"
+   },
+   {
+    "texto": "Por eso lo echaron al foso de los leones."
+   },
+   {
+    "texto": "Dios mandó un ángel que cerró la boca de los leones.",
+    "quien": "daniel"
+   },
+   {
+    "texto": "A la mañana, Daniel estaba sano. ¡Dios cuida a quien confía en él!"
+   }
+  ]
+ },
+ {
+  "zona": "profetas",
+  "titulo": "Ester, la reina valiente",
+  "fondo": "assets/mapa/zonas/11-profetas.webp",
+  "momentos": [
+   {
+    "texto": "Ester era una joven judía que llegó a ser reina de Persia.",
+    "quien": "ester"
+   },
+   {
+    "texto": "Un hombre malo quería hacer daño a su pueblo."
+   },
+   {
+    "texto": "Mardoqueo le dijo: «¿Quién sabe si para esto llegaste a ser reina?»"
+   },
+   {
+    "texto": "Ester oró, habló con el rey y salvó a su pueblo. ¡Fue muy valiente!",
+    "quien": "ester"
+   }
+  ]
+ },
+ {
+  "zona": "profetas",
+  "titulo": "Nehemías y la muralla",
+  "fondo": "assets/mapa/zonas/11-profetas.webp",
+  "momentos": [
+   {
+    "texto": "La muralla de Jerusalén estaba rota y el pueblo estaba triste."
+   },
+   {
+    "texto": "Nehemías oró y le pidió ayuda al rey para reconstruirla.",
+    "quien": "nehemias"
+   },
+   {
+    "texto": "Todos trabajaron juntos, aunque algunos se burlaban."
+   },
+   {
+    "texto": "¡En solo 52 días terminaron la muralla! Juntos y con Dios, todo se puede.",
+    "quien": "nehemias"
+   }
+  ]
+ },
+ {
+  "zona": "iglesia",
+  "titulo": "Pentecostés",
+  "fondo": "assets/mapa/zonas/15-iglesia.webp",
+  "momentos": [
+   {
+    "texto": "Antes de subir al cielo, Jesús prometió enviar al Espíritu Santo."
+   },
+   {
+    "texto": "Los discípulos estaban juntos orando cuando se oyó un viento fuerte."
+   },
+   {
+    "texto": "¡Aparecieron como llamitas de fuego y empezaron a hablar en muchos idiomas!"
+   },
+   {
+    "texto": "Pedro habló de Jesús y ese día creyeron unas tres mil personas.",
+    "quien": "pedro"
+   }
+  ]
+ },
+ {
+  "zona": "iglesia",
+  "titulo": "El cojo que saltó",
+  "fondo": "assets/mapa/zonas/15-iglesia.webp",
+  "momentos": [
+   {
+    "texto": "Un hombre que no podía caminar pedía dinero en la puerta del templo."
+   },
+   {
+    "texto": "Pedro le dijo: «No tengo plata ni oro, pero lo que tengo te doy».",
+    "quien": "pedro"
+   },
+   {
+    "texto": "«En el nombre de Jesús, ¡levántate y anda!»",
+    "quien": "pedro"
+   },
+   {
+    "texto": "¡El hombre se levantó, caminó y saltó alabando a Dios!"
+   }
+  ]
+ },
+ {
+  "zona": "iglesia",
+  "titulo": "Felipe y el viajero",
+  "fondo": "assets/mapa/zonas/15-iglesia.webp",
+  "momentos": [
+   {
+    "texto": "Un ángel le dijo a Felipe que fuera a un camino del desierto."
+   },
+   {
+    "texto": "Allí iba un hombre de Etiopía leyendo el libro de Isaías en su carro."
+   },
+   {
+    "texto": "Felipe le explicó que esas palabras hablaban de Jesús."
+   },
+   {
+    "texto": "El viajero creyó y se bautizó en un poco de agua junto al camino. ¡Y siguió muy feliz!"
+   }
+  ]
+ },
+ {
+  "zona": "iglesia",
+  "titulo": "Pedro sale de la cárcel",
+  "fondo": "assets/mapa/zonas/15-iglesia.webp",
+  "momentos": [
+   {
+    "texto": "Pedro estaba en la cárcel, atado con cadenas y con soldados cuidándolo.",
+    "quien": "pedro"
+   },
+   {
+    "texto": "Mientras tanto, la iglesia oraba por él."
+   },
+   {
+    "texto": "Un ángel lo despertó: se cayeron las cadenas y las puertas se abrieron solas."
+   },
+   {
+    "texto": "Pedro fue a la casa donde oraban. ¡Dios había respondido sus oraciones!",
+    "quien": "pedro"
+   }
+  ]
+ },
+ {
+  "zona": "pablo",
+  "titulo": "Saulo ve la luz",
+  "fondo": "assets/mapa/zonas/16-pablo.webp",
+  "momentos": [
+   {
+    "texto": "Saulo perseguía a los que creían en Jesús."
+   },
+   {
+    "texto": "Camino a Damasco, una luz del cielo lo rodeó y oyó: «¿Por qué me persigues?»"
+   },
+   {
+    "texto": "Saulo quedó ciego tres días, hasta que Ananías oró por él."
+   },
+   {
+    "texto": "Volvió a ver y empezó a contarles a todos de Jesús. ¡Dios cambió su vida!",
+    "quien": "pablo"
+   }
+  ]
+ },
+ {
+  "zona": "pablo",
+  "titulo": "Cantos en la cárcel",
+  "fondo": "assets/mapa/zonas/16-pablo.webp",
+  "momentos": [
+   {
+    "texto": "Pablo y Silas fueron a la cárcel por hablar de Jesús.",
+    "quien": "pablo"
+   },
+   {
+    "texto": "A medianoche, en vez de quejarse, cantaban a Dios."
+   },
+   {
+    "texto": "Hubo un terremoto, se abrieron las puertas y se soltaron las cadenas."
+   },
+   {
+    "texto": "El carcelero preguntó cómo ser salvo, y creyó en Jesús con toda su familia."
+   }
+  ]
+ },
+ {
+  "zona": "pablo",
+  "titulo": "El naufragio",
+  "fondo": "assets/mapa/zonas/16-pablo.webp",
+  "momentos": [
+   {
+    "texto": "Pablo viajaba en barco hacia Roma cuando vino una tormenta enorme.",
+    "quien": "pablo"
+   },
+   {
+    "texto": "Les dijo a todos: «¡Ánimo! Dios me prometió que nadie se perderá»."
+   },
+   {
+    "texto": "El barco se rompió, pero todos llegaron nadando a la isla de Malta."
+   },
+   {
+    "texto": "Allí Pablo ayudó y sanó a muchos. ¡Dios cuidó a todos!"
+   }
+  ]
+ },
+ {
+  "zona": "pablo",
+  "titulo": "Cartas desde Roma",
+  "fondo": "assets/mapa/zonas/16-pablo.webp",
+  "momentos": [
+   {
+    "texto": "En Roma, Pablo vivió en una casa vigilado por un soldado.",
+    "quien": "pablo"
+   },
+   {
+    "texto": "Igual seguía hablando de Jesús a todos los que lo visitaban."
+   },
+   {
+    "texto": "Escribió cartas para animar a las iglesias: a los filipenses, a los efesios y a muchos más."
+   },
+   {
+    "texto": "¡Esas cartas están en la Biblia y hoy también nos animan a nosotros!"
+   }
+  ]
+ },
+ {
+  "zona": "apocalipsis",
+  "titulo": "El amor es lo más grande",
+  "fondo": "assets/mapa/zonas/17-apocalipsis.webp",
+  "momentos": [
+   {
+    "texto": "Pablo escribió una carta a la iglesia de Corinto.",
+    "quien": "pablo"
+   },
+   {
+    "texto": "Les dijo: «El amor es paciente, el amor es bondadoso»."
+   },
+   {
+    "texto": "«Ahora permanecen la fe, la esperanza y el amor, pero el mayor es el amor»."
+   },
+   {
+    "texto": "¡Amar como Jesús es lo más importante!"
+   }
+  ]
+ },
+ {
+  "zona": "apocalipsis",
+  "titulo": "La armadura de Dios",
+  "fondo": "assets/mapa/zonas/17-apocalipsis.webp",
+  "momentos": [
+   {
+    "texto": "Pablo nos enseña a vestirnos con la armadura de Dios.",
+    "quien": "pablo"
+   },
+   {
+    "texto": "El cinturón de la verdad, la coraza de la justicia y el calzado de la paz."
+   },
+   {
+    "texto": "El escudo de la fe, el casco de la salvación y la espada, que es la Palabra de Dios."
+   },
+   {
+    "texto": "¡Con la armadura de Dios estamos listos para cada día!"
+   }
+  ]
+ },
+ {
+  "zona": "apocalipsis",
+  "titulo": "Juan en Patmos",
+  "fondo": "assets/mapa/zonas/17-apocalipsis.webp",
+  "momentos": [
+   {
+    "texto": "Juan, el amigo de Jesús, estaba en la isla de Patmos.",
+    "quien": "juan"
+   },
+   {
+    "texto": "Un día vio a Jesús lleno de luz, en medio de siete lámparas de oro."
+   },
+   {
+    "texto": "Jesús le dijo: «No tengas miedo. Yo estoy vivo para siempre»."
+   },
+   {
+    "texto": "Juan escribió todo lo que vio para animar a las iglesias.",
+    "quien": "juan"
+   }
+  ]
+ },
+ {
+  "zona": "apocalipsis",
+  "titulo": "Todo nuevo",
+  "fondo": "assets/mapa/zonas/17-apocalipsis.webp",
+  "momentos": [
+   {
+    "texto": "Juan vio un cielo nuevo y una tierra nueva.",
+    "quien": "juan"
+   },
+   {
+    "texto": "Una ciudad brillante, con puertas de perla y un río de agua de vida."
+   },
+   {
+    "texto": "A la orilla estaba el árbol de la vida."
+   },
+   {
+    "texto": "Allí Dios secará toda lágrima: no habrá más tristeza ni dolor. ¡Jesús hace nuevas todas las cosas!"
    }
   ]
  }

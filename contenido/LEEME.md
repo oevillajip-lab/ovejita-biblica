@@ -18,12 +18,14 @@ está libre o bloqueado:
 |---|---|
 | `accesorios/cabeza/` | Libre: todos lo tienen ya. |
 | `accesorios/cabeza/bloqueados/zona-3/` | Se gana al completar la zona 3 (Abraham). |
-| `accesorios/cabeza/bloqueados/` | Se gana al terminar el mapa (zona 11). |
+| `accesorios/cabeza/bloqueados/` | Se gana al terminar el mapa (la última zona). |
 
 Lo mismo para `ojos`, `cuello`, `cuerpo`, `espalda` y `mano`. Las carpetas
 `zona-N` se crean al subir (escribí `bloqueados/zona-5/gorro.png` como nombre).
 Zonas: 1 Edén, 2 Diluvio, 3 Abraham, 4 Egipto, 5 Sinaí, 6 Desierto,
-7 Jericó, 8 David, 9 Belén, 10 Galilea, 11 Pascua.
+7 Jericó, 8 Jueces y Rut, 9 David, 10 Elías y Eliseo, 11 Profetas,
+12 Belén, 13 Galilea, 14 Pascua, 15 Iglesia primitiva, 16 Pablo,
+17 Cartas y Apocalipsis.
 
 Para pasar un accesorio de bloqueado a libre (o al revés), movelo de carpeta.
 Si borrás la imagen, el accesorio desaparece del juego y de todas las listas.

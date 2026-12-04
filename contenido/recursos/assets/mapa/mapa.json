@@ -1640,10 +1640,237 @@
    ]
   },
   {
+   "id": "jueces",
+   "nombre": "Jueces y Rut",
+   "referencia": "Jueces 4 - 1 Samuel 3",
+   "imagen": "assets/mapa/zonas/08-jueces.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Débora bajo la palmera",
+     "libro": "JDG",
+     "capitulo": 4,
+     "x": 0.833,
+     "y": 0.88,
+     "resumen": "Débora escuchaba a Dios y ayudaba a su pueblo sentada bajo una palmera. ¡Era valiente y sabia!",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca el árbol donde se sentaba Débora",
+      "correctos": [
+       "objetos/palmera"
+      ],
+      "otros": [
+       "objetos/arca",
+       "objetos/pozo",
+       "objetos/tablas",
+       "objetos/arpa"
+      ]
+     }
+    },
+    {
+     "titulo": "Gedeón y el vellón",
+     "libro": "JDG",
+     "capitulo": 6,
+     "x": 0.179,
+     "y": 0.74,
+     "resumen": "Gedeón le pidió una señal a Dios: el vellón de lana amaneció mojado con rocío y el suelo seco.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las gotitas de rocío!",
+      "buenos": [
+       "premios/gota"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#3B5B8C"
+     }
+    },
+    {
+     "titulo": "Trompetas y antorchas",
+     "libro": "JDG",
+     "capitulo": 7,
+     "x": 0.868,
+     "y": 0.6,
+     "resumen": "Con solo 300 hombres, trompetas, cántaros y antorchas, Gedeón ganó porque Dios estaba con él.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que tocaron los hombres de Gedeón",
+      "correctos": [
+       "objetos/trompeta"
+      ],
+      "otros": [
+       "objetos/arpa",
+       "objetos/honda",
+       "objetos/tunica",
+       "objetos/tablas"
+      ]
+     }
+    },
+    {
+     "titulo": "La fuerza de Sansón",
+     "libro": "JDG",
+     "capitulo": 16,
+     "x": 0.651,
+     "y": 0.46,
+     "resumen": "Dios le dio a Sansón una fuerza enorme. Al final, pidió ayuda a Dios y empujó las columnas del templo.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre fuerte como Sansón!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Rut en el campo",
+     "libro": "RUT",
+     "capitulo": 2,
+     "x": 0.421,
+     "y": 0.32,
+     "resumen": "Rut no dejó sola a Noemí. Juntaba espigas en el campo de Booz, que la cuidó con cariño.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta espigas como Rut!",
+      "buenos": [
+       "premios/espigas"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#C9A227"
+     }
+    },
+    {
+     "titulo": "Samuel escucha a Dios",
+     "libro": "1SA",
+     "capitulo": 3,
+     "x": 0.618,
+     "y": 0.19,
+     "resumen": "De noche, el niño Samuel oyó que Dios lo llamaba y respondió: «Habla, que tu siervo escucha».",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las estrellitas de la noche!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2C3E7A"
+     }
+    }
+   ],
+   "general": {
+    "mapa": "canaan",
+    "x": 0.49,
+    "y": 0.35,
+    "etiqueta": "Jueces y Rut",
+    "lado": "right"
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Dónde se sentaba Débora a juzgar al pueblo?",
+     "opciones": [
+      "Bajo una palmera",
+      "En un palacio",
+      "Junto a un pozo",
+      "En una cueva"
+     ],
+     "correcta": 0,
+     "cita": "Jueces 4:5"
+    },
+    {
+     "pregunta": "¿Qué señal pidió Gedeón a Dios?",
+     "opciones": [
+      "Un arcoíris",
+      "Un vellón mojado con rocío",
+      "Fuego del cielo",
+      "Una estrella"
+     ],
+     "correcta": 1,
+     "cita": "Jueces 6:37"
+    },
+    {
+     "pregunta": "¿Cuántos hombres quedaron con Gedeón?",
+     "opciones": [
+      "300",
+      "3.000",
+      "30",
+      "12"
+     ],
+     "correcta": 0,
+     "cita": "Jueces 7:7"
+    },
+    {
+     "pregunta": "¿De dónde venía la fuerza de Sansón?",
+     "opciones": [
+      "De comer mucho",
+      "De Dios",
+      "De su espada",
+      "De un amuleto"
+     ],
+     "correcta": 1,
+     "cita": "Jueces 16:28"
+    },
+    {
+     "pregunta": "¿Qué juntaba Rut en el campo de Booz?",
+     "opciones": [
+      "Flores",
+      "Piedras",
+      "Espigas",
+      "Uvas"
+     ],
+     "correcta": 2,
+     "cita": "Rut 2:2"
+    },
+    {
+     "pregunta": "¿Qué respondió Samuel cuando Dios lo llamó?",
+     "opciones": [
+      "«¿Quién anda ahí?»",
+      "«Habla, que tu siervo escucha»",
+      "«Mañana te escucho»",
+      "«Estoy dormido»"
+     ],
+     "correcta": 1,
+     "cita": "1 Samuel 3:10"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Débora",
+     "b": "La palmera"
+    },
+    {
+     "a": "Gedeón",
+     "b": "El vellón"
+    },
+    {
+     "a": "Sansón",
+     "b": "Su gran fuerza"
+    },
+    {
+     "a": "Rut",
+     "b": "Las espigas"
+    },
+    {
+     "a": "Samuel",
+     "b": "Escuchó a Dios"
+    }
+   ]
+  },
+  {
    "id": "david",
    "nombre": "David y Jerusalén",
    "referencia": "1 Samuel 16 - 1 Reyes 8",
-   "imagen": "assets/mapa/zonas/08-david.webp",
+   "imagen": "assets/mapa/zonas/09-david.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -1854,10 +2081,467 @@
    ]
   },
   {
+   "id": "elias",
+   "nombre": "Elías y Eliseo",
+   "referencia": "1 Reyes 17 - 2 Reyes 2",
+   "imagen": "assets/mapa/zonas/10-elias.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Los cuervos alimentan a Elías",
+     "libro": "1KI",
+     "capitulo": 17,
+     "x": 0.5,
+     "y": 0.84,
+     "resumen": "Junto al arroyo, Dios mandó cuervos que le llevaban pan y carne a Elías cada mañana y cada tarde.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa el pan que traen los cuervos!",
+      "buenos": [
+       "comida/pan"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#5A7D4F"
+     }
+    },
+    {
+     "titulo": "La harina y el aceite",
+     "libro": "1KI",
+     "capitulo": 17,
+     "x": 0.4,
+     "y": 0.7,
+     "resumen": "La viuda compartió su poquito de comida con Elías, y Dios hizo que la harina y el aceite no se acabaran.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la comida que nunca se acabó",
+      "correctos": [
+       "comida/pan",
+       "comida/cantaro"
+      ],
+      "otros": [
+       "comida/manzana",
+       "comida/uvas",
+       "comida/higo",
+       "comida/granada"
+      ]
+     }
+    },
+    {
+     "titulo": "Fuego del cielo",
+     "libro": "1KI",
+     "capitulo": 18,
+     "x": 0.476,
+     "y": 0.6,
+     "resumen": "En el monte Carmelo, Elías oró y Dios mandó fuego del cielo. Todos supieron que Dios es el Dios verdadero.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las chispas del fuego de Dios!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#7A2E1F"
+     }
+    },
+    {
+     "titulo": "Una nube trae lluvia",
+     "libro": "1KI",
+     "capitulo": 18,
+     "x": 0.563,
+     "y": 0.46,
+     "resumen": "Después de mucho tiempo sin lluvia, una nubecita del tamaño de una mano trajo una lluvia muy grande.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las gotas de lluvia!",
+      "buenos": [
+       "premios/gota"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#4A6FA5"
+     }
+    },
+    {
+     "titulo": "El manto abre el río",
+     "libro": "2KI",
+     "capitulo": 2,
+     "x": 0.45,
+     "y": 0.27,
+     "resumen": "Elías golpeó el río Jordán con su manto y el agua se abrió. ¡Cruzaron por lo seco con Eliseo!",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre por el camino seco!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "El carro de fuego",
+     "libro": "2KI",
+     "capitulo": 2,
+     "x": 0.43,
+     "y": 0.17,
+     "resumen": "Un carro de fuego con caballos de fuego apareció y Elías subió al cielo en un torbellino.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las estrellas del torbellino!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#C46A1B"
+     }
+    }
+   ],
+   "general": {
+    "mapa": "canaan",
+    "x": 0.33,
+    "y": 0.22,
+    "etiqueta": "Monte Carmelo",
+    "lado": "left"
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué animales le llevaban comida a Elías?",
+     "opciones": [
+      "Palomas",
+      "Cuervos",
+      "Águilas",
+      "Gorriones"
+     ],
+     "correcta": 1,
+     "cita": "1 Reyes 17:6"
+    },
+    {
+     "pregunta": "¿Qué no se le acabó a la viuda?",
+     "opciones": [
+      "El agua y la sal",
+      "La harina y el aceite",
+      "El pan y el pescado",
+      "La leche y la miel"
+     ],
+     "correcta": 1,
+     "cita": "1 Reyes 17:16"
+    },
+    {
+     "pregunta": "¿En qué monte cayó fuego del cielo?",
+     "opciones": [
+      "Sinaí",
+      "Carmelo",
+      "Sion",
+      "Ararat"
+     ],
+     "correcta": 1,
+     "cita": "1 Reyes 18:38"
+    },
+    {
+     "pregunta": "¿Qué tamaño tenía la nube que trajo la lluvia?",
+     "opciones": [
+      "Como una montaña",
+      "Como la mano de un hombre",
+      "Como un barco",
+      "Como un árbol"
+     ],
+     "correcta": 1,
+     "cita": "1 Reyes 18:44"
+    },
+    {
+     "pregunta": "¿Con qué golpeó Elías el río Jordán?",
+     "opciones": [
+      "Con su vara",
+      "Con su manto",
+      "Con una piedra",
+      "Con su mano"
+     ],
+     "correcta": 1,
+     "cita": "2 Reyes 2:8"
+    },
+    {
+     "pregunta": "¿Cómo subió Elías al cielo?",
+     "opciones": [
+      "En una escalera",
+      "En un torbellino con un carro de fuego",
+      "En una nube blanca",
+      "Volando con alas"
+     ],
+     "correcta": 1,
+     "cita": "2 Reyes 2:11"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Los cuervos",
+     "b": "Pan y carne"
+    },
+    {
+     "a": "La viuda",
+     "b": "Harina y aceite"
+    },
+    {
+     "a": "El Carmelo",
+     "b": "Fuego del cielo"
+    },
+    {
+     "a": "El Jordán",
+     "b": "El manto"
+    },
+    {
+     "a": "Eliseo",
+     "b": "Siguió a Elías"
+    }
+   ]
+  },
+  {
+   "id": "profetas",
+   "nombre": "Profetas y exilio",
+   "referencia": "Jonás, Daniel, Ester y Nehemías",
+   "imagen": "assets/mapa/zonas/11-profetas.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Jonás y el gran pez",
+     "libro": "JON",
+     "capitulo": 1,
+     "x": 0.3,
+     "y": 0.835,
+     "resumen": "Jonás no quiso ir a Nínive y se fue en barco. Un gran pez se lo tragó y allí oró a Dios.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa los pececitos!",
+      "buenos": [
+       "mar/pez-azul",
+       "mar/pez-amarillo"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2E6A9E"
+     }
+    },
+    {
+     "titulo": "Nínive escucha",
+     "libro": "JON",
+     "capitulo": 3,
+     "x": 0.875,
+     "y": 0.74,
+     "resumen": "Jonás llevó el mensaje de Dios a Nínive. La gente se arrepintió y Dios tuvo compasión.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca la planta que le dio sombra a Jonás",
+      "correctos": [
+       "comida/brote"
+      ],
+      "otros": [
+       "comida/manzana",
+       "comida/pan",
+       "comida/uvas",
+       "comida/mana"
+      ]
+     }
+    },
+    {
+     "titulo": "Tres amigos en el horno",
+     "libro": "DAN",
+     "capitulo": 3,
+     "x": 0.27,
+     "y": 0.6,
+     "resumen": "Sadrac, Mesac y Abed-nego no adoraron una estatua. En el horno de fuego, Dios los cuidó y no se quemaron.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las chispas sin miedo!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#8A3B12"
+     }
+    },
+    {
+     "titulo": "Daniel y los leones",
+     "libro": "DAN",
+     "capitulo": 6,
+     "x": 0.825,
+     "y": 0.46,
+     "resumen": "Daniel oraba siempre a Dios. Lo echaron al foso de los leones, pero Dios cerró la boca de los leones.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca los animales del foso de Daniel",
+      "correctos": [
+       "animales/leon",
+       "animales/leona"
+      ],
+      "otros": [
+       "animales/oveja",
+       "animales/vaca",
+       "animales/conejo",
+       "animales/tortuga"
+      ]
+     }
+    },
+    {
+     "titulo": "La reina Ester",
+     "libro": "EST",
+     "capitulo": 4,
+     "x": 0.562,
+     "y": 0.32,
+     "resumen": "Ester fue valiente: habló con el rey para salvar a su pueblo. «¿Quién sabe si para esto llegaste a reina?»",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre al palacio como Ester!",
+      "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Nehemías y la muralla",
+     "libro": "NEH",
+     "capitulo": 6,
+     "x": 0.467,
+     "y": 0.19,
+     "resumen": "Nehemías y el pueblo trabajaron juntos y reconstruyeron la muralla de Jerusalén en 52 días.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que usaron para levantar la muralla",
+      "correctos": [
+       "obstaculos/ladrillos"
+      ],
+      "otros": [
+       "comida/pan",
+       "animales/oveja",
+       "objetos/arpa",
+       "mar/concha"
+      ]
+     }
+    }
+   ],
+   "general": {
+    "mapa": "general",
+    "x": 0.8,
+    "y": 0.27,
+    "etiqueta": "Babilonia y Persia",
+    "lado": "left"
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Qué animal se tragó a Jonás?",
+     "opciones": [
+      "Un tiburón",
+      "Un gran pez",
+      "Un cocodrilo",
+      "Un pulpo"
+     ],
+     "correcta": 1,
+     "cita": "Jonás 1:17"
+    },
+    {
+     "pregunta": "¿A qué ciudad envió Dios a Jonás?",
+     "opciones": [
+      "Babilonia",
+      "Nínive",
+      "Roma",
+      "Jericó"
+     ],
+     "correcta": 1,
+     "cita": "Jonás 1:2"
+    },
+    {
+     "pregunta": "¿Cuántos amigos echaron al horno de fuego?",
+     "opciones": [
+      "Dos",
+      "Tres",
+      "Cuatro",
+      "Siete"
+     ],
+     "correcta": 1,
+     "cita": "Daniel 3:23"
+    },
+    {
+     "pregunta": "¿Por qué echaron a Daniel al foso de los leones?",
+     "opciones": [
+      "Por robar",
+      "Por orar a Dios",
+      "Por mentir",
+      "Por escaparse"
+     ],
+     "correcta": 1,
+     "cita": "Daniel 6:10"
+    },
+    {
+     "pregunta": "¿Quién fue la reina valiente que salvó a su pueblo?",
+     "opciones": [
+      "Rut",
+      "Ester",
+      "Débora",
+      "Sara"
+     ],
+     "correcta": 1,
+     "cita": "Ester 4:16"
+    },
+    {
+     "pregunta": "¿Qué reconstruyó Nehemías?",
+     "opciones": [
+      "El templo",
+      "La muralla de Jerusalén",
+      "Un palacio",
+      "Un barco"
+     ],
+     "correcta": 1,
+     "cita": "Nehemías 6:15"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Jonás",
+     "b": "El gran pez"
+    },
+    {
+     "a": "Nínive",
+     "b": "Se arrepintió"
+    },
+    {
+     "a": "Daniel",
+     "b": "Los leones"
+    },
+    {
+     "a": "Ester",
+     "b": "Reina valiente"
+    },
+    {
+     "a": "Nehemías",
+     "b": "La muralla"
+    }
+   ]
+  },
+  {
    "id": "belen",
    "nombre": "Belén",
    "referencia": "Lucas 1-2, Mateo 2",
-   "imagen": "assets/mapa/zonas/09-belen.webp",
+   "imagen": "assets/mapa/zonas/12-belen.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -2069,7 +2753,7 @@
    "id": "galilea",
    "nombre": "Galilea",
    "referencia": "Mateo 4-14, Lucas 5",
-   "imagen": "assets/mapa/zonas/10-galilea.webp",
+   "imagen": "assets/mapa/zonas/13-galilea.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -2303,7 +2987,7 @@
    "id": "pascua",
    "nombre": "Jerusalén y la Pascua",
    "referencia": "Lucas 19-24",
-   "imagen": "assets/mapa/zonas/11-pascua.webp",
+   "imagen": "assets/mapa/zonas/14-pascua.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -2506,10 +3190,239 @@
    ]
   },
   {
+   "id": "iglesia",
+   "nombre": "La Iglesia primitiva",
+   "referencia": "Hechos 1-12",
+   "imagen": "assets/mapa/zonas/15-iglesia.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Jesús sube al cielo",
+     "libro": "ACT",
+     "capitulo": 1,
+     "x": 0.822,
+     "y": 0.88,
+     "resumen": "Jesús subió al cielo en una nube y prometió enviar al Espíritu Santo a sus amigos.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa los rayos de luz!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#6FA8DC"
+     }
+    },
+    {
+     "titulo": "Pentecostés",
+     "libro": "ACT",
+     "capitulo": 2,
+     "x": 0.203,
+     "y": 0.74,
+     "resumen": "Como lenguas de fuego, el Espíritu Santo llenó a los discípulos y hablaron de Jesús en muchos idiomas.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las llamitas!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#C0612B"
+     }
+    },
+    {
+     "titulo": "El cojo camina",
+     "libro": "ACT",
+     "capitulo": 3,
+     "x": 0.744,
+     "y": 0.6,
+     "resumen": "En la puerta del templo, Pedro le dijo a un cojo: «En el nombre de Jesús, levántate y anda». ¡Y saltó de alegría!",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre y salta de alegría!",
+      "fondo": "assets/juegos/fondos/carrera-eden.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Felipe y el etíope",
+     "libro": "ACT",
+     "capitulo": 8,
+     "x": 0.339,
+     "y": 0.46,
+     "resumen": "Felipe le explicó a un viajero de Etiopía las buenas noticias de Jesús, y se bautizó junto al agua.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que necesitaban para bautizarse",
+      "correctos": [
+       "comida/cantaro"
+      ],
+      "otros": [
+       "comida/pan",
+       "comida/uvas",
+       "objetos/honda",
+       "objetos/arpa"
+      ]
+     }
+    },
+    {
+     "titulo": "La sábana del cielo",
+     "libro": "ACT",
+     "capitulo": 10,
+     "x": 0.636,
+     "y": 0.32,
+     "resumen": "Dios le mostró a Pedro una sábana con animales y le enseñó que su amor es para todas las personas.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca los animales de la sábana",
+      "correctos": [
+       "animales/oveja",
+       "animales/vaca",
+       "animales/conejo"
+      ],
+      "otros": [
+       "mar/pez-azul",
+       "mar/concha",
+       "mar/cangrejo",
+       "comida/pan"
+      ]
+     }
+    },
+    {
+     "titulo": "Pedro sale de la cárcel",
+     "libro": "ACT",
+     "capitulo": 12,
+     "x": 0.629,
+     "y": 0.19,
+     "resumen": "La iglesia oraba por Pedro. Un ángel lo despertó, se cayeron las cadenas y la puerta se abrió sola.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa la luz del ángel!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#3B3355"
+     }
+    }
+   ],
+   "general": {
+    "mapa": "canaan",
+    "x": 0.47,
+    "y": 0.5,
+    "etiqueta": "Pentecostés",
+    "lado": "right"
+   },
+   "preguntas": [
+    {
+     "pregunta": "¿Cómo subió Jesús al cielo?",
+     "opciones": [
+      "En un carro de fuego",
+      "En una nube",
+      "Por una escalera",
+      "En un barco"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 1:9"
+    },
+    {
+     "pregunta": "¿Cómo se vio el Espíritu Santo en Pentecostés?",
+     "opciones": [
+      "Como una paloma",
+      "Como lenguas de fuego",
+      "Como un arcoíris",
+      "Como una estrella"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 2:3"
+    },
+    {
+     "pregunta": "¿Qué le pasó al cojo de la puerta del templo?",
+     "opciones": [
+      "Se fue triste",
+      "Caminó y saltó",
+      "Pidió dinero",
+      "Se durmió"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 3:8"
+    },
+    {
+     "pregunta": "¿De qué país era el viajero que se bautizó con Felipe?",
+     "opciones": [
+      "Egipto",
+      "Etiopía",
+      "Grecia",
+      "Roma"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 8:27"
+    },
+    {
+     "pregunta": "¿Qué vio Pedro bajar del cielo?",
+     "opciones": [
+      "Una sábana con animales",
+      "Una escalera",
+      "Una lluvia de pan",
+      "Un ángel con espada"
+     ],
+     "correcta": 0,
+     "cita": "Hechos 10:11"
+    },
+    {
+     "pregunta": "¿Quién sacó a Pedro de la cárcel?",
+     "opciones": [
+      "Un soldado",
+      "Un ángel",
+      "Su familia",
+      "Pablo"
+     ],
+     "correcta": 1,
+     "cita": "Hechos 12:7"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Pentecostés",
+     "b": "Lenguas de fuego"
+    },
+    {
+     "a": "Pedro",
+     "b": "El cojo camina"
+    },
+    {
+     "a": "Felipe",
+     "b": "El etíope"
+    },
+    {
+     "a": "La sábana",
+     "b": "Amor para todos"
+    },
+    {
+     "a": "La cárcel",
+     "b": "Un ángel abre"
+    }
+   ]
+  },
+  {
    "id": "pablo",
    "nombre": "Los viajes de Pablo",
    "referencia": "Hechos 13-28",
-   "imagen": "assets/mapa/zonas/12-pablo.webp",
+   "imagen": "assets/mapa/zonas/16-pablo.webp",
    "ancho": 1438,
    "alto": 2576,
    "paradas": [
@@ -2733,6 +3646,236 @@
      "b": "Cartas a las iglesias"
     }
    ]
+  },
+  {
+   "id": "apocalipsis",
+   "nombre": "Las cartas y el Apocalipsis",
+   "referencia": "Cartas y Apocalipsis",
+   "imagen": "assets/mapa/zonas/17-apocalipsis.webp",
+   "ancho": 1438,
+   "alto": 2576,
+   "paradas": [
+    {
+     "titulo": "Cartas a las iglesias",
+     "libro": "1CO",
+     "capitulo": 13,
+     "x": 0.478,
+     "y": 0.88,
+     "resumen": "Pablo, Pedro, Juan y otros escribieron cartas. Una dice: «El amor es paciente, el amor es bondadoso».",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que se usaba para escribir cartas",
+      "correctos": [
+       "objetos/tablas"
+      ],
+      "otros": [
+       "objetos/trompeta",
+       "objetos/honda",
+       "objetos/arca",
+       "objetos/pozo"
+      ]
+     }
+    },
+    {
+     "titulo": "El fruto del Espíritu",
+     "libro": "GAL",
+     "capitulo": 5,
+     "x": 0.797,
+     "y": 0.74,
+     "resumen": "El fruto del Espíritu es amor, gozo, paz, paciencia, bondad, fe, mansedumbre y dominio propio.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Junta los frutos del Espíritu!",
+      "buenos": [
+       "comida/manzana",
+       "comida/uvas",
+       "comida/granada"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#4F8A3B"
+     }
+    },
+    {
+     "titulo": "La armadura de Dios",
+     "libro": "EPH",
+     "capitulo": 6,
+     "x": 0.381,
+     "y": 0.6,
+     "resumen": "Pablo nos enseña a vestirnos con la armadura de Dios: la verdad, la fe, la paz y la Palabra de Dios.",
+     "ninos": {
+      "tipo": "carrera",
+      "pedido": "¡Corre con la armadura de Dios!",
+      "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+      "obstaculos": [
+       "obstaculos/piedra",
+       "obstaculos/tronco"
+      ],
+      "premios": [
+       "premios/espigas",
+       "premios/moneda"
+      ]
+     }
+    },
+    {
+     "titulo": "Juan en la isla de Patmos",
+     "libro": "REV",
+     "capitulo": 1,
+     "x": 0.766,
+     "y": 0.46,
+     "resumen": "En la isla de Patmos, Juan vio a Jesús lleno de luz y escribió todo lo que Dios le mostró.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa la luz de Jesús!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#2E6A9E"
+     }
+    },
+    {
+     "titulo": "Siete lámparas de oro",
+     "libro": "REV",
+     "capitulo": 1,
+     "x": 0.236,
+     "y": 0.32,
+     "resumen": "Juan vio siete lámparas de oro: eran las iglesias, que brillan con la luz de Jesús.",
+     "ninos": {
+      "tipo": "elegir",
+      "pedido": "Toca lo que da luz",
+      "correctos": [
+       "premios/estrella",
+       "objetos/estrella-belen"
+      ],
+      "otros": [
+       "comida/pan",
+       "animales/oveja",
+       "objetos/arpa",
+       "mar/concha"
+      ]
+     }
+    },
+    {
+     "titulo": "La ciudad celestial",
+     "libro": "REV",
+     "capitulo": 21,
+     "x": 0.512,
+     "y": 0.19,
+     "resumen": "Dios hará todo nuevo: una ciudad brillante, sin lágrimas ni dolor, con el río y el árbol de la vida.",
+     "ninos": {
+      "tipo": "atrapar",
+      "pedido": "¡Atrapa las piedras preciosas!",
+      "buenos": [
+       "premios/estrella"
+      ],
+      "malos": [
+       "obstaculos/piedra"
+      ],
+      "fondo": "#C9A227"
+     }
+    }
+   ],
+   "general": {
+    "mapa": "general",
+    "x": 0.25,
+    "y": 0.15,
+    "etiqueta": "Patmos",
+    "lado": "right"
+   },
+   "preguntas": [
+    {
+     "pregunta": "Completa: «El amor es paciente, el amor es…»",
+     "opciones": [
+      "rápido",
+      "bondadoso",
+      "callado",
+      "fuerte"
+     ],
+     "correcta": 1,
+     "cita": "1 Corintios 13:4"
+    },
+    {
+     "pregunta": "¿Cuál de estos es fruto del Espíritu?",
+     "opciones": [
+      "El enojo",
+      "La paz",
+      "El orgullo",
+      "La pereza"
+     ],
+     "correcta": 1,
+     "cita": "Gálatas 5:22"
+    },
+    {
+     "pregunta": "¿Qué representa la espada en la armadura de Dios?",
+     "opciones": [
+      "La fuerza",
+      "La Palabra de Dios",
+      "El enojo",
+      "La riqueza"
+     ],
+     "correcta": 1,
+     "cita": "Efesios 6:17"
+    },
+    {
+     "pregunta": "¿En qué isla estaba Juan cuando escribió el Apocalipsis?",
+     "opciones": [
+      "Malta",
+      "Patmos",
+      "Chipre",
+      "Creta"
+     ],
+     "correcta": 1,
+     "cita": "Apocalipsis 1:9"
+    },
+    {
+     "pregunta": "¿Qué eran las siete lámparas de oro?",
+     "opciones": [
+      "Siete reyes",
+      "Las siete iglesias",
+      "Siete ángeles",
+      "Siete estrellas"
+     ],
+     "correcta": 1,
+     "cita": "Apocalipsis 1:20"
+    },
+    {
+     "pregunta": "¿Qué habrá en la ciudad celestial?",
+     "opciones": [
+      "Lágrimas",
+      "El río y el árbol de la vida",
+      "Noche",
+      "Tristeza"
+     ],
+     "correcta": 1,
+     "cita": "Apocalipsis 22:1-2"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Las cartas",
+     "b": "El amor es paciente"
+    },
+    {
+     "a": "El fruto",
+     "b": "Amor, gozo y paz"
+    },
+    {
+     "a": "La armadura",
+     "b": "La Palabra de Dios"
+    },
+    {
+     "a": "Patmos",
+     "b": "Juan escribe"
+    },
+    {
+     "a": "La ciudad",
+     "b": "El árbol de la vida"
+    }
+   ]
   }
  ],
  "mapas": {
@@ -2750,10 +3893,13 @@
      "abre": "canaan",
      "zonas": [
       "jerico",
+      "jueces",
       "david",
+      "elias",
       "belen",
       "galilea",
-      "pascua"
+      "pascua",
+      "iglesia"
      ]
     }
    ],
