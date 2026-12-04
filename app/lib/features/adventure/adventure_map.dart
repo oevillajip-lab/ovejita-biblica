@@ -210,6 +210,38 @@ class MapLabel {
 }
 
 /// Mapa general: la imagen sin textos y los rótulos que se dibujan encima.
+/// Un lugar de la Biblia marcado en el mapa (no es una zona del viaje): se
+/// ve su nombre siempre y, cuando se completa la zona que lo cuenta, al
+/// tocarlo dice qué pasó ahí. Viene de mapa.json ("lugares").
+class MapLugar {
+  const MapLugar({
+    required this.nombre,
+    required this.x,
+    required this.y,
+    this.zona,
+    this.texto = '',
+    this.cita = '',
+  });
+
+  final String nombre;
+  final double x;
+  final double y;
+
+  /// Id de la zona que hay que completar para descubrirlo (null: abierto).
+  final String? zona;
+  final String texto;
+  final String cita;
+
+  factory MapLugar.fromJson(Map<String, dynamic> j) => MapLugar(
+    nombre: (j['nombre'] as String?) ?? '',
+    x: (j['x'] as num).toDouble(),
+    y: (j['y'] as num).toDouble(),
+    zona: j['zona'] as String?,
+    texto: (j['texto'] as String?) ?? '',
+    cita: (j['cita'] as String?) ?? '',
+  );
+}
+
 class MapOverview {
   const MapOverview({
     required this.image,
@@ -218,7 +250,11 @@ class MapOverview {
     required this.labels,
     this.regions = const [],
     this.zoom = 1.4,
+    this.lugares = const [],
   });
+
+  /// Lugares de la Biblia marcados en el mapa.
+  final List<MapLugar> lugares;
 
   final String image;
   final double width;
@@ -242,6 +278,11 @@ class MapOverview {
         MapRegion.fromJson(Map<String, dynamic>.from(r as Map)),
     ],
     zoom: (j['zoom'] as num?)?.toDouble() ?? 1.4,
+    lugares: [
+      for (final l in (j['lugares'] as List?) ?? const [])
+        if (l is Map && l['x'] is num && l['y'] is num)
+          MapLugar.fromJson(Map<String, dynamic>.from(l)),
+    ],
   );
 }
 

@@ -118,6 +118,82 @@ class _GeoLabel extends StatelessWidget {
   }
 }
 
+/// Un lugar de la Biblia en el mapa: un puntito con su nombre. Bloqueado se
+/// ve gris con un candado chico.
+class _LugarBiblico extends StatelessWidget {
+  const _LugarBiblico({
+    required this.lugar,
+    required this.abierto,
+    required this.onTap,
+  });
+
+  final MapLugar lugar;
+  final bool abierto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: abierto ? lugar.nombre : '${lugar.nombre} (bloqueado)',
+    child: GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: abierto ? PlayfulColors.red : const Color(0xFFB8B2A6),
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: abierto ? 0.9 : 0.7),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!abierto) ...[
+                    Icon(
+                      Icons.lock_rounded,
+                      size: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                  Flexible(
+                    child: Text(
+                      lugar.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: abierto
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 enum _PinStatus { done, current, locked, soon }
 
 class _ZonePin extends StatelessWidget {
