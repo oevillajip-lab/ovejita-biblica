@@ -1431,15 +1431,15 @@
    "nombre": "Jericó",
    "referencia": "Josué 1-6",
    "imagen": "assets/mapa/zonas/07-jerico.webp",
-   "ancho": 1080,
-   "alto": 2411,
+   "ancho": 1438,
+   "alto": 2576,
    "paradas": [
     {
      "titulo": "Josué, el nuevo líder",
      "libro": "JOS",
      "capitulo": 1,
-     "x": 0.3375,
-     "y": 0.9022,
+     "x": 0.631,
+     "y": 0.893,
      "resumen": "Dios le dijo a Josué: «Sé fuerte y valiente, yo estoy contigo».",
      "ninos": {
       "tipo": "carrera",
@@ -1460,8 +1460,8 @@
      "titulo": "Rahab y los espías",
      "libro": "JOS",
      "capitulo": 2,
-     "x": 0.7132,
-     "y": 0.663,
+     "x": 0.554,
+     "y": 0.699,
      "resumen": "Rahab escondió a los espías en el techo de su casa.",
      "ninos": {
       "tipo": "atrapar",
@@ -1480,8 +1480,8 @@
      "titulo": "Cruzando el Jordán",
      "libro": "JOS",
      "capitulo": 3,
-     "x": 0.2851,
-     "y": 0.5464,
+     "x": 0.811,
+     "y": 0.563,
      "resumen": "Dios detuvo el río Jordán y el pueblo cruzó caminando.",
      "ninos": {
       "tipo": "carrera",
@@ -1502,8 +1502,8 @@
      "titulo": "Siete vueltas a la ciudad",
      "libro": "JOS",
      "capitulo": 6,
-     "x": 0.4926,
-     "y": 0.4136,
+     "x": 0.474,
+     "y": 0.272,
      "resumen": "Durante siete días dieron vueltas a la ciudad de Jericó.",
      "ninos": {
       "tipo": "elegir",
@@ -1524,8 +1524,8 @@
      "titulo": "¡Las murallas caen!",
      "libro": "JOS",
      "capitulo": 6,
-     "x": 0.5009,
-     "y": 0.1068,
+     "x": 0.54,
+     "y": 0.202,
      "resumen": "Tocaron las trompetas, gritaron, ¡y las murallas cayeron!",
      "ninos": {
       "tipo": "atrapar",
