@@ -66,7 +66,12 @@ class RemoteConfig {
     required this.games,
     this.hunger = HungerRules.defaults,
     this.reglas = ReglasEconomia.defaults,
+    this.intercambios = const {},
   });
+
+  /// Intercambios entre amigos (app_config 'intercambios'): activo,
+  /// solo_repetidos, regalar... El servidor es quien valida.
+  final Map<String, dynamic> intercambios;
 
   final String mainCharacterId;
 
@@ -249,6 +254,9 @@ class RemoteConfigService {
         hunger: values['hambre'] is Map<String, dynamic>
             ? HungerRules.fromJson(values['hambre'] as Map<String, dynamic>)
             : HungerRules.defaults,
+        intercambios: values['intercambios'] is Map<String, dynamic>
+            ? values['intercambios'] as Map<String, dynamic>
+            : const {},
         reglas: values['economia'] is Map<String, dynamic>
             ? ReglasEconomia.fromJson(
                 values['economia'] as Map<String, dynamic>,

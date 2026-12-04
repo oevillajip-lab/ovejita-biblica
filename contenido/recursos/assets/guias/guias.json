@@ -570,6 +570,22 @@
      "texto": "Cuando tengas más tesoros que lugares, consigue otro estante en la tienda: se suma como una hoja nueva. Desliza para pasar de una hoja a otra."
     }
    ]
+  },
+  "intercambios": {
+   "version": 1,
+   "pasos": [
+    {
+     "titulo": "Intercambios",
+     "gesto": "happy",
+     "texto": "Aquí cambias objetos repetidos con tus amigos. En el armario, mantén presionado un objeto que tengas repetido y toca «Intercambiar».",
+     "texto_ninos": "¡Cambia tus objetos repetidos con tus amigos!"
+    },
+    {
+     "titulo": "Cómo funciona",
+     "gesto": "thinking",
+     "texto": "Tu amigo ve tu oferta y te ofrece algo de la misma clase, o acepta tu regalo. Si a ti te gusta, aceptas y los objetos se cruzan. El juego te avisa si tu amigo ya tiene ese objeto."
+    }
+   ]
   }
  },
  "guias": {

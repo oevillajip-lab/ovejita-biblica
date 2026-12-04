@@ -47,6 +47,8 @@ extension _HomeIrA on _HomeScreenState {
         await _open(const LigaSabiduriaScreen(), recursos: false);
       case 'tienda':
         await _open(const TiendaScreen());
+      case 'intercambios':
+        await _open(const IntercambiosScreen(), recursos: false);
       case 'nombre':
         await _open(
           ProfileScreen(state: state, cambiarNombre: true),

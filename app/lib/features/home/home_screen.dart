@@ -78,6 +78,7 @@ import '../../core/navegacion/ir_a.dart';
 import '../desafio/ranking_screen.dart';
 import '../rebano/reto/liga_sabiduria_screen.dart';
 import '../wardrobe/tienda_screen.dart';
+import '../intercambios/intercambios_screen.dart';
 import '../settings/voz_screen.dart';
 import '../settings/padres_screen.dart';
 import '../guia/guia_completa_screen.dart';

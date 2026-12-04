@@ -126,6 +126,22 @@ Cada partida cuesta una lámpara: es la unidad del juego. Lo que se ajusta es
 cuántas hay, cada cuánto se recargan y cuántas se ganan. Las cuentas de
 tiempos y precios están en docs/economia.md.
 
+## Intercambios entre amigos (app_config `intercambios`)
+
+- `activo`: encendido o apagado (apagado, el botón no aparece).
+- `solo_repetidos`: solo se ofrece lo que se tiene 2 o más veces (si es
+  false, se puede dar la única copia y se le saca de lo puesto).
+- `regalar`: si se puede dar sin pedir nada a cambio.
+- `secciones`: cuáles se pueden intercambiar (vacío = todas menos estantes).
+- `por_dia`: ofertas por día por jugador. `horas`: para responder.
+- `misma_edad`: niños con niños y mayores con mayores.
+
+Lo hace el servidor (tabla `intercambios`): avisa si el amigo ya lo tiene
+(se puede ofrecer igual), a cambio se ofrece algo de la misma sección, y al
+aceptar cruza los objetos en un solo paso. Si alguno ya no tiene lo suyo, se
+cancela y nadie pierde nada. Cada paso manda una notificación que lleva a
+la pantalla de intercambios (`ir`: `intercambios`).
+
 ## Ventanas del servidor (avisos con páginas y regalo)
 
 ```sql
@@ -216,7 +232,7 @@ Lo mismo sirve para el botón de una página de aviso o de guía
 - `jugar` (minijuegos), `juego:<id>` (ej. `juego:honda`), `trivia`, `ruleta`
 - `rebano`, `mensajes_rebano`, `amigos`, `jugadores`, `mensajes`,
   `desafios`, `ranking`, `liga_sabiduria`
-- `armario`, `tienda`, `comer`, `gestos`
+- `armario`, `tienda`, `intercambios`, `comer`, `gestos`
 - `perfil`, `nombre` (abre el cambio de nombre), `temas`, `voz`, `ajustes`,
   `padres`, `avisos`, `guia`, `info`
 - `donar`, `enlace:https://…` (abre una página afuera)

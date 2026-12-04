@@ -19,6 +19,8 @@ import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/accessories/estantes.dart';
 import '../mascot/ovejita_escena.dart';
+import '../intercambios/intercambios_screen.dart';
+import '../intercambios/ofrecer.dart';
 import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
 
@@ -132,6 +134,20 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     });
   }
 
+  /// Ficha del objeto; si es repetido (y los intercambios están
+  /// encendidos), con el botón para ofrecérselo a un amigo.
+  Future<void> _ficha(Accessory a) async {
+    final tengo = (AppScope.of(context).ownedAccessories[a.id] ?? 0) > 0;
+    final intercambiar = puedeIntercambiar(context, a);
+    final si = await mostrarFichaAccesorio(
+      context,
+      a,
+      tengo: tengo,
+      accion: intercambiar ? 'Intercambiar' : null,
+    );
+    if (si && intercambiar && mounted) await ofrecerIntercambio(context, a);
+  }
+
   Future<void> _abrirTienda(BuildContext context) async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const TiendaScreen()));
@@ -198,15 +214,30 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                   children: [
                     const GameTopBar(title: 'Armario', showHome: false),
                     // Tienda: accesorios que se compran con talentos.
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: TextButton.icon(
-                          onPressed: () => _abrirTienda(context),
-                          icon: const Icon(Icons.storefront_outlined),
-                          label: const Text('Tienda'),
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (AppScope.of(context)
+                                  .config
+                                  .intercambios['activo'] ==
+                              true)
+                            TextButton.icon(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const IntercambiosScreen(),
+                                ),
+                              ),
+                              icon: const Icon(Icons.swap_horiz_rounded),
+                              label: const Text('Intercambios'),
+                            ),
+                          TextButton.icon(
+                            onPressed: () => _abrirTienda(context),
+                            icon: const Icon(Icons.storefront_outlined),
+                            label: const Text('Tienda'),
+                          ),
+                        ],
                       ),
                     ),
                     LayoutBuilder(
@@ -348,18 +379,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                                     .ownedAccessories[a.id] ??
                                                 0,
                                             onTap: () => _toggle(a, catalog),
-                                            onLongPress: () =>
-                                                mostrarFichaAccesorio(
-                                                  context,
-                                                  a,
-                                                  tengo:
-                                                      (AppScope.of(
-                                                            context,
-                                                          ).ownedAccessories[a
-                                                              .id] ??
-                                                          0) >
-                                                      0,
-                                                ),
+                                            onLongPress: () => _ficha(a),
                                           ),
                                       ],
                                     ),
