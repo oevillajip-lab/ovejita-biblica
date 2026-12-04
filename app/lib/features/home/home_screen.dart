@@ -73,6 +73,17 @@ import '../../core/servidor/eventos.dart';
 import '../../core/ui/globo_aviso.dart';
 import '../adventure/adventure_screen.dart';
 import '../donaciones/donaciones_screen.dart';
+import '../../core/navegacion/ir_a.dart';
+import '../desafio/ranking_screen.dart';
+import '../rebano/reto/liga_sabiduria_screen.dart';
+import '../wardrobe/tienda_screen.dart';
+import '../settings/voz_screen.dart';
+import '../settings/padres_screen.dart';
+import '../guia/guia_completa_screen.dart';
+import '../info/info_screen.dart';
+
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/servidor/mensajes_servidor.dart';
 import '../eventos/maraton_screen.dart';
 import '../desafio/insignia.dart';
@@ -87,6 +98,7 @@ import '../bible/compartir/versiculo_dia.dart';
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
 part 'partes/destinos.dart';
+part 'partes/ir_a.dart';
 part 'partes/jugar.dart';
 part 'partes/secciones.dart';
 part 'widgets/botones.dart';
@@ -150,6 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    IrA.abrir = _irA;
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
     // Versículo del día (una vez por día), después de las otras ventanas.
@@ -199,7 +212,12 @@ class _HomeScreenState extends State<HomeScreen> {
           onOpen: (data) {
             if (!mounted) return;
             final t = '${data['type'] ?? ''}';
-            if (t == 'desafio') {
+            // «ir»: a cualquier lugar del juego (como los botones de los
+            // avisos).
+            final ir = '${data['ir'] ?? ''}';
+            if (ir.isNotEmpty) {
+              unawaited(_irA(ir));
+            } else if (t == 'desafio') {
               _open(const DesafiosScreen(), recursos: false);
             } else if (t == 'rebano' ||
                 (t == 'mensaje' && data['canal'] == 'rebano')) {
@@ -255,6 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    if (IrA.abrir == _irA) IrA.abrir = null;
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
     DisenoDatos.instancia.removeListener(_disenoCambio);
     _vida.dispose();

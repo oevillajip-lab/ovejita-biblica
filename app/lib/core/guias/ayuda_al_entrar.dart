@@ -12,7 +12,7 @@ import '../ui/app_button.dart';
 import '../ui/economy_icons.dart';
 import '../ui/game_image.dart';
 import '../servidor/eventos.dart';
-import '../../features/donaciones/donaciones_screen.dart';
+import '../navegacion/ir_a.dart';
 import 'guias.dart';
 import '../ui/boton_leer.dart';
 import '../../features/mascot/ovejas_corriendo.dart';
@@ -116,12 +116,8 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
       if (!a.cadaVez && (a.regalo == null || cobrado)) {
         await ev.cerrarAnuncio(app.client, a.id);
       }
-      // Desde un juego, el botón del aviso puede llevar a donar o pagar.
-      if (accion == 'donar' && mounted) {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const DonacionesScreen()),
-        );
-      }
+      // El botón del aviso lleva a cualquier lugar (donar, Biblia, rebaño…).
+      if (accion != null && mounted) await IrA.ir(accion);
     }
   }
 

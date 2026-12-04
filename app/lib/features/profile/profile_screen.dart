@@ -16,9 +16,16 @@ import 'campo_nombre.dart';
 /// Perfil del jugador: su ícono (la cabecita de su ovejita), su nombre, el
 /// nombre de la ovejita y el color del ícono.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.state});
+  const ProfileScreen({
+    super.key,
+    required this.state,
+    this.cambiarNombre = false,
+  });
 
   final AppState state;
+
+  /// Abre directo la pregunta para cambiar el nombre (desde un aviso).
+  final bool cambiarNombre;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -36,6 +43,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// El nombre se edita solo después de confirmar (se cambia una sola vez).
   bool _editandoNombre = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.cambiarNombre && !(widget.state.profile?.nombreFijo ?? true)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _quiereCambiarNombre();
+      });
+    }
+  }
 
   @override
   void dispose() {

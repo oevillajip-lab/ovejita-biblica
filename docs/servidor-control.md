@@ -182,3 +182,27 @@ pantalla con el título, el texto y los métodos (dato para copiar, enlace de
 pago, QR). Un aviso lleva ahí con una página que tenga
 `"boton": "Donar", "accion": "donar"`, también los avisos que salen al
 entrar a un juego.
+
+## Llevar a cualquier lugar del juego
+
+Lo mismo sirve para el botón de una página de aviso o de guía
+(`"boton": "Ver", "accion": "<destino>"`) y para una notificación (datos
+`{"ir": "<destino>"}`). Destinos:
+
+- `biblia`, `lampara` (leer con lamparita), `historias`, `album`, `logros`
+- `mapa`, `zona:<id>` (ej. `zona:egipto`), `misiones`
+- `jugar` (minijuegos), `juego:<id>` (ej. `juego:honda`), `trivia`, `ruleta`
+- `rebano`, `mensajes_rebano`, `amigos`, `jugadores`, `mensajes`,
+  `desafios`, `ranking`, `liga_sabiduria`
+- `armario`, `tienda`, `comer`, `gestos`
+- `perfil`, `nombre` (abre el cambio de nombre), `temas`, `voz`, `ajustes`,
+  `padres`, `avisos`, `guia`, `info`
+- `donar`, `enlace:https://…` (abre una página afuera)
+
+Notificación a todos para que cambien el nombre:
+
+```sql
+insert into notificaciones (user_id, titulo, cuerpo, datos)
+select user_id, '¡Elegí tu nombre!', 'Tocá para ponerle tu nombre de jugador.', '{"ir": "nombre"}'
+from profiles;
+```

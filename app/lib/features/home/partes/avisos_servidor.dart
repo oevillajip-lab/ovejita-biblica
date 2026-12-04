@@ -156,34 +156,6 @@ extension _HomeAvisosServidor on _HomeScreenState {
     return '¡Recibiste $lista!';
   }
 
-  /// Lleva a un lugar del juego (botones de las ventanas del servidor).
-  Future<void> _irA(String accion) async {
-    switch (accion) {
-      case 'comer':
-        await _feed();
-      case 'biblia':
-        await _open(const LecturaLamparaScreen(), recursos: false);
-      case 'mapa':
-        await _open(const WorldMapScreen());
-      case 'minijuegos':
-        await _irAMinijuegos();
-      case 'trivia':
-        await _abrirTrivia();
-      case 'ruleta':
-        await _open(const RouletteScreen(), conexion: true);
-      case 'misiones':
-        await _abrirMisiones();
-      case 'desafios':
-        await _open(const DesafiosScreen(), recursos: false);
-      case 'rebano':
-        await _open(const RebanoScreen(), recursos: false);
-      case 'jugadores':
-        await _open(const PlayersScreen(), recursos: false);
-      case 'donar':
-        await _open(const DonacionesScreen(), recursos: false);
-    }
-  }
-
   Widget _avisosServidor() => ListenableBuilder(
     listenable: EventosServidor.instancia,
     builder: (context, _) {
