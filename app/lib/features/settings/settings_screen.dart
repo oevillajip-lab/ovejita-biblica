@@ -24,6 +24,7 @@ import 'borrar_cuenta_ventana.dart';
 import 'widgets/sobre_el_juego.dart';
 import 'padres_screen.dart';
 import 'voz_screen.dart';
+import '../donaciones/donaciones_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/guias.dart';
 import '../mascot/lista_con_ovejita.dart';
@@ -44,6 +45,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  final _donaciones = Donaciones.cargar();
+
   bool _busy = false;
   bool? _hasPin;
 
@@ -352,6 +355,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const PadresScreen()),
                 ),
+              ),
+              // Donaciones: aparece cuando el servidor la activa.
+              FutureBuilder<Donaciones>(
+                future: _donaciones,
+                initialData: Donaciones.ultima,
+                builder: (context, snap) {
+                  final d = snap.data;
+                  if (d == null || !d.activo) return const SizedBox.shrink();
+                  return ListTile(
+                    leading: Icon(
+                      Icons.volunteer_activism_outlined,
+                      color: AppColors.gold,
+                    ),
+                    title: Text(d.boton),
+                    subtitle: d.titulo.isEmpty ? null : Text(d.titulo),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DonacionesScreen(),
+                      ),
+                    ),
+                  );
+                },
               ),
               const Divider(height: 32),
               const _SectionTitle('Sonido y avisos'),

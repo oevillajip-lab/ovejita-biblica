@@ -174,3 +174,11 @@ todos.
 
 `texto` y `texto_suave`: color de la letra que va directo sobre el fondo de
 noche en el tema de niños. Los textos sobre el fondo usan `TextoFondo`.
+
+## Donaciones y pagos (assets/donaciones/donaciones.json)
+
+Con `"activo": true` aparece en Ajustes el botón (`boton`) que abre la
+pantalla con el título, el texto y los métodos (dato para copiar, enlace de
+pago, QR). Un aviso lleva ahí con una página que tenga
+`"boton": "Donar", "accion": "donar"`, también los avisos que salen al
+entrar a un juego.

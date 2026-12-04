@@ -179,6 +179,8 @@ extension _HomeAvisosServidor on _HomeScreenState {
         await _open(const RebanoScreen(), recursos: false);
       case 'jugadores':
         await _open(const PlayersScreen(), recursos: false);
+      case 'donar':
+        await _open(const DonacionesScreen(), recursos: false);
     }
   }
 

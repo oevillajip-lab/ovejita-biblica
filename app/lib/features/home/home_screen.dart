@@ -72,6 +72,7 @@ import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/servidor/eventos.dart';
 import '../../core/ui/globo_aviso.dart';
 import '../adventure/adventure_screen.dart';
+import '../donaciones/donaciones_screen.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../eventos/maraton_screen.dart';
 import '../desafio/insignia.dart';
@@ -207,6 +208,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _open(const MensajesScreen(rebano: false), recursos: false);
             } else if (t.startsWith('friend')) {
               _open(const PlayersScreen(), recursos: false);
+            } else if (t == 'donar') {
+              _open(const DonacionesScreen(), recursos: false);
             } else if (t == 'mision') {
               // Misión secreta: directo a su zona en la Aventura.
               unawaited(

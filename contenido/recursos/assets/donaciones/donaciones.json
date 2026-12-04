@@ -1,0 +1,16 @@
+{
+ "_ayuda": "Donaciones y pagos (Ajustes → el botón de 'boton'; se cambia sin compilar). 'activo': false lo oculta. Cada método: 'nombre', 'detalle' (texto), 'copiar' (dato que se copia con un toque: cuenta, alias, número), 'enlace' (dirección que se abre: página de pago, PayPal, Stripe…), 'imagen' (un QR u otra imagen en contenido/recursos/assets/donaciones/). Una página de un aviso o de una guía lleva aquí con \"accion\": \"donar\"; una notificación, con datos {\"type\": \"donar\"}.",
+ "activo": false,
+ "boton": "Apoyar a Ovi",
+ "titulo": "Ayudanos a seguir creciendo",
+ "texto": "Ovi es gratis y sin publicidad. Si querés apoyar el proyecto, podés hacerlo con cualquiera de estas opciones. ¡Gracias!",
+ "metodos": [
+  {
+   "nombre": "Ejemplo: transferencia",
+   "detalle": "Banco · Cuenta a nombre de …",
+   "copiar": "000-000000-0",
+   "enlace": null,
+   "imagen": null
+  }
+ ]
+}
