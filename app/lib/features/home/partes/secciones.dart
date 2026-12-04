@@ -80,6 +80,7 @@ extension _HomeSecciones on _HomeScreenState {
   /// Perfil, nivel, avisos, ajustes y los contadores.
   List<Widget> _cabecera(AppState state, Mascot mascot) {
     final names = state.config.economy;
+    final oculto = DisenoDatos.instancia.value.ocultar;
     return [
       Row(
         children: [
@@ -113,45 +114,87 @@ extension _HomeSecciones on _HomeScreenState {
       const SizedBox(height: 10),
       Row(
         children: [
-          _Counter(
-            icon: const EspigaIcon(size: 24),
-            value: state.espigas,
-            label: names.food,
-          ),
-          const SizedBox(width: 8),
-          _Counter(
-            icon: const TalentoIcon(size: 24),
-            value: state.talentos,
-            label: names.coins,
-          ),
+          if (!oculto.contains('espigas')) ...[
+            _Counter(
+              icon: const EspigaIcon(size: 24),
+              value: state.espigas,
+              label: names.food,
+            ),
+            const SizedBox(width: 8),
+          ],
+          if (!oculto.contains('talentos'))
+            _Counter(
+              icon: const TalentoIcon(size: 24),
+              value: state.talentos,
+              label: names.coins,
+            ),
           const Spacer(),
-          _LampCounter(state: state),
+          if (!oculto.contains('lamparas')) _LampCounter(state: state),
         ],
       ),
       const SizedBox(height: 8),
-      // Ayuda, avisos y ajustes: chiquitos, a la derecha, en el cielo libre.
+      // Los chiquitos de arriba (ayuda, avisos, ajustes...), a la derecha,
+      // en el cielo libre. Cuáles y en qué orden: diseno.json → inicio.arriba.
       Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const _Chico(child: BotonAyuda(clave: 'inicio')),
-          const SizedBox(width: 8),
-          _Chico(
-            child: CampanaBoton(
-              cuenta: _avisos,
-              onTap: () => _open(const AvisosScreen(), recursos: false),
-            ),
-          ),
-          const SizedBox(width: 8),
-          _Chico(
-            child: _RoundButton(
-              icon: Icons.settings_outlined,
-              tooltip: 'Ajustes',
-              onTap: () => _open(SettingsScreen(state: state), recursos: false),
-            ),
-          ),
+          for (final (i, b) in _arriba(state).indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            _Chico(child: b),
+          ],
         ],
       ),
     ];
+  }
+
+  /// Los botones chiquitos de arriba según el diseño del servidor.
+  List<Widget> _arriba(AppState state) {
+    final diseno = DisenoDatos.instancia.value;
+    return [
+      for (final id in diseno.arriba)
+        if (diseno.botones[id]?.oculto != true)
+          if (diseno.botones[id]?.accion == null || id == 'ayuda')
+            ?switch (id) {
+              'ayuda' => const BotonAyuda(clave: 'inicio'),
+              'avisos' => CampanaBoton(
+                cuenta: _avisos,
+                onTap: () => _open(const AvisosScreen(), recursos: false),
+              ),
+              'ajustes' => _RoundButton(
+                icon: Icons.settings_outlined,
+                tooltip: 'Ajustes',
+                onTap: () =>
+                    _open(SettingsScreen(state: state), recursos: false),
+              ),
+              _ => _chicoDe(id),
+            }
+          else
+            _chicoDe(id),
+    ].nonNulls.toList();
+  }
+
+  /// Un destino cualquiera como botón redondo chiquito.
+  Widget? _chicoDe(String id) {
+    final d = _destino(id);
+    if (d == null) return null;
+    return Semantics(
+      button: true,
+      label: d.titulo,
+      child: GestureDetector(
+        onTap: d.accion,
+        child: Container(
+          width: 52,
+          height: 52,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: d.color,
+            shape: BoxShape.circle,
+            border: Border.all(color: PlayfulColors.outline, width: 3),
+          ),
+          child: _dibujo(d, tamano: 28, color: Colors.white),
+        ),
+      ),
+    );
   }
 
   /// Detalle del nivel: cuántos Pasos hay y cuántos faltan para el próximo.

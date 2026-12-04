@@ -10,6 +10,7 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
+import '../../core/ui/disposicion/diseno_datos.dart';
 import '../../core/ui/game_image.dart';
 import 'estante_ventana.dart';
 import 'mascot_avatar.dart';
@@ -115,7 +116,10 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
         : dueno != null
         ? Estantes.propios(catalog, dueno.ownedAccessories)
         : Estantes.deOtro(catalog, widget.accessories);
-    final estante = estantes.lastOrNull;
+    // El servidor puede esconder el íconito (diseno.json → inicio.ocultar).
+    final estante = DisenoDatos.instancia.value.ocultar.contains('estante')
+        ? null
+        : estantes.lastOrNull;
     final suelo = _de(ModoSeccion.suelo);
     final secEstante = estante == null ? null : catalog?.seccionDe(estante);
     final secSuelo = suelo == null ? null : catalog?.seccionDe(suelo);

@@ -69,14 +69,24 @@ hueco de abajo (Ajustes, Información, Guía).
 - `inicio.izquierda` / `inicio.derecha`: los botones al costado de la
   ovejita, de arriba abajo.
 - `barra`: la barra de abajo, de izquierda a derecha (`jugar` va grande).
+- `inicio.arriba`: los botones chiquitos de arriba a la derecha, en orden
+  (`ayuda`, `avisos`, `ajustes` o cualquier otro destino).
+- `inicio.ocultar`: partes del inicio que no se muestran: `espigas`,
+  `talentos`, `lamparas`, `panza`, `estante`.
 - `botones.<id>`: `titulo`, `color` (azul, amarillo, naranja, verde,
-  morado, rojo o `#RRGGBB`) e `imagen` (un dibujo del contenido en lugar
-  del ícono).
+  morado, rojo o `#RRGGBB`), `imagen` (un dibujo del contenido en lugar
+  del ícono), `accion` (a dónde lleva: cualquier destino de «llevar a
+  cualquier lugar», por ejemplo `tienda`, `zona:belen`, `enlace:https://…`)
+  y `oculto: true` (no se muestra).
+- Botón nuevo sin compilar: un id propio en `botones` con `titulo`,
+  `imagen` y `accion`, y ponerlo en cualquier lista (costados, barra o
+  arriba). Ejemplo: `"evento": {"titulo": "Navidad", "imagen":
+  "assets/eventos/navidad.png", "accion": "zona:belen"}`.
 - `relleno`: `ovejita_paseando` y `alto_minimo`.
 
 Botones que la app conoce: armario, gestos, rebano, album, historias,
 biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos,
-perfil, ajustes. Uno desconocido se saltea (así un archivo nuevo no rompe
+perfil, ajustes. Uno desconocido (sin `accion`) se saltea (así un archivo nuevo no rompe
 una app vieja). La prueba `app/test/diseno_datos_test.dart` revisa que el
 archivo solo nombre botones conocidos.
 

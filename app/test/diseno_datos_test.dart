@@ -28,12 +28,22 @@ const _conocidos = {
 
 void main() {
   test(
-    'diseno.json del contenido se lee y solo nombra botones conocidos',
+    'diseno.json del contenido se lee y solo nombra botones que existen',
     () async {
       await DisenoDatos.cargar();
       final d = DisenoDatos.instancia.value;
+      // Un id propio vale si el archivo dice a dónde lleva (accion).
+      bool vale(String id) =>
+          _conocidos.contains(id) || d.botones[id]?.accion != null;
       for (final id in [...d.izquierda, ...d.derecha, ...d.barra]) {
-        expect(_conocidos, contains(id), reason: id);
+        expect(vale(id), isTrue, reason: id);
+      }
+      for (final id in d.arriba) {
+        expect(id == 'ayuda' || vale(id), isTrue, reason: id);
+      }
+      const partes = {'espigas', 'talentos', 'lamparas', 'panza', 'estante'};
+      for (final o in d.ocultar) {
+        expect(partes, contains(o), reason: o);
       }
       expect(d.barra, contains('jugar'));
       for (final b in d.botones.values) {
@@ -101,5 +111,30 @@ void main() {
     final abajo = tester.getBottomLeft(find.text('Siguiente'));
     final caja = tester.getBottomLeft(find.byType(AjustarAlto));
     expect(abajo.dy, lessThanOrEqualTo(caja.dy));
+  });
+
+  test('arriba, ocultar y botones que llevan a otro lado o se esconden', () {
+    final d = DisenoDatos.desdeJson({
+      'inicio': {
+        'arriba': ['avisos', 'evento'],
+        'ocultar': ['panza', 'estante'],
+      },
+      'botones': {
+        'evento': {
+          'titulo': 'Navidad',
+          'imagen': 'assets/x.png',
+          'accion': 'zona:belen',
+        },
+        'gestos': {'oculto': true},
+      },
+    });
+    expect(d.arriba, ['avisos', 'evento']);
+    expect(d.ocultar, {'panza', 'estante'});
+    expect(d.botones['evento']!.accion, 'zona:belen');
+    expect(d.botones['gestos']!.oculto, isTrue);
+    expect(
+      DisenoDatos.desdeJson(const {}).arriba,
+      DisenoDatos.arribaPorDefecto,
+    );
   });
 }

@@ -145,7 +145,34 @@ extension _HomeDestinos on _HomeScreenState {
       ),
       _ => null,
     };
-    return d?.con(DisenoDatos.instancia.value.botones[id]);
+    final b = DisenoDatos.instancia.value.botones[id];
+    if (b != null && b.oculto) return null;
+    // Botón propio del servidor: un id nuevo con su título, dibujo y a dónde
+    // lleva (no puede llevar a sí mismo).
+    if (d == null) {
+      final accion = b?.accion;
+      if (b == null || accion == null || accion == id) return null;
+      return _Destino(
+        titulo: b.titulo ?? '',
+        color: b.color ?? PlayfulColors.blue,
+        icono: b.imagen == null ? Icons.star_rounded : null,
+        imagen: b.imagen,
+        accion: () => unawaited(_irA(accion)),
+      );
+    }
+    final accion = b?.accion;
+    final conDiseno = d.con(b);
+    // El servidor cambia a dónde lleva un botón conocido.
+    return accion == null || accion == id
+        ? conDiseno
+        : _Destino(
+            titulo: conDiseno.titulo,
+            color: conDiseno.color,
+            icono: conDiseno.icono,
+            imagen: conDiseno.imagen,
+            globo: conDiseno.globo,
+            accion: () => unawaited(_irA(accion)),
+          );
   }
 
   /// Los destinos de una lista del diseño (los que la app no conoce se

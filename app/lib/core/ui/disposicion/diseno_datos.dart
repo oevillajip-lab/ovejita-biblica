@@ -9,7 +9,21 @@ import '../../theme/app_style.dart';
 /// Cómo se ve un botón: lo que manda el servidor encima de lo de la app.
 @immutable
 class BotonDiseno {
-  const BotonDiseno({this.titulo, this.color, this.imagen});
+  const BotonDiseno({
+    this.titulo,
+    this.color,
+    this.imagen,
+    this.accion,
+    this.oculto = false,
+  });
+
+  /// A dónde lleva (un destino de «llevar a cualquier lugar»: «tienda»,
+  /// «zona:egipto», «enlace:https://…»). Reemplaza lo que hace el botón; con
+  /// un id nuevo crea un botón propio.
+  final String? accion;
+
+  /// No se muestra (sin sacarlo de la lista).
+  final bool oculto;
 
   /// Texto debajo del botón (null: el de la app).
   final String? titulo;
@@ -25,6 +39,10 @@ class BotonDiseno {
     titulo: j['titulo'] is String ? j['titulo'] as String : null,
     color: DisenoDatos.colorDe(j['color']),
     imagen: j['imagen'] is String ? j['imagen'] as String : null,
+    accion: j['accion'] is String && (j['accion'] as String).isNotEmpty
+        ? j['accion'] as String
+        : null,
+    oculto: j['oculto'] == true,
   );
 }
 
@@ -45,7 +63,19 @@ class DisenoDatos {
     this.altoParaOvejita = 150,
     this.rellenoProtagonista = false,
     this.rellenoOvejas = ovejasPorDefecto,
+    this.arriba = arribaPorDefecto,
+    this.ocultar = const {},
   });
+
+  /// Los botones chiquitos de arriba a la derecha, de izquierda a derecha:
+  /// «ayuda», «avisos», «ajustes» o cualquier otro destino.
+  final List<String> arriba;
+
+  static const arribaPorDefecto = ['ayuda', 'avisos', 'ajustes'];
+
+  /// Partes del inicio que no se muestran: «espigas», «talentos»,
+  /// «lamparas», «panza», «estante».
+  final Set<String> ocultar;
 
   /// Ovejas de los juegos que corren en los lugares vacíos.
   static const ovejasPorDefecto = [
@@ -133,6 +163,8 @@ class DisenoDatos {
           : porDefecto.altoParaOvejita,
       rellenoProtagonista: relleno['protagonista'] == true,
       rellenoOvejas: _lista(relleno['ovejas']) ?? ovejasPorDefecto,
+      arriba: _lista(inicio['arriba']) ?? arribaPorDefecto,
+      ocultar: {...?_lista(inicio['ocultar'])},
     );
   }
 
