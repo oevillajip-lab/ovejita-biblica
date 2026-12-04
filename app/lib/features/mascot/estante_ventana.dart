@@ -6,9 +6,12 @@ import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
+import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/navegacion/ir_a.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
+import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import '../wardrobe/ficha_accesorio.dart';
 
@@ -26,8 +29,8 @@ Map<int, String> tesorosPuestos(Map<String, String> puestos) {
   return out;
 }
 
-/// Abre el estante en grande, como el álbum: se ven los tesoros y se puede
-/// tocar cada uno para saber qué es. Si es el propio ([editable]), se
+/// Abre el estante: no se dibuja el mueble, se ve lo que hay dentro en
+/// tarjetitas y se puede tocar cada tesoro para saber qué es. Si es el propio ([editable]), se
 /// eligen los tesoros de los cajones para cada lugar.
 Future<void> abrirEstante(
   BuildContext context, {
@@ -150,14 +153,15 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
   @override
   Widget build(BuildContext context) {
     final e = widget.estante;
-    final lugares = e.lugares;
+    final total = e.lugares?.total ?? 6;
+    final columnas = (e.lugares?.columnas ?? 3).clamp(2, 4);
     final puestos = tesorosPuestos(_puestos);
     final catalog = AccessoryCatalog.cached;
     final playful = AppStyleData.of(context).isPlayful;
-    final seccion = catalog?.seccion(e.slot);
-    return Dialog(
+    final llenos = puestos.keys.where((i) => i < total).length;
+    final ventana = Dialog(
       insetPadding: const EdgeInsets.all(16),
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFFFBF3),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
         side: BorderSide(
@@ -166,104 +170,195 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              e.name,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+            // Arriba: el estante solo como ícono chiquito y cuántos lugares.
+            Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: GameImage(e.icono, filterQuality: FilterQuality.high),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        e.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        '$llenos de $total lugares',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_guardando)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+              ],
             ),
-            if (widget.editable && (seccion?.texto.isNotEmpty ?? false))
+            const SizedBox(height: 12),
+            if (!widget.editable && llenos == 0)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  seccion!.texto,
+                  'Todavía no puso tesoros.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
-              ),
-            const SizedBox(height: 12),
-            Flexible(
-              child: InteractiveViewer(
-                maxScale: 3,
-                child: AspectRatio(
-                  aspectRatio: e.width / e.height,
-                  child: LayoutBuilder(
-                    builder: (context, box) => Stack(
-                      children: [
-                        Positioned.fill(child: GameImage(e.icono)),
-                        if (lugares != null)
-                          for (var i = 0; i < lugares.total; i++)
-                            _lugar(
+              )
+            else
+              Flexible(
+                child: GridView.count(
+                  shrinkWrap: true,
+                  crossAxisCount: columnas,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.95,
+                  children: [
+                    for (var i = 0; i < total; i++)
+                      if (widget.editable || puestos[i] != null)
+                        _Lugar(
+                          tesoro: puestos[i] == null
+                              ? null
+                              : catalog?.byId(puestos[i]!),
+                          editable: widget.editable,
+                          onTap: () => unawaited(
+                            _tocar(
                               i,
-                              lugares,
-                              box.biggest,
                               puestos[i] == null
                                   ? null
                                   : catalog?.byId(puestos[i]!),
                             ),
-                      ],
-                    ),
-                  ),
+                          ),
+                        ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_guardando)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 8),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cerrar'),
+            if (widget.editable) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1D2),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        llenos >= total
+                            ? '¡Está lleno! Consigue un estante más grande '
+                                  'para mostrar más tesoros.'
+                            : 'Cuando tengas más tesoros, puedes conseguir '
+                                  'un estante más grande.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        unawaited(IrA.ir('tienda'));
+                      },
+                      child: const Text('Ver estantes'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            Align(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cerrar'),
+              ),
             ),
           ],
         ),
       ),
     );
+    // La primera vez, una ayuda que explica qué es (guias.json → «estante»).
+    return widget.editable
+        ? AyudaAlEntrar(clave: 'estante', flotante: true, child: ventana)
+        : ventana;
   }
+}
 
-  Widget _lugar(int i, EstanteLugares l, Size s, Accessory? tesoro) {
-    final c = l.lugar(i);
-    // El tesoro ocupa casi todo su hueco, apoyado abajo.
-    return Positioned(
-      left: c.x * s.width,
-      top: c.y * s.height,
-      width: c.w * s.width,
-      height: c.h * s.height,
-      child: Semantics(
-        button: true,
-        label: tesoro?.name ?? 'Lugar vacío',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => unawaited(_tocar(i, tesoro)),
-          child: Padding(
-            padding: EdgeInsets.all(c.w * s.width * 0.08),
-            child: tesoro != null
-                ? GameImage(tesoro.icono, fit: BoxFit.contain)
-                : widget.editable
-                ? Icon(
-                    Icons.add_circle_outline_rounded,
-                    color: Colors.white.withValues(alpha: 0.7),
-                  )
-                : const SizedBox.shrink(),
+/// Un lugar del estante: una tarjetita con el tesoro y su nombre, o vacío.
+class _Lugar extends StatelessWidget {
+  const _Lugar({
+    required this.tesoro,
+    required this.editable,
+    required this.onTap,
+  });
+
+  final Accessory? tesoro;
+  final bool editable;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tesoro;
+    return Semantics(
+      button: true,
+      label: t?.name ?? 'Lugar vacío',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: t == null ? const Color(0xFFF4EFE6) : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: t == null
+                  ? const Color(0xFFE3DCCF)
+                  : PlayfulColors.outline.withValues(alpha: 0.25),
+              width: 1.5,
+            ),
           ),
+          child: t == null
+              ? Icon(
+                  Icons.add_rounded,
+                  size: 30,
+                  color: AppColors.textSecondary.withValues(alpha: 0.6),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: GameImage(
+                        t.icono,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    TextoUnaLinea(
+                      t.name,
+                      estilo: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

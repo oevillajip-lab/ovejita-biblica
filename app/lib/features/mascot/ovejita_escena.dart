@@ -5,14 +5,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
 import '../../core/mascot/mascot_mood.dart';
+import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import 'estante_ventana.dart';
 import 'mascot_avatar.dart';
 import 'puppet/puppet_rig.dart';
 
-/// La ovejita con sus cosas: el estante de fondo con sus tesoros, lo que
-/// tiene en el suelo al lado y ella delante. Si su personaje tiene piezas de
+/// La ovejita con sus cosas: al lado, el estante como un íconito que se
+/// toca para ver los tesoros, y lo que tiene en el suelo. Si su personaje tiene piezas de
 /// espaldas, se da vuelta al deslizarla de costado.
 ///
 /// Dónde va cada cosa sale de secciones.json (campo "escena" de las
@@ -111,14 +112,11 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     final s = widget.size;
     final altoOvejita = s * 1220 / 900;
 
-    // Ancho total: la ovejita, más lo que asome el estante o el suelo.
-    final anchoEstante = secEstante == null
-        ? 0.0
-        : s * secEstante.num_('ancho', 1.25);
+    // Ancho total: la ovejita, más lo que asome lo del suelo.
     final anchoSuelo = secSuelo == null
         ? 0.0
         : s * secSuelo.num_('ancho', 0.38);
-    final ancho = math.max(math.max(s, anchoEstante), s + 2 * anchoSuelo * 0.6);
+    final ancho = math.max(s, s + 2 * anchoSuelo * 0.6);
 
     final ovejita = AnimatedBuilder(
       animation: _giro,
@@ -151,8 +149,6 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
         clipBehavior: Clip.none,
         alignment: Alignment.bottomCenter,
         children: [
-          if (estante != null && secEstante != null)
-            _estante(estante, secEstante, anchoEstante, altoOvejita),
           Positioned(
             left: (ancho - s) / 2,
             bottom: 0,
@@ -162,72 +158,100 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
           ),
           if (suelo != null && secSuelo != null)
             _suelo(suelo, secSuelo, ancho, anchoSuelo, s),
+          if (estante != null && secEstante != null)
+            _botonEstante(estante, secEstante, ancho, s, altoOvejita),
         ],
       ),
     );
   }
 
-  Widget _estante(Accessory e, AccessorySlot sec, double w, double altoOv) {
-    final h = w * e.height / e.width;
-    final altoMax = altoOv * sec.num_('alto_max', 0.9);
-    final escala = h > altoMax ? altoMax / h : 1.0;
-    final ww = w * escala;
-    final hh = h * escala;
-    final lugares = e.lugares;
-    final puestos = tesorosPuestos(widget.accessories);
-    final catalog = AccessoryCatalog.cached;
+  /// El estante es siempre un íconito al lado de la ovejita (nunca el mueble
+  /// grande), con cuántos tesoros tiene. Tamaño y lado: secciones.json →
+  /// estante → escena ("boton", "lado", "alto").
+  Widget _botonEstante(
+    Accessory e,
+    AccessorySlot sec,
+    double ancho,
+    double s,
+    double altoOv,
+  ) {
+    final lado = (s * sec.num_('boton', 0.24)).clamp(36.0, 64.0);
+    final izquierda = sec.escena['lado'] != 'der';
+    final margen = (ancho - s) / 2 + s * 0.02;
+    final cuantos = tesorosPuestos(widget.accessories).length;
     return Positioned(
-      // Apoyado un poco por encima de los pies, detrás de la ovejita.
-      bottom: altoOv * sec.num_('abajo', 0.18),
-      width: ww,
-      height: hh,
+      left: izquierda ? margen : null,
+      right: izquierda ? null : margen,
+      bottom: altoOv * sec.num_('alto', 0.12),
+      width: lado,
+      height: lado,
       child: Semantics(
         button: true,
-        label: 'Estante de tesoros',
+        label: 'Estante de tesoros: $cuantos',
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () {
-            unawaited(
-              abrirEstante(
-                context,
-                estante: e,
-                puestos: widget.accessories,
-                editable: widget.editable,
-              ),
-            );
-          },
-          child: Opacity(
-            opacity: sec.num_('opacidad', 1),
-            child: Stack(
-              children: [
-                Positioned.fill(child: GameImage(e.icono)),
-                if (lugares != null)
-                  for (final p in puestos.entries)
-                    if (p.key < lugares.total)
-                      if (catalog?.byId(p.value) case final t?)
-                        _tesoro(lugares.lugar(p.key), Size(ww, hh), t),
-              ],
+          onTap: () => unawaited(
+            abrirEstante(
+              context,
+              estante: e,
+              puestos: widget.accessories,
+              editable: widget.editable,
             ),
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Container(
+                  padding: EdgeInsets.all(lado * 0.14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: PlayfulColors.outline,
+                      width: 2.5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: GameImage(e.icono, filterQuality: FilterQuality.high),
+                ),
+              ),
+              if (cuantos > 0)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: PlayfulColors.orange,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: Text(
+                      '$cuantos',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  Widget _tesoro(
-    ({double x, double y, double w, double h}) c,
-    Size s,
-    Accessory t,
-  ) => Positioned(
-    left: c.x * s.width,
-    top: c.y * s.height,
-    width: c.w * s.width,
-    height: c.h * s.height,
-    child: Padding(
-      padding: EdgeInsets.all(c.w * s.width * 0.08),
-      child: GameImage(t.icono),
-    ),
-  );
 
   Widget _suelo(
     Accessory a,

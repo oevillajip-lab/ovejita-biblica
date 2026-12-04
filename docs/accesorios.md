@@ -15,7 +15,7 @@ Contenido lo publica y el juego lo ve sin compilar.
 | `encima` | se dibuja sobre el personaje, enganchado a un hueso con `@acc:<id>` en `piezas/armado.json` | gorros, gafas, bufandas, alas, bolsos |
 | `mano` | encima del brazo, con `agarre` y `balanceo` (0 rígido, 1 cuelga y se mece) | cayado, banderas |
 | `suelo` | al lado de la ovejita, en el piso (`escena`: lado, ancho, abajo) | canastas, cántaros, macetas |
-| `estante` | el mueble de fondo donde se muestran los tesoros (`escena`: ancho, abajo, alto_max) | estantes y vitrinas |
+| `estante` | un íconito redondo al lado de la ovejita (nunca el mueble grande); al tocarlo se ven sus tesoros en tarjetas (`escena`: boton, lado, alto) | estantes y vitrinas |
 | `tesoro` | no se viste: va en un lugar del estante | lámparas, honda, olivo, relojito |
 
 `espalda` dice qué se ve cuando la ovejita gira: `propia` (su imagen
@@ -69,8 +69,11 @@ Borrar la imagen borra el accesorio de todo (catálogo, inventarios, lo puesto).
 ## Estante y tesoros
 
 Los tesoros ganados van a los cajones (pestaña Cajones del armario). Para que
-los demás los vean, se ponen en un lugar del estante: tocando el estante en el
-inicio o desde los cajones. Lo puesto se guarda en los accesorios del jugador
+los demás los vean, se ponen en un lugar del estante: tocando el íconito del
+estante al lado de la ovejita o desde los cajones. La ventana no dibuja el
+mueble: muestra los lugares como tarjetas (las columnas salen de `lugares`) y
+abajo invita a conseguir un estante más grande (lleva a la tienda). La primera
+vez sale la ayuda `estante` de guias.json. Lo puesto se guarda en los accesorios del jugador
 (`tesoro:0`, `tesoro:1`…) y el servidor valida que lo tenga, que esté en su
 lugar y que no se repita.
 

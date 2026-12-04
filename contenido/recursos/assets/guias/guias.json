@@ -98,9 +98,9 @@
    "pasos": [
     {
      "titulo": "Tu armario",
-     "texto": "Acá vestís a tu ovejita con gorros, anteojos, bufandas, ropa, cosas en la espalda y en la mano.",
+     "texto": "Aquí vistes a tu ovejita con gorros, anteojos, bufandas, ropa, cosas en la espalda y en la mano.",
      "gesto": "happy",
-     "texto_ninos": "¡Vestí a tu ovejita!"
+     "texto_ninos": "¡Viste a tu ovejita!"
     },
     {
      "titulo": "Cómo se ganan",
@@ -554,6 +554,22 @@
    "texto": "Un evento especial por tiempo limitado: jugá y sumá para ganar premios antes de que termine.",
    "gesto": "celebrating",
    "version": 1
+  },
+  "estante": {
+   "version": 1,
+   "pasos": [
+    {
+     "titulo": "Tu estante de tesoros",
+     "gesto": "happy",
+     "texto": "Aquí pones los tesoros que vas ganando para que tus amigos los vean. Toca un lugar vacío para poner uno, o toca un tesoro para ver qué es o sacarlo.",
+     "texto_ninos": "¡Tu estante! Pon aquí tus tesoros para que tus amigos los vean."
+    },
+    {
+     "titulo": "¿Se llenó?",
+     "gesto": "celebrating",
+     "texto": "Cuando tengas más tesoros que lugares, puedes conseguir un estante más grande en la tienda."
+    }
+   ]
   }
  },
  "guias": {
