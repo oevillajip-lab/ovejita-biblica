@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -40,8 +41,18 @@ void main() {
       w: ancho,
       datos: datos,
     );
+    // Las secciones tal como están en el servidor (contenido/).
+    final datos = jsonDecode(
+      File('../contenido/recursos/assets/accesorios/secciones.json')
+          .readAsStringSync(),
+    ) as Map;
+    final slots = [
+      for (final x in datos['secciones'] as List)
+        AccessorySlot.desdeJson(Map<String, dynamic>.from(x as Map)),
+    ];
+    expect(slots.length, greaterThanOrEqualTo(secciones.slots.length - 2));
     AccessoryCatalog.usar(
-      AccessoryCatalog(secciones.slots, [
+      AccessoryCatalog(slots, [
         a('tunica', 'cuerpo', 'cuerpo/tunica-blanca.png', 573, 623),
         a(
           'bandera',

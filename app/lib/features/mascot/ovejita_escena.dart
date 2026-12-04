@@ -126,7 +126,13 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     final anchoSuelo = secSuelo == null
         ? 0.0
         : s * secSuelo.num_('ancho', 0.38);
-    final ancho = math.max(s, s + 2 * anchoSuelo * 0.6);
+    // El íconito del estante puede quedar afuera de la ovejita: el ancho lo
+    // incluye para que se pueda tocar.
+    final boton = secEstante == null ? null : _medidaBoton(secEstante, s);
+    final ancho = math.max(
+      math.max(s, s + 2 * anchoSuelo * 0.6),
+      boton == null ? 0.0 : s + 2 * math.max(0.0, boton.lado / 2 - s * boton.x),
+    );
 
     final ovejita = AnimatedBuilder(
       animation: _giro,
@@ -169,7 +175,7 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
           if (suelo != null && secSuelo != null)
             _suelo(suelo, secSuelo, ancho, anchoSuelo, s),
           if (estante != null && secEstante != null)
-            _botonEstante(estantes, secEstante, ancho, s, altoOvejita),
+            _botonEstante(estantes, secEstante, boton!, ancho, s, altoOvejita),
         ],
       ),
     );
@@ -179,16 +185,29 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
   /// grande): el del estante más caro que tiene, con cuántos tesoros hay.
   /// Solo aparece si tiene alguno. Tamaño y lado: secciones.json → estante →
   /// escena ("boton", "lado", "alto").
+  /// Tamaño del íconito (boton: veces el ancho de la ovejita, entre
+  /// boton_min y boton_max) y dónde va su centro (x: veces el ancho de la
+  /// ovejita desde su borde; negativo = afuera).
+  ({double lado, double x}) _medidaBoton(AccessorySlot sec, double s) {
+    final min = sec.num_('boton_min', 36);
+    final max = math.max(min, sec.num_('boton_max', 72));
+    return (
+      lado: (s * sec.num_('boton', 0.24)).clamp(min, max),
+      x: sec.num_('x', 0.1),
+    );
+  }
+
   Widget _botonEstante(
     List<Accessory> estantes,
     AccessorySlot sec,
+    ({double lado, double x}) medida,
     double ancho,
     double s,
     double altoOv,
   ) {
-    final lado = (s * sec.num_('boton', 0.24)).clamp(36.0, 64.0);
+    final lado = medida.lado;
     final izquierda = sec.escena['lado'] != 'der';
-    final margen = (ancho - s) / 2 + s * 0.02;
+    final margen = (ancho - s) / 2 + s * medida.x - lado / 2;
     final e = estantes.last;
     final cuantos = Estantes.cuantos(widget.accessories);
     final playful = AppStyleData.of(context).isPlayful;

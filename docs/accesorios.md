@@ -15,7 +15,7 @@ Contenido lo publica y el juego lo ve sin compilar.
 | `encima` | se dibuja sobre el personaje, enganchado a un hueso con `@acc:<id>` en `piezas/armado.json` | gorros, gafas, bufandas, alas, bolsos |
 | `mano` | encima del brazo, con `agarre` y `balanceo` (0 rígido, 1 cuelga y se mece) | cayado, banderas |
 | `suelo` | al lado de la ovejita, en el piso (`escena`: lado, ancho, abajo) | canastas, cántaros, macetas |
-| `estante` | un íconito redondo al lado de la ovejita (nunca el mueble grande); al tocarlo se ven sus tesoros en tarjetas (`escena`: boton, lado, alto) | estantes y vitrinas |
+| `estante` | un íconito redondo al lado de la ovejita (nunca el mueble grande); al tocarlo se ven sus tesoros en tarjetas (`escena`: boton, boton_min, boton_max, x, lado, alto) | estantes y vitrinas |
 | `tesoro` | no se viste: va en un lugar del estante | lámparas, honda, olivo, relojito |
 
 `espalda` dice qué se ve cuando la ovejita gira: `propia` (su imagen
