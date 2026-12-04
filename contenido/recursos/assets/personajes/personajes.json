@@ -109,6 +109,11 @@
    "zona": "jerico"
   },
   {
+   "id": "gedeon",
+   "nombre": "Gedeón",
+   "zona": "jueces"
+  },
+  {
    "id": "david_nino",
    "nombre": "David niño",
    "zona": "david",
@@ -157,6 +162,21 @@
    "id": "nehemias",
    "nombre": "Nehemías",
    "zona": "david"
+  },
+  {
+   "id": "eliseo",
+   "nombre": "Eliseo",
+   "zona": "elias"
+  },
+  {
+   "id": "naaman",
+   "nombre": "Naamán",
+   "zona": "elias"
+  },
+  {
+   "id": "tres_amigos",
+   "nombre": "Sadrac, Mesac y Abed-nego",
+   "zona": "profetas"
   },
   {
    "id": "angel_gabriel",
@@ -315,6 +335,16 @@
    "id": "pablo",
    "nombre": "Pablo",
    "zona": "pascua"
+  },
+  {
+   "id": "etiope",
+   "nombre": "El viajero de Etiopía",
+   "zona": "iglesia"
+  },
+  {
+   "id": "juan_anciano",
+   "nombre": "Juan en Patmos",
+   "zona": "apocalipsis"
   }
  ]
 }

@@ -1499,16 +1499,19 @@
   "fondo": "assets/mapa/zonas/08-jueces.webp",
   "momentos": [
    {
-    "texto": "Un ángel encontró a Gedeón escondido, sacudiendo el trigo, y le dijo: «Dios está contigo, valiente»."
+    "texto": "Un ángel encontró a Gedeón escondido, sacudiendo el trigo, y le dijo: «Dios está contigo, valiente».",
+    "quien": "gedeon"
    },
    {
     "texto": "Gedeón pidió una señal: el vellón amaneció mojado de rocío y el suelo seco. ¡Dios le respondió!"
    },
    {
-    "texto": "Dios le dijo que llevara solo 300 hombres, con trompetas, cántaros y antorchas."
+    "texto": "Dios le dijo que llevara solo 300 hombres, con trompetas, cántaros y antorchas.",
+    "quien": "gedeon"
    },
    {
-    "texto": "Tocaron las trompetas, rompieron los cántaros y los enemigos huyeron. ¡La victoria fue de Dios!"
+    "texto": "Tocaron las trompetas, rompieron los cántaros y los enemigos huyeron. ¡La victoria fue de Dios!",
+    "quien": "gedeon"
    }
   ]
  },
@@ -1621,7 +1624,8 @@
   "fondo": "assets/mapa/zonas/10-elias.webp",
   "momentos": [
    {
-    "texto": "Eliseo seguía a Elías a todas partes y no quería separarse de él."
+    "texto": "Eliseo seguía a Elías a todas partes y no quería separarse de él.",
+    "quien": "eliseo"
    },
    {
     "texto": "Elías golpeó el río Jordán con su manto y el agua se abrió para que cruzaran.",
@@ -1631,7 +1635,8 @@
     "texto": "De pronto apareció un carro de fuego, y Elías subió al cielo en un torbellino."
    },
    {
-    "texto": "Eliseo recogió el manto de Elías y siguió sirviendo a Dios con poder."
+    "texto": "Eliseo recogió el manto de Elías y siguió sirviendo a Dios con poder.",
+    "quien": "eliseo"
    }
   ]
  },
@@ -1641,16 +1646,19 @@
   "fondo": "assets/mapa/zonas/10-elias.webp",
   "momentos": [
    {
-    "texto": "Naamán era un general muy importante, pero estaba enfermo de lepra."
+    "texto": "Naamán era un general muy importante, pero estaba enfermo de lepra.",
+    "quien": "naaman"
    },
    {
     "texto": "Una niña que servía en su casa le contó del profeta Eliseo."
    },
    {
-    "texto": "Eliseo le dijo que se lavara siete veces en el río Jordán."
+    "texto": "Eliseo le dijo que se lavara siete veces en el río Jordán.",
+    "quien": "eliseo"
    },
    {
-    "texto": "Naamán obedeció y quedó sano. ¡Dios ama a todas las personas!"
+    "texto": "Naamán obedeció y quedó sano. ¡Dios ama a todas las personas!",
+    "quien": "naaman"
    }
   ]
  },
@@ -1684,13 +1692,16 @@
     "texto": "El rey Nabucodonosor hizo una estatua de oro y mandó que todos la adoraran."
    },
    {
-    "texto": "Sadrac, Mesac y Abed-nego dijeron: «Solo adoramos a Dios»."
+    "texto": "Sadrac, Mesac y Abed-nego dijeron: «Solo adoramos a Dios».",
+    "quien": "tres_amigos"
    },
    {
-    "texto": "Los echaron a un horno de fuego, ¡pero había alguien más caminando con ellos!"
+    "texto": "Los echaron a un horno de fuego, ¡pero había alguien más caminando con ellos!",
+    "quien": "tres_amigos"
    },
    {
-    "texto": "Salieron sin una sola quemadura. El rey reconoció que su Dios es grande."
+    "texto": "Salieron sin una sola quemadura. El rey reconoció que su Dios es grande.",
+    "quien": "tres_amigos"
    }
   ]
  },
@@ -1807,13 +1818,15 @@
     "texto": "Un ángel le dijo a Felipe que fuera a un camino del desierto."
    },
    {
-    "texto": "Allí iba un hombre de Etiopía leyendo el libro de Isaías en su carro."
+    "texto": "Allí iba un hombre de Etiopía leyendo el libro de Isaías en su carro.",
+    "quien": "etiope"
    },
    {
     "texto": "Felipe le explicó que esas palabras hablaban de Jesús."
    },
    {
-    "texto": "El viajero creyó y se bautizó en un poco de agua junto al camino. ¡Y siguió muy feliz!"
+    "texto": "El viajero creyó y se bautizó en un poco de agua junto al camino. ¡Y siguió muy feliz!",
+    "quien": "etiope"
    }
   ]
  },
@@ -1965,7 +1978,7 @@
   "momentos": [
    {
     "texto": "Juan, el amigo de Jesús, estaba en la isla de Patmos.",
-    "quien": "juan"
+    "quien": "juan_anciano"
    },
    {
     "texto": "Un día vio a Jesús lleno de luz, en medio de siete lámparas de oro."
@@ -1975,7 +1988,7 @@
    },
    {
     "texto": "Juan escribió todo lo que vio para animar a las iglesias.",
-    "quien": "juan"
+    "quien": "juan_anciano"
    }
   ]
  },
@@ -1986,7 +1999,7 @@
   "momentos": [
    {
     "texto": "Juan vio un cielo nuevo y una tierra nueva.",
-    "quien": "juan"
+    "quien": "juan_anciano"
    },
    {
     "texto": "Una ciudad brillante, con puertas de perla y un río de agua de vida."
