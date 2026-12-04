@@ -76,10 +76,18 @@
    "assets/rompecabezas/diluvio-arca.webp"
   ],
   "sinai": [
-   "assets/rompecabezas/sinai-bebe-moises.webp"
+   "assets/rompecabezas/sinai-bebe-moises.webp",
+   "assets/rompecabezas/sinai-zarza.webp",
+   "assets/rompecabezas/sinai-mar-rojo.webp"
   ],
   "david": [
    "assets/rompecabezas/david-pastor.webp"
+  ],
+  "jerico": [
+   "assets/rompecabezas/jerico-murallas.webp"
+  ],
+  "jueces": [
+   "assets/rompecabezas/jueces-rut.webp"
   ]
  },
  "carrera_por_defecto": {
