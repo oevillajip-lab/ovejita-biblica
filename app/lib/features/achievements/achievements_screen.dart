@@ -1,77 +1,25 @@
 import '../../core/guias/ayuda_al_entrar.dart';
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/progress/player_level.dart';
+import '../../core/resources/recursos.dart';
+import '../../core/ui/diseno.dart';
+import '../../core/ui/game_dialog.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
+import 'logros_datos.dart';
 
-/// Un logro del camino. Solo se muestra: los premios (Pasos) los da siempre
-/// el servidor, nunca esta pantalla.
-class Achievement {
-  const Achievement(this.title, this.goal, this.kind, {this.medal = false});
-
-  final String title;
-  final int goal;
-  final AchievementKind kind;
-
-  /// Medalla (hito grande) en vez de estrella.
-  final bool medal;
-}
-
-enum AchievementKind { correct, streak, steps }
-
-/// Lista de logros, en el orden del camino.
-const achievements = [
-  Achievement('Primera respuesta correcta', 1, AchievementKind.correct),
-  Achievement('3 seguidas', 3, AchievementKind.streak),
-  Achievement('10 correctas', 10, AchievementKind.correct),
-  Achievement('100 Pasos ganados', 100, AchievementKind.steps, medal: true),
-  Achievement('5 seguidas', 5, AchievementKind.streak),
-  Achievement('25 correctas', 25, AchievementKind.correct),
-  Achievement('500 Pasos ganados', 500, AchievementKind.steps, medal: true),
-  Achievement('10 seguidas', 10, AchievementKind.streak),
-  Achievement('50 correctas', 50, AchievementKind.correct),
-  Achievement('100 correctas', 100, AchievementKind.correct, medal: true),
-  Achievement('1000 Pasos ganados', 1000, AchievementKind.steps, medal: true),
-];
-
-class TriviaStats {
-  const TriviaStats({
-    this.answered = 0,
-    this.correct = 0,
-    this.bestStreak = 0,
-    this.stepsTotal = 0,
-  });
-
-  final int answered;
-  final int correct;
-  final int bestStreak;
-  final int stepsTotal;
-
-  int valueFor(AchievementKind kind) => switch (kind) {
-    AchievementKind.correct => correct,
-    AchievementKind.streak => bestStreak,
-    AchievementKind.steps => stepsTotal,
-  };
-
-  factory TriviaStats.fromJson(Map<String, dynamic>? json) => json == null
-      ? const TriviaStats()
-      : TriviaStats(
-          answered: (json['answered'] as num?)?.toInt() ?? 0,
-          correct: (json['correct'] as num?)?.toInt() ?? 0,
-          bestStreak: (json['best_streak'] as num?)?.toInt() ?? 0,
-          stepsTotal: (json['steps_earned_total'] as num?)?.toInt() ?? 0,
-        );
-}
-
-/// "Mis logros": un camino serpenteante de estrellas y medallas.
+/// "Mis logros": un camino de medallas por grupos (Aventura, Preguntas…).
+/// Todo viene del servidor: la lista, lo que lleva y los que ganó.
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
 
@@ -81,45 +29,39 @@ class AchievementsScreen extends StatefulWidget {
 
 class _AchievementsScreenState extends State<AchievementsScreen> {
   /// Los logros y si son la copia guardada (null: nunca se pudieron traer).
-  Future<(TriviaStats, bool)?>? _stats;
+  Future<(LogrosEstado, bool)?>? _estado;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _stats ??= _load();
+    _estado ??= _load();
   }
 
-  /// Del servidor o, sin conexión, la última copia guardada.
-  Future<(TriviaStats, bool)?> _load() async {
+  /// Del servidor (que de paso da los logros ya alcanzados) o, sin
+  /// conexión, la última copia guardada.
+  Future<(LogrosEstado, bool)?> _load() async {
     final state = AppScope.of(context);
-    final user = state.auth.currentUser;
-    if (user == null) return (const TriviaStats(), false);
+    if (state.auth.currentUser == null) return (const LogrosEstado(), false);
     final copia = await CopiaLocal.traer(
       state,
-      'logros',
-      () => state.client
-          .from('trivia_stats')
-          .select('answered, correct, best_streak, steps_earned_total')
-          .eq('user_id', user.id)
-          // Una fila por partida (niños o mayores): la actual.
-          .eq('slot', state.ageGroup.saveSlot)
-          .maybeSingle(),
+      'logros_servidor',
+      () => state.client.rpc<dynamic>('logros_estado'),
     );
     if (copia == null) return null;
-    final datos = copia.datos;
-    final stats = TriviaStats.fromJson(
-      datos is Map ? Map<String, dynamic>.from(datos) : null,
-    );
-    // Los logros de Pasos cuentan todos los Pasos (trivia y misiones).
-    return (
-      TriviaStats(
-        answered: stats.answered,
-        correct: stats.correct,
-        bestStreak: stats.bestStreak,
-        stepsTotal: state.steps,
-      ),
-      copia.guardada,
-    );
+    final estado = LogrosEstado.fromJson(copia.datos);
+    if (!copia.guardada && estado.nuevos.isNotEmpty) {
+      // Los premios ya los pagó el servidor: se muestra el saldo nuevo.
+      unawaited(state.loadMapProgress());
+      if (mounted) {
+        showGameToast(
+          context,
+          estado.nuevos.length == 1
+              ? '¡Ganaste un logro nuevo!'
+              : '¡Ganaste ${estado.nuevos.length} logros nuevos!',
+        );
+      }
+    }
+    return (estado, copia.guardada);
   }
 
   @override
@@ -135,8 +77,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               children: [
                 const GameTopBar(title: 'Mis logros', showHome: false),
                 Expanded(
-                  child: FutureBuilder<(TriviaStats, bool)?>(
-                    future: _stats,
+                  child: FutureBuilder<(LogrosEstado, bool)?>(
+                    future: _estado,
                     builder: (context, snap) {
                       if (snap.connectionState != ConnectionState.done) {
                         return const Center(child: CircularProgressIndicator());
@@ -150,9 +92,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                               'internet.',
                         );
                       }
-                      final (stats, guardada) = data;
+                      final (estado, guardada) = data;
                       final path = _Path(
-                        stats: stats,
+                        estado: estado,
                         balance: state.talentos,
                         currency: state.config.economy.coins,
                         levelName: state.levelName,
@@ -183,7 +125,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
 class _Path extends StatefulWidget {
   const _Path({
-    required this.stats,
+    required this.estado,
     required this.balance,
     required this.currency,
     required this.levelName,
@@ -191,7 +133,7 @@ class _Path extends StatefulWidget {
     required this.level,
   });
 
-  final TriviaStats stats;
+  final LogrosEstado estado;
   final PlayerLevel level;
   final int balance;
   final String currency;
@@ -204,8 +146,6 @@ class _Path extends StatefulWidget {
 
 class _PathState extends State<_Path> {
   final _target = GlobalKey();
-
-  TriviaStats get stats => widget.stats;
 
   @override
   void initState() {
@@ -231,14 +171,15 @@ class _PathState extends State<_Path> {
   Widget build(BuildContext context) {
     final level = widget.level;
     final playful = AppStyleData.of(context).isPlayful;
-    final done = achievements
-        .where((a) => stats.valueFor(a.kind) >= a.goal)
-        .length;
+    final grupos = widget.estado.porGrupo();
+    final todos = [for (final (_, l) in grupos) ...l];
+    final done = todos.where((l) => l.ganado).length;
+    final mejorRacha = todos
+        .where((l) => l.id.startsWith('racha'))
+        .fold<int>(0, (m, l) => l.valor > m ? l.valor : m);
     // Primer logro que falta (o el último si ya están todos).
-    var current = achievements.indexWhere(
-      (a) => stats.valueFor(a.kind) < a.goal,
-    );
-    if (current < 0) current = achievements.length - 1;
+    var current = todos.indexWhere((l) => !l.ganado);
+    if (current < 0) current = todos.length - 1;
     // Todo construido de una vez para poder bajar hasta el logro actual.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
@@ -250,25 +191,34 @@ class _PathState extends State<_Path> {
               ('${level.level}', widget.levelName),
               ('${level.steps}', widget.stepsName),
               ('${widget.balance}', widget.currency),
-              ('${stats.bestStreak}', 'Mejor racha'),
+              ('$mejorRacha', 'Mejor racha'),
             ],
             playful: playful,
           ),
           const SizedBox(height: 10),
-          SceneText('$done de ${achievements.length} logros', fontSize: 20),
-          const SizedBox(height: 8),
-          for (var i = 0; i < achievements.length; i++)
-            _Node(
-              key: i == current ? _target : null,
-              achievement: achievements[i],
-              value: stats.valueFor(achievements[i].kind),
-              // Zigzag: izquierda, centro, derecha, centro...
-              align: const [-0.6, 0.0, 0.6, 0.0][i % 4],
-              nextAlign: i + 1 < achievements.length
-                  ? const [-0.6, 0.0, 0.6, 0.0][(i + 1) % 4]
-                  : null,
-              playful: playful,
+          SceneText('$done de ${todos.length} logros', fontSize: 20),
+          for (final (grupo, logros) in grupos) ...[
+            const SizedBox(height: 14),
+            SceneText(
+              '${grupo.nombre} · ${logros.where((l) => l.ganado).length}/${logros.length}',
+              fontSize: 18,
             ),
+            const SizedBox(height: 6),
+            for (var i = 0; i < logros.length; i++)
+              _Node(
+                key: todos.indexOf(logros[i]) == current ? _target : null,
+                logro: logros[i],
+                medallaGrupo: grupo.medalla,
+                nuevo: widget.estado.nuevos.contains(logros[i].id),
+                // Zigzag: izquierda, centro, derecha, centro...
+                align: const [-0.6, 0.0, 0.6, 0.0][i % 4],
+                nextAlign: i + 1 < logros.length
+                    ? const [-0.6, 0.0, 0.6, 0.0][(i + 1) % 4]
+                    : null,
+                playful: playful,
+                currency: widget.currency,
+              ),
+          ],
         ],
       ),
     );
@@ -324,29 +274,91 @@ class _Summary extends StatelessWidget {
 class _Node extends StatelessWidget {
   const _Node({
     super.key,
-    required this.achievement,
-    required this.value,
+    required this.logro,
+    required this.medallaGrupo,
+    required this.nuevo,
     required this.align,
     required this.nextAlign,
     required this.playful,
+    required this.currency,
   });
 
-  final Achievement achievement;
-  final int value;
+  final Logro logro;
+  final String medallaGrupo;
+  final bool nuevo;
   final double align;
   final double? nextAlign;
   final bool playful;
+  final String currency;
+
+  /// Tocar la medalla explica qué hay que hacer y qué se gana.
+  void _explicar(BuildContext context) {
+    unawaited(_mostrar(context));
+  }
+
+  Future<void> _mostrar(BuildContext context) async {
+    final lleva = logro.valor.clamp(0, logro.meta);
+    await showGameDialog(
+      context,
+      title: logro.nombre,
+      message: [
+        if (logro.texto.isNotEmpty) logro.texto,
+        logro.ganado ? '¡Ya lo ganaste!' : 'Llevas $lleva de ${logro.meta}.',
+        if (logro.premio > 0) 'Premio: ${logro.premio} $currency.',
+      ].join('\n'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final reached = value >= achievement.goal;
-    final size = achievement.medal ? 84.0 : 70.0;
-    final color = achievement.medal
-        ? PlayfulColors.orange
-        : PlayfulColors.yellow;
+    final reached = logro.ganado;
+    const size = 78.0;
     final outline = playful ? PlayfulColors.outline : AppColors.gold;
+    final medalla = logro.medalla ?? medallaGrupo;
+    // Sin imagen (todavía no se subió la medalla): estrella de siempre.
+    Widget estrella() => Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: reached
+            ? (playful ? PlayfulColors.yellow : Colors.white)
+            : const Color(0xFFE9E6E0),
+        border: Border.all(
+          color: reached ? outline : const Color(0xFFBDB8AF),
+          width: playful ? 3 : 1.4,
+        ),
+      ),
+      child: Icon(
+        reached ? Icons.star_rounded : Icons.lock_outline_rounded,
+        size: size * 0.55,
+        color: reached
+            ? (playful ? Colors.white : AppColors.gold)
+            : const Color(0xFF9E998F),
+      ),
+    );
+    Widget imagen = Image(
+      image: Recursos.instance.imagen(medalla),
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => estrella(),
+    );
+    // Las que faltan se ven grises.
+    if (!reached) {
+      imagen = Opacity(
+        opacity: 0.55,
+        child: ColorFiltered(
+          colorFilter: const ColorFilter.matrix([
+            0.33, 0.33, 0.33, 0, 0, //
+            0.33, 0.33, 0.33, 0, 0, //
+            0.33, 0.33, 0.33, 0, 0, //
+            0, 0, 0, 1, 0,
+          ]),
+          child: imagen,
+        ),
+      );
+    }
     return SizedBox(
-      height: 132,
+      height: 140,
       child: CustomPaint(
         painter: _Trail(
           from: align,
@@ -355,58 +367,67 @@ class _Node extends StatelessWidget {
         ),
         child: Align(
           alignment: Alignment(align, -1),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: reached
-                      ? (playful ? color : Colors.white)
-                      : const Color(0xFFE9E6E0),
-                  border: Border.all(
-                    color: reached ? outline : const Color(0xFFBDB8AF),
-                    width: playful ? 3 : 1.4,
+          child: GestureDetector(
+            onTap: () => _explicar(context),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    SizedBox(width: size, height: size, child: imagen),
+                    if (nuevo)
+                      Positioned(
+                        right: -8,
+                        top: -6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: PlayfulColors.orange,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            '¡Nuevo!',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: TextoUnaLinea(
+                    reached
+                        ? logro.nombre
+                        : '${logro.nombre} · ${logro.valor.clamp(0, logro.meta)}/${logro.meta}',
+                    estilo: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: reached
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
                   ),
                 ),
-                child: Icon(
-                  reached
-                      ? (achievement.medal
-                            ? Icons.military_tech_rounded
-                            : Icons.star_rounded)
-                      : Icons.lock_outline_rounded,
-                  size: size * 0.55,
-                  color: reached
-                      ? (playful ? Colors.white : AppColors.gold)
-                      : const Color(0xFF9E998F),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  reached
-                      ? achievement.title
-                      : '${achievement.title} · ${value.clamp(0, achievement.goal)}/${achievement.goal}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: reached
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -271,3 +271,15 @@ insert into notificaciones (user_id, titulo, cuerpo, datos)
 select user_id, '¡Elegí tu nombre!', 'Tocá para ponerle tu nombre de jugador.', '{"ir": "nombre"}'
 from profiles;
 ```
+
+## Logros
+
+`contenido/recursos/assets/logros/logros.json` (el flujo Contenido lo copia a
+`app_config.logros`). Cada logro: `id`, `grupo`, `nombre`, `texto`, `cuenta`,
+`meta`, `premio` (talentos), `medalla` opcional y `apagado` opcional. Cuentas:
+zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados,
+revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano.
+El servidor (`logros_estado`, `_logros_revisar`) cuenta, da el logro una sola
+vez, paga y avisa. Medallas: `assets/logros/<grupo>.png` o la del logro; sin
+imagen se ve una estrella. `barrer: true` revisa cada 10 minutos a los que
+jugaron (se prende cuando todos tienen la app con los logros nuevos).

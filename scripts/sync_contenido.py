@@ -242,6 +242,20 @@ update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{free}',
      from generate_series(1, jsonb_array_length(c.value -> 'zones')) n))
 where c.key = 'accessories';""")
 
+# Logros: la lista (nombre, qué cuenta, meta, premio) la usa el servidor para
+# darlos y pagarlos, así que va a app_config 'logros' tal cual.
+logros_json = os.path.join(CONT, 'recursos', 'assets', 'logros', 'logros.json')
+if os.path.exists(logros_json):
+    with open(logros_json, encoding='utf-8') as fh:
+        logros = json.load(fh)
+    logros.pop('_ayuda', None)
+    ids = [l['id'] for l in logros.get('logros', [])]
+    if len(ids) != len(set(ids)):
+        sys.exit('logros.json: hay ids repetidos')
+    out.append("insert into public.app_config (key, value) values ('logros', $logros$"
+               + json.dumps(logros, ensure_ascii=False)
+               + "$logros$::jsonb) on conflict (key) do update set value = excluded.value;")
+
 # ---- Textos del álbum y lista de personajes sin restos de lo borrado
 # (se ordenan antes de publicar los recursos, así sale la versión limpia).
 def reescribir_json(ruta, datos):

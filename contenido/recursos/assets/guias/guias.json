@@ -532,13 +532,12 @@
   },
   "logros": {
    "titulo": "Logros",
-   "texto": "Cada logro avanza solo mientras jugás. Al completarlo, reclamá su premio.",
+   "texto": "Tus logros avanzan solos mientras juegas: zonas del mapa, historias, preguntas, desafíos, tu colección y tus amigos. Cuando llegas a la meta, el logro se gana solo y el premio va directo a tu bolsa. Toca una medalla para ver qué falta.",
    "gesto": "celebrating",
    "imagenes": [
-    "icono:talento",
-    "icono:espiga"
+    "icono:talento"
    ],
-   "version": 1
+   "version": 2
   },
   "historias": {
    "titulo": "Historias",

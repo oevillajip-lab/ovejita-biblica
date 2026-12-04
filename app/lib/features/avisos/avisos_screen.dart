@@ -12,6 +12,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
+import '../achievements/achievements_screen.dart';
 import '../desafio/desafios_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/perla.dart';
@@ -193,6 +194,7 @@ class _AvisosScreenState extends State<AvisosScreen> {
       'mensaje' => const MensajesScreen(rebano: false),
       'amistad' || 'amistad_aceptada' => const PlayersScreen(),
       'desafio' || 'desafio_resultado' => const DesafiosScreen(),
+      'logro' => const AchievementsScreen(),
       _ => null,
     };
     if (destino != null) {

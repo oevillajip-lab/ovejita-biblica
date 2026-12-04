@@ -1,0 +1,343 @@
+{
+ "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva).",
+ "barrer": false,
+ "grupos": [
+  {
+   "id": "aventura",
+   "nombre": "Aventura"
+  },
+  {
+   "id": "preguntas",
+   "nombre": "Preguntas"
+  },
+  {
+   "id": "desafios",
+   "nombre": "Desafíos"
+  },
+  {
+   "id": "coleccion",
+   "nombre": "Colección"
+  },
+  {
+   "id": "amigos",
+   "nombre": "Amigos"
+  }
+ ],
+ "logros": [
+  {
+   "id": "zona_1",
+   "grupo": "aventura",
+   "nombre": "Primer paso",
+   "cuenta": "zonas",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Completa tu primera zona del mapa."
+  },
+  {
+   "id": "zona_5",
+   "grupo": "aventura",
+   "nombre": "Viajero",
+   "cuenta": "zonas",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Completa 5 zonas del mapa."
+  },
+  {
+   "id": "zona_10",
+   "grupo": "aventura",
+   "nombre": "Gran viajero",
+   "cuenta": "zonas",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Completa 10 zonas del mapa."
+  },
+  {
+   "id": "zona_17",
+   "grupo": "aventura",
+   "nombre": "Todo el mapa",
+   "cuenta": "zonas",
+   "meta": 17,
+   "premio": 50,
+   "texto": "Completa todas las zonas del mapa."
+  },
+  {
+   "id": "historia_1",
+   "grupo": "aventura",
+   "nombre": "Primera historia",
+   "cuenta": "historias",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Mira tu primera historia."
+  },
+  {
+   "id": "historia_10",
+   "grupo": "aventura",
+   "nombre": "Buen oyente",
+   "cuenta": "historias",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Mira 10 historias."
+  },
+  {
+   "id": "historia_30",
+   "grupo": "aventura",
+   "nombre": "Cuentacuentos",
+   "cuenta": "historias",
+   "meta": 30,
+   "premio": 25,
+   "texto": "Mira 30 historias."
+  },
+  {
+   "id": "capitulo_1",
+   "grupo": "aventura",
+   "nombre": "Primer capítulo",
+   "cuenta": "capitulos",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Lee tu primer capítulo de la Biblia."
+  },
+  {
+   "id": "capitulo_10",
+   "grupo": "aventura",
+   "nombre": "Lector",
+   "cuenta": "capitulos",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Lee 10 capítulos de la Biblia."
+  },
+  {
+   "id": "capitulo_50",
+   "grupo": "aventura",
+   "nombre": "Gran lector",
+   "cuenta": "capitulos",
+   "meta": 50,
+   "premio": 30,
+   "texto": "Lee 50 capítulos de la Biblia."
+  },
+  {
+   "id": "correcta_1",
+   "grupo": "preguntas",
+   "nombre": "Primera respuesta",
+   "cuenta": "correctas",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Responde bien tu primera pregunta."
+  },
+  {
+   "id": "racha_3",
+   "grupo": "preguntas",
+   "nombre": "3 seguidas",
+   "cuenta": "racha",
+   "meta": 3,
+   "premio": 3,
+   "texto": "Responde bien 3 preguntas seguidas."
+  },
+  {
+   "id": "correcta_10",
+   "grupo": "preguntas",
+   "nombre": "10 correctas",
+   "cuenta": "correctas",
+   "meta": 10,
+   "premio": 5,
+   "texto": "Responde bien 10 preguntas."
+  },
+  {
+   "id": "pasos_100",
+   "grupo": "preguntas",
+   "nombre": "100 Pasos",
+   "cuenta": "pasos",
+   "meta": 100,
+   "premio": 5,
+   "texto": "Junta 100 Pasos."
+  },
+  {
+   "id": "racha_5",
+   "grupo": "preguntas",
+   "nombre": "5 seguidas",
+   "cuenta": "racha",
+   "meta": 5,
+   "premio": 5,
+   "texto": "Responde bien 5 preguntas seguidas."
+  },
+  {
+   "id": "correcta_25",
+   "grupo": "preguntas",
+   "nombre": "25 correctas",
+   "cuenta": "correctas",
+   "meta": 25,
+   "premio": 10,
+   "texto": "Responde bien 25 preguntas."
+  },
+  {
+   "id": "pasos_500",
+   "grupo": "preguntas",
+   "nombre": "500 Pasos",
+   "cuenta": "pasos",
+   "meta": 500,
+   "premio": 10,
+   "texto": "Junta 500 Pasos."
+  },
+  {
+   "id": "racha_10",
+   "grupo": "preguntas",
+   "nombre": "10 seguidas",
+   "cuenta": "racha",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Responde bien 10 preguntas seguidas."
+  },
+  {
+   "id": "correcta_50",
+   "grupo": "preguntas",
+   "nombre": "50 correctas",
+   "cuenta": "correctas",
+   "meta": 50,
+   "premio": 15,
+   "texto": "Responde bien 50 preguntas."
+  },
+  {
+   "id": "correcta_100",
+   "grupo": "preguntas",
+   "nombre": "100 correctas",
+   "cuenta": "correctas",
+   "meta": 100,
+   "premio": 25,
+   "texto": "Responde bien 100 preguntas."
+  },
+  {
+   "id": "pasos_1000",
+   "grupo": "preguntas",
+   "nombre": "1000 Pasos",
+   "cuenta": "pasos",
+   "meta": 1000,
+   "premio": 25,
+   "texto": "Junta 1000 Pasos."
+  },
+  {
+   "id": "desafio_1",
+   "grupo": "desafios",
+   "nombre": "Primera victoria",
+   "cuenta": "desafios_ganados",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Gana tu primer desafío."
+  },
+  {
+   "id": "revancha_1",
+   "grupo": "desafios",
+   "nombre": "La revancha",
+   "cuenta": "revanchas_ganadas",
+   "meta": 1,
+   "premio": 10,
+   "texto": "Gana una revancha."
+  },
+  {
+   "id": "desafio_10",
+   "grupo": "desafios",
+   "nombre": "Campeón",
+   "cuenta": "desafios_ganados",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Gana 10 desafíos."
+  },
+  {
+   "id": "desafio_50",
+   "grupo": "desafios",
+   "nombre": "Gran campeón",
+   "cuenta": "desafios_ganados",
+   "meta": 50,
+   "premio": 50,
+   "texto": "Gana 50 desafíos."
+  },
+  {
+   "id": "accesorio_1",
+   "grupo": "coleccion",
+   "nombre": "Primer accesorio",
+   "cuenta": "accesorios",
+   "meta": 1,
+   "premio": 3,
+   "texto": "Consigue tu primer accesorio."
+  },
+  {
+   "id": "accesorio_10",
+   "grupo": "coleccion",
+   "nombre": "Coleccionista",
+   "cuenta": "accesorios",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Consigue 10 accesorios distintos."
+  },
+  {
+   "id": "accesorio_25",
+   "grupo": "coleccion",
+   "nombre": "Gran armario",
+   "cuenta": "accesorios",
+   "meta": 25,
+   "premio": 25,
+   "texto": "Consigue 25 accesorios distintos."
+  },
+  {
+   "id": "estante_1",
+   "grupo": "coleccion",
+   "nombre": "Mi estante",
+   "cuenta": "estantes",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Compra tu primer estante."
+  },
+  {
+   "id": "estante_3",
+   "grupo": "coleccion",
+   "nombre": "Sala de tesoros",
+   "cuenta": "estantes",
+   "meta": 3,
+   "premio": 20,
+   "texto": "Ten 3 estantes."
+  },
+  {
+   "id": "amigo_1",
+   "grupo": "amigos",
+   "nombre": "Primer amigo",
+   "cuenta": "amigos",
+   "meta": 1,
+   "premio": 3,
+   "texto": "Haz tu primer amigo."
+  },
+  {
+   "id": "amigo_5",
+   "grupo": "amigos",
+   "nombre": "Buen compañero",
+   "cuenta": "amigos",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Ten 5 amigos."
+  },
+  {
+   "id": "rebano_1",
+   "grupo": "amigos",
+   "nombre": "Parte del rebaño",
+   "cuenta": "rebano",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Únete a un rebaño."
+  },
+  {
+   "id": "intercambio_1",
+   "grupo": "amigos",
+   "nombre": "Primer intercambio",
+   "cuenta": "intercambios",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Haz tu primer intercambio con un amigo."
+  },
+  {
+   "id": "intercambio_10",
+   "grupo": "amigos",
+   "nombre": "Gran intercambiador",
+   "cuenta": "intercambios",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Haz 10 intercambios."
+  }
+ ]
+}
