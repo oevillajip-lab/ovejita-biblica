@@ -1,42 +1,282 @@
 [
- {"id": "flores", "nombre": "Corona de flores", "x": 450, "y": 115, "w": 580},
- {"id": "sombrero-paja", "nombre": "Sombrero de paja", "x": 450, "y": 165, "w": 740},
- {"id": "flores-2", "nombre": "Corona de flores rosada", "x": 450, "y": 115, "w": 580},
- {"id": "gorro-higuera", "nombre": "Gorrito de higuera", "x": 479, "y": 146, "w": 810},
- {"id": "turbante-abraham", "nombre": "Turbante de Abraham", "x": 455, "y": 178, "w": 656},
- {"id": "sombrero-explorador", "nombre": "Sombrero de explorador", "x": 450, "y": 150, "w": 700},
- {"id": "corona", "nombre": "Corona", "x": 450, "y": 55, "w": 300},
- {"id": "gafas-sol", "nombre": "Gafas de sol", "x": 450, "y": 432, "w": 560},
- {"id": "gafas-estrella", "nombre": "Gafas de estrella", "x": 450, "y": 432, "w": 600},
- {"id": "antiparras", "nombre": "Antiparras", "x": 450, "y": 432, "w": 600},
- {"id": "gafas-aviador", "nombre": "Gafas de aviador", "x": 450, "y": 432, "w": 580},
- {"id": "gafas-corazon", "nombre": "Gafas de corazón", "x": 450, "y": 432, "w": 580},
- {"id": "lentes-lectura", "nombre": "Lentes de lectura", "x": 450, "y": 432, "w": 560},
- {"id": "panuelo-explorador", "nombre": "Pañuelo de explorador", "x": 455, "y": 700, "w": 300},
- {"id": "bufanda-verde", "nombre": "Bufanda de lana", "x": 455, "y": 735, "w": 330},
- {"id": "chaleco-pescador", "nombre": "Chaleco de pescador", "x": 474, "y": 863, "w": 533},
- {"id": "tunica-jose", "nombre": "Túnica de José", "x": 458, "y": 861, "w": 607},
- {"id": "pechera-aaron", "nombre": "Pechera de Aarón", "x": 457, "y": 855, "w": 636},
- {"id": "tunica-pastor", "nombre": "Túnica de pastor", "x": 459, "y": 865, "w": 556},
- {"id": "chaleco", "nombre": "Chaleco de explorador", "x": 462, "y": 830, "w": 540},
- {"id": "alitas-angel", "nombre": "Alitas de ángel", "x": 461, "y": 707, "w": 936},
- {"id": "canasta-espalda", "nombre": "Canasta de mimbre", "x": 455, "y": 622, "w": 906},
- {"id": "red-pesca", "nombre": "Red de pesca", "x": 509, "y": 874, "w": 589},
- {"id": "capa", "nombre": "Capa", "x": 462, "y": 820, "w": 720},
- {"id": "mochila", "nombre": "Mochila de viaje", "x": 700, "y": 780, "w": 320},
- {"id": "manto-rey", "nombre": "Manto de rey", "x": 457, "y": 899, "w": 866},
- {"id": "farol-belen", "nombre": "Farolito de Belén", "x": 797, "y": 805, "w": 323},
- {"id": "canasta-panes-peces", "nombre": "Canastita de panes y peces", "x": 689, "y": 999, "w": 394},
- {"id": "llave-pedro", "nombre": "Llave de Pedro", "x": 861, "y": 772, "w": 340},
- {"id": "rama-olivo", "nombre": "Rama de olivo con paloma", "x": 859, "y": 728, "w": 392},
- {"id": "cayado", "nombre": "Cayado de pastor", "x": 860, "y": 760, "w": 130},
- {"id": "lampara", "nombre": "Lámpara de aceite", "x": 830, "y": 900, "w": 230},
- {"id": "pergamino", "nombre": "Pergamino", "x": 840, "y": 870, "w": 130},
- {"id": "cantimplora", "nombre": "Cantimplora", "x": 540, "y": 870, "w": 520},
- {"id": "mapa-enrollado", "nombre": "Mapa enrollado", "x": 830, "y": 880, "w": 230},
- {"id": "mapa", "nombre": "Mapa abierto", "x": 820, "y": 880, "w": 300},
- {"id": "banderita", "nombre": "Banderita", "x": 850, "y": 780, "w": 170},
- {"id": "shofar", "nombre": "Cuerno de Jericó", "x": 835, "y": 687, "w": 428},
- {"id": "arpa-david", "nombre": "Arpa de David", "x": 806, "y": 768, "w": 409},
- {"id": "honda-david", "nombre": "Honda de David", "x": 655, "y": 964, "w": 394}
+ {
+  "id": "flores",
+  "nombre": "Corona de flores",
+  "x": 450,
+  "y": 115,
+  "w": 580
+ },
+ {
+  "id": "sombrero-paja",
+  "nombre": "Sombrero de paja",
+  "x": 450,
+  "y": 165,
+  "w": 740
+ },
+ {
+  "id": "flores-2",
+  "nombre": "Corona de flores rosada",
+  "x": 450,
+  "y": 115,
+  "w": 580
+ },
+ {
+  "id": "gorro-higuera",
+  "nombre": "Gorrito de higuera",
+  "x": 479,
+  "y": 146,
+  "w": 810
+ },
+ {
+  "id": "turbante-abraham",
+  "nombre": "Turbante de Abraham",
+  "x": 455,
+  "y": 178,
+  "w": 656
+ },
+ {
+  "id": "sombrero-explorador",
+  "nombre": "Sombrero de explorador",
+  "x": 450,
+  "y": 160,
+  "w": 700
+ },
+ {
+  "id": "corona",
+  "nombre": "Corona",
+  "x": 450,
+  "y": 55,
+  "w": 300
+ },
+ {
+  "id": "gafas-sol",
+  "nombre": "Gafas de sol",
+  "x": 450,
+  "y": 432,
+  "w": 560
+ },
+ {
+  "id": "gafas-estrella",
+  "nombre": "Gafas de estrella",
+  "x": 450,
+  "y": 432,
+  "w": 600
+ },
+ {
+  "id": "antiparras",
+  "nombre": "Antiparras",
+  "x": 450,
+  "y": 432,
+  "w": 600
+ },
+ {
+  "id": "gafas-aviador",
+  "nombre": "Gafas de aviador",
+  "x": 450,
+  "y": 432,
+  "w": 580
+ },
+ {
+  "id": "gafas-corazon",
+  "nombre": "Gafas de corazón",
+  "x": 450,
+  "y": 432,
+  "w": 580
+ },
+ {
+  "id": "lentes-lectura",
+  "nombre": "Lentes de lectura",
+  "x": 450,
+  "y": 432,
+  "w": 560
+ },
+ {
+  "id": "panuelo-explorador",
+  "nombre": "Pañuelo de explorador",
+  "x": 455,
+  "y": 700,
+  "w": 300
+ },
+ {
+  "id": "bufanda-verde",
+  "nombre": "Bufanda de lana",
+  "x": 455,
+  "y": 735,
+  "w": 330
+ },
+ {
+  "id": "chaleco-pescador",
+  "nombre": "Chaleco de pescador",
+  "x": 474,
+  "y": 863,
+  "w": 533
+ },
+ {
+  "id": "tunica-jose",
+  "nombre": "Túnica de José",
+  "x": 458,
+  "y": 861,
+  "w": 607
+ },
+ {
+  "id": "pechera-aaron",
+  "nombre": "Pechera de Aarón",
+  "x": 457,
+  "y": 855,
+  "w": 636
+ },
+ {
+  "id": "tunica-pastor",
+  "nombre": "Túnica de pastor",
+  "x": 459,
+  "y": 865,
+  "w": 556
+ },
+ {
+  "id": "chaleco",
+  "nombre": "Chaleco de explorador",
+  "x": 462,
+  "y": 830,
+  "w": 540
+ },
+ {
+  "id": "alitas-angel",
+  "nombre": "Alitas de ángel",
+  "x": 455,
+  "y": 640,
+  "w": 1000
+ },
+ {
+  "id": "canasta-espalda",
+  "nombre": "Canasta de mimbre",
+  "x": 455,
+  "y": 622,
+  "w": 906
+ },
+ {
+  "id": "red-pesca",
+  "nombre": "Red de pesca",
+  "x": 509,
+  "y": 874,
+  "w": 589
+ },
+ {
+  "id": "capa",
+  "nombre": "Capa",
+  "x": 462,
+  "y": 820,
+  "w": 720
+ },
+ {
+  "id": "mochila",
+  "nombre": "Mochila de viaje",
+  "x": 700,
+  "y": 780,
+  "w": 320
+ },
+ {
+  "id": "manto-rey",
+  "nombre": "Manto de rey",
+  "x": 457,
+  "y": 820,
+  "w": 800
+ },
+ {
+  "id": "farol-belen",
+  "nombre": "Farolito de Belén",
+  "x": 797,
+  "y": 805,
+  "w": 323
+ },
+ {
+  "id": "canasta-panes-peces",
+  "nombre": "Canastita de panes y peces",
+  "x": 689,
+  "y": 999,
+  "w": 394
+ },
+ {
+  "id": "llave-pedro",
+  "nombre": "Llave de Pedro",
+  "x": 861,
+  "y": 772,
+  "w": 340
+ },
+ {
+  "id": "rama-olivo",
+  "nombre": "Rama de olivo con paloma",
+  "x": 859,
+  "y": 728,
+  "w": 392
+ },
+ {
+  "id": "cayado",
+  "nombre": "Cayado de pastor",
+  "x": 860,
+  "y": 760,
+  "w": 130
+ },
+ {
+  "id": "lampara",
+  "nombre": "Lámpara de aceite",
+  "x": 830,
+  "y": 900,
+  "w": 230
+ },
+ {
+  "id": "pergamino",
+  "nombre": "Pergamino",
+  "x": 840,
+  "y": 870,
+  "w": 130
+ },
+ {
+  "id": "cantimplora",
+  "nombre": "Cantimplora",
+  "x": 540,
+  "y": 870,
+  "w": 520
+ },
+ {
+  "id": "mapa-enrollado",
+  "nombre": "Mapa enrollado",
+  "x": 830,
+  "y": 880,
+  "w": 230
+ },
+ {
+  "id": "mapa",
+  "nombre": "Mapa abierto",
+  "x": 820,
+  "y": 880,
+  "w": 300
+ },
+ {
+  "id": "banderita",
+  "nombre": "Banderita",
+  "x": 850,
+  "y": 780,
+  "w": 170
+ },
+ {
+  "id": "shofar",
+  "nombre": "Cuerno de Jericó",
+  "x": 835,
+  "y": 687,
+  "w": 428
+ },
+ {
+  "id": "arpa-david",
+  "nombre": "Arpa de David",
+  "x": 806,
+  "y": 768,
+  "w": 409
+ },
+ {
+  "id": "honda-david",
+  "nombre": "Honda de David",
+  "x": 655,
+  "y": 964,
+  "w": 394
+ }
 ]
