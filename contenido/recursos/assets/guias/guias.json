@@ -124,7 +124,7 @@
    ]
   },
   "rebano": {
-   "version": 2,
+   "version": 3,
    "pasos": [
     {
      "titulo": "Bienvenido a tu rebaño",
@@ -145,7 +145,7 @@
     },
     {
      "titulo": "Rangos con perlas",
-     "texto": "Las perlas que ganan los miembros en desafíos suman para el rebaño y lo suben de rango: Redil, Aprisco (50), Pradera (150), Valle (400) y Monte Sion (1000).",
+     "texto": "Las perlas que ganan los miembros en desafíos suben el rango del rebaño. Cada rango pide perlas y miembros activos (que jugaron en los últimos 14 días): Aprisco 1.000 y 5, Pradera 5.000 y 10, Valle 15.000 y 15, Monte Sion 35.000 y 20. Si dejan de jugar, el rebaño baja.",
      "gesto": "celebrating",
      "imagenes": [
       "assets/rebanos/rango-1.png",
@@ -157,7 +157,7 @@
     },
     {
      "titulo": "Semillas y títulos",
-     "texto": "Las semillas se ganan leyendo y solo sirven en el rebaño: dan su título. Sembradores, Cultivadores (5.000), Cosechadores (25.000), Sabios (100.000) y Fieles (300.000).",
+     "texto": "Las semillas se ganan leyendo y dan el título del rebaño. También piden miembros activos: Cultivadores 100.000 y 5, Cosechadores 500.000 y 10, Sabios 1.500.000 y 15, Fieles 3.500.000 y 20.",
      "gesto": "happy",
      "imagenes": [
       "assets/rebanos/titulos/sembradores.png",
@@ -177,7 +177,7 @@
     },
     {
      "titulo": "Si salís del rebaño",
-     "texto": "Tus semillas se quedan en el rebaño: fueron tu aporte. Tus perlas sí te las llevás, y se le descuentan al rebaño.",
+     "texto": "Si sales, tus perlas te las llevas y tus semillas dejan de contar para el rebaño: nadie se las queda. Si vuelves, empiezas de cero. El rebaño guarda en su historial lo más alto que alcanzó.",
      "gesto": "thinking",
      "imagenes": [
       "assets/iconos/semilla.png",

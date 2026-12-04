@@ -20,6 +20,7 @@ import '../desafio/insignia.dart';
 import '../desafio/liga.dart';
 import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
+import 'historial_rebano.dart';
 import 'rebano_datos.dart';
 import 'rebano_screen.dart';
 import 'reto/titulo_brillante.dart';
@@ -201,6 +202,7 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
             ],
           ),
         ),
+        HistorialRebano(rebanoId: r.id, rangos: f.rangos),
         const SizedBox(height: 12),
         if (f.esMio)
           AppButton(

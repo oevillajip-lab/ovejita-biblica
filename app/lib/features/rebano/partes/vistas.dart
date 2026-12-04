@@ -132,6 +132,7 @@ extension _RebanoVistas on _RebanoScreenState {
                 ),
             ],
             _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
+            HistorialRebano(rebanoId: r.id, rangos: d.rangos),
             for (final (i, m) in r.miembros.indexed)
               _Tarjeta(
                 destacar: m.esYo,
@@ -256,8 +257,11 @@ extension _RebanoVistas on _RebanoScreenState {
                     Text(
                       siguiente == null
                           ? '¡El rango más alto!'
-                          : 'Faltan ${siguiente.desde - r.perlas} perlas para '
-                                '${siguiente.nombre}',
+                          : r.perlas < siguiente.desde
+                          ? 'Faltan ${siguiente.desde - r.perlas} perlas para '
+                                '${siguiente.nombre}'
+                          : '${siguiente.nombre} pide ${siguiente.miembros} '
+                                'miembros activos',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

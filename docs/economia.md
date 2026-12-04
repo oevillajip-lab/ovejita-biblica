@@ -80,3 +80,31 @@ servidor no deja comprar antes del nivel (`tienda_comprar` → `nivel`).
 Las cuentas usan supuestos (minutos por día, desafíos, rebaño). Con datos
 reales se mide cuántos talentos gana por día la mitad de los jugadores y el
 10 % que más juega, y se corre el modelo con esos números.
+
+## Rebaños: rangos (perlas) y títulos (semillas)
+
+Fórmula: `umbral = ritmo del rebaño de referencia por día × días que queremos
+que le cueste`, y cada nivel pide además miembros **activos** (entraron al
+juego en los últimos 14 días, `rebanos.activos_dias`). Si dejan de jugar, el
+rebaño baja; el historial (`rebano_historial`) guarda lo más alto que
+alcanzó. Las semillas cuentan solo mientras quien las sembró sigue en el
+rebaño (y desde que entró); si se va, se restan y nadie se las lleva.
+Modelo: `scripts/economia_rebanos.py`.
+
+| Rango | Perlas | Activos | Fuerte | Típico |
+|---|---|---|---|---|
+| Aprisco | 1.000 | 5 | 18 días | 1 mes |
+| Pradera | 5.000 | 10 | 3 meses | 5,6 meses |
+| Valle | 15.000 | 15 | 9 meses | 1,4 años |
+| Monte Sion | 35.000 | 20 | 1,7 años | 3,3 años |
+
+| Título | Semillas | Activos | Fuerte | Típico |
+|---|---|---|---|---|
+| Cultivadores | 100.000 | 5 | 20 días | 1 mes |
+| Cosechadores | 500.000 | 10 | 3,4 meses | 5,7 meses |
+| Sabios | 1.500.000 | 15 | 10 meses | 1,4 años |
+| Fieles | 3.500.000 | 20 | 2 años | 3,3 años |
+
+Fuerte: 20 miembros (6 muy activos, 8 constantes, 6 regulares). Típico: 20
+(2 muy activos, 4 constantes, 8 regulares, 6 ocasionales). Un rebaño chico
+no pasa del nivel que permiten sus miembros activos.

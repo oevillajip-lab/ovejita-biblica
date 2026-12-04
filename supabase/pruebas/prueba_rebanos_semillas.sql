@@ -65,7 +65,8 @@ select pg_temp.debe((public.terminar_lectura((select id from l3))->>'semillas'):
 
 -- Liga de Sabiduría y semillas del rebaño.
 select pg_temp.debe((public.liga_sabiduria(false)->'lista'->0->>'nombre') = 'Los Valientes', 'el rebaño está en la liga del mes');
-select pg_temp.debe((public.rebano_semillas()->'titulo'->>'nombre') = 'Cultivadores', 'con más de 5.000 semillas, Cultivadores');
+-- Cultivadores pide 100.000 semillas y 5 miembros activos: con 10.000 y dos, todavía no.
+select pg_temp.debe((public.rebano_semillas()->'titulo'->>'nombre') = 'Sembradores', 'sin las semillas ni los activos, Sembradores');
 
 -- Toques de ánimo.
 select pg_temp.como(:'ana');

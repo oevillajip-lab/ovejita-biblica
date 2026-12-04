@@ -23,21 +23,22 @@ select pg_temp.debe((select v from v1) -> 'titulo' ->> 'icono' = 'assets/rebanos
 select pg_temp.debe((select (m ->> 'semillas')::int from v1, jsonb_array_elements(v -> 'miembros') m
                      where m ->> 'pid' = :'caro') = 250, 'cada miembro muestra sus semillas');
 
--- Caro sale: sus semillas quedan, sus perlas se van con ella.
+-- Caro sale: sus semillas dejan de contar para el rebaño (no se las lleva) y
+-- sus perlas se van con ella.
 select pg_temp.como(:'caro');
 select public.rebano_salir();
 reset role;
 select pg_temp.debe(not exists (select 1 from public.rebano_miembros where user_id = :'caro'), 'Caro salió');
-select pg_temp.debe(public._rebano_semillas((select id from reb), true) = 350, 'las semillas del mes se quedan');
-select pg_temp.debe(public._rebano_semillas((select id from reb), false) = 350, 'las semillas de siempre se quedan');
+select pg_temp.debe(public._rebano_semillas((select id from reb), true) = 100, 'las semillas del mes de Caro ya no cuentan');
+select pg_temp.debe(public._rebano_semillas((select id from reb), false) = 100, 'las semillas de siempre de Caro ya no cuentan');
 select pg_temp.debe((select perlas from public.rebanos where codigo = 'R-APORTE') = 20,
   'las perlas de Caro se descuentan del rebaño');
 select pg_temp.debe((select ganadas from public.perlas where user_id = :'caro' and grupo = 'mayores') = 30,
   'Caro conserva sus perlas');
 select pg_temp.como(:'ana');
 select pg_temp.debe((select (l ->> 'semillas')::int from jsonb_array_elements(public.liga_sabiduria(false) -> 'lista') l
-                     where (l ->> 'id')::bigint = (select id from reb)) = 350,
-  'la Liga de Sabiduría del mes cuenta el aporte de Caro');
+                     where (l ->> 'id')::bigint = (select id from reb)) = 100,
+  'la Liga de Sabiduría del mes ya no cuenta lo de Caro');
 
 -- Todos los títulos tienen ícono.
 select pg_temp.debe(not exists (select 1 from jsonb_array_elements(

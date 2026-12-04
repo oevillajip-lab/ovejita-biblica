@@ -8,12 +8,16 @@ class RangoRebano {
   RangoRebano(Map<String, dynamic> j)
     : nombre = (j['nombre'] as String?) ?? 'Rebaño',
       desde = (j['desde'] as num?)?.toInt() ?? 0,
+      miembros = (j['miembros'] as num?)?.toInt() ?? 0,
       emblema = j['emblema'] as String?;
 
   final String nombre;
 
   /// Perlas del rebaño desde las que se tiene este rango.
   final int desde;
+
+  /// Miembros activos que pide (jugaron en los últimos días).
+  final int miembros;
 
   /// Imagen del emblema (en contenido/recursos/assets/rebanos/).
   final String? emblema;

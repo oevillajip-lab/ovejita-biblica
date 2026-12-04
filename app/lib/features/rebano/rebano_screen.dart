@@ -23,6 +23,7 @@ import '../desafio/perfil_jugador_screen.dart';
 import '../desafio/perla.dart';
 import '../desafio/liga.dart';
 import 'mensajes.dart';
+import 'historial_rebano.dart';
 import 'rebano_datos.dart';
 import 'reto/reto_seccion.dart';
 import 'competencia/competencia_tarjeta.dart';
