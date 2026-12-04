@@ -219,7 +219,15 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
   }
   if (!context.mounted) return;
   final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
-  if (amigo == null) return;
+  if (amigo == null) {
+    // Ya no hay revancha con este jugador (venció o ya se jugó): se avisa.
+    await showGameDialog(
+      context,
+      title: 'Revancha',
+      message: 'La revancha ya no está disponible.',
+    );
+    return;
+  }
   if (amigo.estado != 'libre' && !amigo.puedeRevancha(juego)) {
     await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
     return;
@@ -251,7 +259,15 @@ Future<void> pedirRevancha(
   }
   if (!context.mounted) return;
   final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
-  if (amigo == null) return;
+  if (amigo == null) {
+    // Ya no hay revancha con este jugador (venció o ya se jugó): se avisa.
+    await showGameDialog(
+      context,
+      title: 'Revancha',
+      message: 'La revancha ya no está disponible.',
+    );
+    return;
+  }
   if (!amigo.puedeRevancha(juego)) {
     await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
     return;
