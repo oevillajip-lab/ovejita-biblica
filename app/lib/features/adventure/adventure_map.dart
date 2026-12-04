@@ -243,6 +243,10 @@ class MapLugar {
   });
 
   final String nombre;
+
+  /// Punto exacto del lugar: el puntito se dibuja justo ahí y el nombre a
+  /// su derecha. En mapa.json va en `punto_x`/`punto_y`; `x`/`y` quedan
+  /// corridos para las versiones viejas que centraban puntito y nombre.
   final double x;
   final double y;
 
@@ -253,8 +257,8 @@ class MapLugar {
 
   factory MapLugar.fromJson(Map<String, dynamic> j) => MapLugar(
     nombre: (j['nombre'] as String?) ?? '',
-    x: (j['x'] as num).toDouble(),
-    y: (j['y'] as num).toDouble(),
+    x: ((j['punto_x'] ?? j['x']) as num).toDouble(),
+    y: ((j['punto_y'] ?? j['y']) as num).toDouble(),
     zona: j['zona'] as String?,
     texto: (j['texto'] as String?) ?? '',
     cita: (j['cita'] as String?) ?? '',

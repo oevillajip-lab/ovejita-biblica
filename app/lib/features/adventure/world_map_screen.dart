@@ -321,9 +321,11 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                     done,
                                                   );
                                                   return Positioned(
-                                                    left: p.dx - 70,
+                                                    // El centro del puntito
+                                                    // (12 px) cae en el lugar.
+                                                    left: p.dx - 6,
                                                     top: p.dy - 9,
-                                                    width: 140,
+                                                    width: 160,
                                                     child: _LugarBiblico(
                                                       lugar: l,
                                                       abierto: abierto,
