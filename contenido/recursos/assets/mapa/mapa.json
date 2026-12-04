@@ -1333,7 +1333,7 @@
     "x": 0.4017,
     "y": 0.4396,
     "etiqueta": "Desierto",
-    "lado": "left"
+    "lado": "right"
    },
    "preguntas": [
     {
@@ -2441,10 +2441,10 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.8,
-    "y": 0.27,
+    "x": 0.88,
+    "y": 0.2,
     "etiqueta": "Babilonia y Persia",
-    "lado": "left"
+    "lado": "bottom"
    },
    "preguntas": [
     {
@@ -3952,7 +3952,8 @@
      "y": 0.78,
      "agua": true
     }
-   ]
+   ],
+   "zoom": 1.4
   },
   "canaan": {
    "imagen": "assets/mapa/canaan.webp",
@@ -3984,7 +3985,8 @@
      "y": 0.86,
      "agua": false
     }
-   ]
+   ],
+   "zoom": 1.2
   }
  }
 }

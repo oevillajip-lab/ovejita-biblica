@@ -217,6 +217,7 @@ class MapOverview {
     required this.height,
     required this.labels,
     this.regions = const [],
+    this.zoom = 1.4,
   });
 
   final String image;
@@ -224,6 +225,9 @@ class MapOverview {
   final double height;
   final List<MapLabel> labels;
   final List<MapRegion> regions;
+
+  /// Acercamiento con que abre el mapa (desde mapa.json, campo "zoom").
+  final double zoom;
 
   factory MapOverview.fromJson(Map<String, dynamic> j) => MapOverview(
     image: j['imagen'] as String,
@@ -237,6 +241,7 @@ class MapOverview {
       for (final r in (j['regiones'] as List?) ?? const [])
         MapRegion.fromJson(Map<String, dynamic>.from(r as Map)),
     ],
+    zoom: (j['zoom'] as num?)?.toDouble() ?? 1.4,
   );
 }
 

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -185,27 +184,25 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
     final ultimo = _i == n - 1;
     final paso = widget.pasos[_i];
     final mensaje = ultimo ? _mensaje : null;
-    // Marco fijo: cambian las páginas y lo de abajo queda quieto. Lo que
-    // sobra de alto lo llenan ovejas de los juegos corriendo (la ovejita del
-    // jugador ya está arriba, en la tarjeta).
+    // Centrada en la pantalla: la tarjeta con su alto natural. Si el texto
+    // es corto y sobra lugar, abajo corren ovejas de los juegos (la ovejita
+    // del jugador ya está arriba, en la tarjeta).
+    final corto =
+        paso.textoPara(ninos: e.ninos).length + paso.titulo.length < 260;
     return LayoutBuilder(
-      builder: (context, box) {
-        final alto = math.min(box.maxHeight, 760.0);
-        return SizedBox(
-          height: alto,
-          child: Column(
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: alto * 0.82),
-                child: SingleChildScrollView(
-                  child: _tarjeta(e, paso, n, ultimo, mensaje),
-                ),
-              ),
-              const Expanded(child: OvejasCorriendo()),
-            ],
+      builder: (context, box) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.85),
+            child: SingleChildScrollView(
+              child: _tarjeta(e, paso, n, ultimo, mensaje),
+            ),
           ),
-        );
-      },
+          if (corto && box.maxHeight > 560)
+            const SizedBox(height: 96, child: OvejasCorriendo()),
+        ],
+      ),
     );
   }
 
@@ -309,7 +306,7 @@ class VistaPasoGuia extends StatelessWidget {
               characterId: mascot.characterId,
               mood: gesto,
               accessories: mascot.equippedAccessories,
-              size: 110,
+              size: 84,
             ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

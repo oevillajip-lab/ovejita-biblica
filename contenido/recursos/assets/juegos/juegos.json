@@ -310,7 +310,7 @@
   },
   "belen": {
    "titulo": "Arma el nacimiento de Jesús",
-   "fondo": "assets/mapa/zonas/09-belen.webp",
+   "fondo": "assets/mapa/zonas/12-belen.webp",
    "lugares": [
     [
      "jesus_bebe",
@@ -346,7 +346,7 @@
   },
   "galilea": {
    "titulo": "Arma la escena junto al lago",
-   "fondo": "assets/mapa/zonas/10-galilea.webp",
+   "fondo": "assets/mapa/zonas/13-galilea.webp",
    "lugares": [
     [
      "jesus",
