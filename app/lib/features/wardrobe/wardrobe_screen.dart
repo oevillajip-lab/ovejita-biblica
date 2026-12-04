@@ -17,10 +17,12 @@ import '../adventure/adventure_map.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
-import '../mascot/estante_ventana.dart';
+import '../../core/accessories/estantes.dart';
 import '../mascot/ovejita_escena.dart';
 import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
+
+part 'widgets/piezas.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
@@ -82,6 +84,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       _ponerTesoro(a, catalog);
       return;
     }
+    // Los estantes no se "ponen": todos los que tienes son hojas de tu
+    // estante de tesoros.
+    if (catalog.seccionDe(a).modo == ModoSeccion.estante) {
+      mostrarFichaAccesorio(context, a, tengo: true);
+      return;
+    }
     setState(() {
       if (_worn![a.slot] == a.id) {
         _worn!.remove(a.slot);
@@ -101,46 +109,66 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       setState(() => _worn!.remove(puesto));
       return;
     }
-    Accessory? estante;
-    for (final id in _worn!.values) {
-      final x = catalog.byId(id);
-      if (x != null && catalog.seccionDe(x).modo == ModoSeccion.estante) {
-        estante = x;
-      }
-    }
-    final lugares = estante?.lugares;
-    if (lugares == null) {
+    final propios = _propios(catalog);
+    if (propios.isEmpty) {
       showGameToast(
         context,
-        'Primero elige un estante para mostrar tus tesoros.',
+        'Para mostrar tus tesoros a tus amigos, consigue un estante en la '
+        'tienda.',
       );
       return;
     }
-    final ocupados = tesorosPuestos(_worn!).keys.toSet();
-    for (var i = 0; i < lugares.total; i++) {
-      if (!ocupados.contains(i)) {
-        setState(() => _worn![claveTesoro(i)] = a.id);
-        return;
-      }
+    final lugar = Estantes.libre(propios, _worn!);
+    if (lugar == null) {
+      showGameToast(
+        context,
+        'Tus estantes están llenos. Saca un tesoro o consigue otro estante.',
+      );
+      return;
     }
-    showGameToast(
-      context,
-      'Tu estante está lleno. Saca un tesoro o consigue un estante más grande.',
-    );
+    setState(() {
+      _worn = Estantes.normalizar(_worn!, propios)
+        ..[Estantes.clave(lugar.estante, lugar.lugar)] = a.id;
+    });
   }
 
+  Future<void> _abrirTienda(BuildContext context) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const TiendaScreen()));
+    if (mounted) setState(() {});
+  }
+
+  /// En Cajones y Estantes, si todavía no tiene estante, se le sugiere.
+  bool _sugerirEstante(AccessoryCatalog catalog) {
+    final modo = catalog.seccion(_slot)?.modo;
+    return (modo == ModoSeccion.tesoro || modo == ModoSeccion.estante) &&
+        _propios(catalog).isEmpty;
+  }
+
+  List<Accessory> _propios(AccessoryCatalog catalog) =>
+      Estantes.propios(catalog, AppScope.of(context).ownedAccessories);
+
   bool _puesto(Accessory a, AccessoryCatalog catalog) =>
-      catalog.seccionDe(a).modo == ModoSeccion.tesoro
-      ? _worn!.entries.any(
+      switch (catalog.seccionDe(a).modo) {
+        ModoSeccion.tesoro => _worn!.entries.any(
           (e) => e.key.startsWith('tesoro:') && e.value == a.id,
-        )
-      : _worn![a.slot] == a.id;
+        ),
+        // Todos los estantes que tienes se usan (una hoja cada uno).
+        ModoSeccion.estante =>
+          (AppScope.of(context).ownedAccessories[a.id] ?? 0) > 0,
+        _ => _worn![a.slot] == a.id,
+      };
 
   Future<void> _save() async {
     setState(() => _saving = true);
+    final catalog = AccessoryCatalog.cached;
     try {
-      await AppScope.of(context)
-          .updateMascotLook(characterId: _character, accessories: _worn);
+      await AppScope.of(context).updateMascotLook(
+        characterId: _character,
+        accessories: catalog == null
+            ? _worn
+            : Estantes.normalizar(_worn!, _propios(catalog)),
+      );
       if (mounted) Navigator.of(context).pop();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'wardrobe_screen.save');
@@ -175,14 +203,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       child: Padding(
                         padding: const EdgeInsets.only(right: 12),
                         child: TextButton.icon(
-                          onPressed: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const TiendaScreen(),
-                              ),
-                            );
-                            if (mounted) setState(() {});
-                          },
+                          onPressed: () => _abrirTienda(context),
                           icon: const Icon(Icons.storefront_outlined),
                           label: const Text('Tienda'),
                         ),
@@ -300,6 +321,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                         ),
                                       ),
                                     ),
+                                  if (_sugerirEstante(catalog))
+                                    _SugerirEstante(
+                                      onTienda: () => _abrirTienda(context),
+                                    ),
                                   Expanded(
                                     child: GridView.count(
                                       crossAxisCount: 3,
@@ -361,105 +386,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 );
               },
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ItemTile extends StatelessWidget {
-  const _ItemTile({
-    required this.item,
-    required this.selected,
-    required this.count,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final VoidCallback onLongPress;
-  final Accessory item;
-  final bool selected;
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.name,
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFF3C4) : const Color(0xFFF7F4EE),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected ? PlayfulColors.orange : const Color(0xFFE3DED3),
-              width: selected ? 3 : 1.5,
-            ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Bloqueado: se ve apagado con su candado, para saber
-                    // que existe (al tocarlo dice cómo se consigue).
-                    Opacity(
-                      opacity: count > 0 ? 1 : 0.35,
-                      child: GameImage(item.icono),
-                    ),
-                    if (count <= 0)
-                      Align(
-                        alignment: Alignment.topLeft,
-                        child: Icon(
-                          Icons.lock_rounded,
-                          color: AppColors.textPrimary,
-                          size: 20,
-                        ),
-                      ),
-                    if (count > 1)
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: PlayfulColors.orange,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            'x$count',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
           ),
         ),
       ),

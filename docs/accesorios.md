@@ -60,6 +60,7 @@ agrega solos al subir una imagen nueva):
 
 - `texto`: explicación con referencia bíblica (se ve al tocarlo).
 - `precio`: talentos en la tienda (sin precio, no se vende).
+- `nivel`: nivel desde el que se puede comprar (sin nivel, desde el principio). Precios y niveles de los estantes: ver docs/economia.md.
 - `lugares` (estantes): grilla de huecos dentro de la caja `x0,y0,x1,y1`
   (0 a 1 sobre la imagen).
 - `agarre`, `balanceo` (mano), `caja` (reemplaza), `orden`, `activo: false`.
@@ -69,13 +70,20 @@ Borrar la imagen borra el accesorio de todo (catálogo, inventarios, lo puesto).
 ## Estante y tesoros
 
 Los tesoros ganados van a los cajones (pestaña Cajones del armario). Para que
-los demás los vean, se ponen en un lugar del estante: tocando el íconito del
-estante al lado de la ovejita o desde los cajones. La ventana no dibuja el
-mueble: muestra los lugares como tarjetas (las columnas salen de `lugares`) y
-abajo invita a conseguir un estante más grande (lleva a la tienda). La primera
-vez sale la ayuda `estante` de guias.json. Lo puesto se guarda en los accesorios del jugador
-(`tesoro:0`, `tesoro:1`…) y el servidor valida que lo tenga, que esté en su
-lugar y que no se repita.
+los demás los vean, se ponen en un estante. Ningún estante viene regalado: se
+compran en la tienda (carpeta `estante/tienda/`, con `precio` y `nivel`). Si
+todavía no tiene ninguno, Cajones y Estantes le sugieren conseguir uno.
+
+Se pueden tener varios: cada estante es una hoja de la ventana (del más
+barato al más caro) y al lado de la ovejita se ve un solo íconito, el del más
+caro. La ventana no dibuja el mueble: muestra los lugares como tarjetas (las
+columnas salen de `lugares`) y abajo invita a conseguir otro estante (lleva a
+la tienda). La primera vez sale la ayuda `estante` de guias.json.
+
+Lo puesto se guarda en los accesorios del jugador: `tesoro:<estante>:<n>`
+para cada tesoro y `estante` = el del ícono. El servidor valida que tenga el
+tesoro y el estante, que el lugar exista y que no se repita. La clave vieja
+`tesoro:<n>` se sigue aceptando y la app la pasa a la nueva al guardar.
 
 ## Girar (vista de espaldas)
 

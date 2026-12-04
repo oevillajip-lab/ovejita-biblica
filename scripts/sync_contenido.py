@@ -205,10 +205,10 @@ update public.mascots m set equipped_accessories = (
     select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
     from jsonb_each_text(m.equipped_accessories) e
     join public.accessory_catalog c on c.id = e.value
-    where case when c.lugar = 'tesoro' then e.key ~ '^tesoro:[0-9]{1,2}$' else e.key = c.lugar end)
+    where case when c.lugar = 'tesoro' then e.key ~ '^tesoro:([0-9]{1,2}|[a-z0-9-]+:[0-9]{1,2})$' else e.key = c.lugar end)
   where exists (select 1 from jsonb_each_text(m.equipped_accessories) e
                 left join public.accessory_catalog c on c.id = e.value
-                where c.id is null or case when c.lugar = 'tesoro' then e.key !~ '^tesoro:[0-9]{1,2}$'
+                where c.id is null or case when c.lugar = 'tesoro' then e.key !~ '^tesoro:([0-9]{1,2}|[a-z0-9-]+:[0-9]{1,2})$'
                                            else e.key <> c.lugar end);""")
 
 # Los que vinieron de la carpeta y ya no están: se borran de todo (catálogo,

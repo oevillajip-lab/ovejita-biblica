@@ -9,7 +9,12 @@ import '../adventure/adventure_map.dart';
 String comoConseguir(Accessory a, {required bool tengo}) {
   if (tengo) return '¡Ya es tuyo!';
   final precio = a.precio;
-  if (precio != null) return 'Se compra en la tienda por $precio talentos.';
+  if (precio != null) {
+    return a.nivel > 1
+        ? 'Se abre en el nivel ${a.nivel} y se compra en la tienda por '
+              '$precio talentos.'
+        : 'Se compra en la tienda por $precio talentos.';
+  }
   if (a.zone == 0) return 'Es para todos: ya deberías tenerlo.';
   final zonas = AdventureMap.cached?.zones ?? const [];
   if (a.zone >= 1 && a.zone <= zonas.length) {

@@ -2,6 +2,10 @@ import '../../core/guias/ayuda_al_entrar.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/foundation.dart';
+
+import '../../core/accessories/accessory_catalog.dart';
+import '../../core/accessories/estantes.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
@@ -47,6 +51,24 @@ class _TiendaScreenState extends State<TiendaScreen> {
     }
   }
 
+  /// Se abre desde cierto nivel y todavía no llegó.
+  bool _cerrado(Map<String, dynamic> i) =>
+      i['tengo'] != true && i['abierto'] == false;
+
+  Future<void> _verCerrado(Map<String, dynamic> i) => showGameDialog(
+    context,
+    title: '${i['nombre']}',
+    message:
+        'Se abre en el nivel ${i['nivel']} '
+        '(${AppScope.of(context).config.economy.levelName((i['nivel'] as num?)?.toInt() ?? 1)}). '
+        'Cuesta ${i['precio']} talentos. ¡Sigue sumando Pasos!',
+    picture: SizedBox(
+      width: 90,
+      height: 90,
+      child: Opacity(opacity: 0.6, child: GameImage('${i['imagen']}')),
+    ),
+  );
+
   Future<void> _comprar(Map<String, dynamic> item) async {
     final app = AppScope.of(context);
     final talentos = app.config.economy.coins;
@@ -85,7 +107,14 @@ class _TiendaScreenState extends State<TiendaScreen> {
       app.applyTotals(r);
       await app.claimAccessories();
       if (!mounted) return;
-      showGameToast(context, '¡${item['nombre']} ya está en tu armario!');
+      if (item['lugar'] == 'estante') await _estrenarEstante(app);
+      if (!mounted) return;
+      showGameToast(
+        context,
+        item['lugar'] == 'estante'
+            ? '¡${item['nombre']} ya está junto a tu ovejita!'
+            : '¡${item['nombre']} ya está en tu armario!',
+      );
       setState(() => _items = _cargar());
       return;
     }
@@ -97,6 +126,23 @@ class _TiendaScreenState extends State<TiendaScreen> {
         'Intenta de nuevo en un rato.',
       ),
     );
+  }
+
+  /// Un estante nuevo se suma como hoja; si es el más caro, pasa a ser el
+  /// ícono que ven los demás.
+  Future<void> _estrenarEstante(AppState app) async {
+    final catalog = AccessoryCatalog.cached ?? await AccessoryCatalog.load();
+    final puestos = app.mascot?.equippedAccessories ?? const {};
+    final nuevos = Estantes.normalizar(
+      puestos,
+      Estantes.propios(catalog, app.ownedAccessories),
+    );
+    if (mapEquals(nuevos, puestos)) return;
+    try {
+      await app.updateMascotLook(accessories: nuevos);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'tienda.estrenar_estante');
+    }
   }
 
   @override
@@ -148,7 +194,25 @@ class _TiendaScreenState extends State<TiendaScreen> {
                               decoration: e.tarjeta(),
                               child: Column(
                                 children: [
-                                  Expanded(child: GameImage('${i['imagen']}')),
+                                  Expanded(
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        Opacity(
+                                          opacity: _cerrado(i) ? 0.45 : 1,
+                                          child: GameImage('${i['imagen']}'),
+                                        ),
+                                        if (_cerrado(i))
+                                          const Align(
+                                            alignment: Alignment.topRight,
+                                            child: Icon(
+                                              Icons.lock_rounded,
+                                              size: 20,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                   Text(
                                     '${i['nombre']}',
                                     maxLines: 1,
@@ -159,6 +223,8 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                   AppButton(
                                     label: i['tengo'] == true
                                         ? '¡Ya es tuyo!'
+                                        : _cerrado(i)
+                                        ? 'Nivel ${i['nivel']}'
                                         : '${i['precio']} talentos',
                                     color: PlayfulColors.yellow,
                                     compact: true,
@@ -166,6 +232,8 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                     onPressed:
                                         i['tengo'] == true || _comprando != null
                                         ? null
+                                        : _cerrado(i)
+                                        ? () => _verCerrado(i)
                                         : () => _comprar(i),
                                   ),
                                 ],

@@ -98,6 +98,9 @@ class Accessory {
   /// Precio en talentos (si se vende en la tienda).
   int? get precio => (datos['precio'] as num?)?.toInt();
 
+  /// Nivel desde el que se puede comprar (1 si no se indica).
+  int get nivel => (datos['nivel'] as num?)?.toInt() ?? 1;
+
   /// Grilla de lugares de un estante: columnas × filas dentro de la caja
   /// [x0, y0, x1, y1] (0 a 1 sobre la imagen).
   EstanteLugares? get lugares => switch (datos['lugares']) {

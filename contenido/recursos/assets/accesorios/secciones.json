@@ -13,7 +13,7 @@
    "texto": "Cosas que tu ovejita tiene a su lado, en el suelo."},
   {"id": "estante", "nombre": "Estantes", "modo": "estante", "x": 450, "y": 600, "w": 400,
    "escena": {"boton": 0.24, "lado": "izq", "alto": 0.12, "ancho": 1.25, "alto_max": 0.9, "abajo": 0.18},
-   "texto": "Para mostrar tus tesoros a tus amigos. Cada tesoro que ganas va a tus cajones; para que otros lo vean, ponlo en un estante. Si se llena, consigue uno más grande."},
+   "texto": "Para mostrar tus tesoros a tus amigos. Se compran en la tienda y cada uno es una hoja más de tu estante. Si se llenan, consigue otro."},
   {"id": "tesoro", "nombre": "Cajones", "modo": "tesoro", "x": 450, "y": 600, "w": 400,
    "texto": "Tus tesoros. Toca uno para ponerlo en tu estante o sacarlo."}
  ]

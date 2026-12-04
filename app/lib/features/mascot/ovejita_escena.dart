@@ -4,7 +4,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
+import '../../core/accessories/estantes.dart';
+import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
@@ -105,7 +108,14 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
   @override
   Widget build(BuildContext context) {
     final catalog = AccessoryCatalog.cached;
-    final estante = _de(ModoSeccion.estante);
+    // Estantes: los propios (si es la del jugador) o los que se ven puestos.
+    final dueno = widget.editable ? AppScope.maybeOf(context) : null;
+    final estantes = catalog == null
+        ? const <Accessory>[]
+        : dueno != null
+        ? Estantes.propios(catalog, dueno.ownedAccessories)
+        : Estantes.deOtro(catalog, widget.accessories);
+    final estante = estantes.lastOrNull;
     final suelo = _de(ModoSeccion.suelo);
     final secEstante = estante == null ? null : catalog?.seccionDe(estante);
     final secSuelo = suelo == null ? null : catalog?.seccionDe(suelo);
@@ -159,17 +169,18 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
           if (suelo != null && secSuelo != null)
             _suelo(suelo, secSuelo, ancho, anchoSuelo, s),
           if (estante != null && secEstante != null)
-            _botonEstante(estante, secEstante, ancho, s, altoOvejita),
+            _botonEstante(estantes, secEstante, ancho, s, altoOvejita),
         ],
       ),
     );
   }
 
   /// El estante es siempre un íconito al lado de la ovejita (nunca el mueble
-  /// grande), con cuántos tesoros tiene. Tamaño y lado: secciones.json →
-  /// estante → escena ("boton", "lado", "alto").
+  /// grande): el del estante más caro que tiene, con cuántos tesoros hay.
+  /// Solo aparece si tiene alguno. Tamaño y lado: secciones.json → estante →
+  /// escena ("boton", "lado", "alto").
   Widget _botonEstante(
-    Accessory e,
+    List<Accessory> estantes,
     AccessorySlot sec,
     double ancho,
     double s,
@@ -178,7 +189,9 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     final lado = (s * sec.num_('boton', 0.24)).clamp(36.0, 64.0);
     final izquierda = sec.escena['lado'] != 'der';
     final margen = (ancho - s) / 2 + s * 0.02;
-    final cuantos = tesorosPuestos(widget.accessories).length;
+    final e = estantes.last;
+    final cuantos = Estantes.cuantos(widget.accessories);
+    final playful = AppStyleData.of(context).isPlayful;
     return Positioned(
       left: izquierda ? margen : null,
       right: izquierda ? null : margen,
@@ -193,7 +206,7 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
           onTap: () => unawaited(
             abrirEstante(
               context,
-              estante: e,
+              estantes: estantes,
               puestos: widget.accessories,
               editable: widget.editable,
             ),
@@ -202,14 +215,18 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
+                // Como los botones redondos del juego (mismo borde y color
+                // según el estilo elegido).
                 child: Container(
                   padding: EdgeInsets.all(lado * 0.14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.92),
+                    color: playful ? PlayfulColors.yellow : Colors.white,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: PlayfulColors.outline,
-                      width: 2.5,
+                      color: playful
+                          ? PlayfulColors.outline
+                          : AppColors.goldSoft,
+                      width: playful ? 3 : 1,
                     ),
                     boxShadow: const [
                       BoxShadow(

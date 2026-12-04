@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
+import '../../core/accessories/estantes.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
@@ -15,42 +16,29 @@ import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import '../wardrobe/ficha_accesorio.dart';
 
-/// Clave de un lugar del estante en los accesorios puestos.
-String claveTesoro(int i) => 'tesoro:$i';
-
-/// Tesoros puestos en el estante: lugar -> id.
-Map<int, String> tesorosPuestos(Map<String, String> puestos) {
-  final out = <int, String>{};
-  for (final e in puestos.entries) {
-    if (!e.key.startsWith('tesoro:')) continue;
-    final i = int.tryParse(e.key.substring(7));
-    if (i != null) out[i] = e.value;
-  }
-  return out;
-}
-
-/// Abre el estante: no se dibuja el mueble, se ve lo que hay dentro en
-/// tarjetitas y se puede tocar cada tesoro para saber qué es. Si es el propio ([editable]), se
-/// eligen los tesoros de los cajones para cada lugar.
+/// Abre los estantes: no se dibuja el mueble, se ve lo que hay dentro en
+/// tarjetitas, una hoja por estante (del más chico al más grande). Se toca
+/// cada tesoro para saber qué es; si es el propio ([editable]), se eligen
+/// los tesoros de los cajones para cada lugar.
 Future<void> abrirEstante(
   BuildContext context, {
-  required Accessory estante,
+  required List<Accessory> estantes,
   required Map<String, String> puestos,
   bool editable = false,
 }) => showDialog<void>(
   context: context,
   builder: (_) =>
-      _EstanteVentana(estante: estante, puestos: puestos, editable: editable),
+      _EstanteVentana(estantes: estantes, puestos: puestos, editable: editable),
 );
 
 class _EstanteVentana extends StatefulWidget {
   const _EstanteVentana({
-    required this.estante,
+    required this.estantes,
     required this.puestos,
     required this.editable,
   });
 
-  final Accessory estante;
+  final List<Accessory> estantes;
   final Map<String, String> puestos;
   final bool editable;
 
@@ -61,12 +49,26 @@ class _EstanteVentana extends StatefulWidget {
 class _EstanteVentanaState extends State<_EstanteVentana> {
   late Map<String, String> _puestos = Map.of(widget.puestos);
   bool _guardando = false;
+  final _hojas = PageController();
+  int _hoja = 0;
+
+  @override
+  void dispose() {
+    _hojas.dispose();
+    super.dispose();
+  }
+
+  Map<String, Map<int, String>> get _porEstante => Estantes.porEstante(
+    _puestos,
+    viejo: _puestos['estante'] ?? widget.estantes.firstOrNull?.id,
+  );
 
   AppState get _app => AppScope.of(context);
 
   bool _tengo(String id) => (_app.ownedAccessories[id] ?? 0) > 0;
 
-  Future<void> _guardar(Map<String, String> nuevos) async {
+  Future<void> _guardar(Map<String, String> sinOrdenar) async {
+    final nuevos = Estantes.normalizar(sinOrdenar, widget.estantes);
     final antes = _puestos;
     setState(() {
       _puestos = nuevos;
@@ -85,7 +87,7 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
     }
   }
 
-  Future<void> _tocar(int i, Accessory? tesoro) async {
+  Future<void> _tocar(String estante, int i, Accessory? tesoro) async {
     if (tesoro != null) {
       final sacar = await mostrarFichaAccesorio(
         context,
@@ -94,16 +96,20 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
         accion: widget.editable ? 'Sacar del estante' : null,
       );
       if (sacar && widget.editable && mounted) {
-        await _guardar({..._puestos}..remove(claveTesoro(i)));
+        await _guardar(
+          {..._puestos}
+            ..removeWhere((k, v) => k.startsWith('tesoro:') && v == tesoro.id),
+        );
       }
       return;
     }
     if (!widget.editable) return;
     final elegido = await _elegirTesoro();
     if (elegido == null || !mounted) return;
-    final nuevos = {..._puestos}
+    // Pasa todo a la clave nueva y pone el elegido en su lugar.
+    final nuevos = Estantes.normalizar(_puestos, widget.estantes)
       ..removeWhere((k, v) => k.startsWith('tesoro:') && v == elegido.id)
-      ..[claveTesoro(i)] = elegido.id;
+      ..[Estantes.clave(estante, i)] = elegido.id;
     await _guardar(nuevos);
   }
 
@@ -152,13 +158,21 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
 
   @override
   Widget build(BuildContext context) {
-    final e = widget.estante;
-    final total = e.lugares?.total ?? 6;
-    final columnas = (e.lugares?.columnas ?? 3).clamp(2, 4);
-    final puestos = tesorosPuestos(_puestos);
+    final estantes = widget.estantes;
+    final por = _porEstante;
     final catalog = AccessoryCatalog.cached;
     final playful = AppStyleData.of(context).isPlayful;
-    final llenos = puestos.keys.where((i) => i < total).length;
+    final hoja = _hoja.clamp(0, estantes.length - 1);
+    final e = estantes[hoja];
+    final total = e.lugares?.total ?? 0;
+    final llenos = (por[e.id] ?? const {}).keys.where((i) => i < total).length;
+    final todoLleno = estantes.every(
+      (x) =>
+          (por[x.id] ?? const {}).keys
+              .where((i) => i < (x.lugares?.total ?? 0))
+              .length >=
+          (x.lugares?.total ?? 0),
+    );
     final ventana = Dialog(
       insetPadding: const EdgeInsets.all(16),
       backgroundColor: const Color(0xFFFFFBF3),
@@ -175,7 +189,7 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Arriba: el estante solo como ícono chiquito y cuántos lugares.
+            // Arriba: el estante de esta hoja, chiquito, y cuántos lugares.
             Row(
               children: [
                 SizedBox(
@@ -188,18 +202,19 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TextoUnaLinea(
                         e.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        estilo: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
-                        '$llenos de $total lugares',
+                        estantes.length > 1
+                            ? '$llenos de $total lugares · hoja ${hoja + 1} '
+                                  'de ${estantes.length}'
+                            : '$llenos de $total lugares',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -214,40 +229,42 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
               ],
             ),
             const SizedBox(height: 12),
-            if (!widget.editable && llenos == 0)
+            SizedBox(
+              height: 300,
+              child: PageView(
+                controller: _hojas,
+                onPageChanged: (i) => setState(() => _hoja = i),
+                children: [
+                  for (final x in estantes)
+                    _Hoja(
+                      estante: x,
+                      puestos: por[x.id] ?? const {},
+                      editable: widget.editable,
+                      catalog: catalog,
+                      onTap: (i, t) => unawaited(_tocar(x.id, i, t)),
+                    ),
+                ],
+              ),
+            ),
+            if (estantes.length > 1)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(
-                  'Todavía no puso tesoros.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              )
-            else
-              Flexible(
-                child: GridView.count(
-                  shrinkWrap: true,
-                  crossAxisCount: columnas,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 0.95,
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < total; i++)
-                      if (widget.editable || puestos[i] != null)
-                        _Lugar(
-                          tesoro: puestos[i] == null
-                              ? null
-                              : catalog?.byId(puestos[i]!),
-                          editable: widget.editable,
-                          onTap: () => unawaited(
-                            _tocar(
-                              i,
-                              puestos[i] == null
-                                  ? null
-                                  : catalog?.byId(puestos[i]!),
-                            ),
-                          ),
+                    for (var i = 0; i < estantes.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: i == hoja ? 18 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: i == hoja
+                              ? PlayfulColors.orange
+                              : const Color(0xFFE3DCCF),
+                          borderRadius: BorderRadius.circular(4),
                         ),
+                      ),
                   ],
                 ),
               ),
@@ -263,11 +280,11 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                   children: [
                     Expanded(
                       child: Text(
-                        llenos >= total
-                            ? '¡Está lleno! Consigue un estante más grande '
-                                  'para mostrar más tesoros.'
+                        todoLleno
+                            ? '¡Se llenó! Consigue otro estante para mostrar '
+                                  'más tesoros.'
                             : 'Cuando tengas más tesoros, puedes conseguir '
-                                  'un estante más grande.',
+                                  'otro estante.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textPrimary,
@@ -302,16 +319,60 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
   }
 }
 
-/// Un lugar del estante: una tarjetita con el tesoro y su nombre, o vacío.
-class _Lugar extends StatelessWidget {
-  const _Lugar({
-    required this.tesoro,
+/// Una hoja: los lugares de un estante en tarjetitas. Si no es el propio,
+/// solo los que tienen tesoro.
+class _Hoja extends StatelessWidget {
+  const _Hoja({
+    required this.estante,
+    required this.puestos,
     required this.editable,
+    required this.catalog,
     required this.onTap,
   });
 
-  final Accessory? tesoro;
+  final Accessory estante;
+  final Map<int, String> puestos;
   final bool editable;
+  final AccessoryCatalog? catalog;
+  final void Function(int lugar, Accessory? tesoro) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = estante.lugares?.total ?? 0;
+    final columnas = (estante.lugares?.columnas ?? 3).clamp(2, 4);
+    final lugares = [
+      for (var i = 0; i < total; i++)
+        if (editable || puestos[i] != null) i,
+    ];
+    if (lugares.isEmpty) {
+      return Center(
+        child: Text(
+          'Todavía no hay tesoros aquí.',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+    }
+    return GridView.count(
+      crossAxisCount: columnas,
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 0.95,
+      children: [
+        for (final i in lugares)
+          () {
+            final t = puestos[i] == null ? null : catalog?.byId(puestos[i]!);
+            return _Lugar(tesoro: t, onTap: () => onTap(i, t));
+          }(),
+      ],
+    );
+  }
+}
+
+/// Un lugar del estante: una tarjetita con el tesoro y su nombre, o vacío.
+class _Lugar extends StatelessWidget {
+  const _Lugar({required this.tesoro, required this.onTap});
+
+  final Accessory? tesoro;
   final VoidCallback onTap;
 
   @override
