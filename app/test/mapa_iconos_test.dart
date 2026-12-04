@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ovejita_biblica/features/adventure/adventure_map.dart';
+import 'package:ovejita_biblica/features/adventure/world_map_screen.dart';
 
 const _mapa = '../contenido/recursos/assets/mapa/mapa.json';
 
@@ -63,5 +64,40 @@ void main() {
         );
       }
     }
+  });
+  test('camino: solo pares de números', () {
+    expect(
+      leerCamino([
+        [0.1, 0.2],
+        [1, 'x'],
+        'nada',
+        [0.3],
+      ]),
+      [(0.1, 0.2)],
+    );
+    expect(leerCamino(null), isEmpty);
+  });
+
+  test('el rastro llega solo hasta el lugar actual y no repite caminos', () {
+    const a = Offset(0, 0), b = Offset(100, 0), c = Offset(100, 100);
+    const via = Offset(50, 40);
+    // a → b → c → b (vuelve) → a (vuelve)
+    final lugares = [a, b, c, b, a];
+    final caminos = [
+      <Offset>[],
+      [via],
+      <Offset>[],
+      <Offset>[],
+      <Offset>[],
+    ];
+    expect(tramosRecorridos(lugares, caminos, 0), isEmpty);
+    expect(tramosRecorridos(lugares, caminos, 1), [
+      [a, via, b],
+    ]);
+    // La vuelta c → b y b → a ya tienen línea: no se dibujan otra vez.
+    expect(tramosRecorridos(lugares, caminos, 4), [
+      [a, via, b],
+      [b, c],
+    ]);
   });
 }

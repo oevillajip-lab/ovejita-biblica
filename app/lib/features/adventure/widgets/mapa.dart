@@ -14,7 +14,11 @@ class _Place {
     this.zone,
     this.opens,
     this.zonas = const [],
+    this.camino = const [],
   });
+
+  /// Puntos de paso del camino que llega a este lugar.
+  final List<(double, double)> camino;
 
   /// Ids de las zonas de este lugar (una, o las de la región).
   final List<String> zonas;
@@ -42,20 +46,15 @@ class _Place {
 
 /// Línea punteada animada desde el lugar actual hasta el próximo.
 class _NextLinePainter extends CustomPainter {
-  _NextLinePainter({required this.from, required this.to, required this.phase});
+  _NextLinePainter({required this.puntos, required this.phase});
 
-  final Offset from;
-  final Offset to;
+  /// Del lugar actual al próximo, con sus puntos de paso.
+  final List<Offset> puntos;
   final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final d = to - from;
-    final normal = Offset(-d.dy, d.dx) / (d.distance == 0 ? 1 : d.distance);
-    final ctrl = Offset.lerp(from, to, 0.5)! + normal * d.distance * 0.15;
-    final path = Path()
-      ..moveTo(from.dx, from.dy)
-      ..quadraticBezierTo(ctrl.dx, ctrl.dy, to.dx, to.dy);
+    final path = caminoSuave(puntos);
     final outline = Paint()
       ..color = PlayfulColors.outline
       ..style = PaintingStyle.stroke
@@ -85,7 +84,7 @@ class _NextLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NextLinePainter old) =>
-      old.phase != phase || old.from != from || old.to != to;
+      old.phase != phase || !_mismos(old.puntos, puntos);
 }
 
 class _GeoLabel extends StatelessWidget {

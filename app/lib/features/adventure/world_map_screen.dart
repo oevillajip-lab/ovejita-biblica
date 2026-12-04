@@ -19,11 +19,13 @@ import 'adventure_screen.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 
 part 'widgets/mapa.dart';
+part 'widgets/ruta.dart';
 
 /// Vista general del viaje: el mapa con un pin por lugar. Los lugares ya
 /// hechos llevan ✓, el actual salta con tu ovejita encima, los que faltan
-/// tienen candado. Solo se dibuja la línea hasta el próximo lugar. El viaje
-/// es en orden: no se puede ir a un lugar bloqueado.
+/// tienen candado. Por donde ya pasaste queda una línea de puntitos (sin
+/// repetir caminos) y una línea animada lleva al próximo lugar. El viaje es
+/// en orden: no se puede ir a un lugar bloqueado.
 class WorldMapScreen extends StatefulWidget {
   const WorldMapScreen({super.key, this.mapId = 'general'});
 
@@ -65,6 +67,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
             ready: map.zones[i].ready,
             zone: i,
             zonas: [map.zones[i].id],
+            camino: map.zones[i].pin!.camino,
           ),
       for (final r in view.regions)
         () {
@@ -80,6 +83,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
             ready: true,
             opens: r.opens,
             zonas: r.zoneIds,
+            camino: r.camino,
           );
         }(),
     ];
@@ -334,7 +338,21 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                           for (final p in places)
                                             screen(p.x, p.y),
                                         ];
-                                        // Solo la línea al próximo lugar.
+                                        // Puntos de paso de cada lugar, en
+                                        // pantalla.
+                                        final caminos = [
+                                          for (final p in places)
+                                            [
+                                              for (final c in p.camino)
+                                                screen(c.$1, c.$2),
+                                            ],
+                                        ];
+                                        // El rastro: solo hasta donde llegó.
+                                        final rastro = tramosRecorridos(
+                                          pts,
+                                          caminos,
+                                          currentPlace,
+                                        );
                                         final hasNext =
                                             currentPlace >= 0 &&
                                             currentPlace + 1 < places.length;
@@ -385,13 +403,27 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                   );
                                                 },
                                               ),
+                                            if (rastro.isNotEmpty)
+                                              Positioned.fill(
+                                                child: IgnorePointer(
+                                                  child: CustomPaint(
+                                                    painter: _RastroPainter(
+                                                      rastro,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                             if (hasNext)
                                               Positioned.fill(
                                                 child: IgnorePointer(
                                                   child: CustomPaint(
                                                     painter: _NextLinePainter(
-                                                      from: pts[currentPlace],
-                                                      to: pts[currentPlace + 1],
+                                                      puntos: [
+                                                        pts[currentPlace],
+                                                        ...caminos[currentPlace +
+                                                            1],
+                                                        pts[currentPlace + 1],
+                                                      ],
                                                       phase: _anim.value,
                                                     ),
                                                   ),

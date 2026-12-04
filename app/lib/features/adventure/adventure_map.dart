@@ -125,6 +125,15 @@ class MapZone {
 
 /// Pin de una zona en el mapa general: posición (0 a 1), nombre y de qué
 /// lado va el cartel con el nombre.
+/// Puntos de paso [[x, y], ...] del camino que llega a un lugar (para que la
+/// línea del viaje rodee el mar o siga la costa). Lo que no se entiende se
+/// descarta.
+List<(double, double)> leerCamino(Object? v) => [
+  for (final p in (v is List ? v : const []))
+    if (p is List && p.length == 2 && p[0] is num && p[1] is num)
+      ((p[0] as num).toDouble(), (p[1] as num).toDouble()),
+];
+
 class MapPin {
   const MapPin({
     required this.x,
@@ -132,7 +141,11 @@ class MapPin {
     required this.label,
     required this.side,
     this.map = 'general',
+    this.camino = const [],
   });
+
+  /// Puntos de paso del camino que llega aquí.
+  final List<(double, double)> camino;
 
   /// En qué mapa está el pin ('general' o 'canaan').
   final String map;
@@ -149,6 +162,7 @@ class MapPin {
     label: j['etiqueta'] as String,
     side: j['lado'] as String? ?? 'bottom',
     map: j['mapa'] as String? ?? 'general',
+    camino: leerCamino(j['camino']),
   );
 }
 
@@ -162,7 +176,11 @@ class MapRegion {
     required this.side,
     required this.opens,
     required this.zoneIds,
+    this.camino = const [],
   });
+
+  /// Puntos de paso del camino que llega aquí.
+  final List<(double, double)> camino;
 
   final String id;
   final String label;
@@ -184,6 +202,7 @@ class MapRegion {
     side: j['lado'] as String? ?? 'bottom',
     opens: j['abre'] as String,
     zoneIds: (j['zonas'] as List).cast<String>(),
+    camino: leerCamino(j['camino']),
   );
 }
 
