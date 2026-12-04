@@ -1858,15 +1858,15 @@
    "nombre": "Belén",
    "referencia": "Lucas 1-2, Mateo 2",
    "imagen": "assets/mapa/zonas/09-belen.webp",
-   "ancho": 1080,
-   "alto": 2209,
+   "ancho": 1438,
+   "alto": 2576,
    "paradas": [
     {
      "titulo": "El ángel visita a María",
      "libro": "LUK",
      "capitulo": 1,
-     "x": 0.4939,
-     "y": 0.8962,
+     "x": 0.597,
+     "y": 0.959,
      "resumen": "El ángel Gabriel le dijo a María que tendría un bebé: Jesús.",
      "ninos": {
       "tipo": "atrapar",
@@ -1884,8 +1884,8 @@
      "titulo": "Camino a Belén",
      "libro": "LUK",
      "capitulo": 2,
-     "x": 0.7539,
-     "y": 0.7669,
+     "x": 0.822,
+     "y": 0.707,
      "resumen": "María y José viajaron a Belén; ella iba en un burrito.",
      "ninos": {
       "tipo": "elegir",
@@ -1905,8 +1905,8 @@
      "titulo": "Nace Jesús",
      "libro": "LUK",
      "capitulo": 2,
-     "x": 0.2383,
-     "y": 0.625,
+     "x": 0.484,
+     "y": 0.582,
      "resumen": "Jesús nació en Belén y lo acostaron en un pesebre.",
      "ninos": {
       "tipo": "elegir",
@@ -1927,8 +1927,8 @@
      "titulo": "Los pastores y los ángeles",
      "libro": "LUK",
      "capitulo": 2,
-     "x": 0.6369,
-     "y": 0.4703,
+     "x": 0.619,
+     "y": 0.388,
      "resumen": "Los ángeles les anunciaron la buena noticia a los pastores.",
      "ninos": {
       "tipo": "elegir",
@@ -1949,8 +1949,8 @@
      "titulo": "Los sabios y la estrella",
      "libro": "MAT",
      "capitulo": 2,
-     "x": 0.4463,
-     "y": 0.3623,
+     "x": 0.313,
+     "y": 0.202,
      "resumen": "Unos sabios siguieron la estrella y le llevaron regalos a Jesús.",
      "ninos": {
       "tipo": "carrera",
