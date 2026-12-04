@@ -159,8 +159,12 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // Cada campo con su llave: al pasar del código a la
+                    // contraseña se arma un campo nuevo y el teléfono abre el
+                    // teclado completo (si no, quedaba el numérico).
                     if (!_verified)
                       TextField(
+                        key: const ValueKey('codigo'),
                         controller: _code,
                         keyboardType: TextInputType.number,
                         autofillHints: const [AutofillHints.oneTimeCode],
@@ -184,7 +188,9 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                       )
                     else
                       TextField(
+                        key: const ValueKey('contrasena'),
                         controller: _password,
+                        autofocus: true,
                         obscureText: true,
                         keyboardType: TextInputType.visiblePassword,
                         autocorrect: false,
