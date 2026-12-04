@@ -82,9 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return;
         }
       }
-      final feo = await widget.state.problemaNombreOvejita(
-        _mascotName.text,
-      );
+      final feo = await widget.state.problemaNombreOvejita(_mascotName.text);
       if (feo != null) {
         if (mounted) showGameToast(context, feo);
         return;
