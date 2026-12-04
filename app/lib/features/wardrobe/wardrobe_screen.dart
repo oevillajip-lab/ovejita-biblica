@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_dialog.dart';
@@ -12,10 +14,12 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
-import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../mascot/estante_ventana.dart';
+import '../mascot/ovejita_escena.dart';
+import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
 
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
@@ -29,16 +33,23 @@ class WardrobeScreen extends StatefulWidget {
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
   late final Future<AccessoryCatalog> _catalog = AccessoryCatalog.load();
-  List<String> _zoneNames = const [];
-
   @override
   void initState() {
     super.initState();
-    AdventureMap.load().then((m) {
-      if (mounted) {
-        setState(() => _zoneNames = [for (final z in m.zones) z.name]);
-      }
+    // El mapa (para decir en qué zona se gana cada cosa) y el catálogo al día.
+    unawaited(AdventureMap.load());
+    unawaited(AccessoryCatalog.actualizar());
+    _cambios = AccessoryCatalog.cambios.stream.listen((_) {
+      if (mounted) setState(() {});
     });
+  }
+
+  StreamSubscription<void>? _cambios;
+
+  @override
+  void dispose() {
+    _cambios?.cancel();
+    super.dispose();
   }
 
   String? _character;
@@ -61,17 +72,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     return a.length != b.length || a.entries.any((e) => b[e.key] != e.value);
   }
 
-  void _toggle(Accessory a, List<String> zoneNames) {
+  void _toggle(Accessory a, AccessoryCatalog catalog) {
     final owned = AppScope.of(context).ownedAccessories[a.id] ?? 0;
     if (owned <= 0) {
-      final where = a.zone >= 1 && a.zone <= zoneNames.length
-          ? zoneNames[a.zone - 1]
-          : 'la aventura';
-      showGameToast(
-        context,
-        'Lo ganás al completar la zona "$where".',
-        icon: Icon(Icons.lock_rounded, color: AppColors.textPrimary),
-      );
+      mostrarFichaAccesorio(context, a, tengo: false);
+      return;
+    }
+    if (catalog.seccionDe(a).modo == ModoSeccion.tesoro) {
+      _ponerTesoro(a, catalog);
       return;
     }
     setState(() {
@@ -82,6 +90,51 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       }
     });
   }
+
+  /// Un tesoro va al primer lugar libre del estante (o sale si ya estaba).
+  void _ponerTesoro(Accessory a, AccessoryCatalog catalog) {
+    final puesto = _worn!.entries
+        .where((e) => e.key.startsWith('tesoro:') && e.value == a.id)
+        .map((e) => e.key)
+        .firstOrNull;
+    if (puesto != null) {
+      setState(() => _worn!.remove(puesto));
+      return;
+    }
+    Accessory? estante;
+    for (final id in _worn!.values) {
+      final x = catalog.byId(id);
+      if (x != null && catalog.seccionDe(x).modo == ModoSeccion.estante) {
+        estante = x;
+      }
+    }
+    final lugares = estante?.lugares;
+    if (lugares == null) {
+      showGameToast(
+        context,
+        'Primero elige un estante para mostrar tus tesoros.',
+      );
+      return;
+    }
+    final ocupados = tesorosPuestos(_worn!).keys.toSet();
+    for (var i = 0; i < lugares.total; i++) {
+      if (!ocupados.contains(i)) {
+        setState(() => _worn![claveTesoro(i)] = a.id);
+        return;
+      }
+    }
+    showGameToast(
+      context,
+      'Tu estante está lleno. Saca un tesoro o consigue un estante más grande.',
+    );
+  }
+
+  bool _puesto(Accessory a, AccessoryCatalog catalog) =>
+      catalog.seccionDe(a).modo == ModoSeccion.tesoro
+      ? _worn!.entries.any(
+          (e) => e.key.startsWith('tesoro:') && e.value == a.id,
+        )
+      : _worn![a.slot] == a.id;
 
   Future<void> _save() async {
     setState(() => _saving = true);
@@ -112,7 +165,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             child: FutureBuilder<AccessoryCatalog>(
               future: _catalog,
               builder: (context, snap) {
-                final catalog = snap.data;
+                final catalog = AccessoryCatalog.cached ?? snap.data;
                 return Column(
                   children: [
                     const GameTopBar(title: 'Armario', showHome: false),
@@ -136,7 +189,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       ),
                     ),
                     LayoutBuilder(
-                      builder: (context, box) => MascotAvatar(
+                      builder: (context, box) => OvejitaEscena(
                         characterId: _character!,
                         mood: MascotMood.happy,
                         accessories: _worn!,
@@ -203,7 +256,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                         4,
                                       ),
                                       children: [
-                                        for (final s in catalog.slots)
+                                        for (final s in catalog.slots.where(
+                                          (s) => s.visible,
+                                        ))
                                           Padding(
                                             padding: const EdgeInsets.only(
                                               right: 8,
@@ -227,6 +282,24 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (catalog.seccion(_slot)?.texto
+                                      case final t? when t.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        2,
+                                        16,
+                                        4,
+                                      ),
+                                      child: Text(
+                                        t,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
                                   Expanded(
                                     child: GridView.count(
                                       crossAxisCount: 3,
@@ -244,12 +317,24 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                         ))
                                           _ItemTile(
                                             item: a,
-                                            selected: _worn![a.slot] == a.id,
+                                            selected: _puesto(a, catalog),
                                             count:
                                                 AppScope.of(context)
                                                     .ownedAccessories[a.id] ??
                                                 0,
-                                            onTap: () => _toggle(a, _zoneNames),
+                                            onTap: () => _toggle(a, catalog),
+                                            onLongPress: () =>
+                                                mostrarFichaAccesorio(
+                                                  context,
+                                                  a,
+                                                  tengo:
+                                                      (AppScope.of(
+                                                            context,
+                                                          ).ownedAccessories[a
+                                                              .id] ??
+                                                          0) >
+                                                      0,
+                                                ),
                                           ),
                                       ],
                                     ),
@@ -289,8 +374,10 @@ class _ItemTile extends StatelessWidget {
     required this.selected,
     required this.count,
     required this.onTap,
+    required this.onLongPress,
   });
 
+  final VoidCallback onLongPress;
   final Accessory item;
   final bool selected;
   final int count;
@@ -304,6 +391,7 @@ class _ItemTile extends StatelessWidget {
       label: item.name,
       child: GestureDetector(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -320,15 +408,19 @@ class _ItemTile extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Bloqueado: solo el candado. La imagen se descarga
-                    // cuando se gana.
-                    if (count > 0) GameImage(item.image),
+                    // Bloqueado: se ve apagado con su candado, para saber
+                    // que existe (al tocarlo dice cómo se consigue).
+                    Opacity(
+                      opacity: count > 0 ? 1 : 0.35,
+                      child: GameImage(item.icono),
+                    ),
                     if (count <= 0)
-                      Center(
+                      Align(
+                        alignment: Alignment.topLeft,
                         child: Icon(
                           Icons.lock_rounded,
                           color: AppColors.textPrimary,
-                          size: 26,
+                          size: 20,
                         ),
                       ),
                     if (count > 1)

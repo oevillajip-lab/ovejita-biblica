@@ -133,6 +133,14 @@ class Recursos extends ChangeNotifier {
     unawaited(_cola());
   }
 
+  /// Retoma la descarga de fondo si quedó algo pendiente (sin volver a
+  /// pedir la lista al servidor).
+  void seguir() {
+    if (completo) return;
+    _fallidos.clear();
+    unawaited(_cola());
+  }
+
   /// Hay en el teléfono todo lo de los grupos activos (y la lista del
   /// servidor, al menos una vez).
   bool get completo =>
@@ -427,7 +435,9 @@ class Recursos extends ChangeNotifier {
     final destino = File('${dir.path}/${r.nombreLocal}');
     final parcial = File('${destino.path}.parte');
     try {
-      final pedido = await _http.getUrl(Uri.parse(r.url));
+      final pedido = await _http
+          .getUrl(Uri.parse(r.url))
+          .timeout(const Duration(seconds: 20));
       final respuesta = await pedido.close().timeout(
         const Duration(seconds: 30),
       );

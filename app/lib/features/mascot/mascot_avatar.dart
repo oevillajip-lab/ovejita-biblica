@@ -13,7 +13,11 @@ class MascotAvatar extends StatelessWidget {
     this.talking = false,
     this.size = 180,
     this.accessories = const {},
+    this.deEspaldas = false,
   });
+
+  /// De espaldas (si el personaje tiene esas piezas).
+  final bool deEspaldas;
 
   /// Accesorios puestos: { lugar: id } (por ejemplo { "cabeza": "gorro-ovi" }).
   final Map<String, String> accessories;
@@ -34,6 +38,7 @@ class MascotAvatar extends StatelessWidget {
       talking: talking,
       width: size,
       accessories: accessories,
+      deEspaldas: deEspaldas,
     );
   }
 }

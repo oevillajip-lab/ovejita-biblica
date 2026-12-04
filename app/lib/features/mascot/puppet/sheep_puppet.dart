@@ -28,7 +28,12 @@ class SheepPuppet extends StatefulWidget {
     this.talking = false,
     this.width = 180,
     this.accessories = const {},
+    this.deEspaldas = false,
   });
+
+  /// Se dibuja de espaldas (si el personaje tiene piezas de espaldas en su
+  /// armado.json; si no, de frente).
+  final bool deEspaldas;
 
   /// Accesorios puestos: { lugar: id }.
   final Map<String, String> accessories;
@@ -75,6 +80,14 @@ class _SheepPuppetState extends State<SheepPuppet>
 
   Timer? _mouthTimer;
   int _mouthFrame = 0;
+
+  // Balanceo de lo que va en la mano: un péndulo que se queda atrás cuando
+  // el brazo se mueve y vuelve a colgar derecho.
+  double _manoAng = 0;
+  double _manoVel = 0;
+  double _brazoAntes = 0;
+  double _brazoVel = 0;
+  double _tAntes = 0;
 
   static const _talkFrames = [
     'abierta-chica',
@@ -213,22 +226,109 @@ class _SheepPuppetState extends State<SheepPuppet>
     return results.first as PuppetRig;
   }
 
-  /// Accesorios puestos de un lugar, en coordenadas del lienzo.
-  List<Widget> _accessories(String slot) {
+  /// Accesorios puestos de una sección, en coordenadas del lienzo. Lo de la
+  /// mano gira desde su agarre con el balanceo; de espaldas se ve su imagen
+  /// de espaldas, espejado u oculto, según la sección.
+  List<Widget> _accessories(String slot, PuppetRig rig, double brazo) {
     final catalog = AccessoryCatalog.cached;
     if (catalog == null || widget.accessories.isEmpty) return const [];
-    return [
-      for (final id in widget.accessories.values)
-        if (catalog.byId(id) case final a? when a.slot == slot)
-          Positioned.fromRect(
-            rect: Rect.fromCenter(
-              center: Offset(a.x, a.y),
-              width: a.w,
-              height: a.w * a.height / a.width,
+    final espaldas = widget.deEspaldas && rig.tieneEspalda;
+    final out = <Widget>[];
+    for (final id in widget.accessories.values) {
+      final a = catalog.byId(id);
+      if (a == null || a.slot != slot) continue;
+      final sec = catalog.seccionDe(a);
+      if (!sec.modo.vestido || sec.modo == ModoSeccion.reemplaza) continue;
+      var img = a.image;
+      var espejo = false;
+      var x = a.x;
+      if (espaldas) {
+        switch (sec.espalda) {
+          case VistaEspalda.oculto:
+            continue;
+          case VistaEspalda.propia:
+            final e = a.espalda;
+            if (e == null) continue;
+            img = e;
+          case VistaEspalda.espejo:
+            espejo = true;
+            x = rig.canvas.width - a.x;
+        }
+      }
+      final h = a.w * a.height / a.width;
+      if (sec.modo == ModoSeccion.mano) {
+        final ag = a.agarre ?? sec.agarre;
+        final fx = ag?[0] ?? 0.5;
+        final fy = ag?[1] ?? 0.5;
+        final b = (a.balanceo ?? sec.balanceo).clamp(0.0, 1.0);
+        // Cuelga: se queda derecho aunque gire el brazo, y se mece.
+        final giro = b * (_manoAng - brazo);
+        out.add(
+          Positioned(
+            left: x - a.w * (espejo ? 1 - fx : fx),
+            top: a.y - h * fy,
+            width: a.w,
+            height: h,
+            child: Transform.rotate(
+              angle: espejo ? -giro : giro,
+              alignment: Alignment((espejo ? 1 - fx : fx) * 2 - 1, fy * 2 - 1),
+              child: _img(img, espejo: espejo),
             ),
-            child: _img(a.image),
           ),
-    ];
+        );
+        continue;
+      }
+      out.add(
+        Positioned.fromRect(
+          rect: Rect.fromCenter(center: Offset(x, a.y), width: a.w, height: h),
+          child: _img(img, espejo: espejo),
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// Piezas del cuerpo reemplazadas por lo puesto (túnicas, mangas, gorros
+  /// grandes): pieza -> (imagen, cuánto se agranda, espejada).
+  Map<String, (String, List<double>, bool)> _reemplazos(bool espaldas) {
+    final catalog = AccessoryCatalog.cached;
+    if (catalog == null || widget.accessories.isEmpty) return const {};
+    final out = <String, (String, List<double>, bool)>{};
+    for (final id in widget.accessories.values) {
+      final a = catalog.byId(id);
+      if (a == null) continue;
+      final sec = catalog.seccionDe(a);
+      if (sec.modo != ModoSeccion.reemplaza) continue;
+      final pieza = sec.pieza;
+      if (pieza != null) {
+        final atras = espaldas ? a.espalda : null;
+        out[pieza] = (
+          atras ?? a.image,
+          a.caja ?? sec.caja,
+          espaldas && atras == null,
+        );
+      }
+      for (final e in a.piezas(deEspaldas: espaldas).entries) {
+        out[e.key] = (e.value, const [0, 0, 0, 0], false);
+      }
+    }
+    return out;
+  }
+
+  /// Integra el balanceo de la mano con el movimiento del brazo.
+  void _balancear(double brazo) {
+    final dt = (_time - _tAntes).clamp(0.0, 0.05);
+    _tAntes = _time;
+    if (dt <= 0) return;
+    final vel = (brazo - _brazoAntes) / dt;
+    final acc = ((vel - _brazoVel) / dt).clamp(-400.0, 400.0);
+    _brazoAntes = brazo;
+    _brazoVel = vel;
+    // Péndulo: vuelve a colgar derecho (ángulo 0) y el brazo que acelera lo
+    // empuja hacia atrás.
+    final fuerza = -40 * math.sin(_manoAng) - 4 * _manoVel - 1.4 * acc;
+    _manoVel += fuerza * dt;
+    _manoAng = (_manoAng + _manoVel * dt).clamp(-1.2, 1.2);
   }
 
   /// Gira y escala alrededor de un punto, y después desplaza.
@@ -333,6 +433,11 @@ class _SheepPuppetState extends State<SheepPuppet>
     Matrix4 earM(bool left) =>
         _around(left ? b.earLeft : b.earRight, angle: earAngle(left));
 
+    final brazoDer = armAngle(false);
+    _balancear(brazoDer);
+    final espaldas = widget.deEspaldas && rig.tieneEspalda;
+    final reemplazos = _reemplazos(espaldas);
+
     final rootM = _around(
       b.feet,
       scaleX: rootScaleX,
@@ -342,7 +447,7 @@ class _SheepPuppetState extends State<SheepPuppet>
 
     // Piezas de este personaje (las que dicen "solo" para otro no van).
     final layers = {
-      for (final l in rig.layers)
+      for (final l in espaldas ? rig.backLayers : rig.layers)
         if (l.onlyFor == null || l.onlyFor == rig.characterId) l.id: l,
     };
 
@@ -369,8 +474,21 @@ class _SheepPuppetState extends State<SheepPuppet>
     Widget? piece(String id) {
       final layer = layers[id];
       if (layer == null) return null;
+      // Una pieza reemplazada por lo puesto (túnica, mangas, gorro grande).
+      if (reemplazos[id] case (final img, final c, final espejo)) {
+        final rc = layer.rect;
+        return Positioned.fromRect(
+          rect: Rect.fromLTRB(
+            rc.left + c[0],
+            rc.top + c[1],
+            rc.right + c[2],
+            rc.bottom + c[3],
+          ),
+          child: _img(img, espejo: espejo),
+        );
+      }
       // El carnerito cambia la lana de la cabeza por su mechón.
-      if (id == 'lana-cabeza' && rig.headWoolReplacement != null) {
+      if (!espaldas && id == 'lana-cabeza' && rig.headWoolReplacement != null) {
         final size = rig.faceSizes['mechon'] ?? layer.rect.size;
         final w = layer.rect.width;
         return Positioned.fromRect(
@@ -384,7 +502,7 @@ class _SheepPuppetState extends State<SheepPuppet>
       }
       return Positioned.fromRect(
         rect: layer.rect,
-        child: _img(rig.piece(layer.id)),
+        child: _img(espaldas ? rig.backPiece(layer.id) : rig.piece(layer.id)),
       );
     }
 
@@ -400,13 +518,17 @@ class _SheepPuppetState extends State<SheepPuppet>
     // Lo tapado por un accesorio puesto (por ejemplo, ojos bajo las gafas)
     // no se dibuja.
     final catalog = AccessoryCatalog.cached;
-    final worn = {
-      for (final id in widget.accessories.values)
-        if (catalog?.byId(id) case final a?) '@acc:${a.slot}',
-    };
+    final puestos = [
+      for (final id in widget.accessories.values) ?catalog?.byId(id),
+    ];
+    final worn = {for (final a in puestos) '@acc:${a.slot}'};
     final covered = {
       for (final e in rig.covers.entries)
         if (worn.contains(e.key)) ...e.value,
+      // Lo que tapa cada sección (secciones.json, "tapa"); de espaldas la
+      // cara no se ve igual.
+      if (!espaldas)
+        for (final a in puestos) ...?catalog?.seccionDe(a).tapa,
     };
 
     Iterable<Widget> special(String what) sync* {
@@ -437,7 +559,7 @@ class _SheepPuppetState extends State<SheepPuppet>
           rig.mouth,
         );
       } else if (what.startsWith('@acc:')) {
-        yield* _accessories(what.substring(5));
+        yield* _accessories(what.substring(5), rig, brazoDer);
       }
     }
 
@@ -456,7 +578,7 @@ class _SheepPuppetState extends State<SheepPuppet>
     ];
 
     bone = (name, open) {
-      final def = rig.skeleton[name];
+      final def = (espaldas ? rig.backSkeleton : rig.skeleton)[name];
       // Un hueso que no existe, o que se contiene a sí mismo, no se dibuja.
       if (def == null || open.contains(name)) return null;
       return _bone(movement(def.movement), draw(def.draw, {...open, name}));
@@ -493,8 +615,9 @@ class _SheepPuppetState extends State<SheepPuppet>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ...draw(rig.drawOrder, const {}),
-        if (symbolWidget != null) Positioned.fill(child: symbolWidget),
+        ...draw(espaldas ? rig.backDrawOrder : rig.drawOrder, const {}),
+        if (symbolWidget != null && !espaldas)
+          Positioned.fill(child: symbolWidget),
       ],
     );
   }
@@ -509,5 +632,8 @@ class _SheepPuppetState extends State<SheepPuppet>
     return Positioned.fromRect(rect: rect, child: _img(asset));
   }
 
-  Widget _img(String asset) => GameImage(asset, fit: BoxFit.fill);
+  Widget _img(String asset, {bool espejo = false}) {
+    final img = GameImage(asset, fit: BoxFit.fill);
+    return espejo ? Transform.flip(flipX: true, child: img) : img;
+  }
 }

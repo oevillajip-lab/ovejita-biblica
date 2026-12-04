@@ -27,14 +27,27 @@ void main() {
         .toList();
     expect(pngs.length, greaterThan(20));
     final ids = <String>{};
+    final extras = <String, String>{};
     for (final f in pngs) {
       final rel = f.path.substring(base.path.length + 1).split('/');
       expect(_lugares, contains(rel.first), reason: f.path);
       if (rel.length > 2) {
-        expect(rel[1], 'bloqueados', reason: f.path);
+        expect(_carpetas, contains(rel[1]), reason: f.path);
       }
-      final id = rel.last.replaceAll('.png', '');
-      expect(ids.add(id), isTrue, reason: 'id repetido: $id');
+      final nombre = rel.last.replaceAll('.png', '');
+      // <id>--sola, <id>--espalda, <id>--<pieza>: imágenes extra.
+      if (nombre.contains('--')) {
+        extras[nombre] = nombre.split('--').first;
+        continue;
+      }
+      expect(ids.add(nombre), isTrue, reason: 'id repetido: $nombre');
+    }
+    for (final e in extras.entries) {
+      expect(
+        ids,
+        contains(e.value),
+        reason: 'imagen extra sin su accesorio: ${e.key}',
+      );
     }
     final manifest = jsonDecode(
       File('../contenido/accesorios.json').readAsStringSync(),
@@ -43,11 +56,94 @@ void main() {
       final id = (m as Map)['id'] as String;
       final apagado = m['activo'] == false;
       expect(ids.contains(id) || apagado, isTrue, reason: 'sin imagen: $id');
+      expect('${m['texto'] ?? ''}', isNotEmpty, reason: 'sin explicación: $id');
     }
   });
+
+  test(
+    'las secciones calzan con el personaje y los estantes tienen lugares',
+    () {
+      final secciones = (_secciones()['secciones'] as List).cast<Map>();
+      final armado = jsonDecode(
+        File(
+          '../contenido/recursos/assets/characters/ovejita/piezas/armado.json',
+        ).readAsStringSync(),
+      ) as Map;
+      final piezas = {
+        for (final l in armado['layers'] as List) (l as Map)['id'],
+      };
+      final ganchos = jsonEncode(armado['esqueleto']);
+      for (final s in secciones) {
+        final sec = AccessorySlot.desdeJson(Map<String, dynamic>.from(s));
+        expect(
+          s['modo'] == null ||
+              ModoSeccion.values.any((m) => m.name == s['modo']),
+          isTrue,
+          reason: '${s['id']}: modo desconocido',
+        );
+        if (sec.modo == ModoSeccion.reemplaza) {
+          expect(piezas, contains(sec.pieza), reason: '${sec.id}: pieza');
+        }
+        if (sec.modo == ModoSeccion.encima || sec.modo == ModoSeccion.mano) {
+          expect(
+            ganchos,
+            contains('@acc:${sec.id}'),
+            reason: '${sec.id}: sin gancho en armado.json',
+          );
+        }
+      }
+      final estantes = {
+        for (final s in secciones)
+          if (s['modo'] == 'estante') s['id'],
+      };
+      final manifest = jsonDecode(
+        File('../contenido/accesorios.json').readAsStringSync(),
+      ) as List;
+      final carpetaDe = <String, String>{
+        for (final f
+            in Directory('../contenido/accesorios')
+                .listSync(recursive: true)
+                .whereType<File>()
+                .where(
+                  (f) => f.path.endsWith('.png') && !f.path.contains('--'),
+                ))
+          f.path.split('/').last.replaceAll('.png', ''): f.path
+              .split('contenido/accesorios/')
+              .last
+              .split('/')
+              .first,
+      };
+      for (final m in manifest.cast<Map>()) {
+        if (!estantes.contains(carpetaDe[m['id']])) continue;
+        final l = Accessory.fromJson({
+          'id': m['id'],
+          'nombre': '',
+          'lugar': 'estante',
+          'imagen': '',
+          'ancho': 1,
+          'alto': 1,
+          'x': 0,
+          'y': 0,
+          'w': 1,
+          'datos': m,
+        }).lugares;
+        expect(l, isNotNull, reason: '${m['id']}: sin lugares');
+        expect(l!.total, greaterThan(0));
+      }
+    },
+  );
 }
 
-const _lugares = ['cabeza', 'ojos', 'cuello', 'cuerpo', 'espalda', 'mano'];
+Map<String, dynamic> _secciones() => jsonDecode(
+  File('../contenido/recursos/assets/accesorios/secciones.json')
+      .readAsStringSync(),
+) as Map<String, dynamic>;
+
+final _lugares = [
+  for (final s in _secciones()['secciones'] as List) (s as Map)['id'] as String,
+];
+
+const _carpetas = ['bloqueados', 'tienda', 'especiales', 'eventos'];
 
 class _FileBundle extends CachingAssetBundle {
   @override

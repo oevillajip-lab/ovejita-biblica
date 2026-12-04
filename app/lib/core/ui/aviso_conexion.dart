@@ -63,45 +63,57 @@ Future<bool> conConexionParaDesafiar(BuildContext context) async {
   return false;
 }
 
-/// Antes de abrir algo: se fija que estén en el teléfono todos sus recursos
-/// ([claves]; si no se dan, todo lo básico del juego). Si falta algo y hay
-/// conexión, lo descarga mostrando el avance; si no hay conexión, avisa.
-/// Devuelve true si se puede abrir. Nunca se abre nada a medias.
+/// Antes de abrir algo. Nunca se espera a tener todo el juego: lo que ya
+/// está se ve y lo que falta aparece solo al llegar (con un circulito
+/// mientras tanto), y la descarga sigue de fondo.
+///
+/// Solo con [claves] (los dibujos de una historia o de un juego, que no se
+/// pueden mostrar a medias) espera a que lleguen esos pocos archivos, con un
+/// botón para salir. Devuelve true si se puede abrir.
 Future<bool> asegurarRecursos(
   BuildContext context, {
   Iterable<String>? claves,
 }) async {
   final r = Recursos.instance;
-  bool listo() => claves == null ? r.completo : r.tiene(claves);
+  if (claves == null) {
+    r.seguir();
+    return true;
+  }
+  final lista = claves.toList();
+  bool listo() => r.tiene(lista);
   if (listo()) return true;
   // Sin conexión no hay cómo bajar lo que falta: aviso directo.
   if (AppScope.maybeOf(context)?.offline ?? false) {
     await mostrarAvisoConexion(context);
     return false;
   }
-  unawaited(r.actualizar());
-  if (claves != null) {
-    for (final c in claves) {
-      unawaited(r.obtener(c));
-    }
+  for (final c in lista) {
+    unawaited(r.obtener(c));
   }
   if (!context.mounted) return false;
   final ok = await showDialog<bool>(
     context: context,
-    barrierDismissible: false,
-    builder: (_) => _Descargando(listo: listo),
+    barrierDismissible: true,
+    builder: (_) => _Descargando(listo: listo, claves: lista),
   );
   if (ok == true) return true;
-  if (context.mounted) await mostrarAvisoConexion(context);
+  if (ok == false && context.mounted) {
+    showGameToast(
+      context,
+      'No se pudo bajar todo todavía. Prueba de nuevo en un ratito.',
+    );
+  }
   return false;
 }
 
-/// Ventana mientras se baja lo que falta: avanza sola y se cierra al
-/// terminar; si en un rato no avanza (sin conexión), se cierra con false.
+/// Ventana mientras se bajan los pocos dibujos que faltan: avanza sola, se
+/// cierra al terminar y tiene un botón para salir. Si en un rato no llega
+/// nada, se cierra con false.
 class _Descargando extends StatefulWidget {
-  const _Descargando({required this.listo});
+  const _Descargando({required this.listo, required this.claves});
 
   final bool Function() listo;
+  final List<String> claves;
 
   @override
   State<_Descargando> createState() => _DescargandoState();
@@ -111,20 +123,33 @@ class _DescargandoState extends State<_Descargando> {
   Timer? _timer;
   int _quieto = 0;
   int _ultimo = -1;
+  int _reintentos = 0;
+
+  int get _hechos =>
+      widget.claves.where((c) => Recursos.instance.tiene([c])).length;
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      final p = Recursos.instance.progreso.value;
+      if (!mounted) return;
       if (widget.listo()) {
         Navigator.of(context).pop(true);
         return;
       }
-      _quieto = p.listos == _ultimo ? _quieto + 1 : 0;
-      _ultimo = p.listos;
-      // 12 segundos sin bajar nada: no hay conexión.
-      if (_quieto >= 24) Navigator.of(context).pop(false);
+      final hechos = _hechos;
+      _quieto = hechos == _ultimo ? _quieto + 1 : 0;
+      _ultimo = hechos;
+      setState(() {});
+      // Cada 10 segundos sin avance se vuelve a pedir lo que falta; a los
+      // 30, se da por perdido por ahora.
+      if (_quieto > 0 && _quieto % 20 == 0) {
+        _reintentos++;
+        for (final c in widget.claves) {
+          unawaited(Recursos.instance.obtener(c));
+        }
+      }
+      if (_reintentos >= 3) Navigator.of(context).pop(false);
     });
   }
 
@@ -137,49 +162,54 @@ class _DescargandoState extends State<_Descargando> {
   @override
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
+    final total = widget.claves.length;
+    final hechos = _hechos;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: ValueListenableBuilder<RecursosProgreso>(
-          valueListenable: Recursos.instance.progreso,
-          builder: (context, p, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.cloud_download_rounded,
-                size: 56,
-                color: playful ? PlayfulColors.green : AppColors.textPrimary,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_download_rounded,
+              size: 56,
+              color: playful ? PlayfulColors.green : AppColors.textPrimary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Preparando los dibujos…',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(height: 12),
-              Text(
-                'Preparando todo…',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+            ),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: total == 0 ? null : hechos / total,
+                minHeight: 10,
+                color: PlayfulColors.green,
+                backgroundColor: const Color(0xFFE3DED3),
               ),
-              const SizedBox(height: 14),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: p.fraccion,
-                  minHeight: 10,
-                  color: PlayfulColors.green,
-                  backgroundColor: const Color(0xFFE3DED3),
-                ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$hechos de $total',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(height: 8),
-              Text(
-                '${(p.fraccion * 100).round()}%',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Salir'),
+            ),
+          ],
         ),
       ),
     );

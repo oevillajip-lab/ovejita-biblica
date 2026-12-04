@@ -128,7 +128,9 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                   ? 'La tienda necesita conexión.'
                                   : 'Pronto habrá accesorios a la venta.',
                               textAlign: TextAlign.center,
-                              style: e.suave,
+                              style: e.suave.copyWith(
+                                color: TextoFondo.suave(context),
+                              ),
                             ),
                           ),
                         );

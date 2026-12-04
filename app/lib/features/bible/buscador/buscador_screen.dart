@@ -173,7 +173,7 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: playful ? 18 : 16,
-                                color: AppColors.textSecondary,
+                                color: TextoFondo.suave(context),
                               ),
                             ),
                           ),
@@ -187,9 +187,12 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                                 snap.stackTrace,
                                 'buscador.buscar',
                               );
-                              return const Center(
+                              return Center(
                                 child: Text(
                                   'No se pudo buscar en esta versión.',
+                                  style: TextStyle(
+                                    color: TextoFondo.suave(context),
+                                  ),
                                 ),
                               );
                             }
@@ -225,11 +228,15 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
       children: [
         Text(
           '«${_texto.text.trim()}» · $n ${n == 1 ? 'resultado' : 'resultados'}',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: TextoFondo.fuerte(context),
+          ),
         ),
         if (aviso != null) ...[
           const SizedBox(height: 6),
-          Text(aviso, style: TextStyle(color: AppColors.textSecondary)),
+          Text(aviso, style: TextStyle(color: TextoFondo.suave(context))),
         ],
         const SizedBox(height: 8),
         if (!soloCantidad)

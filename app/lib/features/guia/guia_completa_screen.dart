@@ -76,7 +76,10 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                                 'La guía se descarga con internet. Vuelve a '
                                 'abrirla cuando tengas conexión.',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 17, color: e.texto),
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  color: TextoFondo.fuerte(context),
+                                ),
                               ),
                             ),
                           )

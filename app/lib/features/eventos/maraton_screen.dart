@@ -158,7 +158,9 @@ class _MaratonScreenState extends State<MaratonScreen> {
                           if (primeros.isEmpty)
                             Text(
                               'Nadie sumó puntos todavía. ¡Sé el primero!',
-                              style: e.nombre,
+                              style: e.nombre.copyWith(
+                                color: TextoFondo.fuerte(context),
+                              ),
                             ),
                         ],
                       );

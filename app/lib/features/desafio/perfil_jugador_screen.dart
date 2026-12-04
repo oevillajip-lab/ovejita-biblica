@@ -13,7 +13,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
-import '../mascot/mascot_avatar.dart';
+import '../mascot/ovejita_escena.dart';
 import 'desafio_repository.dart';
 import '../bible/progreso_biblia.dart';
 import 'insignia.dart';
@@ -220,11 +220,13 @@ class _Contenido extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 56),
           child: Center(
-            child: MascotAvatar(
+            // Con su estante y sus tesoros a la vista.
+            child: OvejitaEscena(
               characterId: (p['personaje'] as String?) ?? 'ovejita',
               mood: MascotMood.happy,
               accessories: accesorios ?? const {},
               size: 190,
+              editable: p['es_yo'] == true,
             ),
           ),
         ),

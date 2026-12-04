@@ -182,21 +182,20 @@ extension _HomeSecciones on _HomeScreenState {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
-                  // Dormida: se despierta sorprendida. Despierta:
-                  // se pone contenta.
-                  onTap: () => _dormida
+                // Con su estante de fondo y lo que tenga al lado. Dormida:
+                // se despierta sorprendida; despierta: se pone contenta.
+                OvejitaEscena(
+                  characterId: mascot.characterId,
+                  mood: _mood ?? _restingMood(mascot),
+                  accessories: mascot.equippedAccessories,
+                  size: tamano,
+                  editable: true,
+                  onTapOvejita: () => _dormida
                       ? _despertar()
                       : _setMoodFor(
                           MascotMood.happy,
                           const Duration(seconds: 2),
                         ),
-                  child: MascotAvatar(
-                    characterId: mascot.characterId,
-                    mood: _mood ?? _restingMood(mascot),
-                    accessories: mascot.equippedAccessories,
-                    size: tamano,
-                  ),
                 ),
                 _NameTag(name: mascot.name, playful: playful),
               ],

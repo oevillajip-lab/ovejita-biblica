@@ -50,11 +50,18 @@ URL = R2 + '/accesorios'
 REC_DIR = os.path.join(SUBIR, 'recursos')
 os.makedirs(PUB_DIR, exist_ok=True)
 os.makedirs(REC_DIR, exist_ok=True)
-LUGARES = ['cabeza', 'ojos', 'cuello', 'cuerpo', 'espalda', 'mano']
-POS = {  # posición y ancho por defecto en el lienzo de la ovejita (900x1260)
-    'cabeza': (455, 165, 640), 'ojos': (450, 414, 520), 'cuello': (455, 720, 330),
-    'cuerpo': (460, 855, 580), 'espalda': (462, 800, 720), 'mano': (830, 900, 230),
-}
+# Las secciones del armario (y su posición por defecto en el lienzo) vienen
+# de secciones.json: una carpeta nueva en contenido/accesorios/ con el id de
+# una sección nueva es una sección más, sin compilar.
+with open(os.path.join(CONT, 'recursos', 'assets', 'accesorios', 'secciones.json'), encoding='utf-8') as _f:
+    SECCIONES = json.load(_f)['secciones']
+LUGARES = [x['id'] for x in SECCIONES]
+POS = {x['id']: (x.get('x', 450), x.get('y', 600), x.get('w', 400)) for x in SECCIONES}
+# Datos del manifiesto que van en columnas propias (el resto va a «datos»).
+COLUMNAS = {'id', 'nombre', 'x', 'y', 'w', 'activo'}
+# Carpetas de premio especial: no se ganan por zonas (tienda, eventos).
+ESPECIALES = {'tienda', 'especiales', 'eventos'}
+ZONA_ESPECIAL = 99
 
 
 def q(s):
@@ -104,14 +111,50 @@ def archivos(lugar):
         dirs.sort()
         partes = [p.lower() for p in os.path.relpath(raiz, base).split(os.sep) if p != '.']
         zona = None
-        if partes and partes[0] == 'bloqueados':
+        if partes and partes[0] in ESPECIALES:
+            zona = ZONA_ESPECIAL
+        elif partes and partes[0] == 'bloqueados':
             # Sin zona: se gana al terminar el mapa (la última zona).
             zona = ZONAS_DEL_MAPA
             if len(partes) > 1 and re.match(r'zona-?(\d+)$', partes[1]):
                 zona = int(re.match(r'zona-?(\d+)$', partes[1]).group(1))
         for f in sorted(files):
-            if f.lower().endswith('.png'):
+            # <id>--sola.png, <id>--espalda.png, <id>--<pieza>.png: imágenes
+            # extra del accesorio <id> (se leen junto con él).
+            if f.lower().endswith('.png') and '--' not in f:
                 yield os.path.join(raiz, f), zona
+
+
+def publicar(ruta, lugar, nombre):
+    """Publica una imagen recortada y devuelve (url, ancho, alto)."""
+    im = Image.open(ruta).convert('RGBA')
+    caja = im.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox()
+    if caja:
+        im = im.crop(caja)
+    im.thumbnail((700, 700), Image.LANCZOS)
+    os.makedirs(os.path.join(PUB_DIR, lugar), exist_ok=True)
+    destino = os.path.join(PUB_DIR, lugar, nombre + '.png')
+    im.save(destino, optimize=True)
+    version = hashlib.sha1(open(destino, 'rb').read()).hexdigest()[:8]
+    return f'{URL}/{lugar}/{nombre}.png?v={version}', im.width, im.height
+
+
+def extras(ruta, lugar, aid):
+    """Imágenes extra junto a la del accesorio: sola, espalda y piezas."""
+    carpeta, base = os.path.dirname(ruta), os.path.splitext(os.path.basename(ruta))[0]
+    datos = {}
+    for f in sorted(os.listdir(carpeta)):
+        if not (f.lower().endswith('.png') and f.startswith(base + '--')):
+            continue
+        sufijo = slug(os.path.splitext(f)[0][len(base) + 2:])
+        url, _, _ = publicar(os.path.join(carpeta, f), lugar, f'{aid}--{sufijo}')
+        if sufijo in ('sola', 'espalda'):
+            datos[sufijo] = url
+        elif sufijo.startswith('espalda-'):
+            datos.setdefault('piezas_espalda', {})[sufijo[8:]] = url
+        else:
+            datos.setdefault('piezas', {})[sufijo] = url
+    return datos
 
 
 for lugar in LUGARES:
@@ -119,15 +162,7 @@ for lugar in LUGARES:
         f = os.path.basename(ruta)
         aid = slug(os.path.splitext(f)[0])
         m = manifest.get(aid, {})
-        im = Image.open(ruta).convert('RGBA')
-        caja = im.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox()
-        if caja:
-            im = im.crop(caja)
-        im.thumbnail((700, 700), Image.LANCZOS)
-        os.makedirs(os.path.join(PUB_DIR, lugar), exist_ok=True)
-        destino = os.path.join(PUB_DIR, lugar, aid + '.png')
-        im.save(destino, optimize=True)
-        version = hashlib.sha1(open(destino, 'rb').read()).hexdigest()[:8]
+        imagen, ancho, alto = publicar(ruta, lugar, aid)
         x, y, w = POS[lugar]
         x, y, w = m.get('x', x), m.get('y', y), m.get('w', w)
         nombre = m.get('nombre') or aid.replace('-', ' ').capitalize()
@@ -137,14 +172,44 @@ for lugar in LUGARES:
         fila = {'id': aid, 'nombre': nombre, 'x': x, 'y': y, 'w': w}
         if not activo:
             fila['activo'] = False
+        # Lo demás del manifiesto (texto, precio, agarre, lugares del
+        # estante...) se conserva y va a «datos», con las imágenes extra.
+        propio = {k: v for k, v in m.items() if k not in COLUMNAS}
+        fila.update(propio)
         nuevo_manifest.append(fila)
+        datos = dict(propio)
+        datos.update(extras(ruta, lugar, aid))
+        sort = int(m.get('orden', 1000))
         out.append(
-            'insert into public.accessory_catalog (id, nombre, lugar, imagen, ancho, alto, x, y, w, zona, enabled, sort, origen, updated_at) values '
-            f"({q(aid)}, {q(nombre[:40])}, {q(lugar)}, {q(f'{URL}/{lugar}/{aid}.png?v={version}')}, {im.width}, {im.height}, "
-            f"{x}, {y}, {w}, {int(zona or 0)}, {str(bool(activo)).lower()}, 1000, 'contenido', now()) "
+            'insert into public.accessory_catalog (id, nombre, lugar, imagen, ancho, alto, x, y, w, zona, enabled, sort, origen, datos, updated_at) values '
+            f"({q(aid)}, {q(nombre[:40])}, {q(lugar)}, {q(imagen)}, {ancho}, {alto}, "
+            f"{x}, {y}, {w}, {int(zona or 0)}, {str(bool(activo)).lower()}, {sort}, 'contenido', "
+            f"{q(json.dumps(datos, ensure_ascii=False))}::jsonb, now()) "
             'on conflict (id) do update set nombre = excluded.nombre, lugar = excluded.lugar, imagen = excluded.imagen, '
             'ancho = excluded.ancho, alto = excluded.alto, x = excluded.x, y = excluded.y, w = excluded.w, '
-            "zona = excluded.zona, enabled = excluded.enabled, origen = 'contenido', updated_at = now();")
+            "zona = excluded.zona, enabled = excluded.enabled, sort = excluded.sort, datos = excluded.datos, "
+            "origen = 'contenido', updated_at = now();")
+        # Precio: se vende en la tienda; sin precio, sale de la tienda.
+        precio = m.get('precio')
+        if isinstance(precio, int) and precio > 0 and activo:
+            out.append(f'insert into public.tienda (accesorio, precio, activo, orden) values ({q(aid)}, {precio}, true, {sort}) '
+                       'on conflict (accesorio) do update set precio = excluded.precio, activo = true, orden = excluded.orden;')
+        else:
+            out.append(f'update public.tienda set activo = false where accesorio = {q(aid)};')
+
+# Lo puesto que quedó fuera de su sección (un objeto que pasó, por ejemplo,
+# de la mano al estante) se saca: cada cosa va con la clave de su sección y
+# los tesoros con «tesoro:N».
+out.append("""
+update public.mascots m set equipped_accessories = (
+    select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
+    from jsonb_each_text(m.equipped_accessories) e
+    join public.accessory_catalog c on c.id = e.value
+    where case when c.lugar = 'tesoro' then e.key ~ '^tesoro:[0-9]{1,2}$' else e.key = c.lugar end)
+  where exists (select 1 from jsonb_each_text(m.equipped_accessories) e
+                left join public.accessory_catalog c on c.id = e.value
+                where c.id is null or case when c.lugar = 'tesoro' then e.key !~ '^tesoro:[0-9]{1,2}$'
+                                           else e.key <> c.lugar end);""")
 
 # Los que vinieron de la carpeta y ya no están: se borran de todo (catálogo,
 # inventarios y ovejitas que lo tenían puesto).

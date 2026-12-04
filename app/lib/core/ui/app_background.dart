@@ -100,9 +100,12 @@ class FondoEscena extends InheritedWidget {
 
   final bool oscuro;
 
+  /// Si no encuentra la escena (el texto se arma con el contexto de la
+  /// pantalla, que queda por encima del fondo), usa la hora: las pantallas
+  /// con fondo de escena siguen el día y la noche del teléfono.
   static bool oscuroEn(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FondoEscena>()?.oscuro ??
-      false;
+      DayPhase.now() == DayPhase.night;
 
   @override
   bool updateShouldNotify(FondoEscena oldWidget) => oldWidget.oscuro != oscuro;

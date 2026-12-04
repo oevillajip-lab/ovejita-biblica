@@ -30,11 +30,14 @@ void main() {
     for (final id in personajes) {
       expect(datos.personajes[id]?.texto, isNotEmpty, reason: id);
     }
+    // El texto de cada accesorio va en contenido/accesorios.json (o, en los
+    // viejos, en fichas.json).
     final accesorios = (jsonDecode(
       File('../contenido/accesorios.json').readAsStringSync(),
-    ) as List).map((a) => (a as Map)['id'] as String);
-    for (final id in accesorios) {
-      expect(datos.accesorios[id], isNotEmpty, reason: id);
+    ) as List).cast<Map>();
+    for (final a in accesorios) {
+      final texto = '${a['texto'] ?? datos.accesorios[a['id']] ?? ''}';
+      expect(texto, isNotEmpty, reason: '${a['id']}');
     }
   });
 }

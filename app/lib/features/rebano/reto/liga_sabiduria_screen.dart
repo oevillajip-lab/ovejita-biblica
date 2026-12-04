@@ -79,7 +79,9 @@ class _LigaSabiduriaScreenState extends State<LigaSabiduriaScreen> {
                         return Center(
                           child: Text(
                             'Todavía ningún rebaño ganó semillas.',
-                            style: e.suave,
+                            style: e.suave.copyWith(
+                              color: TextoFondo.suave(context),
+                            ),
                           ),
                         );
                       }

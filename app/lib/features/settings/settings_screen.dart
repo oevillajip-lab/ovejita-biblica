@@ -1,4 +1,3 @@
-import '../../core/ui/app_background.dart';
 import '../../core/guias/boton_ayuda.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 

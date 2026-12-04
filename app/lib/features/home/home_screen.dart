@@ -53,6 +53,7 @@ import '../../core/ui/game_image.dart';
 import '../profile/profile_screen.dart';
 import '../roulette/roulette_screen.dart';
 import '../mascot/mascot_avatar.dart';
+import '../mascot/ovejita_escena.dart';
 import '../missions/missions_repository.dart';
 import '../missions/missions_screen.dart';
 import '../settings/settings_screen.dart';

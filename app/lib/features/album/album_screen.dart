@@ -376,7 +376,12 @@ class _AlbumScreenState extends State<AlbumScreen> {
           for (final s in catalog.slots)
             for (final a in items)
               if (a.slot == s.id && tiene(a.id))
-                _Ficha(a.image, a.name, datos.accesorios[a.id] ?? '', null),
+                _Ficha(
+                  a.icono,
+                  a.name,
+                  a.texto.isNotEmpty ? a.texto : datos.accesorios[a.id] ?? '',
+                  null,
+                ),
         ];
         final indice = {for (final (i, f) in fichas.indexed) f.imagen: i};
         return [
@@ -399,13 +404,13 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   figuritas: [
                     for (final a in grupo)
                       _Figurita(
-                        imagen: a.image,
+                        imagen: a.icono,
                         nombre: a.name,
                         tiene: tiene(a.id),
                         cantidad: owned[a.id] ?? 0,
                         onTap: () => _verFichas(
                           fichas,
-                          indice[a.image] ?? 0,
+                          indice[a.icono] ?? 0,
                           estilo,
                           tab,
                         ),

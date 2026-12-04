@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../ui/app_background.dart';
 import '../theme/app_style.dart';
 import 'recursos.dart';
 
@@ -21,13 +21,14 @@ class RecursosBarra extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 10),
                 child: Semantics(
                   label: 'Descargando recursos del juego',
-                  value: '${(p.fraccion * 100).round()} por ciento',
+                  value:
+                      '${(p.fraccion * 100).floor().clamp(0, 99)} por ciento',
                   child: Row(
                     children: [
                       Icon(
                         Icons.cloud_download_rounded,
                         size: 18,
-                        color: AppColors.textPrimary,
+                        color: TextoFondo.fuerte(context),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -43,11 +44,11 @@ class RecursosBarra extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Descargando ${(p.fraccion * 100).round()}%',
+                        'Descargando ${(p.fraccion * 100).floor().clamp(0, 99)}%',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: TextoFondo.fuerte(context),
                         ),
                       ),
                     ],

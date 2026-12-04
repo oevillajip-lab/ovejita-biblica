@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ui/app_background.dart';
 import '../../core/ui/game_dialog.dart';
 
 import '../../core/app_scope.dart';
@@ -217,7 +218,7 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontStyle: FontStyle.italic,
-                    color: AppColors.textSecondary,
+                    color: TextoFondo.suave(context),
                   ),
                 ),
                 const SizedBox(height: 12),

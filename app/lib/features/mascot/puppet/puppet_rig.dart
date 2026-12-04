@@ -127,7 +127,24 @@ class PuppetRig {
     this.brows,
     this.headWoolReplacement,
     this.format = 'png',
+    this.backFolder,
+    this.backLayers = const [],
+    this.backSkeleton = const {},
+    this.backDrawOrder = const [],
   });
+
+  /// Vista de espaldas (bloque "espalda" de armado.json): su carpeta de
+  /// piezas, las piezas con su lugar, el esqueleto y el orden de dibujo.
+  /// Si no hay, el personaje no gira.
+  final String? backFolder;
+  final List<RigLayer> backLayers;
+  final Map<String, RigBoneDef> backSkeleton;
+  final List<String> backDrawOrder;
+
+  bool get tieneEspalda =>
+      backFolder != null && backLayers.isNotEmpty && backDrawOrder.isNotEmpty;
+
+  String backPiece(String id) => '$backFolder/$id.$format';
 
   final String characterId;
   final Size canvas;
@@ -176,6 +193,11 @@ class PuppetRig {
       yield piece(l.id);
     }
     if (headWoolReplacement != null) yield headWoolReplacement!;
+    if (tieneEspalda) {
+      for (final l in backLayers) {
+        yield backPiece(l.id);
+      }
+    }
     for (final n in faceSizes.keys) {
       yield face(n);
     }
@@ -220,9 +242,10 @@ class PuppetRig {
     final offsetY = (rig['body_offset_y'] as num?)?.toDouble() ?? 0;
     final canvas = rig['canvas'] as Map<String, dynamic>;
 
-    final layers = [
+    List<RigLayer> leerPiezas(Object? lista) => [
       for (final l
-          in (armado['layers'] as List<dynamic>).cast<Map<String, dynamic>>())
+          in ((lista as List<dynamic>?) ?? const [])
+              .cast<Map<String, dynamic>>())
         RigLayer(
           id: l['id'] as String,
           rect: Rect.fromLTWH(
@@ -234,6 +257,16 @@ class PuppetRig {
           onlyFor: l['solo'] as String?,
         ),
     ];
+    Map<String, RigBoneDef> leerEsqueleto(Object? m) => {
+      for (final e in ((m as Map<String, dynamic>?) ?? const {}).entries)
+        e.key: RigBoneDef(
+          (e.value as Map)['mov'] as String,
+          ((e.value as Map)['dibujo'] as List).cast<String>(),
+        ),
+    };
+
+    final layers = leerPiezas(armado['layers']);
+    final espalda = armado['espalda'] as Map<String, dynamic>?;
 
     final faceFolder = rig['face_folder'] as String;
     final mouthsFolder = rig['mouths_folder'] as String;
@@ -251,13 +284,11 @@ class PuppetRig {
         armado['huesos'] as Map<String, dynamic>,
         offsetY,
       ),
-      skeleton: {
-        for (final e in (armado['esqueleto'] as Map<String, dynamic>).entries)
-          e.key: RigBoneDef(
-            (e.value as Map)['mov'] as String,
-            ((e.value as Map)['dibujo'] as List).cast<String>(),
-          ),
-      },
+      skeleton: leerEsqueleto(armado['esqueleto']),
+      backFolder: espalda?['carpeta'] as String?,
+      backLayers: leerPiezas(espalda?['layers']),
+      backSkeleton: leerEsqueleto(espalda?['esqueleto']),
+      backDrawOrder: [...?(espalda?['dibujo'] as List?)?.cast<String>()],
       drawOrder: (armado['dibujo'] as List).cast<String>(),
       covers: {
         ...?(armado['tapa'] as Map<String, dynamic>?)?.map(

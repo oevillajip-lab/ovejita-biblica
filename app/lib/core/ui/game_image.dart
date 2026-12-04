@@ -39,7 +39,7 @@ class GameImage extends StatelessWidget {
         fit: fit,
         filterQuality: filterQuality,
         fadeInDuration: Duration.zero,
-        placeholder: (_, _) => const SizedBox.shrink(),
+        placeholder: (_, _) => const _Cargando(),
         errorWidget: (_, _, _) => const _SinDescargar(),
       );
     }
@@ -55,8 +55,34 @@ class GameImage extends StatelessWidget {
       semanticLabel: semanticLabel,
       gaplessPlayback: true,
       filterQuality: filterQuality,
+      // Mientras llega (se baja de fondo), un circulito en su lugar.
+      frameBuilder: (context, child, frame, sincronica) =>
+          frame != null || sincronica ? child : const _Cargando(),
     );
   }
+}
+
+/// Lugar de una imagen que se está bajando.
+class _Cargando extends StatelessWidget {
+  const _Cargando();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final lado = [
+        c.maxWidth,
+        c.maxHeight,
+      ].where((v) => v.isFinite).fold<double>(48, math.min);
+      final d = (lado * 0.35).clamp(12.0, 32.0);
+      return Center(
+        child: SizedBox(
+          width: d,
+          height: d,
+          child: const CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+      );
+    },
+  );
 }
 
 /// Lugar de una imagen que no se llegó a descargar: el dibujo de sin

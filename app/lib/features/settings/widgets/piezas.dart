@@ -13,7 +13,7 @@ class _SectionTitle extends StatelessWidget {
       text,
       style: TextStyle(
         fontWeight: FontWeight.w700,
-        color: TextoFondo.suave(context),
+        color: AppColors.textSecondary,
       ),
     ),
   );

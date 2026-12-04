@@ -115,9 +115,10 @@ class _PlanesScreenState extends State<PlanesScreen> {
                       }
                       final planes = snap.data;
                       if (planes == null) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             'Necesitas conexión para ver los planes.',
+                            style: TextStyle(color: TextoFondo.suave(context)),
                           ),
                         );
                       }
