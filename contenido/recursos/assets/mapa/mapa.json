@@ -145,7 +145,7 @@
     "x": 0.6375,
     "y": 0.2745,
     "etiqueta": "Edén",
-    "lado": "bottom"
+    "lado": "right"
    },
    "preguntas": [
     {
@@ -379,7 +379,7 @@
     "x": 0.7146,
     "y": 0.2275,
     "etiqueta": "Ararat",
-    "lado": "bottom"
+    "lado": "right"
    },
    "preguntas": [
     {
@@ -613,7 +613,7 @@
     "x": 0.7521,
     "y": 0.5702,
     "etiqueta": "Ur (Abraham)",
-    "lado": "bottom",
+    "lado": "right",
     "camino": [
      [
       0.6906,
@@ -855,7 +855,7 @@
     "x": 0.4417,
     "y": 0.5922,
     "etiqueta": "Egipto",
-    "lado": "left",
+    "lado": "right",
     "camino": [
      [
       0.6048,
@@ -1123,7 +1123,7 @@
     "x": 0.4994,
     "y": 0.6651,
     "etiqueta": "Monte Sinaí",
-    "lado": "left",
+    "lado": "right",
     "camino": [
      [
       0.4708,
@@ -1367,7 +1367,7 @@
     "x": 0.5146,
     "y": 0.6078,
     "etiqueta": "Desierto",
-    "lado": "bottom"
+    "lado": "right"
    },
    "preguntas": [
     {
@@ -3602,7 +3602,7 @@
     "x": 0.545,
     "y": 0.3647,
     "etiqueta": "Viajes de Pablo",
-    "lado": "top"
+    "lado": "left"
    },
    "preguntas": [
     {
@@ -4045,195 +4045,195 @@
    "zoom_max": 1.8,
    "iconos": [
     {
+     "imagen": "assets/mapa/iconos/arca_ararat.webp",
+     "x": 0.6737,
+     "y": 0.2275,
+     "ancho": 0.0427,
+     "alto": 0.0504,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/eden.webp",
+     "x": 0.5989,
+     "y": 0.2745,
+     "ancho": 0.0381,
+     "alto": 0.063,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/ur_zigurat.webp",
+     "x": 0.7135,
+     "y": 0.5702,
+     "ancho": 0.0381,
+     "alto": 0.0444,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/babilonia.webp",
+     "x": 0.6785,
+     "y": 0.5082,
+     "ancho": 0.0381,
+     "alto": 0.0555,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/piramides.webp",
+     "x": 0.3992,
+     "y": 0.5922,
+     "ancho": 0.0458,
+     "alto": 0.0463,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/sinai.webp",
+     "x": 0.4592,
+     "y": 0.6651,
+     "ancho": 0.0412,
+     "alto": 0.0569,
+     "ancla": 0.6
+    },
+    {
+     "imagen": "assets/mapa/iconos/patmos.webp",
+     "x": 0.3123,
+     "y": 0.3212,
+     "ancho": 0.0259,
+     "alto": 0.0285,
+     "ancla": 0.6
+    },
+    {
      "imagen": "assets/mapa/iconos/templo.webp",
-     "x": 0.5256,
-     "y": 0.538,
-     "ancho": 0.0269,
-     "alto": 0.0342,
-     "ancla": 1.0
+     "x": 0.4908,
+     "y": 0.5314,
+     "ancho": 0.0336,
+     "alto": 0.0427,
+     "ancla": 0.6
     },
     {
      "imagen": "assets/mapa/iconos/belen.webp",
      "x": 0.525,
-     "y": 0.5412,
-     "ancho": 0.0195,
-     "alto": 0.0317,
-     "ancla": 0.0
-    },
-    {
-     "imagen": "assets/mapa/iconos/barca_galilea.webp",
-     "x": 0.5329,
-     "y": 0.4961,
-     "ancho": 0.0171,
-     "alto": 0.0136,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/damasco.webp",
-     "x": 0.5542,
-     "y": 0.4725,
-     "ancho": 0.0232,
-     "alto": 0.0295,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/cedros_libano.webp",
-     "x": 0.5427,
-     "y": 0.4216,
-     "ancho": 0.0232,
-     "alto": 0.0256,
-     "ancla": 0.75
+     "y": 0.549,
+     "ancho": 0.0244,
+     "alto": 0.0397,
+     "ancla": -0.1
     },
     {
      "imagen": "assets/mapa/iconos/ninive.webp",
      "x": 0.6906,
-     "y": 0.3584,
-     "ancho": 0.0342,
-     "alto": 0.0409,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/babilonia.webp",
-     "x": 0.7171,
-     "y": 0.5082,
-     "ancho": 0.0305,
-     "alto": 0.0445,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/babel.webp",
-     "x": 0.6979,
-     "y": 0.4627,
-     "ancho": 0.0281,
-     "alto": 0.049,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/ur_zigurat.webp",
-     "x": 0.7521,
-     "y": 0.5702,
-     "ancho": 0.0305,
-     "alto": 0.0355,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/eden.webp",
-     "x": 0.6375,
-     "y": 0.2745,
-     "ancho": 0.0305,
-     "alto": 0.0503,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/arca_ararat.webp",
-     "x": 0.7146,
-     "y": 0.2255,
-     "ancho": 0.0342,
-     "alto": 0.0402,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/tiendas_abraham.webp",
-     "x": 0.6048,
-     "y": 0.3388,
-     "ancho": 0.033,
-     "alto": 0.0342,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/piramides.webp",
-     "x": 0.4402,
-     "y": 0.6086,
-     "ancho": 0.0366,
-     "alto": 0.037,
-     "ancla": 0.75
-    },
-    {
-     "imagen": "assets/mapa/iconos/sinai.webp",
-     "x": 0.4994,
-     "y": 0.6627,
-     "ancho": 0.033,
-     "alto": 0.0456,
-     "ancla": 0.75
+     "y": 0.3411,
+     "ancho": 0.0427,
+     "alto": 0.051,
+     "ancla": 1.0
     },
     {
      "imagen": "assets/mapa/iconos/susa.webp",
      "x": 0.7969,
-     "y": 0.522,
-     "ancho": 0.0342,
-     "alto": 0.0338,
-     "ancla": 0.75
+     "y": 0.5046,
+     "ancho": 0.0427,
+     "alto": 0.0421,
+     "ancla": 1.0
     },
     {
-     "imagen": "assets/mapa/iconos/roma_coliseo.webp",
-     "x": 0.0519,
-     "y": 0.1416,
-     "ancho": 0.0342,
-     "alto": 0.0426,
-     "ancla": 0.75
+     "imagen": "assets/mapa/iconos/damasco.webp",
+     "x": 0.5479,
+     "y": 0.4529,
+     "ancho": 0.029,
+     "alto": 0.0369,
+     "ancla": 1.0
     },
     {
      "imagen": "assets/mapa/iconos/atenas_partenon.webp",
      "x": 0.286,
-     "y": 0.2949,
-     "ancho": 0.0305,
-     "alto": 0.0348,
+     "y": 0.2776,
+     "ancho": 0.0381,
+     "alto": 0.0435,
+     "ancla": 1.0
+    },
+    {
+     "imagen": "assets/mapa/iconos/roma_coliseo.webp",
+     "x": 0.0519,
+     "y": 0.1242,
+     "ancho": 0.0427,
+     "alto": 0.0531,
+     "ancla": 1.0
+    },
+    {
+     "imagen": "assets/mapa/iconos/tiendas_abraham.webp",
+     "x": 0.6048,
+     "y": 0.3215,
+     "ancho": 0.0412,
+     "alto": 0.0427,
+     "ancla": 1.0
+    },
+    {
+     "imagen": "assets/mapa/iconos/babel.webp",
+     "x": 0.6937,
+     "y": 0.451,
+     "ancho": 0.0351,
+     "alto": 0.0611,
      "ancla": 0.75
     },
     {
-     "imagen": "assets/mapa/iconos/patmos.webp",
-     "x": 0.3448,
-     "y": 0.3212,
-     "ancho": 0.0208,
-     "alto": 0.0229,
+     "imagen": "assets/mapa/iconos/barca_galilea.webp",
+     "x": 0.5365,
+     "y": 0.4902,
+     "ancho": 0.0214,
+     "alto": 0.0171,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/cedros_libano.webp",
+     "x": 0.5458,
+     "y": 0.4275,
+     "ancho": 0.029,
+     "alto": 0.032,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/barco_pablo.webp",
      "x": 0.1979,
      "y": 0.4275,
-     "ancho": 0.0317,
-     "alto": 0.0462,
+     "ancho": 0.0397,
+     "alto": 0.0577,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/pez_jonas.webp",
      "x": 0.4917,
      "y": 0.4941,
-     "ancho": 0.0232,
-     "alto": 0.029,
+     "ancho": 0.029,
+     "alto": 0.0362,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/oasis.webp",
      "x": 0.6354,
      "y": 0.7255,
-     "ancho": 0.0293,
-     "alto": 0.0368,
+     "ancho": 0.0366,
+     "alto": 0.0461,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/camello.webp",
      "x": 0.575,
      "y": 0.6,
-     "ancho": 0.0232,
-     "alto": 0.0374,
+     "ancho": 0.029,
+     "alto": 0.0468,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/montanas.webp",
      "x": 0.7771,
      "y": 0.4275,
-     "ancho": 0.0366,
-     "alto": 0.0314,
+     "ancho": 0.0458,
+     "alto": 0.0393,
      "ancla": 0.75
     },
     {
      "imagen": "assets/mapa/iconos/montanas.webp",
      "x": 0.4854,
      "y": 0.3176,
-     "ancho": 0.0366,
-     "alto": 0.0314,
+     "ancho": 0.0458,
+     "alto": 0.0393,
      "ancla": 0.75
     }
    ],
@@ -4245,22 +4245,6 @@
      "zona": "abraham",
      "texto": "Abraham vivió aquí con su familia antes de salir hacia la tierra que Dios le iba a mostrar.",
      "cita": "Génesis 12:1-5"
-    },
-    {
-     "nombre": "Gosén",
-     "x": 0.4562,
-     "y": 0.5804,
-     "zona": "egipto",
-     "texto": "La tierra fértil de Egipto donde vivieron Jacob y sus hijos en tiempos de José.",
-     "cita": "Génesis 47:6"
-    },
-    {
-     "nombre": "Cades",
-     "x": 0.5083,
-     "y": 0.5843,
-     "zona": "desierto",
-     "texto": "En el desierto, cerca de Cades, el pueblo de Israel acampó muchos años camino a la tierra prometida.",
-     "cita": "Números 20:1"
     },
     {
      "nombre": "Nínive",
