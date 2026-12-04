@@ -35,6 +35,8 @@ import sys
 
 from PIL import Image
 
+from valores import leer_config, rellenar, tiene
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONT = os.path.join(RAIZ, 'contenido')
 # Cuántas zonas tiene el mapa (la última es la de «terminar el mapa»).
@@ -308,11 +310,25 @@ def orden_de(clave):
     return 100
 
 
+CONFIG = None
+
+
 def para_publicar(clave, datos):
     """(bytes, sufijo) que se publican: PNG y JPG van como WebP si así
     pesan menos (el juego reconoce el formato por el contenido, no por el
-    nombre); el resto tal cual."""
+    nombre); los JSON con {{valores}} salen con los números del servidor
+    (scripts/valores.py); el resto tal cual."""
+    global CONFIG
     ext = clave.rsplit('.', 1)[-1].lower()
+    if ext == 'json':
+        texto = datos.decode('utf-8')
+        if tiene(texto):
+            if CONFIG is None:
+                CONFIG = leer_config()
+                if CONFIG is None:
+                    sys.exit(f'{clave} usa {{{{valores}}}} y no hay DB_URL para leerlos')
+            return rellenar(texto, CONFIG, clave).encode('utf-8'), ''
+        return datos, ''
     if ext not in ('png', 'jpg', 'jpeg'):
         return datos, ''
     im = Image.open(io.BytesIO(datos))

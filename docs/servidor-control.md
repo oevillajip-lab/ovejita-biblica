@@ -283,3 +283,18 @@ El servidor (`logros_estado`, `_logros_revisar`) cuenta, da el logro una sola
 vez, paga y avisa. Medallas: `assets/logros/<grupo>.png` o la del logro; sin
 imagen se ve una estrella. `barrer: true` revisa cada 10 minutos a los que
 jugaron (se prende cuando todos tienen la app con los logros nuevos).
+
+## Textos con valores (una sola fuente)
+
+Ningún texto lleva un número o nombre de la economía escrito a mano. Se usa
+`{{clave.ruta}}` de `app_config` (listas desde 0), por ejemplo
+`{{rebanos.rangos.4.desde}}` → «35.000» o `{{ligas.ligas.6}}` → «Diamante».
+
+- Ayudas y guías (`contenido/…/*.json`): `scripts/valores.py` los rellena al
+  publicar (tarea Contenido, que corre también después de cada migración) y al
+  armar la precarga del APK. Si una clave no existe, la publicación frena.
+- Mensajes del servidor (`mensajes_servidor`): `mensajes_motivos()` los manda
+  ya rellenos. Los textos de la app con números viven ahí (`texto_…`).
+- Página web: `web_valores()` (zonas, historias, lecturas, versión) y la fecha
+  de las políticas sale del último cambio de cada página en GitHub; la versión
+  publicada, de la última publicación.

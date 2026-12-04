@@ -24,6 +24,9 @@
 - Secretos solo en el servidor o en GitHub Secrets; nunca en el código ni en
   el teléfono.
 - La lógica de economía se valida en el servidor.
+- Ningún texto (ayudas, avisos, mensajes, web) lleva números o nombres de la
+  economía escritos a mano: se usan `{{valores}}` de app_config (ver
+  docs/servidor-control.md, «Textos con valores»).
 - Contenido (historias, accesorios, preguntas) va por servidor / carpeta
   `contenido/`; se compila solo para cambios de app.
 - REGLA ABSOLUTA: cambiar o agregar imágenes, mapas, personajes, accesorios

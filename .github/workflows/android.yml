@@ -90,6 +90,8 @@ jobs:
           fi
 
       - name: Precarga del contenido
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: python3 ../scripts/precarga.py
 
       - name: Lo básico del contenido dentro del APK (con sus hashes)

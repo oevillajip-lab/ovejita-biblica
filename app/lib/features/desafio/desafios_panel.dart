@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/servidor/mensajes_servidor.dart';
+
 import '../../core/ui/app_background.dart';
 import '../../core/app_scope.dart';
 import '../../core/offline/copia_local.dart';
@@ -100,7 +102,10 @@ class DesafiosPanelState extends State<DesafiosPanel> {
     final si = await showGameDialog(
       context,
       title: '¿Rechazar el desafío?',
-      message: '${d.otroNombre} no gana nada y podrá desafiarte en 6 horas.',
+      message: MensajesServidor.de(
+        'texto_rechazo_desafio',
+        '{nombre} no gana nada y podrá desafiarte más tarde.',
+      ).replaceAll('{nombre}', d.otroNombre),
       confirmLabel: 'Rechazar',
       cancelLabel: 'Volver',
     );

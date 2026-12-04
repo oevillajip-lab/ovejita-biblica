@@ -16,7 +16,7 @@
     "icono:lampara",
     "assets/perlas/perla.png"
    ],
-   "texto": "Espigas: la comida de tu ovejita (comer cuesta 3). Talentos: para mejoras. Lamparitas: cada partida usa una y se recargan solas (una cada 30 minutos, hasta 5); ganas más leyendo la Biblia. Perlas: solo en desafíos.",
+   "texto": "Espigas: la comida de tu ovejita (comer cuesta {{hambre.comida_espigas}}). Talentos: para mejoras. Lamparitas: cada partida usa una y se recargan solas (una cada {{economia.lamparas.recarga_min}} minutos, hasta {{economia.lamparas.max}}); ganas más leyendo la Biblia. Perlas: solo en desafíos.",
    "texto_ninos": "Espigas para comer, talentos para mejorar, lamparitas para jugar y perlas que ganas en desafíos."
   },
   {
@@ -72,13 +72,13 @@
     "assets/ligas/valientes.png",
     "assets/perlas/perla.png"
    ],
-   "texto": "Únete a un rebaño (hasta 20 amigos de tu misma edad): se desafían, se mandan mensajes y sus perlas suman para subir de rango. Cada desafío ganado es una perla; con las perlas subes de liga (de Pastorcito a Diamante) y en el ranking ves quién va primero. Las ligas de los desafíos son distintas de tu nivel por Pasos.",
+   "texto": "Únete a un rebaño (hasta {{rebanos.max_miembros}} amigos de tu misma edad): se desafían, se mandan mensajes y sus perlas suman para subir de rango. Cada desafío ganado es una perla; con las perlas subes de liga (de Pastorcito a Diamante) y en el ranking ves quién va primero. Las ligas de los desafíos son distintas de tu nivel por Pasos.",
    "texto_ninos": "Juega en un rebaño con tus amigos, gana perlas y sube en el ranking."
   },
   {
    "titulo": "Desafíos y revancha",
    "gesto": "playing",
-   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Tu amigo tiene 24 horas para jugar; si no juega, el desafío desaparece y te avisamos. Al terminar, puedes pedir la revancha desde el resultado o la notificación.",
+   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Tu amigo tiene {{desafios.vence_horas}} horas para jugar; si no juega, el desafío desaparece y te avisamos. Al terminar, puedes pedir la revancha desde el resultado o la notificación.",
    "texto_ninos": "Desafía a un amigo. Si te ganan, ¡pide la revancha!"
   },
   {
@@ -124,11 +124,11 @@
    ]
   },
   "rebano": {
-   "version": 4,
+   "version": 5,
    "pasos": [
     {
      "titulo": "Bienvenido a tu rebaño",
-     "texto": "Un rebaño es un grupo de hasta 20 jugadores. Se desafían aunque no sean amigos, se mandan mensajes y juntos leen la Biblia para crecer.",
+     "texto": "Un rebaño es un grupo de hasta {{rebanos.max_miembros}} jugadores. Se desafían aunque no sean amigos, se mandan mensajes y juntos leen la Biblia para crecer.",
      "gesto": "greeting",
      "imagenes": [
       "assets/rebanos/rango-1.png"
@@ -145,7 +145,7 @@
     },
     {
      "titulo": "Rangos con perlas",
-     "texto": "Las perlas que ganan los miembros en desafíos mientras están en el rebaño lo suben de rango: Aprisco 1.000, Pradera 5.000, Valle 15.000 y Monte Sion 35.000. Lo que cada uno ganó antes de entrar no cuenta: suma el que juega.",
+     "texto": "Las perlas que ganan los miembros en desafíos mientras están en el rebaño lo suben de rango: {{rebanos.rangos.1.nombre}} {{rebanos.rangos.1.desde}}, {{rebanos.rangos.2.nombre}} {{rebanos.rangos.2.desde}}, {{rebanos.rangos.3.nombre}} {{rebanos.rangos.3.desde}} y {{rebanos.rangos.4.nombre}} {{rebanos.rangos.4.desde}}. Lo que cada uno ganó antes de entrar no cuenta: suma el que juega.",
      "gesto": "celebrating",
      "imagenes": [
       "assets/rebanos/rango-1.png",
@@ -157,7 +157,7 @@
     },
     {
      "titulo": "Semillas y títulos",
-     "texto": "Las semillas se ganan leyendo estando en el rebaño y dan su título: Cultivadores 100.000, Cosechadores 500.000, Sabios 1.500.000 y Fieles 3.500.000.",
+     "texto": "Las semillas se ganan leyendo estando en el rebaño y dan su título: {{semillas.titulos.1.nombre}} {{semillas.titulos.1.desde}}, {{semillas.titulos.2.nombre}} {{semillas.titulos.2.desde}}, {{semillas.titulos.3.nombre}} {{semillas.titulos.3.desde}} y {{semillas.titulos.4.nombre}} {{semillas.titulos.4.desde}}.",
      "gesto": "happy",
      "imagenes": [
       "assets/rebanos/titulos/sembradores.png",
@@ -169,7 +169,7 @@
     },
     {
      "titulo": "Cómo se ganan semillas",
-     "texto": "Reto del día: 100 semillas por leer el pasaje (hasta 2.000 por mes). Retos del pastor: cada capítulo da semillas según su largo, y el examen da 20 por acierto (hasta 10.000 por mes en total).",
+     "texto": "Reto del día: {{semillas.reto_dia.semillas}} semillas por leer el pasaje (hasta {{semillas.reto_dia.tope_mes}} por mes). Retos del pastor: cada capítulo da semillas según su largo, y el examen da {{semillas.reto.semillas_por_acierto}} por acierto (hasta {{semillas.tope_mes}} por mes en total).",
      "gesto": "happy",
      "imagenes": [
       "assets/iconos/semilla.png"
@@ -207,7 +207,7 @@
    "version": 1
   },
   "desafios": {
-   "version": 2,
+   "version": 3,
    "pasos": [
     {
      "titulo": "Desafíos",
@@ -220,7 +220,7 @@
     },
     {
      "titulo": "Qué se gana",
-     "texto": "Ganar da perlas (desde el nivel 3) y te sube en tu liga. Empatar o jugar bien también da espigas y talentos.",
+     "texto": "Ganar da perlas (desde el nivel {{semillas.nivel_perlas}}) y te sube en tu liga. Empatar o jugar bien también da espigas y talentos.",
      "gesto": "celebrating",
      "imagenes": [
       "assets/perlas/perla.png",
@@ -236,7 +236,7 @@
    ]
   },
   "biblia": {
-   "version": 2,
+   "version": 3,
    "pasos": [
     {
      "titulo": "Tu Biblia",
@@ -246,7 +246,7 @@
     },
     {
      "titulo": "Leer y ganar",
-     "texto": "Una lectura corta de unos 30 segundos, con versículos que todavía no leíste: da una lamparita (hasta 5 por día) y queda marcada en tu Biblia.",
+     "texto": "Una lectura corta de unos {{economia.lectura.pasaje_segundos}} segundos, con versículos que todavía no leíste: da una lamparita (hasta {{lamparas.lectura_por_dia}} por día) y queda marcada en tu Biblia.",
      "gesto": "celebrating",
      "imagenes": [
       "icono:lampara"
@@ -453,11 +453,11 @@
    "version": 1
   },
   "ranking": {
-   "version": 1,
+   "version": 2,
    "pasos": [
     {
      "titulo": "Ranking y ligas",
-     "texto": "Las perlas se ganan en desafíos y te suben de división: Pastorcito, Peregrino, Guardián, Sabio, Profeta y Rey (Bronce, Plata y Oro) y al final Diamante. Cada 5 perlas, una división.",
+     "texto": "Las perlas se ganan en desafíos y te suben de división: {{ligas.ligas.0}}, {{ligas.ligas.1}}, {{ligas.ligas.2}}, {{ligas.ligas.3}}, {{ligas.ligas.4}} y {{ligas.ligas.5}} ({{ligas.divisiones.0}}, {{ligas.divisiones.1}} y {{ligas.divisiones.2}}) y al final {{ligas.ligas.6}}. La primera división pide {{ligas.umbrales.0}} perlas y cada una pide un poco más: {{ligas.ligas.6}} llega con {{ligas.umbrales.18}}.",
      "gesto": "happy",
      "imagenes": [
       "assets/insignias/pastorcito-bronce.png",
@@ -486,7 +486,7 @@
   },
   "leer_y_ganar": {
    "titulo": "Leer y ganar",
-   "texto": "Leé el pasaje con calma hasta que se llene el reloj y tocá OK. Ganás una lamparita (hasta 5 por día) y los versículos quedan leídos en tu Biblia.",
+   "texto": "Leé el pasaje con calma hasta que se llene el reloj y tocá OK. Ganás una lamparita (hasta {{lamparas.lectura_por_dia}} por día) y los versículos quedan leídos en tu Biblia.",
    "gesto": "happy",
    "imagenes": [
     "icono:lampara"
@@ -630,7 +630,7 @@
    {
     "titulo": "Revancha",
     "gesto": "playing",
-    "texto": "Si alguien te desafía, ahora tienes revancha del mismo juego durante 24 horas. En el historial se ven las dos partidas juntas.",
+    "texto": "Si alguien te desafía, ahora tienes revancha del mismo juego durante {{desafios.vence_horas}} horas. En el historial se ven las dos partidas juntas.",
     "texto_ninos": "Si te desafían, ¡ahora puedes pedir la revancha!"
    },
    {

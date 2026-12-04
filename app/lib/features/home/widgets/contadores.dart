@@ -168,7 +168,8 @@ class _LampCounterState extends State<_LampCounter> {
       message:
           'Cada partida usa una Lámpara. '
           '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
-          'Se enciende una cada 30 minutos. También puedes ganar más '
+          '${MensajesServidor.de('texto_lamparas_recarga', 'Se encienden solas con el tiempo.')} '
+          'También puedes ganar más '
           '${reads ? 'leyendo capítulos de la Biblia' : 'mirando historias'} '
           '(varias por día, cada vez una distinta), con algunas misiones y, '
           'a veces, aparece una lamparita mientras juegas.',

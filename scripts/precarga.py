@@ -8,6 +8,9 @@ import json
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from valores import leer_config, rellenar, tiene  # noqa: E402
+
 raiz = pathlib.Path(__file__).resolve().parent.parent
 lista = raiz / 'contenido' / 'precarga.txt'
 recursos = raiz / 'contenido' / 'recursos'
@@ -15,6 +18,7 @@ salida = raiz / 'app' / 'assets' / 'precarga' / 'precarga.json'
 
 datos = {}
 faltan = []
+config = None
 for linea in lista.read_text(encoding='utf-8').splitlines():
     clave = linea.strip()
     if not clave or clave.startswith('#'):
@@ -24,6 +28,13 @@ for linea in lista.read_text(encoding='utf-8').splitlines():
         faltan.append(clave)
         continue
     texto = archivo.read_text(encoding='utf-8')
+    # Los {{valores}} salen con los números del servidor, igual que lo publicado.
+    if tiene(texto):
+        if config is None:
+            config = leer_config()
+            if config is None:
+                sys.exit(f'{clave} usa {{{{valores}}}} y no hay DB_URL para leerlos')
+        texto = rellenar(texto, config, clave)
     json.loads(texto)  # Solo JSON válido.
     datos[clave] = texto
 
