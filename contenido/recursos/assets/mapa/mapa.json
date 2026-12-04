@@ -142,8 +142,8 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.6961,
-    "y": 0.1914,
+    "x": 0.6375,
+    "y": 0.2745,
     "etiqueta": "Edén",
     "lado": "bottom"
    },
@@ -376,8 +376,8 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.7758,
-    "y": 0.0598,
+    "x": 0.7146,
+    "y": 0.2275,
     "etiqueta": "Ararat",
     "lado": "bottom"
    },
@@ -610,10 +610,20 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.8874,
-    "y": 0.326,
+    "x": 0.7521,
+    "y": 0.5702,
     "etiqueta": "Ur (Abraham)",
-    "lado": "bottom"
+    "lado": "bottom",
+    "camino": [
+     [
+      0.6906,
+      0.3584
+     ],
+     [
+      0.7083,
+      0.4706
+     ]
+    ]
    },
    "preguntas": [
     {
@@ -842,10 +852,24 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.1892,
-    "y": 0.4575,
+    "x": 0.4417,
+    "y": 0.5922,
     "etiqueta": "Egipto",
-    "lado": "bottom"
+    "lado": "left",
+    "camino": [
+     [
+      0.6048,
+      0.3388
+     ],
+     [
+      0.5479,
+      0.4706
+     ],
+     [
+      0.5083,
+      0.5529
+     ]
+    ]
    },
    "preguntas": [
     {
@@ -1096,10 +1120,20 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.406,
-    "y": 0.5114,
+    "x": 0.4994,
+    "y": 0.6651,
     "etiqueta": "Monte Sinaí",
-    "lado": "bottom"
+    "lado": "left",
+    "camino": [
+     [
+      0.4708,
+      0.6118
+     ],
+     [
+      0.4833,
+      0.6471
+     ]
+    ]
    },
    "preguntas": [
     {
@@ -1330,10 +1364,10 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.4017,
-    "y": 0.4396,
+    "x": 0.5146,
+    "y": 0.6078,
     "etiqueta": "Desierto",
-    "lado": "right"
+    "lado": "bottom"
    },
    "preguntas": [
     {
@@ -2441,10 +2475,24 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.88,
-    "y": 0.2,
+    "x": 0.7171,
+    "y": 0.5082,
     "etiqueta": "Babilonia y Persia",
-    "lado": "bottom"
+    "lado": "right",
+    "camino": [
+     [
+      0.5542,
+      0.4275
+     ],
+     [
+      0.5875,
+      0.349
+     ],
+     [
+      0.6562,
+      0.4275
+     ]
+    ]
    },
    "preguntas": [
     {
@@ -3551,10 +3599,10 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.2338,
-    "y": 0.2721,
+    "x": 0.545,
+    "y": 0.3647,
     "etiqueta": "Viajes de Pablo",
-    "lado": "bottom"
+    "lado": "top"
    },
    "preguntas": [
     {
@@ -3781,10 +3829,20 @@
    ],
    "general": {
     "mapa": "general",
-    "x": 0.25,
-    "y": 0.15,
+    "x": 0.3448,
+    "y": 0.3212,
     "etiqueta": "Patmos",
-    "lado": "right"
+    "lado": "right",
+    "camino": [
+     [
+      0.4792,
+      0.3725
+     ],
+     [
+      0.4062,
+      0.3608
+     ]
+    ]
    },
    "preguntas": [
     {
@@ -3881,14 +3939,14 @@
  "mapas": {
   "general": {
    "imagen": "assets/mapa/general.webp",
-   "ancho": 941,
-   "alto": 1672,
+   "ancho": 4096,
+   "alto": 2595,
    "regiones": [
     {
      "id": "canaan",
      "etiqueta": "Canaán",
-     "x": 0.4676,
-     "y": 0.314,
+     "x": 0.5271,
+     "y": 0.5314,
      "lado": "right",
      "abre": "canaan",
      "zonas": [
@@ -3905,55 +3963,370 @@
    ],
    "rotulos": [
     {
+     "texto": "Mar Mediterráneo",
+     "x": 0.1771,
+     "y": 0.451,
+     "agua": true
+    },
+    {
      "texto": "Mar Negro",
-     "x": 0.36,
-     "y": 0.025,
+     "x": 0.5,
+     "y": 0.0902,
+     "agua": true
+    },
+    {
+     "texto": "Mar Caspio",
+     "x": 0.85,
+     "y": 0.1373,
+     "agua": true
+    },
+    {
+     "texto": "Golfo Pérsico",
+     "x": 0.8542,
+     "y": 0.7137,
+     "agua": true
+    },
+    {
+     "texto": "Mar Rojo",
+     "x": 0.5875,
+     "y": 0.9294,
+     "agua": true
+    },
+    {
+     "texto": "Río Nilo",
+     "x": 0.4708,
+     "y": 0.8235,
      "agua": true
     },
     {
      "texto": "Asia Menor",
-     "x": 0.33,
-     "y": 0.1,
+     "x": 0.4688,
+     "y": 0.2431,
      "agua": false
     },
     {
-     "texto": "Mar Mediterráneo",
-     "x": 0.2,
-     "y": 0.33,
-     "agua": true
+     "texto": "Grecia",
+     "x": 0.2458,
+     "y": 0.2235,
+     "agua": false
+    },
+    {
+     "texto": "Italia",
+     "x": 0.1042,
+     "y": 0.1765,
+     "agua": false
     },
     {
      "texto": "Mesopotamia",
-     "x": 0.72,
-     "y": 0.26,
+     "x": 0.6375,
+     "y": 0.5059,
      "agua": false
     },
     {
      "texto": "Egipto",
-     "x": 0.14,
-     "y": 0.54,
+     "x": 0.3854,
+     "y": 0.7451,
      "agua": false
-    },
-    {
-     "texto": "Río Nilo",
-     "x": 0.14,
-     "y": 0.8,
-     "agua": true
     },
     {
      "texto": "Arabia",
-     "x": 0.76,
-     "y": 0.62,
+     "x": 0.7396,
+     "y": 0.8235,
      "agua": false
     },
     {
-     "texto": "Mar Rojo",
-     "x": 0.56,
-     "y": 0.78,
-     "agua": true
+     "texto": "Persia",
+     "x": 0.8958,
+     "y": 0.549,
+     "agua": false
     }
    ],
-   "zoom": 1.4
+   "zoom": 1.3,
+   "zoom_max": 1.8,
+   "iconos": [
+    {
+     "imagen": "assets/mapa/iconos/templo.webp",
+     "x": 0.5256,
+     "y": 0.538,
+     "ancho": 0.0269,
+     "alto": 0.0342,
+     "ancla": 1.0
+    },
+    {
+     "imagen": "assets/mapa/iconos/belen.webp",
+     "x": 0.525,
+     "y": 0.5412,
+     "ancho": 0.0195,
+     "alto": 0.0317,
+     "ancla": 0.0
+    },
+    {
+     "imagen": "assets/mapa/iconos/barca_galilea.webp",
+     "x": 0.5329,
+     "y": 0.4961,
+     "ancho": 0.0171,
+     "alto": 0.0136,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/damasco.webp",
+     "x": 0.5542,
+     "y": 0.4725,
+     "ancho": 0.0232,
+     "alto": 0.0295,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/cedros_libano.webp",
+     "x": 0.5427,
+     "y": 0.4216,
+     "ancho": 0.0232,
+     "alto": 0.0256,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/ninive.webp",
+     "x": 0.6906,
+     "y": 0.3584,
+     "ancho": 0.0342,
+     "alto": 0.0409,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/babilonia.webp",
+     "x": 0.7171,
+     "y": 0.5082,
+     "ancho": 0.0305,
+     "alto": 0.0445,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/babel.webp",
+     "x": 0.6979,
+     "y": 0.4627,
+     "ancho": 0.0281,
+     "alto": 0.049,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/ur_zigurat.webp",
+     "x": 0.7521,
+     "y": 0.5702,
+     "ancho": 0.0305,
+     "alto": 0.0355,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/eden.webp",
+     "x": 0.6375,
+     "y": 0.2745,
+     "ancho": 0.0305,
+     "alto": 0.0503,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/arca_ararat.webp",
+     "x": 0.7146,
+     "y": 0.2255,
+     "ancho": 0.0342,
+     "alto": 0.0402,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/tiendas_abraham.webp",
+     "x": 0.6048,
+     "y": 0.3388,
+     "ancho": 0.033,
+     "alto": 0.0342,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/piramides.webp",
+     "x": 0.4402,
+     "y": 0.6086,
+     "ancho": 0.0366,
+     "alto": 0.037,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/sinai.webp",
+     "x": 0.4994,
+     "y": 0.6627,
+     "ancho": 0.033,
+     "alto": 0.0456,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/susa.webp",
+     "x": 0.7969,
+     "y": 0.522,
+     "ancho": 0.0342,
+     "alto": 0.0338,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/roma_coliseo.webp",
+     "x": 0.0519,
+     "y": 0.1416,
+     "ancho": 0.0342,
+     "alto": 0.0426,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/atenas_partenon.webp",
+     "x": 0.286,
+     "y": 0.2949,
+     "ancho": 0.0305,
+     "alto": 0.0348,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/patmos.webp",
+     "x": 0.3448,
+     "y": 0.3212,
+     "ancho": 0.0208,
+     "alto": 0.0229,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/barco_pablo.webp",
+     "x": 0.1979,
+     "y": 0.4275,
+     "ancho": 0.0317,
+     "alto": 0.0462,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/pez_jonas.webp",
+     "x": 0.4917,
+     "y": 0.4941,
+     "ancho": 0.0232,
+     "alto": 0.029,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/oasis.webp",
+     "x": 0.6354,
+     "y": 0.7255,
+     "ancho": 0.0293,
+     "alto": 0.0368,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/camello.webp",
+     "x": 0.575,
+     "y": 0.6,
+     "ancho": 0.0232,
+     "alto": 0.0374,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/montanas.webp",
+     "x": 0.7771,
+     "y": 0.4275,
+     "ancho": 0.0366,
+     "alto": 0.0314,
+     "ancla": 0.75
+    },
+    {
+     "imagen": "assets/mapa/iconos/montanas.webp",
+     "x": 0.4854,
+     "y": 0.3176,
+     "ancho": 0.0366,
+     "alto": 0.0314,
+     "ancla": 0.75
+    }
+   ],
+   "lugares": [
+    {
+     "nombre": "Harán",
+     "x": 0.6048,
+     "y": 0.3388,
+     "zona": "abraham",
+     "texto": "Abraham vivió aquí con su familia antes de salir hacia la tierra que Dios le iba a mostrar.",
+     "cita": "Génesis 12:1-5"
+    },
+    {
+     "nombre": "Gosén",
+     "x": 0.4562,
+     "y": 0.5804,
+     "zona": "egipto",
+     "texto": "La tierra fértil de Egipto donde vivieron Jacob y sus hijos en tiempos de José.",
+     "cita": "Génesis 47:6"
+    },
+    {
+     "nombre": "Cades",
+     "x": 0.5083,
+     "y": 0.5843,
+     "zona": "desierto",
+     "texto": "En el desierto, cerca de Cades, el pueblo de Israel acampó muchos años camino a la tierra prometida.",
+     "cita": "Números 20:1"
+    },
+    {
+     "nombre": "Nínive",
+     "x": 0.6906,
+     "y": 0.3584,
+     "zona": "profetas",
+     "texto": "La gran ciudad a la que Dios envió a Jonás. ¡Cuando escucharon el mensaje, se arrepintieron!",
+     "cita": "Jonás 3:3-5"
+    },
+    {
+     "nombre": "Susa",
+     "x": 0.7969,
+     "y": 0.522,
+     "zona": "profetas",
+     "texto": "Palacio de los reyes de Persia, donde la reina Ester ayudó a salvar a su pueblo.",
+     "cita": "Ester 4:14"
+    },
+    {
+     "nombre": "Damasco",
+     "x": 0.5479,
+     "y": 0.4702,
+     "zona": "pablo",
+     "texto": "En el camino a Damasco, Saulo vio una luz del cielo y conoció a Jesús.",
+     "cita": "Hechos 9:3-6"
+    },
+    {
+     "nombre": "Tarso",
+     "x": 0.5187,
+     "y": 0.3365,
+     "zona": "pablo",
+     "texto": "La ciudad donde nació Pablo.",
+     "cita": "Hechos 22:3"
+    },
+    {
+     "nombre": "Éfeso",
+     "x": 0.3613,
+     "y": 0.2965,
+     "zona": "pablo",
+     "texto": "Pablo vivió aquí más de dos años enseñando de Jesús.",
+     "cita": "Hechos 19:10"
+    },
+    {
+     "nombre": "Atenas",
+     "x": 0.286,
+     "y": 0.2949,
+     "zona": "pablo",
+     "texto": "Pablo les habló de Jesús a los sabios de la ciudad en el Areópago.",
+     "cita": "Hechos 17:22-23"
+    },
+    {
+     "nombre": "Malta",
+     "x": 0.0927,
+     "y": 0.3765,
+     "zona": "pablo",
+     "texto": "Después de un naufragio, Pablo llegó a esta isla y Dios lo protegió de una víbora.",
+     "cita": "Hechos 28:1-6"
+    },
+    {
+     "nombre": "Roma",
+     "x": 0.0519,
+     "y": 0.1416,
+     "zona": "pablo",
+     "texto": "Pablo llegó preso a Roma y desde allí siguió anunciando a Jesús.",
+     "cita": "Hechos 28:30-31"
+    }
+   ]
   },
   "canaan": {
    "imagen": "assets/mapa/canaan.webp",
