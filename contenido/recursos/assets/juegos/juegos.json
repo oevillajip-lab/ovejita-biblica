@@ -88,6 +88,14 @@
   ],
   "jueces": [
    "assets/rompecabezas/jueces-rut.webp"
+  ],
+  "elias": [
+   "assets/rompecabezas/elias-cuervos.webp"
+  ],
+  "profetas": [
+   "assets/rompecabezas/profetas-daniel.webp",
+   "assets/rompecabezas/profetas-jonas.webp",
+   "assets/rompecabezas/profetas-ester.webp"
   ]
  },
  "carrera_por_defecto": {
