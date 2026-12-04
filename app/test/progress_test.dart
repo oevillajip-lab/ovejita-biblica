@@ -34,11 +34,11 @@ void main() {
 
   test('nombres de nivel, y estrellas después del último', () {
     const names = EconomyNames.defaults;
-    expect(names.levelName(1), 'Corderito');
-    expect(names.levelName(4), 'Peregrino');
-    expect(names.levelName(10), 'Pastor');
-    expect(names.levelName(11), 'Pastor ★');
-    expect(names.levelName(13), 'Pastor ★★★');
+    expect(names.levelName(1), 'Semillita');
+    expect(names.levelName(4), 'Aprendiz');
+    expect(names.levelName(11), 'Siervo fiel de oro');
+    expect(names.levelName(12), 'Siervo fiel de oro ★');
+    expect(names.levelName(14), 'Siervo fiel de oro ★★★');
   });
 
   test('la panza se vacía con el tiempo', () {

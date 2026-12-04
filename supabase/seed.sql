@@ -6,7 +6,7 @@ insert into public.app_config (key, value, description) values
    'Id del personaje principal. Debe existir en la tabla characters y en assets/characters/<id>.'),
   ('economy',
    '{"steps": "Pasos", "steps_long": "Pasos del Peregrino", "food": "Espigas", "coins": "Talentos",
-     "levels": ["Corderito", "Oyente", "Caminante", "Peregrino", "Explorador", "Sembrador", "Pescador", "Mensajero", "Sabio", "Pastor"]}',
+     "levels": ["Semillita", "Oyente", "Caminante", "Aprendiz", "Explorador", "Sembrador", "Pescador", "Mensajero", "Discípulo", "Siervo fiel", "Siervo fiel de oro"]}',
    'Nombres de Pasos (experiencia), alimento, monedas y de cada nivel.'),
   ('features',
    '{"duels": false, "daily_challenge": true, "story_map": true, "videos": false}',

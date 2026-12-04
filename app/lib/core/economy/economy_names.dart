@@ -27,16 +27,17 @@ class EconomyNames {
     food: 'Espigas',
     coins: 'Talentos',
     levels: [
-      'Corderito',
+      'Semillita',
       'Oyente',
       'Caminante',
-      'Peregrino',
+      'Aprendiz',
       'Explorador',
       'Sembrador',
       'Pescador',
       'Mensajero',
-      'Sabio',
-      'Pastor',
+      'Discípulo',
+      'Siervo fiel',
+      'Siervo fiel de oro',
     ],
   );
 
