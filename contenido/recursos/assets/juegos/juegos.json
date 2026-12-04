@@ -67,11 +67,19 @@
  "rompecabezas_por_zona": {
   "eden": [
    "assets/escenas/creacion.jpg",
-   "assets/escenas/eden.jpg"
+   "assets/escenas/eden.jpg",
+   "assets/rompecabezas/eden-adan-eva.webp"
   ],
   "diluvio": [
    "assets/escenas/arca_noe.jpg",
-   "assets/escenas/babel.jpg"
+   "assets/escenas/babel.jpg",
+   "assets/rompecabezas/diluvio-arca.webp"
+  ],
+  "sinai": [
+   "assets/rompecabezas/sinai-bebe-moises.webp"
+  ],
+  "david": [
+   "assets/rompecabezas/david-pastor.webp"
   ]
  },
  "carrera_por_defecto": {
