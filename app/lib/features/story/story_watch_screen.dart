@@ -17,6 +17,7 @@ import 'story_player.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
 import '../../core/sound/musica.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Mini historia con dibujos. Para los que todavía no leen (3 a 6 años) vale
 /// como "leer un capítulo": al terminarla gana una Lámpara (una vez por día).
@@ -140,7 +141,11 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              GameTopBar(title: h?.titulo ?? 'Historia'),
+              GameTopBar(
+                title:
+                    h?.titulo ??
+                    Interfaz.t('story.story_watch_screen.historia', 'Historia'),
+              ),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -187,8 +192,14 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
                                           id: 'story.story_watch_screen.boton',
                                           label:
                                               _premio == PremioLectura.lampara
-                                              ? '¡Gané una Lámpara!'
-                                              : 'Volver',
+                                              ? Interfaz.t(
+                                                  'story.story_watch_screen.gane_una_lampara',
+                                                  '¡Gané una Lámpara!',
+                                                )
+                                              : Interfaz.t(
+                                                  'story.story_watch_screen.volver',
+                                                  'Volver',
+                                                ),
                                           color: PlayfulColors.green,
                                           onPressed: () =>
                                               Navigator.of(context).pop(),

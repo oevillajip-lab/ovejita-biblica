@@ -44,7 +44,9 @@ extension _HomeJugar on _HomeScreenState {
                 const SizedBox(width: 12),
                 Expanded(
                   child: SceneText(
-                    playful ? '¡A JUGAR!' : 'Jugar',
+                    playful
+                        ? Interfaz.t('home.jugar.a_jugar', '¡A JUGAR!')
+                        : Interfaz.t('home.jugar.jugar', 'Jugar'),
                     fontSize: playful ? 30 : 22,
                   ),
                 ),
@@ -75,7 +77,9 @@ extension _HomeJugar on _HomeScreenState {
                 const SizedBox(height: 14),
                 if (tarjetas.isNotEmpty)
                   SceneText(
-                    playful ? 'MINIJUEGOS' : 'Minijuegos',
+                    playful
+                        ? 'MINIJUEGOS'
+                        : Interfaz.t('home.jugar.minijuegos', 'Minijuegos'),
                     fontSize: playful ? 24 : 18,
                     letterSpacing: playful ? 1.5 : 0.3,
                     textAlign: playful ? TextAlign.center : TextAlign.start,

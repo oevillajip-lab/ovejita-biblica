@@ -122,7 +122,10 @@ class DesafiosPanelState extends State<DesafiosPanel> {
       ),
       message: MensajesServidor.de(
         'texto_rechazo_desafio',
-        '{nombre} no gana nada y podrá desafiarte más tarde.',
+        Interfaz.t(
+          'desafio.desafios_panel.nombre_no_gana_nada_y_podra',
+          '{nombre} no gana nada y podrá desafiarte más tarde.',
+        ),
       ).replaceAll('{nombre}', d.otroNombre),
       confirmLabel: Interfaz.t('desafio.desafios_panel.rechazar', 'Rechazar'),
       cancelLabel: Interfaz.t('desafio.desafios_panel.volver', 'Volver'),
@@ -163,7 +166,9 @@ class DesafiosPanelState extends State<DesafiosPanel> {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
             child: SceneText(
-              playful ? 'DESAFÍOS' : 'Desafíos',
+              playful
+                  ? Interfaz.t('desafio.desafios_panel.desafios', 'DESAFÍOS')
+                  : Interfaz.t('desafio.desafios_panel.desafios_2', 'Desafíos'),
               fontSize: playful ? 22 : 18,
               letterSpacing: playful ? 1.5 : 0.3,
               textAlign: playful ? TextAlign.center : TextAlign.start,
@@ -235,11 +240,19 @@ class _Serie extends StatelessWidget {
   String get _titulo {
     final nombre = revancha.otroNombre;
     if (!revancha.terminado || !original.terminado) {
-      return 'Revancha con $nombre en juego';
+      return Interfaz.f(
+        'desafio.desafios_panel.revancha_con_en_juego',
+        'Revancha con {1} en juego',
+        [nombre],
+      );
     }
     int cuenta(String r) =>
         [revancha, original].where((d) => d.resultado == r).length;
-    return 'Serie con $nombre: ${cuenta('gane')} a ${cuenta('perdi')}';
+    return Interfaz.f(
+      'desafio.desafios_panel.serie_con_a',
+      'Serie con {1}: {2} a {3}',
+      [nombre, cuenta('gane'), cuenta('perdi')],
+    );
   }
 
   @override
@@ -258,8 +271,14 @@ class _Serie extends StatelessWidget {
             ),
           ),
         ),
-        fila(revancha, etiqueta: 'Revancha'),
-        fila(original, etiqueta: 'Desafío'),
+        fila(
+          revancha,
+          etiqueta: Interfaz.t('desafio.desafios_panel.revancha', 'Revancha'),
+        ),
+        fila(
+          original,
+          etiqueta: Interfaz.t('desafio.desafios_panel.desafio', 'Desafío'),
+        ),
       ],
     );
   }
@@ -292,20 +311,46 @@ class FilaDesafio extends StatelessWidget {
   String get _texto {
     if (d.meToca) {
       return d.soyRetador
-          ? 'Tu turno quedó sin terminar'
-          : '${d.otroNombre} te desafió';
+          ? Interfaz.t(
+              'desafio.desafios_panel.tu_turno_quedo_sin_terminar',
+              'Tu turno quedó sin terminar',
+            )
+          : Interfaz.f('desafio.desafios_panel.te_desafio', '{1} te desafió', [
+              d.otroNombre,
+            ]);
     }
     return switch (d.estado) {
-      'esperando' || 'rival' => 'Esperando a ${d.otroNombre}',
+      'esperando' || 'rival' => Interfaz.f(
+        'desafio.desafios_panel.esperando_a',
+        'Esperando a {1}',
+        [d.otroNombre],
+      ),
       'rechazado' =>
         d.soyRetador
-            ? '${d.otroNombre} no aceptó'
-            : 'Rechazaste a ${d.otroNombre}',
-      'vencido' => 'Venció sin jugarse',
+            ? Interfaz.f('desafio.desafios_panel.no_acepto', '{1} no aceptó', [
+                d.otroNombre,
+              ])
+            : Interfaz.f(
+                'desafio.desafios_panel.rechazaste_a',
+                'Rechazaste a {1}',
+                [d.otroNombre],
+              ),
+      'vencido' => Interfaz.t(
+        'desafio.desafios_panel.vencio_sin_jugarse',
+        'Venció sin jugarse',
+      ),
       _ => switch (d.resultado) {
-        'gane' => '¡Le ganaste a ${d.otroNombre}!',
-        'perdi' => 'Ganó ${d.otroNombre}',
-        _ => 'Empate con ${d.otroNombre}',
+        'gane' => Interfaz.f(
+          'desafio.desafios_panel.le_ganaste_a',
+          '¡Le ganaste a {1}!',
+          [d.otroNombre],
+        ),
+        'perdi' => Interfaz.f('desafio.desafios_panel.gano', 'Ganó {1}', [
+          d.otroNombre,
+        ]),
+        _ => Interfaz.f('desafio.desafios_panel.empate_con', 'Empate con {1}', [
+          d.otroNombre,
+        ]),
       },
     };
   }
@@ -341,7 +386,7 @@ class FilaDesafio extends StatelessWidget {
         children: [
           _boton(
             'desafio.desafios_panel.jugar',
-            'Jugar',
+            Interfaz.t('desafio.desafios_panel.jugar', 'Jugar'),
             PlayfulColors.orange,
             onJugar,
           ),
@@ -349,7 +394,7 @@ class FilaDesafio extends StatelessWidget {
             const SizedBox(height: 6),
             _boton(
               'desafio.desafios_panel.rechazar',
-              'Rechazar',
+              Interfaz.t('desafio.desafios_panel.rechazar_2', 'Rechazar'),
               PlayfulColors.red,
               onRechazar,
             ),
@@ -359,7 +404,7 @@ class FilaDesafio extends StatelessWidget {
     } else if (verResultado) {
       accion = _boton(
         'desafio.desafios_panel.ver',
-        'Ver',
+        Interfaz.t('desafio.desafios_panel.ver', 'Ver'),
         PlayfulColors.green,
         onVer,
       );

@@ -161,10 +161,25 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                         },
                       ),
                       const SizedBox(width: 8),
-                      for (final (a, t) in const [
-                        (Alcance.toda, 'Toda'),
-                        (Alcance.antiguo, 'Antiguo T.'),
-                        (Alcance.nuevo, 'Nuevo T.'),
+                      for (final (a, t) in [
+                        (
+                          Alcance.toda,
+                          Interfaz.t('buscador.buscador_screen.toda', 'Toda'),
+                        ),
+                        (
+                          Alcance.antiguo,
+                          Interfaz.t(
+                            'buscador.buscador_screen.antiguo_t',
+                            'Antiguo T.',
+                          ),
+                        ),
+                        (
+                          Alcance.nuevo,
+                          Interfaz.t(
+                            'buscador.buscador_screen.nuevo_t',
+                            'Nuevo T.',
+                          ),
+                        ),
                       ]) ...[
                         ChoiceChip(
                           label: Text(t),
@@ -185,8 +200,10 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: Text(
-                              'Escribe una palabra, por ejemplo «amor», y verás '
-                              'todos los versículos donde aparece.',
+                              Interfaz.t(
+                                'buscador.buscador_screen.escribe_una_palabra_por_ejemplo_amor',
+                                'Escribe una palabra, por ejemplo «amor», y verás todos los versículos donde aparece.',
+                              ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: playful ? 18 : 16,
@@ -309,7 +326,13 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
               child: TextButton(
                 onPressed: () =>
                     setState(() => _visibles[id] = visibles + _deA),
-                child: Text('Ver más (${lista.length - visibles})'),
+                child: Text(
+                  Interfaz.f(
+                    'buscador.buscador_screen.ver_mas',
+                    'Ver más ({1})',
+                    [lista.length - visibles],
+                  ),
+                ),
               ),
             ),
         ],

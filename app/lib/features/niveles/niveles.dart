@@ -127,7 +127,12 @@ Future<void> mostrarMiNivel(BuildContext context) async {
       children: [
         SelloNivel(nivel: l.level, size: 120, numero: false),
         const SizedBox(height: 10),
-        _Titulo('Nivel ${l.level}: ${app.levelName}'),
+        _Titulo(
+          Interfaz.f('niveles.niveles.nivel', 'Nivel {1}: {2}', [
+            l.level,
+            app.levelName,
+          ]),
+        ),
         if (info != null && info.texto.isNotEmpty) ...[
           const SizedBox(height: 6),
           _Texto(info.texto),
@@ -144,13 +149,19 @@ Future<void> mostrarMiNivel(BuildContext context) async {
         ),
         const SizedBox(height: 6),
         _Texto(
-          'Tienes ${l.steps} ${names.steps}. Te faltan ${l.toNext} para '
-          '${names.levelName(l.level + 1)}.',
+          Interfaz.f(
+            'niveles.niveles.tienes_te_faltan_para',
+            'Tienes {1} {2}. Te faltan {3} para {4}.',
+            [l.steps, names.steps, l.toNext, names.levelName(l.level + 1)],
+          ),
         ),
         const SizedBox(height: 4),
         _Texto(
-          'Ganas ${names.steps} jugando, leyendo la Biblia y completando '
-          'misiones.',
+          Interfaz.f(
+            'niveles.niveles.ganas_jugando_leyendo_la_biblia_y',
+            'Ganas {1} jugando, leyendo la Biblia y completando misiones.',
+            [names.steps],
+          ),
           suave: true,
         ),
         const SizedBox(height: 8),
@@ -197,7 +208,7 @@ Future<void> mostrarTodosLosNiveles(BuildContext context) {
     context: context,
     builder: (ctx) => _Ventana(
       children: [
-        const _Titulo('Los niveles'),
+        _Titulo(Interfaz.t('niveles.niveles.los_niveles', 'Los niveles')),
         const SizedBox(height: 10),
         Flexible(
           child: GridView.count(
@@ -268,7 +279,12 @@ void _verUno(BuildContext context, EconomyNames names, int n, int actual) {
         children: [
           SelloNivel(nivel: n, size: 110, numero: false, apagado: n > actual),
           const SizedBox(height: 10),
-          _Titulo('Nivel $n: ${names.levelName(n)}'),
+          _Titulo(
+            Interfaz.f('niveles.niveles.nivel_2', 'Nivel {1}: {2}', [
+              n,
+              names.levelName(n),
+            ]),
+          ),
           if (info != null && info.texto.isNotEmpty) ...[
             const SizedBox(height: 6),
             _Texto(info.texto),
@@ -276,8 +292,15 @@ void _verUno(BuildContext context, EconomyNames names, int n, int actual) {
           const SizedBox(height: 8),
           _Texto(
             n <= actual
-                ? '¡Ya llegaste a este nivel!'
-                : 'Se llega con $desde ${names.steps}.',
+                ? Interfaz.t(
+                    'niveles.niveles.ya_llegaste_a_este_nivel',
+                    '¡Ya llegaste a este nivel!',
+                  )
+                : Interfaz.f(
+                    'niveles.niveles.se_llega_con',
+                    'Se llega con {1} {2}.',
+                    [desde, names.steps],
+                  ),
             suave: true,
           ),
           Align(

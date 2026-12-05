@@ -153,7 +153,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                             children: [
                               if (_guardada) ...[
-                                const CopiaGuardadaAviso(),
+                                CopiaGuardadaAviso(),
                                 const SizedBox(height: 14),
                               ],
                               SceneText(

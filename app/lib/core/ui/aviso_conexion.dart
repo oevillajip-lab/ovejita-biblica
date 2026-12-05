@@ -40,16 +40,24 @@ class SinConexionDibujo extends StatelessWidget {
 /// Avisa, con el diseño del juego, que para seguir hace falta internet.
 Future<void> mostrarAvisoConexion(
   BuildContext context, {
-  String titulo = 'Necesitas conexión',
-  String mensaje =
-      'Para esto hace falta conectarse a internet y descargar lo que '
-      'falta. Cuando tengas conexión, vuelve a intentarlo.',
-}) => showGameDialog(
-  context,
-  title: titulo,
-  message: mensaje,
-  picture: const SinConexionDibujo(),
-);
+  String? titulo,
+  String? mensaje,
+}) {
+  mensaje ??= Interfaz.t(
+    'ui.aviso_conexion.para_esto_hace_falta_conectarse_a',
+    'Para esto hace falta conectarse a internet y descargar lo que falta. Cuando tengas conexión, vuelve a intentarlo.',
+  );
+  titulo ??= Interfaz.t(
+    'ui.aviso_conexion.necesitas_conexion',
+    'Necesitas conexión',
+  );
+  return showGameDialog(
+    context,
+    title: titulo,
+    message: mensaje,
+    picture: const SinConexionDibujo(),
+  );
+}
 
 /// Desafiar pide conexión: sin internet avisa y devuelve false (el servidor
 /// tampoco acepta un desafío que no llegue en el momento).
@@ -59,7 +67,10 @@ Future<bool> conConexionParaDesafiar(BuildContext context) async {
     context,
     mensaje: MensajesServidor.de(
       'sin_conexion_desafio',
-      'Necesitas conexión a internet para desafiar.',
+      Interfaz.t(
+        'ui.aviso_conexion.necesitas_conexion_a_internet_para_desafiar',
+        'Necesitas conexión a internet para desafiar.',
+      ),
     ),
   );
   return false;
@@ -206,7 +217,7 @@ class _DescargandoState extends State<_Descargando> {
             ),
             const SizedBox(height: 8),
             Text(
-              '$hechos de $total',
+              Interfaz.f('ui.aviso_conexion.de', '{1} de {2}', [hechos, total]),
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -249,8 +260,10 @@ class PremioPendienteAviso extends StatelessWidget {
           SizedBox(width: 12),
           Flexible(
             child: Text(
-              '¡Lo lograste! Recibirás tu premio cuando vuelvas a tener '
-              'conexión.',
+              Interfaz.t(
+                'ui.aviso_conexion.lo_lograste_recibiras_tu_premio_cuando',
+                '¡Lo lograste! Recibirás tu premio cuando vuelvas a tener conexión.',
+              ),
               style: TextStyle(
                 fontSize: 15.5,
                 height: 1.3,
@@ -269,12 +282,13 @@ class PremioPendienteAviso extends StatelessWidget {
 /// lo último guardado en el teléfono. Mismo dibujo y tarjeta que el aviso de
 /// premio pendiente.
 class CopiaGuardadaAviso extends StatelessWidget {
-  const CopiaGuardadaAviso({
-    super.key,
-    this.texto =
-        'Sin conexión: ves lo último guardado. Se actualiza solo cuando '
-        'vuelva internet.',
-  });
+  CopiaGuardadaAviso({super.key, String? texto})
+    : texto =
+          texto ??
+          Interfaz.t(
+            'ui.aviso_conexion.sin_conexion_ves_lo_ultimo_guardado',
+            'Sin conexión: ves lo último guardado. Se actualiza solo cuando vuelva internet.',
+          );
 
   final String texto;
 

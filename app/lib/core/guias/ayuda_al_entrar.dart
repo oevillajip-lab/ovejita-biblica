@@ -110,9 +110,17 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
           final r = await ev.cobrarRegalo(app.client, a.id);
           if (r == null) return null;
           if (r['ok'] == true || r['reason'] == 'ya_cobrado') cobrado = true;
-          if (r['ok'] != true) return 'Este regalo ya no está disponible.';
+          if (r['ok'] != true) {
+            return Interfaz.t(
+              'guias.ayuda_al_entrar.este_regalo_ya_no_esta_disponible',
+              'Este regalo ya no está disponible.',
+            );
+          }
           app.applyTotals(r);
-          return '¡Listo! Ya tienes tu regalo.';
+          return Interfaz.t(
+            'guias.ayuda_al_entrar.listo_ya_tienes_tu_regalo',
+            '¡Listo! Ya tienes tu regalo.',
+          );
         },
       );
       if (!a.cadaVez && (a.regalo == null || cobrado)) {
@@ -196,7 +204,12 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
     if (!mounted) return;
     setState(() {
       _cobrando = false;
-      _mensaje = m ?? 'No se pudo recibir el regalo. Revisa tu conexión.';
+      _mensaje =
+          m ??
+          Interfaz.t(
+            'guias.ayuda_al_entrar.no_se_pudo_recibir_el_regalo',
+            'No se pudo recibir el regalo. Revisa tu conexión.',
+          );
     });
   }
 
@@ -210,7 +223,12 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
     if (ultimo && widget.regalo && _mensaje == null) {
       return AppButton(
         id: 'guias.ayuda_al_entrar.boton',
-        label: _cobrando ? 'Recibiendo…' : '¡Recibir regalo!',
+        label: _cobrando
+            ? 'Recibiendo…'
+            : Interfaz.t(
+                'guias.ayuda_al_entrar.recibir_regalo',
+                '¡Recibir regalo!',
+              ),
         color: PlayfulColors.green,
         compact: n > 1,
         onPressed: _cobrando ? null : _recibir,
@@ -221,7 +239,14 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
       id: 'guias.ayuda_al_entrar.boton_2',
       label:
           paso.boton ??
-          (n == 1 ? '¡Entendido!' : (ultimo ? '¡Listo!' : 'Siguiente')),
+          (n == 1
+              ? Interfaz.t('guias.ayuda_al_entrar.entendido', '¡Entendido!')
+              : (ultimo
+                    ? Interfaz.t('guias.ayuda_al_entrar.listo', '¡Listo!')
+                    : Interfaz.t(
+                        'guias.ayuda_al_entrar.siguiente',
+                        'Siguiente',
+                      ))),
       color: n == 1 ? PlayfulColors.green : PlayfulColors.yellow,
       compact: n > 1,
       onPressed: () {

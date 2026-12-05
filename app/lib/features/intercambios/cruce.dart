@@ -62,7 +62,15 @@ class _CruceState extends State<_Cruce> with SingleTickerProviderStateMixin {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              t.regalo ? '¡Regalo entregado!' : '¡Intercambio hecho!',
+              t.regalo
+                  ? Interfaz.t(
+                      'intercambios.cruce.regalo_entregado',
+                      '¡Regalo entregado!',
+                    )
+                  : Interfaz.t(
+                      'intercambios.cruce.intercambio_hecho',
+                      '¡Intercambio hecho!',
+                    ),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
@@ -111,9 +119,21 @@ class _CruceState extends State<_Cruce> with SingleTickerProviderStateMixin {
             const SizedBox(height: 4),
             Text(
               t.pide == null
-                  ? '${t.de.nombre} le regaló ${t.ofrece.nombre} a ${t.para.nombre}.'
-                  : '${t.de.nombre} dio ${t.ofrece.nombre} y ${t.para.nombre} '
-                        'dio ${t.pide!.nombre}.',
+                  ? Interfaz.f(
+                      'intercambios.cruce.le_regalo_a',
+                      '{1} le regaló {2} a {3}.',
+                      [t.de.nombre, t.ofrece.nombre, t.para.nombre],
+                    )
+                  : Interfaz.f(
+                      'intercambios.cruce.dio_y_dio',
+                      '{1} dio {2} y {3} dio {4}.',
+                      [
+                        t.de.nombre,
+                        t.ofrece.nombre,
+                        t.para.nombre,
+                        t.pide!.nombre,
+                      ],
+                    ),
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),

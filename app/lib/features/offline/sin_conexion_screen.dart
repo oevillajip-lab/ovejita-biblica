@@ -75,9 +75,10 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                       ),
                       SizedBox(height: 10),
                       Text(
-                        'Para jugar, Ovi necesita conectarse a internet una '
-                        'vez y descargar sus dibujos y aventuras. Después '
-                        'vas a poder jugar aunque no tengas conexión.',
+                        Interfaz.t(
+                          'offline.sin_conexion_screen.para_jugar_ovi_necesita_conectarse_a',
+                          'Para jugar, Ovi necesita conectarse a internet una vez y descargar sus dibujos y aventuras. Después vas a poder jugar aunque no tengas conexión.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 17,
@@ -91,7 +92,12 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                 const SizedBox(height: 24),
                 AppButton(
                   id: 'offline.sin_conexion_screen.boton',
-                  label: _probando ? 'Probando…' : 'Ya me conecté',
+                  label: _probando
+                      ? 'Probando…'
+                      : Interfaz.t(
+                          'offline.sin_conexion_screen.ya_me_conecte',
+                          'Ya me conecté',
+                        ),
                   color: PlayfulColors.green,
                   busy: _probando,
                   onPressed: _probando ? null : _reintentar,

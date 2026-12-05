@@ -26,7 +26,10 @@ class _QuestionPageState extends State<_QuestionPage> {
   TriviaAnswer? _answer;
   int? _chosen;
   bool _error = false;
-  String _errorText = 'No pude traer la pregunta.';
+  String _errorText = Interfaz.t(
+    'roulette.pregunta.no_pude_traer_la_pregunta',
+    'No pude traer la pregunta.',
+  );
   bool _sending = false;
 
   @override
@@ -47,8 +50,10 @@ class _QuestionPageState extends State<_QuestionPage> {
         _question = q;
         _error = q == null;
         _errorText = q == null
-            ? 'Ya respondiste todas las preguntas de esta categoría esta semana. '
-                  '¡Gira de nuevo!'
+            ? Interfaz.t(
+                'roulette.pregunta.ya_respondiste_todas_las_preguntas_de',
+                'Ya respondiste todas las preguntas de esta categoría esta semana. ¡Gira de nuevo!',
+              )
             : _errorText;
       });
     } catch (fallo, pila) {
@@ -56,7 +61,10 @@ class _QuestionPageState extends State<_QuestionPage> {
       if (mounted) {
         setState(() {
           _error = true;
-          _errorText = 'No pude traer la pregunta.';
+          _errorText = Interfaz.t(
+            'roulette.pregunta.no_pude_traer_la_pregunta_2',
+            'No pude traer la pregunta.',
+          );
         });
       }
     }
@@ -228,9 +236,19 @@ class _QuestionPageState extends State<_QuestionPage> {
                                   Text(
                                     a.correct
                                         ? (widget.alreadyWon
-                                              ? '¡Bien! (ya tenías esta categoría)'
-                                              : '¡Ganaste ${cat.name}!')
-                                        : '¡Casi! Pierdes un corazón.',
+                                              ? Interfaz.t(
+                                                  'roulette.pregunta.bien_ya_tenias_esta_categoria',
+                                                  '¡Bien! (ya tenías esta categoría)',
+                                                )
+                                              : Interfaz.f(
+                                                  'roulette.pregunta.ganaste',
+                                                  '¡Ganaste {1}!',
+                                                  [cat.name],
+                                                ))
+                                        : Interfaz.t(
+                                            'roulette.pregunta.casi_pierdes_un_corazon',
+                                            '¡Casi! Pierdes un corazón.',
+                                          ),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,

@@ -71,7 +71,10 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
           ),
           message: MensajesServidor.de(
             r['reason'] as String?,
-            'Intenta de nuevo.',
+            Interfaz.t(
+              'competencia.competencia_tarjeta.intenta_de_nuevo',
+              'Intenta de nuevo.',
+            ),
           ),
         );
       }
@@ -141,8 +144,14 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
             if (c == null) ...[
               Text(
                 pastor
-                    ? 'Desafía a otros rebaños a leer lo mismo. Gana el que más lee.'
-                    : 'Cuando tu pastor acepte o cree una competencia, aparece aquí.',
+                    ? Interfaz.t(
+                        'competencia.competencia_tarjeta.desafia_a_otros_rebanos_a_leer',
+                        'Desafía a otros rebaños a leer lo mismo. Gana el que más lee.',
+                      )
+                    : Interfaz.t(
+                        'competencia.competencia_tarjeta.cuando_tu_pastor_acepte_o_cree',
+                        'Cuando tu pastor acepte o cree una competencia, aparece aquí.',
+                      ),
                 style: e.suave,
               ),
               if (pastor) ...[
@@ -193,13 +202,24 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
     final rebanos = (c['rebanos'] as List? ?? const []).cast<Map>();
     return [
       Text(switch (estado) {
-        'invitando' =>
-          'Empieza ${desde == null ? 'pronto' : _falta(desde)} · '
-              '${capitulos.length} capítulos · equipos de ${c['tamano']}',
-        'en_curso' =>
-          'Termina ${hasta == null ? 'pronto' : _falta(hasta)} · '
-              '${capitulos.length} capítulos',
-        _ => 'Terminó. ¡Mira cómo quedaron!',
+        'invitando' => Interfaz.f(
+          'competencia.competencia_tarjeta.empieza_capitulos_equipos_de',
+          'Empieza {1} · {2} capítulos · equipos de {3}',
+          [
+            desde == null ? 'pronto' : _falta(desde),
+            capitulos.length,
+            c['tamano'],
+          ],
+        ),
+        'en_curso' => Interfaz.f(
+          'competencia.competencia_tarjeta.termina_capitulos',
+          'Termina {1} · {2} capítulos',
+          [hasta == null ? 'pronto' : _falta(hasta), capitulos.length],
+        ),
+        _ => Interfaz.t(
+          'competencia.competencia_tarjeta.termino_mira_como_quedaron',
+          'Terminó. ¡Mira cómo quedaron!',
+        ),
       }, style: e.suave),
       const SizedBox(height: 8),
       for (final r in rebanos)
@@ -220,7 +240,9 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
                 ),
               ),
               Text(
-                '${r['puntos']} pts',
+                Interfaz.f('competencia.competencia_tarjeta.pts', '{1} pts', [
+                  r['puntos'],
+                ]),
                 style: TextStyle(fontWeight: FontWeight.w800, color: e.texto),
               ),
             ],
@@ -260,7 +282,11 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
       else if (estado == 'en_curso' && c['en_equipo'] == true)
         AppButton(
           id: 'competencia.competencia_tarjeta.boton',
-          label: 'Leer para mi rebaño (${leidos.length}/${capitulos.length})',
+          label: Interfaz.f(
+            'competencia.competencia_tarjeta.leer_para_mi_rebano',
+            'Leer para mi rebaño ({1}/{2})',
+            [leidos.length, capitulos.length],
+          ),
           color: PlayfulColors.green,
           onPressed: leidos.length >= capitulos.length
               ? null
@@ -268,7 +294,11 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
         )
       else if (estado == 'en_curso')
         Text(
-          'Compiten los ${c['tamano']} que más semillas tienen este mes. ¡Anímalos!',
+          Interfaz.f(
+            'competencia.competencia_tarjeta.compiten_los_que_mas_semillas_tienen',
+            'Compiten los {1} que más semillas tienen este mes. ¡Anímalos!',
+            [c['tamano']],
+          ),
           style: e.suave,
         ),
     ];
@@ -279,7 +309,17 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
 String _falta(DateTime hora) {
   final m = hora.difference(DateTime.now()).inMinutes;
   if (m <= 0) return 'ya';
-  if (m < 60) return 'en $m min';
-  if (m < 48 * 60) return 'en ${(m / 60).ceil()} h';
-  return 'en ${(m / 1440).ceil()} d';
+  if (m < 60) {
+    return Interfaz.f('competencia.competencia_tarjeta.en_min', 'en {1} min', [
+      m,
+    ]);
+  }
+  if (m < 48 * 60) {
+    return Interfaz.f('competencia.competencia_tarjeta.en_h', 'en {1} h', [
+      (m / 60).ceil(),
+    ]);
+  }
+  return Interfaz.f('competencia.competencia_tarjeta.en_d', 'en {1} d', [
+    (m / 1440).ceil(),
+  ]);
 }

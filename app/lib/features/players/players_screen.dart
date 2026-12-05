@@ -155,7 +155,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       }
                       if (snap.hasError) {
                         return _message(
-                          'No se pudo cargar la lista. Revisa tu conexión.',
+                          Interfaz.t(
+                            'players.players_screen.no_se_pudo_cargar_la_lista',
+                            'No se pudo cargar la lista. Revisa tu conexión.',
+                          ),
                         );
                       }
                       final data = snap.data;

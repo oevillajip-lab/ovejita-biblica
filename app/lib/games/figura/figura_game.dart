@@ -126,7 +126,9 @@ class _FiguraGameState extends State<FiguraGame>
   void _start() {
     setState(() {
       _intro = false;
-      _banner = 'Nivel ${widget.startLevel}';
+      _banner = Interfaz.f('figura.figura_game.nivel', 'Nivel {1}', [
+        widget.startLevel,
+      ]);
       _bannerT = 1.2;
     });
     _ticker.start();
@@ -166,7 +168,7 @@ class _FiguraGameState extends State<FiguraGame>
       _flashBad = 0.6;
       Vibrar.suave();
       _hearts--;
-      _banner = '¡Esa no es!';
+      _banner = Interfaz.t('figura.figura_game.esa_no_es', '¡Esa no es!');
       _bannerT = 0.8;
       if (_hearts <= 0) _end();
     }
@@ -180,7 +182,10 @@ class _FiguraGameState extends State<FiguraGame>
     if (_part >= _parts) {
       _done++;
       _talentos++;
-      _banner = '¡Figura completa!';
+      _banner = Interfaz.t(
+        'figura.figura_game.figura_completa',
+        '¡Figura completa!',
+      );
       _bannerT = 1.2;
       Future.delayed(const Duration(milliseconds: 1300), () {
         if (!mounted || _over) return;
@@ -197,7 +202,9 @@ class _FiguraGameState extends State<FiguraGame>
     _over = true;
     _ticker.stop();
     final won = _done >= _rounds;
-    _banner = won ? '¡Armaste todas!' : '¡Casi!';
+    _banner = won
+        ? Interfaz.t('figura.figura_game.armaste_todas', '¡Armaste todas!')
+        : Interfaz.t('figura.figura_game.casi', '¡Casi!');
     _bannerT = 3;
     setState(() {});
     final stars = won ? (_hearts == 3 ? 3 : 2) : (_done > 0 ? 1 : 0);
@@ -415,29 +422,44 @@ class _FiguraGameState extends State<FiguraGame>
           'figura.figura_game.arma_la_figura',
           'Arma la figura',
         ),
-        reference: 'Salmo 139:13-14',
-        story:
-            'Dios nos formó a cada uno con amor, parte por parte: '
-            '«Te alabo porque soy una creación admirable». '
-            '¡Arma a los personajes de la Biblia y a los animales!',
+        reference: Interfaz.t(
+          'figura.figura_game.salmo_139_13_14',
+          'Salmo 139:13-14',
+        ),
+        story: Interfaz.t(
+          'figura.figura_game.dios_nos_formo_a_cada_uno',
+          'Dios nos formó a cada uno con amor, parte por parte: «Te alabo porque soy una creación admirable». ¡Arma a los personajes de la Biblia y a los animales!',
+        ),
         level: widget.startLevel,
         art: MascotAvatar(characterId: c, mood: MascotMood.happy, size: 140),
-        tips: const [
+        tips: [
           (
             Icons.touch_app_rounded,
-            'Las piezas pasan por la cinta: toca cuando la correcta esté en el marco amarillo.',
+            Interfaz.t(
+              'figura.figura_game.las_piezas_pasan_por_la_cinta',
+              'Las piezas pasan por la cinta: toca cuando la correcta esté en el marco amarillo.',
+            ),
           ),
           (
             Icons.face_rounded,
-            'La primera cabeza que elijas decide a quién vas a armar.',
+            Interfaz.t(
+              'figura.figura_game.la_primera_cabeza_que_elijas_decide',
+              'La primera cabeza que elijas decide a quién vas a armar.',
+            ),
           ),
           (
             Icons.heart_broken_rounded,
-            'Si pones una pieza equivocada pierdes un corazón.',
+            Interfaz.t(
+              'figura.figura_game.si_pones_una_pieza_equivocada_pierdes',
+              'Si pones una pieza equivocada pierdes un corazón.',
+            ),
           ),
           (
             Icons.speed_rounded,
-            'Cada figura completa hace la cinta más rápida.',
+            Interfaz.t(
+              'figura.figura_game.cada_figura_completa_hace_la_cinta',
+              'Cada figura completa hace la cinta más rápida.',
+            ),
           ),
         ],
         onStart: _start,
@@ -473,8 +495,19 @@ class _FiguraGameState extends State<FiguraGame>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Text(
               _target == null
-                  ? (_animal ? 'Elige la primera parte' : 'Elige una cabeza')
-                  : '¡Busca la parte que sigue!',
+                  ? (_animal
+                        ? Interfaz.t(
+                            'figura.figura_game.elige_la_primera_parte',
+                            'Elige la primera parte',
+                          )
+                        : Interfaz.t(
+                            'figura.figura_game.elige_una_cabeza',
+                            'Elige una cabeza',
+                          ))
+                  : Interfaz.t(
+                      'figura.figura_game.busca_la_parte_que_sigue',
+                      '¡Busca la parte que sigue!',
+                    ),
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,

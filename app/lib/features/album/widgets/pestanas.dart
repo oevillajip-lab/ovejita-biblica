@@ -139,12 +139,18 @@ class _Pie extends StatelessWidget {
         children: [
           boton(
             Icons.chevron_left_rounded,
-            'Anterior',
+            Interfaz.t('album.pestanas.anterior', 'Anterior'),
             pagina > 0 ? pagina - 1 : null,
           ),
           Expanded(
             child: Text(
-              total <= 1 ? '' : 'Página ${pagina + 1} de $total',
+              total <= 1
+                  ? ''
+                  : Interfaz.f(
+                      'album.pestanas.pagina_de',
+                      'Página {1} de {2}',
+                      [pagina + 1, total],
+                    ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
@@ -156,7 +162,7 @@ class _Pie extends StatelessWidget {
           ),
           boton(
             Icons.chevron_right_rounded,
-            'Siguiente',
+            Interfaz.t('album.pestanas.siguiente', 'Siguiente'),
             pagina < total - 1 ? pagina + 1 : null,
             alFinal: true,
           ),

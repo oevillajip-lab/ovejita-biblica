@@ -114,7 +114,11 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                       Expanded(
                         child: Center(
                           child: SceneText(
-                            '${_actual + 1} de $total',
+                            Interfaz.f(
+                              'desafio.perfil_jugador_screen.de',
+                              '{1} de {2}',
+                              [_actual + 1, total],
+                            ),
                             fontSize: 16,
                           ),
                         ),
@@ -250,10 +254,7 @@ class _Contenido extends StatelessWidget {
         (
           'aviso',
           [
-            if (guardada) ...[
-              const CopiaGuardadaAviso(),
-              const SizedBox(height: 10),
-            ],
+            if (guardada) ...[CopiaGuardadaAviso(), const SizedBox(height: 10)],
           ],
         ),
         (
@@ -279,12 +280,20 @@ class _Contenido extends StatelessWidget {
           'nombre',
           [
             SceneText(
-              p['es_yo'] == true ? '${p['nombre']} (tú)' : '${p['nombre']}',
+              p['es_yo'] == true
+                  ? Interfaz.f('desafio.perfil_jugador_screen.tu', '{1} (tú)', [
+                      p['nombre'],
+                    ])
+                  : '${p['nombre']}',
               fontSize: 26,
             ),
             if (p['ovejita'] != null)
               SceneText(
-                'Su ovejita: ${p['ovejita']}',
+                Interfaz.f(
+                  'desafio.perfil_jugador_screen.su_ovejita',
+                  'Su ovejita: {1}',
+                  [p['ovejita']],
+                ),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -350,7 +359,11 @@ class _Contenido extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _Dato(
-                            titulo: 'Nivel ${_n(p['nivel'])}',
+                            titulo: Interfaz.f(
+                              'desafio.perfil_jugador_screen.nivel',
+                              'Nivel {1}',
+                              [_n(p['nivel'])],
+                            ),
                             valor: names.levelName(
                               _n(p['nivel']).clamp(1, 999),
                             ),
@@ -429,7 +442,14 @@ class _Contenido extends StatelessWidget {
                   _PorJuego(cuenta: victorias, e: e),
                   if (favorito != null) ...[
                     const SizedBox(height: 8),
-                    Text('Donde más gana: $favorito', style: e.suave),
+                    Text(
+                      Interfaz.f(
+                        'desafio.perfil_jugador_screen.donde_mas_gana',
+                        'Donde más gana: {1}',
+                        [favorito],
+                      ),
+                      style: e.suave,
+                    ),
                   ],
                   // Las derrotas solo las ve el mismo jugador.
                   if (derrotas != null) ...[

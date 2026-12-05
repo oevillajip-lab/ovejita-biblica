@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_style.dart';
+import '../../interfaz/boton_servidor.dart';
 import '../diseno.dart';
 import '../game_image.dart';
 import '../globo_aviso.dart';
@@ -17,6 +18,7 @@ class BotonBarra {
     required this.icono,
     required this.color,
     required this.alTocar,
+    this.id,
     this.globo = 0,
     this.destacado = false,
     this.soloDibujo = false,
@@ -24,6 +26,9 @@ class BotonBarra {
 
   /// Nombre del botón (se lee en voz alta aunque no se muestre).
   final String titulo;
+
+  /// Nombre del botón para el servidor: es la pieza `inicio.barra.<id>`.
+  final String? id;
 
   /// El dibujo (ícono o imagen del contenido), ya del tamaño que va.
   final Widget icono;
@@ -92,11 +97,22 @@ class BarraAbajo extends StatelessWidget {
       return Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
+          // La franja de bloques: toda la barra o solo abajo, con los
+          // botones mitad afuera.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            top: estilo.bloqueAlto == null ? 0 : null,
+            height: estilo.bloqueAlto == null
+                ? null
+                : estilo.bloqueAlto! + abajo,
             child: BaseDeBloques(
               bloque: bloque,
               proporcion: estilo.proporcion,
-              filas: estilo.filas,
+              filas: estilo.bloqueAlto == null
+                  ? estilo.filas
+                  : estilo.bloqueFilas,
             ),
           ),
           Padding(padding: relleno, child: fila),
@@ -219,7 +235,11 @@ class _BotonState extends State<_Boton> {
         b.destacado
             ? _Vivo(estilo: widget.estilo, child: b.icono)
             : widget.estilo.latidoTodos
-            ? _Latido(desfase: widget.orden * 0.23, child: b.icono)
+            ? _Latido(
+                desfase: widget.orden * 0.23,
+                fuerza: widget.estilo.fuerzaTodos,
+                child: b.icono,
+              )
             : b.icono,
         Positioned(right: -10, top: -6, child: GloboAviso(b.globo, alto: 18)),
       ],
@@ -241,7 +261,10 @@ class _BotonState extends State<_Boton> {
     if (b.destacado && b.soloDibujo) {
       // El dibujo de «¡A jugar!» ya es el botón: solo se levanta.
       cara = Transform.translate(
-        offset: Offset(0, -widget.estilo.altoJugar * 0.3),
+        offset: Offset(
+          0,
+          -widget.estilo.altoJugar * widget.estilo.levantarJugar,
+        ),
         child: contenido,
       );
     } else if (b.destacado) {
@@ -277,7 +300,7 @@ class _BotonState extends State<_Boton> {
       );
     }
     final quieto = MediaQuery.disableAnimationsOf(context);
-    return Semantics(
+    final boton = Semantics(
       button: true,
       label: b.titulo,
       excludeSemantics: true,
@@ -295,15 +318,24 @@ class _BotonState extends State<_Boton> {
         ),
       ),
     );
+    final id = b.id;
+    return id == null ? boton : Pieza(id: 'inicio.barra.$id', child: boton);
   }
 }
 
 /// Un latido suave para los botones de la barra; [desfase] (de 0 a 1) hace
 /// que cada uno lata a su tiempo.
 class _Latido extends StatefulWidget {
-  const _Latido({required this.desfase, required this.child});
+  const _Latido({
+    required this.desfase,
+    required this.fuerza,
+    required this.child,
+  });
 
   final double desfase;
+
+  /// Cuánto crece al latir (0,035 = 3,5 %).
+  final double fuerza;
   final Widget child;
 
   @override
@@ -341,7 +373,7 @@ class _LatidoState extends State<_Latido> with SingleTickerProviderStateMixin {
       animation: _reloj,
       child: widget.child,
       builder: (context, hijo) => Transform.scale(
-        scale: 1 + 0.035 * math.sin(_reloj.value * 2 * math.pi).abs(),
+        scale: 1 + widget.fuerza * math.sin(_reloj.value * 2 * math.pi).abs(),
         child: hijo,
       ),
     );
@@ -395,7 +427,7 @@ class _VivoState extends State<_Vivo> with SingleTickerProviderStateMixin {
         final t = _reloj.value;
         // Dos latidos por vuelta, suaves.
         final latido = widget.estilo.latido
-            ? 1 + 0.06 * math.sin(t * 4 * math.pi).abs()
+            ? 1 + widget.estilo.fuerzaJugar * math.sin(t * 4 * math.pi).abs()
             : 1.0;
         return Stack(
           alignment: Alignment.center,

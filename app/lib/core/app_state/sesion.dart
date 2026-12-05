@@ -203,7 +203,10 @@ extension AppStateSesion on AppState {
       if (r is Map && r['ok'] == false) {
         return MensajesServidor.de(
           '${r['reason']}',
-          'Ese nombre no se puede usar. Elige uno bonito.',
+          Interfaz.t(
+            'app_state.sesion.ese_nombre_no_se_puede_usar',
+            'Ese nombre no se puede usar. Elige uno bonito.',
+          ),
         );
       }
     } on Object catch (fallo, pila) {

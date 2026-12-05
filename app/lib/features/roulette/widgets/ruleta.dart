@@ -149,7 +149,9 @@ class _Game extends StatelessWidget {
           const SizedBox(height: 12),
           AppButton(
             id: 'roulette.ruleta.boton',
-            label: canSpin ? '¡GIRAR!' : 'Girando...',
+            label: canSpin
+                ? Interfaz.t('roulette.ruleta.girar', '¡GIRAR!')
+                : 'Girando...',
             color: PlayfulColors.yellow,
             onPressed: canSpin ? onSpin : null,
           ),
@@ -188,12 +190,23 @@ class _Finished extends StatelessWidget {
           ),
         ),
         SceneText(
-          won ? '¡Ganaste las 5 categorías!' : 'Se acabaron los corazones',
+          won
+              ? Interfaz.t(
+                  'roulette.ruleta.ganaste_las_5_categorias',
+                  '¡Ganaste las 5 categorías!',
+                )
+              : Interfaz.t(
+                  'roulette.ruleta.se_acabaron_los_corazones',
+                  'Se acabaron los corazones',
+                ),
           fontSize: 28,
         ),
         const SizedBox(height: 6),
         SceneText(
-          '$categories de ${RouletteCategory.all.length} categorías',
+          Interfaz.f('roulette.ruleta.de_categorias', '{1} de {2} categorías', [
+            categories,
+            RouletteCategory.all.length,
+          ]),
           fontSize: 20,
         ),
         const SizedBox(height: 14),

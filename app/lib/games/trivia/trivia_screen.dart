@@ -94,7 +94,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
       ? widget.adultSeconds + 15
       : widget.adultSeconds;
 
-  String _errorText = 'No pude traer las preguntas. Revisa tu conexión.';
+  String _errorText = Interfaz.t(
+    'trivia.trivia_screen.no_pude_traer_las_preguntas_revisa',
+    'No pude traer las preguntas. Revisa tu conexión.',
+  );
 
   Future<void> _load() async {
     setState(() {
@@ -120,9 +123,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
       if (!mounted) return;
       if (round.isEmpty) {
         setState(() {
-          _errorText =
-              '¡Respondiste todas las preguntas de esta semana! '
-              'Vuelve en unos días para preguntas que no viste.';
+          _errorText = Interfaz.t(
+            'trivia.trivia_screen.respondiste_todas_las_preguntas_de_esta',
+            '¡Respondiste todas las preguntas de esta semana! Vuelve en unos días para preguntas que no viste.',
+          );
           _phase = _Phase.error;
         });
         return;
@@ -133,7 +137,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
       Errores.anotar(fallo, pila, 'trivia_screen.load');
       if (mounted) {
         setState(() {
-          _errorText = 'No pude traer las preguntas. Revisa tu conexión.';
+          _errorText = Interfaz.t(
+            'trivia.trivia_screen.no_pude_traer_las_preguntas_revisa_2',
+            'No pude traer las preguntas. Revisa tu conexión.',
+          );
           _phase = _Phase.error;
         });
       }
@@ -255,7 +262,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
           characterId: characterId,
           mood: MascotMood.sad,
           text: _errorText,
-          primary: ('Reintentar', _load),
+          primary: (
+            Interfaz.t('trivia.trivia_screen.reintentar', 'Reintentar'),
+            _load,
+          ),
         );
       case _Phase.finished:
         return _Results(

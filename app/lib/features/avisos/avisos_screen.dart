@@ -54,7 +54,13 @@ class CampanaBoton extends StatelessWidget {
     final playful = AppStyleData.of(context).isPlayful;
     return Semantics(
       button: true,
-      label: cuenta > 0 ? 'Avisos, $cuenta nuevos' : 'Avisos',
+      label: cuenta > 0
+          ? Interfaz.f(
+              'avisos.avisos_screen.avisos_nuevos',
+              'Avisos, {1} nuevos',
+              [cuenta],
+            )
+          : Interfaz.t('avisos.avisos_screen.avisos_2', 'Avisos'),
       child: BotonServidor(
         id: 'avisos.avisos_screen.toque_toque',
         child: GestureDetector(
@@ -199,7 +205,10 @@ class _AvisosScreenState extends State<AvisosScreen> {
           ),
           message: MensajesServidor.de(
             'aviso_vencido',
-            'Esta invitación ya no está disponible.',
+            Interfaz.t(
+              'avisos.avisos_screen.esta_invitacion_ya_no_esta_disponible',
+              'Esta invitación ya no está disponible.',
+            ),
           ),
         );
         return;
@@ -378,8 +387,12 @@ class _FilaAviso extends StatelessWidget {
   static String _cuando(DateTime? t) {
     if (t == null) return '';
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'recién';
-    if (d.inMinutes < 60) return '${d.inMinutes} min';
+    if (d.inMinutes < 1) {
+      return Interfaz.t('avisos.avisos_screen.recien', 'recién');
+    }
+    if (d.inMinutes < 60) {
+      return Interfaz.f('avisos.avisos_screen.min', '{1} min', [d.inMinutes]);
+    }
     if (d.inHours < 24) return '${d.inHours} h';
     return '${d.inDays} d';
   }

@@ -114,7 +114,10 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
       ),
       message: MensajesServidor.de(
         r['reason'] as String?,
-        'Revisa tu conexión e intenta de nuevo.',
+        Interfaz.t(
+          'competencia.crear_competencia_screen.revisa_tu_conexion_e_intenta_de',
+          'Revisa tu conexión e intenta de nuevo.',
+        ),
       ),
     );
   }
@@ -274,7 +277,11 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Rebaños invitados (${_elegidos.length}/$maxRebanos)',
+                                Interfaz.f(
+                                  'competencia.crear_competencia_screen.rebanos_invitados',
+                                  'Rebaños invitados ({1}/{2})',
+                                  [_elegidos.length, maxRebanos],
+                                ),
                                 style: e.nombre,
                               ),
                               for (final r in _candidatos)
@@ -284,7 +291,14 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                                   ),
                                   title: Text('${r['nombre']}'),
                                   subtitle: Text(
-                                    '${r['miembros']} miembros · ${(r['titulo'] as Map?)?['nombre'] ?? ''}',
+                                    Interfaz.f(
+                                      'competencia.crear_competencia_screen.miembros',
+                                      '{1} miembros · {2}',
+                                      [
+                                        r['miembros'],
+                                        (r['titulo'] as Map?)?['nombre'] ?? '',
+                                      ],
+                                    ),
                                   ),
                                   onChanged:
                                       ((r['miembros'] as num?)?.toInt() ?? 0) <

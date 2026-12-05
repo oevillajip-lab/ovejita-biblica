@@ -15,15 +15,20 @@ import '../../core/interfaz/interfaz.dart';
 /// pieza y después otra para cambiarlas de lugar. Las que quedan en su lugar
 /// se marcan en verde. Tiene reloj.
 class RompecabezasGame extends StatefulWidget {
-  const RompecabezasGame({
+  RompecabezasGame({
     super.key,
     required this.image,
     required this.side,
     required this.seconds,
     required this.onFinish,
     this.source = const Rect.fromLTWH(0, 0, 1, 1),
-    this.prompt = 'Arma el rompecabezas',
-  });
+    String? prompt,
+  }) : prompt =
+           prompt ??
+           Interfaz.t(
+             'rompecabezas.rompecabezas_game.arma_el_rompecabezas',
+             'Arma el rompecabezas',
+           );
 
   /// Imagen de la app (assets/...).
   final String image;

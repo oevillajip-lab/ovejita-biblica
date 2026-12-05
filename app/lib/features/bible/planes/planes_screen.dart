@@ -84,9 +84,16 @@ class _PlanesScreenState extends State<PlanesScreen> {
         app.applyTotals(Map<String, dynamic>.from(r));
         await showGameDialog(
           context,
-          title: '¡Terminaste ${plan['nombre']}!',
-          message:
-              'Ganaste ${r['premio']} ${app.config.economy.coins}. ¡Qué bien!',
+          title: Interfaz.f(
+            'planes.planes_screen.terminaste',
+            '¡Terminaste {1}!',
+            [plan['nombre']],
+          ),
+          message: Interfaz.f(
+            'planes.planes_screen.ganaste_que_bien',
+            'Ganaste {1} {2}. ¡Qué bien!',
+            [r['premio'], app.config.economy.coins],
+          ),
           confirmLabel: Interfaz.t('planes.planes_screen.gracias', '¡Gracias!'),
         );
       }
@@ -167,7 +174,11 @@ class _PlanesScreenState extends State<PlanesScreen> {
         children: [
           Text('${p['nombre']}', style: e.nombre),
           Text(
-            '${p['descripcion']} · premio ${p['premio']} talentos',
+            Interfaz.f(
+              'planes.planes_screen.premio_talentos',
+              '{1} · premio {2} talentos',
+              [p['descripcion'], p['premio']],
+            ),
             style: e.suave,
           ),
           const SizedBox(height: 8),
@@ -181,15 +192,27 @@ class _PlanesScreenState extends State<PlanesScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text('$leidos de ${caps.length} capítulos', style: e.suave),
+          Text(
+            Interfaz.f(
+              'planes.planes_screen.de_capitulos',
+              '{1} de {2} capítulos',
+              [leidos, caps.length],
+            ),
+            style: e.suave,
+          ),
           const SizedBox(height: 8),
           AppButton(
             id: 'planes.planes_screen.boton',
             label: terminado
-                ? '¡Plan terminado!'
+                ? Interfaz.t(
+                    'planes.planes_screen.plan_terminado',
+                    '¡Plan terminado!',
+                  )
                 : p['empezado'] == null
-                ? 'Empezar'
-                : 'Leer $nombreSiguiente',
+                ? Interfaz.t('planes.planes_screen.empezar', 'Empezar')
+                : Interfaz.f('planes.planes_screen.leer', 'Leer {1}', [
+                    nombreSiguiente,
+                  ]),
             color: terminado ? Colors.white : PlayfulColors.green,
             compact: true,
             onPressed: terminado ? null : () => _seguir(p),

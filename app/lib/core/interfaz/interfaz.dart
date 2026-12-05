@@ -4,14 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../errores/errores.dart';
 import '../resources/recursos.dart';
+import 'boton_servidor.dart';
 import 'grilla_botones.dart';
 
 /// Textos, botones y pantallas que se cambian desde el servidor, sin
 /// compilar (contenido/recursos/assets/interfaz/interfaz.json):
 ///
 /// - `textos`: «clave»: «texto» (con {{valores}} del servidor).
-/// - `botones`: «id»: {oculto, apagado, mensaje, texto, accion}.
-/// - `pantallas`: «NombreDeLaPantalla»: {apagada, mensaje, escala_texto}.
+/// - `botones`: «id»: {oculto, apagado, mensaje, texto, accion} y lo visual
+///   de cualquier pieza con id: {escala, mover, girar, opacidad, imagen,
+///   latido, girando} (ver [BotonServidorDatos]).
+/// - `imagenes`: «assets/…png»: lo mismo, para cada vez que el juego usa
+///   ese dibujo (cambiarlo por otro, agrandarlo, hacerlo tocable…).
+/// - `pantallas`: «NombreDeLaPantalla»: {apagada, mensaje, escala_texto};
+///   sus secciones son piezas con id «Pantalla.seccion».
 ///
 /// El APK trae su copia (precarga) y cada texto su valor de fábrica: sin
 /// internet todo funciona. Los cambios llegan por hash al abrir el juego.
@@ -25,6 +31,7 @@ class Interfaz extends ChangeNotifier {
   Map<String, String> _textos = const {};
   Map<String, BotonServidorDatos> _botones = const {};
   Map<String, PantallaServidorDatos> _pantallas = const {};
+  Map<String, BotonServidorDatos> _imagenes = const {};
   String? _huella;
 
   /// Lee el archivo (si cambió desde la última vez) y avisa para redibujar.
@@ -34,27 +41,36 @@ class Interfaz extends ChangeNotifier {
     try {
       final raw = jsonDecode(await Recursos.instance.texto(archivo));
       if (raw is! Map) return;
-      Map<String, dynamic> mapa(Object? m) =>
-          m is Map ? Map<String, dynamic>.from(m) : const {};
-      _textos = {
-        for (final e in mapa(raw['textos']).entries)
-          if (e.value is String) e.key: e.value as String,
-      };
-      _botones = {
-        for (final e in mapa(raw['botones']).entries)
-          if (e.value is Map) e.key: BotonServidorDatos.fromJson(mapa(e.value)),
-      };
-      _pantallas = {
-        for (final e in mapa(raw['pantallas']).entries)
-          if (e.value is Map)
-            e.key: PantallaServidorDatos.fromJson(mapa(e.value)),
-      };
+      usar(raw);
       _huella = huella;
-      notifyListeners();
     } on Object catch (fallo, pila) {
       // Archivo roto o sin bajar: quedan los textos de fábrica.
       Errores.anotar(fallo, pila, 'interfaz.cargar');
     }
+  }
+
+  /// Toma los datos ya leídos de interfaz.json (también para las pruebas).
+  void usar(Map<dynamic, dynamic> raw) {
+    Map<String, dynamic> mapa(Object? m) =>
+        m is Map ? Map<String, dynamic>.from(m) : const {};
+    _textos = {
+      for (final e in mapa(raw['textos']).entries)
+        if (e.value is String) e.key: e.value as String,
+    };
+    _botones = {
+      for (final e in mapa(raw['botones']).entries)
+        if (e.value is Map) e.key: BotonServidorDatos.fromJson(mapa(e.value)),
+    };
+    _imagenes = {
+      for (final e in mapa(raw['imagenes']).entries)
+        if (e.value is Map) e.key: BotonServidorDatos.fromJson(mapa(e.value)),
+    };
+    _pantallas = {
+      for (final e in mapa(raw['pantallas']).entries)
+        if (e.value is Map)
+          e.key: PantallaServidorDatos.fromJson(mapa(e.value)),
+    };
+    notifyListeners();
   }
 
   /// Texto de [clave] o, si el servidor no tiene uno, el de [fabrica].
@@ -63,10 +79,23 @@ class Interfaz extends ChangeNotifier {
     return (s == null || s.trim().isEmpty) ? fabrica : s;
   }
 
+  /// Como [t], con huecos {1}, {2}… que se llenan con [valores] (el
+  /// servidor puede mover los huecos de lugar o sacarlos).
+  static String f(String clave, String fabrica, List<Object?> valores) {
+    var s = t(clave, fabrica);
+    for (var i = 0; i < valores.length; i++) {
+      s = s.replaceAll('{${i + 1}}', '${valores[i]}');
+    }
+    return s;
+  }
+
   static BotonServidorDatos? boton(String? id) =>
       id == null ? null : instance._botones[id];
 
   static PantallaServidorDatos? pantalla(String id) => instance._pantallas[id];
+
+  /// Lo que el servidor cambia de un dibujo, en todos lados donde se usa.
+  static BotonServidorDatos? imagen(String asset) => instance._imagenes[asset];
 }
 
 class BotonServidorDatos {
@@ -74,8 +103,19 @@ class BotonServidorDatos {
     this.oculto = false,
     this.apagado = false,
     this.mensaje,
+    this.titulo,
+    this.aviso = false,
     this.texto,
     this.accion,
+    this.escala = 1,
+    this.moverX = 0,
+    this.moverY = 0,
+    this.girar = 0,
+    this.opacidad = 1,
+    this.imagen,
+    this.latido = 0,
+    this.latidoSegundos = 2.4,
+    this.girando = 0,
   });
 
   /// No se muestra.
@@ -83,23 +123,89 @@ class BotonServidorDatos {
 
   /// Se ve, pero al tocarlo muestra [mensaje] en vez de hacer lo suyo.
   final bool apagado;
+
+  /// Mensaje al tocar: con [apagado] reemplaza lo que hace; sin él, en una
+  /// pieza que no hacía nada, la vuelve tocable y muestra este aviso.
   final String? mensaje;
+
+  /// Título del aviso de [mensaje].
+  final String? titulo;
+
+  /// [mensaje] sale como cartelito abajo (que se va solo) en vez de
+  /// ventana.
+  final bool aviso;
 
   /// Otro texto en el botón.
   final String? texto;
 
   /// Otro destino al tocar (como los avisos: «biblia», «juego:honda»,
-  /// «enlace:https://…»).
+  /// «enlace:https://…»). En una pieza que no hacía nada, la vuelve tocable.
   final String? accion;
+
+  /// Tamaño (1 = como viene; 1.1 = 10 % más grande).
+  final double escala;
+
+  /// Correrla en puntos (derecha y abajo positivos).
+  final double moverX;
+  final double moverY;
+
+  /// Inclinarla, en grados.
+  final double girar;
+
+  /// Transparencia (1 = se ve entera).
+  final double opacidad;
+
+  /// Otro dibujo del contenido en su lugar, del mismo tamaño.
+  final String? imagen;
+
+  /// Late siempre: cuánto crece (0.05 = 5 %; 0 = quieta).
+  final double latido;
+
+  /// Cuánto dura cada latido, en segundos.
+  final double latidoSegundos;
+
+  /// Gira sin parar: segundos por vuelta (0 = no gira; negativo, al revés).
+  final double girando;
+
+  /// Cambia algo de cómo se ve.
+  bool get cambiaVista =>
+      escala != 1 ||
+      moverX != 0 ||
+      moverY != 0 ||
+      girar != 0 ||
+      opacidad != 1 ||
+      imagen != null ||
+      latido != 0 ||
+      girando != 0;
+
+  /// Al tocar hace algo que manda el servidor.
+  bool get tocaServidor => apagado || accion != null || mensaje != null;
 
   factory BotonServidorDatos.fromJson(Map<String, dynamic> j) {
     String? s(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    double n(Object? v, double si, double min, double max) =>
+        v is num ? v.toDouble().clamp(min, max) : si;
+    final mover = j['mover'];
+    double eje(int i) => mover is List && mover.length > i && mover[i] is num
+        ? (mover[i] as num).toDouble().clamp(-400, 400)
+        : 0;
     return BotonServidorDatos(
       oculto: j['oculto'] == true,
       apagado: j['apagado'] == true,
       mensaje: s(j['mensaje']),
+      titulo: s(j['titulo']),
+      aviso: j['aviso'] == true,
       texto: s(j['texto']),
       accion: s(j['accion']),
+      escala: n(j['escala'], 1, 0.2, 4),
+      moverX: eje(0),
+      moverY: eje(1),
+      girar: n(j['girar'], 0, -360, 360),
+      opacidad: n(j['opacidad'], 1, 0, 1),
+      imagen: s(j['imagen']),
+      latido: n(j['latido'], 0, 0, 0.5),
+      latidoSegundos: n(j['latido_segundos'], 2.4, 0.3, 20),
+      girando: n(j['girando'], 0, -120, 120),
     );
   }
 }
@@ -186,13 +292,20 @@ List<Widget> seccionesServidor(
     grupo = [];
   }
 
+  // Cada sección es una pieza «Pantalla.seccion»: se puede agrandar, mover,
+  // cambiar de dibujo, hacer latir o tocable desde el servidor.
+  Widget pieza(String id, Widget w) =>
+      w is SizedBox ? w : Pieza(id: '$pantalla.$id', child: w);
   for (final s in visibles) {
     if (botones.contains(s.$1)) {
       // Solo el botón (los espacios los pone la grilla).
-      grupo.addAll(s.$2.where((w) => w is! SizedBox));
+      grupo.addAll([
+        for (final w in s.$2)
+          if (w is! SizedBox) pieza(s.$1, w),
+      ]);
     } else {
       cerrar();
-      salida.addAll(s.$2);
+      salida.addAll([for (final w in s.$2) pieza(s.$1, w)]);
     }
   }
   cerrar();

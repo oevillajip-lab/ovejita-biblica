@@ -122,8 +122,11 @@ class _RetoExamenScreenState extends State<RetoExamenScreen> {
         'reto.reto_examen_screen.terminaste_el_examen',
         '¡Terminaste el examen!',
       ),
-      message:
-          'Acertaste $_aciertos. Ganaste $_semillas semillas para tu rebaño.',
+      message: Interfaz.f(
+        'reto.reto_examen_screen.acertaste_ganaste_semillas_para_tu_rebano',
+        'Acertaste {1}. Ganaste {2} semillas para tu rebaño.',
+        [_aciertos, _semillas],
+      ),
       confirmLabel: Interfaz.t('reto.reto_examen_screen.genial', '¡Genial!'),
     );
     if (mounted) Navigator.of(context).pop();
@@ -144,8 +147,15 @@ class _RetoExamenScreenState extends State<RetoExamenScreen> {
             children: [
               GameTopBar(
                 title: p == null
-                    ? 'Examen final'
-                    : 'Pregunta ${p['numero']} de ${p['maximo']}',
+                    ? Interfaz.t(
+                        'reto.reto_examen_screen.examen_final',
+                        'Examen final',
+                      )
+                    : Interfaz.f(
+                        'reto.reto_examen_screen.pregunta_de',
+                        'Pregunta {1} de {2}',
+                        [p['numero'], p['maximo']],
+                      ),
               ),
               Expanded(
                 child: p == null

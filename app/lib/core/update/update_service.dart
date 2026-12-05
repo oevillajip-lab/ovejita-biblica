@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../errores/errores.dart';
+import '../interfaz/interfaz.dart';
 
 /// Versión publicada en el servidor.
 class AppRelease {
@@ -98,7 +99,12 @@ class UpdateService {
       final request = await http.getUrl(Uri.parse(release.url!));
       final response = await request.close();
       if (response.statusCode != 200) {
-        throw const UpdateFailed('No se pudo descargar la actualización.');
+        throw UpdateFailed(
+          Interfaz.t(
+            'update.update_service.no_se_pudo_descargar_la_actualizacion',
+            'No se pudo descargar la actualización.',
+          ),
+        );
       }
       final total = response.contentLength;
       var received = 0;
@@ -113,7 +119,12 @@ class UpdateService {
       rethrow;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'update_service.downloadAndInstall');
-      throw const UpdateFailed('Se cortó la descarga. Revisa tu conexión.');
+      throw UpdateFailed(
+        Interfaz.t(
+          'update.update_service.se_corto_la_descarga_revisa_tu',
+          'Se cortó la descarga. Revisa tu conexión.',
+        ),
+      );
     } finally {
       http.close();
     }
@@ -121,8 +132,11 @@ class UpdateService {
     final digest = await sha256.bind(file.openRead()).first;
     if (digest.toString() != release.sha256!.toLowerCase()) {
       await file.delete();
-      throw const UpdateFailed(
-        'El archivo descargado no es el publicado. Intenta de nuevo.',
+      throw UpdateFailed(
+        Interfaz.t(
+          'update.update_service.el_archivo_descargado_no_es_el',
+          'El archivo descargado no es el publicado. Intenta de nuevo.',
+        ),
       );
     }
     onProgress(1);
@@ -132,8 +146,11 @@ class UpdateService {
     );
     if (result.type != ResultType.done) {
       throw UpdateFailed(
-        'Para actualizar, permite instalar apps de esta fuente y toca de nuevo '
-        'Actualizar. (${result.message})',
+        Interfaz.f(
+          'update.update_service.permite_instalar',
+          'Para actualizar, permite instalar apps de esta fuente y toca de nuevo Actualizar. ({1})',
+          [result.message],
+        ),
       );
     }
   }

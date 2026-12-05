@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 import '../resources/recursos.dart';
 import 'aviso_conexion.dart';
 
@@ -20,7 +22,12 @@ class GameImage extends StatelessWidget {
     this.fit = BoxFit.contain,
     this.semanticLabel,
     this.filterQuality = FilterQuality.medium,
+    this.sinServidor = false,
   });
+
+  /// No aplica lo que el servidor cambia de este dibujo (ya lo aplicó
+  /// quien lo dibuja).
+  final bool sinServidor;
 
   final String asset;
   final BoxFit fit;
@@ -31,6 +38,23 @@ class GameImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El servidor puede cambiar este dibujo en todo el juego: por otro,
+    // más grande, que lata, que lleve a algún lado al tocarlo...
+    final servidor = sinServidor ? null : Interfaz.imagen(asset);
+    if (servidor != null) {
+      return piezaServidor(
+        context,
+        servidor,
+        GameImage(
+          servidor.imagen ?? asset,
+          fit: fit,
+          semanticLabel: semanticLabel,
+          filterQuality: filterQuality,
+          sinServidor: true,
+        ),
+        conImagen: false,
+      );
+    }
     // Imágenes del servidor (por ejemplo accesorios nuevos): se descargan una
     // vez y quedan guardadas en el teléfono.
     if (asset.startsWith('http')) {

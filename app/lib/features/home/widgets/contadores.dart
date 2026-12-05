@@ -17,8 +17,11 @@ class _LevelPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     return Tooltip(
-      message:
-          'Faltan ${level.toNext} $stepsName para el nivel ${level.level + 1}',
+      message: Interfaz.f(
+        'home.contadores.faltan_para_el_nivel',
+        'Faltan {1} {2} para el nivel {3}',
+        [level.toNext, stepsName, level.level + 1],
+      ),
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
         decoration: _cardDecoration(playful),
@@ -164,15 +167,46 @@ class _LampCounterState extends State<_LampCounter> {
     showGameDialog(
       context,
       picture: const LamparaIcon(size: 64),
-      title: 'Lámparas: ${state.lamps} de ${state.lampsMax}',
-      message:
-          '${Interfaz.t('home.contadores.cada_partida_usa_una_lampara', 'Cada partida usa una Lámpara. ')}'
-          '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
-          '${MensajesServidor.de('texto_lamparas_recarga', 'Se encienden solas con el tiempo.')} '
-          'También puedes ganar más '
-          '${reads ? 'leyendo capítulos de la Biblia' : 'mirando historias'} '
-          '(varias por día, cada vez una distinta), con algunas misiones y, '
-          'a veces, aparece una lamparita mientras juegas.',
+      title: Interfaz.f('home.contadores.lamparas_de', 'Lámparas: {1} de {2}', [
+        state.lamps,
+        state.lampsMax,
+      ]),
+      message: Interfaz.f(
+        'home.contadores.n_n_tambien_puedes_ganar_mas',
+        '{1}{2}\n\n{3} También puedes ganar más {4} (varias por día, cada vez una distinta), con algunas misiones y, a veces, aparece una lamparita mientras juegas.',
+        [
+          Interfaz.t(
+            'home.contadores.cada_partida_usa_una_lampara',
+            'Cada partida usa una Lámpara. ',
+          ),
+          wait == null
+              ? Interfaz.t(
+                  'home.contadores.estan_todas_encendidas',
+                  'Están todas encendidas.',
+                )
+              : Interfaz.f(
+                  'home.contadores.la_proxima_se_enciende_en_min',
+                  'La próxima se enciende en {1} min.',
+                  [(wait.inSeconds / 60).ceil()],
+                ),
+          MensajesServidor.de(
+            'texto_lamparas_recarga',
+            Interfaz.t(
+              'home.contadores.se_encienden_solas_con_el_tiempo',
+              'Se encienden solas con el tiempo.',
+            ),
+          ),
+          reads
+              ? Interfaz.t(
+                  'home.contadores.leyendo_capitulos_de_la_biblia',
+                  'leyendo capítulos de la Biblia',
+                )
+              : Interfaz.t(
+                  'home.contadores.mirando_historias',
+                  'mirando historias',
+                ),
+        ],
+      ),
     );
   }
 
@@ -183,7 +217,7 @@ class _LampCounterState extends State<_LampCounter> {
     final lamps = state.lamps;
     final wait = state.nextLampIn;
     return Semantics(
-      label: '$lamps Lámparas',
+      label: Interfaz.f('home.contadores.lamparas', '{1} Lámparas', [lamps]),
       button: true,
       child: BotonServidor(
         id: 'home.contadores.toque_toque',
@@ -212,7 +246,9 @@ class _LampCounterState extends State<_LampCounter> {
                     ),
                     if (wait != null)
                       Text(
-                        '${(wait.inSeconds / 60).ceil()} min',
+                        Interfaz.f('home.contadores.min', '{1} min', [
+                          (wait.inSeconds / 60).ceil(),
+                        ]),
                         style: TextStyle(
                           fontSize: 11,
                           color: AppColors.textSecondary,

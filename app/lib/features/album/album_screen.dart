@@ -210,8 +210,10 @@ class _AlbumScreenState extends State<AlbumScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  'Todavía no hay nada aquí. ¡Sigue jugando para llenar '
-                  'esta parte del álbum!',
+                  Interfaz.t(
+                    'album.album_screen.todavia_no_hay_nada_aqui_sigue',
+                    'Todavía no hay nada aquí. ¡Sigue jugando para llenar esta parte del álbum!',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 17,

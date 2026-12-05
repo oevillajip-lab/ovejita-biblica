@@ -114,19 +114,43 @@ class _AdventureScreenState extends State<AdventureScreen>
     final ok = await showGameDialog(
       context,
       picture: const TalentoIcon(size: 64),
-      title: 'Abrir «${zone.name}»',
+      title: Interfaz.f('adventure.adventure_screen.abrir', 'Abrir «{1}»', [
+        zone.name,
+      ]),
       message: enough
-          ? 'Para seguir el viaje se usan 5 $coins. Tienes ${app.talentos}.'
-          : 'Para seguir el viaje necesitas 5 $coins y tienes ${app.talentos}. '
-                'Gánalos completando paradas y misiones.',
-      confirmLabel: enough ? 'Abrir por 5 $coins' : 'Entendido',
-      cancelLabel: enough ? 'Ahora no' : null,
+          ? Interfaz.f(
+              'adventure.adventure_screen.para_seguir_el_viaje_se_usan',
+              'Para seguir el viaje se usan 5 {1}. Tienes {2}.',
+              [coins, app.talentos],
+            )
+          : Interfaz.f(
+              'adventure.adventure_screen.para_seguir_el_viaje_necesitas_5',
+              'Para seguir el viaje necesitas 5 {1} y tienes {2}. Gánalos completando paradas y misiones.',
+              [coins, app.talentos],
+            ),
+      confirmLabel: enough
+          ? Interfaz.f(
+              'adventure.adventure_screen.abrir_por_5',
+              'Abrir por 5 {1}',
+              [coins],
+            )
+          : Interfaz.t('adventure.adventure_screen.entendido', 'Entendido'),
+      cancelLabel: enough
+          ? Interfaz.t('adventure.adventure_screen.ahora_no', 'Ahora no')
+          : null,
     );
     if (!enough) return false;
     if (ok != true || !mounted) return false;
     final error = await app.unlockZone();
     if (!mounted) return false;
-    showGameToast(context, error ?? '¡Zona abierta! El viaje sigue.');
+    showGameToast(
+      context,
+      error ??
+          Interfaz.t(
+            'adventure.adventure_screen.zona_abierta_el_viaje_sigue',
+            '¡Zona abierta! El viaje sigue.',
+          ),
+    );
     return error == null;
   }
 
@@ -176,7 +200,11 @@ class _AdventureScreenState extends State<AdventureScreen>
         zoneIndex >= app.zonesUnlocked) {
       showGameToast(
         context,
-        '¡Misión secreta! Llega hasta ${zone.name} para jugarla.',
+        Interfaz.f(
+          'adventure.adventure_screen.mision_secreta_llega_hasta_para_jugarla',
+          '¡Misión secreta! Llega hasta {1} para jugarla.',
+          [zone.name],
+        ),
       );
       return;
     }
@@ -298,7 +326,11 @@ class _AdventureScreenState extends State<AdventureScreen>
                               ),
                             ),
                             child: Text(
-                              '$done / ${map.totalStops} paradas',
+                              Interfaz.f(
+                                'adventure.adventure_screen.paradas',
+                                '{1} / {2} paradas',
+                                [done, map.totalStops],
+                              ),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -368,7 +400,11 @@ class _ZoneBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Zona $number · ${zone.name}',
+                    Interfaz.f(
+                      'adventure.adventure_screen.zona',
+                      'Zona {1} · {2}',
+                      [number, zone.name],
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -380,7 +416,11 @@ class _ZoneBanner extends StatelessWidget {
                   Text(
                     zone.ready
                         ? zone.reference
-                        : '${zone.reference} · próximamente',
+                        : Interfaz.f(
+                            'adventure.adventure_screen.proximamente',
+                            '{1} · próximamente',
+                            [zone.reference],
+                          ),
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,

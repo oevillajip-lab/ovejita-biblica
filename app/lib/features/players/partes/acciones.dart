@@ -13,7 +13,12 @@ extension _JugadoresAcciones on _PlayersScreenState {
     final texto = _buscar.text.trim();
     FocusScope.of(context).unfocus();
     if (texto.length < 2) {
-      _say('Escribe al menos 2 letras o el código (#OVI-...).');
+      _say(
+        Interfaz.t(
+          'players.acciones.escribe_al_menos_2_letras_o',
+          'Escribe al menos 2 letras o el código (#OVI-...).',
+        ),
+      );
       return;
     }
     _redibujar(() => _buscando = true);
@@ -29,7 +34,12 @@ extension _JugadoresAcciones on _PlayersScreenState {
       });
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'players_screen.buscarJugador');
-      _say('No se pudo buscar. Revisa tu conexión.');
+      _say(
+        Interfaz.t(
+          'players.acciones.no_se_pudo_buscar_revisa_tu',
+          'No se pudo buscar. Revisa tu conexión.',
+        ),
+      );
     }
     if (mounted) _redibujar(() => _buscando = false);
   }
@@ -96,7 +106,12 @@ extension _JugadoresAcciones on _PlayersScreenState {
       await run();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'players_screen.act');
-      _say('No se pudo. Revisa tu conexión.');
+      _say(
+        Interfaz.t(
+          'players.acciones.no_se_pudo_revisa_tu_conexion',
+          'No se pudo. Revisa tu conexión.',
+        ),
+      );
     }
     if (mounted) _redibujar(() => _busy.remove(id));
   }
@@ -108,11 +123,18 @@ extension _JugadoresAcciones on _PlayersScreenState {
       final reason = r['reason'] as String?;
       _say(
         MensajesServidor.de(reason, switch (reason) {
-          'limite_dia' =>
+          'limite_dia' => Interfaz.t(
+            'players.acciones.ya_mandaste_muchas_solicitudes_hoy_vuelve',
             'Ya mandaste muchas solicitudes hoy. Vuelve a intentar mañana.',
-          'rechazo' =>
+          ),
+          'rechazo' => Interfaz.t(
+            'players.acciones.no_acepto_tu_solicitud_podras_volver',
             'No aceptó tu solicitud. Podrás volver a pedirla más tarde.',
-          _ => 'No se pudo enviar la solicitud.',
+          ),
+          _ => Interfaz.t(
+            'players.acciones.no_se_pudo_enviar_la_solicitud',
+            'No se pudo enviar la solicitud.',
+          ),
         }),
       );
       if (reason == 'rechazo') {
@@ -137,8 +159,15 @@ extension _JugadoresAcciones on _PlayersScreenState {
     }
     _say(
       p.friend == 'friends'
-          ? '¡Ahora son amigos!'
-          : 'Solicitud enviada a ${p.name}',
+          ? Interfaz.t(
+              'players.acciones.ahora_son_amigos',
+              '¡Ahora son amigos!',
+            )
+          : Interfaz.f(
+              'players.acciones.solicitud_enviada_a',
+              'Solicitud enviada a {1}',
+              [p.name],
+            ),
     );
   });
 
@@ -148,7 +177,12 @@ extension _JugadoresAcciones on _PlayersScreenState {
         .rpc<dynamic>('cancelar_solicitud', params: {'p_to': p.pid});
     if (r is Map && r['ok'] == true) {
       _redibujar(() => p.friend = 'none');
-      _say('Solicitud cancelada');
+      _say(
+        Interfaz.t(
+          'players.acciones.solicitud_cancelada',
+          'Solicitud cancelada',
+        ),
+      );
     }
   });
 

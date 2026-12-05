@@ -224,7 +224,11 @@ class _TurnoScreenState extends State<TurnoScreen> {
             child: Column(
               children: [
                 GameTopBar(
-                  title: 'Desafío · ${widget.juego.nombre}',
+                  title: Interfaz.f(
+                    'desafio.turno_screen.desafio',
+                    'Desafío · {1}',
+                    [widget.juego.nombre],
+                  ),
                   showHome: false,
                 ),
                 Expanded(
@@ -328,7 +332,11 @@ class _Pregunta extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'Pregunta ${q.numero}',
+                    Interfaz.f(
+                      'desafio.turno_screen.pregunta',
+                      'Pregunta {1}',
+                      [q.numero],
+                    ),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -336,7 +344,11 @@ class _Pregunta extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    'Aciertos: ${r?.aciertos ?? q.aciertos}',
+                    Interfaz.f(
+                      'desafio.turno_screen.aciertos',
+                      'Aciertos: {1}',
+                      [r?.aciertos ?? q.aciertos],
+                    ),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -414,7 +426,15 @@ class _Pregunta extends StatelessWidget {
         ],
         if (r != null && !r.correcta)
           SceneText(
-            r.aTiempo ? '¡Uy! Esa no era.' : '¡Se terminó el tiempo!',
+            r.aTiempo
+                ? Interfaz.t(
+                    'desafio.turno_screen.uy_esa_no_era',
+                    '¡Uy! Esa no era.',
+                  )
+                : Interfaz.t(
+                    'desafio.turno_screen.se_termino_el_tiempo',
+                    '¡Se terminó el tiempo!',
+                  ),
             fontSize: 20,
           ),
       ],

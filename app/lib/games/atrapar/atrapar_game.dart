@@ -157,7 +157,10 @@ class _AtraparGameState extends State<AtraparGame>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${widget.config['pedido']}\nJunta $_goal.',
+                Interfaz.f('atrapar.atrapar_game.njunta', '{1}\nJunta {2}.', [
+                  widget.config['pedido'],
+                  _goal,
+                ]),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 20,

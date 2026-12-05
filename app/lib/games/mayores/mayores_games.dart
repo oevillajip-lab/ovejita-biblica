@@ -169,8 +169,16 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
       children: [
         GamePrompt(
           widget.title == null
-              ? 'Pregunta ${_i + 1} de ${qs.length}'
-              : '${widget.title}  ·  ${_i + 1} de ${qs.length}',
+              ? Interfaz.f(
+                  'mayores.mayores_games.pregunta_de',
+                  'Pregunta {1} de {2}',
+                  [_i + 1, qs.length],
+                )
+              : Interfaz.f('mayores.mayores_games.de', '{1}  ·  {2} de {3}', [
+                  widget.title,
+                  _i + 1,
+                  qs.length,
+                ]),
         ),
         GameClock(
           key: ValueKey('reloj$_clock'),
@@ -346,8 +354,11 @@ class _OrdenarGameState extends State<OrdenarGame> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const GamePrompt(
-          'Toca dos hechos para cambiarlos de lugar: el primero arriba',
+        GamePrompt(
+          Interfaz.t(
+            'mayores.mayores_games.toca_dos_hechos_para_cambiarlos_de',
+            'Toca dos hechos para cambiarlos de lugar: el primero arriba',
+          ),
         ),
         GameClock(seconds: widget.seconds, running: !_over, onEnd: _timeUp),
         Expanded(

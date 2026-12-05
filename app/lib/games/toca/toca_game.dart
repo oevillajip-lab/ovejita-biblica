@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Toca rápido: "los zorritos que echan a perder las viñas" (Cantares 2:15).
 /// Asoman zorritos por los pozos: tocarlos los espanta. Si asoma una oveja,
@@ -112,7 +113,10 @@ class _TocaGameState extends State<TocaGame> {
     return Column(
       children: [
         GamePrompt(
-          '¡Espanta los zorritos de la viña! No toques las ovejas.',
+          Interfaz.t(
+            'toca.toca_game.espanta_los_zorritos_de_la_vina',
+            '¡Espanta los zorritos de la viña! No toques las ovejas.',
+          ),
           trailing: Text(
             '$_score/$_goal · ${left}s',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),

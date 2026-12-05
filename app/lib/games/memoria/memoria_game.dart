@@ -9,6 +9,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
 import '../comun/game_kit.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Todos los dibujos de los juegos que sirven para cartas de memoria.
 /// Se leen de la lista de archivos del servidor y de la app, así un dibujo
@@ -25,16 +26,21 @@ Future<List<String>> memoryPictures() async {
 /// Memoria: se dan vuelta dos cartas; si son iguales quedan a la vista.
 /// Tiene reloj: si se acaba, cuentan las parejas encontradas.
 class MemoriaGame extends StatefulWidget {
-  const MemoriaGame({
+  MemoriaGame({
     super.key,
     required this.pairs,
     required this.seconds,
     required this.onFinish,
     this.pictures,
-    this.prompt = 'Encuentra las parejas',
+    String? prompt,
     this.semilla,
     this.onDesafio,
-  });
+  }) : prompt =
+           prompt ??
+           Interfaz.t(
+             'memoria.memoria_game.encuentra_las_parejas',
+             'Encuentra las parejas',
+           );
 
   /// Cantidad de parejas (3 = 6 cartas).
   final int pairs;

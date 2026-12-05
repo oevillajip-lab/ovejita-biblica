@@ -60,7 +60,9 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
     final playful = AppStyleData.of(context).isPlayful;
     final app = AppScope.of(context);
     final mascot = app.mascot;
-    final nombre = mascot?.name ?? 'tu ovejita';
+    final nombre =
+        mascot?.name ??
+        Interfaz.t('settings.borrar_cuenta_ventana.tu_ovejita', 'tu ovejita');
     final names = app.config.economy;
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -93,7 +95,11 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               ),
               const SizedBox(height: 8),
               Text(
-                '$nombre se va a despedir para siempre. También se borra:',
+                Interfaz.f(
+                  'settings.borrar_cuenta_ventana.se_va_a_despedir_para_siempre',
+                  '{1} se va a despedir para siempre. También se borra:',
+                  [nombre],
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -103,9 +109,19 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               ),
               const SizedBox(height: 8),
               for (final linea in [
-                '${names.steps}, nivel, ${names.food}, ${names.coins} y lámparas',
-                'Accesorios, álbum, mapa y misiones',
-                'Amigos, perlas, liga y código de jugador',
+                Interfaz.f(
+                  'settings.borrar_cuenta_ventana.nivel_y_lamparas',
+                  '{1}, nivel, {2}, {3} y lámparas',
+                  [names.steps, names.food, names.coins],
+                ),
+                Interfaz.t(
+                  'settings.borrar_cuenta_ventana.accesorios_album_mapa_y_misiones',
+                  'Accesorios, álbum, mapa y misiones',
+                ),
+                Interfaz.t(
+                  'settings.borrar_cuenta_ventana.amigos_perlas_liga_y_codigo_de',
+                  'Amigos, perlas, liga y código de jugador',
+                ),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
@@ -145,7 +161,16 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               const SizedBox(height: 10),
               AppButton(
                 id: 'settings.borrar_cuenta_ventana.boton',
-                label: _falta > 0 ? 'Borrar ($_falta)' : 'Borrar mi cuenta',
+                label: _falta > 0
+                    ? Interfaz.f(
+                        'settings.borrar_cuenta_ventana.borrar',
+                        'Borrar ({1})',
+                        [_falta],
+                      )
+                    : Interfaz.t(
+                        'settings.borrar_cuenta_ventana.borrar_mi_cuenta',
+                        'Borrar mi cuenta',
+                      ),
                 color: PlayfulColors.red,
                 compact: true,
                 onPressed: _falta > 0

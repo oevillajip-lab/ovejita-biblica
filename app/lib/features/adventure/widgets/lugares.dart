@@ -54,8 +54,16 @@ extension _Lugares on _WorldMapScreenState {
             if (l.texto.isNotEmpty) l.texto,
             if (l.cita.isNotEmpty) l.cita,
           ].join('\n\n')
-        : 'Completa «${z >= 0 ? map.zones[z].name : 'el viaje'}» para '
-              'descubrir lo que pasó en ${l.nombre}.';
+        : Interfaz.f(
+            'adventure.lugares.completa_para_descubrir_lo_que_paso',
+            'Completa «{1}» para descubrir lo que pasó en {2}.',
+            [
+              z >= 0
+                  ? map.zones[z].name
+                  : Interfaz.t('adventure.lugares.el_viaje', 'el viaje'),
+              l.nombre,
+            ],
+          );
     unawaited(
       showGameDialog(
         context,

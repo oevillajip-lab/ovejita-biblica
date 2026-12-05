@@ -29,8 +29,15 @@ class MemoriaScreen extends StatelessWidget {
       claveAyuda: 'juego:memoria',
       title: Interfaz.t('memoria.memoria_screen.memoria', 'Memoria'),
       description: age.isKid
-          ? 'Da vuelta las cartas y encuentra las parejas de dibujos iguales.'
-          : 'Encuentra todas las parejas que puedas antes de que se acabe el tiempo: $count parejas en $seconds segundos.',
+          ? Interfaz.t(
+              'memoria.memoria_screen.da_vuelta_las_cartas_y_encuentra',
+              'Da vuelta las cartas y encuentra las parejas de dibujos iguales.',
+            )
+          : Interfaz.f(
+              'memoria.memoria_screen.encuentra_todas_las_parejas_que_puedas',
+              'Encuentra todas las parejas que puedas antes de que se acabe el tiempo: {1} parejas en {2} segundos.',
+              [count, seconds],
+            ),
       builder: (context, onFinish) =>
           MemoriaGame(pairs: count, seconds: seconds, onFinish: onFinish),
     );

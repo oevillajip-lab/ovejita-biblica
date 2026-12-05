@@ -56,8 +56,11 @@ class LecturaRebanoGrilla extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Más verde = más leído por tus $miembros ovejas. '
-          '★ = ya lo propusiste.',
+          Interfaz.f(
+            'reto.lectura_rebano.mas_verde_mas_leido_por_tus',
+            'Más verde = más leído por tus {1} ovejas. ★ = ya lo propusiste.',
+            [miembros],
+          ),
           style: e.suave,
         ),
         const SizedBox(height: 8),
@@ -93,9 +96,11 @@ class _Celda extends StatelessWidget {
       (c.leido / 100).clamp(0, 1) * 0.75,
     )!;
     return Tooltip(
-      message:
-          'Capítulo ${c.capitulo}: ${c.leido}% leído, '
-          '${c.terminaron} lo terminaron',
+      message: Interfaz.f(
+        'reto.lectura_rebano.capitulo_leido_lo_terminaron',
+        'Capítulo {1}: {2}% leído, {3} lo terminaron',
+        [c.capitulo, c.leido, c.terminaron],
+      ),
       child: BotonServidor(
         id: 'reto.lectura_rebano.toque_toque',
         child: InkWell(

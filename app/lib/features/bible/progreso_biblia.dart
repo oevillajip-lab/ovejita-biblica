@@ -166,7 +166,11 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Biblia leída: ${(pct * 100).toStringAsFixed(pct < 0.1 ? 1 : 0)} %',
+                      Interfaz.f(
+                        'bible.progreso_biblia.biblia_leida',
+                        'Biblia leída: {1} %',
+                        [(pct * 100).toStringAsFixed(pct < 0.1 ? 1 : 0)],
+                      ),
                       style: e.nombre,
                     ),
                     const SizedBox(height: 4),
@@ -181,7 +185,11 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$leidos de $total capítulos · toca para ver el detalle',
+                      Interfaz.f(
+                        'bible.progreso_biblia.de_capitulos_toca_para_ver_el',
+                        '{1} de {2} capítulos · toca para ver el detalle',
+                        [leidos, total],
+                      ),
                       style: e.suave,
                     ),
                   ],
@@ -199,8 +207,14 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
                 ),
                 subtitle: Text(
                   d['publica'] == true
-                      ? 'Público: lo ve quien entra a tu perfil.'
-                      : 'Privado: solo tú (y tu rebaño durante un reto).',
+                      ? Interfaz.t(
+                          'bible.progreso_biblia.publico_lo_ve_quien_entra_a',
+                          'Público: lo ve quien entra a tu perfil.',
+                        )
+                      : Interfaz.t(
+                          'bible.progreso_biblia.privado_solo_tu_y_tu_rebano',
+                          'Privado: solo tú (y tu rebaño durante un reto).',
+                        ),
                 ),
                 value: d['publica'] == true,
                 onChanged: _cambiar,

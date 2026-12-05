@@ -1,10 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/interfaz/interfaz.dart';
+
 /// Un compañero en el reto de lectura.
 class ParticipanteReto {
   ParticipanteReto(Map<String, dynamic> j)
     : pid = '${j['pid']}',
-      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('reto.reto_datos.jugador', 'Jugador'),
       leidos = (j['leidos'] as num?)?.toInt() ?? 0,
       aciertos = (j['aciertos'] as num?)?.toInt() ?? 0,
       esYo = j['es_yo'] == true,
@@ -109,7 +113,9 @@ class SemillasRebano {
   final Map<String, dynamic> titulo;
   final List<Map<String, dynamic>> miembros;
 
-  String get tituloNombre => (titulo['nombre'] as String?) ?? 'Sembradores';
+  String get tituloNombre =>
+      (titulo['nombre'] as String?) ??
+      Interfaz.t('reto.reto_datos.sembradores', 'Sembradores');
   String get tituloColor => (titulo['color'] as String?) ?? 'gris';
   String? get tituloIcono => titulo['icono'] as String?;
 }
@@ -165,7 +171,9 @@ class RetoRepositorio {
 String faltaPara(DateTime hora) {
   final m = hora.difference(DateTime.now()).inMinutes;
   if (m <= 0) return 'ya';
-  if (m < 60) return 'en $m min';
-  if (m < 48 * 60) return 'en ${(m / 60).ceil()} h';
-  return 'en ${(m / 1440).ceil()} d';
+  if (m < 60) return Interfaz.f('reto.reto_datos.en_min', 'en {1} min', [m]);
+  if (m < 48 * 60) {
+    return Interfaz.f('reto.reto_datos.en_h', 'en {1} h', [(m / 60).ceil()]);
+  }
+  return Interfaz.f('reto.reto_datos.en_d', 'en {1} d', [(m / 1440).ceil()]);
 }

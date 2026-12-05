@@ -68,11 +68,11 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
               'auth.email_auth_screen.ese_correo_ya_tiene_cuenta',
               'Ese correo ya tiene cuenta',
             ),
-            message:
-                'Ya hay una cuenta con ${_email.text.trim()} (quizás entraste '
-                'con Google). ¿Quieres unirla y crearle una contraseña? Es la '
-                'misma cuenta, con tu misma ovejita y tu avance, y podrás '
-                'entrar con Google o con correo y contraseña.',
+            message: Interfaz.f(
+              'auth.email_auth_screen.ya_hay_una_cuenta_con_quizas',
+              'Ya hay una cuenta con {1} (quizás entraste con Google). ¿Quieres unirla y crearle una contraseña? Es la misma cuenta, con tu misma ovejita y tu avance, y podrás entrar con Google o con correo y contraseña.',
+              [_email.text.trim()],
+            ),
             confirmLabel: Interfaz.t(
               'auth.email_auth_screen.unir_y_crear_contrasena',
               'Unir y crear contraseña',
@@ -115,8 +115,10 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
     final email = _email.text.trim();
     if (!email.contains('@')) {
       setState(
-        () => _message =
-            'Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".',
+        () => _message = Interfaz.t(
+          'auth.email_auth_screen.escribe_tu_correo_arriba_y_vuelve',
+          'Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".',
+        ),
       );
       return;
     }
@@ -149,7 +151,15 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
               padding: const EdgeInsets.all(24),
               children: [
                 GameTopBar(
-                  title: _isSignUp ? 'Crear cuenta' : 'Iniciar sesión',
+                  title: _isSignUp
+                      ? Interfaz.t(
+                          'auth.email_auth_screen.crear_cuenta',
+                          'Crear cuenta',
+                        )
+                      : Interfaz.t(
+                          'auth.email_auth_screen.iniciar_sesion',
+                          'Iniciar sesión',
+                        ),
                   showHome: false,
                 ),
                 const SizedBox(height: 16),
@@ -157,10 +167,18 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
-                  decoration: _decoration('Correo electrónico'),
+                  decoration: _decoration(
+                    Interfaz.t(
+                      'auth.email_auth_screen.correo_electronico',
+                      'Correo electrónico',
+                    ),
+                  ),
                   validator: (v) =>
                       (v == null || !v.contains('@') || !v.contains('.'))
-                      ? 'Escribe un correo válido'
+                      ? Interfaz.t(
+                          'auth.email_auth_screen.escribe_un_correo_valido',
+                          'Escribe un correo válido',
+                        )
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -175,29 +193,48 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                         ? AutofillHints.newPassword
                         : AutofillHints.password,
                   ],
-                  decoration: _decoration('Contraseña').copyWith(
-                    helperText: _isSignUp ? 'Al menos 8 caracteres' : null,
-                    suffixIcon: BotonServidor(
-                      id: 'auth.email_auth_screen.visibility_outlined',
-                      child: IconButton(
-                        icon: Icon(
-                          _hidePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                  decoration:
+                      _decoration(
+                        Interfaz.t(
+                          'auth.email_auth_screen.contrasena',
+                          'Contraseña',
                         ),
-                        onPressed: () =>
-                            setState(() => _hidePassword = !_hidePassword),
+                      ).copyWith(
+                        helperText: _isSignUp
+                            ? Interfaz.t(
+                                'auth.email_auth_screen.al_menos_8_caracteres',
+                                'Al menos 8 caracteres',
+                              )
+                            : null,
+                        suffixIcon: BotonServidor(
+                          id: 'auth.email_auth_screen.visibility_outlined',
+                          child: IconButton(
+                            icon: Icon(
+                              _hidePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () =>
+                                setState(() => _hidePassword = !_hidePassword),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
                   validator: (v) => (v == null || v.length < 8)
-                      ? 'Usa al menos 8 caracteres'
+                      ? Interfaz.t(
+                          'auth.email_auth_screen.usa_al_menos_8_caracteres',
+                          'Usa al menos 8 caracteres',
+                        )
                       : null,
                 ),
                 const SizedBox(height: 24),
                 AppButton(
                   id: 'auth.email_auth_screen.boton',
-                  label: _isSignUp ? 'Crear cuenta' : 'Entrar',
+                  label: _isSignUp
+                      ? Interfaz.t(
+                          'auth.email_auth_screen.crear_cuenta_2',
+                          'Crear cuenta',
+                        )
+                      : Interfaz.t('auth.email_auth_screen.entrar', 'Entrar'),
                   color: PlayfulColors.green,
                   busy: _busy,
                   onPressed: _submit,

@@ -13,6 +13,7 @@ import '../mascot/mascot_avatar.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/sound/voz.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
 /// aparecen con un saltito y hablan con un globito. La ovejita la va
@@ -406,7 +407,15 @@ class _BotonNarrar extends StatelessWidget {
     builder: (context, narrando, _) => BotonServidor(
       id: 'story.story_player.volume_up_rounded',
       child: IconButton(
-        tooltip: narrando ? 'Silenciar la narración' : 'Narrar la historia',
+        tooltip: narrando
+            ? Interfaz.t(
+                'story.story_player.silenciar_la_narracion',
+                'Silenciar la narración',
+              )
+            : Interfaz.t(
+                'story.story_player.narrar_la_historia',
+                'Narrar la historia',
+              ),
         onPressed: () => unawaited(Voz.instancia.cambiarNarrar(!narrando)),
         icon: Icon(
           narrando ? Icons.volume_up_rounded : Icons.volume_off_rounded,

@@ -56,7 +56,10 @@ class _StopMarker extends StatelessWidget {
       height: size,
       child: Semantics(
         button: true,
-        label: 'Parada $number: ${stop.title}',
+        label: Interfaz.f('adventure.paradas.parada', 'Parada {1}: {2}', [
+          number,
+          stop.title,
+        ]),
         child: BotonServidor(
           id: 'adventure.paradas.toque_toque',
           child: GestureDetector(
@@ -110,7 +113,11 @@ class _MarcaSecreta extends StatelessWidget {
     ),
     child: Semantics(
       button: true,
-      label: 'Misión secreta: ${mision.titulo}',
+      label: Interfaz.f(
+        'adventure.paradas.mision_secreta',
+        'Misión secreta: {1}',
+        [mision.titulo],
+      ),
       child: BotonServidor(
         id: 'adventure.paradas.toque_toque_2',
         child: GestureDetector(

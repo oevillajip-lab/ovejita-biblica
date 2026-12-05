@@ -8,6 +8,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Pregunta con dibujos: "¿Dónde está Noé?" y tres personajes para tocar.
 /// Devuelve true si acertó.
@@ -69,7 +70,11 @@ class _PictureQuestionPageState extends State<PictureQuestionPage> {
                       border: Border.all(color: widget.color, width: 4),
                     ),
                     child: Text(
-                      '¿Dónde está ${_answer.nombre}?',
+                      Interfaz.f(
+                        'roulette.picture_question.donde_esta',
+                        '¿Dónde está {1}?',
+                        [_answer.nombre],
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 26,

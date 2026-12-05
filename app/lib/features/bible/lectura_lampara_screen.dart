@@ -199,7 +199,16 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
           'bible.lectura_lampara_screen.leiste_el_reto_del_dia',
           '¡Leíste el reto del día!',
         ),
-        message: semillas > 0 ? 'Ganaste $semillas semillas para tu rebaño.' : 'Ya hiciste el reto de hoy o no estás en un rebaño: mañana hay otro.',
+        message: semillas > 0
+            ? Interfaz.f(
+                'bible.lectura_lampara_screen.ganaste_semillas_para_tu_rebano',
+                'Ganaste {1} semillas para tu rebaño.',
+                [semillas],
+              )
+            : Interfaz.t(
+                'bible.lectura_lampara_screen.ya_hiciste_el_reto_de_hoy',
+                'Ya hiciste el reto de hoy o no estás en un rebaño: mañana hay otro.',
+              ),
         confirmLabel: Interfaz.t(
           'bible.lectura_lampara_screen.genial',
           '¡Genial!',
@@ -209,22 +218,47 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
       return;
     }
     if (semillas > 0) {
-      showGameToast(context, '+$semillas semillas para tu rebaño');
+      showGameToast(
+        context,
+        Interfaz.f(
+          'bible.lectura_lampara_screen.semillas_para_tu_rebano',
+          '+{1} semillas para tu rebaño',
+          [semillas],
+        ),
+      );
     }
     await showGameDialog(
       context,
       title: switch (premio) {
-        PremioLectura.lampara => '¡Ganaste una Lámpara!',
-        PremioLectura.pendiente => '¡Leíste $_titulo!',
-        PremioLectura.ninguno => '¡Leíste $_titulo!',
+        PremioLectura.lampara => Interfaz.t(
+          'bible.lectura_lampara_screen.ganaste_una_lampara',
+          '¡Ganaste una Lámpara!',
+        ),
+        PremioLectura.pendiente => Interfaz.f(
+          'bible.lectura_lampara_screen.leiste',
+          '¡Leíste {1}!',
+          [_titulo],
+        ),
+        PremioLectura.ninguno => Interfaz.f(
+          'bible.lectura_lampara_screen.leiste_2',
+          '¡Leíste {1}!',
+          [_titulo],
+        ),
       },
       message: switch (premio) {
-        PremioLectura.lampara => '$_titulo quedó marcado en tu Biblia.',
-        PremioLectura.pendiente =>
+        PremioLectura.lampara => Interfaz.f(
+          'bible.lectura_lampara_screen.quedo_marcado_en_tu_biblia',
+          '{1} quedó marcado en tu Biblia.',
+          [_titulo],
+        ),
+        PremioLectura.pendiente => Interfaz.t(
+          'bible.lectura_lampara_screen.tu_lampara_llega_cuando_vuelvas_a',
           'Tu Lámpara llega cuando vuelvas a tener conexión.',
-        PremioLectura.ninguno =>
-          'Quedó marcado en tu Biblia. Por hoy ya ganaste todas las '
-              'Lámparas por leer.',
+        ),
+        PremioLectura.ninguno => Interfaz.t(
+          'bible.lectura_lampara_screen.quedo_marcado_en_tu_biblia_por',
+          'Quedó marcado en tu Biblia. Por hoy ya ganaste todas las Lámparas por leer.',
+        ),
       },
       picture: LamparaIcon(size: 90, lit: premio != PremioLectura.ninguno),
       confirmLabel: Interfaz.t(
@@ -309,8 +343,10 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 18),
                                   child: Text(
-                                    '¡Ya leíste toda la Biblia! Este es uno para '
-                                    'repasar.',
+                                    Interfaz.t(
+                                      'bible.lectura_lampara_screen.ya_leiste_toda_la_biblia_este',
+                                      '¡Ya leíste toda la Biblia! Este es uno para repasar.',
+                                    ),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.textSecondary,
@@ -363,7 +399,13 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   child: AppButton(
                     id: 'bible.lectura_lampara_screen.boton',
-                    label: _faltan > 0 ? 'Lee… faltan $_faltan s' : 'OK',
+                    label: _faltan > 0
+                        ? Interfaz.f(
+                            'bible.lectura_lampara_screen.lee_faltan_s',
+                            'Lee… faltan {1} s',
+                            [_faltan],
+                          )
+                        : 'OK',
                     color: PlayfulColors.green,
                     busy: _enviando,
                     icon: const LamparaIcon(size: 26),

@@ -51,7 +51,14 @@ class _Codigo extends StatelessWidget {
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: '#$codigo'));
                 if (context.mounted) {
-                  showGameToast(context, 'Código copiado: #$codigo');
+                  showGameToast(
+                    context,
+                    Interfaz.f(
+                      'desafio.perfil_piezas.codigo_copiado',
+                      'Código copiado: #{1}',
+                      [codigo],
+                    ),
+                  );
                 }
               },
             ),

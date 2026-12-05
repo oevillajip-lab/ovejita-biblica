@@ -1,15 +1,25 @@
 import '../../core/profile/age_group.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Las dos ligas del modo desafío, que nunca se mezclan: hasta 11 años y
 /// desde 12. Cada una lleva sus propias perlas (lo ganado en una no cuenta
 /// en la otra). El emblema es contenido: se cambia el archivo sin compilar.
 enum GrupoLiga {
-  corderitos('Liga de Corderitos', 'assets/ligas/corderitos.png'),
-  valientes('Liga de Valientes', 'assets/ligas/valientes.png');
+  corderitos('assets/ligas/corderitos.png'),
+  valientes('assets/ligas/valientes.png');
 
-  const GrupoLiga(this.nombre, this.emblema);
+  const GrupoLiga(this.emblema);
 
-  final String nombre;
+  String get nombre => switch (this) {
+    corderitos => Interfaz.t(
+      'desafio.liga.liga_de_corderitos',
+      'Liga de Corderitos',
+    ),
+    valientes => Interfaz.t(
+      'desafio.liga.liga_de_valientes',
+      'Liga de Valientes',
+    ),
+  };
 
   /// Imagen del emblema (en contenido/recursos/assets/ligas/).
   final String emblema;
@@ -64,14 +74,14 @@ class Liga {
     }
   }
 
-  static List<String> ligas = const [
-    'Pastorcito',
-    'Peregrino',
-    'Guardián',
-    'Sabio',
-    'Profeta',
-    'Rey',
-    'Diamante',
+  static List<String> ligas = [
+    Interfaz.t('desafio.liga.pastorcito', 'Pastorcito'),
+    Interfaz.t('desafio.liga.peregrino', 'Peregrino'),
+    Interfaz.t('desafio.liga.guardian', 'Guardián'),
+    Interfaz.t('desafio.liga.sabio', 'Sabio'),
+    Interfaz.t('desafio.liga.profeta', 'Profeta'),
+    Interfaz.t('desafio.liga.rey', 'Rey'),
+    Interfaz.t('desafio.liga.diamante', 'Diamante'),
   ];
 
   /// Nombre de cada liga en el archivo de su insignia.
@@ -84,7 +94,11 @@ class Liga {
     'rey',
   ];
 
-  static List<String> divisiones = const ['Bronce', 'Plata', 'Oro'];
+  static List<String> divisiones = [
+    Interfaz.t('desafio.liga.bronce', 'Bronce'),
+    Interfaz.t('desafio.liga.plata', 'Plata'),
+    Interfaz.t('desafio.liga.oro', 'Oro'),
+  ];
   static const _metales = ['bronce', 'plata', 'oro'];
   static const _romanos = ['I', 'II', 'III'];
 

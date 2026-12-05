@@ -8,6 +8,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_image.dart';
 import 'magic_title.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Portada del juego: escena animada, el logo de Ovi entra con un salto, abajo
 /// se escribe "aventura bíblica" como por arte de magia y aparece JUGAR.
@@ -95,7 +96,10 @@ class _CoverScreenState extends State<CoverScreen>
                         ),
                       ),
                       MagicTitle(
-                        text: 'aventura bíblica',
+                        text: Interfaz.t(
+                          'cover.cover_screen.aventura_biblica',
+                          'aventura bíblica',
+                        ),
                         progress: textIn,
                         sparkle: seconds,
                         fontSize: math.min(42, box.maxWidth * 0.105),
@@ -161,7 +165,10 @@ class _Logo extends StatelessWidget {
                 ],
               ),
             ),
-          GameImage('assets/branding/logo.png', semanticLabel: 'Ovi'),
+          GameImage(
+            'assets/branding/logo.png',
+            semanticLabel: Interfaz.t('cover.cover_screen.ovi', 'Ovi'),
+          ),
         ],
       ),
     );

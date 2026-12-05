@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errores/errores.dart';
 import '../../../core/resources/recursos.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Marca de estudio en la Biblia: un versículo (o el capítulo entero, con
 /// [versiculo] = 0) con color, favorito y nota.
@@ -130,34 +131,34 @@ class ColorMarcador {
       Color(int.parse(v.replaceFirst('#', ''), radix: 16) | 0xFF000000);
 
   /// Mientras el contenido no se descargó (primera vez sin conexión).
-  static const _porDefecto = [
+  static final _porDefecto = [
     ColorMarcador(
       id: 'amarillo',
-      nombre: 'Amarillo',
+      nombre: Interfaz.t('estudio.marca.amarillo', 'Amarillo'),
       fondo: Color(0xFFFFF1A8),
       punto: Color(0xFFF4C531),
     ),
     ColorMarcador(
       id: 'verde',
-      nombre: 'Verde',
+      nombre: Interfaz.t('estudio.marca.verde', 'Verde'),
       fondo: Color(0xFFD5F2CF),
       punto: Color(0xFF5BAE52),
     ),
     ColorMarcador(
       id: 'celeste',
-      nombre: 'Celeste',
+      nombre: Interfaz.t('estudio.marca.celeste', 'Celeste'),
       fondo: Color(0xFFD3EBFB),
       punto: Color(0xFF4A9FDB),
     ),
     ColorMarcador(
       id: 'rosa',
-      nombre: 'Rosa',
+      nombre: Interfaz.t('estudio.marca.rosa', 'Rosa'),
       fondo: Color(0xFFFADCE6),
       punto: Color(0xFFE2709A),
     ),
     ColorMarcador(
       id: 'lila',
-      nombre: 'Lila',
+      nombre: Interfaz.t('estudio.marca.lila', 'Lila'),
       fondo: Color(0xFFE6DCF7),
       punto: Color(0xFF9572D1),
     ),

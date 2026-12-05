@@ -37,7 +37,10 @@ class PerlaCuenta extends StatelessWidget {
       SizedBox(
         width: size,
         height: size,
-        child: const GameImage(perlaImagen, semanticLabel: 'Perlas'),
+        child: GameImage(
+          perlaImagen,
+          semanticLabel: Interfaz.t('desafio.perla.perlas', 'Perlas'),
+        ),
       ),
       SizedBox(width: size * 0.25),
       // Números grandes se abrevian («20 mil») y, si igual no entra, se
@@ -225,9 +228,11 @@ class _PerlaGanadaState extends State<_PerlaGanada>
                             fontSize: 30,
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Cuídala: las perlas son escasas y solo se ganan '
-                            'en desafíos.',
+                          Text(
+                            Interfaz.t(
+                              'desafio.perla.cuidala_las_perlas_son_escasas_y',
+                              'Cuídala: las perlas son escasas y solo se ganan en desafíos.',
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 17,

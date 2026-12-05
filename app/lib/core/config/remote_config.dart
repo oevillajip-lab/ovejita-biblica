@@ -93,7 +93,7 @@ class RemoteConfig {
   bool isFeatureOn(String key) => features[key] ?? false;
 
   /// Valores usados si no hay conexión o el servidor no responde.
-  static const defaults = RemoteConfig(
+  static final defaults = RemoteConfig(
     mainCharacterId: 'ovejita',
     economy: EconomyNames.defaults,
     features: {'story_map': true, 'daily_challenge': true, 'videos': false},

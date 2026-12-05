@@ -99,7 +99,13 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              GameTopBar(title: 'Desafiar · ${widget.juego.nombre}'),
+              GameTopBar(
+                title: Interfaz.f(
+                  'desafio.elegir_amigo_screen.desafiar',
+                  'Desafiar · {1}',
+                  [widget.juego.nombre],
+                ),
+              ),
               Expanded(
                 child: FutureBuilder<(List<AmigoDesafio>, int)>(
                   future: _datos,
@@ -121,8 +127,14 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                       children: [
                         SceneText(
                           playful
-                              ? '¡ELIGE A QUIÉN DESAFIAR!'
-                              : 'Elige a quién desafiar',
+                              ? Interfaz.t(
+                                  'desafio.elegir_amigo_screen.elige_a_quien_desafiar',
+                                  '¡ELIGE A QUIÉN DESAFIAR!',
+                                )
+                              : Interfaz.t(
+                                  'desafio.elegir_amigo_screen.elige_a_quien_desafiar_2',
+                                  'Elige a quién desafiar',
+                                ),
                           fontSize: playful ? 22 : 18,
                           letterSpacing: playful ? 1.5 : 0.3,
                           textAlign: playful
@@ -200,10 +212,24 @@ class _FilaAmigo extends StatelessWidget {
     final String? estado = revancha
         ? null
         : switch (amigo.estado) {
-            'pendiente' => 'Tienen un desafío en curso',
-            'jugaron' => 'Ya jugaron hoy · ${_cuando(amigo.libreDesde)}',
-            'rechazo' => 'No aceptó tu desafío · ${_cuando(amigo.libreDesde)}',
-            'no_juega' => 'Todavía no juega a este juego',
+            'pendiente' => Interfaz.t(
+              'desafio.elegir_amigo_screen.tienen_un_desafio_en_curso',
+              'Tienen un desafío en curso',
+            ),
+            'jugaron' => Interfaz.f(
+              'desafio.elegir_amigo_screen.ya_jugaron_hoy',
+              'Ya jugaron hoy · {1}',
+              [_cuando(amigo.libreDesde)],
+            ),
+            'rechazo' => Interfaz.f(
+              'desafio.elegir_amigo_screen.no_acepto_tu_desafio',
+              'No aceptó tu desafío · {1}',
+              [_cuando(amigo.libreDesde)],
+            ),
+            'no_juega' => Interfaz.t(
+              'desafio.elegir_amigo_screen.todavia_no_juega_a_este_juego',
+              'Todavía no juega a este juego',
+            ),
             _ => null,
           };
     return Padding(

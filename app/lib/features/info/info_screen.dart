@@ -304,7 +304,9 @@ class InfoScreen extends StatelessWidget {
           child: FutureBuilder<String>(
             future: UpdateService.installedVersion(),
             builder: (context, snap) => Text(
-              'Versión ${snap.data ?? AppInfo.version}',
+              Interfaz.f('info.info_screen.version', 'Versión {1}', [
+                snap.data ?? AppInfo.version,
+              ]),
               style: e.suave.copyWith(color: TextoFondo.suave(context)),
             ),
           ),
@@ -369,16 +371,22 @@ String _correoDe(Map<String, dynamic>? info, String clave) {
 Future<void> escribirCorreo(
   BuildContext context, {
   String clave = 'correo_contacto',
-  String asunto = 'Ovi: aventura bíblica',
+  String? asunto,
   String cuerpo = '',
 }) async {
+  asunto ??= Interfaz.t(
+    'info.info_screen.ovi_aventura_biblica',
+    'Ovi: aventura bíblica',
+  );
   final info = await _cargarInfo();
   final correo = _correoDe(info, clave);
   final consulta = [
     'subject=${Uri.encodeComponent(asunto)}',
     if (cuerpo.isNotEmpty) 'body=${Uri.encodeComponent(cuerpo)}',
   ].join('&');
-  final uri = Uri.parse('mailto:$correo?$consulta');
+  final uri = Uri.parse(
+    Interfaz.f('info.info_screen.mailto', 'mailto:{1}?{2}', [correo, consulta]),
+  );
   var abrio = false;
   try {
     abrio = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -393,9 +401,17 @@ Future<void> escribirCorreo(
     showGameDialog(
       context,
       title: Interfaz.t('info.info_screen.escribenos', 'Escríbenos'),
-      message:
-          '${Interfaz.t('info.info_screen.no_encontramos_una_app_de_co', 'No encontramos una app de correo en este teléfono. Copiamos la ')}'
-          'dirección para que la pegues donde quieras: $correo',
+      message: Interfaz.f(
+        'info.info_screen.direccion_para_que_la_pegues_donde',
+        '{1}dirección para que la pegues donde quieras: {2}',
+        [
+          Interfaz.t(
+            'info.info_screen.no_encontramos_una_app_de_co',
+            'No encontramos una app de correo en este teléfono. Copiamos la ',
+          ),
+          correo,
+        ],
+      ),
     ),
   );
 }
@@ -445,10 +461,16 @@ Future<void> reportarProblema(BuildContext context) async {
   await escribirCorreo(
     context,
     clave: 'correo_problemas',
-    asunto: 'Problema en Ovi (versión $version)',
-    cuerpo:
-        'Versión del juego: $version\n\nCuéntanos qué pasó (si puedes, '
-        'adjunta una captura):\n\n',
+    asunto: Interfaz.f(
+      'info.info_screen.problema_en_ovi_version',
+      'Problema en Ovi (versión {1})',
+      [version],
+    ),
+    cuerpo: Interfaz.f(
+      'info.info_screen.version_del_juego_n_ncuentanos_que',
+      'Versión del juego: {1}\n\nCuéntanos qué pasó (si puedes, adjunta una captura):\n\n',
+      [version],
+    ),
   );
 }
 

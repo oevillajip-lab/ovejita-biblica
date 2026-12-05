@@ -96,9 +96,15 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                         Expanded(
                           child: Text(
                             open < StoryCatalog.all.length
-                                ? 'Descubriste $open de ${StoryCatalog.all.length}. '
-                                      '¡Avanza en la Aventura para descubrir más!'
-                                : '¡Descubriste todas las historias!',
+                                ? Interfaz.f(
+                                    'story.story_picker_screen.descubriste_de_avanza_en_la_aventura',
+                                    'Descubriste {1} de {2}. ¡Avanza en la Aventura para descubrir más!',
+                                    [open, StoryCatalog.all.length],
+                                  )
+                                : Interfaz.t(
+                                    'story.story_picker_screen.descubriste_todas_las_historias',
+                                    '¡Descubriste todas las historias!',
+                                  ),
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               color: Color(0xFF3E2723),

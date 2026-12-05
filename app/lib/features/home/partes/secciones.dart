@@ -26,7 +26,10 @@ extension _HomeSecciones on _HomeScreenState {
           compacto: true,
           clave: 'aventura',
           title: Interfaz.t('home.secciones.aventura', 'Aventura'),
-          subtitle: 'El mapa de la Biblia',
+          subtitle: Interfaz.t(
+            'home.secciones.el_mapa_de_la_biblia',
+            'El mapa de la Biblia',
+          ),
           icon: Icons.map_rounded,
           color: PlayfulColors.orange,
           onTap: () => _open(const WorldMapScreen()),
@@ -38,7 +41,10 @@ extension _HomeSecciones on _HomeScreenState {
           clave: 'girar',
           fraseClave: 'frase_chicos',
           title: Interfaz.t('home.secciones.a_girar', '¡A girar!'),
-          subtitle: 'Gira y encuentra',
+          subtitle: Interfaz.t(
+            'home.secciones.gira_y_encuentra',
+            'Gira y encuentra',
+          ),
           icon: Icons.casino_rounded,
           color: PlayfulColors.red,
           onTap: () => _open(const RouletteScreen(), conexion: true),
@@ -48,7 +54,10 @@ extension _HomeSecciones on _HomeScreenState {
           compacto: true,
           clave: 'girar',
           title: Interfaz.t('home.secciones.a_girar_2', '¡A girar!'),
-          subtitle: 'Gira y gana las 5',
+          subtitle: Interfaz.t(
+            'home.secciones.gira_y_gana_las_5',
+            'Gira y gana las 5',
+          ),
           icon: Icons.casino_rounded,
           color: PlayfulColors.red,
           onTap: () => _open(const RouletteScreen(), conexion: true),
@@ -57,7 +66,10 @@ extension _HomeSecciones on _HomeScreenState {
           compacto: true,
           clave: 'trivia',
           title: trivia.displayName,
-          subtitle: 'Rondas de preguntas',
+          subtitle: Interfaz.t(
+            'home.secciones.rondas_de_preguntas',
+            'Rondas de preguntas',
+          ),
           icon: Icons.quiz_rounded,
           color: PlayfulColors.blue,
           onTap: () => _abrirJuego(
@@ -122,21 +134,31 @@ extension _HomeSecciones on _HomeScreenState {
       Row(
         children: [
           if (!oculto.contains('espigas')) ...[
-            _Counter(
-              icon: const EspigaIcon(size: 24),
-              value: state.espigas,
-              label: names.food,
+            Pieza(
+              id: 'inicio.espigas',
+              child: _Counter(
+                icon: const EspigaIcon(size: 24),
+                value: state.espigas,
+                label: names.food,
+              ),
             ),
             const SizedBox(width: 8),
           ],
           if (!oculto.contains('talentos'))
-            _Counter(
-              icon: const TalentoIcon(size: 24),
-              value: state.talentos,
-              label: names.coins,
+            Pieza(
+              id: 'inicio.talentos',
+              child: _Counter(
+                icon: const TalentoIcon(size: 24),
+                value: state.talentos,
+                label: names.coins,
+              ),
             ),
           const Spacer(),
-          if (!oculto.contains('lamparas')) _LampCounter(state: state),
+          if (!oculto.contains('lamparas'))
+            Pieza(
+              id: 'inicio.lamparas',
+              child: _LampCounter(state: state),
+            ),
         ],
       ),
       const SizedBox(height: 8),
@@ -145,9 +167,12 @@ extension _HomeSecciones on _HomeScreenState {
       Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          for (final (i, b) in _arriba(state).indexed) ...[
+          for (final (i, (id, b)) in _arriba(state).indexed) ...[
             if (i > 0) const SizedBox(width: 8),
-            _Chico(child: b),
+            Pieza(
+              id: 'inicio.arriba.$id',
+              child: _Chico(child: b),
+            ),
           ],
         ],
       ),
@@ -155,29 +180,32 @@ extension _HomeSecciones on _HomeScreenState {
   }
 
   /// Los botones chiquitos de arriba según el diseño del servidor.
-  List<Widget> _arriba(AppState state) {
+  List<(String, Widget)> _arriba(AppState state) {
     final diseno = DisenoDatos.instancia.value;
+    Widget? uno(String id) {
+      if (diseno.botones[id]?.oculto == true) return null;
+      if (diseno.botones[id]?.accion != null && id != 'ayuda') {
+        return _chicoDe(id);
+      }
+      return switch (id) {
+        'ayuda' => const BotonAyuda(clave: 'inicio'),
+        'avisos' => CampanaBoton(
+          cuenta: _avisos,
+          onTap: () => _open(const AvisosScreen(), recursos: false),
+        ),
+        'ajustes' => _RoundButton(
+          icon: Icons.settings_outlined,
+          tooltip: Interfaz.t('home.secciones.ajustes', 'Ajustes'),
+          onTap: () => _open(SettingsScreen(state: state), recursos: false),
+        ),
+        _ => _chicoDe(id),
+      };
+    }
+
     return [
       for (final id in diseno.arriba)
-        if (diseno.botones[id]?.oculto != true)
-          if (diseno.botones[id]?.accion == null || id == 'ayuda')
-            ?switch (id) {
-              'ayuda' => const BotonAyuda(clave: 'inicio'),
-              'avisos' => CampanaBoton(
-                cuenta: _avisos,
-                onTap: () => _open(const AvisosScreen(), recursos: false),
-              ),
-              'ajustes' => _RoundButton(
-                icon: Icons.settings_outlined,
-                tooltip: Interfaz.t('home.secciones.ajustes', 'Ajustes'),
-                onTap: () =>
-                    _open(SettingsScreen(state: state), recursos: false),
-              ),
-              _ => _chicoDe(id),
-            }
-          else
-            _chicoDe(id),
-    ].nonNulls.toList();
+        if (uno(id) case final w?) (id, w),
+    ];
   }
 
   /// Un destino cualquiera como botón redondo chiquito.
@@ -234,15 +262,18 @@ extension _HomeSecciones on _HomeScreenState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (i, (_, d)) in _destinos(ids).indexed) ...[
+            for (final (i, (id, d)) in _destinos(ids).indexed) ...[
               if (i > 0) const SizedBox(height: 14),
-              _SideButton(
-                icon: d.icono,
-                imagen: d.imagen,
-                label: d.titulo,
-                color: d.color,
-                globo: d.globo,
-                onTap: d.accion,
+              Pieza(
+                id: 'inicio.boton.$id',
+                child: _SideButton(
+                  icon: d.icono,
+                  imagen: d.imagen,
+                  label: d.titulo,
+                  color: d.color,
+                  globo: d.globo,
+                  onTap: d.accion,
+                ),
               ),
             ],
           ],
@@ -263,20 +294,26 @@ extension _HomeSecciones on _HomeScreenState {
                 children: [
                   // Con su estante de fondo y lo que tenga al lado. Dormida:
                   // se despierta sorprendida; despierta: se pone contenta.
-                  OvejitaEscena(
-                    characterId: mascot.characterId,
-                    mood: _mood ?? _restingMood(mascot),
-                    accessories: mascot.equippedAccessories,
-                    size: tamano,
-                    editable: true,
-                    onTapOvejita: () => _dormida
-                        ? _despertar()
-                        : _setMoodFor(
-                            MascotMood.happy,
-                            const Duration(seconds: 2),
-                          ),
+                  Pieza(
+                    id: 'inicio.ovejita',
+                    child: OvejitaEscena(
+                      characterId: mascot.characterId,
+                      mood: _mood ?? _restingMood(mascot),
+                      accessories: mascot.equippedAccessories,
+                      size: tamano,
+                      editable: true,
+                      onTapOvejita: () => _dormida
+                          ? _despertar()
+                          : _setMoodFor(
+                              MascotMood.happy,
+                              const Duration(seconds: 2),
+                            ),
+                    ),
                   ),
-                  _NameTag(name: mascot.name, playful: playful),
+                  Pieza(
+                    id: 'inicio.nombre',
+                    child: _NameTag(name: mascot.name, playful: playful),
+                  ),
                 ],
               ),
             ),
@@ -291,7 +328,9 @@ extension _HomeSecciones on _HomeScreenState {
   List<Widget> _modosDeJuego(AppState state, List<Widget> modos, bool playful) {
     return [
       SceneText(
-        playful ? 'MODOS DE JUEGO' : 'Modos de juego',
+        playful
+            ? Interfaz.t('home.secciones.modos_de_juego', 'MODOS DE JUEGO')
+            : Interfaz.t('home.secciones.modos_de_juego_2', 'Modos de juego'),
         fontSize: playful ? 28 : 18,
         letterSpacing: playful ? 1.5 : 0.3,
         textAlign: playful ? TextAlign.center : TextAlign.start,
@@ -299,10 +338,13 @@ extension _HomeSecciones on _HomeScreenState {
       const SizedBox(height: 12),
       // La liga, bien grande: todos los niños y mayores compiten
       // (de 3 a 6 años, solo con minijuegos).
-      _LigaBanner(
-        grupo: GrupoLiga.de(state.ageGroup),
-        // La liga tiene su propio lugar: mi rango, la escalera y el ranking.
-        onTap: () => _open(const LigaScreen(), recursos: false),
+      Pieza(
+        id: 'inicio.liga',
+        child: _LigaBanner(
+          grupo: GrupoLiga.de(state.ageGroup),
+          // La liga tiene su propio lugar: mi rango, la escalera y el ranking.
+          onTap: () => _open(const LigaScreen(), recursos: false),
+        ),
       ),
       const SizedBox(height: 12),
       // Aventura, ¡A girar! y Trivia, uno al lado del otro; las frases de
@@ -331,7 +373,10 @@ extension _HomeSecciones on _HomeScreenState {
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: modos.length >= 3 ? 0.92 : 1.3,
-                      child: modo,
+                      child: Pieza(
+                        id: 'inicio.modo.${modo is _ModeTile ? modo.clave : i}',
+                        child: modo,
+                      ),
                     ),
                   ),
                 ],
@@ -407,8 +452,11 @@ extension _HomeSecciones on _HomeScreenState {
   /// Cartel de un juego apagado desde el servidor (null si se juega).
   String? _etiquetaApagado(RemoteGameEntry? r) {
     if (r == null || r.disponible) return null;
-    if (r.proximamente) return 'Próximamente';
-    return r.aviso ?? 'No disponible';
+    if (r.proximamente) {
+      return Interfaz.t('home.secciones.proximamente', 'Próximamente');
+    }
+    return r.aviso ??
+        Interfaz.t('home.secciones.no_disponible', 'No disponible');
   }
 
   /// Abre el juego, o explica por qué no se puede (texto del servidor). Si
@@ -427,14 +475,22 @@ extension _HomeSecciones on _HomeScreenState {
     if (r == null || r.disponible) return abrir();
     await showGameDialog(
       context,
-      title: r.proximamente ? '¡Muy pronto!' : 'No disponible',
+      title: r.proximamente
+          ? Interfaz.t('home.secciones.muy_pronto', '¡Muy pronto!')
+          : Interfaz.t('home.secciones.no_disponible_2', 'No disponible'),
       message:
           r.aviso ??
           MensajesServidor.de(
             r.proximamente ? 'juego_proximamente' : 'juego_no_disponible',
             r.proximamente
-                ? 'Este juego llega pronto. ¡Atento a las novedades!'
-                : 'Este juego no está disponible por ahora. ¡Vuelve pronto!',
+                ? Interfaz.t(
+                    'home.secciones.este_juego_llega_pronto_atento_a',
+                    'Este juego llega pronto. ¡Atento a las novedades!',
+                  )
+                : Interfaz.t(
+                    'home.secciones.este_juego_no_esta_disponible_por',
+                    'Este juego no está disponible por ahora. ¡Vuelve pronto!',
+                  ),
           ),
     );
   }
@@ -446,17 +502,27 @@ extension _HomeSecciones on _HomeScreenState {
     if (d.partidas < d.partidasMin) {
       await showGameDialog(
         context,
-        title: '$nombre tiene candado',
-        message:
-            'Juega ${d.partidasMin - d.partidas} partidas más y después lo '
-            'desbloqueas con ${d.precio} $talentos.',
+        title: Interfaz.f('home.secciones.tiene_candado', '{1} tiene candado', [
+          nombre,
+        ]),
+        message: Interfaz.f(
+          'home.secciones.juega_partidas_mas_y_despues_lo',
+          'Juega {1} partidas más y después lo desbloqueas con {2} {3}.',
+          [d.partidasMin - d.partidas, d.precio, talentos],
+        ),
       );
       return;
     }
     final si = await showGameDialog(
       context,
-      title: '¿Desbloquear $nombre?',
-      message: 'Cuesta ${d.precio} $talentos. Una vez desbloqueado, es tuyo.',
+      title: Interfaz.f('home.secciones.desbloquear_2', '¿Desbloquear {1}?', [
+        nombre,
+      ]),
+      message: Interfaz.f(
+        'home.secciones.cuesta_una_vez_desbloqueado_es_tuyo',
+        'Cuesta {1} {2}. Una vez desbloqueado, es tuyo.',
+        [d.precio, talentos],
+      ),
       confirmLabel: Interfaz.t('home.secciones.desbloquear', 'Desbloquear'),
       cancelLabel: Interfaz.t('home.secciones.ahora_no', 'Ahora no'),
     );
@@ -473,7 +539,12 @@ extension _HomeSecciones on _HomeScreenState {
     if (r['ok'] == true) {
       widget.state.applyTotals(r);
       _redibujar(() {});
-      showGameToast(context, '¡$nombre desbloqueado!');
+      showGameToast(
+        context,
+        Interfaz.f('home.secciones.desbloqueado', '¡{1} desbloqueado!', [
+          nombre,
+        ]),
+      );
       return;
     }
     await showGameDialog(
@@ -485,8 +556,15 @@ extension _HomeSecciones on _HomeScreenState {
       message: MensajesServidor.de(
         r['reason'] as String?,
         r['reason'] == 'no_talentos'
-            ? 'Te faltan $talentos. Gánalos en paradas, misiones y minijuegos.'
-            : 'Intenta de nuevo en un rato.',
+            ? Interfaz.f(
+                'home.secciones.te_faltan_ganalos_en_paradas_misiones',
+                'Te faltan {1}. Gánalos en paradas, misiones y minijuegos.',
+                [talentos],
+              )
+            : Interfaz.t(
+                'home.secciones.intenta_de_nuevo_en_un_rato',
+                'Intenta de nuevo en un rato.',
+              ),
       ),
     );
   }

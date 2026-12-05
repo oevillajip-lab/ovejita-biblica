@@ -101,13 +101,29 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
   /// Por qué terminó así, en una línea: «Se decidió por: menos piedras».
   static String _motivo(Desafio d) {
     final decidio = d.marcadorFinal?.decidio;
-    if (decidio == null) return 'Empataron en todo.';
+    if (decidio == null) {
+      return Interfaz.t(
+        'desafio.resultado_screen.empataron_en_todo',
+        'Empataron en todo.',
+      );
+    }
     if (decidio == 'valida') {
       return d.resultado == 'gane'
-          ? 'La marca de ${d.otroNombre} no valió.'
-          : 'Tu marca no valió.';
+          ? Interfaz.f(
+              'desafio.resultado_screen.la_marca_de_no_valio',
+              'La marca de {1} no valió.',
+              [d.otroNombre],
+            )
+          : Interfaz.t(
+              'desafio.resultado_screen.tu_marca_no_valio',
+              'Tu marca no valió.',
+            );
     }
-    return 'Se decidió por: ${motivoDe(decidio, d.juego)}';
+    return Interfaz.f(
+      'desafio.resultado_screen.se_decidio_por',
+      'Se decidió por: {1}',
+      [motivoDe(decidio, d.juego)],
+    );
   }
 
   /// «: le quedan 5 h para jugar» según cuándo vence (no siempre 24 h).
@@ -116,8 +132,16 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     final m = vence.difference(DateTime.now()).inMinutes;
     if (m <= 0) return '';
     return m < 60
-        ? ': le quedan ${m.clamp(1, 59)} min para jugar'
-        : ': le quedan ${(m / 60).floor()} h para jugar';
+        ? Interfaz.f(
+            'desafio.resultado_screen.le_quedan_min_para_jugar',
+            ': le quedan {1} min para jugar',
+            [m.clamp(1, 59)],
+          )
+        : Interfaz.f(
+            'desafio.resultado_screen.le_quedan_h_para_jugar',
+            ': le quedan {1} h para jugar',
+            [(m / 60).floor()],
+          );
   }
 
   /// Con la perla de esta partida subió de división.
@@ -133,44 +157,88 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     final (String titulo, String detalle, MascotMood cara) = !d.terminado
         ? switch (d.estado) {
             'rechazado' => (
-              d.soyRetador ? 'No aceptó' : 'Rechazado',
               d.soyRetador
-                  ? '${d.otroNombre} no aceptó tu desafío.'
-                  : 'Rechazaste el desafío de ${d.otroNombre}.',
+                  ? Interfaz.t(
+                      'desafio.resultado_screen.no_acepto',
+                      'No aceptó',
+                    )
+                  : Interfaz.t(
+                      'desafio.resultado_screen.rechazado',
+                      'Rechazado',
+                    ),
+              d.soyRetador
+                  ? Interfaz.f(
+                      'desafio.resultado_screen.no_acepto_tu_desafio',
+                      '{1} no aceptó tu desafío.',
+                      [d.otroNombre],
+                    )
+                  : Interfaz.f(
+                      'desafio.resultado_screen.rechazaste_el_desafio_de',
+                      'Rechazaste el desafío de {1}.',
+                      [d.otroNombre],
+                    ),
               MascotMood.idle,
             ),
             'vencido' || 'anulado' => (
-              'No se jugó',
+              Interfaz.t('desafio.resultado_screen.no_se_jugo', 'No se jugó'),
               d.soyRetador
-                  ? '${d.otroNombre} no jugó a tiempo.'
-                  : 'No jugaste a tiempo este desafío.',
+                  ? Interfaz.f(
+                      'desafio.resultado_screen.no_jugo_a_tiempo',
+                      '{1} no jugó a tiempo.',
+                      [d.otroNombre],
+                    )
+                  : Interfaz.t(
+                      'desafio.resultado_screen.no_jugaste_a_tiempo_este_desafio',
+                      'No jugaste a tiempo este desafío.',
+                    ),
               MascotMood.idle,
             ),
             _ => (
-              '¡Listo!',
-              '${_mayuscula(d.miResumen)}. Ahora le toca a ${d.otroNombre}'
-                  '${_falta(d.vence)}.',
+              Interfaz.t('desafio.resultado_screen.listo', '¡Listo!'),
+              Interfaz.f(
+                'desafio.resultado_screen.ahora_le_toca_a',
+                '{1}. Ahora le toca a {2}{3}.',
+                [_mayuscula(d.miResumen), d.otroNombre, _falta(d.vence)],
+              ),
               MascotMood.happy,
             ),
           }
         : switch ((d.resultado, d.abandono)) {
             (_, 'yo') => (
-              'Abandonaste',
-              'Saliste en medio de la partida y ganó ${d.otroNombre}.',
+              Interfaz.t('desafio.resultado_screen.abandonaste', 'Abandonaste'),
+              Interfaz.f(
+                'desafio.resultado_screen.saliste_en_medio_de_la_partida',
+                'Saliste en medio de la partida y ganó {1}.',
+                [d.otroNombre],
+              ),
               MascotMood.sad,
             ),
             (_, 'otro') => (
-              '¡Ganaste!',
-              '${d.otroNombre} abandonó la partida.',
+              Interfaz.t('desafio.resultado_screen.ganaste', '¡Ganaste!'),
+              Interfaz.f(
+                'desafio.resultado_screen.abandono_la_partida',
+                '{1} abandonó la partida.',
+                [d.otroNombre],
+              ),
               MascotMood.celebrating,
             ),
-            ('gane', _) => ('¡Ganaste!', _motivo(d), MascotMood.celebrating),
+            ('gane', _) => (
+              Interfaz.t('desafio.resultado_screen.ganaste_2', '¡Ganaste!'),
+              _motivo(d),
+              MascotMood.celebrating,
+            ),
             ('perdi', _) => (
-              'Ganó ${d.otroNombre}',
+              Interfaz.f('desafio.resultado_screen.gano', 'Ganó {1}', [
+                d.otroNombre,
+              ]),
               _motivo(d),
               MascotMood.sad,
             ),
-            _ => ('¡Empate!', _motivo(d), MascotMood.happy),
+            _ => (
+              Interfaz.t('desafio.resultado_screen.empate', '¡Empate!'),
+              _motivo(d),
+              MascotMood.happy,
+            ),
           };
     final premio = d.premio;
     return Scaffold(
@@ -179,7 +247,13 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              GameTopBar(title: 'Desafío · ${d.juego.nombre}'),
+              GameTopBar(
+                title: Interfaz.f(
+                  'desafio.resultado_screen.desafio',
+                  'Desafío · {1}',
+                  [d.juego.nombre],
+                ),
+              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),

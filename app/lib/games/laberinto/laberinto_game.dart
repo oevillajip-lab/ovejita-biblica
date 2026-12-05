@@ -178,7 +178,10 @@ class _LaberintoGameState extends State<LaberintoGame>
   void _start() {
     setState(() {
       _intro = false;
-      _banner = '¡Busca la salida! El camino se cierra detrás de ti.';
+      _banner = Interfaz.t(
+        'laberinto.laberinto_game.busca_la_salida_el_camino_se',
+        '¡Busca la salida! El camino se cierra detrás de ti.',
+      );
       _bannerT = 1.6;
     });
     _ticker.start();
@@ -266,7 +269,10 @@ class _LaberintoGameState extends State<LaberintoGame>
       _hearts--;
       _hurt = 1.5;
       _closeD = (_dist[here] ?? 0) - 5.0;
-      _banner = '¡Apúrate! El camino se cierra.';
+      _banner = Interfaz.t(
+        'laberinto.laberinto_game.apurate_el_camino_se_cierra',
+        '¡Apúrate! El camino se cierra.',
+      );
       _bannerT = 1.2;
       if (_hearts <= 0) return _end(false);
     }
@@ -277,7 +283,12 @@ class _LaberintoGameState extends State<LaberintoGame>
     if (_over) return;
     _over = true;
     _ticker.stop();
-    _banner = won ? '¡Saliste del laberinto!' : '¡Casi sales!';
+    _banner = won
+        ? Interfaz.t(
+            'laberinto.laberinto_game.saliste_del_laberinto',
+            '¡Saliste del laberinto!',
+          )
+        : Interfaz.t('laberinto.laberinto_game.casi_sales', '¡Casi sales!');
     _bannerT = 3;
     setState(() {});
     final stars = won ? (_hearts == 3 ? 3 : 2) : 0;
@@ -312,11 +323,14 @@ class _LaberintoGameState extends State<LaberintoGame>
           'laberinto.laberinto_game.la_salida_de_egipto',
           'La salida de Egipto',
         ),
-        reference: 'Éxodo 13:17-22; 14',
-        story:
-            'Dios sacó a su pueblo de Egipto y lo guiaba de día con una nube y '
-            'de noche con fuego. ¡Guía a tu ovejita por el laberinto hasta la '
-            'salida! Cuidado con el carro del faraón.',
+        reference: Interfaz.t(
+          'laberinto.laberinto_game.exodo_13_17_22_14',
+          'Éxodo 13:17-22; 14',
+        ),
+        story: Interfaz.t(
+          'laberinto.laberinto_game.dios_saco_a_su_pueblo_de',
+          'Dios sacó a su pueblo de Egipto y lo guiaba de día con una nube y de noche con fuego. ¡Guía a tu ovejita por el laberinto hasta la salida! Cuidado con el carro del faraón.',
+        ),
         level: widget.startLevel,
         art: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -324,16 +338,34 @@ class _LaberintoGameState extends State<LaberintoGame>
             MascotAvatar(characterId: c, mood: MascotMood.thinking, size: 120),
           ],
         ),
-        tips: const [
+        tips: [
           (
             Icons.gamepad_rounded,
-            'Mantén apretada una flecha para caminar; suéltala para parar.',
+            Interfaz.t(
+              'laberinto.laberinto_game.manten_apretada_una_flecha_para_caminar',
+              'Mantén apretada una flecha para caminar; suéltala para parar.',
+            ),
           ),
-          (Icons.door_front_door_rounded, 'Llega a la salida con luz.'),
-          (Icons.local_drink_rounded, 'Junta jarras y espigas en el camino.'),
+          (
+            Icons.door_front_door_rounded,
+            Interfaz.t(
+              'laberinto.laberinto_game.llega_a_la_salida_con_luz',
+              'Llega a la salida con luz.',
+            ),
+          ),
+          (
+            Icons.local_drink_rounded,
+            Interfaz.t(
+              'laberinto.laberinto_game.junta_jarras_y_espigas_en_el',
+              'Junta jarras y espigas en el camino.',
+            ),
+          ),
           (
             Icons.warning_amber_rounded,
-            'Desde el nivel 2 te persigue un carro.',
+            Interfaz.t(
+              'laberinto.laberinto_game.desde_el_nivel_2_te_persigue',
+              'Desde el nivel 2 te persigue un carro.',
+            ),
           ),
         ],
         onStart: _start,

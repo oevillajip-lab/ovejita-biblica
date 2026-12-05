@@ -234,4 +234,24 @@ void main() {
     expect(d.arriba, ['ayuda']);
     expect(d.barraEstilo.imagenes, {'amigos': 'assets/barra/amigos.png'});
   });
+
+  test('franja de bloques fina, ¡A jugar! al mismo nivel y latidos', () {
+    final e = DisenoDatos.desdeJson({
+      'barra_estilo': {
+        'bloque_alto': 38,
+        'bloque_filas': 9,
+        'levantar_jugar': 0,
+        'fuerza_jugar': 0.12,
+        'fuerza_todos': 5,
+      },
+    }).barraEstilo;
+    expect(e.bloqueAlto, 38);
+    expect(e.bloqueFilas, 3);
+    expect(e.levantarJugar, 0);
+    expect(e.fuerzaJugar, 0.12);
+    expect(e.fuerzaTodos, 0.2);
+    final nada = DisenoDatos.desdeJson(const {}).barraEstilo;
+    expect(nada.bloqueAlto, isNull);
+    expect(nada.levantarJugar, 0.3);
+  });
 }

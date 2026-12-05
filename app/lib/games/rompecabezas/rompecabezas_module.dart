@@ -4,6 +4,7 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../core/modules/game_module.dart';
 import '../../core/profile/age_group.dart';
 import 'rompecabezas_screen.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Rompecabezas con las ilustraciones de las zonas del mapa.
 class RompecabezasModule extends GameModule {
@@ -13,7 +14,10 @@ class RompecabezasModule extends GameModule {
   String get id => 'rompecabezas';
 
   @override
-  String get displayName => 'Rompecabezas';
+  String get displayName => Interfaz.t(
+    'rompecabezas.rompecabezas_module.rompecabezas',
+    'Rompecabezas',
+  );
 
   @override
   String get iconAsset => 'icono-rompecabezas.svg';

@@ -7,9 +7,21 @@ extension _JugadoresVistas on _PlayersScreenState {
     padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
     child: Row(
       children: [
-        Expanded(child: _tabButton(0, 'Amigos', friends)),
+        Expanded(
+          child: _tabButton(
+            0,
+            Interfaz.t('players.vistas.amigos', 'Amigos'),
+            friends,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _tabButton(1, 'Jugadores', others)),
+        Expanded(
+          child: _tabButton(
+            1,
+            Interfaz.t('players.vistas.jugadores', 'Jugadores'),
+            others,
+          ),
+        ),
       ],
     ),
   );
@@ -79,7 +91,12 @@ extension _JugadoresVistas on _PlayersScreenState {
           // Lo primero: quién me pidió amistad, con Aceptar / Rechazar a la
           // vista (al tocar la notificación se llega directo acá).
           if (requests.isNotEmpty) ...[
-            _title('Solicitudes de amistad'),
+            _title(
+              Interfaz.t(
+                'players.vistas.solicitudes_de_amistad',
+                'Solicitudes de amistad',
+              ),
+            ),
             for (final p in requests) _row(p),
           ],
           // Mensajes de amigos (con el numerito de los nuevos).
@@ -93,7 +110,10 @@ extension _JugadoresVistas on _PlayersScreenState {
                   child: Text(
                     _sinLeer > 0
                         ? '$_sinLeer ${_sinLeer == 1 ? 'mensaje nuevo' : 'mensajes nuevos'}'
-                        : 'Mensajes de tus amigos',
+                        : Interfaz.t(
+                            'players.vistas.mensajes_de_tus_amigos',
+                            'Mensajes de tus amigos',
+                          ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -108,19 +128,30 @@ extension _JugadoresVistas on _PlayersScreenState {
           ),
           // Lo que mandé y sigue esperando respuesta (se puede cancelar).
           if (_orden.any((p) => p.friend == 'sent')) ...[
-            _title('Solicitudes enviadas'),
+            _title(
+              Interfaz.t(
+                'players.vistas.solicitudes_enviadas',
+                'Solicitudes enviadas',
+              ),
+            ),
             for (final p in _orden.where((p) => p.friend == 'sent')) _row(p),
           ],
           // Los desafíos van en su propia pestaña (Desafíos), no aquí.
           _title(
-            friends.isEmpty ? 'Mis amigos' : 'Mis amigos (${friends.length})',
+            friends.isEmpty
+                ? Interfaz.t('players.vistas.mis_amigos', 'Mis amigos')
+                : Interfaz.f(
+                    'players.vistas.mis_amigos_2',
+                    'Mis amigos ({1})',
+                    [friends.length],
+                  ),
           ),
           if (friends.isEmpty)
             _hint(
-              'Todavía no tienes amigos. En la pestaña «Jugadores» toca '
-              '«Agregar» para enviar una solicitud, o búscalos por su código '
-              'de jugador. A tus amigos puedes desafiarlos en Trivia y en '
-              '¡A girar!.',
+              Interfaz.t(
+                'players.vistas.todavia_no_tienes_amigos_en_la',
+                'Todavía no tienes amigos. En la pestaña «Jugadores» toca «Agregar» para enviar una solicitud, o búscalos por su código de jugador. A tus amigos puedes desafiarlos en Trivia y en ¡A girar!.',
+              ),
             ),
           for (final p in friends) _row(p),
         ],
@@ -137,11 +168,19 @@ extension _JugadoresVistas on _PlayersScreenState {
           if (guardada) _offlineNotice(),
           if (!guardada) _buscador(),
           if (_encontrados case final encontrados?) ...[
-            _title('Resultados para «$_buscado»'),
+            _title(
+              Interfaz.f(
+                'players.vistas.resultados_para',
+                'Resultados para «{1}»',
+                [_buscado],
+              ),
+            ),
             if (encontrados.isEmpty)
               _hint(
-                'No encontramos a nadie con ese código o nombre en tu grupo '
-                'de edad.',
+                Interfaz.t(
+                  'players.vistas.no_encontramos_a_nadie_con_ese',
+                  'No encontramos a nadie con ese código o nombre en tu grupo de edad.',
+                ),
               ),
             for (final p in encontrados) _row(p),
             const SizedBox(height: 4),
@@ -157,11 +196,19 @@ extension _JugadoresVistas on _PlayersScreenState {
             ),
           ] else ...[
             _title(
-              'Todos los jugadores · $today '
-              '${today == 1 ? 'activo' : 'activos'} hoy',
+              Interfaz.f(
+                'players.vistas.todos_los_jugadores_hoy',
+                'Todos los jugadores · {1} {2} hoy',
+                [today, today == 1 ? 'activo' : 'activos'],
+              ),
             ),
             if (others.isEmpty)
-              _hint('Por ahora no hay otros jugadores para agregar.'),
+              _hint(
+                Interfaz.t(
+                  'players.vistas.por_ahora_no_hay_otros_jugadores',
+                  'Por ahora no hay otros jugadores para agregar.',
+                ),
+              ),
             for (final p in others) _row(p),
           ],
         ],
@@ -395,7 +442,9 @@ extension _JugadoresVistas on _PlayersScreenState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    p.me ? '${p.name} (tú)' : p.name,
+                    p.me
+                        ? Interfaz.f('players.vistas.tu', '{1} (tú)', [p.name])
+                        : p.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -405,7 +454,11 @@ extension _JugadoresVistas on _PlayersScreenState {
                     ),
                   ),
                   Text(
-                    'Nivel ${p.level} · ${p.stops} paradas',
+                    Interfaz.f(
+                      'players.vistas.nivel_paradas',
+                      'Nivel {1} · {2} paradas',
+                      [p.level, p.stops],
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -456,7 +509,9 @@ extension _JugadoresVistas on _PlayersScreenState {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            p.online ? 'En línea' : 'Desconectado',
+            p.online
+                ? Interfaz.t('players.vistas.en_linea', 'En línea')
+                : Interfaz.t('players.vistas.desconectado', 'Desconectado'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -488,7 +543,9 @@ extension _JugadoresVistas on _PlayersScreenState {
   /// «en 5 h» o «en 30 min» hasta [hora].
   String _falta(DateTime hora) {
     final m = hora.difference(DateTime.now()).inMinutes;
-    return m < 60 ? 'en ${m.clamp(1, 59)} min' : 'en ${(m / 60).ceil()} h';
+    return m < 60
+        ? Interfaz.f('players.vistas.en_min', 'en {1} min', [m.clamp(1, 59)])
+        : Interfaz.f('players.vistas.en_h', 'en {1} h', [(m / 60).ceil()]);
   }
 
   /// Desafiar: apagado mientras hay un desafío abierto con ese amigo o si

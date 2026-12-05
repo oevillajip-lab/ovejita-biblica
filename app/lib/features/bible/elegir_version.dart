@@ -54,9 +54,11 @@ Future<BibleRepository?> elegirVersion(
           'bible.elegir_version.falta_descargarla',
           'Falta descargarla',
         ),
-        message:
-            '${elegida.name} se descarga una sola vez con internet. Conéctate '
-            'y vuelve a elegirla; después se lee sin conexión.',
+        message: Interfaz.f(
+          'bible.elegir_version.se_descarga_una_sola_vez_con',
+          '{1} se descarga una sola vez con internet. Conéctate y vuelve a elegirla; después se lee sin conexión.',
+          [elegida.name],
+        ),
       );
     }
     return null;
@@ -97,8 +99,10 @@ class _Lista extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
               child: Text(
-                'Todas son libres. Tus marcas, notas y capítulos leídos '
-                'valen para cualquiera.',
+                Interfaz.t(
+                  'bible.elegir_version.todas_son_libres_tus_marcas_notas',
+                  'Todas son libres. Tus marcas, notas y capítulos leídos valen para cualquiera.',
+                ),
                 style: e.suave,
               ),
             ),
@@ -191,7 +195,11 @@ class _Fila extends StatelessWidget {
                       ),
                       Text(
                         elegida
-                            ? '${version.license} · la que estás leyendo'
+                            ? Interfaz.f(
+                                'bible.elegir_version.la_que_estas_leyendo',
+                                '{1} · la que estás leyendo',
+                                [version.license],
+                              )
                             : version.license,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

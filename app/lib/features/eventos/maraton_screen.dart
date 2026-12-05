@@ -51,11 +51,21 @@ class _MaratonScreenState extends State<MaratonScreen> {
 
   String get _falta {
     final f = widget.evento.hasta.difference(DateTime.now());
-    if (f.isNegative) return 'Terminó';
-    if (f.inHours >= 1) {
-      return 'Termina en ${f.inHours} h ${f.inMinutes % 60} min';
+    if (f.isNegative) {
+      return Interfaz.t('eventos.maraton_screen.termino', 'Terminó');
     }
-    return 'Termina en ${f.inMinutes.clamp(1, 59)} min';
+    if (f.inHours >= 1) {
+      return Interfaz.f(
+        'eventos.maraton_screen.termina_en_h_min',
+        'Termina en {1} h {2} min',
+        [f.inHours, f.inMinutes % 60],
+      );
+    }
+    return Interfaz.f(
+      'eventos.maraton_screen.termina_en_min',
+      'Termina en {1} min',
+      [f.inMinutes.clamp(1, 59)],
+    );
   }
 
   @override
@@ -118,9 +128,20 @@ class _MaratonScreenState extends State<MaratonScreen> {
                                 const SizedBox(height: 6),
                                 TextoUnaLinea(
                                   yo == null
-                                      ? 'Todavía no sumaste puntos: ¡juega!'
-                                      : 'Vas en el puesto ${yo['puesto']} con '
-                                            '${numeroCorto((yo['puntos'] as num).toInt())} puntos',
+                                      ? Interfaz.t(
+                                          'eventos.maraton_screen.todavia_no_sumaste_puntos_juega',
+                                          'Todavía no sumaste puntos: ¡juega!',
+                                        )
+                                      : Interfaz.f(
+                                          'eventos.maraton_screen.vas_en_el_puesto_con_puntos',
+                                          'Vas en el puesto {1} con {2} puntos',
+                                          [
+                                            yo['puesto'],
+                                            numeroCorto(
+                                              (yo['puntos'] as num).toInt(),
+                                            ),
+                                          ],
+                                        ),
                                   estilo: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
@@ -190,11 +211,23 @@ class _MaratonScreenState extends State<MaratonScreen> {
 
   static String _premioTexto(Map<String, dynamic> p) {
     final partes = [
-      if ((p['talentos'] as num?) != null) '${p['talentos']} talentos',
-      if ((p['espigas'] as num?) != null) '${p['espigas']} espigas',
-      if ((p['lamparas'] as num?) != null) '${p['lamparas']} lamparitas',
+      if ((p['talentos'] as num?) != null)
+        Interfaz.f('eventos.maraton_screen.talentos', '{1} talentos', [
+          p['talentos'],
+        ]),
+      if ((p['espigas'] as num?) != null)
+        Interfaz.f('eventos.maraton_screen.espigas', '{1} espigas', [
+          p['espigas'],
+        ]),
+      if ((p['lamparas'] as num?) != null)
+        Interfaz.f('eventos.maraton_screen.lamparitas', '{1} lamparitas', [
+          p['lamparas'],
+        ]),
     ];
-    return 'Puesto ${p['puesto']}: ${partes.join(', ')}';
+    return Interfaz.f('eventos.maraton_screen.puesto', 'Puesto {1}: {2}', [
+      p['puesto'],
+      partes.join(', '),
+    ]);
   }
 }
 

@@ -87,7 +87,13 @@ extension _HondaPartida on _HondaGameState {
   void _start() {
     _redibujar(() {
       _intro = false;
-      _banner = _boss ? '¡Goliat furioso! Nivel $_stage' : 'Nivel $_stage';
+      _banner = _boss
+          ? Interfaz.f(
+              'honda.partida.goliat_furioso_nivel',
+              '¡Goliat furioso! Nivel {1}',
+              [_stage],
+            )
+          : Interfaz.f('honda.partida.nivel', 'Nivel {1}', [_stage]);
       _bannerT = 1.4;
     });
     _ticker.start();
@@ -122,8 +128,16 @@ extension _HondaPartida on _HondaGameState {
     _stage++;
     _buildLevel();
     _banner = _boss
-        ? '¡Goliat furioso! Nivel $_stage'
-        : '¡Goliat cayó! Nivel $_stage';
+        ? Interfaz.f(
+            'honda.partida.goliat_furioso_nivel_2',
+            '¡Goliat furioso! Nivel {1}',
+            [_stage],
+          )
+        : Interfaz.f(
+            'honda.partida.goliat_cayo_nivel',
+            '¡Goliat cayó! Nivel {1}',
+            [_stage],
+          );
     _bannerT = 2;
   }
 
@@ -133,7 +147,11 @@ extension _HondaPartida on _HondaGameState {
     _ticker.stop();
     final desafio = widget.onDesafio;
     if (desafio != null) {
-      _banner = '¡Tiempo! $_puntos puntos';
+      _banner = Interfaz.f(
+        'honda.partida.tiempo_puntos',
+        '¡Tiempo! {1} puntos',
+        [_puntos],
+      );
       _bannerT = 3;
       _redibujar(() {});
       final marca = MarcaDesafio(
@@ -149,8 +167,15 @@ extension _HondaPartida on _HondaGameState {
     }
     final stars = _hearts <= 0 ? math.min(2, _wins) : 3;
     _banner = _hearts <= 0
-        ? '¡Casi! Venciste a Goliat $_wins ${_wins == 1 ? 'vez' : 'veces'}'
-        : '¡Venciste a Goliat como David!';
+        ? Interfaz.f(
+            'honda.partida.casi_venciste_a_goliat',
+            '¡Casi! Venciste a Goliat {1} {2}',
+            [_wins, _wins == 1 ? 'vez' : 'veces'],
+          )
+        : Interfaz.t(
+            'honda.partida.venciste_a_goliat_como_david',
+            '¡Venciste a Goliat como David!',
+          );
     _bannerT = 3;
     _redibujar(() {});
     final reached = _hearts > 0 ? _stage + 1 : _stage;

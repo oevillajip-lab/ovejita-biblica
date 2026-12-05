@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/resources/recursos.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Una pestaña del álbum (orden y nombre vienen de album.json).
 class PestanaAlbum {
@@ -70,7 +71,10 @@ class AlbumDatos {
     columnas: ((a['columnas'] as num?)?.toInt() ?? 2).clamp(1, 4),
     avisoDescubrir:
         a['aviso_descubrir'] as String? ??
-        '¡Descubriste nuevos personajes de la Biblia!',
+        Interfaz.t(
+          'album.album_datos.descubriste_nuevos_personajes_de_la_biblia',
+          '¡Descubriste nuevos personajes de la Biblia!',
+        ),
     pestanas: [
       for (final p in a['pestanas'] as List)
         PestanaAlbum((p as Map)['tipo'] as String, p['nombre'] as String),

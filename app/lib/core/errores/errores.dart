@@ -8,6 +8,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../interfaz/interfaz.dart';
+
 /// Registro de errores de la app.
 ///
 /// Todo error que no sea "sin conexión" se anota acá y se manda al servidor
@@ -118,7 +120,11 @@ class Errores {
 
   static String _mensaje(Object e) {
     final texto = e is PostgrestException
-        ? 'PostgrestException(${e.code}): ${e.message}'
+        ? Interfaz.f(
+            'errores.errores.postgrestexception',
+            'PostgrestException({1}): {2}',
+            [e.code, e.message],
+          )
         : '${e.runtimeType}: $e';
     return texto.length > 500 ? texto.substring(0, 500) : texto;
   }

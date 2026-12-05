@@ -103,8 +103,16 @@ class _Between extends StatelessWidget {
                   ),
                   child: Text(
                     lastStars >= 2
-                        ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
-                        : 'Vamos a la prueba ${done + 1} de $total.',
+                        ? Interfaz.f(
+                            'stop_games.pantallas.muy_bien_vamos_a_la_prueba',
+                            '¡Muy bien! Vamos a la prueba {1} de {2}.',
+                            [done + 1, total],
+                          )
+                        : Interfaz.f(
+                            'stop_games.pantallas.vamos_a_la_prueba_de',
+                            'Vamos a la prueba {1} de {2}.',
+                            [done + 1, total],
+                          ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
@@ -226,14 +234,20 @@ class _Intro extends StatelessWidget {
           const SizedBox(height: 8),
           Center(
             child: GamePill(
-              text: '$tests pruebas  ·  usa 1',
+              text: Interfaz.f(
+                'stop_games.pantallas.pruebas_usa_1',
+                '{1} pruebas  ·  usa 1',
+                [tests],
+              ),
               trailing: const LamparaIcon(size: 22),
             ),
           ),
           const SizedBox(height: 8),
           AppButton(
             id: 'stop_games.pantallas.boton',
-            label: busy ? 'Encendiendo…' : '¡Jugar!',
+            label: busy
+                ? 'Encendiendo…'
+                : Interfaz.t('stop_games.pantallas.jugar', '¡Jugar!'),
             color: PlayfulColors.green,
             icon: const Icon(Icons.play_arrow_rounded),
             onPressed: busy ? null : onPlay,
@@ -340,12 +354,24 @@ class _Result extends StatelessWidget {
                     children: [
                       Text(
                         stars == 0
-                            ? '¡Casi! Necesitas al menos una estrella.'
+                            ? Interfaz.t(
+                                'stop_games.pantallas.casi_necesitas_al_menos_una_estrella',
+                                '¡Casi! Necesitas al menos una estrella.',
+                              )
                             : reward!['first_time'] == true
                             ? (isFinal
-                                  ? '¡Zona completada!'
-                                  : '¡Parada completada!')
-                            : '¡Bien jugado!',
+                                  ? Interfaz.t(
+                                      'stop_games.pantallas.zona_completada',
+                                      '¡Zona completada!',
+                                    )
+                                  : Interfaz.t(
+                                      'stop_games.pantallas.parada_completada',
+                                      '¡Parada completada!',
+                                    ))
+                            : Interfaz.t(
+                                'stop_games.pantallas.bien_jugado',
+                                '¡Bien jugado!',
+                              ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 22,
@@ -392,7 +418,15 @@ class _Result extends StatelessWidget {
           const SizedBox(height: 10),
           AppButton(
             id: 'stop_games.pantallas.boton_2',
-            label: stars == 0 ? 'Intentar de nuevo' : 'Jugar otra vez',
+            label: stars == 0
+                ? Interfaz.t(
+                    'stop_games.pantallas.intentar_de_nuevo',
+                    'Intentar de nuevo',
+                  )
+                : Interfaz.t(
+                    'stop_games.pantallas.jugar_otra_vez',
+                    'Jugar otra vez',
+                  ),
             compact: true,
             color: PlayfulColors.blue,
             onPressed: saving ? null : onAgain,

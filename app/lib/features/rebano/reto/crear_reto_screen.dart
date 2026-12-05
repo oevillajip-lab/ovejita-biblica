@@ -139,7 +139,10 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
       ),
       message: MensajesServidor.de(
         r['reason'] as String?,
-        'Revisa tu conexión e intenta de nuevo.',
+        Interfaz.t(
+          'reto.crear_reto_screen.revisa_tu_conexion_e_intenta_de',
+          'Revisa tu conexión e intenta de nuevo.',
+        ),
       ),
     );
   }
@@ -244,8 +247,16 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                   ),
                                   Text(
                                     caps.length > _maximo
-                                        ? 'Máximo $_maximo capítulos por reto.'
-                                        : '${caps.length} capítulos',
+                                        ? Interfaz.f(
+                                            'reto.crear_reto_screen.maximo_capitulos_por_reto',
+                                            'Máximo {1} capítulos por reto.',
+                                            [_maximo],
+                                          )
+                                        : Interfaz.f(
+                                            'reto.crear_reto_screen.capitulos_2',
+                                            '{1} capítulos',
+                                            [caps.length],
+                                          ),
                                     style: e.suave,
                                   ),
                                   if (_lectura.isNotEmpty) ...[
@@ -307,8 +318,10 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Al terminar los días se abre el examen '
-                                    'final con preguntas de ese libro.',
+                                    Interfaz.t(
+                                      'reto.crear_reto_screen.al_terminar_los_dias_se_abre',
+                                      'Al terminar los días se abre el examen final con preguntas de ese libro.',
+                                    ),
                                     style: e.suave,
                                   ),
                                 ],

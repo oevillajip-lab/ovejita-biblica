@@ -120,7 +120,7 @@ class _Muestra extends StatelessWidget {
     return Semantics(
       button: true,
       selected: elegido,
-      label: 'Tema ${tema.nombre}',
+      label: Interfaz.f('temas.temas_screen.tema', 'Tema {1}', [tema.nombre]),
       child: BotonServidor(
         id: 'temas.temas_screen.toque_toque',
         child: GestureDetector(

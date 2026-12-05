@@ -83,7 +83,9 @@ class _GirandoState extends State<_Girando>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Premio ${widget.texto}',
+    label: Interfaz.f('servidor.etiqueta_evento.premio', 'Premio {1}', [
+      widget.texto,
+    ]),
     child: SizedBox(
       width: widget.tamano,
       height: widget.tamano,

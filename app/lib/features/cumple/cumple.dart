@@ -18,6 +18,7 @@ import '../bible/bible_repository.dart';
 import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Si hoy es el cumpleaños del jugador, muestra el festejo una vez por año
 /// (con el regalo, si el servidor se lo dio). Se llama al entrar al inicio.
@@ -119,13 +120,29 @@ class _CumpleScreenState extends State<CumpleScreen> {
       }
     }
     return _Saludo(
-      titulo: poner(j['titulo'] as String?, '¡Feliz cumpleaños, {nombre}!'),
+      titulo: poner(
+        j['titulo'] as String?,
+        Interfaz.t(
+          'cumple.cumple.feliz_cumpleanos_nombre',
+          '¡Feliz cumpleaños, {nombre}!',
+        ),
+      ),
       mensaje: poner(
         j['mensaje'] as String?,
-        'Hoy celebramos que Dios te regaló un año más de vida.',
+        Interfaz.t(
+          'cumple.cumple.hoy_celebramos_que_dios_te_regalo',
+          'Hoy celebramos que Dios te regaló un año más de vida.',
+        ),
       ),
-      boton: (j['boton'] as String?) ?? '¡Gracias!',
-      regaloTexto: (j['regalo'] as String?) ?? 'Tu ovejita te regala:',
+      boton:
+          (j['boton'] as String?) ??
+          Interfaz.t('cumple.cumple.gracias', '¡Gracias!'),
+      regaloTexto:
+          (j['regalo'] as String?) ??
+          Interfaz.t(
+            'cumple.cumple.tu_ovejita_te_regala',
+            'Tu ovejita te regala:',
+          ),
       versiculo: texto,
       referencia: referencia,
     );

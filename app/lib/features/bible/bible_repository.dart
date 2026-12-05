@@ -72,7 +72,7 @@ class VersionesBiblia {
   static VersionesBiblia? _cache;
 
   /// Solo la que viene en la app (antes de leer el contenido).
-  static const respaldo = VersionesBiblia([BibleTranslation.vbl], 'vbl');
+  static final respaldo = VersionesBiblia([BibleTranslation.vbl], 'vbl');
 
   static Future<VersionesBiblia> cargar({
     Future<String> Function()? leer,

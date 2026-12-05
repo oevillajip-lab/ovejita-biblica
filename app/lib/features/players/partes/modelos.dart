@@ -43,7 +43,9 @@ class _Player {
   /// está en línea ahora.
   _Player(Map<String, dynamic> j, {bool guardada = false})
     : pid = j['pid'] as String?,
-      name = (j['name'] as String?) ?? 'Jugador',
+      name =
+          (j['name'] as String?) ??
+          Interfaz.t('players.modelos.jugador', 'Jugador'),
       character = (j['character_id'] as String?) ?? 'ovejita',
       color = j['avatar_color'] as String?,
       level = (j['level'] as num?)?.toInt() ?? 1,

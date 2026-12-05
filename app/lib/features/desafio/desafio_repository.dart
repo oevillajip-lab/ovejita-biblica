@@ -5,59 +5,86 @@ export 'ranking_datos.dart';
 
 import '../../core/ui/numeros.dart';
 import '../../games/comun/game_kit.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Juegos que se pueden desafiar: preguntas (Trivia y ¡A girar!) y
 /// minijuegos, donde los dos juegan el mismo escenario.
 enum JuegoDesafio {
-  trivia('trivia', 'Trivia'),
-  girar('girar', '¡A girar!'),
-  laberinto('laberinto', 'El laberinto'),
-  memoria('memoria', 'Memoria'),
-  bloques('bloques', 'Bloques del templo'),
-  honda('honda', 'La honda de David'),
-  rebano('rebano', 'Junta tu rebaño');
+  trivia('trivia'),
+  girar('girar'),
+  laberinto('laberinto'),
+  memoria('memoria'),
+  bloques('bloques'),
+  honda('honda'),
+  rebano('rebano');
 
-  const JuegoDesafio(this.id, this.nombre);
+  const JuegoDesafio(this.id);
 
   final String id;
-  final String nombre;
+  String get nombre => switch (this) {
+    trivia => Interfaz.t('desafio.desafio_repository.trivia', 'Trivia'),
+    girar => Interfaz.t('desafio.desafio_repository.a_girar', '¡A girar!'),
+    laberinto => Interfaz.t(
+      'desafio.desafio_repository.el_laberinto',
+      'El laberinto',
+    ),
+    memoria => Interfaz.t('desafio.desafio_repository.memoria', 'Memoria'),
+    bloques => Interfaz.t(
+      'desafio.desafio_repository.bloques_del_templo',
+      'Bloques del templo',
+    ),
+    honda => Interfaz.t(
+      'desafio.desafio_repository.la_honda_de_david',
+      'La honda de David',
+    ),
+    rebano => Interfaz.t(
+      'desafio.desafio_repository.junta_tu_rebano',
+      'Junta tu rebaño',
+    ),
+  };
 
   bool get esMinijuego => this != trivia && this != girar;
 
   /// Nombre corto para las filas de la lista.
   String get corto => switch (this) {
-    trivia => 'Trivia',
-    girar => '¡A girar!',
-    laberinto => 'Laberinto',
-    memoria => 'Memoria',
-    bloques => 'Bloques',
-    honda => 'La honda',
-    rebano => 'Rebaño',
+    trivia => Interfaz.t('desafio.desafio_repository.trivia_2', 'Trivia'),
+    girar => Interfaz.t('desafio.desafio_repository.a_girar_2', '¡A girar!'),
+    laberinto => Interfaz.t(
+      'desafio.desafio_repository.laberinto',
+      'Laberinto',
+    ),
+    memoria => Interfaz.t('desafio.desafio_repository.memoria_2', 'Memoria'),
+    bloques => Interfaz.t('desafio.desafio_repository.bloques', 'Bloques'),
+    honda => Interfaz.t('desafio.desafio_repository.la_honda', 'La honda'),
+    rebano => Interfaz.t('desafio.desafio_repository.rebano', 'Rebaño'),
   };
 
   /// Cómo se gana y cómo se desempata, para explicarlo antes de desafiar.
   String get reglas => switch (this) {
-    trivia || girar =>
-      'Juegas tú primero, hasta tu primer error. Después le toca a tu rival '
-          'con las mismas preguntas. Gana el que acierta más; si empatan, el '
-          'que respondió más rápido.',
-    laberinto =>
-      'Los dos juegan el mismo laberinto. Gana el que sale más rápido; si '
-          'empatan, el que perdió menos corazones y después el que juntó más '
-          'espigas.',
-    memoria =>
-      'Las mismas cartas para los dos. Gana el que encuentra todas las '
-          'parejas más rápido; si empatan, el que usó menos intentos.',
-    bloques =>
-      'Las mismas piedras para los dos. Gana el que aguanta más tiempo; si '
-          'empatan, el que hizo más filas y después el que puso más piezas.',
-    honda =>
-      'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo '
-          'suma más. Si una roca te pega, pierdes puntos. Si empatan, gana el '
-          'que tiró menos piedras y después el que recibió menos golpes.',
-    rebano =>
-      'Un minuto con las mismas ovejas para los dos. Gana el que junta más '
-          'ovejas; si empatan, el que juntó la última antes.',
+    trivia || girar => Interfaz.t(
+      'desafio.desafio_repository.juegas_tu_primero_hasta_tu_primer',
+      'Juegas tú primero, hasta tu primer error. Después le toca a tu rival con las mismas preguntas. Gana el que acierta más; si empatan, el que respondió más rápido.',
+    ),
+    laberinto => Interfaz.t(
+      'desafio.desafio_repository.los_dos_juegan_el_mismo_laberinto',
+      'Los dos juegan el mismo laberinto. Gana el que sale más rápido; si empatan, el que perdió menos corazones y después el que juntó más espigas.',
+    ),
+    memoria => Interfaz.t(
+      'desafio.desafio_repository.las_mismas_cartas_para_los_dos',
+      'Las mismas cartas para los dos. Gana el que encuentra todas las parejas más rápido; si empatan, el que usó menos intentos.',
+    ),
+    bloques => Interfaz.t(
+      'desafio.desafio_repository.las_mismas_piedras_para_los_dos',
+      'Las mismas piedras para los dos. Gana el que aguanta más tiempo; si empatan, el que hizo más filas y después el que puso más piezas.',
+    ),
+    honda => Interfaz.t(
+      'desafio.desafio_repository.un_minuto_para_sumar_puntos_cada',
+      'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo suma más. Si una roca te pega, pierdes puntos. Si empatan, gana el que tiró menos piedras y después el que recibió menos golpes.',
+    ),
+    rebano => Interfaz.t(
+      'desafio.desafio_repository.un_minuto_con_las_mismas_ovejas',
+      'Un minuto con las mismas ovejas para los dos. Gana el que junta más ovejas; si empatan, el que juntó la última antes.',
+    ),
   };
 
   static JuegoDesafio desdeId(String? id) => JuegoDesafio.values.firstWhere(
@@ -84,11 +111,20 @@ class MarcaVista {
 
   /// «35,2 s», «1:05,3 · 12 líneas», «340 puntos» o «sin terminar».
   String texto(JuegoDesafio juego) {
-    if (juego == JuegoDesafio.honda) return '$puntos puntos';
+    if (juego == JuegoDesafio.honda) {
+      return Interfaz.f('desafio.desafio_repository.puntos', '{1} puntos', [
+        puntos,
+      ]);
+    }
     if (juego == JuegoDesafio.rebano) {
       return '$puntos ${puntos == 1 ? 'oveja' : 'ovejas'}';
     }
-    if (juego != JuegoDesafio.bloques && !completo) return 'sin terminar';
+    if (juego != JuegoDesafio.bloques && !completo) {
+      return Interfaz.t(
+        'desafio.desafio_repository.sin_terminar',
+        'sin terminar',
+      );
+    }
     final tiempo = tiempoTexto(ms);
     if (juego == JuegoDesafio.bloques) {
       return '$tiempo · $extra ${extra == 1 ? 'línea' : 'líneas'}';
@@ -121,7 +157,9 @@ class Desafio {
       juego = JuegoDesafio.desdeId(j['juego'] as String?),
       soyRetador = j['soy_retador'] == true,
       otro = j['otro'] as String?,
-      otroNombre = (j['otro_nombre'] as String?) ?? 'Jugador',
+      otroNombre =
+          (j['otro_nombre'] as String?) ??
+          Interfaz.t('desafio.desafio_repository.jugador', 'Jugador'),
       otroPersonaje = (j['otro_personaje'] as String?) ?? 'ovejita',
       otroColor = j['otro_color'] as String?,
       estado = (j['estado'] as String?) ?? 'esperando',
@@ -190,8 +228,16 @@ class Desafio {
 
   /// «acertaste 7» (preguntas) o «tu marca: 35,2 s» (minijuegos).
   String get miResumen => juego.esMinijuego
-      ? 'tu marca: ${miMarca?.texto(juego) ?? 'sin terminar'}'
-      : 'acertaste $misAciertos';
+      ? Interfaz.f('desafio.desafio_repository.tu_marca', 'tu marca: {1}', [
+          miMarca?.texto(juego) ??
+              Interfaz.t(
+                'desafio.desafio_repository.sin_terminar_2',
+                'sin terminar',
+              ),
+        ])
+      : Interfaz.f('desafio.desafio_repository.acertaste', 'acertaste {1}', [
+          misAciertos,
+        ]);
 
   /// Corto, para una sola línea: «165 a 165» o «35,2 s a 41,0 s».
   String get marcadorCorto => juego.esMinijuego
@@ -307,7 +353,9 @@ class RespuestaDesafio {
 class AmigoDesafio {
   AmigoDesafio(Map<String, dynamic> j)
     : pid = j['pid'] as String,
-      nombre = (j['name'] as String?) ?? 'Jugador',
+      nombre =
+          (j['name'] as String?) ??
+          Interfaz.t('desafio.desafio_repository.jugador_2', 'Jugador'),
       personaje = (j['character_id'] as String?) ?? 'ovejita',
       color = j['avatar_color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
@@ -356,9 +404,17 @@ class EstadoDesafio {
   /// Texto del botón apagado: «Desafiado» o «En 5 h».
   String get etiqueta {
     final l = libre;
-    if (estado == 'pendiente' || l == null) return 'Desafiado';
+    if (estado == 'pendiente' || l == null) {
+      return Interfaz.t('desafio.desafio_repository.desafiado', 'Desafiado');
+    }
     final m = l.difference(DateTime.now()).inMinutes;
-    return m < 60 ? 'En ${m.clamp(1, 59)} min' : 'En ${(m / 60).ceil()} h';
+    return m < 60
+        ? Interfaz.f('desafio.desafio_repository.en_min', 'En {1} min', [
+            m.clamp(1, 59),
+          ])
+        : Interfaz.f('desafio.desafio_repository.en_h', 'En {1} h', [
+            (m / 60).ceil(),
+          ]);
   }
 }
 

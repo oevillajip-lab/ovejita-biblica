@@ -41,7 +41,11 @@ extension _Tarjetas on _RetoSeccionState {
             ],
           ),
           Text(
-            '${s.mes} semillas este mes · ${s.total} en total',
+            Interfaz.f(
+              'reto.tarjetas.semillas_este_mes_en_total',
+              '{1} semillas este mes · {2} en total',
+              [s.mes, s.total],
+            ),
             style: e.suave,
           ),
           const SizedBox(height: 6),
@@ -89,7 +93,11 @@ extension _Tarjetas on _RetoSeccionState {
                     style: e.nombre,
                   ),
                   Text(
-                    '${_nombre(d.ref)} · ${d.segundos} s · +${d.semillas} semillas',
+                    Interfaz.f(
+                      'reto.tarjetas.s_semillas',
+                      '{1} · {2} s · +{3} semillas',
+                      [_nombre(d.ref), d.segundos, d.semillas],
+                    ),
                     style: e.suave,
                   ),
                 ],
@@ -99,7 +107,9 @@ extension _Tarjetas on _RetoSeccionState {
               width: 110,
               child: AppButton(
                 id: 'reto.tarjetas.boton',
-                label: d.hecho ? '¡Hecho!' : 'Leer',
+                label: d.hecho
+                    ? Interfaz.t('reto.tarjetas.hecho', '¡Hecho!')
+                    : Interfaz.t('reto.tarjetas.leer', 'Leer'),
                 color: PlayfulColors.green,
                 compact: true,
                 onPressed: d.hecho ? null : () => _leer(d.ref, tipo: 'dia'),
@@ -143,11 +153,20 @@ extension _Tarjetas on _RetoSeccionState {
             const SizedBox(height: 4),
             Text(
               d.puedeCrear
-                  ? 'Elige capítulos y días: tu rebaño lee, gana semillas y al '
-                        'final hay un examen.'
+                  ? Interfaz.t(
+                      'reto.tarjetas.elige_capitulos_y_dias_tu_rebano',
+                      'Elige capítulos y días: tu rebaño lee, gana semillas y al final hay un examen.',
+                    )
                   : d.soyPastor && d.proximoDesde != null
-                  ? 'Podrás crear el próximo reto ${faltaPara(d.proximoDesde!)}.'
-                  : 'Cuando el pastor cree un reto, aparece aquí.',
+                  ? Interfaz.f(
+                      'reto.tarjetas.podras_crear_el_proximo_reto',
+                      'Podrás crear el próximo reto {1}.',
+                      [faltaPara(d.proximoDesde!)],
+                    )
+                  : Interfaz.t(
+                      'reto.tarjetas.cuando_el_pastor_cree_un_reto',
+                      'Cuando el pastor cree un reto, aparece aquí.',
+                    ),
               style: e.suave,
             ),
             if (d.puedeCrear) ...[
@@ -189,16 +208,38 @@ extension _Tarjetas on _RetoSeccionState {
             style: e.nombre,
           ),
           Text(switch (r.estado) {
-            'lectura' => '$total capítulos · termina ${faltaPara(r.hasta)}',
-            'examen' => 'Examen final · cierra ${faltaPara(r.examenHasta)}',
+            'lectura' => Interfaz.f(
+              'reto.tarjetas.capitulos_termina',
+              '{1} capítulos · termina {2}',
+              [total, faltaPara(r.hasta)],
+            ),
+            'examen' => Interfaz.f(
+              'reto.tarjetas.examen_final_cierra',
+              'Examen final · cierra {1}',
+              [faltaPara(r.examenHasta)],
+            ),
             _ =>
               r.ganador == null
-                  ? 'Terminó el reto.'
-                  : '¡Terminó! Ganó ${r.ganador}.',
+                  ? Interfaz.t(
+                      'reto.tarjetas.termino_el_reto',
+                      'Terminó el reto.',
+                    )
+                  : Interfaz.f(
+                      'reto.tarjetas.termino_gano',
+                      '¡Terminó! Ganó {1}.',
+                      [r.ganador],
+                    ),
           }, style: e.suave),
           if (r.unido) ...[
             const SizedBox(height: 8),
-            Text('Tu lectura: $mios de $total', style: e.suave),
+            Text(
+              Interfaz.f(
+                'reto.tarjetas.tu_lectura_de',
+                'Tu lectura: {1} de {2}',
+                [mios, total],
+              ),
+              style: e.suave,
+            ),
             const SizedBox(height: 4),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -219,13 +260,20 @@ extension _Tarjetas on _RetoSeccionState {
                 'Unirme al reto',
               ),
               color: PlayfulColors.green,
-              onPressed: () =>
-                  _accion(() => _repo.unirse(r.id), 'No se pudo unir.'),
+              onPressed: () => _accion(
+                () => _repo.unirse(r.id),
+                Interfaz.t('reto.tarjetas.no_se_pudo_unir', 'No se pudo unir.'),
+              ),
             )
           else if (r.estado == 'lectura')
             AppButton(
               id: 'reto.tarjetas.boton_2',
-              label: mios >= total ? '¡Leíste todo!' : 'Leer un capítulo',
+              label: mios >= total
+                  ? Interfaz.t('reto.tarjetas.leiste_todo', '¡Leíste todo!')
+                  : Interfaz.t(
+                      'reto.tarjetas.leer_un_capitulo',
+                      'Leer un capítulo',
+                    ),
               color: PlayfulColors.green,
               onPressed: mios >= total ? null : () => _elegirCapitulo(r),
             )
@@ -295,8 +343,11 @@ extension _Tarjetas on _RetoSeccionState {
                       id: 'reto.tarjetas.waving_hand',
                       child: IconButton(
                         tooltip: p.toqueHoy
-                            ? 'Ya le mandaste ánimo hoy'
-                            : 'Ánimo',
+                            ? Interfaz.t(
+                                'reto.tarjetas.ya_le_mandaste_animo_hoy',
+                                'Ya le mandaste ánimo hoy',
+                              )
+                            : Interfaz.t('reto.tarjetas.animo', 'Ánimo'),
                         onPressed: p.toqueHoy
                             ? null
                             : () => _toque(p, d.toques),

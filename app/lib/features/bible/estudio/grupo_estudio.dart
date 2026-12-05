@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'estilo_biblia.dart';
 import 'marca.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Las marcas de un mismo capítulo (para agrupar «Mi estudio»).
 class GrupoMarcas {
@@ -55,7 +56,11 @@ class GrupoEstudio extends StatelessWidget {
         initiallyExpanded: abierto,
         title: Text(titulo, style: e.titulo),
         subtitle: Text(
-          cantidad == 1 ? '1 marca' : '$cantidad marcas',
+          cantidad == 1
+              ? Interfaz.t('estudio.grupo_estudio.1_marca', '1 marca')
+              : Interfaz.f('estudio.grupo_estudio.marcas', '{1} marcas', [
+                  cantidad,
+                ]),
           style: e.suave,
         ),
         childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),

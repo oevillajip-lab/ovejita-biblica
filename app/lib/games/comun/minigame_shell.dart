@@ -256,15 +256,21 @@ class _MinigameShellState extends State<MinigameShell> {
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: GamePill(
-                                  text:
-                                      'Nivel ${app.minigameLevel(widget.gameId!)}',
+                                  text: Interfaz.f(
+                                    'comun.minigame_shell.nivel',
+                                    'Nivel {1}',
+                                    [app.minigameLevel(widget.gameId!)],
+                                  ),
                                 ),
                               ),
                             ),
                           if (widget.shop != null) widget.shop!,
-                          const Center(
+                          Center(
                             child: GamePill(
-                              text: 'Usa 1',
+                              text: Interfaz.t(
+                                'comun.minigame_shell.usa_1',
+                                'Usa 1',
+                              ),
                               trailing: LamparaIcon(size: 22),
                             ),
                           ),
@@ -273,7 +279,10 @@ class _MinigameShellState extends State<MinigameShell> {
                             id: 'comun.minigame_shell.boton',
                             label: _stage == _Stage.starting
                                 ? 'Encendiendo…'
-                                : '¡Jugar!',
+                                : Interfaz.t(
+                                    'comun.minigame_shell.jugar',
+                                    '¡Jugar!',
+                                  ),
                             color: PlayfulColors.green,
                             icon: const Icon(Icons.play_arrow_rounded),
                             onPressed: _stage == _Stage.starting
@@ -318,8 +327,14 @@ class _MinigameShellState extends State<MinigameShell> {
                                     children: [
                                       Text(
                                         _stars >= 2
-                                            ? '¡Muy bien!'
-                                            : '¡Buen intento!',
+                                            ? Interfaz.t(
+                                                'comun.minigame_shell.muy_bien',
+                                                '¡Muy bien!',
+                                              )
+                                            : Interfaz.t(
+                                                'comun.minigame_shell.buen_intento',
+                                                '¡Buen intento!',
+                                              ),
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.w700,
@@ -333,9 +348,11 @@ class _MinigameShellState extends State<MinigameShell> {
                                             bottom: 6,
                                           ),
                                           child: GamePill(
-                                            text:
-                                                'Ahora vas en el nivel '
-                                                '${_reward!['level']}',
+                                            text: Interfaz.f(
+                                              'comun.minigame_shell.ahora_vas_en_el_nivel',
+                                              'Ahora vas en el nivel {1}',
+                                              [_reward!['level']],
+                                            ),
                                           ),
                                         ),
                                       if (_reward?['pending'] == true)

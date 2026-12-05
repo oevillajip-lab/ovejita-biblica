@@ -24,7 +24,14 @@ extension _RebanoAcciones on _RebanoScreenState {
       'p_aceptar': aceptar,
     });
     if (r?['ok'] == true && aceptar && mounted) {
-      showGameToast(context, '¡${s.nombre} ya es parte del rebaño!');
+      showGameToast(
+        context,
+        Interfaz.f(
+          'rebano.acciones.ya_es_parte_del_rebano',
+          '¡{1} ya es parte del rebaño!',
+          [s.nombre],
+        ),
+      );
     }
   }
 
@@ -79,17 +86,25 @@ extension _RebanoAcciones on _RebanoScreenState {
         'rebano.acciones.nombre_de_tu_rebano',
         'Nombre de tu rebaño',
       ),
-      pista: 'Por ejemplo: Los del Jordán',
-      boton: 'Crear rebaño',
+      pista: Interfaz.t(
+        'rebano.acciones.por_ejemplo_los_del_jordan',
+        'Por ejemplo: Los del Jordán',
+      ),
+      boton: Interfaz.t('rebano.acciones.crear_rebano', 'Crear rebaño'),
       largo: 24,
-      aviso:
-          'Elegilo bien: el nombre del rebaño no se puede cambiar después. '
-          'El código para invitar lo crea el juego y es único.',
+      aviso: Interfaz.t(
+        'rebano.acciones.elegilo_bien_el_nombre_del_rebano',
+        'Elegilo bien: el nombre del rebaño no se puede cambiar después. El código para invitar lo crea el juego y es único.',
+      ),
     );
     if (nombre == null || !mounted) return;
     final seguro = await showGameDialog(
       context,
-      title: '¿Tu rebaño se llamará «$nombre»?',
+      title: Interfaz.f(
+        'rebano.acciones.tu_rebano_se_llamara',
+        '¿Tu rebaño se llamará «{1}»?',
+        [nombre],
+      ),
       message: Interfaz.t(
         'rebano.acciones.este_nombre_queda_para_siemp',
         'Este nombre queda para siempre.',
@@ -100,7 +115,14 @@ extension _RebanoAcciones on _RebanoScreenState {
     if (!seguro || !mounted) return;
     final r = await _llamar('rebano_crear', {'p_nombre': nombre});
     if (r?['ok'] == true && mounted) {
-      showGameToast(context, '¡Tu rebaño «$nombre» ya está listo!');
+      showGameToast(
+        context,
+        Interfaz.f(
+          'rebano.acciones.tu_rebano_ya_esta_listo',
+          '¡Tu rebaño «{1}» ya está listo!',
+          [nombre],
+        ),
+      );
     }
   }
 
@@ -112,13 +134,18 @@ extension _RebanoAcciones on _RebanoScreenState {
         'Código del rebaño',
       ),
       pista: '#REB-XXXX',
-      boton: 'Entrar',
+      boton: Interfaz.t('rebano.acciones.entrar', 'Entrar'),
       largo: 12,
     );
     if (codigo == null || !mounted) return;
     final r = await _llamar('rebano_unirse', {'p_codigo': codigo});
     if (r?['ok'] == true && mounted) {
-      showGameToast(context, '¡Entraste a «${r!['nombre']}»!');
+      showGameToast(
+        context,
+        Interfaz.f('rebano.acciones.entraste_a', '¡Entraste a «{1}»!', [
+          r!['nombre'],
+        ]),
+      );
     }
   }
 
@@ -215,7 +242,11 @@ extension _RebanoAcciones on _RebanoScreenState {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              (a['name'] as String?) ?? 'Jugador',
+                              (a['name'] as String?) ??
+                                  Interfaz.t(
+                                    'rebano.acciones.jugador',
+                                    'Jugador',
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -301,7 +332,11 @@ extension _RebanoAcciones on _RebanoScreenState {
       final m = espera.difference(DateTime.now()).inMinutes;
       return AppButton(
         id: 'rebano.acciones.boton',
-        label: m < 60 ? 'En ${m.clamp(1, 59)} min' : 'En ${(m / 60).ceil()} h',
+        label: m < 60
+            ? Interfaz.f('rebano.acciones.en_min', 'En {1} min', [
+                m.clamp(1, 59),
+              ])
+            : Interfaz.f('rebano.acciones.en_h', 'En {1} h', [(m / 60).ceil()]),
         color: PlayfulColors.blue,
         compact: true,
         onPressed: null,
@@ -318,7 +353,14 @@ extension _RebanoAcciones on _RebanoScreenState {
 
   Future<void> _copiarCodigo(Rebano r) async {
     await Clipboard.setData(ClipboardData(text: '#${r.codigo}'));
-    if (mounted) showGameToast(context, 'Código copiado: #${r.codigo}');
+    if (mounted) {
+      showGameToast(
+        context,
+        Interfaz.f('rebano.acciones.codigo_copiado', 'Código copiado: #{1}', [
+          r.codigo,
+        ]),
+      );
+    }
   }
 
   /// El engranaje del rebaño: lo poco que se usa (copiar el código y salir)
@@ -379,7 +421,11 @@ extension _RebanoAcciones on _RebanoScreenState {
               const SizedBox(height: 12),
               AppButton(
                 id: 'rebano.acciones.copiar_codigo',
-                label: 'Copiar el código #${r.codigo}',
+                label: Interfaz.f(
+                  'rebano.acciones.copiar_el_codigo',
+                  'Copiar el código #{1}',
+                  [r.codigo],
+                ),
                 color: PlayfulColors.blue,
                 compact: true,
                 icon: const Icon(Icons.copy_rounded),
@@ -442,7 +488,9 @@ extension _RebanoAcciones on _RebanoScreenState {
   Future<void> _eliminar(Rebano r) async {
     final si = await showGameDialog(
       context,
-      title: '¿Eliminar «${r.nombre}»?',
+      title: Interfaz.f('rebano.acciones.eliminar_2', '¿Eliminar «{1}»?', [
+        r.nombre,
+      ]),
       message: Interfaz.t(
         'rebano.acciones.el_rebano_su_nombre_y_sus_se',
         'El rebaño, su nombre y sus semillas se borran para siempre. Tus perlas te las quedás.',
@@ -458,13 +506,26 @@ extension _RebanoAcciones on _RebanoScreenState {
     final ultimo = r.miembros.length <= 1;
     final si = await showGameDialog(
       context,
-      title: '¿Salir de «${r.nombre}»?',
+      title: Interfaz.f('rebano.acciones.salir_de', '¿Salir de «{1}»?', [
+        r.nombre,
+      ]),
       message: ultimo
-          ? 'Eres el último del rebaño: si sales, el rebaño se borra.'
-          : 'Las semillas que sembraste se quedan en el rebaño: fueron tu '
-                'aporte y ya no son tuyas. Tus perlas sí te las llevás, y se '
-                'le descuentan al rebaño.'
-                '${r.soyDueno ? ' El mando pasa al miembro más antiguo.' : ''}',
+          ? Interfaz.t(
+              'rebano.acciones.eres_el_ultimo_del_rebano_si',
+              'Eres el último del rebaño: si sales, el rebaño se borra.',
+            )
+          : Interfaz.f(
+              'rebano.acciones.las_semillas_que_sembraste_se_quedan',
+              'Las semillas que sembraste se quedan en el rebaño: fueron tu aporte y ya no son tuyas. Tus perlas sí te las llevás, y se le descuentan al rebaño.{1}',
+              [
+                r.soyDueno
+                    ? Interfaz.t(
+                        'rebano.acciones.el_mando_pasa_al_miembro_mas',
+                        ' El mando pasa al miembro más antiguo.',
+                      )
+                    : '',
+              ],
+            ),
       confirmLabel: Interfaz.t('rebano.acciones.salir', 'Salir'),
       cancelLabel: Interfaz.t('rebano.acciones.quedarme', 'Quedarme'),
       confirmColor: PlayfulColors.red,
@@ -524,13 +585,24 @@ extension _RebanoAcciones on _RebanoScreenState {
     final si = await showGameDialog(
       context,
       title: elegido == 'mando'
-          ? '¿${m.nombre} será el pastor?'
-          : '¿Sacar a ${m.nombre}?',
+          ? Interfaz.f(
+              'rebano.acciones.sera_el_pastor',
+              '¿{1} será el pastor?',
+              [m.nombre],
+            )
+          : Interfaz.f('rebano.acciones.sacar_a', '¿Sacar a {1}?', [m.nombre]),
       message: elegido == 'mando'
-          ? 'Va a poder sacar miembros y pasar el mando. Tú sigues en el '
-                'rebaño.'
-          : 'Sus perlas dejan de sumar para el rebaño.',
-      confirmLabel: elegido == 'mando' ? 'Pasar el mando' : 'Sacar',
+          ? Interfaz.t(
+              'rebano.acciones.va_a_poder_sacar_miembros_y',
+              'Va a poder sacar miembros y pasar el mando. Tú sigues en el rebaño.',
+            )
+          : Interfaz.t(
+              'rebano.acciones.sus_perlas_dejan_de_sumar_para',
+              'Sus perlas dejan de sumar para el rebaño.',
+            ),
+      confirmLabel: elegido == 'mando'
+          ? Interfaz.t('rebano.acciones.pasar_el_mando', 'Pasar el mando')
+          : Interfaz.t('rebano.acciones.sacar', 'Sacar'),
       cancelLabel: Interfaz.t('rebano.acciones.volver_2', 'Volver'),
       confirmColor: elegido == 'mando' ? PlayfulColors.blue : PlayfulColors.red,
     );

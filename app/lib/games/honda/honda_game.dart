@@ -353,7 +353,7 @@ class _HondaGameState extends State<HondaGame>
                               left: _goliatRect.right - _gH * 0.05,
                               top: _goliatRect.top - _gH * 0.12,
                               child: Globito(
-                                '¡OH!',
+                                Interfaz.t('honda.honda_game.oh', '¡OH!'),
                                 tamano: _gH * 0.13,
                                 latido: _gBlink / _gBlinkLen,
                               ),

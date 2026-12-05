@@ -5,27 +5,82 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/numeros.dart';
 import 'desafio_repository.dart';
 import 'insignia.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Nombre e ícono de cada dato (contenido: juegos.json, «marcador»; se
 /// cambian sin compilar). Los íconos son dibujos del juego.
-const _porDefecto = <String, (String, String)>{
-  'aciertos': ('Aciertos', 'assets/juegos/premios/estrella.png'),
-  'tiempo': ('Tiempo', 'assets/iconos/reloj.png'),
-  'preguntas': ('Preguntas', 'assets/juegos/objetos/tablas.png'),
-  'corazones': ('Corazones', 'assets/juegos/premios/corazon.png'),
-  'espigas': ('Espigas', 'assets/juegos/premios/espigas.png'),
-  'intentos': ('Intentos', 'assets/iconos/carta.png'),
-  'parejas': ('Parejas', 'assets/iconos/carta.png'),
-  'aguanto': ('Aguantó', 'assets/iconos/reloj.png'),
-  'filas': ('Filas', 'assets/juegos/mundo/lab-pared.png'),
-  'piezas': ('Piezas', 'assets/juegos/mundo/lab-jeroglifico.png'),
-  'puntos': ('Puntos', 'assets/juegos/premios/estrella.png'),
-  'piedras': ('Piedras', 'assets/juegos/honda/ovi-piedra.png'),
-  'golpes': ('Golpes recibidos', 'assets/juegos/honda/goliat-roca.png'),
-  'pedradas': ('Pedradas a Goliat', 'assets/juegos/objetos/honda.png'),
-  'ovejas': ('Ovejas', 'assets/juegos/mundo/oveja-1.png'),
-  'ultima': ('Última oveja', 'assets/iconos/reloj.png'),
-  'promedio': ('Por oveja', 'assets/iconos/reloj.png'),
+final _porDefecto = <String, (String, String)>{
+  'aciertos': (
+    Interfaz.t('desafio.marcador_tarjeta.aciertos', 'Aciertos'),
+    'assets/juegos/premios/estrella.png',
+  ),
+  'tiempo': (
+    Interfaz.t('desafio.marcador_tarjeta.tiempo', 'Tiempo'),
+    'assets/iconos/reloj.png',
+  ),
+  'preguntas': (
+    Interfaz.t('desafio.marcador_tarjeta.preguntas', 'Preguntas'),
+    'assets/juegos/objetos/tablas.png',
+  ),
+  'corazones': (
+    Interfaz.t('desafio.marcador_tarjeta.corazones', 'Corazones'),
+    'assets/juegos/premios/corazon.png',
+  ),
+  'espigas': (
+    Interfaz.t('desafio.marcador_tarjeta.espigas', 'Espigas'),
+    'assets/juegos/premios/espigas.png',
+  ),
+  'intentos': (
+    Interfaz.t('desafio.marcador_tarjeta.intentos', 'Intentos'),
+    'assets/iconos/carta.png',
+  ),
+  'parejas': (
+    Interfaz.t('desafio.marcador_tarjeta.parejas', 'Parejas'),
+    'assets/iconos/carta.png',
+  ),
+  'aguanto': (
+    Interfaz.t('desafio.marcador_tarjeta.aguanto', 'Aguantó'),
+    'assets/iconos/reloj.png',
+  ),
+  'filas': (
+    Interfaz.t('desafio.marcador_tarjeta.filas', 'Filas'),
+    'assets/juegos/mundo/lab-pared.png',
+  ),
+  'piezas': (
+    Interfaz.t('desafio.marcador_tarjeta.piezas', 'Piezas'),
+    'assets/juegos/mundo/lab-jeroglifico.png',
+  ),
+  'puntos': (
+    Interfaz.t('desafio.marcador_tarjeta.puntos', 'Puntos'),
+    'assets/juegos/premios/estrella.png',
+  ),
+  'piedras': (
+    Interfaz.t('desafio.marcador_tarjeta.piedras', 'Piedras'),
+    'assets/juegos/honda/ovi-piedra.png',
+  ),
+  'golpes': (
+    Interfaz.t('desafio.marcador_tarjeta.golpes_recibidos', 'Golpes recibidos'),
+    'assets/juegos/honda/goliat-roca.png',
+  ),
+  'pedradas': (
+    Interfaz.t(
+      'desafio.marcador_tarjeta.pedradas_a_goliat',
+      'Pedradas a Goliat',
+    ),
+    'assets/juegos/objetos/honda.png',
+  ),
+  'ovejas': (
+    Interfaz.t('desafio.marcador_tarjeta.ovejas', 'Ovejas'),
+    'assets/juegos/mundo/oveja-1.png',
+  ),
+  'ultima': (
+    Interfaz.t('desafio.marcador_tarjeta.ultima_oveja', 'Última oveja'),
+    'assets/iconos/reloj.png',
+  ),
+  'promedio': (
+    Interfaz.t('desafio.marcador_tarjeta.por_oveja', 'Por oveja'),
+    'assets/iconos/reloj.png',
+  ),
 };
 
 (String, String) _dato(String id) {
@@ -42,20 +97,53 @@ const _porDefecto = <String, (String, String)>{
 
 /// Por qué ganó el que ganó, en pocas palabras: «menos piedras».
 String motivoDe(String id, JuegoDesafio juego) => switch (id) {
-  'aciertos' => 'más aciertos',
-  'tiempo' => juego.esMinijuego ? 'más rápido' : 'respondió más rápido',
-  'corazones' => 'más corazones',
-  'espigas' => 'más espigas',
-  'intentos' => 'menos intentos',
-  'aguanto' => 'aguantó más',
-  'filas' => 'más filas',
-  'piezas' => 'más piezas',
-  'puntos' => 'más puntos',
-  'piedras' => 'menos piedras',
-  'golpes' => 'menos golpes recibidos',
-  'ovejas' => 'más ovejas',
-  'ultima' => 'juntó la última antes',
-  _ => 'marca no válida',
+  'aciertos' => Interfaz.t(
+    'desafio.marcador_tarjeta.mas_aciertos',
+    'más aciertos',
+  ),
+  'tiempo' =>
+    juego.esMinijuego
+        ? Interfaz.t('desafio.marcador_tarjeta.mas_rapido', 'más rápido')
+        : Interfaz.t(
+            'desafio.marcador_tarjeta.respondio_mas_rapido',
+            'respondió más rápido',
+          ),
+  'corazones' => Interfaz.t(
+    'desafio.marcador_tarjeta.mas_corazones',
+    'más corazones',
+  ),
+  'espigas' => Interfaz.t(
+    'desafio.marcador_tarjeta.mas_espigas',
+    'más espigas',
+  ),
+  'intentos' => Interfaz.t(
+    'desafio.marcador_tarjeta.menos_intentos',
+    'menos intentos',
+  ),
+  'aguanto' => Interfaz.t(
+    'desafio.marcador_tarjeta.aguanto_mas',
+    'aguantó más',
+  ),
+  'filas' => Interfaz.t('desafio.marcador_tarjeta.mas_filas', 'más filas'),
+  'piezas' => Interfaz.t('desafio.marcador_tarjeta.mas_piezas', 'más piezas'),
+  'puntos' => Interfaz.t('desafio.marcador_tarjeta.mas_puntos', 'más puntos'),
+  'piedras' => Interfaz.t(
+    'desafio.marcador_tarjeta.menos_piedras',
+    'menos piedras',
+  ),
+  'golpes' => Interfaz.t(
+    'desafio.marcador_tarjeta.menos_golpes_recibidos',
+    'menos golpes recibidos',
+  ),
+  'ovejas' => Interfaz.t('desafio.marcador_tarjeta.mas_ovejas', 'más ovejas'),
+  'ultima' => Interfaz.t(
+    'desafio.marcador_tarjeta.junto_la_ultima_antes',
+    'juntó la última antes',
+  ),
+  _ => Interfaz.t(
+    'desafio.marcador_tarjeta.marca_no_valida',
+    'marca no válida',
+  ),
 };
 
 String _valor(FilaMarcador f, int v) =>
@@ -92,7 +180,13 @@ class MarcadorTarjeta extends StatelessWidget {
               children: [
                 const SizedBox(width: 38),
                 const Expanded(flex: 5, child: SizedBox.shrink()),
-                Expanded(flex: 3, child: celda('Tú', suave)),
+                Expanded(
+                  flex: 3,
+                  child: celda(
+                    Interfaz.t('desafio.marcador_tarjeta.tu', 'Tú'),
+                    suave,
+                  ),
+                ),
                 Expanded(flex: 3, child: celda(otroNombre, suave)),
               ],
             ),

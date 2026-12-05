@@ -17,8 +17,13 @@ class _Feedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = answer.correct
-        ? '¡Muy bien!'
-        : (timedOut ? '¡Se acabó el tiempo!' : '¡Casi!');
+        ? Interfaz.t('trivia.pantallas.muy_bien', '¡Muy bien!')
+        : (timedOut
+              ? Interfaz.t(
+                  'trivia.pantallas.se_acabo_el_tiempo',
+                  '¡Se acabó el tiempo!',
+                )
+              : Interfaz.t('trivia.pantallas.casi', '¡Casi!'));
     final color = answer.correct ? const Color(0xFF3E9B5A) : PlayfulColors.red;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -98,7 +103,11 @@ class _Feedback extends StatelessWidget {
           if (answer.correct && answer.streak >= 2) ...[
             const SizedBox(height: 6),
             Text(
-              '🔥 ${answer.streak} seguidas: ¡más $currency!',
+              Interfaz.f(
+                'trivia.pantallas.seguidas_mas',
+                '🔥 {1} seguidas: ¡más {2}!',
+                [answer.streak, currency],
+              ),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -142,8 +151,14 @@ class _Results extends StatelessWidget {
       characterId: characterId,
       mood: Reacciones.porEstrellas(stars),
       text: [
-        if (newLevel != null) '¡Ahora eres $levelName!',
-        '$correct de $total correctas',
+        if (newLevel != null)
+          Interfaz.f('trivia.pantallas.ahora_eres', '¡Ahora eres {1}!', [
+            levelName,
+          ]),
+        Interfaz.f('trivia.pantallas.de_correctas', '{1} de {2} correctas', [
+          correct,
+          total,
+        ]),
         '+$steps $stepsName',
       ].join('\n'),
       extra: Row(
@@ -157,8 +172,14 @@ class _Results extends StatelessWidget {
             ),
         ],
       ),
-      primary: ('Jugar otra vez', onAgain),
-      secondary: ('Volver al menú', () => Navigator.of(context).maybePop()),
+      primary: (
+        Interfaz.t('trivia.pantallas.jugar_otra_vez', 'Jugar otra vez'),
+        onAgain,
+      ),
+      secondary: (
+        Interfaz.t('trivia.pantallas.volver_al_menu', 'Volver al menú'),
+        () => Navigator.of(context).maybePop(),
+      ),
     );
   }
 }

@@ -60,12 +60,22 @@ class _WorldMapScreenState extends State<WorldMapScreen>
   void _open(AdventureMap map, _Place p, int done) {
     final current = map.currentZone(done);
     if (!p.ready) {
-      _toast('${p.label}: ¡muy pronto!');
+      _toast(
+        Interfaz.f(
+          'adventure.world_map_screen.muy_pronto',
+          '{1}: ¡muy pronto!',
+          [p.label],
+        ),
+      );
       return;
     }
     if (p.first > current) {
       _toast(
-        'Primero termina ${map.zones[current].name}. El viaje sigue en orden.',
+        Interfaz.f(
+          'adventure.world_map_screen.primero_termina_el_viaje_sigue_en',
+          'Primero termina {1}. El viaje sigue en orden.',
+          [map.zones[current].name],
+        ),
       );
       return;
     }
@@ -158,7 +168,11 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                               ),
                             ),
                             child: Text(
-                              'Zona ${current + 1}: ${map.zones[current].name}',
+                              Interfaz.f(
+                                'adventure.world_map_screen.zona',
+                                'Zona {1}: {2}',
+                                [current + 1, map.zones[current].name],
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

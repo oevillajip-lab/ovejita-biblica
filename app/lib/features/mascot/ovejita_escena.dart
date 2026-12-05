@@ -16,6 +16,7 @@ import 'estante_ventana.dart';
 import 'mascot_avatar.dart';
 import 'puppet/puppet_rig.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// La ovejita con sus cosas: al lado, el estante como un íconito que se
 /// toca para ver los tesoros, y lo que tiene en el suelo. Si su personaje tiene piezas de
@@ -224,7 +225,11 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
       height: lado,
       child: Semantics(
         button: true,
-        label: 'Estante de tesoros: $cuantos',
+        label: Interfaz.f(
+          'mascot.ovejita_escena.estante_de_tesoros',
+          'Estante de tesoros: {1}',
+          [cuantos],
+        ),
         child: BotonServidor(
           id: 'mascot.ovejita_escena.toque_toque',
           child: GestureDetector(

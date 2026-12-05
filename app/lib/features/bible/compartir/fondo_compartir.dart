@@ -8,13 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errores/errores.dart';
 import '../../../core/resources/recursos.dart';
 import '../../../core/ui/disposicion/diseno_datos.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Cómo se arma el fondo de la imagen para compartir un versículo. Vive en
 /// el servidor (contenido/recursos/assets/compartir/compartir.json): el
 /// dibujo de la marca, cuántas veces se repite, qué tan suave y de qué
 /// tamaño. Se cambia sin compilar.
 class FondoCompartir {
-  const FondoCompartir({
+  FondoCompartir({
     this.color = const Color(0xFFFFFFFF),
     this.marca,
     this.cantidad = 26,
@@ -22,8 +23,13 @@ class FondoCompartir {
     this.tamanoMin = 26,
     this.tamanoMax = 58,
     this.giroMax = 30,
-    this.textoAbajo = 'Ovi: aventura bíblica',
-  });
+    String? textoAbajo,
+  }) : textoAbajo =
+           textoAbajo ??
+           Interfaz.t(
+             'compartir.fondo_compartir.ovi_aventura_biblica',
+             'Ovi: aventura bíblica',
+           );
 
   /// Color de fondo.
   final Color color;
@@ -73,7 +79,10 @@ class FondoCompartir {
       giroMax: numero('giro_max', 30),
       textoAbajo: j['texto_abajo'] is String
           ? j['texto_abajo'] as String
-          : 'Ovi: aventura bíblica',
+          : Interfaz.t(
+              'compartir.fondo_compartir.ovi_aventura_biblica_2',
+              'Ovi: aventura bíblica',
+            ),
     );
   }
 

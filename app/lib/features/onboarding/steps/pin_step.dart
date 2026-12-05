@@ -50,8 +50,10 @@ class _PinStepState extends State<PinStep> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Crea un PIN de 4 números. Se va a pedir para cambiar la edad del jugador y otros ajustes, '
-          'así los más chicos no los cambian solos.',
+          Interfaz.t(
+            'steps.pin_step.crea_un_pin_de_4_numeros',
+            'Crea un PIN de 4 números. Se va a pedir para cambiar la edad del jugador y otros ajustes, así los más chicos no los cambian solos.',
+          ),
           style: text.bodyMedium?.copyWith(color: TextoFondo.suave(context)),
         ),
         const SizedBox(height: 24),

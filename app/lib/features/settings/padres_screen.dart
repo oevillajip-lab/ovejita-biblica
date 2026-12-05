@@ -133,18 +133,57 @@ class _PadresScreenState extends State<PadresScreen> {
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      _dato(e, '${d['capitulos']}', 'capítulos leídos'),
-                      _dato(e, '${d['historias']}', 'historias vistas'),
-                      _dato(e, '${d['desafios']}', 'desafíos'),
-                      _dato(e, '${d['preguntas']}', 'preguntas acertadas'),
-                      _dato(e, '${d['minutos_hoy']}', 'minutos hoy'),
+                      _dato(
+                        e,
+                        '${d['capitulos']}',
+                        Interfaz.t(
+                          'settings.padres_screen.capitulos_leidos',
+                          'capítulos leídos',
+                        ),
+                      ),
+                      _dato(
+                        e,
+                        '${d['historias']}',
+                        Interfaz.t(
+                          'settings.padres_screen.historias_vistas',
+                          'historias vistas',
+                        ),
+                      ),
+                      _dato(
+                        e,
+                        '${d['desafios']}',
+                        Interfaz.t(
+                          'settings.padres_screen.desafios',
+                          'desafíos',
+                        ),
+                      ),
+                      _dato(
+                        e,
+                        '${d['preguntas']}',
+                        Interfaz.t(
+                          'settings.padres_screen.preguntas_acertadas',
+                          'preguntas acertadas',
+                        ),
+                      ),
+                      _dato(
+                        e,
+                        '${d['minutos_hoy']}',
+                        Interfaz.t(
+                          'settings.padres_screen.minutos_hoy',
+                          'minutos hoy',
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   for (final dia
                       in (d['dias'] as List? ?? const []).cast<Map>())
                     Text(
-                      '${dia['dia']}: ${dia['partidas']} partidas · ${dia['minutos']} min',
+                      Interfaz.f(
+                        'settings.padres_screen.partidas_min',
+                        '{1}: {2} partidas · {3} min',
+                        [dia['dia'], dia['partidas'], dia['minutos']],
+                      ),
                       style: e.suave,
                     ),
                   const SizedBox(height: 16),
@@ -161,7 +200,18 @@ class _PadresScreenState extends State<PadresScreen> {
                     children: [
                       for (final m in const [null, 30, 60, 90, 120])
                         ChoiceChip(
-                          label: Text(m == null ? 'Sin límite' : '$m min'),
+                          label: Text(
+                            m == null
+                                ? Interfaz.t(
+                                    'settings.padres_screen.sin_limite',
+                                    'Sin límite',
+                                  )
+                                : Interfaz.f(
+                                    'settings.padres_screen.min',
+                                    '{1} min',
+                                    [m],
+                                  ),
+                          ),
                           selected: limite == m,
                           onSelected: (_) => _limite(m),
                         ),
@@ -169,8 +219,10 @@ class _PadresScreenState extends State<PadresScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Al llegar al límite no se pueden empezar partidas nuevas '
-                    'hasta el otro día. Leer la Biblia siempre se puede.',
+                    Interfaz.t(
+                      'settings.padres_screen.al_llegar_al_limite_no_se',
+                      'Al llegar al límite no se pueden empezar partidas nuevas hasta el otro día. Leer la Biblia siempre se puede.',
+                    ),
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],

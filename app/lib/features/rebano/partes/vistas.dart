@@ -15,7 +15,7 @@ extension _RebanoVistas on _RebanoScreenState {
             // Lo primero: las invitaciones, con sus botones a la vista (al tocar
             // la notificación se llega directo acá).
             if (d.invitaciones.isNotEmpty) ...[
-              _titulo('Te invitaron'),
+              _titulo(Interfaz.t('rebano.vistas.te_invitaron', 'Te invitaron')),
               for (final i in d.invitaciones)
                 _Tarjeta(
                   destacar: true,
@@ -24,9 +24,15 @@ extension _RebanoVistas on _RebanoScreenState {
                     size: 48,
                   ),
                   titulo: i.nombre,
-                  detalle:
-                      'Te invita ${i.de} · ${i.miembros} '
-                      '${i.miembros == 1 ? 'miembro' : 'miembros'}',
+                  detalle: Interfaz.f(
+                    'rebano.vistas.te_invita',
+                    'Te invita {1} · {2} {3}',
+                    [
+                      i.de,
+                      i.miembros,
+                      i.miembros == 1 ? 'miembro' : 'miembros',
+                    ],
+                  ),
                   extra: PerlaCuenta(i.perlas, size: 20, color: e.texto),
                   accion: guardada
                       ? null
@@ -35,14 +41,14 @@ extension _RebanoVistas on _RebanoScreenState {
                           children: [
                             _boton(
                               'rebano.vistas.aceptar',
-                              'Aceptar',
+                              Interfaz.t('rebano.vistas.aceptar', 'Aceptar'),
                               PlayfulColors.green,
                               () => _responder(i, true),
                             ),
                             const SizedBox(height: 6),
                             _boton(
                               'rebano.vistas.rechazar',
-                              'Rechazar',
+                              Interfaz.t('rebano.vistas.rechazar', 'Rechazar'),
                               PlayfulColors.red,
                               () => _responder(i, false),
                             ),
@@ -75,10 +81,11 @@ extension _RebanoVistas on _RebanoScreenState {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'En un rebaño se pueden desafiar aunque no sean amigos, y cada '
-                    'perla que gana un miembro suma para todo el rebaño. Así suben '
-                    'de rango y compiten en el ranking de rebaños. Hasta '
-                    '${d.maxMiembros} miembros.',
+                    Interfaz.f(
+                      'rebano.vistas.en_un_rebano_se_pueden_desafiar',
+                      'En un rebaño se pueden desafiar aunque no sean amigos, y cada perla que gana un miembro suma para todo el rebaño. Así suben de rango y compiten en el ranking de rebaños. Hasta {1} miembros.',
+                      [d.maxMiembros],
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 15, color: e.texto),
                   ),
@@ -151,7 +158,9 @@ extension _RebanoVistas on _RebanoScreenState {
     final contenido = verMiembros
         ? <Widget>[
             if (r.solicitudes.isNotEmpty && !guardada) ...[
-              _titulo('Quieren entrar'),
+              _titulo(
+                Interfaz.t('rebano.vistas.quieren_entrar', 'Quieren entrar'),
+              ),
               for (final s in r.solicitudes)
                 _Tarjeta(
                   destacar: true,
@@ -177,14 +186,17 @@ extension _RebanoVistas on _RebanoScreenState {
                           children: [
                             _boton(
                               'rebano.vistas.aceptar_2',
-                              'Aceptar',
+                              Interfaz.t('rebano.vistas.aceptar_2', 'Aceptar'),
                               PlayfulColors.green,
                               () => _responderPedido(s, true),
                             ),
                             const SizedBox(height: 6),
                             _boton(
                               'rebano.vistas.rechazar_2',
-                              'Rechazar',
+                              Interfaz.t(
+                                'rebano.vistas.rechazar_2',
+                                'Rechazar',
+                              ),
                               PlayfulColors.red,
                               () => _responderPedido(s, false),
                             ),
@@ -192,7 +204,12 @@ extension _RebanoVistas on _RebanoScreenState {
                         ),
                 ),
             ],
-            _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
+            _titulo(
+              Interfaz.f('rebano.vistas.miembros', 'Miembros {1}/{2}', [
+                r.miembros.length,
+                d.maxMiembros,
+              ]),
+            ),
             for (final (i, m) in r.miembros.indexed)
               _Tarjeta(
                 destacar: m.esYo,
@@ -216,10 +233,13 @@ extension _RebanoVistas on _RebanoScreenState {
                     ),
                   ],
                 ),
-                titulo: m.esYo ? '${m.nombre} (tú)' : m.nombre,
+                titulo: m.esYo
+                    ? Interfaz.f('rebano.vistas.tu', '{1} (tú)', [m.nombre])
+                    : m.nombre,
                 detalle: [
-                  if (m.esDueno) 'Pastor',
-                  if (m.online) 'En línea',
+                  if (m.esDueno) Interfaz.t('rebano.vistas.pastor', 'Pastor'),
+                  if (m.online)
+                    Interfaz.t('rebano.vistas.en_linea', 'En línea'),
                 ].join(' · '),
                 extra: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -243,7 +263,11 @@ extension _RebanoVistas on _RebanoScreenState {
                           else
                             _boton(
                               'rebano.vistas.desafiar_miembro',
-                              _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
+                              _desafiosCon[m.pid]?.etiqueta ??
+                                  Interfaz.t(
+                                    'rebano.vistas.desafiar',
+                                    'Desafiar',
+                                  ),
                               PlayfulColors.orange,
                               _desafiosCon.containsKey(m.pid)
                                   ? null
@@ -253,7 +277,7 @@ extension _RebanoVistas on _RebanoScreenState {
                             const SizedBox(height: 6),
                             _boton(
                               'rebano.vistas.opciones',
-                              'Opciones',
+                              Interfaz.t('rebano.vistas.opciones', 'Opciones'),
                               PlayfulColors.purple,
                               () => _opciones(m),
                             ),
@@ -344,12 +368,21 @@ extension _RebanoVistas on _RebanoScreenState {
                     const SizedBox(height: 6),
                     Text(
                       siguiente == null
-                          ? '¡El rango más alto!'
+                          ? Interfaz.t(
+                              'rebano.vistas.el_rango_mas_alto',
+                              '¡El rango más alto!',
+                            )
                           : r.perlas < siguiente.desde
-                          ? 'Faltan ${siguiente.desde - r.perlas} perlas para '
-                                '${siguiente.nombre}'
-                          : '${siguiente.nombre} pide ${siguiente.miembros} '
-                                'miembros activos',
+                          ? Interfaz.f(
+                              'rebano.vistas.faltan_perlas_para',
+                              'Faltan {1} perlas para {2}',
+                              [siguiente.desde - r.perlas, siguiente.nombre],
+                            )
+                          : Interfaz.f(
+                              'rebano.vistas.pide_miembros_activos',
+                              '{1} pide {2} miembros activos',
+                              [siguiente.nombre, siguiente.miembros],
+                            ),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -387,8 +420,12 @@ extension _RebanoVistas on _RebanoScreenState {
         const SizedBox(height: 10),
         if (!guardada)
           _Pestanas(
-            izquierda: 'Retos',
-            derecha: 'Miembros ${r.miembros.length}/${d.maxMiembros}',
+            izquierda: Interfaz.t('rebano.vistas.retos', 'Retos'),
+            derecha: Interfaz.f(
+              'rebano.vistas.miembros_2',
+              'Miembros {1}/{2}',
+              [r.miembros.length, d.maxMiembros],
+            ),
             globoDerecha: r.solicitudes.length,
             derechaElegida: verMiembros,
             onCambio: (v) => _redibujar(() {

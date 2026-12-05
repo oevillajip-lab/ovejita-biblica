@@ -60,19 +60,50 @@ class _RebanoScreenState extends State<RebanoScreen> {
   static String _motivo(String m) =>
       MensajesServidor.textoDe(m) ??
       switch (m) {
-        'nombre_corto' => 'El nombre tiene que tener al menos 3 letras.',
-        'nombre_usado' => 'Ya hay un rebaño con ese nombre. Prueba con otro.',
-        'ya_tienes' => 'Ya estás en un rebaño.',
-        'ya_tiene' => 'Ese jugador ya está en un rebaño.',
-        'lleno' => 'Ese rebaño ya está completo.',
-        'no_existe' =>
+        'nombre_corto' => Interfaz.t(
+          'rebano.rebano_screen.el_nombre_tiene_que_tener_al',
+          'El nombre tiene que tener al menos 3 letras.',
+        ),
+        'nombre_usado' => Interfaz.t(
+          'rebano.rebano_screen.ya_hay_un_rebano_con_ese',
+          'Ya hay un rebaño con ese nombre. Prueba con otro.',
+        ),
+        'ya_tienes' => Interfaz.t(
+          'rebano.rebano_screen.ya_estas_en_un_rebano',
+          'Ya estás en un rebaño.',
+        ),
+        'ya_tiene' => Interfaz.t(
+          'rebano.rebano_screen.ese_jugador_ya_esta_en_un',
+          'Ese jugador ya está en un rebaño.',
+        ),
+        'lleno' => Interfaz.t(
+          'rebano.rebano_screen.ese_rebano_ya_esta_completo',
+          'Ese rebaño ya está completo.',
+        ),
+        'no_existe' => Interfaz.t(
+          'rebano.rebano_screen.no_hay_ningun_rebano_con_ese',
           'No hay ningún rebaño con ese código en tu grupo de edad.',
-        'other_group' => 'Solo puedes invitar a jugadores de tu grupo de edad.',
-        'ya_invitado' => 'Ya lo invitaste: falta que responda.',
-        'rechazo' =>
+        ),
+        'other_group' => Interfaz.t(
+          'rebano.rebano_screen.solo_puedes_invitar_a_jugadores_de',
+          'Solo puedes invitar a jugadores de tu grupo de edad.',
+        ),
+        'ya_invitado' => Interfaz.t(
+          'rebano.rebano_screen.ya_lo_invitaste_falta_que_responda',
+          'Ya lo invitaste: falta que responda.',
+        ),
+        'rechazo' => Interfaz.t(
+          'rebano.rebano_screen.no_acepto_tu_invitacion_podras_volver',
           'No aceptó tu invitación. Podrás volver a invitarlo más tarde.',
-        'limite_dia' => 'Ya mandaste muchas invitaciones hoy. Vuelve mañana.',
-        _ => 'No se pudo. Intenta de nuevo.',
+        ),
+        'limite_dia' => Interfaz.t(
+          'rebano.rebano_screen.ya_mandaste_muchas_invitaciones_hoy_vuelve',
+          'Ya mandaste muchas invitaciones hoy. Vuelve mañana.',
+        ),
+        _ => Interfaz.t(
+          'rebano.rebano_screen.no_se_pudo_intenta_de_nuevo',
+          'No se pudo. Intenta de nuevo.',
+        ),
       };
 
   /// Para las partes que están en otros archivos

@@ -23,25 +23,46 @@ class _PaginaNumeros extends StatelessWidget {
     final app = AppScope.of(context);
     final names = app.config.economy;
     final rows = <(IconData, String, String)>[
-      (Icons.trending_up_rounded, 'Nivel', '${app.level.level}'),
-      (Icons.directions_walk_rounded, 'Pasos', '${app.steps}'),
+      (
+        Icons.trending_up_rounded,
+        Interfaz.t('album.numeros.nivel', 'Nivel'),
+        '${app.level.level}',
+      ),
+      (
+        Icons.directions_walk_rounded,
+        Interfaz.t('album.numeros.pasos', 'Pasos'),
+        '${app.steps}',
+      ),
       (Icons.grass_rounded, names.food, '${app.espigas}'),
       (Icons.star_rounded, names.coins, '${app.talentos}'),
-      (Icons.light_rounded, 'Lámparas', '${app.lamps}'),
+      (
+        Icons.light_rounded,
+        Interfaz.t('album.numeros.lamparas', 'Lámparas'),
+        '${app.lamps}',
+      ),
       (
         Icons.flag_rounded,
-        'Paradas del mapa',
-        '${app.stopsDone} de $totalParadas',
+        Interfaz.t('album.numeros.paradas_del_mapa', 'Paradas del mapa'),
+        Interfaz.f('album.numeros.de', '{1} de {2}', [
+          app.stopsDone,
+          totalParadas,
+        ]),
       ),
       (
         Icons.people_alt_rounded,
-        'Personajes',
-        '$personajes de $totalPersonajes',
+        Interfaz.t('album.numeros.personajes', 'Personajes'),
+        Interfaz.f('album.numeros.de_2', '{1} de {2}', [
+          personajes,
+          totalPersonajes,
+        ]),
       ),
       (
         Icons.checkroom_rounded,
-        'Accesorios',
-        '$accesorios de $totalAccesorios',
+        Interfaz.t('album.numeros.accesorios', 'Accesorios'),
+        Interfaz.f('album.numeros.de_3', '{1} de {2}', [
+          accesorios,
+          totalAccesorios,
+        ]),
       ),
     ];
     return ListView(
@@ -192,7 +213,7 @@ class _VisorFichasState extends State<_VisorFichas> {
               child: Row(
                 children: [
                   Text(
-                    '${_i + 1} de $n',
+                    Interfaz.f('album.numeros.de_4', '{1} de {2}', [_i + 1, n]),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: e.textoSuave,

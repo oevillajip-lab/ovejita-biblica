@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import '../interfaz/interfaz.dart';
 
 /// Resultado de crear una cuenta con correo.
 enum SignUpResult {
@@ -110,40 +111,70 @@ String friendlyAuthError(Object error) {
   if (raw.contains('socketexception') ||
       raw.contains('host lookup') ||
       raw.contains('network')) {
-    return 'No hay conexión a internet. Revisa tu conexión y vuelve a intentar.';
+    return Interfaz.t(
+      'auth.auth_service.no_hay_conexion_a_internet_revisa',
+      'No hay conexión a internet. Revisa tu conexión y vuelve a intentar.',
+    );
   }
   if (error is AuthException) {
     final message = error.message.toLowerCase();
     if (message.contains('invalid login credentials')) {
-      return 'El correo o la contraseña no son correctos.';
+      return Interfaz.t(
+        'auth.auth_service.el_correo_o_la_contrasena_no',
+        'El correo o la contraseña no son correctos.',
+      );
     }
     if (message.contains('already registered') ||
         message.contains('already been registered')) {
-      return 'Ya existe una cuenta con ese correo. Prueba iniciar sesión.';
+      return Interfaz.t(
+        'auth.auth_service.ya_existe_una_cuenta_con_ese',
+        'Ya existe una cuenta con ese correo. Prueba iniciar sesión.',
+      );
     }
     if (message.contains('email not confirmed')) {
-      return 'Falta confirmar tu correo. Revisa tu bandeja de entrada.';
+      return Interfaz.t(
+        'auth.auth_service.falta_confirmar_tu_correo_revisa_tu',
+        'Falta confirmar tu correo. Revisa tu bandeja de entrada.',
+      );
     }
     if (message.contains('password should be')) {
-      return 'La contraseña es muy corta. Usa al menos 8 caracteres.';
+      return Interfaz.t(
+        'auth.auth_service.la_contrasena_es_muy_corta_usa',
+        'La contraseña es muy corta. Usa al menos 8 caracteres.',
+      );
     }
     if (message.contains('invalid format') ||
         message.contains('unable to validate email')) {
-      return 'Ese correo no es válido. Revisa que esté bien escrito.';
+      return Interfaz.t(
+        'auth.auth_service.ese_correo_no_es_valido_revisa',
+        'Ese correo no es válido. Revisa que esté bien escrito.',
+      );
     }
     if (message.contains('token has expired') ||
         message.contains('otp') ||
         message.contains('invalid token')) {
-      return 'El código no es correcto o ya venció. Pide uno nuevo.';
+      return Interfaz.t(
+        'auth.auth_service.el_codigo_no_es_correcto_o',
+        'El código no es correcto o ya venció. Pide uno nuevo.',
+      );
     }
     if (message.contains('same password') ||
         message.contains('different from the old')) {
-      return 'La contraseña nueva tiene que ser distinta a la anterior.';
+      return Interfaz.t(
+        'auth.auth_service.la_contrasena_nueva_tiene_que_ser',
+        'La contraseña nueva tiene que ser distinta a la anterior.',
+      );
     }
     if (message.contains('rate limit')) {
-      return 'Hubo demasiados intentos. Espera unos minutos y vuelve a probar.';
+      return Interfaz.t(
+        'auth.auth_service.hubo_demasiados_intentos_espera_unos_minutos',
+        'Hubo demasiados intentos. Espera unos minutos y vuelve a probar.',
+      );
     }
     return error.message;
   }
-  return 'Algo salió mal. Revisa tu conexión y vuelve a intentar.';
+  return Interfaz.t(
+    'auth.auth_service.algo_salio_mal_revisa_tu_conexion',
+    'Algo salió mal. Revisa tu conexión y vuelve a intentar.',
+  );
 }

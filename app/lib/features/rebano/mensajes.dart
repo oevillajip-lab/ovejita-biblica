@@ -56,7 +56,13 @@ class SobreBoton extends StatelessWidget {
     final playful = AppStyleData.of(context).isPlayful;
     return Semantics(
       button: true,
-      label: cuenta > 0 ? 'Mensajes, $cuenta nuevos' : 'Mensajes',
+      label: cuenta > 0
+          ? Interfaz.f(
+              'rebano.mensajes.mensajes_nuevos',
+              'Mensajes, {1} nuevos',
+              [cuenta],
+            )
+          : Interfaz.t('rebano.mensajes.mensajes', 'Mensajes'),
       child: BotonServidor(
         id: 'rebano.mensajes.toque_toque',
         child: GestureDetector(
@@ -100,7 +106,9 @@ class Mensaje {
   Mensaje(Map<String, dynamic> j)
     : id = (j['id'] as num).toInt(),
       de = j['de'] as String?,
-      deNombre = (j['de_nombre'] as String?) ?? 'Jugador',
+      deNombre =
+          (j['de_nombre'] as String?) ??
+          Interfaz.t('rebano.mensajes.jugador', 'Jugador'),
       dePersonaje = (j['de_personaje'] as String?) ?? 'ovejita',
       deColor = j['de_color'] as String?,
       paraNombre = j['para_nombre'] as String?,
@@ -132,11 +140,26 @@ class Frase {
 String _motivo(String m) =>
     MensajesServidor.textoDe(m) ??
     switch (m) {
-      'espera' => 'Espera un minuto para mandar otro mensaje.',
-      'por_hoy' => 'Ya mandaste muchos mensajes hoy. ¡Mañana más!',
-      'sin_rebano' => 'Primero entra a un rebaño.',
-      'not_friends' => 'Solo puedes escribir a tus amigos.',
-      _ => 'No se pudo mandar. Intenta de nuevo.',
+      'espera' => Interfaz.t(
+        'rebano.mensajes.espera_un_minuto_para_mandar_otro',
+        'Espera un minuto para mandar otro mensaje.',
+      ),
+      'por_hoy' => Interfaz.t(
+        'rebano.mensajes.ya_mandaste_muchos_mensajes_hoy_manana',
+        'Ya mandaste muchos mensajes hoy. ¡Mañana más!',
+      ),
+      'sin_rebano' => Interfaz.t(
+        'rebano.mensajes.primero_entra_a_un_rebano',
+        'Primero entra a un rebaño.',
+      ),
+      'not_friends' => Interfaz.t(
+        'rebano.mensajes.solo_puedes_escribir_a_tus_amigos',
+        'Solo puedes escribir a tus amigos.',
+      ),
+      _ => Interfaz.t(
+        'rebano.mensajes.no_se_pudo_mandar_intenta_de',
+        'No se pudo mandar. Intenta de nuevo.',
+      ),
     };
 
 /// Elige una frase y la manda (al rebaño si [para] es null, si no a ese
@@ -187,8 +210,15 @@ Future<bool> mandarFrase(
                 Expanded(
                   child: Text(
                     para == null
-                        ? 'Mensaje al rebaño'
-                        : 'Mensaje a $paraNombre',
+                        ? Interfaz.t(
+                            'rebano.mensajes.mensaje_al_rebano',
+                            'Mensaje al rebaño',
+                          )
+                        : Interfaz.f(
+                            'rebano.mensajes.mensaje_a',
+                            'Mensaje a {1}',
+                            [paraNombre],
+                          ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -344,7 +374,12 @@ class _MensajesScreenState extends State<MensajesScreen> {
           child: Column(
             children: [
               GameTopBar(
-                title: widget.rebano ? 'Mensajes del rebaño' : 'Mensajes',
+                title: widget.rebano
+                    ? Interfaz.t(
+                        'rebano.mensajes.mensajes_del_rebano',
+                        'Mensajes del rebaño',
+                      )
+                    : Interfaz.t('rebano.mensajes.mensajes_2', 'Mensajes'),
               ),
               Expanded(
                 child: FutureBuilder<List<Mensaje>?>(
@@ -380,8 +415,14 @@ class _MensajesScreenState extends State<MensajesScreen> {
                                   const SizedBox(height: 10),
                                   SceneText(
                                     widget.rebano
-                                        ? 'Todavía no hay mensajes. ¡Saluda a tu rebaño!'
-                                        : 'Todavía no tienes mensajes.',
+                                        ? Interfaz.t(
+                                            'rebano.mensajes.todavia_no_hay_mensajes_saluda_a',
+                                            'Todavía no hay mensajes. ¡Saluda a tu rebaño!',
+                                          )
+                                        : Interfaz.t(
+                                            'rebano.mensajes.todavia_no_tienes_mensajes',
+                                            'Todavía no tienes mensajes.',
+                                          ),
                                     fontSize: 17,
                                   ),
                                 ],
@@ -424,17 +465,25 @@ class _Burbuja extends StatelessWidget {
   static String _cuando(DateTime? t) {
     if (t == null) return '';
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'recién';
-    if (d.inMinutes < 60) return 'hace ${d.inMinutes} min';
-    if (d.inHours < 24) return 'hace ${d.inHours} h';
-    return 'hace ${d.inDays} d';
+    if (d.inMinutes < 1) return Interfaz.t('rebano.mensajes.recien', 'recién');
+    if (d.inMinutes < 60) {
+      return Interfaz.f('rebano.mensajes.hace_min', 'hace {1} min', [
+        d.inMinutes,
+      ]);
+    }
+    if (d.inHours < 24) {
+      return Interfaz.f('rebano.mensajes.hace_h', 'hace {1} h', [d.inHours]);
+    }
+    return Interfaz.f('rebano.mensajes.hace_d', 'hace {1} d', [d.inDays]);
   }
 
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
     final quien = m.esYo
-        ? (m.paraNombre == null ? 'Tú' : 'Tú → ${m.paraNombre}')
+        ? (m.paraNombre == null
+              ? Interfaz.t('rebano.mensajes.tu', 'Tú')
+              : Interfaz.f('rebano.mensajes.tu_2', 'Tú → {1}', [m.paraNombre]))
         : m.deNombre;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

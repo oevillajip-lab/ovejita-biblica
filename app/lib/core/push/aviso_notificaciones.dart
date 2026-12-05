@@ -39,8 +39,10 @@ class AvisoNotificaciones {
       ),
       message: MensajesServidor.de(
         'texto_notificaciones_apagadas',
-        'Así no te enteras cuando te desafían o te piden amistad. '
-            'Actívalas en los ajustes del teléfono: Apps → Ovi → Notificaciones.',
+        Interfaz.t(
+          'push.aviso_notificaciones.asi_no_te_enteras_cuando_te',
+          'Así no te enteras cuando te desafían o te piden amistad. Actívalas en los ajustes del teléfono: Apps → Ovi → Notificaciones.',
+        ),
       ),
     );
   }

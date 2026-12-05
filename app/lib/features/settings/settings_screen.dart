@@ -90,12 +90,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                'Hay dos partidas: niños (3 a 11 años) y mayores (desde 12). '
-                'Cada una guarda sus puntos, su mapa, sus misiones y lo que '
-                'leíste, y nunca se borra. Tu ovejita y su ropa siguen igual.',
+                Interfaz.t(
+                  'settings.settings_screen.hay_dos_partidas_ninos_3_a',
+                  'Hay dos partidas: niños (3 a 11 años) y mayores (desde 12). Cada una guarda sus puntos, su mapa, sus misiones y lo que leíste, y nunca se borra. Tu ovejita y su ropa siguen igual.',
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -137,8 +138,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final sameSave = chosen.saveSlot == current.saveSlot;
       _toast(
         sameSave
-            ? 'Listo: ahora el juego está pensado para "${chosen.label}".'
-            : 'Listo: ahora juegas en la partida de "${chosen.label}".',
+            ? Interfaz.f(
+                'settings.settings_screen.listo_ahora_el_juego_esta_pensado',
+                'Listo: ahora el juego está pensado para "{1}".',
+                [chosen.label],
+              )
+            : Interfaz.f(
+                'settings.settings_screen.listo_ahora_juegas_en_la_partida',
+                'Listo: ahora juegas en la partida de "{1}".',
+                [chosen.label],
+              ),
       );
     } catch (e) {
       _toast(friendlyAuthError(e));
@@ -153,7 +162,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(reset ? 'Crear un PIN nuevo' : 'Crear PIN de adulto'),
+        title: Text(
+          reset
+              ? Interfaz.t(
+                  'settings.settings_screen.crear_un_pin_nuevo',
+                  'Crear un PIN nuevo',
+                )
+              : Interfaz.t(
+                  'settings.settings_screen.crear_pin_de_adulto',
+                  'Crear PIN de adulto',
+                ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -216,7 +235,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final result = reset
           ? await _parental.resetPin(value)
           : await _parental.createPin(value);
-      _toast(result.ok ? 'PIN guardado.' : result.message);
+      _toast(
+        result.ok
+            ? Interfaz.t(
+                'settings.settings_screen.pin_guardado',
+                'PIN guardado.',
+              )
+            : result.message,
+      );
       await _loadPin();
     } catch (e) {
       _toast(friendlyAuthError(e));
@@ -238,7 +264,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'settings_screen.setAvisosMensajes');
       await p.setAvisosMensajes(!activo);
-      _toast('No se pudo cambiar. Revisa tu conexión.');
+      _toast(
+        Interfaz.t(
+          'settings.settings_screen.no_se_pudo_cambiar_revisa_tu',
+          'No se pudo cambiar. Revisa tu conexión.',
+        ),
+      );
     }
   }
 
@@ -246,7 +277,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final usuario = widget.state.auth.currentUser?.id;
     if (usuario == null) return;
     await Guias.reiniciar(usuario);
-    _toast('Listo: las ayudas vuelven a salir.');
+    _toast(
+      Interfaz.t(
+        'settings.settings_screen.listo_las_ayudas_vuelven_a_salir',
+        'Listo: las ayudas vuelven a salir.',
+      ),
+    );
   }
 
   Future<void> _signOut() async {
@@ -350,7 +386,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Interfaz.t('settings.settings_screen.temas', 'Temas'),
                 ),
                 subtitle: Text(
-                  'Colores del juego: ${Temas.instancia.actual.nombre}',
+                  Interfaz.f(
+                    'settings.settings_screen.colores_del_juego',
+                    'Colores del juego: {1}',
+                    [Temas.instancia.actual.nombre],
+                  ),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
@@ -393,8 +433,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 subtitle: Text(switch (_hasPin) {
-                  true => 'Activo',
-                  false => 'Sin PIN: cualquiera puede cambiar la edad',
+                  true => Interfaz.t(
+                    'settings.settings_screen.activo',
+                    'Activo',
+                  ),
+                  false => Interfaz.t(
+                    'settings.settings_screen.sin_pin_cualquiera_puede_cambiar_la',
+                    'Sin PIN: cualquiera puede cambiar la edad',
+                  ),
                   null => 'Cargando...',
                 }),
                 onTap: _hasPin == false
@@ -458,7 +504,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               const Divider(height: 32),
-              const _SectionTitle('Sonido y avisos'),
+              _SectionTitle(
+                Interfaz.t(
+                  'settings.settings_screen.sonido_y_avisos',
+                  'Sonido y avisos',
+                ),
+              ),
               ListenableBuilder(
                 listenable: widget.state.preferences,
                 builder: (context, _) {
@@ -471,8 +522,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'settings.settings_screen.notificaciones',
                           'Notificaciones',
                         ),
-                        subtitle:
-                            'Recordatorio del reto diario y avisos de desafíos',
+                        subtitle: Interfaz.t(
+                          'settings.settings_screen.recordatorio_del_reto_diario_y_avisos',
+                          'Recordatorio del reto diario y avisos de desafíos',
+                        ),
                         value: p.notifications,
                         onChanged: p.setNotifications,
                       ),
@@ -482,7 +535,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'settings.settings_screen.mensajes',
                           'Mensajes',
                         ),
-                        subtitle: 'Avisos de mensajes del rebaño y de amigos',
+                        subtitle: Interfaz.t(
+                          'settings.settings_screen.avisos_de_mensajes_del_rebano_y',
+                          'Avisos de mensajes del rebaño y de amigos',
+                        ),
                         value: p.avisosMensajes,
                         onChanged: _setAvisosMensajes,
                       ),
@@ -492,7 +548,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'settings.settings_screen.sonidos',
                           'Sonidos',
                         ),
-                        subtitle: 'Botones, aciertos y errores',
+                        subtitle: Interfaz.t(
+                          'settings.settings_screen.botones_aciertos_y_errores',
+                          'Botones, aciertos y errores',
+                        ),
                         value: p.sounds,
                         onChanged: p.setSounds,
                       ),
@@ -502,7 +561,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'settings.settings_screen.musica',
                           'Música',
                         ),
-                        subtitle: 'Música de fondo',
+                        subtitle: Interfaz.t(
+                          'settings.settings_screen.musica_de_fondo',
+                          'Música de fondo',
+                        ),
                         value: p.music,
                         onChanged: p.setMusic,
                       ),
@@ -512,7 +574,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'settings.settings_screen.vibracion',
                           'Vibración',
                         ),
-                        subtitle: 'Golpes, caídas y errores',
+                        subtitle: Interfaz.t(
+                          'settings.settings_screen.golpes_caidas_y_errores',
+                          'Golpes, caídas y errores',
+                        ),
                         value: p.vibration,
                         onChanged: p.setVibration,
                       ),
@@ -548,7 +613,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onReiniciarAyudas: _reiniciarAyudas,
               ),
               const Divider(height: 32),
-              const _SectionTitle('Actualizaciones'),
+              _SectionTitle(
+                Interfaz.t(
+                  'settings.settings_screen.actualizaciones',
+                  'Actualizaciones',
+                ),
+              ),
               const _UpdatesTile(),
               const Divider(height: 32),
               ListTile(
@@ -580,7 +650,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: FutureBuilder<String>(
                   future: UpdateService.installedVersion(),
                   builder: (context, snap) => Text(
-                    '${AppInfo.name} · versión ${snap.data ?? AppInfo.version}',
+                    Interfaz.f(
+                      'settings.settings_screen.version',
+                      '{1} · versión {2}',
+                      [AppInfo.name, snap.data ?? AppInfo.version],
+                    ),
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,

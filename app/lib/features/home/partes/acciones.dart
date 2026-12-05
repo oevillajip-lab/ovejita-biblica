@@ -40,8 +40,15 @@ extension _HomeAcciones on _HomeScreenState {
         '¡Llegaron tus premios!',
       ),
       message: p.partidas == 1
-          ? 'Lo que ganaste jugando sin conexión ya es tuyo.'
-          : 'Lo que ganaste en ${p.partidas} partidas sin conexión ya es tuyo.',
+          ? Interfaz.t(
+              'home.acciones.lo_que_ganaste_jugando_sin_conexion',
+              'Lo que ganaste jugando sin conexión ya es tuyo.',
+            )
+          : Interfaz.f(
+              'home.acciones.lo_que_ganaste_en_partidas_sin',
+              'Lo que ganaste en {1} partidas sin conexión ya es tuyo.',
+              [p.partidas],
+            ),
       picture: RewardRow(
         steps: p.steps,
         espigas: p.espigas,

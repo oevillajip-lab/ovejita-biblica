@@ -266,11 +266,14 @@ class _RebanoGameState extends State<RebanoGame>
           'rebano.rebano_game.la_oveja_perdida',
           'La oveja perdida',
         ),
-        reference: 'Lucas 15:4-6',
-        story:
-            'Jesús contó que un buen pastor deja todo para buscar a cada oveja '
-            'perdida, y cuando la encuentra se alegra mucho. ¡Ayuda a tu '
-            'ovejita a juntar todo el rebaño y llevarlo al corral!',
+        reference: Interfaz.t(
+          'rebano.rebano_game.lucas_15_4_6',
+          'Lucas 15:4-6',
+        ),
+        story: Interfaz.t(
+          'rebano.rebano_game.jesus_conto_que_un_buen_pastor',
+          'Jesús contó que un buen pastor deja todo para buscar a cada oveja perdida, y cuando la encuentra se alegra mucho. ¡Ayuda a tu ovejita a juntar todo el rebaño y llevarlo al corral!',
+        ),
         level: widget.startLevel,
         art: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -280,17 +283,35 @@ class _RebanoGameState extends State<RebanoGame>
             spr('oveja-crema', h: 70),
           ],
         ),
-        tips: const [
+        tips: [
           (
             Icons.sports_esports_rounded,
-            'Mueve a tu ovejita con el círculo de la izquierda.',
+            Interfaz.t(
+              'rebano.rebano_game.mueve_a_tu_ovejita_con_el',
+              'Mueve a tu ovejita con el círculo de la izquierda.',
+            ),
           ),
           (
             Icons.touch_app_rounded,
-            'Cerca de una oveja, mantén el botón hasta llenar el anillo.',
+            Interfaz.t(
+              'rebano.rebano_game.cerca_de_una_oveja_manten_el',
+              'Cerca de una oveja, mantén el botón hasta llenar el anillo.',
+            ),
           ),
-          (Icons.pets_rounded, 'Las ovejas juntadas te siguen en fila.'),
-          (Icons.home_rounded, 'Con todas, entra al corral. ¡Son 3 niveles!'),
+          (
+            Icons.pets_rounded,
+            Interfaz.t(
+              'rebano.rebano_game.las_ovejas_juntadas_te_siguen_en',
+              'Las ovejas juntadas te siguen en fila.',
+            ),
+          ),
+          (
+            Icons.home_rounded,
+            Interfaz.t(
+              'rebano.rebano_game.con_todas_entra_al_corral_son',
+              'Con todas, entra al corral. ¡Son 3 niveles!',
+            ),
+          ),
         ],
         onStart: _start,
       );

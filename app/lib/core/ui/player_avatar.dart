@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../mascot/mascot_mood.dart';
 import '../theme/app_style.dart';
+import '../interfaz/interfaz.dart';
 
 /// Colores de fondo para el ícono del jugador. Cada jugador elige uno en su
 /// perfil; junto con su ovejita (y luego sus accesorios) hace que cada ícono
@@ -90,7 +91,7 @@ class AvatarColorPicker extends StatelessWidget {
       children: [
         for (final e in avatarColors.entries)
           Semantics(
-            label: 'Color ${e.key}',
+            label: Interfaz.f('ui.player_avatar.color', 'Color {1}', [e.key]),
             selected: e.key == selected,
             button: true,
             child: GestureDetector(

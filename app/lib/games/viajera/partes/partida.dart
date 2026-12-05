@@ -68,7 +68,9 @@ extension _ViajeraPartida on _ViajeraGameState {
   void _start() {
     _redibujar(() {
       _intro = false;
-      _banner = 'Nivel ${widget.startLevel}';
+      _banner = Interfaz.f('viajera.partida.nivel', 'Nivel {1}', [
+        widget.startLevel,
+      ]);
       _bannerT = 1.3;
     });
     _ticker.start();
@@ -211,8 +213,14 @@ extension _ViajeraPartida on _ViajeraGameState {
     _move = 0;
     _ticker.stop();
     _banner = won
-        ? '¡Llegaste a la carpa del pastor!'
-        : '¡Casi! Inténtalo otra vez';
+        ? Interfaz.t(
+            'viajera.partida.llegaste_a_la_carpa_del_pastor',
+            '¡Llegaste a la carpa del pastor!',
+          )
+        : Interfaz.t(
+            'viajera.partida.casi_intentalo_otra_vez',
+            '¡Casi! Inténtalo otra vez',
+          );
     _bannerT = 3;
     _redibujar(() {});
     final stars = won ? (_hearts == 3 ? 3 : 2) : 1;

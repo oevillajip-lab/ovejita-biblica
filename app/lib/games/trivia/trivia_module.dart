@@ -4,6 +4,7 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../core/modules/game_module.dart';
 import '../../core/profile/age_group.dart';
 import 'trivia_screen.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Trivia bíblica: rondas de preguntas con 4 opciones. Las preguntas, la
 /// respuesta correcta y los Pasos los maneja el servidor.
@@ -17,7 +18,8 @@ class TriviaModule extends GameModule {
   String get id => 'trivia';
 
   @override
-  String get displayName => 'Trivia bíblica';
+  String get displayName =>
+      Interfaz.t('trivia.trivia_module.trivia_biblica', 'Trivia bíblica');
 
   @override
   String get iconAsset => 'icono-trivia.svg';

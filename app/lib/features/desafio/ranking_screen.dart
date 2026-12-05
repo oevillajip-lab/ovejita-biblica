@@ -120,11 +120,35 @@ class _RankingScreenState extends State<RankingScreen> {
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                     child: Row(
                       children: [
-                        Expanded(child: _pestana(0, 'Mi liga')),
+                        Expanded(
+                          child: _pestana(
+                            0,
+                            Interfaz.t(
+                              'desafio.ranking_screen.mi_liga',
+                              'Mi liga',
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        Expanded(child: _pestana(1, 'Amigos')),
+                        Expanded(
+                          child: _pestana(
+                            1,
+                            Interfaz.t(
+                              'desafio.ranking_screen.amigos',
+                              'Amigos',
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        Expanded(child: _pestana(2, 'Rebaños')),
+                        Expanded(
+                          child: _pestana(
+                            2,
+                            Interfaz.t(
+                              'desafio.ranking_screen.rebanos',
+                              'Rebaños',
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -170,11 +194,13 @@ class _RankingScreenState extends State<RankingScreen> {
                                       ),
                                     ),
                                   if (ranking.miPuesto == null)
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.only(bottom: 10),
                                       child: SceneText(
-                                        'Gana tu primer desafío para entrar al '
-                                        'ranking.',
+                                        Interfaz.t(
+                                          'desafio.ranking_screen.gana_tu_primer_desafio_para_entrar',
+                                          'Gana tu primer desafío para entrar al ranking.',
+                                        ),
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -182,8 +208,14 @@ class _RankingScreenState extends State<RankingScreen> {
                                   if (ranking.lista.isEmpty)
                                     SceneText(
                                       _tab == 0
-                                          ? 'Todavía nadie ganó desafíos en tu liga.'
-                                          : 'Tus amigos todavía no ganaron desafíos.',
+                                          ? Interfaz.t(
+                                              'desafio.ranking_screen.todavia_nadie_gano_desafios_en_tu',
+                                              'Todavía nadie ganó desafíos en tu liga.',
+                                            )
+                                          : Interfaz.t(
+                                              'desafio.ranking_screen.tus_amigos_todavia_no_ganaron_desafios',
+                                              'Tus amigos todavía no ganaron desafíos.',
+                                            ),
                                       fontSize: 16,
                                     ),
                                   for (final f in ranking.lista)
@@ -239,11 +271,13 @@ class _RankingScreenState extends State<RankingScreen> {
                 ),
               ),
             if (ranking.miPuesto == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: SceneText(
-                  'Crea o únete a un rebaño desde «Mi rebaño» para sumar '
-                  'perlas juntos.',
+                  Interfaz.t(
+                    'desafio.ranking_screen.crea_o_unete_a_un_rebano',
+                    'Crea o únete a un rebaño desde «Mi rebaño» para sumar perlas juntos.',
+                  ),
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -284,7 +318,11 @@ class _RankingScreenState extends State<RankingScreen> {
                               children: [
                                 Text(
                                   f.esMio
-                                      ? '${f.nombre} (tu rebaño)'
+                                      ? Interfaz.f(
+                                          'desafio.ranking_screen.tu_rebano',
+                                          '{1} (tu rebaño)',
+                                          [f.nombre],
+                                        )
                                       : f.nombre,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -402,7 +440,11 @@ class _Fila extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    fila.esYo ? '${fila.nombre} (tú)' : fila.nombre,
+                    fila.esYo
+                        ? Interfaz.f('desafio.ranking_screen.tu', '{1} (tú)', [
+                            fila.nombre,
+                          ])
+                        : fila.nombre,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: e.nombre,

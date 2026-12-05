@@ -17,6 +17,7 @@ import 'viajera/viajera_game.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
 import '../core/interfaz/boton_servidor.dart';
+import '../core/interfaz/interfaz.dart';
 
 /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
 int gameLevel(AgeGroup a) => switch (a) {
@@ -115,8 +116,16 @@ class _StoneShopState extends State<_StoneShop> {
           Expanded(
             child: Text(
               maxed
-                  ? 'Piedra al máximo (nivel $tier)'
-                  : 'Piedra nivel $tier → ${tier + 1}\nMás grande y rompe más.',
+                  ? Interfaz.f(
+                      'mas_juegos.piedra_al_maximo_nivel',
+                      'Piedra al máximo (nivel {1})',
+                      [tier],
+                    )
+                  : Interfaz.f(
+                      'mas_juegos.piedra_nivel_nmas_grande_y_rompe',
+                      'Piedra nivel {1} → {2}\nMás grande y rompe más.',
+                      [tier, tier + 1],
+                    ),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF3E2723),
@@ -136,7 +145,11 @@ class _StoneShopState extends State<_StoneShop> {
                         setState(() => _busy = false);
                         showGameToast(
                           this.context,
-                          err ?? '¡Tu piedra es más fuerte!',
+                          err ??
+                              Interfaz.t(
+                                'mas_juegos.tu_piedra_es_mas_fuerte',
+                                '¡Tu piedra es más fuerte!',
+                              ),
                         );
                       },
                 style: FilledButton.styleFrom(
@@ -167,10 +180,15 @@ class _StoneShopState extends State<_StoneShop> {
 final masJuegos = <GameModule>[
   LevelGameModule(
     id: 'honda',
-    displayName: 'La honda de David',
+    displayName: Interfaz.t(
+      'mas_juegos.la_honda_de_david',
+      'La honda de David',
+    ),
     cover: 'iconos/honda.png',
-    description:
-        'Derriba a Goliat con tu honda. Mejora tu piedra con Talentos.',
+    description: Interfaz.t(
+      'mas_juegos.derriba_a_goliat_con_tu_honda',
+      'Derriba a Goliat con tu honda. Mejora tu piedra con Talentos.',
+    ),
     shop: true,
     build: (a, run) => HondaGame(
       level: a,
@@ -184,17 +202,22 @@ final masJuegos = <GameModule>[
   LevelGameModule(
     id: 'figura',
     cover: 'iconos/figura.png',
-    displayName: 'Arma la figura',
-    description:
-        'Las piezas pasan rápido: toca justo y arma personajes y animales.',
+    displayName: Interfaz.t('mas_juegos.arma_la_figura', 'Arma la figura'),
+    description: Interfaz.t(
+      'mas_juegos.las_piezas_pasan_rapido_toca_justo',
+      'Las piezas pasan rápido: toca justo y arma personajes y animales.',
+    ),
     build: (a, run) =>
         FiguraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'rebano',
     cover: 'iconos/rebano.png',
-    displayName: 'Junta tu rebaño',
-    description: 'Busca a las ovejas perdidas y llévalas al corral.',
+    displayName: Interfaz.t('mas_juegos.junta_tu_rebano', 'Junta tu rebaño'),
+    description: Interfaz.t(
+      'mas_juegos.busca_a_las_ovejas_perdidas_y',
+      'Busca a las ovejas perdidas y llévalas al corral.',
+    ),
     build: (a, run) => RebanoGame(
       ageLevel: a,
       startLevel: run.level,
@@ -205,24 +228,39 @@ final masJuegos = <GameModule>[
   LevelGameModule(
     id: 'viajera',
     cover: 'iconos/viajera.png',
-    displayName: 'La ovejita viajera',
-    description: 'Salta pozos, tunas y zorritos hasta la carpa del pastor.',
+    displayName: Interfaz.t(
+      'mas_juegos.la_ovejita_viajera',
+      'La ovejita viajera',
+    ),
+    description: Interfaz.t(
+      'mas_juegos.salta_pozos_tunas_y_zorritos_hasta',
+      'Salta pozos, tunas y zorritos hasta la carpa del pastor.',
+    ),
     build: (a, run) =>
         ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'salta',
     cover: 'iconos/salta.png',
-    displayName: '¡Salta!',
-    description: 'Sube de nube en nube hasta la cima del monte.',
+    displayName: Interfaz.t('mas_juegos.salta', '¡Salta!'),
+    description: Interfaz.t(
+      'mas_juegos.sube_de_nube_en_nube_hasta',
+      'Sube de nube en nube hasta la cima del monte.',
+    ),
     build: (a, run) =>
         SaltaGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'bloques',
     cover: 'iconos/bloques.png',
-    displayName: 'Bloques del templo',
-    description: 'Acomoda las piedras y levanta el muro de Nehemías.',
+    displayName: Interfaz.t(
+      'mas_juegos.bloques_del_templo',
+      'Bloques del templo',
+    ),
+    description: Interfaz.t(
+      'mas_juegos.acomoda_las_piedras_y_levanta_el',
+      'Acomoda las piedras y levanta el muro de Nehemías.',
+    ),
     build: (a, run) => BloquesGame(
       level: a,
       startLevel: run.level,
@@ -234,16 +272,25 @@ final masJuegos = <GameModule>[
   LevelGameModule(
     id: 'encuentra',
     cover: 'iconos/encuentra.png',
-    displayName: '¿Dónde está la ovejita?',
-    description: 'Busca a tu ovejita escondida en cada escena.',
+    displayName: Interfaz.t(
+      'mas_juegos.donde_esta_la_ovejita',
+      '¿Dónde está la ovejita?',
+    ),
+    description: Interfaz.t(
+      'mas_juegos.busca_a_tu_ovejita_escondida_en',
+      'Busca a tu ovejita escondida en cada escena.',
+    ),
     build: (a, run) =>
         EncuentraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'laberinto',
     cover: 'iconos/laberinto.png',
-    displayName: 'El laberinto',
-    description: 'Sal de Egipto antes de que te alcance el carro.',
+    displayName: Interfaz.t('mas_juegos.el_laberinto', 'El laberinto'),
+    description: Interfaz.t(
+      'mas_juegos.sal_de_egipto_antes_de_que',
+      'Sal de Egipto antes de que te alcance el carro.',
+    ),
     build: (a, run) =>
         LaberintoGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),

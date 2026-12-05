@@ -7,6 +7,7 @@ import '../theme/app_style.dart';
 import 'app_button.dart';
 import '../sound/sonidos.dart';
 import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Ventana con el diseño del juego (colorida para niños, blanca y dorada
 /// para mayores). Devuelve true si se tocó el botón principal.
@@ -15,10 +16,12 @@ Future<bool> showGameDialog(
   required String title,
   required String message,
   Widget? picture,
-  String confirmLabel = 'Entendido',
+  String? confirmLabel,
   String? cancelLabel,
   Color? confirmColor,
 }) async {
+  final confirmar =
+      confirmLabel ?? Interfaz.t('ui.game_dialog.entendido', 'Entendido');
   unawaited(Sonidos.instance.tocar('abrir'));
   final result = await showDialog<bool>(
     context: context,
@@ -26,7 +29,7 @@ Future<bool> showGameDialog(
       title: title,
       message: message,
       picture: picture,
-      confirmLabel: confirmLabel,
+      confirmLabel: confirmar,
       cancelLabel: cancelLabel,
       confirmColor: confirmColor,
     ),

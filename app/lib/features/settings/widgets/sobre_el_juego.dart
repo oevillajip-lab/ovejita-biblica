@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../guia/guia_completa_screen.dart';
 import '../../info/info_screen.dart';
 import '../../../core/interfaz/pantalla_servidor.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Un botón de «Sobre el juego» (contenido: assets/ajustes/ajustes.json).
 class _Item {
@@ -30,25 +31,91 @@ class _Item {
 }
 
 /// Lo mismo que trae el contenido, por si todavía no se pudo leer.
-const _porDefecto = [
-  _Item('Ver guía completa', null, 'guia', 'guia'),
+final _porDefecto = [
   _Item(
-    'Volver a ver las ayudas',
-    'La ventanita de cada lugar sale otra vez la próxima vez que entres.',
+    Interfaz.t(
+      'settings.sobre_el_juego.ver_guia_completa',
+      'Ver guía completa',
+    ),
+    null,
+    'guia',
+    'guia',
+  ),
+  _Item(
+    Interfaz.t(
+      'settings.sobre_el_juego.volver_a_ver_las_ayudas',
+      'Volver a ver las ayudas',
+    ),
+    Interfaz.t(
+      'settings.sobre_el_juego.la_ventanita_de_cada_lugar_sale',
+      'La ventanita de cada lugar sale otra vez la próxima vez que entres.',
+    ),
     'ayudas',
     'ayudas',
   ),
-  _Item('Información', null, 'info', 'info'),
-  _Item('Para padres', null, 'padres', 'texto:padres'),
-  _Item('Política de privacidad', null, 'privacidad', 'texto:privacidad'),
-  _Item('Términos de uso', null, 'terminos', 'texto:terminos'),
-  _Item('Créditos', null, 'creditos', 'texto:creditos'),
-  _Item('Página web', null, 'web', 'web'),
-  _Item('Contacto', null, 'correo', 'correo'),
-  _Item('Reportar un problema', null, 'problema', 'problema'),
   _Item(
-    'Calificar el juego',
-    'Próximamente en la Play Store',
+    Interfaz.t('settings.sobre_el_juego.informacion', 'Información'),
+    null,
+    'info',
+    'info',
+  ),
+  _Item(
+    Interfaz.t('settings.sobre_el_juego.para_padres', 'Para padres'),
+    null,
+    'padres',
+    'texto:padres',
+  ),
+  _Item(
+    Interfaz.t(
+      'settings.sobre_el_juego.politica_de_privacidad',
+      'Política de privacidad',
+    ),
+    null,
+    'privacidad',
+    'texto:privacidad',
+  ),
+  _Item(
+    Interfaz.t('settings.sobre_el_juego.terminos_de_uso', 'Términos de uso'),
+    null,
+    'terminos',
+    'texto:terminos',
+  ),
+  _Item(
+    Interfaz.t('settings.sobre_el_juego.creditos', 'Créditos'),
+    null,
+    'creditos',
+    'texto:creditos',
+  ),
+  _Item(
+    Interfaz.t('settings.sobre_el_juego.pagina_web', 'Página web'),
+    null,
+    'web',
+    'web',
+  ),
+  _Item(
+    Interfaz.t('settings.sobre_el_juego.contacto', 'Contacto'),
+    null,
+    'correo',
+    'correo',
+  ),
+  _Item(
+    Interfaz.t(
+      'settings.sobre_el_juego.reportar_un_problema',
+      'Reportar un problema',
+    ),
+    null,
+    'problema',
+    'problema',
+  ),
+  _Item(
+    Interfaz.t(
+      'settings.sobre_el_juego.calificar_el_juego',
+      'Calificar el juego',
+    ),
+    Interfaz.t(
+      'settings.sobre_el_juego.proximamente_en_la_play_store',
+      'Próximamente en la Play Store',
+    ),
     'estrella',
     'calificar',
   ),
@@ -89,7 +156,10 @@ class SobreElJuego extends StatefulWidget {
 }
 
 class _SobreElJuegoState extends State<SobreElJuego> {
-  String _titulo = 'Sobre el juego';
+  String _titulo = Interfaz.t(
+    'settings.sobre_el_juego.sobre_el_juego',
+    'Sobre el juego',
+  );
   List<_Item> _items = _porDefecto;
 
   @override

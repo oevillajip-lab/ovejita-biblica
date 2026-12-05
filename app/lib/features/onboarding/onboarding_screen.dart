@@ -83,7 +83,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'onboarding_screen.next');
       setState(
-        () => _error = 'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.',
+        () => _error = Interfaz.t(
+          'onboarding.onboarding_screen.no_pudimos_guardar_tu_personaje_revisa',
+          'No pudimos guardar tu personaje. Revisa tu conexión y vuelve a intentar.',
+        ),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -173,7 +176,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     padding: const EdgeInsets.all(24),
                     child: AppButton(
                       id: 'onboarding.onboarding_screen.boton',
-                      label: _step < _lastStep ? 'Siguiente' : '¡Listo!',
+                      label: _step < _lastStep
+                          ? Interfaz.t(
+                              'onboarding.onboarding_screen.siguiente',
+                              'Siguiente',
+                            )
+                          : Interfaz.t(
+                              'onboarding.onboarding_screen.listo',
+                              '¡Listo!',
+                            ),
                       color: _step < _lastStep
                           ? PlayfulColors.blue
                           : PlayfulColors.green,

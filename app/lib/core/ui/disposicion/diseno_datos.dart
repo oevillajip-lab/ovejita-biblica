@@ -61,7 +61,29 @@ class BarraEstilo {
     this.latidoTodos = true,
     this.aro = true,
     this.imagenes = const {},
+    this.bloqueAlto,
+    this.bloqueFilas = 1,
+    this.levantarJugar = 0.3,
+    this.fuerzaJugar = 0.06,
+    this.fuerzaTodos = 0.035,
   });
+
+  /// Alto de la franja de bloques, desde abajo (null: toda la barra). Más
+  /// baja que los dibujos, así los botones quedan mitad afuera.
+  final double? bloqueAlto;
+
+  /// Filas de bloques dentro de esa franja.
+  final int bloqueFilas;
+
+  /// Cuánto se levanta «¡A jugar!», en partes de su alto (0: al mismo nivel
+  /// que los demás).
+  final double levantarJugar;
+
+  /// Cuánto crece «¡A jugar!» al latir (0,06 = 6 %).
+  final double fuerzaJugar;
+
+  /// Cuánto crecen los demás al latir.
+  final double fuerzaTodos;
 
   /// Dibujo de cada botón de la barra (con su nombre adentro), por id.
   /// Solo lo usa la app nueva; la vieja sigue con sus íconos.
@@ -118,6 +140,15 @@ class BarraEstilo {
       latido: j['latido'] != false,
       latidoTodos: j['latido_todos'] != false,
       aro: j['aro'] != false,
+      bloqueAlto: j['bloque_alto'] is num
+          ? (j['bloque_alto'] as num).toDouble().clamp(12, 200)
+          : null,
+      bloqueFilas: j['bloque_filas'] is num
+          ? (j['bloque_filas'] as num).toInt().clamp(1, 3)
+          : 1,
+      levantarJugar: medida(j['levantar_jugar'], 0.3, 0, 0.8),
+      fuerzaJugar: medida(j['fuerza_jugar'], 0.06, 0, 0.3),
+      fuerzaTodos: medida(j['fuerza_todos'], 0.035, 0, 0.2),
       imagenes: j['imagenes'] is Map
           ? {
               for (final e in (j['imagenes'] as Map).entries)

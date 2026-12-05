@@ -242,6 +242,7 @@ extension _HomeDestinos on _HomeScreenState {
       botones: [
         for (final (id, d) in _destinos(diseno.barra))
           BotonBarra(
+            id: id,
             titulo: d.titulo,
             color: d.color,
             globo: d.globo,

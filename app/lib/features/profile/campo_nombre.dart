@@ -76,10 +76,13 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
       setState(() {
         _libre = libre;
         _texto = libre
-            ? 'Disponible'
+            ? Interfaz.t('profile.campo_nombre.disponible', 'Disponible')
             : MensajesServidor.de(
                 '${r['reason']}',
-                'Ese nombre no se puede usar. Prueba con otro.',
+                Interfaz.t(
+                  'profile.campo_nombre.ese_nombre_no_se_puede_usar',
+                  'Ese nombre no se puede usar. Prueba con otro.',
+                ),
               );
         _sugerencias = [
           for (final s in (r['sugerencias'] as List?) ?? const []) '$s',
@@ -90,7 +93,10 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
       if (mounted) {
         setState(() {
           _libre = null;
-          _texto = 'Para comprobar el nombre hace falta conexión.';
+          _texto = Interfaz.t(
+            'profile.campo_nombre.para_comprobar_el_nombre_hace_falta',
+            'Para comprobar el nombre hace falta conexión.',
+          );
         });
       }
     } finally {
@@ -103,7 +109,7 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
     widget.controller.selection = TextSelection.collapsed(offset: s.length);
     setState(() {
       _libre = true;
-      _texto = 'Disponible';
+      _texto = Interfaz.t('profile.campo_nombre.disponible_2', 'Disponible');
       _sugerencias = const [];
     });
   }
@@ -126,7 +132,10 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
                 autocorrect: false,
                 style: TextStyle(color: AppColors.textPrimary),
                 decoration: widget.decoracion.copyWith(
-                  helperText: 'Sin espacios. Puedes usar - y _',
+                  helperText: Interfaz.t(
+                    'profile.campo_nombre.sin_espacios_puedes_usar_y',
+                    'Sin espacios. Puedes usar - y _',
+                  ),
                 ),
               ),
             ),
@@ -207,6 +216,9 @@ Future<String?> guardarNombreJugador(AppState state, String nombre) async {
   if (r['ok'] == true) return null;
   return MensajesServidor.de(
     '${r['reason']}',
-    'Ese nombre no se puede usar. Prueba con otro.',
+    Interfaz.t(
+      'profile.campo_nombre.ese_nombre_no_se_puede_usar_2',
+      'Ese nombre no se puede usar. Prueba con otro.',
+    ),
   );
 }

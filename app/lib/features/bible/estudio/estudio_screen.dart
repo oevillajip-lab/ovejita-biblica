@@ -27,13 +27,17 @@ import '../../../core/interfaz/interfaz.dart';
 
 /// Qué se ve en «Mi estudio».
 enum OrdenEstudio {
-  todos('Todos'),
-  favoritos('Favoritos'),
-  marcados('Marcados'),
-  notas('Notas');
+  todos,
+  favoritos,
+  marcados,
+  notas;
 
-  const OrdenEstudio(this.nombre);
-  final String nombre;
+  String get nombre => switch (this) {
+    todos => Interfaz.t('estudio.estudio_screen.todos', 'Todos'),
+    favoritos => Interfaz.t('estudio.estudio_screen.favoritos', 'Favoritos'),
+    marcados => Interfaz.t('estudio.estudio_screen.marcados', 'Marcados'),
+    notas => Interfaz.t('estudio.estudio_screen.notas', 'Notas'),
+  };
 
   bool incluye(MarcaBiblia m) => switch (this) {
     OrdenEstudio.todos => true,
@@ -221,11 +225,14 @@ class _EstudioScreenState extends State<EstudioScreen> {
                               if (lista.isEmpty)
                                 SceneText(
                                   EstudioBiblia.instancia.marcas.isEmpty
-                                      ? 'Toca un versículo mientras lees para '
-                                            'marcarlo con un color, guardarlo en '
-                                            'favoritos o escribirle una nota. '
-                                            'Todo aparece aquí para estudiar.'
-                                      : 'No hay marcas con este filtro.',
+                                      ? Interfaz.t(
+                                          'estudio.estudio_screen.toca_un_versiculo_mientras_lees_para',
+                                          'Toca un versículo mientras lees para marcarlo con un color, guardarlo en favoritos o escribirle una nota. Todo aparece aquí para estudiar.',
+                                        )
+                                      : Interfaz.t(
+                                          'estudio.estudio_screen.no_hay_marcas_con_este_filtro',
+                                          'No hay marcas con este filtro.',
+                                        ),
                                   fontSize: playful ? 18 : 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -384,7 +391,10 @@ class _Tarjeta extends StatelessWidget {
   final Set<String> resaltar;
 
   String get _referencia => marca.esCapitulo
-      ? '${libro.name} ${marca.capitulo} · capítulo'
+      ? Interfaz.f('estudio.estudio_screen.capitulo', '{1} {2} · capítulo', [
+          libro.name,
+          marca.capitulo,
+        ])
       : '${libro.name} ${marca.capitulo}:${marca.versiculo}';
 
   /// Textos ya buscados (así no parpadean al redibujar).
@@ -451,7 +461,11 @@ class _Tarjeta extends StatelessWidget {
                                       '$_referencia.',
                                       ?t,
                                       if (marca.nota.isNotEmpty)
-                                        'Mi nota: ${marca.nota}',
+                                        Interfaz.f(
+                                          'estudio.estudio_screen.mi_nota',
+                                          'Mi nota: {1}',
+                                          [marca.nota],
+                                        ),
                                     ].join(' '),
                                   );
                                 },

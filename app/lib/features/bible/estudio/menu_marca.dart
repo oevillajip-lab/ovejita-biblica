@@ -61,7 +61,10 @@ class _MenuMarca extends StatelessWidget {
   final String? texto;
 
   String get _referencia => versiculo == 0
-      ? '$nombreLibro $capitulo (capítulo)'
+      ? Interfaz.f('estudio.menu_marca.capitulo', '{1} {2} (capítulo)', [
+          nombreLibro,
+          capitulo,
+        ])
       : '$nombreLibro $capitulo:$versiculo';
 
   MarcaBiblia _actual(EstudioBiblia estudio) =>
@@ -135,7 +138,15 @@ class _MenuMarca extends StatelessWidget {
                     Expanded(
                       child: _Opcion(
                         imagen: imagenFavorito,
-                        texto: m.favorito ? 'Favorito' : 'A favoritos',
+                        texto: m.favorito
+                            ? Interfaz.t(
+                                'estudio.menu_marca.favorito',
+                                'Favorito',
+                              )
+                            : Interfaz.t(
+                                'estudio.menu_marca.a_favoritos',
+                                'A favoritos',
+                              ),
                         activo: m.favorito,
                         e: e,
                         onTap: () => unawaited(
@@ -147,7 +158,12 @@ class _MenuMarca extends StatelessWidget {
                     Expanded(
                       child: _Opcion(
                         imagen: imagenNota,
-                        texto: m.nota.isEmpty ? 'Nota' : 'Ver nota',
+                        texto: m.nota.isEmpty
+                            ? Interfaz.t('estudio.menu_marca.nota', 'Nota')
+                            : Interfaz.t(
+                                'estudio.menu_marca.ver_nota',
+                                'Ver nota',
+                              ),
                         activo: m.nota.isNotEmpty,
                         e: e,
                         onTap: () => _nota(context, m),
@@ -287,7 +303,7 @@ class _Colores extends StatelessWidget {
         circulo(
           color: Colors.white,
           marcado: elegido == null,
-          nombre: 'Sin color',
+          nombre: Interfaz.t('estudio.menu_marca.sin_color', 'Sin color'),
           vacio: true,
           onTap: () => onElegir(null),
         ),
@@ -417,7 +433,12 @@ class _HojaNotaState extends State<_HojaNota> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nota · ${widget.titulo}', style: e.titulo),
+          Text(
+            Interfaz.f('estudio.menu_marca.nota_2', 'Nota · {1}', [
+              widget.titulo,
+            ]),
+            style: e.titulo,
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _texto,

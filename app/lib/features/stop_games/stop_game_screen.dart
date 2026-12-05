@@ -224,8 +224,15 @@ class _StopGameScreenState extends State<StopGameScreen> {
       showGameToast(
         context,
         won == 1
-            ? '¡Ganaste un accesorio nuevo! Míralo en el Armario.'
-            : '¡Ganaste $won accesorios! Míralos en el Armario.',
+            ? Interfaz.t(
+                'stop_games.stop_game_screen.ganaste_un_accesorio_nuevo_miralo_en',
+                '¡Ganaste un accesorio nuevo! Míralo en el Armario.',
+              )
+            : Interfaz.f(
+                'stop_games.stop_game_screen.ganaste_accesorios_miralos_en_el_armario',
+                '¡Ganaste {1} accesorios! Míralos en el Armario.',
+                [won],
+              ),
         icon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFFB4541E)),
         duration: const Duration(seconds: 5),
       );
@@ -292,8 +299,16 @@ class _StopGameScreenState extends State<StopGameScreen> {
               children: [
                 GameTopBar(
                   title: widget.secreta != null
-                      ? 'Misión secreta'
-                      : (_isFinal ? 'Desafío final' : widget.zone.name),
+                      ? Interfaz.t(
+                          'stop_games.stop_game_screen.mision_secreta',
+                          'Misión secreta',
+                        )
+                      : (_isFinal
+                            ? Interfaz.t(
+                                'stop_games.stop_game_screen.desafio_final',
+                                'Desafío final',
+                              )
+                            : widget.zone.name),
                   showHome: false,
                 ),
                 if (_phase == _Phase.playing || _phase == _Phase.between)

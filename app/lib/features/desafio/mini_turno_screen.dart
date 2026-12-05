@@ -189,7 +189,11 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
         'desafio.mini_turno_screen.abandonar_el_desafio',
         '¿Abandonar el desafío?',
       ),
-      message: 'Si sales ahora pierdes la partida y gana ${widget.otroNombre}.',
+      message: Interfaz.f(
+        'desafio.mini_turno_screen.si_sales_ahora_pierdes_la_partida',
+        'Si sales ahora pierdes la partida y gana {1}.',
+        [widget.otroNombre],
+      ),
       confirmLabel: Interfaz.t(
         'desafio.mini_turno_screen.salir_y_perder',
         'Salir y perder',
@@ -283,7 +287,11 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
             child: Column(
               children: [
                 GameTopBar(
-                  title: 'Desafío · ${widget.juego.nombre}',
+                  title: Interfaz.f(
+                    'desafio.mini_turno_screen.desafio',
+                    'Desafío · {1}',
+                    [widget.juego.nombre],
+                  ),
                   showHome: false,
                 ),
                 Expanded(
@@ -334,7 +342,12 @@ class _Antes extends StatelessWidget {
             size: 150,
           ),
         ),
-        SceneText('Contra $otroNombre', fontSize: 26),
+        SceneText(
+          Interfaz.f('desafio.mini_turno_screen.contra', 'Contra {1}', [
+            otroNombre,
+          ]),
+          fontSize: 26,
+        ),
         const SizedBox(height: 8),
         SceneText(juego.reglas, fontSize: 17, fontWeight: FontWeight.w600),
         const SizedBox(height: 8),

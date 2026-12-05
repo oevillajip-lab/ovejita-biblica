@@ -60,9 +60,11 @@ extension AppStateJuegos on AppState {
         final minutes = wait == null ? 0 : (wait.inSeconds / 60).ceil();
         return (
           playId: null,
-          error:
-              'Te quedaste sin Lámparas. La próxima se enciende en $minutes min. '
-              'También ganas una leyendo un capítulo de la Biblia.',
+          error: Interfaz.f(
+            'app_state.juegos.te_quedaste_sin_lamparas_la_proxima',
+            'Te quedaste sin Lámparas. La próxima se enciende en {1} min. También ganas una leyendo un capítulo de la Biblia.',
+            [minutes],
+          ),
         );
       }
       return (
@@ -70,8 +72,14 @@ extension AppStateJuegos on AppState {
         error: MensajesServidor.de(
           data['reason'] as String?,
           data['reason'] == 'limite_tiempo'
-              ? 'Por hoy ya jugaste el tiempo que eligieron tus padres. ¡Mañana más!'
-              : 'No se pudo empezar. Intenta de nuevo.',
+              ? Interfaz.t(
+                  'app_state.juegos.por_hoy_ya_jugaste_el_tiempo',
+                  'Por hoy ya jugaste el tiempo que eligieron tus padres. ¡Mañana más!',
+                )
+              : Interfaz.t(
+                  'app_state.juegos.no_se_pudo_empezar_intenta_de',
+                  'No se pudo empezar. Intenta de nuevo.',
+                ),
         ),
       );
     } catch (fallo, pila) {
@@ -85,7 +93,13 @@ extension AppStateJuegos on AppState {
   ({int? playId, String? error}) _startOffline(String kind) {
     _goOffline();
     if (kind != 'parada' && kind != 'minijuego') {
-      return (playId: null, error: 'Para esto necesitas conexión a internet.');
+      return (
+        playId: null,
+        error: Interfaz.t(
+          'app_state.juegos.para_esto_necesitas_conexion_a_internet',
+          'Para esto necesitas conexión a internet.',
+        ),
+      );
     }
     if (lamps < 1) {
       lastPlayNoLamps = true;
@@ -93,8 +107,11 @@ extension AppStateJuegos on AppState {
       final minutes = wait == null ? 0 : (wait.inSeconds / 60).ceil();
       return (
         playId: null,
-        error:
-            'Te quedaste sin Lámparas. La próxima se enciende en $minutes min.',
+        error: Interfaz.f(
+          'app_state.juegos.te_quedaste_sin_lamparas_la_proxima_2',
+          'Te quedaste sin Lámparas. La próxima se enciende en {1} min.',
+          [minutes],
+        ),
       );
     }
     _lamparas.gastar();
@@ -171,15 +188,26 @@ extension AppStateJuegos on AppState {
         return null;
       }
       return switch (data['reason']) {
-        'no_talentos' =>
-          'Necesitas ${data['cost']} ${config.economy.coins}. '
-              'Gánalos completando paradas y misiones.',
-        'zone_not_done' => 'Primero termina todas las paradas de esta zona.',
-        _ => 'No se pudo abrir la zona.',
+        'no_talentos' => Interfaz.f(
+          'app_state.juegos.necesitas_ganalos_completando_paradas_y_misiones',
+          'Necesitas {1} {2}. Gánalos completando paradas y misiones.',
+          [data['cost'], config.economy.coins],
+        ),
+        'zone_not_done' => Interfaz.t(
+          'app_state.juegos.primero_termina_todas_las_paradas_de',
+          'Primero termina todas las paradas de esta zona.',
+        ),
+        _ => Interfaz.t(
+          'app_state.juegos.no_se_pudo_abrir_la_zona',
+          'No se pudo abrir la zona.',
+        ),
       };
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.unlockZone');
-      return 'No hay conexión. Intenta de nuevo.';
+      return Interfaz.t(
+        'app_state.juegos.no_hay_conexion_intenta_de_nuevo',
+        'No hay conexión. Intenta de nuevo.',
+      );
     }
   }
 
@@ -254,9 +282,19 @@ extension AppStateJuegos on AppState {
       );
       if (data['ok'] != true) {
         return switch (data['reason']) {
-          'no_talentos' => 'Te faltan Talentos (cuesta ${data['price']}).',
-          'max' => 'Ya está al máximo.',
-          _ => 'No se pudo comprar.',
+          'no_talentos' => Interfaz.f(
+            'app_state.juegos.te_faltan_talentos_cuesta',
+            'Te faltan Talentos (cuesta {1}).',
+            [data['price']],
+          ),
+          'max' => Interfaz.t(
+            'app_state.juegos.ya_esta_al_maximo',
+            'Ya está al máximo.',
+          ),
+          _ => Interfaz.t(
+            'app_state.juegos.no_se_pudo_comprar',
+            'No se pudo comprar.',
+          ),
         };
       }
       applyTotals(data);
@@ -264,7 +302,7 @@ extension AppStateJuegos on AppState {
       return null;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.buyUpgrade');
-      return 'No hay conexión.';
+      return Interfaz.t('app_state.juegos.no_hay_conexion', 'No hay conexión.');
     }
   }
 

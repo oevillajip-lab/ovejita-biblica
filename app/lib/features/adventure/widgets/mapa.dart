@@ -133,7 +133,11 @@ class _LugarBiblico extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: abierto ? lugar.nombre : '${lugar.nombre} (bloqueado)',
+    label: abierto
+        ? lugar.nombre
+        : Interfaz.f('adventure.mapa.bloqueado', '{1} (bloqueado)', [
+            lugar.nombre,
+          ]),
     child: BotonServidor(
       id: 'adventure.mapa.toque_toque',
       child: GestureDetector(
@@ -343,7 +347,10 @@ class _ZonePin extends StatelessWidget {
                   top: 68 + bounce,
                   child: Semantics(
                     button: true,
-                    label: 'Zona $number: $label',
+                    label: Interfaz.f('adventure.mapa.zona', 'Zona {1}: {2}', [
+                      number,
+                      label,
+                    ]),
                     child: BotonServidor(
                       id: 'adventure.mapa.toque_toque_2',
                       child: GestureDetector(onTap: onTap, child: pin),
@@ -358,7 +365,11 @@ class _ZonePin extends StatelessWidget {
                   top: 68 + pinH - 2 - bounce,
                   child: Semantics(
                     button: true,
-                    label: 'Zona $number: $label (estás aquí)',
+                    label: Interfaz.f(
+                      'adventure.mapa.zona_estas_aqui',
+                      'Zona {1}: {2} (estás aquí)',
+                      [number, label],
+                    ),
                     child: BotonServidor(
                       id: 'adventure.mapa.toque_toque_3',
                       child: GestureDetector(
@@ -386,7 +397,11 @@ class _ZonePin extends StatelessWidget {
                   top: 68 + pinH - 96 + bounce,
                   child: Semantics(
                     button: true,
-                    label: 'Zona $number: $label (estás aquí)',
+                    label: Interfaz.f(
+                      'adventure.mapa.zona_estas_aqui_2',
+                      'Zona {1}: {2} (estás aquí)',
+                      [number, label],
+                    ),
                     child: BotonServidor(
                       id: 'adventure.mapa.toque_toque_4',
                       child: GestureDetector(

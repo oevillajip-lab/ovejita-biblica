@@ -59,10 +59,16 @@ class _TiendaScreenState extends State<TiendaScreen> {
   Future<void> _verCerrado(Map<String, dynamic> i) => showGameDialog(
     context,
     title: '${i['nombre']}',
-    message:
-        'Se abre en el nivel ${i['nivel']} '
-        '(${AppScope.of(context).config.economy.levelName((i['nivel'] as num?)?.toInt() ?? 1)}). '
-        'Cuesta ${i['precio']} talentos. ¡Sigue sumando Pasos!',
+    message: Interfaz.f(
+      'wardrobe.tienda_screen.se_abre_en_el_nivel_cuesta',
+      'Se abre en el nivel {1} ({2}). Cuesta {3} talentos. ¡Sigue sumando Pasos!',
+      [
+        i['nivel'],
+        AppScope.of(context).config.economy
+            .levelName((i['nivel'] as num?)?.toInt() ?? 1),
+        i['precio'],
+      ],
+    ),
     picture: SizedBox(
       width: 90,
       height: 90,
@@ -75,8 +81,13 @@ class _TiendaScreenState extends State<TiendaScreen> {
     final talentos = app.config.economy.coins;
     final si = await showGameDialog(
       context,
-      title: '¿Comprar ${item['nombre']}?',
-      message: 'Cuesta ${item['precio']} $talentos.',
+      title: Interfaz.f('wardrobe.tienda_screen.comprar_2', '¿Comprar {1}?', [
+        item['nombre'],
+      ]),
+      message: Interfaz.f('wardrobe.tienda_screen.cuesta', 'Cuesta {1} {2}.', [
+        item['precio'],
+        talentos,
+      ]),
       picture: SizedBox(
         width: 90,
         height: 90,
@@ -113,8 +124,16 @@ class _TiendaScreenState extends State<TiendaScreen> {
       showGameToast(
         context,
         item['lugar'] == 'estante'
-            ? '¡${item['nombre']} ya está junto a tu ovejita!'
-            : '¡${item['nombre']} ya está en tu armario!',
+            ? Interfaz.f(
+                'wardrobe.tienda_screen.ya_esta_junto_a_tu_ovejita',
+                '¡{1} ya está junto a tu ovejita!',
+                [item['nombre']],
+              )
+            : Interfaz.f(
+                'wardrobe.tienda_screen.ya_esta_en_tu_armario',
+                '¡{1} ya está en tu armario!',
+                [item['nombre']],
+              ),
       );
       setState(() => _items = _cargar());
       return;
@@ -127,7 +146,10 @@ class _TiendaScreenState extends State<TiendaScreen> {
       ),
       message: MensajesServidor.de(
         r['reason'] as String?,
-        'Intenta de nuevo en un rato.',
+        Interfaz.t(
+          'wardrobe.tienda_screen.intenta_de_nuevo_en_un_rato',
+          'Intenta de nuevo en un rato.',
+        ),
       ),
     );
   }
@@ -178,8 +200,14 @@ class _TiendaScreenState extends State<TiendaScreen> {
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               items == null
-                                  ? 'La tienda necesita conexión.'
-                                  : 'Pronto habrá accesorios a la venta.',
+                                  ? Interfaz.t(
+                                      'wardrobe.tienda_screen.la_tienda_necesita_conexion',
+                                      'La tienda necesita conexión.',
+                                    )
+                                  : Interfaz.t(
+                                      'wardrobe.tienda_screen.pronto_habra_accesorios_a_la_venta',
+                                      'Pronto habrá accesorios a la venta.',
+                                    ),
                               textAlign: TextAlign.center,
                               style: e.suave.copyWith(
                                 color: TextoFondo.suave(context),
@@ -230,10 +258,21 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                   AppButton(
                                     id: 'wardrobe.tienda_screen.boton',
                                     label: i['tengo'] == true
-                                        ? '¡Ya es tuyo!'
+                                        ? Interfaz.t(
+                                            'wardrobe.tienda_screen.ya_es_tuyo',
+                                            '¡Ya es tuyo!',
+                                          )
                                         : _cerrado(i)
-                                        ? 'Nivel ${i['nivel']}'
-                                        : '${i['precio']} talentos',
+                                        ? Interfaz.f(
+                                            'wardrobe.tienda_screen.nivel',
+                                            'Nivel {1}',
+                                            [i['nivel']],
+                                          )
+                                        : Interfaz.f(
+                                            'wardrobe.tienda_screen.talentos',
+                                            '{1} talentos',
+                                            [i['precio']],
+                                          ),
                                     color: PlayfulColors.yellow,
                                     compact: true,
                                     busy: _comprando == '${i['id']}',

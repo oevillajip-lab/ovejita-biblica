@@ -26,9 +26,23 @@ extension _HomeAvisosServidor on _HomeScreenState {
       final premio = r['premio'];
       if (premio is Map) {
         unawaited(widget.state.loadWallet());
-        showGameToast(context, '🔥 ¡$actual días seguidos! Ganaste un premio.');
+        showGameToast(
+          context,
+          Interfaz.f(
+            'home.avisos_servidor.dias_seguidos_ganaste_un_premio',
+            '🔥 ¡{1} días seguidos! Ganaste un premio.',
+            [actual],
+          ),
+        );
       } else if (r['hoy'] == true && actual > 1 && _rachaAvisada != actual) {
-        showGameToast(context, '🔥 Racha: $actual días seguidos');
+        showGameToast(
+          context,
+          Interfaz.f(
+            'home.avisos_servidor.racha_dias_seguidos',
+            '🔥 Racha: {1} días seguidos',
+            [actual],
+          ),
+        );
       }
       _rachaAvisada = actual;
     } catch (fallo, pila) {
@@ -47,7 +61,11 @@ extension _HomeAvisosServidor on _HomeScreenState {
       unawaited(widget.state.loadWallet());
       showGameToast(
         context,
-        '¡Regalo de bienvenida: ${d.regalo} ${widget.state.config.economy.coins}!',
+        Interfaz.f(
+          'home.avisos_servidor.regalo_de_bienvenida',
+          '¡Regalo de bienvenida: {1} {2}!',
+          [d.regalo, widget.state.config.economy.coins],
+        ),
       );
       d.regalo = 0;
     }
@@ -123,8 +141,14 @@ extension _HomeAvisosServidor on _HomeScreenState {
         if (r['ok'] == true || r['reason'] == 'ya_cobrado') cobrado = true;
         if (r['ok'] != true) {
           return r['reason'] == 'ya_cobrado'
-              ? 'Este regalo ya lo recibiste.'
-              : 'Este regalo ya no está disponible.';
+              ? Interfaz.t(
+                  'home.avisos_servidor.este_regalo_ya_lo_recibiste',
+                  'Este regalo ya lo recibiste.',
+                )
+              : Interfaz.t(
+                  'home.avisos_servidor.este_regalo_ya_no_esta_disponible',
+                  'Este regalo ya no está disponible.',
+                );
         }
         widget.state.applyTotals(r);
         return _textoRegalo(
@@ -146,13 +170,21 @@ extension _HomeAvisosServidor on _HomeScreenState {
     final partes = [
       cosa('talentos', 'talento', 'talentos'),
       cosa('espigas', 'espiga', 'espigas'),
-      cosa('lamparas', 'lámpara', 'lámparas'),
+      cosa(
+        'lamparas',
+        Interfaz.t('home.avisos_servidor.lampara', 'lámpara'),
+        Interfaz.t('home.avisos_servidor.lamparas', 'lámparas'),
+      ),
     ].where((p) => p.isNotEmpty).toList();
-    if (partes.isEmpty) return '¡Listo!';
+    if (partes.isEmpty) {
+      return Interfaz.t('home.avisos_servidor.listo', '¡Listo!');
+    }
     final lista = partes.length == 1
         ? partes.first
         : '${partes.sublist(0, partes.length - 1).join(', ')} y ${partes.last}';
-    return '¡Recibiste $lista!';
+    return Interfaz.f('home.avisos_servidor.recibiste', '¡Recibiste {1}!', [
+      lista,
+    ]);
   }
 
   Widget _avisosServidor() => ListenableBuilder(
@@ -167,7 +199,12 @@ extension _HomeAvisosServidor on _HomeScreenState {
             imagen: a.imagen,
             boton: !a.tieneVentana && a.regalo == null
                 ? null
-                : (a.regalo != null && !a.cobrado ? 'Recibir regalo' : 'Ver'),
+                : (a.regalo != null && !a.cobrado
+                      ? Interfaz.t(
+                          'home.avisos_servidor.recibir_regalo',
+                          'Recibir regalo',
+                        )
+                      : Interfaz.t('home.avisos_servidor.ver', 'Ver')),
             onBoton: !a.tieneVentana && a.regalo == null
                 ? null
                 : () => unawaited(_verAviso(a)),
@@ -181,7 +218,9 @@ extension _HomeAvisosServidor on _HomeScreenState {
             imagen: e.imagen,
             etiqueta: e.esMaraton ? null : e.etiqueta,
             hasta: e.hasta,
-            boton: e.esMaraton ? 'Ver ranking' : null,
+            boton: e.esMaraton
+                ? Interfaz.t('home.avisos_servidor.ver_ranking', 'Ver ranking')
+                : null,
             onBoton: e.esMaraton
                 ? () => _open(MaratonScreen(evento: e), recursos: false)
                 : null,
@@ -223,9 +262,24 @@ class _TarjetaServidor extends StatelessWidget {
     final h = hasta;
     if (h == null) return null;
     final f = h.difference(DateTime.now());
-    if (f.inHours >= 24) return 'Hasta el ${h.day}/${h.month}';
-    if (f.inHours >= 1) return 'Termina en ${f.inHours} h';
-    return 'Termina en ${f.inMinutes.clamp(1, 59)} min';
+    if (f.inHours >= 24) {
+      return Interfaz.f('home.avisos_servidor.hasta_el', 'Hasta el {1}/{2}', [
+        h.day,
+        h.month,
+      ]);
+    }
+    if (f.inHours >= 1) {
+      return Interfaz.f(
+        'home.avisos_servidor.termina_en_h',
+        'Termina en {1} h',
+        [f.inHours],
+      );
+    }
+    return Interfaz.f(
+      'home.avisos_servidor.termina_en_min',
+      'Termina en {1} min',
+      [f.inMinutes.clamp(1, 59)],
+    );
   }
 
   @override

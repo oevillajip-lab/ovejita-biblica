@@ -76,7 +76,10 @@ extension _HondaFisica on _HondaGameState {
           _puff(p, 0.6);
           if (!_warned && _bricks.isNotEmpty) {
             _warned = true;
-            _banner = '¡Primero rompe toda la muralla!';
+            _banner = Interfaz.t(
+              'honda.fisica.primero_rompe_toda_la_muralla',
+              '¡Primero rompe toda la muralla!',
+            );
             _bannerT = 1.4;
           }
         } else {
@@ -90,7 +93,10 @@ extension _HondaFisica on _HondaGameState {
       ..addAll(next);
     if (_bricks.isEmpty && !_warned && _g != _GAction.fall) {
       _warned = true;
-      _banner = '¡Muralla rota! Ahora, ¡a Goliat!';
+      _banner = Interfaz.t(
+        'honda.fisica.muralla_rota_ahora_a_goliat',
+        '¡Muralla rota! Ahora, ¡a Goliat!',
+      );
       _bannerT = 1.4;
     }
   }
@@ -195,7 +201,10 @@ extension _HondaFisica on _HondaGameState {
       _gBlink = 0;
       _g = _GAction.fall;
       _gFace = 'goliat-cara-mareado';
-      _banner = '¡Goliat quedó mareado!';
+      _banner = Interfaz.t(
+        'honda.fisica.goliat_quedo_mareado',
+        '¡Goliat quedó mareado!',
+      );
       _bannerT = 1.6;
       return;
     }
@@ -270,7 +279,7 @@ extension _HondaFisica on _HondaGameState {
           _hearts = math.min(3, _hearts + 1);
         } else if (b.prize == 'lampara') {
           _lamparaAtrapada = true;
-          _banner = '¡Una lamparita!';
+          _banner = Interfaz.t('honda.fisica.una_lamparita', '¡Una lamparita!');
           _bannerT = 1.5;
         } else {
           _espigas++;

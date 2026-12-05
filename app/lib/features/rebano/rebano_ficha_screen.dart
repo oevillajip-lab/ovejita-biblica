@@ -86,15 +86,31 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
       );
       showGameToast(
         context,
-        'Pedido enviado al pastor de «${f.rebano.nombre}».',
+        Interfaz.f(
+          'rebano.rebano_ficha_screen.pedido_enviado_al_pastor_de',
+          'Pedido enviado al pastor de «{1}».',
+          [f.rebano.nombre],
+        ),
       );
       setState(() => _ficha = _cargar());
     } else if (r != null) {
       showGameToast(context, switch ('${r['reason']}') {
-        'lleno' => 'Este rebaño ya está completo.',
-        'ya_tienes' => 'Ya estás en un rebaño.',
-        'ya_pedido' => 'Ya pediste entrar: falta que el pastor responda.',
-        _ => 'No se pudo. Intenta de nuevo.',
+        'lleno' => Interfaz.t(
+          'rebano.rebano_ficha_screen.este_rebano_ya_esta_completo',
+          'Este rebaño ya está completo.',
+        ),
+        'ya_tienes' => Interfaz.t(
+          'rebano.rebano_ficha_screen.ya_estas_en_un_rebano',
+          'Ya estás en un rebaño.',
+        ),
+        'ya_pedido' => Interfaz.t(
+          'rebano.rebano_ficha_screen.ya_pediste_entrar_falta_que_el',
+          'Ya pediste entrar: falta que el pastor responda.',
+        ),
+        _ => Interfaz.t(
+          'rebano.rebano_ficha_screen.no_se_pudo_intenta_de_nuevo',
+          'No se pudo. Intenta de nuevo.',
+        ),
       });
       // La ficha se actualiza (por ejemplo, «Pedido enviado»).
       setState(() => _ficha = _cargar());
@@ -200,7 +216,11 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                         SemillaCuenta(f.semillas, color: e.texto),
                         Flexible(
                           child: TextoUnaLinea(
-                            ' en total · ${f.semillasMes} este mes',
+                            Interfaz.f(
+                              'rebano.rebano_ficha_screen.en_total_este_mes',
+                              ' en total · {1} este mes',
+                              [f.semillasMes],
+                            ),
                             estilo: e.suave,
                           ),
                         ),
@@ -208,8 +228,21 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${r.puesto == null ? '' : 'Puesto ${r.puesto} · '}'
-                      '${r.miembros.length}/${f.maxMiembros} miembros',
+                      Interfaz.f(
+                        'rebano.rebano_ficha_screen.miembros',
+                        '{1}{2}/{3} miembros',
+                        [
+                          r.puesto == null
+                              ? ''
+                              : Interfaz.f(
+                                  'rebano.rebano_ficha_screen.puesto',
+                                  'Puesto {1} · ',
+                                  [r.puesto],
+                                ),
+                          r.miembros.length,
+                          f.maxMiembros,
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: e.suave,
@@ -285,15 +318,29 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                m.esYo ? '${m.nombre} (tú)' : m.nombre,
+                                m.esYo
+                                    ? Interfaz.f(
+                                        'rebano.rebano_ficha_screen.tu',
+                                        '{1} (tú)',
+                                        [m.nombre],
+                                      )
+                                    : m.nombre,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: e.nombre,
                               ),
                               Text(
                                 [
-                                  if (m.esDueno) 'Pastor',
-                                  if (m.online) 'En línea',
+                                  if (m.esDueno)
+                                    Interfaz.t(
+                                      'rebano.rebano_ficha_screen.pastor',
+                                      'Pastor',
+                                    ),
+                                  if (m.online)
+                                    Interfaz.t(
+                                      'rebano.rebano_ficha_screen.en_linea',
+                                      'En línea',
+                                    ),
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

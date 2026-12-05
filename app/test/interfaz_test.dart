@@ -19,11 +19,13 @@ void main() {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final s = f.readAsStringSync();
       claves.addAll(
-        RegExp(r"Interfaz\.t\(\s*'([\w.]+)'").allMatches(s).map((m) => m[1]!),
+        RegExp(r"Interfaz\.[tf]\(\s*'([\w.]+)'")
+            .allMatches(s)
+            .map((m) => m[1]!),
       );
       ids.addAll(
         RegExp(
-          r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'",
+          r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|Pieza\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'",
         ).allMatches(s).map((m) => m[1]!),
       );
     }

@@ -66,8 +66,14 @@ class _NameStepState extends State<NameStep> {
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             hintText: widget.characterId == 'ovejito'
-                ? 'Nombre de tu carnerito'
-                : 'Nombre de tu ovejita',
+                ? Interfaz.t(
+                    'steps.name_step.nombre_de_tu_carnerito',
+                    'Nombre de tu carnerito',
+                  )
+                : Interfaz.t(
+                    'steps.name_step.nombre_de_tu_ovejita',
+                    'Nombre de tu ovejita',
+                  ),
             filled: true,
             fillColor: AppColors.surface,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),

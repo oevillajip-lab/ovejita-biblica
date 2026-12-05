@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/errores/errores.dart';
 import '../../../core/resources/recursos.dart';
 import '../bible_repository.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Un versículo encontrado.
 class Encontrado {
@@ -150,9 +151,12 @@ class BuscadorBiblia {
     final palabras = palabrasDe(texto);
     final letras = palabras.join().length;
     if (letras < minimoLetras) {
-      return const Busqueda(
+      return Busqueda(
         encontrados: [],
-        aviso: 'Escribe al menos 3 letras.',
+        aviso: Interfaz.t(
+          'buscador.buscador_biblia.escribe_al_menos_3_letras',
+          'Escribe al menos 3 letras.',
+        ),
       );
     }
     final indice = await _indice(repo);
@@ -217,8 +221,10 @@ class BuscadorBiblia {
       encontrados: encontrados,
       palabras: resaltar,
       aviso: soloComun
-          ? 'Es una palabra muy común. Agrega otra palabra o busca una frase '
-                'entre comillas, por ejemplo "no temas".'
+          ? Interfaz.t(
+              'buscador.buscador_biblia.es_una_palabra_muy_comun_agrega',
+              'Es una palabra muy común. Agrega otra palabra o busca una frase entre comillas, por ejemplo "no temas".',
+            )
           : null,
     );
   }

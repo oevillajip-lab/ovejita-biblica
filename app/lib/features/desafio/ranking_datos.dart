@@ -1,9 +1,13 @@
+import '../../core/interfaz/interfaz.dart';
+
 /// Un puesto del ranking de la liga.
 class FilaRanking {
   FilaRanking(Map<String, dynamic> j)
     : puesto = (j['puesto'] as num?)?.toInt() ?? 0,
       pid = j['pid'] as String?,
-      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('desafio.ranking_datos.jugador', 'Jugador'),
       personaje = (j['personaje'] as String?) ?? 'ovejita',
       color = j['color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,

@@ -61,7 +61,10 @@ Future<void> avisarPersonajesNuevos(BuildContext context, Historia h) async {
     {...conocidos, ...h.personajes}.toList(),
   );
   if (nuevos.isEmpty || !context.mounted) return;
-  var titulo = '¡Descubriste nuevos personajes de la Biblia!';
+  var titulo = Interfaz.t(
+    'album.descubiertos.descubriste_nuevos_personajes_de_la_biblia',
+    '¡Descubriste nuevos personajes de la Biblia!',
+  );
   try {
     titulo = (await AlbumDatos.load()).avisoDescubrir;
   } on Object catch (error) {
@@ -80,8 +83,16 @@ Future<void> avisarPersonajesNuevos(BuildContext context, Historia h) async {
     context,
     title: titulo,
     message: nombres.length == 1
-        ? '$lista ya está en tu álbum.'
-        : '$lista ya están en tu álbum.',
+        ? Interfaz.f(
+            'album.descubiertos.ya_esta_en_tu_album',
+            '{1} ya está en tu álbum.',
+            [lista],
+          )
+        : Interfaz.f(
+            'album.descubiertos.ya_estan_en_tu_album',
+            '{1} ya están en tu álbum.',
+            [lista],
+          ),
     confirmLabel: Interfaz.t('album.descubiertos.genial', '¡Genial!'),
     picture: Wrap(
       alignment: WrapAlignment.center,

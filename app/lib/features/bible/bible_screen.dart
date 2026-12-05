@@ -105,8 +105,11 @@ class _BibleScreenState extends State<BibleScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  '${book.name} · ${_leidosDe(book, leidos)}/${book.chapters} '
-                  'leídos',
+                  Interfaz.f(
+                    'bible.bible_screen.leidos',
+                    '{1} · {2}/{3} leídos',
+                    [book.name, _leidosDe(book, leidos), book.chapters],
+                  ),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -243,7 +246,11 @@ class _BibleScreenState extends State<BibleScreen> {
                               if (lastLabel != null) ...[
                                 AppButton(
                                   id: 'bible.bible_screen.boton',
-                                  label: 'Seguir leyendo: $lastLabel',
+                                  label: Interfaz.f(
+                                    'bible.bible_screen.seguir_leyendo',
+                                    'Seguir leyendo: {1}',
+                                    [lastLabel],
+                                  ),
                                   color: PlayfulColors.green,
                                   compact: true,
                                   icon: const Icon(Icons.menu_book_rounded),
@@ -271,8 +278,15 @@ class _BibleScreenState extends State<BibleScreen> {
                                   return AppButton(
                                     id: 'bible.bible_screen.boton_2',
                                     label: n == 0
-                                        ? 'Mi estudio'
-                                        : 'Mi estudio · ${numeroCorto(n)}',
+                                        ? Interfaz.t(
+                                            'bible.bible_screen.mi_estudio',
+                                            'Mi estudio',
+                                          )
+                                        : Interfaz.f(
+                                            'bible.bible_screen.mi_estudio_2',
+                                            'Mi estudio · {1}',
+                                            [numeroCorto(n)],
+                                          ),
                                     color: PlayfulColors.purple,
                                     compact: true,
                                     icon: const SizedBox(
@@ -476,8 +490,20 @@ class _TestamentSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          tab('Antiguo Testamento', false),
-          tab('Nuevo Testamento', true),
+          tab(
+            Interfaz.t(
+              'bible.bible_screen.antiguo_testamento',
+              'Antiguo Testamento',
+            ),
+            false,
+          ),
+          tab(
+            Interfaz.t(
+              'bible.bible_screen.nuevo_testamento',
+              'Nuevo Testamento',
+            ),
+            true,
+          ),
         ],
       ),
     );
@@ -511,7 +537,11 @@ class _BotonVersion extends StatelessWidget {
               children: [
                 Expanded(
                   child: TextoUnaLinea(
-                    'Versión: ${version.name} (${version.abbreviation})',
+                    Interfaz.f(
+                      'bible.bible_screen.version',
+                      'Versión: {1} ({2})',
+                      [version.name, version.abbreviation],
+                    ),
                     estilo: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,

@@ -1,3 +1,5 @@
+import '../interfaz/interfaz.dart';
+
 /// Números que entran siempre en su lugar.
 ///
 /// Hasta 9.999 se ve completo, con punto de miles («1.250»). Desde 10.000 se
@@ -8,7 +10,7 @@ String numeroCorto(int n) {
   if (n < 10000) return _conPuntos(n);
   if (n < 1000000) {
     final miles = n / 1000;
-    return '${_decimal(miles)} mil';
+    return Interfaz.f('ui.numeros.mil', '{1} mil', [_decimal(miles)]);
   }
   final millones = n / 1000000;
   return '${_decimal(millones)} M';

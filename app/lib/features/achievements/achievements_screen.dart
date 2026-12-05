@@ -128,7 +128,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       if (!guardada) return logros;
                       return Column(
                         children: [
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                             child: CopiaGuardadaAviso(),
                           ),

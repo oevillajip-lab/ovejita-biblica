@@ -25,8 +25,11 @@ class RecursosBarra extends StatelessWidget {
                     'resources.recursos_barra.descargando_recursos_del_jue',
                     'Descargando recursos del juego',
                   ),
-                  value:
-                      '${(p.fraccion * 100).floor().clamp(0, 99)} por ciento',
+                  value: Interfaz.f(
+                    'resources.recursos_barra.por_ciento',
+                    '{1} por ciento',
+                    [(p.fraccion * 100).floor().clamp(0, 99)],
+                  ),
                   child: Row(
                     children: [
                       Icon(
@@ -48,7 +51,11 @@ class RecursosBarra extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Descargando ${(p.fraccion * 100).floor().clamp(0, 99)}%',
+                        Interfaz.f(
+                          'resources.recursos_barra.descargando',
+                          'Descargando {1}%',
+                          [(p.fraccion * 100).floor().clamp(0, 99)],
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,

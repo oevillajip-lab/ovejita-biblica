@@ -472,7 +472,7 @@ class _MiniGameTile extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Nv $level',
+                        Interfaz.f('home.botones.nv', 'Nv {1}', [level]),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 12,

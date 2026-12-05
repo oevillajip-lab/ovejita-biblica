@@ -155,7 +155,9 @@ class _RetoSeccionState extends State<RetoSeccion> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Ánimo para ${p.nombre}',
+                Interfaz.f('reto.reto_seccion.animo_para', 'Ánimo para {1}', [
+                  p.nombre,
+                ]),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -178,10 +180,23 @@ class _RetoSeccionState extends State<RetoSeccion> {
       final r = await _repo.toque(p.pid, i);
       if (!mounted) return;
       if (r['ok'] == true) {
-        showGameToast(context, 'Le mandaste ánimo a ${p.nombre}');
+        showGameToast(
+          context,
+          Interfaz.f(
+            'reto.reto_seccion.le_mandaste_animo_a',
+            'Le mandaste ánimo a {1}',
+            [p.nombre],
+          ),
+        );
         _recargar();
       } else {
-        await _avisar(r, 'No se pudo mandar.');
+        await _avisar(
+          r,
+          Interfaz.t(
+            'reto.reto_seccion.no_se_pudo_mandar',
+            'No se pudo mandar.',
+          ),
+        );
       }
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'reto_seccion.toque');
@@ -224,13 +239,19 @@ class _RetoSeccionState extends State<RetoSeccion> {
           for (var n = d.diasMin; n <= d.diasMax; n++)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, n),
-              child: Text('$n días', style: const TextStyle(fontSize: 18)),
+              child: Text(
+                Interfaz.f('reto.reto_seccion.dias', '{1} días', [n]),
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
         ],
       ),
     );
     if (dias == null || !mounted) return;
-    await _accion(() => _repo.editar(r.id, dias), 'No se pudo cambiar.');
+    await _accion(
+      () => _repo.editar(r.id, dias),
+      Interfaz.t('reto.reto_seccion.no_se_pudo_cambiar', 'No se pudo cambiar.'),
+    );
   }
 
   /// El pastor elige el pasaje del reto del día de su rebaño (solo hoy).
@@ -279,9 +300,11 @@ class _RetoSeccionState extends State<RetoSeccion> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (sugerido)
-                  const Text(
-                    'Te sugerimos lo que menos leyó tu rebaño (unos 30 '
-                    'segundos). Podés cambiarlo.',
+                  Text(
+                    Interfaz.t(
+                      'reto.reto_seccion.te_sugerimos_lo_que_menos_leyo',
+                      'Te sugerimos lo que menos leyó tu rebaño (unos 30 segundos). Podés cambiarlo.',
+                    ),
                   ),
                 DropdownButton<BibleBook>(
                   value: libro,
@@ -344,18 +367,24 @@ class _RetoSeccionState extends State<RetoSeccion> {
       ),
     );
     if (si != true || !mounted) return;
-    await _accion(() async {
-      final r = await AppScope.of(context).client.rpc<dynamic>(
-        'reto_dia_fijar',
-        params: {
-          'p_libro': libro.id,
-          'p_capitulo': capitulo,
-          'p_desde': desde,
-          'p_hasta': hasta,
-        },
-      );
-      return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
-    }, 'No se pudo elegir el pasaje.');
+    await _accion(
+      () async {
+        final r = await AppScope.of(context).client.rpc<dynamic>(
+          'reto_dia_fijar',
+          params: {
+            'p_libro': libro.id,
+            'p_capitulo': capitulo,
+            'p_desde': desde,
+            'p_hasta': hasta,
+          },
+        );
+        return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+      },
+      Interfaz.t(
+        'reto.reto_seccion.no_se_pudo_elegir_el_pasaje',
+        'No se pudo elegir el pasaje.',
+      ),
+    );
   }
 
   Future<void> _cancelar(Reto r) async {
@@ -376,7 +405,13 @@ class _RetoSeccionState extends State<RetoSeccion> {
       cancelLabel: Interfaz.t('reto.reto_seccion.volver', 'Volver'),
     );
     if (si && mounted) {
-      await _accion(() => _repo.cancelar(r.id), 'No se pudo cancelar.');
+      await _accion(
+        () => _repo.cancelar(r.id),
+        Interfaz.t(
+          'reto.reto_seccion.no_se_pudo_cancelar',
+          'No se pudo cancelar.',
+        ),
+      );
     }
   }
 

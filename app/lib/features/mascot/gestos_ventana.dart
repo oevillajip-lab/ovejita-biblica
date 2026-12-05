@@ -9,6 +9,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import 'mascot_avatar.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Ventana de gestos: arriba tu ovejita y abajo los gestos. Cada uno que
 /// tocas, ella lo hace ahí mismo, sin cerrar. Con la X (o atrás) se cierra
@@ -118,7 +119,11 @@ class _VentanaGestosState extends State<_VentanaGestos> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Gestos de ${widget.mascot.name}',
+                      Interfaz.f(
+                        'mascot.gestos_ventana.gestos_de',
+                        'Gestos de {1}',
+                        [widget.mascot.name],
+                      ),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -166,7 +171,7 @@ class _VentanaGestosState extends State<_VentanaGestos> {
                       boton(m.name, m.label, () => _probar(m.name, mood: m), i),
                     boton(
                       'hablar',
-                      'Hablar',
+                      Interfaz.t('mascot.gestos_ventana.hablar', 'Hablar'),
                       () => _probar('hablar', hablar: true),
                       gestos.length,
                     ),

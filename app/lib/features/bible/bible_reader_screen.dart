@@ -128,7 +128,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  '${_book.name} $_chapter · ¿qué versículo?',
+                  Interfaz.f(
+                    'bible.bible_reader_screen.que_versiculo',
+                    '{1} {2} · ¿qué versículo?',
+                    [_book.name, _chapter],
+                  ),
                   style: e.titulo,
                 ),
               ),
@@ -192,8 +196,16 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     showGameToast(
       context,
       nueva.favorito
-          ? '${_book.name} $_chapter quedó en favoritos.'
-          : '${_book.name} $_chapter salió de favoritos.',
+          ? Interfaz.f(
+              'bible.bible_reader_screen.quedo_en_favoritos',
+              '{1} {2} quedó en favoritos.',
+              [_book.name, _chapter],
+            )
+          : Interfaz.f(
+              'bible.bible_reader_screen.salio_de_favoritos',
+              '{1} {2} salió de favoritos.',
+              [_book.name, _chapter],
+            ),
     );
   }
 
@@ -252,10 +264,18 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final premio = await AppScope.of(context).terminarLectura(lectura);
     if (!mounted) return;
     showGameToast(context, switch (premio) {
-      PremioLectura.lampara => '¡Leíste un capítulo! Ganaste una Lámpara.',
-      PremioLectura.pendiente =>
+      PremioLectura.lampara => Interfaz.t(
+        'bible.bible_reader_screen.leiste_un_capitulo_ganaste_una_lampara',
+        '¡Leíste un capítulo! Ganaste una Lámpara.',
+      ),
+      PremioLectura.pendiente => Interfaz.t(
+        'bible.bible_reader_screen.leiste_un_capitulo_tu_lampara_llega',
         '¡Leíste un capítulo! Tu Lámpara llega cuando haya conexión.',
-      PremioLectura.ninguno => 'Capítulo marcado como leído.',
+      ),
+      PremioLectura.ninguno => Interfaz.t(
+        'bible.bible_reader_screen.capitulo_marcado_como_leido',
+        'Capítulo marcado como leído.',
+      ),
     }, icon: LamparaIcon(size: 36, lit: premio != PremioLectura.ninguno));
   }
 
@@ -379,7 +399,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 }
                 return BotonLeer(
                   texto: [
-                    '${_book.name}, capítulo $_chapter.',
+                    Interfaz.f(
+                      'bible.bible_reader_screen.capitulo',
+                      '{1}, capítulo {2}.',
+                      [_book.name, _chapter],
+                    ),
                     for (final v in versos) '${v.number}. ${v.text}',
                   ].join(' '),
                 );
@@ -466,16 +490,22 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${_repo.translation.name} se descarga una sola vez con '
-                        'internet. Mientras tanto puedes leer la que viene en '
-                        'el juego.',
+                        Interfaz.f(
+                          'bible.bible_reader_screen.se_descarga_una_sola_vez_con',
+                          '{1} se descarga una sola vez con internet. Mientras tanto puedes leer la que viene en el juego.',
+                          [_repo.translation.name],
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 17, color: e.texto),
                       ),
                       const SizedBox(height: 16),
                       AppButton(
                         id: 'bible.bible_reader_screen.boton',
-                        label: 'Leer la ${BibleTranslation.vbl.abbreviation}',
+                        label: Interfaz.f(
+                          'bible.bible_reader_screen.leer_la',
+                          'Leer la {1}',
+                          [BibleTranslation.vbl.abbreviation],
+                        ),
                         color: PlayfulColors.green,
                         compact: true,
                         onPressed: () => setState(() {

@@ -19,13 +19,18 @@ import '../../core/interfaz/interfaz.dart';
 /// (contenido/recursos/assets/donaciones/donaciones.json), así se cambian
 /// los datos, se suman métodos o se apaga sin compilar.
 class Donaciones {
-  const Donaciones({
+  Donaciones({
     this.activo = false,
-    this.boton = 'Apoyar a Ovi',
+    String? boton,
     this.titulo = '',
     this.texto = '',
     this.metodos = const [],
-  });
+  }) : boton =
+           boton ??
+           Interfaz.t(
+             'donaciones.donaciones_screen.apoyar_a_ovi',
+             'Apoyar a Ovi',
+           );
 
   final bool activo;
   final String boton;
@@ -37,7 +42,7 @@ class Donaciones {
   static Donaciones? _ultima;
 
   /// Lo último leído (para mostrar sin esperar).
-  static Donaciones get ultima => _ultima ?? const Donaciones();
+  static Donaciones get ultima => _ultima ?? Donaciones();
 
   static Future<Donaciones> cargar() async {
     try {
@@ -45,7 +50,12 @@ class Donaciones {
       if (j is Map) {
         _ultima = Donaciones(
           activo: j['activo'] == true,
-          boton: (j['boton'] as String?) ?? 'Apoyar a Ovi',
+          boton:
+              (j['boton'] as String?) ??
+              Interfaz.t(
+                'donaciones.donaciones_screen.apoyar_a_ovi_2',
+                'Apoyar a Ovi',
+              ),
           titulo: (j['titulo'] as String?) ?? '',
           texto: (j['texto'] as String?) ?? '',
           metodos: [
@@ -149,7 +159,14 @@ class _DonacionesScreenState extends State<DonacionesScreen> {
               final d = snap.data;
               return Column(
                 children: [
-                  GameTopBar(title: d?.boton ?? 'Apoyar a Ovi'),
+                  GameTopBar(
+                    title:
+                        d?.boton ??
+                        Interfaz.t(
+                          'donaciones.donaciones_screen.apoyar_a_ovi_3',
+                          'Apoyar a Ovi',
+                        ),
+                  ),
                   Expanded(
                     child: d == null
                         ? const Center(child: CircularProgressIndicator())
@@ -191,8 +208,10 @@ class _DonacionesScreenState extends State<DonacionesScreen> {
                                   ),
                                 if (!d.activo || d.metodos.isEmpty)
                                   Text(
-                                    'Por ahora no hay formas de apoyo '
-                                    'disponibles.',
+                                    Interfaz.t(
+                                      'donaciones.donaciones_screen.por_ahora_no_hay_formas_de',
+                                      'Por ahora no hay formas de apoyo disponibles.',
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       color: TextoFondo.suave(context),

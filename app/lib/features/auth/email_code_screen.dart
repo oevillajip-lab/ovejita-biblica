@@ -67,7 +67,12 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
   Future<void> _verify() async {
     final code = _code.text.replaceAll(RegExp(r'\D'), '');
     if (code.length < 6) {
-      setState(() => _message = 'Escribe el código completo que te llegó.');
+      setState(
+        () => _message = Interfaz.t(
+          'auth.email_code_screen.escribe_el_codigo_completo_que_te',
+          'Escribe el código completo que te llegó.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -95,7 +100,12 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
 
   Future<void> _savePassword() async {
     if (_password.text.length < 8) {
-      setState(() => _message = 'Usa al menos 8 caracteres.');
+      setState(
+        () => _message = Interfaz.t(
+          'auth.email_code_screen.usa_al_menos_8_caracteres',
+          'Usa al menos 8 caracteres.',
+        ),
+      );
       return;
     }
     setState(() => _busy = true);
@@ -150,8 +160,14 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
             children: [
               GameTopBar(
                 title: widget.recovery
-                    ? 'Nueva contraseña'
-                    : 'Confirma tu correo',
+                    ? Interfaz.t(
+                        'auth.email_code_screen.nueva_contrasena',
+                        'Nueva contraseña',
+                      )
+                    : Interfaz.t(
+                        'auth.email_code_screen.confirma_tu_correo',
+                        'Confirma tu correo',
+                      ),
                 showHome: false,
               ),
               const SizedBox(height: 16),
@@ -162,8 +178,15 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                   children: [
                     Text(
                       _verified
-                          ? 'Escribe tu contraseña nueva.'
-                          : 'Te mandamos un código a\n${widget.email}',
+                          ? Interfaz.t(
+                              'auth.email_code_screen.escribe_tu_contrasena_nueva',
+                              'Escribe tu contraseña nueva.',
+                            )
+                          : Interfaz.f(
+                              'auth.email_code_screen.te_mandamos_un_codigo_a_n',
+                              'Te mandamos un código a\n{1}',
+                              [widget.email],
+                            ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
@@ -215,7 +238,10 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                             'auth.email_code_screen.contrasena_nueva',
                             'Contraseña nueva',
                           ),
-                          helperText: 'Al menos 8 caracteres',
+                          helperText: Interfaz.t(
+                            'auth.email_code_screen.al_menos_8_caracteres',
+                            'Al menos 8 caracteres',
+                          ),
                           filled: true,
                           fillColor: AppColors.surface,
                           border: OutlineInputBorder(
@@ -229,7 +255,15 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               const SizedBox(height: 20),
               AppButton(
                 id: 'auth.email_code_screen.boton',
-                label: _verified ? 'Guardar contraseña' : 'Confirmar',
+                label: _verified
+                    ? Interfaz.t(
+                        'auth.email_code_screen.guardar_contrasena',
+                        'Guardar contraseña',
+                      )
+                    : Interfaz.t(
+                        'auth.email_code_screen.confirmar',
+                        'Confirmar',
+                      ),
                 color: PlayfulColors.green,
                 busy: _busy,
                 onPressed: _verified ? _savePassword : _verify,
@@ -244,8 +278,15 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                     onPressed: _wait > 0 || _busy ? null : _resend,
                     child: Text(
                       _wait > 0
-                          ? 'Reenviar código en $_wait s'
-                          : 'Reenviar código',
+                          ? Interfaz.f(
+                              'auth.email_code_screen.reenviar_codigo_en_s',
+                              'Reenviar código en {1} s',
+                              [_wait],
+                            )
+                          : Interfaz.t(
+                              'auth.email_code_screen.reenviar_codigo',
+                              'Reenviar código',
+                            ),
                     ),
                   ),
                 ),
@@ -263,8 +304,10 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               if (!_verified) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Si el correo trae un botón o enlace en vez de código, tócalo '
-                  'y después vuelve aquí para iniciar sesión.',
+                  Interfaz.t(
+                    'auth.email_code_screen.si_el_correo_trae_un_boton',
+                    'Si el correo trae un botón o enlace en vez de código, tócalo y después vuelve aquí para iniciar sesión.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: TextoFondo.suave(context)),
                 ),

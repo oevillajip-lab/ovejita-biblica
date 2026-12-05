@@ -164,9 +164,14 @@ class _EncuentraGameState extends State<EncuentraGame> {
               : (side == 2 ? peek : (_rnd.nextDouble() - 0.5) * 0.04)),
       _cover.y - (side == 1 ? _cover.size * 0.42 : _cover.size * 0.12),
     );
-    _banner = 'Escena ${_round + 1} de 3';
+    final cartel = Interfaz.f(
+      'encuentra.encuentra_game.escena_de_3',
+      'Escena {1} de 3',
+      [_round + 1],
+    );
+    _banner = cartel;
     Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted && _banner == 'Escena ${_round + 1} de 3') {
+      if (mounted && _banner == cartel) {
         setState(() => _banner = null);
       }
     });
@@ -179,7 +184,12 @@ class _EncuentraGameState extends State<EncuentraGame> {
     if ((rel - oviCenter).distance < _oviSize * 0.6) {
       _foundNow = true;
       _found++;
-      setState(() => _banner = '¡La encontraste!');
+      setState(
+        () => _banner = Interfaz.t(
+          'encuentra.encuentra_game.la_encontraste',
+          '¡La encontraste!',
+        ),
+      );
       Future.delayed(const Duration(milliseconds: 1200), () => _next(true));
     } else {
       _left = math.max(0, _left - 2);
@@ -198,7 +208,13 @@ class _EncuentraGameState extends State<EncuentraGame> {
   void _end() {
     _over = true;
     _timer?.cancel();
-    setState(() => _banner = 'Encontraste $_found de 3');
+    setState(
+      () => _banner = Interfaz.f(
+        'encuentra.encuentra_game.encontraste_de_3',
+        'Encontraste {1} de 3',
+        [_found],
+      ),
+    );
     Future.delayed(const Duration(milliseconds: 1400), () {
       if (mounted) {
         widget.onRun(
@@ -221,21 +237,45 @@ class _EncuentraGameState extends State<EncuentraGame> {
           'encuentra.encuentra_game.donde_esta_la_ovejita',
           '¿Dónde está la ovejita?',
         ),
-        reference: 'Lucas 2:41-52',
-        story:
-            'Cuando Jesús tenía 12 años, se quedó en el templo de Jerusalén y '
-            'María y José lo buscaron por todas partes. ¡Ahora tu ovejita se '
-            'escondió! Búscala entre la gente, los animales y las cosas.',
+        reference: Interfaz.t(
+          'encuentra.encuentra_game.lucas_2_41_52',
+          'Lucas 2:41-52',
+        ),
+        story: Interfaz.t(
+          'encuentra.encuentra_game.cuando_jesus_tenia_12_anos_se',
+          'Cuando Jesús tenía 12 años, se quedó en el templo de Jerusalén y María y José lo buscaron por todas partes. ¡Ahora tu ovejita se escondió! Búscala entre la gente, los animales y las cosas.',
+        ),
         level: _lvl,
         art: MascotAvatar(characterId: c, mood: MascotMood.thinking, size: 140),
-        tips: const [
+        tips: [
           (
             Icons.search_rounded,
-            'Busca a tu ovejita: siempre está asomando detrás de algo.',
+            Interfaz.t(
+              'encuentra.encuentra_game.busca_a_tu_ovejita_siempre_esta',
+              'Busca a tu ovejita: siempre está asomando detrás de algo.',
+            ),
           ),
-          (Icons.touch_app_rounded, 'Tócala para encontrarla.'),
-          (Icons.timer_rounded, 'Si tocas en otro lado, pierdes 2 segundos.'),
-          (Icons.pets_rounded, 'Cuidado: a veces hay otras ovejas parecidas.'),
+          (
+            Icons.touch_app_rounded,
+            Interfaz.t(
+              'encuentra.encuentra_game.tocala_para_encontrarla',
+              'Tócala para encontrarla.',
+            ),
+          ),
+          (
+            Icons.timer_rounded,
+            Interfaz.t(
+              'encuentra.encuentra_game.si_tocas_en_otro_lado_pierdes',
+              'Si tocas en otro lado, pierdes 2 segundos.',
+            ),
+          ),
+          (
+            Icons.pets_rounded,
+            Interfaz.t(
+              'encuentra.encuentra_game.cuidado_a_veces_hay_otras_ovejas',
+              'Cuidado: a veces hay otras ovejas parecidas.',
+            ),
+          ),
         ],
         onStart: _start,
       );

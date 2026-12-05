@@ -6,7 +6,10 @@ extension _RebanoPartida on _RebanoGameState {
     _redibujar(() => _intro = false);
     if (_desafio) {
       _timeLeft = widget.segundosDesafio.toDouble();
-      _banner = '¡Junta todas las que puedas!';
+      _banner = Interfaz.t(
+        'rebano.partida.junta_todas_las_que_puedas',
+        '¡Junta todas las que puedas!',
+      );
       _bannerT = 1.6;
       _porEntrar = 4;
       _entraEn = 0.3;
@@ -33,7 +36,11 @@ extension _RebanoPartida on _RebanoGameState {
     _carga = 0;
     _porEntrar = _meta;
     _entraEn = 0.6;
-    _banner = 'Nivel ${n + 1}: junta $_meta ovejas';
+    _banner = Interfaz.f(
+      'rebano.partida.nivel_junta_ovejas',
+      'Nivel {1}: junta {2} ovejas',
+      [n + 1, _meta],
+    );
     _bannerT = 1.8;
   }
 
@@ -86,7 +93,10 @@ extension _RebanoPartida on _RebanoGameState {
     _ticker.stop();
     _apretando = false;
     if (_desafio) {
-      _banner = '¡Juntaste $_juntadas ${_juntadas == 1 ? 'oveja' : 'ovejas'}!';
+      _banner = Interfaz.f('rebano.partida.juntaste', '¡Juntaste {1} {2}!', [
+        _juntadas,
+        _juntadas == 1 ? 'oveja' : 'ovejas',
+      ]);
       _bannerT = 3;
       _redibujar(() {});
       final marca = MarcaDesafio(
@@ -104,7 +114,15 @@ extension _RebanoPartida on _RebanoGameState {
     final stars = won
         ? 3
         : (completos > 0 ? completos : (_juntadas > 0 ? 1 : 0));
-    _banner = won ? '¡Todo el rebaño en casa!' : '¡Se acabó el tiempo!';
+    _banner = won
+        ? Interfaz.t(
+            'rebano.partida.todo_el_rebano_en_casa',
+            '¡Todo el rebaño en casa!',
+          )
+        : Interfaz.t(
+            'rebano.partida.se_acabo_el_tiempo',
+            '¡Se acabó el tiempo!',
+          );
     _bannerT = 3;
     _redibujar(() {});
     Future.delayed(const Duration(milliseconds: 1500), () {

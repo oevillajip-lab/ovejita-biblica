@@ -115,7 +115,10 @@ extension _RebanoMovimiento on _RebanoGameState {
         _adentro = true;
         _pasoOvi = adentro ? 1 : 0;
         _apretando = false;
-        _banner = '¡Adentro, ovejitas!';
+        _banner = Interfaz.t(
+          'rebano.movimiento.adentro_ovejitas',
+          '¡Adentro, ovejitas!',
+        );
         _bannerT = 1.2;
         for (final o in _ovejas) {
           o.estado = _Estado.corral;
@@ -263,7 +266,10 @@ extension _RebanoMovimiento on _RebanoGameState {
         } else if (_juntadas >= _meta) {
           _abrirCorral();
         } else {
-          _banner = '¡$_juntadas de $_meta!';
+          _banner = Interfaz.f('rebano.movimiento.de', '¡{1} de {2}!', [
+            _juntadas,
+            _meta,
+          ]);
           _bannerT = 0.7;
         }
       }
@@ -275,7 +281,10 @@ extension _RebanoMovimiento on _RebanoGameState {
 
   void _abrirCorral() {
     _corral = true;
-    _banner = '¡Llévalas al corral!';
+    _banner = Interfaz.t(
+      'rebano.movimiento.llevalas_al_corral',
+      '¡Llévalas al corral!',
+    );
     _bannerT = 1.6;
     unawaited(Sonidos.instance.tocar('abrir'));
   }
@@ -301,7 +310,7 @@ extension _RebanoMovimiento on _RebanoGameState {
     if (todas && _pasoOvi == 2 && _clock - _quietaT > 0.3) {
       _cerrado = true;
       _terminaT = 1.6;
-      _banner = '¡Completado!';
+      _banner = Interfaz.t('rebano.movimiento.completado', '¡Completado!');
       _bannerT = 1.6;
       unawaited(Sonidos.instance.tocar('cerrar'));
       unawaited(
@@ -341,7 +350,10 @@ extension _RebanoMovimiento on _RebanoGameState {
           unawaited(Sonidos.instance.tocar('espiga'));
         } else {
           _lamps++;
-          _banner = '¡Una lámpara!';
+          _banner = Interfaz.t(
+            'rebano.movimiento.una_lampara',
+            '¡Una lámpara!',
+          );
           _bannerT = 1;
           unawaited(Sonidos.instance.tocar('lampara'));
         }

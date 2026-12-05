@@ -68,7 +68,11 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              '¿A quién le ofreces ${a.name}?',
+              Interfaz.f(
+                'intercambios.ofrecer.a_quien_le_ofreces',
+                '¿A quién le ofreces {1}?',
+                [a.name],
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 17,
@@ -103,7 +107,11 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
   if (elegido.loTiene) {
     final igual = await showGameDialog(
       context,
-      title: '${elegido.jugador.nombre} ya lo tiene',
+      title: Interfaz.f(
+        'intercambios.ofrecer.ya_lo_tiene_2',
+        '{1} ya lo tiene',
+        [elegido.jugador.nombre],
+      ),
       message: Interfaz.t(
         'intercambios.ofrecer.quieres_ofrecerselo_igual',
         '¿Quieres ofrecérselo igual?',
@@ -121,7 +129,13 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
     final r = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('¿Cómo se lo das a ${elegido.jugador.nombre}?'),
+        title: Text(
+          Interfaz.f(
+            'intercambios.ofrecer.como_se_lo_das_a',
+            '¿Cómo se lo das a {1}?',
+            [elegido.jugador.nombre],
+          ),
+        ),
         content: SizedBox(height: 90, child: GameImage(a.icono)),
         actions: [
           BotonServidor(
@@ -164,8 +178,16 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
     showGameToast(
       context,
       regalo
-          ? '¡Listo! ${elegido.jugador.nombre} verá tu regalo.'
-          : '¡Listo! ${elegido.jugador.nombre} verá tu oferta y te responderá.',
+          ? Interfaz.f(
+              'intercambios.ofrecer.listo_vera_tu_regalo',
+              '¡Listo! {1} verá tu regalo.',
+              [elegido.jugador.nombre],
+            )
+          : Interfaz.f(
+              'intercambios.ofrecer.listo_vera_tu_oferta_y_te',
+              '¡Listo! {1} verá tu oferta y te responderá.',
+              [elegido.jugador.nombre],
+            ),
     );
   } else {
     unawaited(
@@ -177,7 +199,10 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
         ),
         message: MensajesServidor.de(
           res['reason'] as String?,
-          'Intenta de nuevo en un rato.',
+          Interfaz.t(
+            'intercambios.ofrecer.intenta_de_nuevo_en_un_rato',
+            'Intenta de nuevo en un rato.',
+          ),
         ),
       ),
     );

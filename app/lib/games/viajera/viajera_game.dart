@@ -139,25 +139,46 @@ class _ViajeraGameState extends State<ViajeraGame>
           'viajera.viajera_game.de_viaje_con_abraham',
           'De viaje con Abraham',
         ),
-        reference: 'Génesis 12:1-5',
-        story:
-            'Dios le dijo a Abraham: «Ve a la tierra que yo te mostraré». '
-            'Abraham confió y salió de viaje con su familia y sus rebaños. '
-            '¡Acompaña a tu ovejita hasta la carpa del pastor!',
+        reference: Interfaz.t(
+          'viajera.viajera_game.genesis_12_1_5',
+          'Génesis 12:1-5',
+        ),
+        story: Interfaz.t(
+          'viajera.viajera_game.dios_le_dijo_a_abraham_ve',
+          'Dios le dijo a Abraham: «Ve a la tierra que yo te mostraré». Abraham confió y salió de viaje con su familia y sus rebaños. ¡Acompaña a tu ovejita hasta la carpa del pastor!',
+        ),
         background: '$mundo/fondo-viajera.jpg',
         level: widget.startLevel,
         art: MascotAvatar(characterId: c, mood: MascotMood.greeting, size: 140),
-        tips: const [
-          (Icons.swap_horiz_rounded, 'Muévete con las flechas ← →.'),
+        tips: [
+          (
+            Icons.swap_horiz_rounded,
+            Interfaz.t(
+              'viajera.viajera_game.muevete_con_las_flechas',
+              'Muévete con las flechas ← →.',
+            ),
+          ),
           (
             Icons.arrow_upward_rounded,
-            'Salta con el botón verde; tócalo otra vez en el aire para un doble salto.',
+            Interfaz.t(
+              'viajera.viajera_game.salta_con_el_boton_verde_tocalo',
+              'Salta con el botón verde; tócalo otra vez en el aire para un doble salto.',
+            ),
           ),
           (
             Icons.inventory_2_rounded,
-            'Salta encima de cajas, cántaros y canastas para romperlos.',
+            Interfaz.t(
+              'viajera.viajera_game.salta_encima_de_cajas_cantaros_y',
+              'Salta encima de cajas, cántaros y canastas para romperlos.',
+            ),
           ),
-          (Icons.flag_rounded, 'Cuidado con los pozos y llega a la bandera.'),
+          (
+            Icons.flag_rounded,
+            Interfaz.t(
+              'viajera.viajera_game.cuidado_con_los_pozos_y_llega',
+              'Cuidado con los pozos y llega a la bandera.',
+            ),
+          ),
         ],
         onStart: _start,
       );

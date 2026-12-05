@@ -97,7 +97,12 @@ class _UpdateDialogState extends State<UpdateDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                downloading ? 'Actualizando…' : '¡Nueva versión!',
+                downloading
+                    ? 'Actualizando…'
+                    : Interfaz.t(
+                        'update.update_dialog.nueva_version',
+                        '¡Nueva versión!',
+                      ),
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
@@ -106,7 +111,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
               ),
               const SizedBox(height: 2),
               Text(
-                'Versión ${r.version}',
+                Interfaz.f('update.update_dialog.version', 'Versión {1}', [
+                  r.version,
+                ]),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -191,7 +198,15 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 const SizedBox(height: 16),
                 AppButton(
                   id: 'update.update_dialog.boton',
-                  label: _error == null ? 'Actualizar' : 'Intentar de nuevo',
+                  label: _error == null
+                      ? Interfaz.t(
+                          'update.update_dialog.actualizar',
+                          'Actualizar',
+                        )
+                      : Interfaz.t(
+                          'update.update_dialog.intentar_de_nuevo',
+                          'Intentar de nuevo',
+                        ),
                   color: PlayfulColors.green,
                   icon: const Icon(Icons.download_rounded),
                   onPressed: _update,

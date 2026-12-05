@@ -198,12 +198,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               CampoNombreJugador(
                 state: widget.state,
                 controller: _playerName,
-                decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+                decoracion: _field(
+                  Interfaz.t(
+                    'profile.profile_screen.tu_nombre_de_jugador_lo_ven',
+                    'Tu nombre de jugador (lo ven todos)',
+                  ),
+                ),
               )
             else
               _NombreFijo(
                 nombre: widget.state.profile?.displayName ?? '',
-                decoracion: _field('Tu nombre de jugador (lo ven todos)'),
+                decoracion: _field(
+                  Interfaz.t(
+                    'profile.profile_screen.tu_nombre_de_jugador_lo_ven_2',
+                    'Tu nombre de jugador (lo ven todos)',
+                  ),
+                ),
                 onEditar: widget.state.profile?.nombreFijo ?? true
                     ? null
                     : _quiereCambiarNombre,
@@ -216,8 +226,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(color: AppColors.textPrimary),
               decoration: _field(
                 mascot?.characterId == 'ovejito'
-                    ? 'Nombre de tu carnerito'
-                    : 'Nombre de tu ovejita',
+                    ? Interfaz.t(
+                        'profile.profile_screen.nombre_de_tu_carnerito',
+                        'Nombre de tu carnerito',
+                      )
+                    : Interfaz.t(
+                        'profile.profile_screen.nombre_de_tu_ovejita',
+                        'Nombre de tu ovejita',
+                      ),
               ),
             ),
             const SizedBox(height: 12),
@@ -285,7 +301,12 @@ class _NombreFijo extends StatelessWidget {
                   onPressed: editar,
                 ),
               ),
-        helperText: editar == null ? null : 'Se puede cambiar una sola vez',
+        helperText: editar == null
+            ? null
+            : Interfaz.t(
+                'profile.profile_screen.se_puede_cambiar_una_sola_vez',
+                'Se puede cambiar una sola vez',
+              ),
       ),
       child: TextoUnaLinea(
         nombre,

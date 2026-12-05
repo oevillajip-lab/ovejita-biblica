@@ -49,7 +49,11 @@ Future<void> compartirVersiculo(
         'bible.compartir_versiculo.ya_compartiste_hace_poco',
         'Ya compartiste hace poco',
       ),
-      message: 'Podrás compartir otro versículo ${_falta(libre)}.',
+      message: Interfaz.f(
+        'compartir.compartir_versiculo.podras_compartir_otro_versiculo',
+        'Podrás compartir otro versículo {1}.',
+        [_falta(libre)],
+      ),
     );
     return;
   }
@@ -72,8 +76,14 @@ Future<void> compartirVersiculo(
 
 String _falta(DateTime hora) {
   final m = hora.difference(DateTime.now()).inMinutes;
-  if (m < 60) return 'en ${math.max(1, m)} min';
-  return 'en ${(m / 60).ceil()} h';
+  if (m < 60) {
+    return Interfaz.f('compartir.compartir_versiculo.en_min', 'en {1} min', [
+      math.max(1, m),
+    ]);
+  }
+  return Interfaz.f('compartir.compartir_versiculo.en_h', 'en {1} h', [
+    (m / 60).ceil(),
+  ]);
 }
 
 /// Vista previa: se elige cuadrado o historia y se comparte.
@@ -135,7 +145,10 @@ class _VistaState extends State<_Vista> {
           ),
           message: MensajesServidor.de(
             r['reason'] as String?,
-            'Intenta de nuevo más tarde.',
+            Interfaz.t(
+              'compartir.compartir_versiculo.intenta_de_nuevo_mas_tarde',
+              'Intenta de nuevo más tarde.',
+            ),
           ),
         );
         return;
@@ -204,7 +217,7 @@ class _VistaState extends State<_Vista> {
                     width: 360,
                     height: _historia ? 640 : 360,
                     child: _Tarjeta(
-                      fondo: _fondo ?? const FondoCompartir(),
+                      fondo: _fondo ?? FondoCompartir(),
                       cita: widget.cita,
                       texto: widget.texto,
                       version: widget.version,

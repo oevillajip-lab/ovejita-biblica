@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/resources/recursos.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Piezas comunes de los minijuegos animados.
 
@@ -299,7 +300,13 @@ class GameIntro extends StatelessWidget {
                   onPressed: onStart,
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: Text(
-                    level != null ? '¡A jugar! · Nivel $level' : '¡A jugar!',
+                    level != null
+                        ? Interfaz.f(
+                            'comun.game_kit.a_jugar_nivel',
+                            '¡A jugar! · Nivel {1}',
+                            [level],
+                          )
+                        : Interfaz.t('comun.game_kit.a_jugar', '¡A jugar!'),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF43A047),

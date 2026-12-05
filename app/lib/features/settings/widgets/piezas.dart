@@ -65,7 +65,10 @@ class _UpdatesTileState extends State<_UpdatesTile> {
       release = await UpdateService(AppScope.of(context).client).check();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'settings_screen.check');
-      error = 'No hay conexión. Intenta de nuevo.';
+      error = Interfaz.t(
+        'settings.piezas.no_hay_conexion_intenta_de_nuevo',
+        'No hay conexión. Intenta de nuevo.',
+      );
     }
     if (!mounted) return;
     setState(() => _checking = false);
@@ -73,7 +76,14 @@ class _UpdatesTileState extends State<_UpdatesTile> {
       await showUpdateDialog(context, release);
       return;
     }
-    showGameToast(context, error ?? 'Tienes la última versión.');
+    showGameToast(
+      context,
+      error ??
+          Interfaz.t(
+            'settings.piezas.tienes_la_ultima_version',
+            'Tienes la última versión.',
+          ),
+    );
   }
 
   @override
@@ -88,8 +98,13 @@ class _UpdatesTileState extends State<_UpdatesTile> {
       ),
       subtitle: FutureBuilder<String>(
         future: UpdateService.installedVersion(),
-        builder: (context, snap) =>
-            Text('Versión instalada: ${snap.data ?? AppInfo.version}'),
+        builder: (context, snap) => Text(
+          Interfaz.f(
+            'settings.piezas.version_instalada',
+            'Versión instalada: {1}',
+            [snap.data ?? AppInfo.version],
+          ),
+        ),
       ),
       trailing: _checking
           ? const SizedBox.square(

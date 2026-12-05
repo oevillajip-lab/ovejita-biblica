@@ -3,10 +3,14 @@
 /// emblemas vienen del servidor: se cambian sin compilar.
 library;
 
+import '../../core/interfaz/interfaz.dart';
+
 /// Un rango de rebaño (Redil, Aprisco...).
 class RangoRebano {
   RangoRebano(Map<String, dynamic> j)
-    : nombre = (j['nombre'] as String?) ?? 'Rebaño',
+    : nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.rebano', 'Rebaño'),
       desde = (j['desde'] as num?)?.toInt() ?? 0,
       miembros = (j['miembros'] as num?)?.toInt() ?? 0,
       emblema = j['emblema'] as String?;
@@ -52,7 +56,9 @@ class RangosRebano {
 class MiembroRebano {
   MiembroRebano(Map<String, dynamic> j)
     : pid = j['pid'] as String,
-      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.jugador', 'Jugador'),
       personaje = (j['personaje'] as String?) ?? 'ovejita',
       color = j['color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
@@ -85,7 +91,9 @@ class MiembroRebano {
 class Rebano {
   Rebano(Map<String, dynamic> j)
     : id = (j['id'] as num).toInt(),
-      nombre = (j['nombre'] as String?) ?? 'Rebaño',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.rebano_2', 'Rebaño'),
       codigo = (j['codigo'] as String?) ?? '',
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       rango = (j['rango'] as num?)?.toInt() ?? 1,
@@ -119,7 +127,9 @@ class Rebano {
 class Solicitud {
   Solicitud(Map<String, dynamic> j)
     : pid = j['pid'] as String,
-      nombre = (j['nombre'] as String?) ?? 'Jugador',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.jugador_2', 'Jugador'),
       personaje = (j['personaje'] as String?) ?? 'ovejita',
       color = j['color'] as String?,
       perlas = (j['perlas'] as num?)?.toInt() ?? 0;
@@ -162,11 +172,15 @@ class FichaRebano {
 class InvitacionRebano {
   InvitacionRebano(Map<String, dynamic> j)
     : id = (j['id'] as num).toInt(),
-      nombre = (j['nombre'] as String?) ?? 'Rebaño',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.rebano_3', 'Rebaño'),
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       rango = (j['rango'] as num?)?.toInt() ?? 1,
       miembros = (j['miembros'] as num?)?.toInt() ?? 0,
-      de = (j['de'] as String?) ?? 'Un jugador';
+      de =
+          (j['de'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.un_jugador', 'Un jugador');
 
   final int id;
   final String nombre;
@@ -204,7 +218,9 @@ class FilaRebano {
   FilaRebano(Map<String, dynamic> j)
     : id = (j['id'] as num?)?.toInt() ?? 0,
       puesto = (j['puesto'] as num?)?.toInt() ?? 0,
-      nombre = (j['nombre'] as String?) ?? 'Rebaño',
+      nombre =
+          (j['nombre'] as String?) ??
+          Interfaz.t('rebano.rebano_datos.rebano_4', 'Rebaño'),
       perlas = (j['perlas'] as num?)?.toInt() ?? 0,
       rango = (j['rango'] as num?)?.toInt() ?? 1,
       miembros = (j['miembros'] as num?)?.toInt() ?? 0,

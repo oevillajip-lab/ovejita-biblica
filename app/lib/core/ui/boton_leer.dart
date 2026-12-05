@@ -6,6 +6,7 @@ import '../sound/voz.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Parlante: la ovejita lee [texto] en voz alta. Al aparecer late un par de
 /// veces para que se vea que se puede tocar. Mientras lee, se vuelve
@@ -102,7 +103,9 @@ class _BotonLeerState extends State<BotonLeer>
           child: BotonServidor(
             id: 'ui.boton_leer.stop_circle_rounded',
             child: IconButton(
-              tooltip: leyendo ? 'Parar' : 'Escuchar',
+              tooltip: leyendo
+                  ? Interfaz.t('ui.boton_leer.parar', 'Parar')
+                  : Interfaz.t('ui.boton_leer.escuchar', 'Escuchar'),
               onPressed: _tocar,
               icon: Icon(
                 leyendo ? Icons.stop_circle_rounded : Icons.volume_up_rounded,

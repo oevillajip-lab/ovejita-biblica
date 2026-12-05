@@ -359,13 +359,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (!DisenoDatos.instancia.value.ocultar.contains(
                       'panza',
                     )) ...[
-                      _BellyCard(
-                        hunger: mascot.hungerAt(DateTime.now(), config.hunger),
-                        rules: config.hunger,
-                        espigas: state.espigas,
-                        foodName: names.food,
-                        busy: _feeding,
-                        onFeed: _feed,
+                      Pieza(
+                        id: 'inicio.panza',
+                        child: _BellyCard(
+                          hunger: mascot.hungerAt(
+                            DateTime.now(),
+                            config.hunger,
+                          ),
+                          rules: config.hunger,
+                          espigas: state.espigas,
+                          foodName: names.food,
+                          busy: _feeding,
+                          onFeed: _feed,
+                        ),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -373,7 +379,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 abajo: ListenableBuilder(
                   listenable: EventosServidor.instancia,
-                  builder: (context, _) => _barraAbajo(),
+                  builder: (context, _) =>
+                      Pieza(id: 'inicio.barra', child: _barraAbajo()),
                 ),
               ),
             ),

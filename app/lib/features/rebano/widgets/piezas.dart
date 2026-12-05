@@ -288,16 +288,46 @@ class _ParaHacer extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
     final cosas = [
-      if (p.retoDia) (Icons.wb_sunny_rounded, 'Leé el reto del día (semillas)'),
+      if (p.retoDia)
+        (
+          Icons.wb_sunny_rounded,
+          Interfaz.t(
+            'rebano.piezas.lee_el_reto_del_dia_semillas',
+            'Leé el reto del día (semillas)',
+          ),
+        ),
       if (p.reto)
-        (Icons.menu_book_rounded, 'Seguí con el reto de lectura del pastor'),
-      if (p.examen) (Icons.quiz_rounded, 'El examen del reto está abierto'),
+        (
+          Icons.menu_book_rounded,
+          Interfaz.t(
+            'rebano.piezas.segui_con_el_reto_de_lectura',
+            'Seguí con el reto de lectura del pastor',
+          ),
+        ),
+      if (p.examen)
+        (
+          Icons.quiz_rounded,
+          Interfaz.t(
+            'rebano.piezas.el_examen_del_reto_esta_abierto',
+            'El examen del reto está abierto',
+          ),
+        ),
       if (p.competencia)
-        (Icons.emoji_events_rounded, 'Hay un duelo de rebaños en marcha'),
+        (
+          Icons.emoji_events_rounded,
+          Interfaz.t(
+            'rebano.piezas.hay_un_duelo_de_rebanos_en',
+            'Hay un duelo de rebaños en marcha',
+          ),
+        ),
       if (p.solicitudes > 0)
         (
           Icons.person_add_rounded,
-          '${p.solicitudes} quieren entrar (en Miembros)',
+          Interfaz.f(
+            'rebano.piezas.quieren_entrar_en_miembros',
+            '{1} quieren entrar (en Miembros)',
+            [p.solicitudes],
+          ),
         ),
     ];
     return Container(

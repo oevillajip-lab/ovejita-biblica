@@ -18,10 +18,15 @@ Future<bool> desafiarAmigo(
   if (!revancha && suya.ligaIndex > mia.ligaIndex) {
     final seguro = await showGameDialog(
       context,
-      title: '${amigo.nombre} es ${suya.nombre}',
-      message:
-          'Está en una liga más alta que la tuya (${mia.nombre}). '
-          '¿Seguro que quieres desafiarlo?',
+      title: Interfaz.f('desafio.desafiar.es', '{1} es {2}', [
+        amigo.nombre,
+        suya.nombre,
+      ]),
+      message: Interfaz.f(
+        'desafio.desafiar.esta_en_una_liga_mas_alta',
+        'Está en una liga más alta que la tuya ({1}). ¿Seguro que quieres desafiarlo?',
+        [mia.nombre],
+      ),
       picture: Insignia(suya, size: 110),
       confirmLabel: Interfaz.t('desafio.desafiar.desafiar', 'Desafiar'),
       cancelLabel: Interfaz.t('desafio.desafiar.mejor_no', 'Mejor no'),
@@ -76,17 +81,33 @@ Future<void> _noSePuede(
   message:
       MensajesServidor.textoDe(motivo) ??
       switch (motivo) {
-        'queue_full' =>
-          'Ya tienes 3 desafíos esperando. Cuando uno se juegue o venza, '
-              'podrás desafiar de nuevo.',
-        'jugaron' =>
-          'Ya jugaron hoy. Podrás desafiar a $nombre de nuevo ${_cuando(libre)}.',
-        'rechazo' =>
-          '$nombre no aceptó tu último desafío. Podrás desafiarlo de nuevo '
-              '${_cuando(libre)}.',
-        'open' || 'pendiente' => 'Ya tienen un desafío sin terminar.',
-        'too_young' || 'no_juega' => '$nombre todavía no juega a este juego.',
-        _ => 'Intenta de nuevo en un rato.',
+        'queue_full' => Interfaz.t(
+          'desafio.desafiar.ya_tienes_3_desafios_esperando_cuando',
+          'Ya tienes 3 desafíos esperando. Cuando uno se juegue o venza, podrás desafiar de nuevo.',
+        ),
+        'jugaron' => Interfaz.f(
+          'desafio.desafiar.ya_jugaron_hoy_podras_desafiar_a',
+          'Ya jugaron hoy. Podrás desafiar a {1} de nuevo {2}.',
+          [nombre, _cuando(libre)],
+        ),
+        'rechazo' => Interfaz.f(
+          'desafio.desafiar.no_acepto_tu_ultimo_desafio_podras',
+          '{1} no aceptó tu último desafío. Podrás desafiarlo de nuevo {2}.',
+          [nombre, _cuando(libre)],
+        ),
+        'open' || 'pendiente' => Interfaz.t(
+          'desafio.desafiar.ya_tienen_un_desafio_sin_terminar',
+          'Ya tienen un desafío sin terminar.',
+        ),
+        'too_young' || 'no_juega' => Interfaz.f(
+          'desafio.desafiar.todavia_no_juega_a_este_juego',
+          '{1} todavía no juega a este juego.',
+          [nombre],
+        ),
+        _ => Interfaz.t(
+          'desafio.desafiar.intenta_de_nuevo_en_un_rato',
+          'Intenta de nuevo en un rato.',
+        ),
       },
 );
 
@@ -103,10 +124,13 @@ Future<int> misPerlas(BuildContext context) async {
 }
 
 /// Pregunta a qué juego es el desafío (null si se cierra).
-Future<JuegoDesafio?> elegirJuego(
-  BuildContext context, {
-  String titulo = '¿A qué juego lo desafías?',
-}) {
+Future<JuegoDesafio?> elegirJuego(BuildContext context, {String? titulo}) {
+  final elTitulo =
+      titulo ??
+      Interfaz.t(
+        'desafio.desafiar.a_que_juego_lo_desafias',
+        '¿A qué juego lo desafías?',
+      );
   // De 3 a 6 años: solo minijuegos (las preguntas piden leer).
   final lee = AppScope.of(context).ageGroup.readsText;
   final juegos = [
@@ -128,7 +152,7 @@ Future<JuegoDesafio?> elegirJuego(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              titulo,
+              elTitulo,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -180,17 +204,26 @@ Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
           'Sin rival por ahora',
         ),
         message: motivo == 'too_young'
-            ? 'Los desafíos son para quienes ya leen las preguntas.'
-            : 'No hay rivales libres en este momento. Prueba más tarde o '
-                  'desafía a un amigo.',
+            ? Interfaz.t(
+                'desafio.desafiar.los_desafios_son_para_quienes_ya',
+                'Los desafíos son para quienes ya leen las preguntas.',
+              )
+            : Interfaz.t(
+                'desafio.desafiar.no_hay_rivales_libres_en_este',
+                'No hay rivales libres en este momento. Prueba más tarde o desafía a un amigo.',
+              ),
       );
     }
     return false;
   }
-  final nombre = (r['rival_nombre'] as String?) ?? 'tu rival';
+  final nombre =
+      (r['rival_nombre'] as String?) ??
+      Interfaz.t('desafio.desafiar.tu_rival', 'tu rival');
   await showGameDialog(
     context,
-    title: '¡Tu rival es $nombre!',
+    title: Interfaz.f('desafio.desafiar.tu_rival_es', '¡Tu rival es {1}!', [
+      nombre,
+    ]),
     message: juego.reglas,
     confirmLabel: Interfaz.t('desafio.desafiar.a_jugar', '¡A jugar!'),
   );
@@ -303,10 +336,16 @@ Future<void> pedirRevancha(
 
 /// «en 5 h» o «en 30 min».
 String _cuando(DateTime? hora) {
-  if (hora == null) return 'más tarde';
+  if (hora == null) {
+    return Interfaz.t('desafio.desafiar.mas_tarde', 'más tarde');
+  }
   final falta = hora.toLocal().difference(DateTime.now());
   if (falta.inMinutes < 60) {
-    return 'en ${falta.inMinutes.clamp(1, 59)} min';
+    return Interfaz.f('desafio.desafiar.en_min', 'en {1} min', [
+      falta.inMinutes.clamp(1, 59),
+    ]);
   }
-  return 'en ${(falta.inMinutes / 60).ceil()} h';
+  return Interfaz.f('desafio.desafiar.en_h', 'en {1} h', [
+    (falta.inMinutes / 60).ceil(),
+  ]);
 }

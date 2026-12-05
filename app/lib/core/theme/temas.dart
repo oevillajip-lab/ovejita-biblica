@@ -7,6 +7,7 @@ import '../errores/errores.dart';
 import '../resources/recursos.dart';
 import 'app_colors.dart';
 import 'app_style.dart';
+import '../interfaz/interfaz.dart';
 
 /// Un tema del juego: el estilo (colorido de niños o liso) y sus colores.
 @immutable
@@ -90,12 +91,20 @@ class Temas extends ChangeNotifier {
   static const predefinido = 'ninos';
 
   /// Lo que trae la app (igual al archivo del servidor).
-  static const deLaApp = <Tema>[
-    Tema(id: 'ninos', nombre: 'Niños', estilo: AppStyle.playful),
-    Tema(id: 'blanco', nombre: 'Blanco', estilo: AppStyle.minimal),
+  static final deLaApp = <Tema>[
+    Tema(
+      id: 'ninos',
+      nombre: Interfaz.t('theme.temas.ninos', 'Niños'),
+      estilo: AppStyle.playful,
+    ),
+    Tema(
+      id: 'blanco',
+      nombre: Interfaz.t('theme.temas.blanco', 'Blanco'),
+      estilo: AppStyle.minimal,
+    ),
     Tema(
       id: 'arena',
-      nombre: 'Arena',
+      nombre: Interfaz.t('theme.temas.arena', 'Arena'),
       estilo: AppStyle.minimal,
       fondo: Color(0xFFF5EBDD),
       superficie: Color(0xFFFFF9F0),
@@ -107,7 +116,7 @@ class Temas extends ChangeNotifier {
     ),
     Tema(
       id: 'cielo',
-      nombre: 'Cielo',
+      nombre: Interfaz.t('theme.temas.cielo', 'Cielo'),
       estilo: AppStyle.minimal,
       fondo: Color(0xFFE3F2FB),
       superficie: Color(0xFFFFFFFF),
@@ -119,7 +128,7 @@ class Temas extends ChangeNotifier {
     ),
     Tema(
       id: 'pastel',
-      nombre: 'Pastel',
+      nombre: Interfaz.t('theme.temas.pastel', 'Pastel'),
       estilo: AppStyle.minimal,
       fondo: Color(0xFFFDEFF4),
       superficie: Color(0xFFFFFFFF),
@@ -131,7 +140,7 @@ class Temas extends ChangeNotifier {
     ),
     Tema(
       id: 'menta',
-      nombre: 'Menta',
+      nombre: Interfaz.t('theme.temas.menta', 'Menta'),
       estilo: AppStyle.minimal,
       fondo: Color(0xFFE6F5EE),
       superficie: Color(0xFFFFFFFF),

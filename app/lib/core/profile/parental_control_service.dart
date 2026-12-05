@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'age_group.dart';
+import '../interfaz/interfaz.dart';
 
 /// Resultado de una operación con el PIN de adulto.
 class PinResult {
@@ -40,19 +41,50 @@ class PinResult {
     null => '',
     'wrong_pin' =>
       attemptsLeft == 0
-          ? 'PIN incorrecto. Probaste demasiadas veces: espera 10 minutos.'
-          : 'PIN incorrecto. Te quedan $attemptsLeft intentos.',
-    'locked' => 'Demasiados intentos. Vuelve a probar en unos minutos.',
-    'invalid_format' => 'El PIN tiene que ser de 4 números.',
-    'already_set' => 'Ya hay un PIN creado.',
-    'login_required' => 'Para crear un PIN nuevo, cierra sesión y vuelve a entrar. Tienes 10 minutos para hacerlo.',
-    'pin_requerido' => 'Para cambiar la edad, primero un adulto tiene que crear un PIN en Ajustes.',
+          ? Interfaz.t(
+              'profile.parental_control_service.pin_incorrecto_probaste_demasiadas_veces_espera',
+              'PIN incorrecto. Probaste demasiadas veces: espera 10 minutos.',
+            )
+          : Interfaz.f(
+              'profile.parental_control_service.pin_incorrecto_te_quedan_intentos',
+              'PIN incorrecto. Te quedan {1} intentos.',
+              [attemptsLeft],
+            ),
+    'locked' => Interfaz.t(
+      'profile.parental_control_service.demasiados_intentos_vuelve_a_probar_en',
+      'Demasiados intentos. Vuelve a probar en unos minutos.',
+    ),
+    'invalid_format' => Interfaz.t(
+      'profile.parental_control_service.el_pin_tiene_que_ser_de',
+      'El PIN tiene que ser de 4 números.',
+    ),
+    'already_set' => Interfaz.t(
+      'profile.parental_control_service.ya_hay_un_pin_creado',
+      'Ya hay un PIN creado.',
+    ),
+    'login_required' => Interfaz.t(
+      'profile.parental_control_service.para_crear_un_pin_nuevo_cierra',
+      'Para crear un PIN nuevo, cierra sesión y vuelve a entrar. Tienes 10 minutos para hacerlo.',
+    ),
+    'pin_requerido' => Interfaz.t(
+      'profile.parental_control_service.para_cambiar_la_edad_primero_un',
+      'Para cambiar la edad, primero un adulto tiene que crear un PIN en Ajustes.',
+    ),
     'espera' => switch (libreDesde) {
-      final DateTime d =>
-        'La edad se cambió hace poco. Podrás cambiarla de nuevo el ${d.toLocal().day}/${d.toLocal().month}.',
-      null => 'La edad se cambió hace poco. Vuelve a intentar en unos días.',
+      final DateTime d => Interfaz.f(
+        'profile.parental_control_service.la_edad_se_cambio_hace_poco',
+        'La edad se cambió hace poco. Podrás cambiarla de nuevo el {1}/{2}.',
+        [d.toLocal().day, d.toLocal().month],
+      ),
+      null => Interfaz.t(
+        'profile.parental_control_service.la_edad_se_cambio_hace_poco_2',
+        'La edad se cambió hace poco. Vuelve a intentar en unos días.',
+      ),
     },
-    _ => 'Algo salió mal. Vuelve a intentar.',
+    _ => Interfaz.t(
+      'profile.parental_control_service.algo_salio_mal_vuelve_a_intentar',
+      'Algo salió mal. Vuelve a intentar.',
+    ),
   };
 }
 

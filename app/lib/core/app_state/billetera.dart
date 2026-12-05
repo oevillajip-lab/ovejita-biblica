@@ -112,15 +112,27 @@ extension AppStateBilletera on AppState {
         return null;
       }
       return switch (data['reason']) {
-        'no_food' =>
-          'Una comida cuesta ${data['cost'] ?? config.hunger.mealCost} '
-              '${config.economy.food}. Gánalas jugando y con las misiones.',
-        'full' => 'La panza de ${current.name} ya está llena.',
-        _ => 'No se pudo dar de comer. Intenta de nuevo.',
+        'no_food' => Interfaz.f(
+          'app_state.billetera.una_comida_cuesta_ganalas_jugando_y',
+          'Una comida cuesta {1} {2}. Gánalas jugando y con las misiones.',
+          [data['cost'] ?? config.hunger.mealCost, config.economy.food],
+        ),
+        'full' => Interfaz.f(
+          'app_state.billetera.la_panza_de_ya_esta_llena',
+          'La panza de {1} ya está llena.',
+          [current.name],
+        ),
+        _ => Interfaz.t(
+          'app_state.billetera.no_se_pudo_dar_de_comer',
+          'No se pudo dar de comer. Intenta de nuevo.',
+        ),
       };
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.feedMascot');
-      return 'No hay conexión. Intenta de nuevo.';
+      return Interfaz.t(
+        'app_state.billetera.no_hay_conexion_intenta_de_nuevo',
+        'No hay conexión. Intenta de nuevo.',
+      );
     }
   }
 

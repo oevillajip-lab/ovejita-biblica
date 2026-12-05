@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/disposicion/diseno_datos.dart';
 import '../../core/ui/game_image.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Relleno de los lugares vacíos: ovejas de los juegos (no la del jugador)
 /// que corren de un lado al otro, saltan y a veces se paran a pastar. Qué
@@ -126,7 +127,10 @@ class _OvejasCorriendoState extends State<OvejasCorriendo>
                       flipX: o.velocidad > 0,
                       child: GameImage(
                         o.imagen,
-                        semanticLabel: 'Oveja del rebaño',
+                        semanticLabel: Interfaz.t(
+                          'mascot.ovejas_corriendo.oveja_del_rebano',
+                          'Oveja del rebaño',
+                        ),
                       ),
                     ),
                   ),

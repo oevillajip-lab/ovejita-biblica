@@ -20,8 +20,10 @@ class VozScreen extends StatefulWidget {
 }
 
 class _VozScreenState extends State<VozScreen> {
-  static const _prueba =
-      '¡Hola! Soy tu ovejita. Así leo las historias de la Biblia.';
+  static final _prueba = Interfaz.t(
+    'settings.voz_screen.hola_soy_tu_ovejita_asi_leo',
+    '¡Hola! Soy tu ovejita. Así leo las historias de la Biblia.',
+  );
 
   List<({String nombre, String idioma})>? _voces;
   bool _fija = false;
@@ -48,16 +50,22 @@ class _VozScreenState extends State<VozScreen> {
   /// «es-US · voz 3»: los nombres del teléfono son códigos poco claros.
   String _nombre(int i, ({String nombre, String idioma}) v) {
     final pais = switch (v.idioma.split(RegExp('[-_]')).elementAtOrNull(1)) {
-      'US' => 'Latina (EE. UU.)',
-      'MX' => 'México',
-      'ES' => 'España',
-      '419' => 'Latinoamérica',
-      'AR' => 'Argentina',
-      'CO' => 'Colombia',
+      'US' => Interfaz.t(
+        'settings.voz_screen.latina_ee_uu',
+        'Latina (EE. UU.)',
+      ),
+      'MX' => Interfaz.t('settings.voz_screen.mexico', 'México'),
+      'ES' => Interfaz.t('settings.voz_screen.espana', 'España'),
+      '419' => Interfaz.t('settings.voz_screen.latinoamerica', 'Latinoamérica'),
+      'AR' => Interfaz.t('settings.voz_screen.argentina', 'Argentina'),
+      'CO' => Interfaz.t('settings.voz_screen.colombia', 'Colombia'),
       final String otro => otro,
-      null => 'Español',
+      null => Interfaz.t('settings.voz_screen.espanol', 'Español'),
     };
-    return 'Voz ${i + 1} · $pais';
+    return Interfaz.f('settings.voz_screen.voz_2', 'Voz {1} · {2}', [
+      i + 1,
+      pais,
+    ]);
   }
 
   @override
@@ -84,8 +92,10 @@ class _VozScreenState extends State<VozScreen> {
                           if (_fija)
                             _Tarjeta(
                               child: Text(
-                                'Por ahora la voz la elige el juego para '
-                                'todos.',
+                                Interfaz.t(
+                                  'settings.voz_screen.por_ahora_la_voz_la_elige',
+                                  'Por ahora la voz la elige el juego para todos.',
+                                ),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -177,8 +187,10 @@ class _VozScreenState extends State<VozScreen> {
                                 ),
                                 if (voces.isEmpty)
                                   Text(
-                                    'Este teléfono no tiene otras voces en '
-                                    'español.',
+                                    Interfaz.t(
+                                      'settings.voz_screen.este_telefono_no_tiene_otras_voces',
+                                      'Este teléfono no tiene otras voces en español.',
+                                    ),
                                     style: TextStyle(
                                       color: AppColors.textSecondary,
                                     ),
@@ -204,9 +216,10 @@ class _VozScreenState extends State<VozScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Para voces más naturales, en el teléfono: '
-                            'Ajustes → Accesibilidad → Texto a voz → '
-                            'instalar datos de voz en español.',
+                            Interfaz.t(
+                              'settings.voz_screen.para_voces_mas_naturales_en_el',
+                              'Para voces más naturales, en el teléfono: Ajustes → Accesibilidad → Texto a voz → instalar datos de voz en español.',
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(color: TextoFondo.suave(context)),
                           ),

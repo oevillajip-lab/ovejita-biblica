@@ -151,7 +151,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       context,
       a,
       tengo: tengo,
-      accion: intercambiar ? 'Intercambiar' : null,
+      accion: intercambiar
+          ? Interfaz.t('wardrobe.wardrobe_screen.intercambiar', 'Intercambiar')
+          : null,
     );
     if (si && intercambiar && mounted) await ofrecerIntercambio(context, a);
   }
@@ -289,9 +291,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        for (final (id, label) in const [
-                          ('ovejita', 'Ovejita'),
-                          ('ovejito', 'Carnerito'),
+                        for (final (id, label) in [
+                          (
+                            'ovejita',
+                            Interfaz.t(
+                              'wardrobe.wardrobe_screen.ovejita',
+                              'Ovejita',
+                            ),
+                          ),
+                          (
+                            'ovejito',
+                            Interfaz.t(
+                              'wardrobe.wardrobe_screen.carnerito',
+                              'Carnerito',
+                            ),
+                          ),
                         ])
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),

@@ -30,14 +30,17 @@ class _BellyCard extends StatelessWidget {
         ? PlayfulColors.yellow
         : PlayfulColors.red;
     final label = hunger >= rules.sadFrom
-        ? 'Está triste: ¡tiene hambre!'
+        ? Interfaz.t(
+            'home.tarjetas.esta_triste_tiene_hambre',
+            'Está triste: ¡tiene hambre!',
+          )
         : hunger >= rules.hungryFrom
-        ? '¡Tiene hambre!'
+        ? Interfaz.t('home.tarjetas.tiene_hambre', '¡Tiene hambre!')
         : full >= 90
-        ? '¡Panza llena!'
+        ? Interfaz.t('home.tarjetas.panza_llena', '¡Panza llena!')
         : full >= 60
-        ? 'Comió bien'
-        : 'Un poco de hambre';
+        ? Interfaz.t('home.tarjetas.comio_bien', 'Comió bien')
+        : Interfaz.t('home.tarjetas.un_poco_de_hambre', 'Un poco de hambre');
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       decoration: _cardDecoration(playful, radius: 22),
@@ -87,7 +90,9 @@ class _BellyCard extends StatelessWidget {
             width: 150,
             child: AppButton(
               id: 'home.tarjetas.boton_3',
-              label: 'Comer · ${rules.mealCost}',
+              label: Interfaz.f('home.tarjetas.comer', 'Comer · {1}', [
+                rules.mealCost,
+              ]),
               compact: true,
               color: PlayfulColors.green,
               busy: busy,
@@ -323,10 +328,20 @@ class _SinConexionChip extends StatelessWidget {
             Expanded(
               child: Text(
                 pending == 0
-                    ? 'Estás jugando sin conexión.'
+                    ? Interfaz.t(
+                        'home.tarjetas.estas_jugando_sin_conexion',
+                        'Estás jugando sin conexión.',
+                      )
                     : pending == 1
-                    ? 'Sin conexión: 1 premio te espera al conectarte.'
-                    : 'Sin conexión: $pending premios te esperan al conectarte.',
+                    ? Interfaz.t(
+                        'home.tarjetas.sin_conexion_1_premio_te_espera',
+                        'Sin conexión: 1 premio te espera al conectarte.',
+                      )
+                    : Interfaz.f(
+                        'home.tarjetas.sin_conexion_premios_te_esperan_al',
+                        'Sin conexión: {1} premios te esperan al conectarte.',
+                        [pending],
+                      ),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,

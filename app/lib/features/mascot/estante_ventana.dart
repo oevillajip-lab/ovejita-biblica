@@ -101,7 +101,12 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
         context,
         tesoro,
         tengo: _tengo(tesoro.id),
-        accion: widget.editable ? 'Sacar del estante' : null,
+        accion: widget.editable
+            ? Interfaz.t(
+                'mascot.estante_ventana.sacar_del_estante',
+                'Sacar del estante',
+              )
+            : null,
       );
       if (sacar && widget.editable && mounted) {
         await _guardar(
@@ -225,9 +230,16 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                       ),
                       Text(
                         estantes.length > 1
-                            ? '$llenos de $total lugares · hoja ${hoja + 1} '
-                                  'de ${estantes.length}'
-                            : '$llenos de $total lugares',
+                            ? Interfaz.f(
+                                'mascot.estante_ventana.de_lugares_hoja_de',
+                                '{1} de {2} lugares · hoja {3} de {4}',
+                                [llenos, total, hoja + 1, estantes.length],
+                              )
+                            : Interfaz.f(
+                                'mascot.estante_ventana.de_lugares',
+                                '{1} de {2} lugares',
+                                [llenos, total],
+                              ),
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -294,10 +306,14 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                     Expanded(
                       child: Text(
                         todoLleno
-                            ? '¡Se llenó! Consigue otro estante para mostrar '
-                                  'más tesoros.'
-                            : 'Cuando tengas más tesoros, puedes conseguir '
-                                  'otro estante.',
+                            ? Interfaz.t(
+                                'mascot.estante_ventana.se_lleno_consigue_otro_estante_para',
+                                '¡Se llenó! Consigue otro estante para mostrar más tesoros.',
+                              )
+                            : Interfaz.t(
+                                'mascot.estante_ventana.cuando_tengas_mas_tesoros_puedes_conseguir',
+                                'Cuando tengas más tesoros, puedes conseguir otro estante.',
+                              ),
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textPrimary,
@@ -409,7 +425,9 @@ class _Lugar extends StatelessWidget {
     final t = tesoro;
     return Semantics(
       button: true,
-      label: t?.name ?? 'Lugar vacío',
+      label:
+          t?.name ??
+          Interfaz.t('mascot.estante_ventana.lugar_vacio', 'Lugar vacío'),
       child: BotonServidor(
         id: 'mascot.estante_ventana.toque_toque',
         child: GestureDetector(

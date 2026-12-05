@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// La oveja perdida (tipo viborita): el pastor guía al rebaño y junta las
 /// ovejitas perdidas (Lucas 15). Cada oveja se suma a la fila. No hay que
@@ -115,7 +116,11 @@ class _OvejaGameState extends State<OvejaGame> {
     return Column(
       children: [
         GamePrompt(
-          'Junta $_goal ovejitas perdidas',
+          Interfaz.f(
+            'oveja.oveja_game.junta_ovejitas_perdidas',
+            'Junta {1} ovejitas perdidas',
+            [_goal],
+          ),
           trailing: Text(
             '$_found/$_goal · ${left}s',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),

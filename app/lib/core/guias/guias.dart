@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../errores/errores.dart';
 import '../resources/recursos.dart';
+import '../interfaz/interfaz.dart';
 
 /// Un paso de guía o una ayuda: título, texto (uno para niños y otro para
 /// mayores), dibujos y gesto de la ovejita. Sale del contenido
@@ -83,12 +84,12 @@ class Ayuda {
 
 /// Cómo se ve el botón de ayuda «?» (contenido: guias.json → «boton»).
 class EstiloBotonAyuda {
-  const EstiloBotonAyuda({
+  EstiloBotonAyuda({
     this.cadaSegundos = 6,
     this.flecha = true,
-    this.textoFlecha = '¿Ayuda?',
+    String? textoFlecha,
     this.color = 'azul',
-  });
+  }) : textoFlecha = textoFlecha ?? Interfaz.t('guias.guias.ayuda', '¿Ayuda?');
 
   /// Cada cuántos segundos se mueve para llamar la atención.
   final int cadaSegundos;
@@ -104,7 +105,9 @@ class EstiloBotonAyuda {
       EstiloBotonAyuda(
         cadaSegundos: ((j['cada_segundos'] as num?)?.toInt() ?? 6).clamp(2, 60),
         flecha: j['flecha'] is bool ? j['flecha'] as bool : true,
-        textoFlecha: (j['texto_flecha'] as String?) ?? '¿Ayuda?',
+        textoFlecha:
+            (j['texto_flecha'] as String?) ??
+            Interfaz.t('guias.guias.ayuda_2', '¿Ayuda?'),
         color: (j['color'] as String?) ?? 'azul',
       );
 }
@@ -117,7 +120,7 @@ class Guias {
   static List<PasoGuia> _completa = const [];
   static Map<String, List<PasoGuia>> _guias = const {};
   static Map<String, Ayuda> _ayudas = const {};
-  static EstiloBotonAyuda _boton = const EstiloBotonAyuda();
+  static EstiloBotonAyuda _boton = EstiloBotonAyuda();
   static Future<void>? _carga;
 
   /// Cómo se ve el botón «?».
@@ -146,7 +149,7 @@ class Guias {
           ? EstiloBotonAyuda.desdeJson(
               Map<String, dynamic>.from(j['boton'] as Map),
             )
-          : const EstiloBotonAyuda();
+          : EstiloBotonAyuda();
       _ayudas = {
         for (final e in ((j['ayudas'] as Map?) ?? const {}).entries)
           if (!'${e.key}'.startsWith('_'))

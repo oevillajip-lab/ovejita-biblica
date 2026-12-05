@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_style.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Texto que se "escribe" letra por letra, como por arte de magia, con una
 /// chispa dorada que sigue a la pluma. Es texto real (no imagen): se dibuja
@@ -32,7 +33,7 @@ class MagicTitle extends StatelessWidget {
     final pen = progress * n;
 
     final base = TextStyle(
-      fontFamily: 'Fredoka',
+      fontFamily: Interfaz.t('cover.magic_title.fredoka', 'Fredoka'),
       fontSize: fontSize,
       fontWeight: FontWeight.w700,
       letterSpacing: 1,

@@ -104,7 +104,10 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
         ),
         message: MensajesServidor.de(
           r['reason'] as String?,
-          'Intenta de nuevo en un rato.',
+          Interfaz.t(
+            'intercambios.intercambios_screen.intenta_de_nuevo_en_un_rato',
+            'Intenta de nuevo en un rato.',
+          ),
         ),
       );
     }
@@ -164,7 +167,12 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
                       children: [
                         Expanded(child: GameImage(x.imagen)),
                         Text(
-                          x.loTiene ? 'Ya lo tiene' : x.nombre,
+                          x.loTiene
+                              ? Interfaz.t(
+                                  'intercambios.intercambios_screen.ya_lo_tiene',
+                                  'Ya lo tiene',
+                                )
+                              : x.nombre,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -187,7 +195,11 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
     if (o.loTiene) {
       final igual = await showGameDialog(
         context,
-        title: '${t.de.nombre} ya tiene ${o.nombre}',
+        title: Interfaz.f(
+          'intercambios.intercambios_screen.ya_tiene',
+          '{1} ya tiene {2}',
+          [t.de.nombre, o.nombre],
+        ),
         message: Interfaz.t(
           'intercambios.intercambios_screen.quieres_ofrecerselo_igual',
           '¿Quieres ofrecérselo igual?',
@@ -258,10 +270,14 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               l == null
-                                  ? 'Los intercambios necesitan conexión.'
-                                  : 'Todavía no hay intercambios. En el '
-                                        'armario, mantén presionado un objeto '
-                                        'repetido para ofrecérselo a un amigo.',
+                                  ? Interfaz.t(
+                                      'intercambios.intercambios_screen.los_intercambios_necesitan_conexion',
+                                      'Los intercambios necesitan conexión.',
+                                    )
+                                  : Interfaz.t(
+                                      'intercambios.intercambios_screen.todavia_no_hay_intercambios_en_el',
+                                      'Todavía no hay intercambios. En el armario, mantén presionado un objeto repetido para ofrecérselo a un amigo.',
+                                    ),
                               textAlign: TextAlign.center,
                               style: e.suave.copyWith(
                                 color: TextoFondo.suave(context),
@@ -284,9 +300,27 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
                           padding: const EdgeInsets.all(16),
                           children: [
                             for (final (titulo, grupo) in [
-                              ('Te toca responder', toca),
-                              ('Esperando respuesta', espera),
-                              ('Últimos', fin),
+                              (
+                                Interfaz.t(
+                                  'intercambios.intercambios_screen.te_toca_responder',
+                                  'Te toca responder',
+                                ),
+                                toca,
+                              ),
+                              (
+                                Interfaz.t(
+                                  'intercambios.intercambios_screen.esperando_respuesta',
+                                  'Esperando respuesta',
+                                ),
+                                espera,
+                              ),
+                              (
+                                Interfaz.t(
+                                  'intercambios.intercambios_screen.ultimos',
+                                  'Últimos',
+                                ),
+                                fin,
+                              ),
                             ])
                               if (grupo.isNotEmpty) ...[
                                 Padding(
@@ -353,21 +387,59 @@ class _Tarjeta extends StatelessWidget {
   String get _texto {
     final o = t.otro.nombre;
     return switch (t.estado) {
-      'ofrecido' when t.soyQuienOfrece && t.regalo =>
-        'Le regalas ${t.ofrece.nombre} a $o.',
-      'ofrecido' when t.soyQuienOfrece =>
-        'Le ofreciste ${t.ofrece.nombre} a $o.',
-      'ofrecido' when t.regalo => '¡$o te quiere regalar ${t.ofrece.nombre}!',
-      'ofrecido' => '$o te ofrece ${t.ofrece.nombre}. ¿Qué le das a cambio?',
-      'contraoferta' when t.soyQuienOfrece =>
-        '$o te da ${t.pide?.nombre} a cambio de ${t.ofrece.nombre}.',
-      'contraoferta' =>
-        'Le ofreciste ${t.pide?.nombre} a $o por ${t.ofrece.nombre}.',
-      'hecho' => '¡Intercambio hecho con $o!',
-      'rechazado' => 'No se hizo el intercambio con $o.',
-      'cancelado' => 'Se canceló la oferta.',
-      'vencido' => 'Se venció la oferta con $o.',
-      _ => 'Uno de los dos ya no tenía el objeto: nadie perdió nada.',
+      'ofrecido' when t.soyQuienOfrece && t.regalo => Interfaz.f(
+        'intercambios.intercambios_screen.le_regalas_a',
+        'Le regalas {1} a {2}.',
+        [t.ofrece.nombre, o],
+      ),
+      'ofrecido' when t.soyQuienOfrece => Interfaz.f(
+        'intercambios.intercambios_screen.le_ofreciste_a',
+        'Le ofreciste {1} a {2}.',
+        [t.ofrece.nombre, o],
+      ),
+      'ofrecido' when t.regalo => Interfaz.f(
+        'intercambios.intercambios_screen.te_quiere_regalar',
+        '¡{1} te quiere regalar {2}!',
+        [o, t.ofrece.nombre],
+      ),
+      'ofrecido' => Interfaz.f(
+        'intercambios.intercambios_screen.te_ofrece_que_le_das_a',
+        '{1} te ofrece {2}. ¿Qué le das a cambio?',
+        [o, t.ofrece.nombre],
+      ),
+      'contraoferta' when t.soyQuienOfrece => Interfaz.f(
+        'intercambios.intercambios_screen.te_da_a_cambio_de',
+        '{1} te da {2} a cambio de {3}.',
+        [o, t.pide?.nombre, t.ofrece.nombre],
+      ),
+      'contraoferta' => Interfaz.f(
+        'intercambios.intercambios_screen.le_ofreciste_a_por',
+        'Le ofreciste {1} a {2} por {3}.',
+        [t.pide?.nombre, o, t.ofrece.nombre],
+      ),
+      'hecho' => Interfaz.f(
+        'intercambios.intercambios_screen.intercambio_hecho_con',
+        '¡Intercambio hecho con {1}!',
+        [o],
+      ),
+      'rechazado' => Interfaz.f(
+        'intercambios.intercambios_screen.no_se_hizo_el_intercambio_con',
+        'No se hizo el intercambio con {1}.',
+        [o],
+      ),
+      'cancelado' => Interfaz.t(
+        'intercambios.intercambios_screen.se_cancelo_la_oferta',
+        'Se canceló la oferta.',
+      ),
+      'vencido' => Interfaz.f(
+        'intercambios.intercambios_screen.se_vencio_la_oferta_con',
+        'Se venció la oferta con {1}.',
+        [o],
+      ),
+      _ => Interfaz.t(
+        'intercambios.intercambios_screen.uno_de_los_dos_ya_no',
+        'Uno de los dos ya no tenía el objeto: nadie perdió nada.',
+      ),
     };
   }
 

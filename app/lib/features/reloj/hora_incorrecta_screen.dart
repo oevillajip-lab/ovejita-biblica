@@ -43,11 +43,17 @@ class _HoraIncorrectaScreenState extends State<HoraIncorrectaScreen> {
     final paso = PasoGuia(
       titulo: MensajesServidor.de(
         'hora_titulo',
-        'La hora de tu teléfono no es correcta',
+        Interfaz.t(
+          'reloj.hora_incorrecta_screen.la_hora_de_tu_telefono_no',
+          'La hora de tu teléfono no es correcta',
+        ),
       ),
       texto: MensajesServidor.de(
         'hora_texto',
-        'Para jugar, pon la fecha y la hora automáticas en los ajustes de tu teléfono.',
+        Interfaz.t(
+          'reloj.hora_incorrecta_screen.para_jugar_pon_la_fecha_y',
+          'Para jugar, pon la fecha y la hora automáticas en los ajustes de tu teléfono.',
+        ),
       ),
       textoNinos: null,
       imagenes: const [],
@@ -83,7 +89,12 @@ class _HoraIncorrectaScreenState extends State<HoraIncorrectaScreen> {
                         ),
                       AppButton(
                         id: 'reloj.hora_incorrecta_screen.boton',
-                        label: _revisando ? 'Revisando…' : 'Ya la corregí',
+                        label: _revisando
+                            ? 'Revisando…'
+                            : Interfaz.t(
+                                'reloj.hora_incorrecta_screen.ya_la_corregi',
+                                'Ya la corregí',
+                              ),
                         color: PlayfulColors.green,
                         onPressed: _revisando ? null : _revisar,
                       ),

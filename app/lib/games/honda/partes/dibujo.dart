@@ -157,10 +157,10 @@ extension _HondaDibujo on _HondaGameState {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Goliat, un gigante filisteo, se burlaba del pueblo de '
-                      'Dios y nadie se animaba a enfrentarlo. David, un '
-                      'pastorcito, confió en Dios: con su honda y una piedra '
-                      'lo venció.\n¡Ahora te toca a ti!',
+                      Interfaz.t(
+                        'honda.dibujo.goliat_un_gigante_filisteo_se_burlaba',
+                        'Goliat, un gigante filisteo, se burlaba del pueblo de Dios y nadie se animaba a enfrentarlo. David, un pastorcito, confió en Dios: con su honda y una piedra lo venció.\n¡Ahora te toca a ti!',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
@@ -188,23 +188,35 @@ extension _HondaDibujo on _HondaGameState {
                   color: const Color(0xE6FFFFFF),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     _Tip(
                       Icons.swipe_rounded,
-                      'Usa las flechas de abajo para moverte.',
+                      Interfaz.t(
+                        'honda.dibujo.usa_las_flechas_de_abajo_para',
+                        'Usa las flechas de abajo para moverte.',
+                      ),
                     ),
                     _Tip(
                       Icons.touch_app_rounded,
-                      'Alinéate y toca el botón de la piedra para tirar.',
+                      Interfaz.t(
+                        'honda.dibujo.alineate_y_toca_el_boton_de',
+                        'Alinéate y toca el botón de la piedra para tirar.',
+                      ),
                     ),
                     _Tip(
                       Icons.shield_rounded,
-                      'Rompe toda la muralla y después apúntale a Goliat.',
+                      Interfaz.t(
+                        'honda.dibujo.rompe_toda_la_muralla_y_despues',
+                        'Rompe toda la muralla y después apúntale a Goliat.',
+                      ),
                     ),
                     _Tip(
                       Icons.warning_amber_rounded,
-                      'Esquiva las rocas que tira Goliat.',
+                      Interfaz.t(
+                        'honda.dibujo.esquiva_las_rocas_que_tira_goliat',
+                        'Esquiva las rocas que tira Goliat.',
+                      ),
                     ),
                   ],
                 ),

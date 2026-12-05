@@ -214,7 +214,12 @@ extension _ViajeraDibujo on _ViajeraGameState {
       width: h * 0.4,
       top: t.y * h - h * 0.3,
       child: IgnorePointer(
-        child: Center(child: Globito('¡Salta encima!', tamano: h * 0.04)),
+        child: Center(
+          child: Globito(
+            Interfaz.t('viajera.dibujo.salta_encima', '¡Salta encima!'),
+            tamano: h * 0.04,
+          ),
+        ),
       ),
     );
   }

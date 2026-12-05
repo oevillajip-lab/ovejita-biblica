@@ -6,6 +6,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/scene_text.dart';
 import 'liga.dart';
 import 'perla.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Colores y tarjetas de las pantallas del modo desafío, según el diseño
 /// activo (los mismos de Amigos y Misiones): niños con contorno oscuro
@@ -116,7 +117,13 @@ class BarraLiga extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  subio ? '¡Subiste a ${liga.nombre}!' : liga.nombre,
+                  subio
+                      ? Interfaz.f(
+                          'desafio.insignia.subiste_a',
+                          '¡Subiste a {1}!',
+                          [liga.nombre],
+                        )
+                      : liga.nombre,
                   style: e.nombre,
                 ),
                 const SizedBox(height: 2),
@@ -134,9 +141,19 @@ class BarraLiga extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   siguiente == null || faltan == null
-                      ? '¡Llegaste a la liga más alta!'
-                      : '¡Gana $faltan ${faltan == 1 ? 'partida' : 'partidas'} '
-                            'más y subes a ${siguiente.nombre}!',
+                      ? Interfaz.t(
+                          'desafio.insignia.llegaste_a_la_liga_mas_alta',
+                          '¡Llegaste a la liga más alta!',
+                        )
+                      : Interfaz.f(
+                          'desafio.insignia.gana_mas_y_subes_a',
+                          '¡Gana {1} {2} más y subes a {3}!',
+                          [
+                            faltan,
+                            faltan == 1 ? 'partida' : 'partidas',
+                            siguiente.nombre,
+                          ],
+                        ),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

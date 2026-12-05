@@ -38,9 +38,11 @@ class _RompecabezasScreenState extends State<RompecabezasScreen> {
         'rompecabezas.rompecabezas_screen.rompecabezas',
         'Rompecabezas',
       ),
-      description:
-          'Toca una pieza y después otra para cambiarlas de lugar. '
-          'Arma la imagen antes de que se acabe el tiempo ($side × $side piezas).',
+      description: Interfaz.f(
+        'rompecabezas.rompecabezas_screen.toca_una_pieza_y_despues_otra',
+        'Toca una pieza y después otra para cambiarlas de lugar. Arma la imagen antes de que se acabe el tiempo ({1} × {2} piezas).',
+        [side, side],
+      ),
       builder: (context, onFinish) => _RandomPuzzle(
         map: _map,
         side: side,

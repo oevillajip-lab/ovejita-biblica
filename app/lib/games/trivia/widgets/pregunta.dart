@@ -79,7 +79,11 @@ class _QuestionView extends StatelessWidget {
                           texto: [
                             question.question,
                             for (final (i, o) in question.options.indexed)
-                              'Opción ${i + 1}: $o.',
+                              Interfaz.f(
+                                'trivia.pregunta.opcion',
+                                'Opción {1}: {2}.',
+                                [i + 1, o],
+                              ),
                           ].join(' '),
                         ),
                       ],
@@ -121,7 +125,9 @@ class _QuestionView extends StatelessWidget {
             const SizedBox(height: 12),
             AppButton(
               id: 'trivia.pregunta.boton',
-              label: isLast ? 'Ver resultado' : 'Siguiente',
+              label: isLast
+                  ? Interfaz.t('trivia.pregunta.ver_resultado', 'Ver resultado')
+                  : Interfaz.t('trivia.pregunta.siguiente', 'Siguiente'),
               color: PlayfulColors.green,
               onPressed: onNext,
             ),

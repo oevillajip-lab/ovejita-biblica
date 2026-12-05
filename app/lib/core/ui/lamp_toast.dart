@@ -6,6 +6,7 @@ import '../app_scope.dart';
 import 'economy_icons.dart';
 import 'game_dialog.dart';
 import '../interfaz/pantalla_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Avisa por qué no se pudo empezar a jugar. Si faltan Lámparas, ofrece
 /// ganar una ahí mismo: desde 12 años, leer un capítulo al azar con
@@ -24,11 +25,26 @@ void showPlayError(BuildContext context, String message) {
     context,
     canEarn
         ? (lee
-              ? 'Sin Lámparas. La próxima se enciende en $minutes min, o gana una leyendo un capítulo.'
-              : 'Sin Lámparas. ¡Mira una historia y gana una!')
-        : 'Sin Lámparas. La próxima se enciende en $minutes min.',
+              ? Interfaz.f(
+                  'ui.lamp_toast.sin_lamparas_la_proxima_se_enciende',
+                  'Sin Lámparas. La próxima se enciende en {1} min, o gana una leyendo un capítulo.',
+                  [minutes],
+                )
+              : Interfaz.t(
+                  'ui.lamp_toast.sin_lamparas_mira_una_historia_y',
+                  'Sin Lámparas. ¡Mira una historia y gana una!',
+                ))
+        : Interfaz.f(
+            'ui.lamp_toast.sin_lamparas_la_proxima_se_enciende_2',
+            'Sin Lámparas. La próxima se enciende en {1} min.',
+            [minutes],
+          ),
     icon: const LamparaIcon(size: 36, lit: false),
-    actionLabel: canEarn ? (lee ? 'Leer' : 'Ver historia') : null,
+    actionLabel: canEarn
+        ? (lee
+              ? Interfaz.t('ui.lamp_toast.leer', 'Leer')
+              : Interfaz.t('ui.lamp_toast.ver_historia', 'Ver historia'))
+        : null,
     onAction: canEarn
         ? () => Navigator.of(context).push(
             RutaServidor<void>(

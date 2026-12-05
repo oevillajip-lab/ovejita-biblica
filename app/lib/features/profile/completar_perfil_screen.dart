@@ -16,9 +16,19 @@ import 'campo_nombre.dart';
 import '../../core/interfaz/interfaz.dart';
 
 /// Meses para elegir el cumpleaños.
-const mesesDelAnio = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', //
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+final mesesDelAnio = [
+  Interfaz.t('profile.completar_perfil_screen.enero', 'Enero'),
+  Interfaz.t('profile.completar_perfil_screen.febrero', 'Febrero'),
+  Interfaz.t('profile.completar_perfil_screen.marzo', 'Marzo'),
+  Interfaz.t('profile.completar_perfil_screen.abril', 'Abril'),
+  Interfaz.t('profile.completar_perfil_screen.mayo', 'Mayo'),
+  Interfaz.t('profile.completar_perfil_screen.junio', 'Junio'), //
+  Interfaz.t('profile.completar_perfil_screen.julio', 'Julio'),
+  Interfaz.t('profile.completar_perfil_screen.agosto', 'Agosto'),
+  Interfaz.t('profile.completar_perfil_screen.septiembre', 'Septiembre'),
+  Interfaz.t('profile.completar_perfil_screen.octubre', 'Octubre'),
+  Interfaz.t('profile.completar_perfil_screen.noviembre', 'Noviembre'),
+  Interfaz.t('profile.completar_perfil_screen.diciembre', 'Diciembre'),
 ];
 
 /// Lo que ahora es obligatorio y le falta al jugador: nombre de jugador
@@ -55,11 +65,20 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
     final app = widget.state;
     String? problema;
     if (_nombre.text.trim().length < 3) {
-      problema = 'Tu nombre de jugador necesita al menos 3 letras.';
+      problema = Interfaz.t(
+        'profile.completar_perfil_screen.tu_nombre_de_jugador_necesita_al',
+        'Tu nombre de jugador necesita al menos 3 letras.',
+      );
     } else if (_ovejita.text.trim().isEmpty) {
-      problema = 'Tu ovejita necesita un nombre.';
+      problema = Interfaz.t(
+        'profile.completar_perfil_screen.tu_ovejita_necesita_un_nombre',
+        'Tu ovejita necesita un nombre.',
+      );
     } else if (_dia == null || _mes == null) {
-      problema = 'Elige el día y el mes de tu cumpleaños.';
+      problema = Interfaz.t(
+        'profile.completar_perfil_screen.elige_el_dia_y_el_mes',
+        'Elige el día y el mes de tu cumpleaños.',
+      );
     }
     if (problema != null) {
       showGameToast(context, problema);
@@ -89,7 +108,10 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
               context,
               MensajesServidor.de(
                 '${r['reason']}',
-                'No se pudo guardar el cumpleaños.',
+                Interfaz.t(
+                  'profile.completar_perfil_screen.no_se_pudo_guardar_el_cumpleanos',
+                  'No se pudo guardar el cumpleaños.',
+                ),
               ),
             );
           }
@@ -160,7 +182,15 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
                 SceneText(
-                  playful ? '¡COMPLETA TU PERFIL!' : 'Completa tu perfil',
+                  playful
+                      ? Interfaz.t(
+                          'profile.completar_perfil_screen.completa_tu_perfil',
+                          '¡COMPLETA TU PERFIL!',
+                        )
+                      : Interfaz.t(
+                          'profile.completar_perfil_screen.completa_tu_perfil_2',
+                          'Completa tu perfil',
+                        ),
                   fontSize: playful ? 26 : 20,
                 ),
                 const SizedBox(height: 8),
@@ -181,16 +211,23 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Tu nombre de jugador es único: así te encuentran '
-                        'tus amigos. Y en tu cumpleaños, tu ovejita te '
-                        'tiene una sorpresa.',
+                        Interfaz.t(
+                          'profile.completar_perfil_screen.tu_nombre_de_jugador_es_unico',
+                          'Tu nombre de jugador es único: así te encuentran tus amigos. Y en tu cumpleaños, tu ovejita te tiene una sorpresa.',
+                        ),
                         style: TextStyle(fontSize: 15, color: e.texto),
                       ),
                       const SizedBox(height: 14),
                       CampoNombreJugador(
                         state: widget.state,
                         controller: _nombre,
-                        decoracion: _campo('Tu nombre de jugador', e),
+                        decoracion: _campo(
+                          Interfaz.t(
+                            'profile.completar_perfil_screen.tu_nombre_de_jugador',
+                            'Tu nombre de jugador',
+                          ),
+                          e,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -200,8 +237,14 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                         style: TextStyle(color: AppColors.textPrimary),
                         decoration: _campo(
                           ovejito
-                              ? 'Nombre de tu carnerito'
-                              : 'Nombre de tu ovejita',
+                              ? Interfaz.t(
+                                  'profile.completar_perfil_screen.nombre_de_tu_carnerito',
+                                  'Nombre de tu carnerito',
+                                )
+                              : Interfaz.t(
+                                  'profile.completar_perfil_screen.nombre_de_tu_ovejita',
+                                  'Nombre de tu ovejita',
+                                ),
                           e,
                         ),
                       ),

@@ -13,11 +13,23 @@ class AgeStep extends StatelessWidget {
   final AgeGroup? selected;
   final ValueChanged<AgeGroup> onSelected;
 
-  static const _hints = {
-    AgeGroup.kids3to6: 'Juegos con imágenes y voz',
-    AgeGroup.kids7to11: 'Historias, minijuegos y trivias simples',
-    AgeGroup.teens12to17: 'Trivias y desafíos',
-    AgeGroup.adults: 'Trivias profundas, desafíos y lectura',
+  static final _hints = {
+    AgeGroup.kids3to6: Interfaz.t(
+      'steps.age_step.juegos_con_imagenes_y_voz',
+      'Juegos con imágenes y voz',
+    ),
+    AgeGroup.kids7to11: Interfaz.t(
+      'steps.age_step.historias_minijuegos_y_trivias_simples',
+      'Historias, minijuegos y trivias simples',
+    ),
+    AgeGroup.teens12to17: Interfaz.t(
+      'steps.age_step.trivias_y_desafios',
+      'Trivias y desafíos',
+    ),
+    AgeGroup.adults: Interfaz.t(
+      'steps.age_step.trivias_profundas_desafios_y_lectura',
+      'Trivias profundas, desafíos y lectura',
+    ),
   };
 
   @override

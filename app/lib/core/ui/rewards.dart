@@ -66,7 +66,9 @@ class RewardRow extends StatelessWidget {
           item(
             LamparaIcon(size: size * 1.2),
             lamps,
-            lamps == 1 ? 'Lámpara' : 'Lámparas',
+            lamps == 1
+                ? Interfaz.t('ui.rewards.lampara', 'Lámpara')
+                : Interfaz.t('ui.rewards.lamparas', 'Lámparas'),
           ),
       ],
     );
@@ -102,7 +104,11 @@ Future<void> showLevelUp(BuildContext context, int level) {
               size: 160,
             ),
             Text(
-              '¡Subiste al nivel $level!',
+              Interfaz.f(
+                'ui.rewards.subiste_al_nivel',
+                '¡Subiste al nivel {1}!',
+                [level],
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -112,7 +118,7 @@ Future<void> showLevelUp(BuildContext context, int level) {
             ),
             const SizedBox(height: 4),
             Text(
-              'Ahora eres $name',
+              Interfaz.f('ui.rewards.ahora_eres', 'Ahora eres {1}', [name]),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 26,

@@ -84,8 +84,10 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(28),
                               child: Text(
-                                'La guía se descarga con internet. Vuelve a '
-                                'abrirla cuando tengas conexión.',
+                                Interfaz.t(
+                                  'guia.guia_completa_screen.la_guia_se_descarga_con_internet',
+                                  'La guía se descarga con internet. Vuelve a abrirla cuando tengas conexión.',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 17,
@@ -153,8 +155,14 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                                 child: AppButton(
                                   id: 'guia.guia_completa_screen.boton',
                                   label: _i == ultimo
-                                      ? '¡A jugar!'
-                                      : 'Siguiente',
+                                      ? Interfaz.t(
+                                          'guia.guia_completa_screen.a_jugar',
+                                          '¡A jugar!',
+                                        )
+                                      : Interfaz.t(
+                                          'guia.guia_completa_screen.siguiente',
+                                          'Siguiente',
+                                        ),
                                   color: PlayfulColors.yellow,
                                   compact: true,
                                   onPressed: () => _i == ultimo

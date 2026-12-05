@@ -122,7 +122,11 @@ class _SaltaGameState extends State<SaltaGame>
   void _start() {
     setState(() {
       _intro = false;
-      _banner = '¡Sube a la cima! Nivel ${widget.startLevel}';
+      _banner = Interfaz.f(
+        'salta.salta_game.sube_a_la_cima_nivel',
+        '¡Sube a la cima! Nivel {1}',
+        [widget.startLevel],
+      );
       _bannerT = 1.5;
     });
     _ticker.start();
@@ -230,7 +234,12 @@ class _SaltaGameState extends State<SaltaGame>
     if (_over) return;
     _over = true;
     _ticker.stop();
-    _banner = won ? '¡Llegaste a la cima del monte!' : '¡Casi llegas!';
+    _banner = won
+        ? Interfaz.t(
+            'salta.salta_game.llegaste_a_la_cima_del_monte',
+            '¡Llegaste a la cima del monte!',
+          )
+        : Interfaz.t('salta.salta_game.casi_llegas', '¡Casi llegas!');
     _bannerT = 3;
     setState(() {});
     final stars = won ? (_hearts == 3 ? 3 : 2) : (_y > _goal / 2 ? 1 : 0);
@@ -252,11 +261,11 @@ class _SaltaGameState extends State<SaltaGame>
     if (_intro) {
       return GameIntro(
         title: Interfaz.t('salta.salta_game.subir_al_monte', 'Subir al monte'),
-        reference: 'Éxodo 19:20',
-        story:
-            'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió '
-            'para escucharlo. ¡Ayuda a tu ovejita a subir de nube en nube '
-            'hasta lo más alto del monte!',
+        reference: Interfaz.t('salta.salta_game.exodo_19_20', 'Éxodo 19:20'),
+        story: Interfaz.t(
+          'salta.salta_game.dios_llamo_a_moises_a_la',
+          'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió para escucharlo. ¡Ayuda a tu ovejita a subir de nube en nube hasta lo más alto del monte!',
+        ),
         background: '$mundo/fondo-monte.jpg',
         level: widget.startLevel,
         art: MascotAvatar(
@@ -264,19 +273,34 @@ class _SaltaGameState extends State<SaltaGame>
           mood: MascotMood.celebrating,
           size: 140,
         ),
-        tips: const [
+        tips: [
           (
             Icons.swipe_rounded,
-            'Mantén apretadas las flechas de abajo para moverte.',
+            Interfaz.t(
+              'salta.salta_game.manten_apretadas_las_flechas_de_abajo',
+              'Mantén apretadas las flechas de abajo para moverte.',
+            ),
           ),
-          (Icons.cloud_rounded, 'Rebota sola en las nubes y las piedras.'),
+          (
+            Icons.cloud_rounded,
+            Interfaz.t(
+              'salta.salta_game.rebota_sola_en_las_nubes_y',
+              'Rebota sola en las nubes y las piedras.',
+            ),
+          ),
           (
             Icons.cloud_off_rounded,
-            'Las nubes grises se deshacen al pisarlas.',
+            Interfaz.t(
+              'salta.salta_game.las_nubes_grises_se_deshacen_al',
+              'Las nubes grises se deshacen al pisarlas.',
+            ),
           ),
           (
             Icons.keyboard_double_arrow_up_rounded,
-            'Los resortes te lanzan muy alto.',
+            Interfaz.t(
+              'salta.salta_game.los_resortes_te_lanzan_muy_alto',
+              'Los resortes te lanzan muy alto.',
+            ),
           ),
         ],
         onStart: _start,

@@ -264,24 +264,45 @@ class _BloquesGameState extends State<BloquesGame> {
           'bloques.bloques_game.el_muro_de_nehemias',
           'El muro de Nehemías',
         ),
-        reference: 'Nehemías 2:17-18; 6:15',
-        story:
-            'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a '
-            'todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, '
-            'terminaron el muro en 52 días. ¡Acomoda las piedras!',
+        reference: Interfaz.t(
+          'bloques.bloques_game.nehemias_2_17_18_6_15',
+          'Nehemías 2:17-18; 6:15',
+        ),
+        story: Interfaz.t(
+          'bloques.bloques_game.los_muros_de_jerusalen_estaban_caidos',
+          'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, terminaron el muro en 52 días. ¡Acomoda las piedras!',
+        ),
         background: '$mundo/fondo-muro.jpg',
         level: _lvl,
-        tips: const [
+        tips: [
           (
             Icons.swipe_rounded,
-            'Arrastra el dedo a los costados para mover la piedra.',
+            Interfaz.t(
+              'bloques.bloques_game.arrastra_el_dedo_a_los_costados',
+              'Arrastra el dedo a los costados para mover la piedra.',
+            ),
           ),
           (
             Icons.touch_app_rounded,
-            'Toca la pantalla o el botón para girarla.',
+            Interfaz.t(
+              'bloques.bloques_game.toca_la_pantalla_o_el_boton',
+              'Toca la pantalla o el botón para girarla.',
+            ),
           ),
-          (Icons.south_rounded, 'Desliza rápido hacia abajo para soltarla.'),
-          (Icons.view_week_rounded, 'Completa filas para levantar el muro.'),
+          (
+            Icons.south_rounded,
+            Interfaz.t(
+              'bloques.bloques_game.desliza_rapido_hacia_abajo_para_soltarla',
+              'Desliza rápido hacia abajo para soltarla.',
+            ),
+          ),
+          (
+            Icons.view_week_rounded,
+            Interfaz.t(
+              'bloques.bloques_game.completa_filas_para_levantar_el_muro',
+              'Completa filas para levantar el muro.',
+            ),
+          ),
         ],
         onStart: () => setState(_begin),
       );
@@ -441,10 +462,20 @@ class _BloquesGameState extends State<BloquesGame> {
         if (_over)
           GameBanner(
             _desafio
-                ? '¡Aguantaste ${relojTexto(_elapsed)}!'
+                ? Interfaz.f(
+                    'bloques.bloques_game.aguantaste',
+                    '¡Aguantaste {1}!',
+                    [relojTexto(_elapsed)],
+                  )
                 : (_lines >= _goal
-                      ? '¡El muro está más alto!'
-                      : '¡Buen trabajo, constructor!'),
+                      ? Interfaz.t(
+                          'bloques.bloques_game.el_muro_esta_mas_alto',
+                          '¡El muro está más alto!',
+                        )
+                      : Interfaz.t(
+                          'bloques.bloques_game.buen_trabajo_constructor',
+                          '¡Buen trabajo, constructor!',
+                        )),
           ),
       ],
     );
@@ -474,7 +505,11 @@ class _Meta extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            'Meta: ${math.min(hechas, meta)}/$meta filas',
+            Interfaz.f(
+              'bloques.bloques_game.meta_filas',
+              'Meta: {1}/{2} filas',
+              [math.min(hechas, meta), meta],
+            ),
             maxLines: 1,
             style: const TextStyle(
               fontSize: 15,

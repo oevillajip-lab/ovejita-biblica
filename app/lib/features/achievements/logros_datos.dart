@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/errores/errores.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Logros que manda el servidor (función logros_estado). La lista, las metas
 /// y los premios viven en contenido/recursos/assets/logros/logros.json; el
@@ -149,7 +150,11 @@ class LogrosEstado {
     final sueltos = logros.where((l) => !vistos.contains(l.grupo)).toList();
     if (sueltos.isNotEmpty) {
       salida.add((
-        const LogroGrupo('', 'Otros', 'assets/logros/otros.png'),
+        LogroGrupo(
+          '',
+          Interfaz.t('achievements.logros_datos.otros', 'Otros'),
+          'assets/logros/otros.png',
+        ),
         sueltos,
       ));
     }
