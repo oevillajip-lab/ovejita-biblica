@@ -24,3 +24,4 @@ assets/diseno/diseno.json
 assets/compartir/compartir.json
 assets/temas/temas.json
 assets/voz/voz.json
+assets/interfaz/interfaz.json

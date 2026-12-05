@@ -298,3 +298,21 @@ Ningún texto lleva un número o nombre de la economía escrito a mano. Se usa
 - Página web: `web_valores()` (zonas, historias, lecturas, versión) y la fecha
   de las políticas sale del último cambio de cada página en GitHub; la versión
   publicada, de la última publicación.
+
+## Interfaz: textos, botones y pantallas (sin compilar)
+
+`contenido/recursos/assets/interfaz/interfaz.json` (viene en el APK como
+precarga y se actualiza por hash al abrir el juego; sin internet usa la
+última copia o el texto de fábrica):
+
+- `textos`: cada texto de las pantallas por su clave
+  (`rebano.acciones.invitar_a_un_amigo`). Admite `{{valores}}`.
+- `botones`: cada botón por su id → `oculto`, `apagado` + `mensaje`,
+  `texto`, `accion` (como los avisos: `biblia`, `juego:honda`,
+  `enlace:https://…`).
+- `pantallas`: por nombre de clase (`RebanoScreen`, `HondaGame`…) →
+  `apagada` + `mensaje` («vuelve pronto»), `escala_texto` (0,7 a 1,5).
+
+Lo nuevo de la app se anota con `python scripts/interfaz_inventario.py`
+(respeta lo ya editado). La prueba `app/test/interfaz_test.dart` falla si
+falta algo.
