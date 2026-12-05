@@ -53,7 +53,8 @@ class _Escalera extends StatelessWidget {
               style: e.suave,
             ),
             const SizedBox(height: 12),
-            for (final l in pasos.reversed)
+            // Del más bajo al más alto.
+            for (final l in pasos)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(
@@ -67,7 +68,7 @@ class _Escalera extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(child: TextoUnaLinea(l.nombre, estilo: e.nombre)),
                     TextoUnaLinea(
-                      '${Liga.inicio(l.paso)} ${Interfaz.t('liga.escalera.perlas', 'perlas')}',
+                      '${_miles(Liga.inicio(l.paso))} ${Interfaz.t('liga.escalera.perlas', 'perlas')}',
                       estilo: e.suave,
                     ),
                   ],
@@ -79,3 +80,7 @@ class _Escalera extends StatelessWidget {
     );
   }
 }
+
+/// 3650 → 3.650.
+String _miles(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');

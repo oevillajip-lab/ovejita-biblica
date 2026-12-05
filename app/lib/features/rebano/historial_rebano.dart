@@ -4,6 +4,10 @@ import '../../core/app_scope.dart';
 import '../../core/errores/errores.dart';
 import '../../core/ui/diseno.dart';
 import '../desafio/insignia.dart';
+import '../desafio/perla.dart';
+import '../../core/resources/recursos.dart';
+import '../../core/ui/game_image.dart';
+import 'reto/semilla.dart';
 import 'rebano_datos.dart';
 import '../../core/interfaz/interfaz.dart';
 
@@ -56,36 +60,107 @@ class _HistorialRebanoState extends State<HistorialRebano> {
         final h = snap.data;
         if (h == null) return const SizedBox.shrink();
         int n(String k) => (h[k] as num?)?.toInt() ?? 0;
-        final rango = widget.rangos.de(n('rango'));
-        final siguiente = widget.rangos.siguiente(n('rango'));
         final rangoMax = widget.rangos.de(n('rango_max'));
-        final filas = <String>[
-          '${n('activos')} miembros activos (jugaron en los últimos '
-              '${n('activos_dias')} días)',
-          if (siguiente != null && siguiente.miembros > n('activos'))
-            '${siguiente.nombre} pide ${siguiente.miembros} activos',
-          'Rango más alto: ${rangoMax?.nombre ?? rango?.nombre ?? '-'}',
-          'Título más alto: ${h['titulo_max'] ?? 'Sembradores'}',
-          'Récord de perlas: ${n('perlas_max')}',
-          'Récord de semillas: ${n('semillas_max')}',
-          'Récord de miembros: ${n('miembros_max')}',
-        ];
+        final iconoTitulo = h['titulo_max_icono'] as String?;
+        Widget fila(Widget dibujo, String que, Widget valor) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              SizedBox(width: 44, height: 44, child: Center(child: dibujo)),
+              const SizedBox(width: 12),
+              Expanded(child: TextoUnaLinea(que, estilo: e.suave)),
+              valor,
+            ],
+          ),
+        );
         return Container(
           margin: const EdgeInsets.only(top: 10),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: e.tarjeta(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextoUnaLinea(
                 Interfaz.t(
-                  'rebano.historial_rebano.historial_del_rebano',
+                  'rebano.historial_rebano.titulo',
                   'Historial del rebaño',
                 ),
                 estilo: e.nombre,
               ),
-              const SizedBox(height: 4),
-              for (final f in filas) TextoUnaLinea(f, estilo: e.suave),
+              const SizedBox(height: 6),
+              fila(
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: GameImage(
+                    rangoMax?.emblema ?? 'assets/rebanos/rango-1.png',
+                  ),
+                ),
+                Interfaz.t(
+                  'rebano.historial_rebano.rango_mas_alto',
+                  'Rango más alto',
+                ),
+                TextoUnaLinea(rangoMax?.nombre ?? '-', estilo: e.nombre),
+              ),
+              fila(
+                iconoTitulo == null
+                    ? const Icon(Icons.workspace_premium_rounded, size: 34)
+                    : Image(
+                        image: Recursos.instance.imagen(iconoTitulo),
+                        width: 44,
+                        height: 44,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.workspace_premium_rounded,
+                          size: 34,
+                        ),
+                      ),
+                Interfaz.t(
+                  'rebano.historial_rebano.titulo_mas_alto',
+                  'Título más alto',
+                ),
+                TextoUnaLinea(
+                  '${h['titulo_max'] ?? 'Sembradores'}',
+                  estilo: e.nombre,
+                ),
+              ),
+              fila(
+                const SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: GameImage(perlaImagen),
+                ),
+                Interfaz.t(
+                  'rebano.historial_rebano.record_perlas',
+                  'Récord de perlas',
+                ),
+                TextoUnaLinea(_miles(n('perlas_max')), estilo: e.nombre),
+              ),
+              fila(
+                const SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: GameImage(imagenSemilla),
+                ),
+                Interfaz.t(
+                  'rebano.historial_rebano.record_semillas',
+                  'Récord de semillas',
+                ),
+                TextoUnaLinea(_miles(n('semillas_max')), estilo: e.nombre),
+              ),
+              fila(
+                const Icon(Icons.groups_rounded, size: 34),
+                Interfaz.t(
+                  'rebano.historial_rebano.record_miembros',
+                  'Récord de miembros',
+                ),
+                TextoUnaLinea('${n('miembros_max')}', estilo: e.nombre),
+              ),
+              fila(
+                const Icon(Icons.directions_run_rounded, size: 34),
+                '${Interfaz.t('rebano.historial_rebano.activos', 'Activos hoy')} '
+                '(${n('activos_dias')} ${Interfaz.t('rebano.historial_rebano.dias', 'días')})',
+                TextoUnaLinea('${n('activos')}', estilo: e.nombre),
+              ),
             ],
           ),
         );
@@ -93,3 +168,7 @@ class _HistorialRebanoState extends State<HistorialRebano> {
     );
   }
 }
+
+/// 35000 → 35.000.
+String _miles(int x) =>
+    x.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');

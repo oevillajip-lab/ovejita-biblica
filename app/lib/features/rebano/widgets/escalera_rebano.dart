@@ -73,7 +73,7 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
                   style: e.suave,
                 ),
                 const SizedBox(height: 10),
-                for (final (i, r) in rangos.indexed.toList().reversed)
+                for (final (i, r) in rangos.indexed)
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(
@@ -95,7 +95,7 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
                           child: TextoUnaLinea(r.nombre, estilo: e.nombre),
                         ),
                         TextoUnaLinea(
-                          '${r.desde} ${Interfaz.t('rebano.escalera.perlas', 'perlas')}',
+                          '${_miles(r.desde)} ${Interfaz.t('rebano.escalera.perlas', 'perlas')}',
                           estilo: e.suave,
                         ),
                       ],
@@ -110,7 +110,7 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
                   style: e.suave,
                 ),
                 const SizedBox(height: 10),
-                for (final t in titulos.reversed)
+                for (final t in titulos)
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(
@@ -120,6 +120,20 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
                     decoration: e.tarjeta(),
                     child: Row(
                       children: [
+                        // Ícono del título (contenido/…/rebanos/titulos/).
+                        if (t['icono'] is String) ...[
+                          Image(
+                            image: Recursos.instance.imagen(
+                              t['icono'] as String,
+                            ),
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) =>
+                                const SizedBox(width: 48, height: 48),
+                          ),
+                          const SizedBox(width: 12),
+                        ],
                         Expanded(
                           child: TextoUnaLinea(
                             '${t['nombre'] ?? ''}',
@@ -127,7 +141,7 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
                           ),
                         ),
                         TextoUnaLinea(
-                          '${t['desde'] ?? 0} ${Interfaz.t('rebano.escalera.semillas', 'semillas')}',
+                          '${_miles((t['desde'] as num?)?.toInt() ?? 0)} ${Interfaz.t('rebano.escalera.semillas', 'semillas')}',
                           estilo: e.suave,
                         ),
                       ],
@@ -141,3 +155,7 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
     );
   }
 }
+
+/// 35000 → 35.000.
+String _miles(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');

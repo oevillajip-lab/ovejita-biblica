@@ -183,7 +183,7 @@ class DesafiosPanelState extends State<DesafiosPanel> {
     pantallaDeTurno(desafioId: d.id, juego: d.juego, otroNombre: d.otroNombre),
   );
 
-  Widget _fila(Desafio d, {String? etiqueta}) => _Fila(
+  Widget _fila(Desafio d, {String? etiqueta}) => FilaDesafio(
     d: d,
     etiqueta: etiqueta,
     guardada: _guardada,
@@ -265,8 +265,10 @@ class _Serie extends StatelessWidget {
   }
 }
 
-class _Fila extends StatelessWidget {
-  const _Fila({
+/// Una fila de desafío (se usa también en el historial).
+class FilaDesafio extends StatelessWidget {
+  const FilaDesafio({
+    super.key,
     required this.d,
     this.etiqueta,
     required this.guardada,

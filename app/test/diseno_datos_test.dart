@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ovejita_biblica/core/theme/app_style.dart';
 import 'package:ovejita_biblica/core/ui/disposicion/ajustar_alto.dart';
+import 'package:ovejita_biblica/core/ui/disposicion/barra_abajo.dart';
 import 'package:ovejita_biblica/core/ui/disposicion/diseno_datos.dart';
 
 /// Los botones que la app sabe abrir (features/home/partes/destinos.dart).
@@ -137,5 +138,100 @@ void main() {
       DisenoDatos.desdeJson(const {}).arriba,
       DisenoDatos.arribaPorDefecto,
     );
+  });
+
+  test('barra_estilo: base, dibujos con nombre y tamaños dentro de rango', () {
+    final d = DisenoDatos.desdeJson({
+      'barra_estilo': {
+        'fondo': 'assets/barra/base.png',
+        'con_nombre': true,
+        'alto': 500,
+        'alto_jugar': 64,
+        'aro': false,
+      },
+    });
+    expect(d.barraEstilo.fondo, 'assets/barra/base.png');
+    expect(d.barraEstilo.conNombre, isTrue);
+    expect(d.barraEstilo.alto, 80);
+    expect(d.barraEstilo.altoJugar, 64);
+    expect(d.barraEstilo.latido, isTrue);
+    expect(d.barraEstilo.aro, isFalse);
+    final nada = DisenoDatos.desdeJson(const {}).barraEstilo;
+    expect(nada.fondo, isNull);
+    expect(nada.conNombre, isFalse);
+  });
+
+  testWidgets('la barra con dibujos con nombre no pone texto y rebota', (
+    tester,
+  ) async {
+    var tocado = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: BarraAbajo(
+            estilo: const BarraEstilo(conNombre: true),
+            botones: [
+              BotonBarra(
+                titulo: 'Amigos',
+                icono: const SizedBox.square(dimension: 26),
+                color: Colors.blue,
+                soloDibujo: true,
+                alTocar: () => tocado++,
+              ),
+              BotonBarra(
+                titulo: 'A jugar',
+                icono: const SizedBox.square(dimension: 34),
+                color: Colors.orange,
+                destacado: true,
+                soloDibujo: true,
+                alTocar: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Amigos'), findsNothing);
+    expect(find.bySemanticsLabel('Amigos'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Amigos'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tocado, 1);
+  });
+
+  test('la base de bloques llena el ancho sin estirarlos de más', () {
+    // Bloques de 2:1 en una barra de 400 × 50: entran 4 justos.
+    expect(BaseDeBloques.cuantos(400, 50, 2), 4);
+    // 430 de ancho: siguen 4 (cada uno apenas más ancho, sin huecos).
+    expect(BaseDeBloques.cuantos(430, 50, 2), 4);
+    expect(BaseDeBloques.cuantos(0, 50, 2), 1);
+    final d = DisenoDatos.desdeJson({
+      'barra_estilo': {'bloque': 'assets/b.png', 'filas': 9},
+    });
+    expect(d.barraEstilo.bloque, 'assets/b.png');
+    expect(d.barraEstilo.filas, 3);
+  });
+
+  test('la app nueva lee «nueva» encima y la vieja no se entera', () {
+    final d = DisenoDatos.desdeJson({
+      'barra': ['amigos', 'desafios', 'jugar'],
+      'inicio': {
+        'izquierda': ['armario', 'rebano'],
+        'arriba': ['ayuda'],
+      },
+      'nueva': {
+        'barra': ['amigos', 'rebano', 'jugar'],
+        'inicio': {
+          'izquierda': ['armario'],
+        },
+        'barra_estilo': {
+          'imagenes': {'amigos': 'assets/barra/amigos.png', 'malo': 3},
+        },
+      },
+    });
+    expect(d.barra, ['amigos', 'rebano', 'jugar']);
+    expect(d.izquierda, ['armario']);
+    // Lo que «nueva» no toca queda como estaba.
+    expect(d.arriba, ['ayuda']);
+    expect(d.barraEstilo.imagenes, {'amigos': 'assets/barra/amigos.png'});
   });
 }

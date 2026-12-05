@@ -323,7 +323,25 @@ extension _RebanoAcciones on _RebanoScreenState {
 
   /// El engranaje del rebaño: lo poco que se usa (copiar el código y salir)
   /// queda guardado aquí para que no esté a la vista todo el tiempo.
-  Future<void> _ajustes(Rebano r) async {
+  /// El historial del rebaño (récords y lo más alto que alcanzó).
+  Future<void> _verHistorial(Rebano r, RangosRebano rangos) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+          child: SafeArea(
+            child: HistorialRebano(rebanoId: r.id, rangos: rangos),
+          ),
+        ),
+      );
+
+  Future<void> _ajustes(Rebano r, RangosRebano rangos) async {
     final elegido = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.white,
@@ -346,8 +364,21 @@ extension _RebanoAcciones on _RebanoScreenState {
                 ),
               ),
               const SizedBox(height: 16),
+              // Lo del rebaño vive aquí: su historial, el código, salir…
               AppButton(
-                id: 'rebano.acciones.boton_2',
+                id: 'rebano.acciones.historial',
+                label: Interfaz.t(
+                  'rebano.acciones.historial_texto',
+                  'Historial del rebaño',
+                ),
+                color: PlayfulColors.purple,
+                compact: true,
+                icon: const Icon(Icons.emoji_events_rounded),
+                onPressed: () => Navigator.pop(context, 'historial'),
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                id: 'rebano.acciones.copiar_codigo',
                 label: 'Copiar el código #${r.codigo}',
                 color: PlayfulColors.blue,
                 compact: true,
@@ -397,6 +428,8 @@ extension _RebanoAcciones on _RebanoScreenState {
     );
     if (!mounted) return;
     switch (elegido) {
+      case 'historial':
+        await _verHistorial(r, rangos);
       case 'copiar':
         await _copiarCodigo(r);
       case 'salir':

@@ -38,6 +38,7 @@ import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../desafio/ranking_screen.dart';
+import '../../core/resources/recursos.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';

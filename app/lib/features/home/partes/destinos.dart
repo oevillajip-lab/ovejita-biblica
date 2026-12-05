@@ -235,18 +235,26 @@ extension _HomeDestinos on _HomeScreenState {
   /// La barra de abajo armada desde el diseño.
   Widget _barraAbajo() {
     final ninos = AppStyleData.of(context).isPlayful;
+    final diseno = DisenoDatos.instancia.value;
+    final estilo = diseno.barraEstilo;
     return BarraAbajo(
+      estilo: estilo,
       botones: [
-        for (final (id, d) in _destinos(DisenoDatos.instancia.value.barra))
+        for (final (id, d) in _destinos(diseno.barra))
           BotonBarra(
             titulo: d.titulo,
             color: d.color,
             globo: d.globo,
             destacado: id == 'jugar',
+            // Solo el dibujo cuando trae el nombre adentro; si el servidor
+            // todavía no mandó dibujo, queda el texto debajo.
+            soloDibujo:
+                estilo.conNombre && (estilo.imagenes[id] ?? d.imagen) != null,
             alTocar: d.accion,
             icono: _dibujo(
               d,
-              tamano: id == 'jugar' ? 34 : 26,
+              imagen: estilo.imagenes[id],
+              tamano: id == 'jugar' ? estilo.altoJugar : estilo.alto,
               color: ninos
                   ? Colors.white
                   : (id == 'jugar'
@@ -259,10 +267,18 @@ extension _HomeDestinos on _HomeScreenState {
   }
 
   /// El ícono o la imagen de un destino.
-  Widget _dibujo(_Destino d, {required double tamano, required Color color}) {
-    final imagen = d.imagen;
+  Widget _dibujo(
+    _Destino d, {
+    required double tamano,
+    required Color color,
+    String? imagen,
+  }) {
+    imagen ??= d.imagen;
     if (imagen != null) {
-      return SizedBox.square(dimension: tamano, child: GameImage(imagen));
+      return SizedBox.square(
+        dimension: tamano,
+        child: GameImage(imagen, semanticLabel: d.titulo),
+      );
     }
     return Icon(d.icono, size: tamano, color: color);
   }

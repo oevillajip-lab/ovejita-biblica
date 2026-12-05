@@ -156,75 +156,144 @@ class _LigaBanner extends StatelessWidget {
             ),
           ]
         : null;
-    return Material(
-      color: playful ? PlayfulColors.purple : AppColors.gold,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(
-          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-          width: playful ? 3 : 1,
-        ),
-      ),
-      child: BotonServidor(
-        id: 'home.tarjetas.toque_desafios',
-        child: InkWell(
+    // Late suave para invitar a entrar: aquí se compite (la liga).
+    return _Latido(
+      child: Material(
+        color: playful ? PlayfulColors.purple : AppColors.gold,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-            child: Row(
-              children: [
-                // El emblema ya trae el nombre de la liga escrito.
-                SizedBox(
-                  width: 128,
-                  height: 128,
-                  child: GameImage(grupo.emblema, semanticLabel: grupo.nombre),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      playful
-                          ? SceneText(
-                              Interfaz.t('home.tarjetas.desafios', 'DESAFÍOS'),
-                              fontSize: 26,
-                              letterSpacing: 1.2,
-                              textAlign: TextAlign.start,
-                            )
-                          : Text(
-                              Interfaz.t(
-                                'home.tarjetas.desafios_2',
-                                'Desafíos',
-                              ),
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                color: blanco,
-                              ),
-                            ),
-                      const SizedBox(height: 4),
-                      Text(
-                        Interfaz.t(
-                          'home.tarjetas.desafia_gana_perlas_y_sube_d',
-                          'Desafía, gana perlas y sube de liga',
-                        ),
-                        maxLines: 2,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: blanco,
-                          shadows: sombra,
-                        ),
-                      ),
-                    ],
+          side: BorderSide(
+            color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+            width: playful ? 3 : 1,
+          ),
+        ),
+        child: BotonServidor(
+          id: 'home.tarjetas.toque_desafios',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(26),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+              child: Row(
+                children: [
+                  // El emblema ya trae el nombre de la liga escrito.
+                  SizedBox(
+                    width: 128,
+                    height: 128,
+                    child: GameImage(
+                      grupo.emblema,
+                      semanticLabel: grupo.nombre,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        playful
+                            ? SceneText(
+                                Interfaz.t(
+                                  'home.tarjetas.desafios',
+                                  'DESAFÍOS',
+                                ),
+                                fontSize: 26,
+                                letterSpacing: 1.2,
+                                textAlign: TextAlign.start,
+                              )
+                            : Text(
+                                Interfaz.t(
+                                  'home.tarjetas.desafios_2',
+                                  'Desafíos',
+                                ),
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  color: blanco,
+                                ),
+                              ),
+                        const SizedBox(height: 4),
+                        Text(
+                          Interfaz.t(
+                            'home.tarjetas.desafia_gana_perlas_y_sube_d',
+                            '¡Entra a tu liga! Desafía, gana perlas y sube de rango',
+                          ),
+                          maxLines: 2,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: blanco,
+                            shadows: sombra,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Un latido suave y continuo (crece un poquito y vuelve), con unas
+/// chispitas que brillan: llama a tocar sin molestar.
+class _Latido extends StatefulWidget {
+  const _Latido({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Latido> createState() => _LatidoState();
+}
+
+class _LatidoState extends State<_Latido> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Transform.scale(scale: 1 + 0.025 * t, child: child),
+            for (final (x, y, fase) in const [
+              (0.08, -0.10, 0.0),
+              (0.86, -0.12, 0.5),
+              (0.95, 0.80, 0.25),
+            ])
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment(x * 2 - 1, y * 2 - 1),
+                  child: Opacity(
+                    opacity: ((t + fase) % 1.0),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

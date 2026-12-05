@@ -193,7 +193,6 @@ extension _RebanoVistas on _RebanoScreenState {
                 ),
             ],
             _titulo('Miembros ${r.miembros.length}/${d.maxMiembros}'),
-            HistorialRebano(rebanoId: r.id, rangos: d.rangos),
             for (final (i, m) in r.miembros.indexed)
               _Tarjeta(
                 destacar: m.esYo,
@@ -299,7 +298,8 @@ extension _RebanoVistas on _RebanoScreenState {
                             style: e.nombre,
                           ),
                         ),
-                        if (!guardada) _Engranaje(onTap: () => _ajustes(r)),
+                        if (!guardada)
+                          _Engranaje(onTap: () => _ajustes(r, d.rangos)),
                       ],
                     ),
                     _CodigoRebano(

@@ -22,18 +22,29 @@ import '../desafio/insignia.dart';
 import '../desafio/liga.dart';
 import '../desafio/perfil_jugador_screen.dart';
 import 'escalera_liga.dart';
+import 'historial_desafios_screen.dart';
+import '../desafio/te_toca.dart';
+import '../desafio/desafios_panel.dart';
 
 /// «Mi liga»: un lugar aparte, como un torneo. Arriba el grupo (Liga de
 /// Valientes / de Corderitos), debajo mi rango con lo que falta, la
 /// escalera completa y el ranking de los jugadores, por rango.
 class LigaScreen extends StatefulWidget {
-  const LigaScreen({super.key});
+  const LigaScreen({super.key, this.abrir});
+
+  /// Desafío a abrir al entrar (desde su notificación).
+  final int? abrir;
 
   @override
   State<LigaScreen> createState() => _LigaScreenState();
 }
 
 class _LigaScreenState extends State<LigaScreen> {
+  final _panel = GlobalKey<DesafiosPanelState>();
+
+  /// Desafíos en los que me toca jugar: van arriba.
+  List<Desafio> _pendientes = const [];
+
   int? _perlas;
   Future<(Ranking, bool)?>? _ranking;
 
@@ -69,7 +80,32 @@ class _LigaScreenState extends State<LigaScreen> {
     ).then((c) => c == null ? null : (Ranking(c.datos), c.guardada));
   }
 
+  /// Desafiar a un amigo: elegir juego y amigo.
+  Future<void> _amigo() async {
+    final juego = await elegirJuego(context);
+    if (juego == null || !mounted) return;
+    await Navigator.of(
+      context,
+    ).push(RutaServidor<void>(builder: (_) => ElegirAmigoScreen(juego: juego)));
+    if (mounted) await _recargar();
+  }
+
+  /// Rival al azar (de un rango parecido, lo decide el servidor).
+  Future<void> _azar() async {
+    final juego = await elegirJuego(
+      context,
+      titulo: Interfaz.t(
+        'liga.liga_screen.a_que_juego',
+        '¿A qué juego quieres desafiar?',
+      ),
+    );
+    if (juego == null || !mounted) return;
+    await desafiarAzar(context, juego);
+    if (mounted) await _recargar();
+  }
+
   Future<void> _recargar() async {
+    unawaited(_panel.currentState?.recargar());
     await _cargarPerlas();
     final f = _cargarRanking();
     setState(() => _ranking = f);
@@ -133,100 +169,190 @@ class _LigaScreenState extends State<LigaScreen> {
                         ];
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-                          children: seccionesServidor('LigaScreen', [
-                            (
-                              'grupo',
-                              [
-                                BotonServidor(
-                                  id: 'liga.liga_screen.toque_grupo',
-                                  child: GestureDetector(
-                                    onTap: () => _queEsElGrupo(grupo),
-                                    child: CabeceraLiga(grupo: grupo),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
-                            ),
-                            (
-                              'mi_rango',
-                              [
-                                if (mia != null)
+                          children: seccionesServidor(
+                            'LigaScreen',
+                            [
+                              (
+                                'grupo',
+                                [
                                   BotonServidor(
-                                    id: 'liga.liga_screen.toque_mi_rango',
+                                    id: 'liga.liga_screen.toque_grupo',
                                     child: GestureDetector(
-                                      onTap: () => mostrarEscaleraLiga(
-                                        context,
-                                        perlas: perlas,
+                                      onTap: () => _queEsElGrupo(grupo),
+                                      child: CabeceraLiga(grupo: grupo),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                              (
+                                'mi_rango',
+                                [
+                                  if (mia != null)
+                                    BotonServidor(
+                                      id: 'liga.liga_screen.toque_mi_rango',
+                                      child: GestureDetector(
+                                        onTap: () => mostrarEscaleraLiga(
+                                          context,
+                                          perlas: perlas,
+                                        ),
+                                        child: _MiRango(liga: mia, e: e),
                                       ),
-                                      child: _MiRango(liga: mia, e: e),
                                     ),
-                                  ),
-                                const SizedBox(height: 12),
-                              ],
-                            ),
-                            (
-                              'como_subir',
-                              [
-                                AppButton(
-                                  id: 'liga.liga_screen.como_subir',
-                                  label: Interfaz.t(
-                                    'liga.liga_screen.como_subir_texto',
-                                    'Cómo subir de rango',
-                                  ),
-                                  color: PlayfulColors.blue,
-                                  onPressed: () => mostrarEscaleraLiga(
-                                    context,
-                                    perlas: perlas,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                              ],
-                            ),
-                            (
-                              'ranking',
-                              [
-                                TextoUnaLinea(
-                                  Interfaz.t(
-                                    'liga.liga_screen.ranking',
-                                    'Ranking de la liga',
-                                  ),
-                                  estilo: e.nombre.copyWith(fontSize: 20),
-                                ),
-                                const SizedBox(height: 8),
-                                _Filtros(
-                                  elegido: _filtro,
-                                  onCambio: (f) => setState(() => _filtro = f),
-                                ),
-                                const SizedBox(height: 10),
-                                if (ranking == null)
-                                  const Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  )
-                                else if (lista.isEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Text(
-                                      Interfaz.t(
-                                        'liga.liga_screen.nadie_en_este_rango',
-                                        'Todavía nadie llegó a este rango.',
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                              (
+                                'te_toca',
+                                [
+                                  for (final d in _pendientes.take(3))
+                                    TeToca(
+                                      desafio: d,
+                                      onJugar: () => unawaited(
+                                        _panel.currentState?.jugar(d),
                                       ),
-                                      textAlign: TextAlign.center,
-                                      style: e.suave,
                                     ),
-                                  )
-                                else
-                                  for (final f in lista)
-                                    _FilaJugador(
-                                      f: f,
-                                      e: e,
-                                      onTap: () => _perfil(lista, f),
+                                ],
+                              ),
+                              (
+                                'desafiar_amigo',
+                                [
+                                  AppButton(
+                                    id: 'liga.liga_screen.desafiar_amigo',
+                                    label: Interfaz.t(
+                                      'liga.liga_screen.desafiar_amigo_texto',
+                                      'Desafiar a un amigo',
                                     ),
-                              ],
-                            ),
-                          ]),
+                                    icon: const Icon(
+                                      Icons.person_add_alt_1_rounded,
+                                    ),
+                                    color: PlayfulColors.blue,
+                                    onPressed: _amigo,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                              (
+                                'azar',
+                                [
+                                  AppButton(
+                                    id: 'liga.liga_screen.azar',
+                                    label: Interfaz.t(
+                                      'liga.liga_screen.azar_texto',
+                                      'Rival al azar',
+                                    ),
+                                    icon: const Icon(Icons.shuffle_rounded),
+                                    color: PlayfulColors.purple,
+                                    onPressed: _azar,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              ),
+                              (
+                                'mis_desafios',
+                                [
+                                  DesafiosPanel(
+                                    key: _panel,
+                                    abrir: widget.abrir,
+                                    onPendientes: (l) {
+                                      if (mounted) {
+                                        setState(() => _pendientes = l);
+                                      }
+                                    },
+                                  ),
+                                  const SizedBox(height: 8),
+                                ],
+                              ),
+                              (
+                                'historial',
+                                [
+                                  AppButton(
+                                    id: 'liga.liga_screen.historial',
+                                    label: Interfaz.t(
+                                      'liga.liga_screen.historial_texto',
+                                      'Ver todos mis desafíos',
+                                    ),
+                                    color: PlayfulColors.green,
+                                    compact: true,
+                                    onPressed: () => unawaited(
+                                      Navigator.of(context).push(
+                                        RutaServidor<void>(
+                                          builder: (_) =>
+                                              const HistorialDesafiosScreen(),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                ],
+                              ),
+                              (
+                                'como_subir',
+                                [
+                                  AppButton(
+                                    id: 'liga.liga_screen.como_subir',
+                                    label: Interfaz.t(
+                                      'liga.liga_screen.como_subir_texto',
+                                      'Cómo subir de rango',
+                                    ),
+                                    color: PlayfulColors.blue,
+                                    onPressed: () => mostrarEscaleraLiga(
+                                      context,
+                                      perlas: perlas,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                              ),
+                              (
+                                'ranking',
+                                [
+                                  TextoUnaLinea(
+                                    Interfaz.t(
+                                      'liga.liga_screen.ranking',
+                                      'Ranking de la liga',
+                                    ),
+                                    estilo: e.nombre.copyWith(fontSize: 20),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  _Filtros(
+                                    elegido: _filtro,
+                                    onCambio: (f) =>
+                                        setState(() => _filtro = f),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  if (ranking == null)
+                                    const Padding(
+                                      padding: EdgeInsets.all(24),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    )
+                                  else if (lista.isEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Text(
+                                        Interfaz.t(
+                                          'liga.liga_screen.nadie_en_este_rango',
+                                          'Todavía nadie llegó a este rango.',
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: e.suave,
+                                      ),
+                                    )
+                                  else
+                                    for (final f in lista)
+                                      _FilaJugador(
+                                        f: f,
+                                        e: e,
+                                        onTap: () => _perfil(lista, f),
+                                      ),
+                                ],
+                              ),
+                            ],
+                            botones: const {'desafiar_amigo', 'azar'},
+                            columnasFabrica: 1,
+                          ),
                         );
                       },
                     ),
@@ -241,7 +367,8 @@ class _LigaScreenState extends State<LigaScreen> {
   }
 }
 
-/// Mi escudo grande, mi rango, mis perlas y lo que falta para el siguiente.
+/// Mi rango: la tarjeta de siempre (escudo, rango, perlas, barra y lo que
+/// falta) y debajo la pista para ver todos los rangos.
 class _MiRango extends StatelessWidget {
   const _MiRango({required this.liga, required this.e});
 
@@ -249,61 +376,19 @@ class _MiRango extends StatelessWidget {
   final EstiloDesafio e;
 
   @override
-  Widget build(BuildContext context) {
-    final sig = liga.siguiente;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: e.tarjeta(destacar: true),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Insignia(liga, size: 96),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextoUnaLinea(
-                      liga.sinDivision
-                          ? Interfaz.t(
-                              'liga.liga_screen.sin_rango',
-                              'Sin rango todavía',
-                            )
-                          : liga.nombre,
-                      estilo: e.nombre.copyWith(fontSize: 20),
-                    ),
-                    const SizedBox(height: 4),
-                    TextoUnaLinea(
-                      '${liga.perlas} ${Interfaz.t('liga.liga_screen.perlas', 'perlas')}',
-                      estilo: e.suave,
-                    ),
-                    if (sig != null && liga.faltan != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${Interfaz.t('liga.liga_screen.te_faltan', 'Te faltan')} ${liga.faltan} ${Interfaz.t('liga.liga_screen.para', 'para')} ${sig.nombre}',
-                        style: e.suave,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          BarraLiga(perlas: liga.perlas),
-          const SizedBox(height: 4),
-          TextoUnaLinea(
-            Interfaz.t(
-              'liga.liga_screen.toca_el_escudo',
-              'Toca el escudo para ver todos los rangos',
-            ),
-            estilo: e.suave.copyWith(fontSize: 12),
-          ),
-        ],
+  Widget build(BuildContext context) => Column(
+    children: [
+      BarraLiga(perlas: liga.perlas),
+      const SizedBox(height: 4),
+      TextoUnaLinea(
+        Interfaz.t(
+          'liga.liga_screen.toca_el_escudo',
+          'Toca el escudo para ver todos los rangos',
+        ),
+        estilo: e.suave.copyWith(fontSize: 12),
       ),
-    );
-  }
+    ],
+  );
 }
 
 /// Pestañas: todos o un rango (Pastorcito, Peregrino… Diamante).
