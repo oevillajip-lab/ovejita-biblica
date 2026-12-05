@@ -37,10 +37,12 @@ import '../../core/ui/disposicion/fila_botones.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
+import '../desafio/ranking_screen.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
 part 'widgets/piezas.dart';
+part 'widgets/escalera_rebano.dart';
 
 /// Mi rebaño: su rango y sus perlas (las que ganan todos los miembros en
 /// desafíos), el código para invitar y los miembros, que se pueden desafiar

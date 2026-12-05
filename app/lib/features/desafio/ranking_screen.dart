@@ -29,7 +29,11 @@ import '../../core/interfaz/boton_servidor.dart';
 /// Ranking de mi liga, en tres pestañas: toda la liga, solo mis amigos y los
 /// rebaños. Solo aparecen quienes ya ganaron perlas en desafíos.
 class RankingScreen extends StatefulWidget {
-  const RankingScreen({super.key});
+  const RankingScreen({super.key, this.soloRebanos = false});
+
+  /// Solo el ranking de rebaños (desde Rebaño; la liga personal está en
+  /// «Mi liga»).
+  final bool soloRebanos;
 
   @override
   State<RankingScreen> createState() => _RankingScreenState();
@@ -37,7 +41,7 @@ class RankingScreen extends StatefulWidget {
 
 class _RankingScreenState extends State<RankingScreen> {
   /// 0 = Mi liga, 1 = Amigos, 2 = Rebaños.
-  int _tab = 0;
+  late int _tab = widget.soloRebanos ? 2 : 0;
   final _datos = <int, Future<(Ranking, bool)?>>{};
   Future<(RankingRebanos, bool)?>? _rebanos;
 
@@ -99,27 +103,31 @@ class _RankingScreenState extends State<RankingScreen> {
             child: Column(
               children: [
                 GameTopBar(
-                  title: Interfaz.t(
-                    'desafio.ranking_screen.ranking',
-                    'Ranking',
+                  title: widget.soloRebanos
+                      ? Interfaz.t(
+                          'desafio.ranking_screen.ranking_rebanos',
+                          'Ranking de rebaños',
+                        )
+                      : Interfaz.t('desafio.ranking_screen.ranking', 'Ranking'),
+                ),
+                if (!widget.soloRebanos)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                    child: CabeceraLiga(grupo: grupo),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-                  child: CabeceraLiga(grupo: grupo),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                  child: Row(
-                    children: [
-                      Expanded(child: _pestana(0, 'Mi liga')),
-                      const SizedBox(width: 8),
-                      Expanded(child: _pestana(1, 'Amigos')),
-                      const SizedBox(width: 8),
-                      Expanded(child: _pestana(2, 'Rebaños')),
-                    ],
+                if (!widget.soloRebanos)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    child: Row(
+                      children: [
+                        Expanded(child: _pestana(0, 'Mi liga')),
+                        const SizedBox(width: 8),
+                        Expanded(child: _pestana(1, 'Amigos')),
+                        const SizedBox(width: 8),
+                        Expanded(child: _pestana(2, 'Rebaños')),
+                      ],
+                    ),
                   ),
-                ),
                 Expanded(
                   child: _tab == 2
                       ? _listaRebanos()

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +18,9 @@ import '../../core/ui/scene_text.dart';
 import '../mascot/ovejita_escena.dart';
 import '../niveles/niveles.dart';
 import 'boton_desafiar.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../liga/liga_screen.dart';
+import 'boton_amistad.dart';
 import 'desafio_repository.dart';
 import '../bible/progreso_biblia.dart';
 import 'insignia.dart';
@@ -288,8 +293,13 @@ class _Contenido extends StatelessWidget {
         (
           'desafiar',
           [
-            if (p['es_yo'] != true && p['pid'] is String)
+            if (p['es_yo'] != true && p['pid'] is String) ...[
               BotonDesafiar(pid: p['pid'] as String),
+              BotonAmistad(
+                pid: p['pid'] as String,
+                estado: p['amistad'] as String?,
+              ),
+            ],
           ],
         ),
         (
@@ -359,30 +369,41 @@ class _Contenido extends StatelessWidget {
           'liga',
           [
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: e.tarjeta(destacar: true),
-              child: Row(
-                children: [
-                  Insignia(liga, size: 96),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          p['liga'] == 'ninos'
-                              ? GrupoLiga.corderitos.nombre
-                              : GrupoLiga.valientes.nombre,
-                          style: e.suave,
-                        ),
-                        Text(liga.nombre, style: e.nombre),
-                        const SizedBox(height: 4),
-                        PerlaCuenta(liga.perlas, size: 26, color: e.texto),
-                      ],
-                    ),
+            // Tocar el escudo lleva a «Mi liga» (rangos y ranking).
+            BotonServidor(
+              id: 'desafio.perfil_jugador_screen.toque_liga',
+              child: GestureDetector(
+                onTap: () => unawaited(
+                  Navigator.of(context).push(
+                    RutaServidor<void>(builder: (_) => const LigaScreen()),
                   ),
-                ],
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: e.tarjeta(destacar: true),
+                  child: Row(
+                    children: [
+                      Insignia(liga, size: 96),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p['liga'] == 'ninos'
+                                  ? GrupoLiga.corderitos.nombre
+                                  : GrupoLiga.valientes.nombre,
+                              style: e.suave,
+                            ),
+                            Text(liga.nombre, style: e.nombre),
+                            const SizedBox(height: 4),
+                            PerlaCuenta(liga.perlas, size: 26, color: e.texto),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

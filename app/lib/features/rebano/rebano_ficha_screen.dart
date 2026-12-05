@@ -168,7 +168,13 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
           decoration: e.tarjeta(destacar: true),
           child: Row(
             children: [
-              EmblemaRebano(rango: f.rangos.de(r.rango), size: 104),
+              BotonServidor(
+                id: 'rebano.rebano_ficha_screen.toque_emblema',
+                child: GestureDetector(
+                  onTap: () => mostrarEscaleraRebano(context, perlas: r.perlas),
+                  child: EmblemaRebano(rango: f.rangos.de(r.rango), size: 104),
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

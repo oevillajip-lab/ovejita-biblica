@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/app_scope.dart';
-import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
@@ -12,13 +10,11 @@ import '../../core/ui/nav_buttons.dart';
 import 'desafios_panel.dart';
 import 'desafio_repository.dart';
 import 'te_toca.dart';
+import '../liga/liga_screen.dart';
 import 'elegir_amigo_screen.dart';
-import 'estado_perlas.dart';
 import 'insignia.dart';
 import 'liga.dart';
 import 'perla.dart';
-import 'ranking_screen.dart';
-import '../rebano/rebano_screen.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
@@ -42,14 +38,13 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
   /// Desafíos en los que me toca jugar: van arriba de todo.
   List<Desafio> _pendientes = const [];
 
-  /// Mis perlas en esta liga (null: sin conexión y sin copia guardada).
-  int? _perlas;
+  bool _avisado = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_cargando == null) {
-      unawaited(_cargarPerlas());
+    if (!_avisado) {
+      _avisado = true;
       // La primera vez: las perlas solo se ganan aquí y son valiosas.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(avisoPerlasPrimeraVez(context));
@@ -57,20 +52,7 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
     }
   }
 
-  Future<void>? _cargando;
-
-  Future<void> _cargarPerlas() => _cargando =
-      CopiaLocal.traer(
-        AppScope.of(context),
-        'mis_perlas',
-        () => misPerlas(context),
-      ).then((copia) {
-        if (!mounted || copia == null) return;
-        setState(() => _perlas = (copia.datos as num?)?.toInt() ?? 0);
-      });
-
   Future<void> _recargar() async {
-    await _cargarPerlas();
     await _panel.currentState?.recargar();
   }
 
@@ -96,20 +78,13 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
     if (mounted) await _recargar();
   }
 
-  Future<void> _rebano() async {
-    await Navigator.of(context)
-        .push(RutaServidor<void>(builder: (_) => const RebanoScreen()));
-    if (mounted) await _recargar();
-  }
-
-  Future<void> _ranking() =>
+  /// La liga tiene su propio lugar (mi rango, la escalera y el ranking).
+  Future<void> _miLiga() =>
       Navigator.of(context)
-          .push(RutaServidor<void>(builder: (_) => const RankingScreen()));
+          .push(RutaServidor<void>(builder: (_) => const LigaScreen()));
 
   @override
   Widget build(BuildContext context) {
-    final grupo = GrupoLiga.de(AppScope.of(context).ageGroup);
-    final perlas = _perlas;
     return AyudaAlEntrar(
       clave: 'desafios',
       child: Scaffold(
@@ -147,18 +122,6 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                                 ),
                             ],
                           ),
-                          ('perlas', [const EstadoPerlas()]),
-                          (
-                            'liga',
-                            [
-                              CabeceraLiga(grupo: grupo, perlas: perlas),
-                              const SizedBox(height: 12),
-                              if (perlas != null) ...[
-                                BarraLiga(perlas: perlas),
-                                const SizedBox(height: 16),
-                              ],
-                            ],
-                          ),
                           (
                             'desafiar_amigo',
                             [
@@ -190,31 +153,16 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                             ],
                           ),
                           (
-                            'ranking',
+                            'mi_liga',
                             [
                               AppButton(
-                                id: 'desafio.desafios_screen.ranking',
+                                id: 'desafio.desafios_screen.mi_liga',
                                 label: Interfaz.t(
-                                  'desafio.desafios_screen.ranking_2',
-                                  'Ranking',
+                                  'desafio.desafios_screen.mi_liga_texto',
+                                  'Mi liga',
                                 ),
                                 color: PlayfulColors.yellow,
-                                onPressed: _ranking,
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                          ),
-                          (
-                            'rebano',
-                            [
-                              AppButton(
-                                id: 'desafio.desafios_screen.mi_rebano',
-                                label: Interfaz.t(
-                                  'desafio.desafios_screen.mi_rebano_2',
-                                  'Mi rebaño',
-                                ),
-                                color: PlayfulColors.green,
-                                onPressed: _rebano,
+                                onPressed: _miLiga,
                               ),
                               const SizedBox(height: 12),
                             ],
@@ -232,12 +180,7 @@ class _DesafiosScreenState extends State<DesafiosScreen> {
                             ],
                           ),
                         ],
-                        botones: const {
-                          'desafiar_amigo',
-                          'azar',
-                          'ranking',
-                          'rebano',
-                        },
+                        botones: const {'desafiar_amigo', 'azar', 'mi_liga'},
                       ),
                     ),
                   ),

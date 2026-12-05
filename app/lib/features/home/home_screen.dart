@@ -79,6 +79,7 @@ import '../adventure/adventure_screen.dart';
 import '../donaciones/donaciones_screen.dart';
 import '../../core/navegacion/ir_a.dart';
 import '../desafio/ranking_screen.dart';
+import '../liga/liga_screen.dart';
 import '../rebano/reto/liga_sabiduria_screen.dart';
 import '../wardrobe/tienda_screen.dart';
 import '../intercambios/intercambios_screen.dart';

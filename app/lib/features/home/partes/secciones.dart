@@ -301,7 +301,8 @@ extension _HomeSecciones on _HomeScreenState {
       // (de 3 a 6 años, solo con minijuegos).
       _LigaBanner(
         grupo: GrupoLiga.de(state.ageGroup),
-        onTap: () => _open(const DesafiosScreen(), recursos: false),
+        // La liga tiene su propio lugar: mi rango, la escalera y el ranking.
+        onTap: () => _open(const LigaScreen(), recursos: false),
       ),
       const SizedBox(height: 12),
       // Aventura, ¡A girar! y Trivia, uno al lado del otro; las frases de

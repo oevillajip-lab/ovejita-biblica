@@ -41,8 +41,10 @@ extension _HomeIrA on _HomeScreenState {
         await _open(const MensajesScreen(rebano: false), recursos: false);
       case 'mensajes_rebano':
         await _open(const MensajesScreen(rebano: true), recursos: false);
-      case 'ranking' || 'ligas':
-        await _open(const RankingScreen(), recursos: false);
+      case 'liga' || 'ranking' || 'ligas':
+        await _open(const LigaScreen(), recursos: false);
+      case 'ranking_rebanos':
+        await _open(const RankingScreen(soloRebanos: true), recursos: false);
       case 'liga_sabiduria':
         await _open(const LigaSabiduriaScreen(), recursos: false);
       case 'tienda':

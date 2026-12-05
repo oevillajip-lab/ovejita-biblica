@@ -2,6 +2,15 @@
 part of '../rebano_screen.dart';
 
 extension _RebanoAcciones on _RebanoScreenState {
+  /// El ranking de rebaños (aparte de la liga personal).
+  void _rankingRebanos() => unawaited(
+    Navigator.of(context).push(
+      RutaServidor<void>(
+        builder: (_) => const RankingScreen(soloRebanos: true),
+      ),
+    ),
+  );
+
   Future<void> _mensajes() async {
     await Navigator.of(context).push(
       RutaServidor<void>(builder: (_) => const MensajesScreen(rebano: true)),

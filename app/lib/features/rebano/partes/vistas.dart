@@ -118,8 +118,22 @@ extension _RebanoVistas on _RebanoScreenState {
               ),
           ],
         ),
+        (
+          'ranking',
+          [
+            AppButton(
+              id: 'rebano.vistas.ranking_rebanos',
+              label: Interfaz.t(
+                'rebano.vistas.ranking_rebanos_texto',
+                'Ranking de rebaños',
+              ),
+              color: PlayfulColors.yellow,
+              onPressed: _rankingRebanos,
+            ),
+          ],
+        ),
       ],
-      botones: const {'crear', 'entrar_con_codigo'},
+      botones: const {'crear', 'entrar_con_codigo', 'ranking'},
     );
   }
 
@@ -262,7 +276,14 @@ extension _RebanoVistas on _RebanoScreenState {
           decoration: e.tarjeta(destacar: true),
           child: Row(
             children: [
-              EmblemaRebano(rango: rango, size: 64),
+              // Tocar el emblema explica cómo sube el rebaño.
+              BotonServidor(
+                id: 'rebano.vistas.toque_emblema',
+                child: GestureDetector(
+                  onTap: () => mostrarEscaleraRebano(context, perlas: r.perlas),
+                  child: EmblemaRebano(rango: rango, size: 64),
+                ),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -289,10 +310,25 @@ extension _RebanoVistas on _RebanoScreenState {
                     Row(
                       children: [
                         PerlaCuenta(r.perlas, size: 30, color: e.texto),
-                        if (r.puesto case final puesto?) ...[
-                          const SizedBox(width: 10),
-                          Text('Puesto $puesto', style: e.suave),
-                        ],
+                        const SizedBox(width: 10),
+                        // Tocar el puesto abre el ranking de rebaños.
+                        BotonServidor(
+                          id: 'rebano.vistas.toque_ranking',
+                          child: GestureDetector(
+                            onTap: _rankingRebanos,
+                            child: Text(
+                              r.puesto == null
+                                  ? Interfaz.t(
+                                      'rebano.vistas.ver_ranking',
+                                      'Ver ranking',
+                                    )
+                                  : '${Interfaz.t('rebano.vistas.puesto', 'Puesto')} ${r.puesto} ›',
+                              style: e.suave.copyWith(
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
