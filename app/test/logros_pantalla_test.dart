@@ -53,10 +53,7 @@ void main() {
 
   test('ganados juntos en la vitrina y los que faltan, más cerca primero', () {
     final v = estado.vista(
-      LogrosPantalla.desdeJson({
-        'ganados': 'juntos',
-        'orden': 'cerca_primero',
-      }),
+      LogrosPantalla.desdeJson({'ganados': 'juntos', 'orden': 'cerca_primero'}),
     );
     expect([for (final (_, l) in v.vitrina) l.id], ['a4', 'a1']);
     expect([for (final l in v.enGrupos) l.id], ['b2', 'a3', 'a2']);
@@ -95,13 +92,10 @@ void main() {
   });
 
   test('logros.json del contenido: su pantalla se lee y lleva a destinos', () {
-    final j =
-        jsonDecode(
-              File(
-                '../contenido/recursos/assets/logros/logros.json',
-              ).readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final j = jsonDecode(
+      File('../contenido/recursos/assets/logros/logros.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
     final p = LogrosPantalla.desdeJson(j['pantalla']);
     for (final l in j['logros'] as List) {
       final logro = Logro.fromJson(Map<String, dynamic>.from(l as Map));
