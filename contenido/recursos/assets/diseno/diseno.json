@@ -1,5 +1,5 @@
 {
- "_ayuda": "Orden de las pantallas (se cambia sin compilar; ver docs/diseno.md). 'inicio.izquierda' y 'inicio.derecha': botones a los costados de la ovejita, de arriba abajo. 'barra': la barra de abajo, de izquierda a derecha; 'jugar' va grande y levantado. Botones que la app conoce: armario, tesoros, gestos, rebano, album, historias, biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos, perfil, temas, ajustes (uno desconocido se saltea). 'inicio.arriba': los botones chiquitos de arriba a la derecha (ayuda, avisos, ajustes o cualquier otro). 'inicio.ocultar': partes que no se muestran (espigas, talentos, lamparas, panza, estante). 'botones': para cambiar el 'titulo', el 'color' (azul, amarillo, naranja, verde, morado, rojo o #RRGGBB), poner una 'imagen' del contenido en lugar del ícono, cambiar a dónde lleva con 'accion' (cualquier destino: tienda, zona:egipto, enlace:https://...), esconderlo con 'oculto': true, o crear un botón nuevo con un id propio, 'titulo', 'imagen' y 'accion'. 'relleno': la ovejita paseando en los lugares que sobran ('ovejita_paseando' true/false; 'alto_minimo' en puntos). relleno.protagonista: si el relleno de los lugares vacíos es la ovejita del jugador (false: ovejas de los juegos corriendo, para que la protagonista no salga dos veces). relleno.ovejas: los dibujos de esas ovejas. 'barra_estilo': cómo se ve la barra de abajo: 'bloque' (un bloque del juego que se repite uno al lado del otro para armar la base, sin estirarse; 'proporcion' es su ancho dividido alto y 'filas' cuántas filas, de 1 a 3), 'fondo' (o un dibujo entero de la base), 'con_nombre' (true: los dibujos de los botones ya traen el nombre escrito y no se pone el texto debajo), 'alto' y 'alto_jugar' (tamaño de los dibujos en puntos), 'latido' y 'aro' (true/false: '¡A jugar!' late y tiene un aro de luz que gira). Necesita la app nueva; la vieja lo ignora. 'nueva': lo que solo lee la app nueva (desde la compilación con la barra de dibujos), con la misma forma que el resto ('barra', 'inicio', 'barra_estilo'); se pone encima de lo de arriba. La app vieja no lo lee y sigue igual.",
+ "_ayuda": "Orden de las pantallas (se cambia sin compilar; ver docs/diseno.md). 'inicio.izquierda' y 'inicio.derecha': botones a los costados de la ovejita, de arriba abajo. 'barra': la barra de abajo, de izquierda a derecha; 'jugar' va grande y levantado. Botones que la app conoce: armario, tesoros, gestos, rebano, album, historias, biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos, perfil, temas, ajustes (uno desconocido se saltea). 'inicio.arriba': los botones chiquitos de arriba a la derecha (ayuda, avisos, ajustes o cualquier otro). 'inicio.ocultar': partes que no se muestran (espigas, talentos, lamparas, panza, estante). 'botones': para cambiar el 'titulo', el 'color' (azul, amarillo, naranja, verde, morado, rojo o #RRGGBB), poner una 'imagen' del contenido en lugar del ícono, cambiar a dónde lleva con 'accion' (cualquier destino: tienda, zona:egipto, enlace:https://...), esconderlo con 'oculto': true, o crear un botón nuevo con un id propio, 'titulo', 'imagen' y 'accion'. 'relleno': la ovejita paseando en los lugares que sobran ('ovejita_paseando' true/false; 'alto_minimo' en puntos). relleno.protagonista: si el relleno de los lugares vacíos es la ovejita del jugador (false: ovejas de los juegos corriendo, para que la protagonista no salga dos veces). relleno.ovejas: los dibujos de esas ovejas. 'barra_estilo': cómo se ve la barra de abajo: 'bloque' (un bloque del juego que se repite uno al lado del otro para armar la base, sin estirarse; 'proporcion' es su ancho dividido alto y 'filas' cuántas filas, de 1 a 3), 'fondo' (o un dibujo entero de la base), 'con_nombre' (true: los dibujos de los botones ya traen el nombre escrito y no se pone el texto debajo), 'alto' y 'alto_jugar' (tamaño de los dibujos en puntos), 'latido' y 'aro' (true/false: '¡A jugar!' late y tiene un aro de luz que gira). Necesita la app nueva; la vieja lo ignora. 'nueva': lo que solo lee la app nueva (desde la compilación con la barra de dibujos), con la misma forma que el resto ('barra', 'inicio', 'barra_estilo'); se pone encima de lo de arriba. La app vieja no lo lee y sigue igual. barra_estilo, desde la app 1.0.14: 'bloque_alto' (alto en puntos de la franja de bloques, desde abajo: más bajo que los dibujos para que los botones queden mitad afuera; sin esto los bloques llenan toda la barra), 'bloque_filas' (filas dentro de esa franja), 'levantar_jugar' (cuánto se levanta ¡A jugar!, en partes de su alto; 0 = al nivel de los demás), 'fuerza_jugar' y 'fuerza_todos' (cuánto crecen al latir: 0.1 = 10 %).",
  "inicio": {
   "izquierda": [
    "armario",
@@ -68,10 +68,10 @@
   "barra_estilo": {
    "bloque": "assets/juegos/honda/bloque-piedra-entero.png",
    "proporcion": 2.14,
-   "filas": 1,
+   "filas": 3,
    "con_nombre": true,
-   "alto": 56,
-   "alto_jugar": 90,
+   "alto": 62,
+   "alto_jugar": 78,
    "latido": true,
    "latido_todos": true,
    "aro": true,
@@ -81,7 +81,12 @@
     "jugar": "assets/barra/jugar.png",
     "misiones": "assets/barra/misiones.png",
     "logros": "assets/barra/logros.png"
-   }
+   },
+   "bloque_alto": 36,
+   "bloque_filas": 2,
+   "levantar_jugar": 0.08,
+   "fuerza_jugar": 0.1,
+   "fuerza_todos": 0.03
   }
  }
 }
