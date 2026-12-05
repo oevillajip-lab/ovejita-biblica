@@ -14,7 +14,7 @@ LIB = os.path.join(RAIZ, 'app', 'lib')
 ARCHIVO = os.path.join(RAIZ, 'contenido', 'recursos', 'assets', 'interfaz', 'interfaz.json')
 
 AYUDA = ("Interfaz desde el servidor (sin compilar). 'textos': clave → texto (se "
-         "puede usar {{valores}} de app_config); si se borra o queda vacío, va el de "
+         "puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de "
          "fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion "
          "como en los avisos: biblia, rebano, juego:honda, enlace:https://…). "
          "'pantallas': nombre → {apagada, mensaje, escala_texto} (escala de 0.7 a "
