@@ -316,3 +316,24 @@ precarga y se actualiza por hash al abrir el juego; sin internet usa la
 Lo nuevo de la app se anota con `python scripts/interfaz_inventario.py`
 (respeta lo ya editado). La prueba `app/test/interfaz_test.dart` falla si
 falta algo.
+
+## Todo lo visual desde el servidor (piezas)
+
+Desde la app 1.0.14, cualquier pieza con id (botones, secciones de
+pantallas, partes del inicio y de la barra) y cualquier dibujo se cambian
+desde `contenido/recursos/assets/interfaz/interfaz.json`, sin compilar:
+
+- `botones.<id>`: `oculto`, `apagado`, `mensaje` (+ `titulo`, `aviso`),
+  `texto`, `accion`, `escala`, `mover` [x, y], `girar`, `opacidad`,
+  `imagen`, `latido`, `latido_segundos`, `girando`. Una pieza que no hacía
+  nada se vuelve tocable si trae `accion` o `mensaje`.
+- Ids: los de la lista `botones`; `NombreDePantalla.seccion`; en el inicio
+  `inicio.ovejita`, `inicio.nombre`, `inicio.panza`, `inicio.liga`,
+  `inicio.espigas`, `inicio.talentos`, `inicio.lamparas`, `inicio.barra`,
+  `inicio.barra.<id>`, `inicio.boton.<id>`, `inicio.arriba.<id>`,
+  `inicio.modo.<clave>`.
+- `imagenes.<assets/…png>`: lo mismo para todas las veces que se usa ese
+  dibujo (por ejemplo cambiar un ícono por otro en todo el juego).
+- Textos: todos van con `Interfaz.t` o `Interfaz.f` (con huecos `{1}`,
+  `{2}`). Quedan fuera solo los nombres de la economía (vienen de
+  app_config) y el crédito legal de la Biblia.

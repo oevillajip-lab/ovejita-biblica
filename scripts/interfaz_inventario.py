@@ -15,9 +15,21 @@ LIB = os.path.join(RAIZ, 'app', 'lib')
 ARCHIVO = os.path.join(RAIZ, 'contenido', 'recursos', 'assets', 'interfaz', 'interfaz.json')
 
 AYUDA = ("Interfaz desde el servidor (sin compilar). 'textos': clave → texto (se "
-         "puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de "
-         "fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion "
-         "como en los avisos: biblia, rebano, juego:honda, enlace:https://…). "
+         "puede poner un valor del servidor entre llaves dobles, como en las ayudas; {1}, {2}… son los "
+         "números o nombres que pone la app y se pueden mover de lugar); si se borra o queda vacío, va el de "
+         "fábrica. 'botones': id → lo que hace y cómo se ve cualquier pieza con id: oculto, apagado, "
+         "mensaje (y titulo; con aviso: true sale como cartelito que se va solo), texto, accion (como en los avisos: biblia, rebano, juego:honda, "
+         "enlace:https://…; en una pieza que no hacía nada la vuelve tocable), escala (1.1 = 10 % más "
+         "grande), mover [x, y] en puntos, girar (grados), opacidad (0 a 1), imagen (otro dibujo del "
+         "contenido en su lugar), latido (0.05 = late 5 %), latido_segundos, girando (segundos por vuelta). "
+         "Además de los botones de la lista, son piezas: cada sección de pantalla como "
+         "'NombreDePantalla.seccion' (ver '_secciones'); en el inicio 'inicio.ovejita', 'inicio.nombre', "
+         "'inicio.panza', 'inicio.liga', 'inicio.espigas', 'inicio.talentos', 'inicio.lamparas', "
+         "'inicio.barra', 'inicio.barra.<id>' (amigos, rebano, jugar, misiones, logros…), "
+         "'inicio.boton.<id>' (los de los costados), 'inicio.arriba.<id>' (ayuda, avisos, ajustes) y "
+         "'inicio.modo.<clave>' (aventura, girar, trivia). 'imagenes': 'assets/…png' → lo mismo que una "
+         "pieza, para todas las veces que el juego usa ese dibujo (cambiarlo por otro, agrandarlo, que "
+         "lata, que lleve a algún lado). "
          "'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, "
          "ocultas, columnas}; orden y ocultas usan los nombres de '_secciones'; columnas (1, 2 o 3) "
          "acomoda los botones de '_botones_en_grilla' (por defecto 2). Los que empiezan con _ son "
@@ -97,9 +109,9 @@ def fuentes_publicadas():
 
 def leer(fuente, textos, botones, pantallas, secciones):
     for s in fuente:
-        for k, v in re.findall(r"Interfaz\.t\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
+        for k, v in re.findall(r"Interfaz\.[tf]\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
             textos.setdefault(k, desescapar(v))
-        for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'", s):
+        for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|Pieza\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'", s):
             botones[k] = True
         for k, v in secciones_de(s).items():
             secciones.setdefault(k, v)
@@ -137,6 +149,8 @@ def main():
         'textos': {k: vt.get(k, v) for k, v in sorted(textos.items())},
         'botones': {k: vb.get(k, {}) for k in sorted(botones)},
         'pantallas': {k: secc(k, vp.get(k, {})) for k in pantallas},
+        # Lo que el servidor cambia de cada dibujo (se escribe a mano).
+        'imagenes': viejo.get('imagenes', {}),
     }
     os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, 'w', encoding='utf-8') as fh:
