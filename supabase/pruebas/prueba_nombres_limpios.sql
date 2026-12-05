@@ -34,3 +34,12 @@ update public.mascots set name = 'Copito' where user_id = :'ana';
 select pg_temp.debe((select name from public.mascots where user_id = :'ana') = 'Copito', 'nombre bonito se guarda');
 select pg_temp.debe((public.nombre_limpio('mierda') ->> 'reason') = 'nombre_feo', 'la app puede preguntar');
 select pg_temp.debe(not public._nombre_valido('Pelotudo'), 'nombre de jugador también');
+
+-- Los disparadores de nombre corren con permisos del servidor: el jugador no
+-- puede usar _nombre_limpio y crear la ovejita fallaba.
+reset role;
+select pg_temp.debe((select bool_and(prosecdef) from pg_proc
+                     where proname in ('_mascota_nombre_limpio', '_rebano_nombre_limpio')),
+                    'los disparadores de nombre son security definer');
+select pg_temp.debe(not has_function_privilege('authenticated', 'public._nombre_limpio(text)', 'execute'),
+                    'y el jugador sigue sin poder llamar _nombre_limpio directo');
