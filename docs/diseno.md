@@ -83,6 +83,14 @@ hueco de abajo (Ajustes, Información, Guía).
   arriba). Ejemplo: `"evento": {"titulo": "Navidad", "imagen":
   "assets/eventos/navidad.png", "accion": "zona:belen"}`.
 - `relleno`: `ovejita_paseando` y `alto_minimo`.
+- `barra_estilo`: cómo se ve la barra de abajo. `bloque` (un bloque del
+  juego, por ejemplo `assets/juegos/honda/bloque-piedra-entero.png`, que se
+  repite uno al lado del otro sin estirarse; `proporcion` = ancho/alto del
+  dibujo, `filas` de 1 a 3), o `fondo` (un dibujo entero de la base), `con_nombre` (true: los
+  dibujos de `botones.<id>.imagen` ya traen el nombre escrito y no va el
+  texto debajo; un botón sin dibujo sigue con texto), `alto` y
+  `alto_jugar` (tamaño de los dibujos), `latido` y `aro` (¡A jugar! late y
+  tiene un aro de luz que gira). Al apretar, cada botón se achica y rebota.
 
 Botones que la app conoce: armario, tesoros (el estante de tesoros), gestos, rebano, album, historias,
 biblia, amigos, desafios, jugar, aventura, misiones, logros, avisos,
@@ -108,3 +116,12 @@ para compartir un versículo (la marca repetida, opacidad, tamaños, giro).
 - [ ] Los botones de acción quedan fijos abajo.
 - [ ] Los lugares grandes vacíos llevan `OvejitaPaseando` o se estiran.
 - [ ] Textos con `TextoUnaLinea` / `TamanoComun`.
+
+## Cambios solo para la app nueva (`nueva`)
+
+`nueva` tiene la misma forma que el archivo (`barra`, `inicio`,
+`barra_estilo`, ...) y la app que lo conoce lo pone encima del resto. La app
+vieja no lo lee, así que se puede publicar sin esperar a que todos
+actualicen: cada uno ve el diseño que su app sabe mostrar.
+`barra_estilo.imagenes` da el dibujo (con su nombre adentro) de cada botón
+de la barra, por id.
