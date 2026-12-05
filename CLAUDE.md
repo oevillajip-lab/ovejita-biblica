@@ -19,6 +19,7 @@
 - Todo texto visible va con `Interfaz.t('clave', 'texto')`, todo `AppButton`
   lleva `id:` y otros botones van en `BotonServidor`; las pantallas se abren
   con `RutaServidor`. Después: `python scripts/interfaz_inventario.py`.
+- Toda lista de niveles, rangos o títulos va de menor a mayor.
 - Toda regla nueva del servidor lleva su prueba en `supabase/pruebas/`.
   Una migración que borra filas lo declara (`-- permite-borrar: tabla`).
 
