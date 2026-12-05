@@ -1,5 +1,5 @@
 {
- "_ayuda": "Interfaz desde el servidor (sin compilar). 'textos': clave → texto (se puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion como en los avisos: biblia, rebano, juego:honda, enlace:https://…). 'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, ocultas}; orden y ocultas usan los nombres de '_secciones' (solo de referencia). Se regenera con scripts/interfaz_inventario.py.",
+ "_ayuda": "Interfaz desde el servidor (sin compilar). 'textos': clave → texto (se puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion como en los avisos: biblia, rebano, juego:honda, enlace:https://…). 'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, ocultas, columnas}; orden y ocultas usan los nombres de '_secciones'; columnas (1, 2 o 3) acomoda los botones de '_botones_en_grilla' (por defecto 2). Los que empiezan con _ son solo de referencia. Se regenera con scripts/interfaz_inventario.py.",
  "textos": {
   "achievements.achievements_screen.mis_logros": "Mis logros",
   "achievements.achievements_screen.nuevo": "¡Nuevo!",
@@ -280,6 +280,8 @@
   "mayores.mayores_games.comprobar_2": "Comprobar",
   "mayores.mayores_games.no_hay_conexion_intenta_de_n": "No hay conexión. Intenta de nuevo.",
   "mayores.mayores_games.se_acabo_el_tiempo": "¡Se acabó el tiempo!",
+  "mayores.mayores_games.siguiente_texto": "Siguiente",
+  "mayores.mayores_games.terminar": "Terminar",
   "memoria.memoria_screen.memoria": "Memoria",
   "missions.missions_screen.cobrada": "¡Cobrada!",
   "missions.missions_screen.cumple_las_misiones_y_gana_p": "Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.",
@@ -687,8 +689,8 @@
   "mascot.gestos_ventana.toque_toque": {},
   "mascot.ovejita_escena.toque_toque": {},
   "mascot.ovejita_escena.toque_toque_2": {},
-  "mayores.mayores_games.boton": {},
   "mayores.mayores_games.comprobar": {},
+  "mayores.mayores_games.siguiente": {},
   "missions.missions_screen.ir": {},
   "missions.missions_screen.recibir": {},
   "missions.missions_screen.reintentar": {},
@@ -844,6 +846,12 @@
     "ranking",
     "rebano",
     "mis_desafios"
+   ],
+   "_botones_en_grilla": [
+    "desafiar_amigo",
+    "azar",
+    "ranking",
+    "rebano"
    ]
   },
   "DonacionesScreen": {},
@@ -874,14 +882,37 @@
   "OrdenarGame": {},
   "OvejaGame": {},
   "PadresScreen": {},
-  "PerfilJugadorScreen": {},
+  "PerfilJugadorScreen": {
+   "_secciones": [
+    "aviso",
+    "ovejita",
+    "nombre",
+    "desafiar",
+    "codigo",
+    "rebano",
+    "datos",
+    "liga",
+    "juegos"
+   ]
+  },
   "PlanesScreen": {},
   "PlayersScreen": {},
   "ProfileScreen": {},
   "RankingScreen": {},
   "RebanoFichaScreen": {},
   "RebanoGame": {},
-  "RebanoScreen": {},
+  "RebanoScreen": {
+   "_secciones": [
+    "invitaciones",
+    "presentacion",
+    "crear",
+    "entrar_con_codigo"
+   ],
+   "_botones_en_grilla": [
+    "crear",
+    "entrar_con_codigo"
+   ]
+  },
   "ResultadoScreen": {},
   "RetoExamenScreen": {},
   "RompecabezasGame": {},

@@ -18,7 +18,9 @@ AYUDA = ("Interfaz desde el servidor (sin compilar). 'textos': clave → texto (
          "fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion "
          "como en los avisos: biblia, rebano, juego:honda, enlace:https://…). "
          "'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, "
-         "ocultas}; orden y ocultas usan los nombres de '_secciones' (solo de referencia). Se regenera con "
+         "ocultas, columnas}; orden y ocultas usan los nombres de '_secciones'; columnas (1, 2 o 3) "
+         "acomoda los botones de '_botones_en_grilla' (por defecto 2). Los que empiezan con _ son "
+         "solo de referencia. Se regenera con "
          "scripts/interfaz_inventario.py.")
 
 
@@ -27,14 +29,36 @@ def desescapar(v):
     return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t'}.get(m.group(1), m.group(1)), v)
 
 
+def fin_parentesis(s, i):
+    """Índice del ')' que cierra el '(' de s[i] (saltando textos)."""
+    nivel = 0
+    j = i
+    while j < len(s):
+        c = s[j]
+        if c == "'":
+            j += 1
+            while j < len(s) and s[j] != "'":
+                j += 2 if s[j] == '\\' else 1
+        elif c == '(':
+            nivel += 1
+        elif c == ')':
+            nivel -= 1
+            if nivel == 0:
+                return j
+        j += 1
+    return len(s)
+
+
 def secciones_de(s):
     """Secciones de seccionesServidor('Pantalla', [('id', [...]), …])."""
     salida = {}
     for m in re.finditer(r"seccionesServidor\(\s*'(\w+)'", s):
-        resto = s[m.end():]
-        fin = resto.find('\n                      ]),') if '\n                      ]),' in resto else len(resto)
-        ids = re.findall(r"\(\s*'([a-z_]+)',\s*\[", resto[:fin])
-        salida[m.group(1)] = ids
+        a = m.start() + len('seccionesServidor')
+        cuerpo = s[a:fin_parentesis(s, a)]
+        salida[m.group(1)] = re.findall(r"\(\s*'([a-z_]+)',\s*\[", cuerpo)
+        bot = re.search(r"botones:\s*const\s*\{([^}]*)\}", cuerpo)
+        if bot:
+            salida[m.group(1) + ':botones'] = re.findall(r"'(\w+)'", bot.group(1))
     return salida
 
 
@@ -61,6 +85,8 @@ def secc(nombre, datos):
     datos = dict(datos)
     if nombre in SECCIONES:
         datos['_secciones'] = SECCIONES[nombre]
+    if nombre + ':botones' in SECCIONES:
+        datos['_botones_en_grilla'] = SECCIONES[nombre + ':botones']
     return datos
 
 
