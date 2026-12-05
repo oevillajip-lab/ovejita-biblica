@@ -36,7 +36,7 @@ def escaneo():
             s = open(os.path.join(raiz, f), encoding='utf-8').read()
             for k, v in re.findall(r"Interfaz\.t\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
                 textos[k] = desescapar(v)
-            for k in re.findall(r"(?:AppButton\(|BotonServidor\()\s*id:\s*'([\w.]+)'", s):
+            for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\()\s*'([\w.]+)'", s):
                 botones[k] = True
             pantallas.update(re.findall(r'class (\w+(?:Screen|Game))\s+extends\s+State(?:ful|less)Widget', s))
     return textos, botones, sorted(pantallas)
