@@ -5,17 +5,18 @@
    "armario",
    "tesoros",
    "gestos",
-   "rebano"
+   "rebano",
+   "logros"
   ],
   "derecha": [
    "album",
    "historias",
-   "biblia"
+   "biblia",
+   "misiones"
   ],
   "arriba": [
    "ayuda",
-   "avisos",
-   "ajustes"
+   "avisos"
   ],
   "ocultar": [
    "estante"
@@ -25,8 +26,7 @@
   "amigos",
   "desafios",
   "jugar",
-  "misiones",
-  "logros"
+  "ajustes"
  ],
  "botones": {},
  "relleno": {
