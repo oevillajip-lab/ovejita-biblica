@@ -13,6 +13,8 @@ import 'steps/name_step.dart';
 import 'steps/pin_step.dart';
 import '../../core/errores/errores.dart';
 import '../../core/theme/temas.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Creación del personaje: rango de edad, ovejita u ovejito, nombre y, en
 /// perfiles de niños, un PIN de adulto.
@@ -127,19 +129,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           appBar: AppBar(
             foregroundColor: barraClara ? Colors.white : null,
             leading: _step > 0
-                ? IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => setState(() => _step--),
+                ? BotonServidor(
+                    id: 'onboarding.onboarding_screen.arrow_back',
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => setState(() => _step--),
+                    ),
                   )
                 : null,
             title: _StepDots(current: _step, total: _lastStep + 1),
             actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: barraClara ? Colors.white : null,
+              BotonServidor(
+                id: 'onboarding.onboarding_screen.salir',
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: barraClara ? Colors.white : null,
+                  ),
+                  onPressed: widget.state.cerrarSesion,
+                  child: Text(
+                    Interfaz.t('onboarding.onboarding_screen.salir_2', 'Salir'),
+                  ),
                 ),
-                onPressed: widget.state.cerrarSesion,
-                child: const Text('Salir'),
               ),
             ],
           ),
@@ -162,6 +172,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: AppButton(
+                      id: 'onboarding.onboarding_screen.boton',
                       label: _step < _lastStep ? 'Siguiente' : '¡Listo!',
                       color: _step < _lastStep
                           ? PlayfulColors.blue

@@ -29,33 +29,36 @@ extension _JugadoresVistas on _PlayersScreenState {
           width: e.ninos ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _redibujar(() => _tab = index),
-        child: SizedBox(
-          height: 58,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: letter,
+      child: BotonServidor(
+        id: 'players.vistas.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _redibujar(() => _tab = index),
+          child: SizedBox(
+            height: 58,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: letter,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: letter,
+                const SizedBox(height: 2),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: letter,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -73,6 +76,12 @@ extension _JugadoresVistas on _PlayersScreenState {
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         children: [
           if (guardada) _offlineNotice(),
+          // Lo primero: quién me pidió amistad, con Aceptar / Rechazar a la
+          // vista (al tocar la notificación se llega directo acá).
+          if (requests.isNotEmpty) ...[
+            _title('Solicitudes de amistad'),
+            for (final p in requests) _row(p),
+          ],
           // Mensajes de amigos (con el numerito de los nuevos).
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -97,10 +106,6 @@ extension _JugadoresVistas on _PlayersScreenState {
               ],
             ),
           ),
-          if (requests.isNotEmpty) ...[
-            _title('Solicitudes de amistad'),
-            for (final p in requests) _row(p),
-          ],
           // Lo que mandé y sigue esperando respuesta (se puede cancelar).
           if (_orden.any((p) => p.friend == 'sent')) ...[
             _title('Solicitudes enviadas'),
@@ -141,7 +146,11 @@ extension _JugadoresVistas on _PlayersScreenState {
             for (final p in encontrados) _row(p),
             const SizedBox(height: 4),
             AppButton(
-              label: 'Ver todos los jugadores',
+              id: 'players.vistas.ver_todos_los_jugadores',
+              label: Interfaz.t(
+                'players.vistas.ver_todos_los_jugadores_2',
+                'Ver todos los jugadores',
+              ),
               color: PlayfulColors.blue,
               compact: true,
               onPressed: _verTodos,
@@ -178,7 +187,10 @@ extension _JugadoresVistas on _PlayersScreenState {
               onSubmitted: (_) => _buscarJugador(),
               style: TextStyle(color: e.texto, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
-                hintText: 'Código #OVI-... o nombre',
+                hintText: Interfaz.t(
+                  'players.vistas.codigo_ovi_o_nombre',
+                  'Código #OVI-... o nombre',
+                ),
                 hintStyle: TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: Colors.white,
@@ -206,19 +218,25 @@ extension _JugadoresVistas on _PlayersScreenState {
                     ),
                   ),
                 )
-              : _action('Buscar', PlayfulColors.green, _buscarJugador),
+              : _action(
+                  'players.vistas.buscar',
+                  Interfaz.t('players.vistas.buscar_texto', 'Buscar'),
+                  PlayfulColors.green,
+                  _buscarJugador,
+                ),
         ],
       ),
     );
   }
 
   /// Sin conexión: lo que se ve es la copia guardada.
-  Widget _offlineNotice() => const Padding(
+  Widget _offlineNotice() => Padding(
     padding: EdgeInsets.only(bottom: 4),
     child: CopiaGuardadaAviso(
-      texto:
-          'Sin conexión: ves la última lista guardada. Para agregar amigos '
-          'o desafiarlos hace falta internet.',
+      texto: Interfaz.t(
+        'players.vistas.sin_conexion_ves_la_ultima_l',
+        'Sin conexión: ves la última lista guardada. Para agregar amigos o desafiarlos hace falta internet.',
+      ),
     ),
   );
 
@@ -278,30 +296,61 @@ extension _JugadoresVistas on _PlayersScreenState {
         case 'none':
           final espera = _esperas[p.pid];
           action = espera != null && espera.isAfter(DateTime.now())
-              ? _action('Agregar ${_falta(espera)}', PlayfulColors.blue, null)
-              : _action('Agregar', PlayfulColors.blue, () => _request(p));
+              ? _action(
+                  'players.vistas.agregar_espera',
+                  '${Interfaz.t('players.vistas.agregar_texto', 'Agregar')} ${_falta(espera)}',
+                  PlayfulColors.blue,
+                  null,
+                )
+              : _action(
+                  'players.vistas.agregar',
+                  Interfaz.t('players.vistas.agregar_texto', 'Agregar'),
+                  PlayfulColors.blue,
+                  () => _request(p),
+                );
         case 'sent':
           action = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Solicitud enviada',
+                Interfaz.t(
+                  'players.vistas.solicitud_enviada',
+                  'Solicitud enviada',
+                ),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 4),
-              _action('Cancelar', Colors.white, () => _cancelarSolicitud(p)),
+              _action(
+                'players.vistas.cancelar_solicitud',
+                Interfaz.t(
+                  'players.vistas.cancelar_solicitud_texto',
+                  'Cancelar solicitud',
+                ),
+                Colors.white,
+                () => _cancelarSolicitud(p),
+              ),
             ],
           );
         case 'received':
           action = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _action('Aceptar', PlayfulColors.green, () => _respond(p, true)),
+              _action(
+                'players.vistas.aceptar',
+                Interfaz.t('players.vistas.aceptar_texto', 'Aceptar'),
+                PlayfulColors.green,
+                () => _respond(p, true),
+              ),
               const SizedBox(height: 6),
-              _action('Rechazar', PlayfulColors.red, () => _respond(p, false)),
+              _action(
+                'players.vistas.rechazar',
+                Interfaz.t('players.vistas.rechazar_texto', 'Rechazar'),
+                PlayfulColors.red,
+                () => _respond(p, false),
+              ),
             ],
           );
         case 'friends':
@@ -313,7 +362,8 @@ extension _JugadoresVistas on _PlayersScreenState {
               _botonDesafiar(p),
               const SizedBox(height: 6),
               _action(
-                'Mensaje',
+                'players.vistas.mensaje',
+                Interfaz.t('players.vistas.mensaje_texto', 'Mensaje'),
                 PlayfulColors.blue,
                 () => mandarFrase(context, para: p.pid, paraNombre: p.name),
               ),
@@ -328,12 +378,15 @@ extension _JugadoresVistas on _PlayersScreenState {
         decoration: _box(e, highlight: p.me),
         child: Row(
           children: [
-            GestureDetector(
-              onTap: () => _perfil(p),
-              child: PlayerAvatar(
-                characterId: p.character,
-                colorId: p.color,
-                size: 48,
+            BotonServidor(
+              id: 'players.vistas.toque_toque_2',
+              child: GestureDetector(
+                onTap: () => _perfil(p),
+                child: PlayerAvatar(
+                  characterId: p.character,
+                  colorId: p.color,
+                  size: 48,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -419,15 +472,18 @@ extension _JugadoresVistas on _PlayersScreenState {
 
   /// Botón de las tarjetas: el botón del juego (de color con contorno en
   /// niños, blanco con borde dorado en el normal).
-  Widget _action(String label, Color color, VoidCallback? onTap) => SizedBox(
-    width: 120,
-    child: AppButton(
-      label: label,
-      color: color,
-      compact: true,
-      onPressed: onTap,
-    ),
-  );
+  /// [id]: nombre del botón para el servidor (interfaz.json → botones).
+  Widget _action(String id, String label, Color color, VoidCallback? onTap) =>
+      SizedBox(
+        width: 120,
+        child: AppButton(
+          id: id,
+          label: label,
+          color: color,
+          compact: true,
+          onPressed: onTap,
+        ),
+      );
 
   /// «en 5 h» o «en 30 min» hasta [hora].
   String _falta(DateTime hora) {
@@ -442,14 +498,20 @@ extension _JugadoresVistas on _PlayersScreenState {
     // Sin conexión no se desafía: el botón queda gris y explica por qué.
     if (AppScope.of(context).offline) {
       return _action(
-        'Desafiar',
+        'players.vistas.desafiar_sin_conexion',
+        Interfaz.t('players.vistas.desafiar_texto', 'Desafiar'),
         Colors.grey.shade400,
         () => unawaited(conConexionParaDesafiar(context)),
       );
     }
     final estado = _desafiosCon[p.pid];
     if (estado == null) {
-      return _action('Desafiar', PlayfulColors.orange, () => _challenge(p));
+      return _action(
+        'players.vistas.desafiar',
+        Interfaz.t('players.vistas.desafiar_texto', 'Desafiar'),
+        PlayfulColors.orange,
+        () => _challenge(p),
+      );
     }
     final revancha = estado.revancha;
     if (revancha != null) {
@@ -458,7 +520,12 @@ extension _JugadoresVistas on _PlayersScreenState {
         onTap: () => _revancha(p, revancha),
       );
     }
-    return _action(estado.etiqueta, PlayfulColors.orange, null);
+    return _action(
+      'players.vistas.desafio_en_espera',
+      estado.etiqueta,
+      PlayfulColors.orange,
+      null,
+    );
   }
 
   /// Tarjeta como las de misiones.

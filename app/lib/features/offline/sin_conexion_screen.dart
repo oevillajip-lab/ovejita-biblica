@@ -6,6 +6,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Primera vez sin conexión: todavía no se descargaron los dibujos ni los
 /// datos del juego. En lugar de un error, un aviso con el diseño del juego
@@ -61,7 +62,10 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                       SinConexionDibujo(size: 110),
                       SizedBox(height: 18),
                       Text(
-                        '¡Falta un pasito!',
+                        Interfaz.t(
+                          'offline.sin_conexion_screen.falta_un_pasito',
+                          '¡Falta un pasito!',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 26,
@@ -86,6 +90,7 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                 ),
                 const SizedBox(height: 24),
                 AppButton(
+                  id: 'offline.sin_conexion_screen.boton',
                   label: _probando ? 'Probando…' : 'Ya me conecté',
                   color: PlayfulColors.green,
                   busy: _probando,
@@ -93,7 +98,11 @@ class _SinConexionScreenState extends State<SinConexionScreen> {
                 ),
                 const SizedBox(height: 12),
                 AppButton(
-                  label: 'Volver',
+                  id: 'offline.sin_conexion_screen.volver',
+                  label: Interfaz.t(
+                    'offline.sin_conexion_screen.volver_2',
+                    'Volver',
+                  ),
                   compact: true,
                   color: PlayfulColors.blue,
                   onPressed: widget.state.backToCover,

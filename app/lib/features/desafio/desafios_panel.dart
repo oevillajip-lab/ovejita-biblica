@@ -20,11 +20,23 @@ import 'resultado_screen.dart';
 import 'mini_turno_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/ui/diseno.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Mis desafíos (de un juego o de todos): los que me tocan, los que
 /// esperan al otro y los resultados. Sin conexión muestra la última copia.
 class DesafiosPanel extends StatefulWidget {
-  const DesafiosPanel({super.key, this.juego, this.titulo = true, this.abrir});
+  const DesafiosPanel({
+    super.key,
+    this.juego,
+    this.titulo = true,
+    this.abrir,
+    this.onPendientes,
+  });
+
+  /// Avisa los desafíos en los que me toca jugar (para mostrarlos arriba).
+  final ValueChanged<List<Desafio>>? onPendientes;
 
   /// Desafío a abrir apenas carga la lista (al tocar su notificación): su
   /// resultado (con la revancha) o, si me toca, mi turno.
@@ -64,6 +76,9 @@ class DesafiosPanelState extends State<DesafiosPanel> {
             .toList();
         _guardada = copia.guardada;
       });
+      widget.onPendientes?.call(
+        _guardada ? const [] : _lista.where((d) => d.meToca).toList(),
+      );
       _abrirPedido();
     });
   }
@@ -94,20 +109,23 @@ class DesafiosPanelState extends State<DesafiosPanel> {
 
   Future<void> _abrir(Widget pantalla) async {
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => pantalla));
+        .push(RutaServidor<void>(builder: (_) => pantalla));
     if (mounted) await recargar();
   }
 
   Future<void> _rechazar(Desafio d) async {
     final si = await showGameDialog(
       context,
-      title: '¿Rechazar el desafío?',
+      title: Interfaz.t(
+        'desafio.desafios_panel.rechazar_el_desafio',
+        '¿Rechazar el desafío?',
+      ),
       message: MensajesServidor.de(
         'texto_rechazo_desafio',
         '{nombre} no gana nada y podrá desafiarte más tarde.',
       ).replaceAll('{nombre}', d.otroNombre),
-      confirmLabel: 'Rechazar',
-      cancelLabel: 'Volver',
+      confirmLabel: Interfaz.t('desafio.desafios_panel.rechazar', 'Rechazar'),
+      cancelLabel: Interfaz.t('desafio.desafios_panel.volver', 'Volver'),
     );
     if (!si || !mounted) return;
     final repo = DesafioRepository(AppScope.of(context).client);
@@ -117,7 +135,15 @@ class DesafiosPanelState extends State<DesafiosPanel> {
       }
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'desafios_panel.rechazar');
-      if (mounted) showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+      if (mounted) {
+        showGameToast(
+          context,
+          Interfaz.t(
+            'desafio.desafios_panel.no_hay_conexion_intenta_de_n',
+            'No hay conexión. Intenta de nuevo.',
+          ),
+        );
+      }
     }
     if (mounted) await recargar();
   }
@@ -151,6 +177,11 @@ class DesafiosPanelState extends State<DesafiosPanel> {
       ],
     );
   }
+
+  /// Abre mi turno en [d] (desde «¡Te toca!», arriba de la pantalla).
+  Future<void> jugar(Desafio d) => _abrir(
+    pantallaDeTurno(desafioId: d.id, juego: d.juego, otroNombre: d.otroNombre),
+  );
 
   Widget _fila(Desafio d, {String? etiqueta}) => _Fila(
     d: d,
@@ -306,81 +337,101 @@ class _Fila extends StatelessWidget {
       accion = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _boton('Jugar', PlayfulColors.orange, onJugar),
+          _boton(
+            'desafio.desafios_panel.jugar',
+            'Jugar',
+            PlayfulColors.orange,
+            onJugar,
+          ),
           if (d.puedoRechazar) ...[
             const SizedBox(height: 6),
-            _boton('Rechazar', PlayfulColors.red, onRechazar),
+            _boton(
+              'desafio.desafios_panel.rechazar',
+              'Rechazar',
+              PlayfulColors.red,
+              onRechazar,
+            ),
           ],
         ],
       );
     } else if (verResultado) {
-      accion = _boton('Ver', PlayfulColors.green, onVer);
+      accion = _boton(
+        'desafio.desafios_panel.ver',
+        'Ver',
+        PlayfulColors.green,
+        onVer,
+      );
     }
     // Toda la fila se toca para ver el resultado (cuando no me toca jugar).
     final verlo = !d.meToca && d.estado != 'anulado';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: verlo ? onVer : null,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: e.tarjeta(destacar: d.meToca || verResultado),
-          child: Row(
-            children: [
-              PlayerAvatar(
-                characterId: d.otroPersonaje,
-                colorId: d.otroColor,
-                size: 44,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        _texto,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: e.texto,
-                        ),
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        _detalle,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
+      child: BotonServidor(
+        id: 'desafio.desafios_panel.toque_toque',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: verlo ? onVer : null,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: e.tarjeta(destacar: d.meToca || verResultado),
+            child: Row(
+              children: [
+                PlayerAvatar(
+                  characterId: d.otroPersonaje,
+                  colorId: d.otroColor,
+                  size: 44,
                 ),
-              ),
-              if (accion != null) ...[const SizedBox(width: 10), accion],
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _texto,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: e.texto,
+                          ),
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _detalle,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (accion != null) ...[const SizedBox(width: 10), accion],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _boton(String texto, Color color, VoidCallback onTap) => SizedBox(
-    width: 110,
-    child: AppButton(
-      label: texto,
-      color: color,
-      compact: true,
-      onPressed: onTap,
-    ),
-  );
+  Widget _boton(String id, String texto, Color color, VoidCallback onTap) =>
+      SizedBox(
+        width: 110,
+        child: AppButton(
+          id: id,
+          label: texto,
+          color: color,
+          compact: true,
+          onPressed: onTap,
+        ),
+      );
 }

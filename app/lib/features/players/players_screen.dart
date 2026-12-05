@@ -24,6 +24,9 @@ import '../../core/errores/errores.dart';
 import '../desafio/boton_revancha.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/servidor/mensajes_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 part 'partes/acciones.dart';
 part 'partes/modelos.dart';
@@ -136,7 +139,12 @@ class _PlayersScreenState extends State<PlayersScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Amigos y desafíos'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'players.players_screen.amigos_y_desafios',
+                    'Amigos y desafíos',
+                  ),
+                ),
                 Expanded(
                   child: FutureBuilder<_Data?>(
                     future: _data,
@@ -152,11 +160,11 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       }
                       final data = snap.data;
                       if (data == null) {
-                        return const SinCopiaAviso(
-                          texto:
-                              'Tus amigos y desafíos se descargan la primera vez '
-                              'que entras con conexión. Vuelve cuando tengas '
-                              'internet.',
+                        return SinCopiaAviso(
+                          texto: Interfaz.t(
+                            'players.players_screen.tus_amigos_y_desafios_se_des',
+                            'Tus amigos y desafíos se descargan la primera vez que entras con conexión. Vuelve cuando tengas internet.',
+                          ),
                         );
                       }
                       final players = data.players;

@@ -7,7 +7,7 @@ class _Menu extends StatelessWidget {
   final VoidCallback onSolo;
 
   Future<void> _desafiar(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    RutaServidor<void>(
       builder: (_) => const ElegirAmigoScreen(juego: JuegoDesafio.girar),
     ),
   );
@@ -26,14 +26,18 @@ class _Menu extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const SceneText(
-            'Gira la rueda, responde y gana las 5 categorías.\n¡Tienes 3 corazones!',
+          SceneText(
+            Interfaz.t(
+              'roulette.ruleta.gira_la_rueda_responde_y_gan',
+              'Gira la rueda, responde y gana las 5 categorías.\n¡Tienes 3 corazones!',
+            ),
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
           const SizedBox(height: 24),
           AppButton(
-            label: 'Jugar solo',
+            id: 'roulette.ruleta.jugar_solo',
+            label: Interfaz.t('roulette.ruleta.jugar_solo_2', 'Jugar solo'),
             color: PlayfulColors.green,
             icon: const Icon(Icons.person_rounded),
             onPressed: onSolo,
@@ -42,7 +46,11 @@ class _Menu extends StatelessWidget {
           if (AppScope.of(context).ageGroup.readsText) ...[
             const SizedBox(height: 14),
             AppButton(
-              label: 'Desafiar a un amigo',
+              id: 'roulette.ruleta.desafiar_a_un_amigo',
+              label: Interfaz.t(
+                'roulette.ruleta.desafiar_a_un_amigo_2',
+                'Desafiar a un amigo',
+              ),
               color: PlayfulColors.blue,
               icon: const Icon(Icons.people_alt_rounded),
               onPressed: () => _desafiar(context),
@@ -140,6 +148,7 @@ class _Game extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           AppButton(
+            id: 'roulette.ruleta.boton',
             label: canSpin ? '¡GIRAR!' : 'Girando...',
             color: PlayfulColors.yellow,
             onPressed: canSpin ? onSpin : null,
@@ -203,13 +212,18 @@ class _Finished extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         AppButton(
-          label: 'Jugar otra vez',
+          id: 'roulette.ruleta.jugar_otra_vez',
+          label: Interfaz.t(
+            'roulette.ruleta.jugar_otra_vez_2',
+            'Jugar otra vez',
+          ),
           color: PlayfulColors.green,
           onPressed: onAgain,
         ),
         const SizedBox(height: 12),
         AppButton(
-          label: 'Volver',
+          id: 'roulette.ruleta.volver',
+          label: Interfaz.t('roulette.ruleta.volver_2', 'Volver'),
           compact: true,
           color: PlayfulColors.blue,
           onPressed: () => Navigator.of(context).maybePop(),

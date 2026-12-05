@@ -10,6 +10,8 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Escribir el código de 6 números que llegó por correo: para confirmar la
 /// cuenta nueva o para cambiar la contraseña ([recovery]).
@@ -100,7 +102,13 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     try {
       await widget.state.auth.updatePassword(_password.text);
       if (!mounted) return;
-      showGameToast(context, '¡Listo! Tu contraseña nueva ya funciona.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'auth.email_code_screen.listo_tu_contrasena_nueva_ya',
+          '¡Listo! Tu contraseña nueva ya funciona.',
+        ),
+      );
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {
       setState(() => _message = friendlyAuthError(e));
@@ -117,7 +125,13 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
         await widget.state.auth.resendSignupCode(widget.email);
       }
       if (!mounted) return;
-      showGameToast(context, 'Te mandamos un código nuevo.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'auth.email_code_screen.te_mandamos_un_codigo_nuevo',
+          'Te mandamos un código nuevo.',
+        ),
+      );
       setState(_startWait);
     } catch (e) {
       setState(() => _message = friendlyAuthError(e));
@@ -197,7 +211,10 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                         enableSuggestions: false,
                         autofillHints: const [AutofillHints.newPassword],
                         decoration: InputDecoration(
-                          labelText: 'Contraseña nueva',
+                          labelText: Interfaz.t(
+                            'auth.email_code_screen.contrasena_nueva',
+                            'Contraseña nueva',
+                          ),
                           helperText: 'Al menos 8 caracteres',
                           filled: true,
                           fillColor: AppColors.surface,
@@ -211,21 +228,25 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               ),
               const SizedBox(height: 20),
               AppButton(
+                id: 'auth.email_code_screen.boton',
                 label: _verified ? 'Guardar contraseña' : 'Confirmar',
                 color: PlayfulColors.green,
                 busy: _busy,
                 onPressed: _verified ? _savePassword : _verify,
               ),
               if (!_verified)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: TextoFondo.fuerte(context),
-                  ),
-                  onPressed: _wait > 0 || _busy ? null : _resend,
-                  child: Text(
-                    _wait > 0
-                        ? 'Reenviar código en $_wait s'
-                        : 'Reenviar código',
+                BotonServidor(
+                  id: 'auth.email_code_screen.boton_2',
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: TextoFondo.fuerte(context),
+                    ),
+                    onPressed: _wait > 0 || _busy ? null : _resend,
+                    child: Text(
+                      _wait > 0
+                          ? 'Reenviar código en $_wait s'
+                          : 'Reenviar código',
+                    ),
                   ),
                 ),
               if (_message != null) ...[
@@ -247,17 +268,28 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: TextoFondo.suave(context)),
                 ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: TextoFondo.fuerte(context),
+                BotonServidor(
+                  id: 'auth.email_code_screen.ya_confirme_iniciar_sesion',
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: TextoFondo.fuerte(context),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      Interfaz.t(
+                        'auth.email_code_screen.ya_confirme_iniciar_sesion_2',
+                        'Ya confirmé: iniciar sesión',
+                      ),
+                    ),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Ya confirmé: iniciar sesión'),
                 ),
               ],
               const SizedBox(height: 12),
               Text(
-                '¿No llegó? Revisa la carpeta de spam o promociones.',
+                Interfaz.t(
+                  'auth.email_code_screen.no_llego_revisa_la_carpeta_d',
+                  '¿No llegó? Revisa la carpeta de spam o promociones.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: TextoFondo.suave(context)),
               ),

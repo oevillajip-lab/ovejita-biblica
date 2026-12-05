@@ -12,6 +12,7 @@ import '../../../core/ui/game_dialog.dart';
 import '../../../core/ui/nav_buttons.dart';
 import '../../bible/bible_repository.dart';
 import '../../desafio/insignia.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// El pastor arma la competencia: capítulos, días, tamaño del equipo y a qué
 /// rebaños invita (el servidor valida todo).
@@ -89,16 +90,28 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
     if (r['ok'] == true) {
       await showGameDialog(
         context,
-        title: '¡Invitaciones enviadas!',
-        message: 'Los pastores tienen unas horas para aceptar. Después empieza la lectura.',
-        confirmLabel: '¡Vamos!',
+        title: Interfaz.t(
+          'competencia.crear_competencia_screen.invitaciones_enviadas',
+          '¡Invitaciones enviadas!',
+        ),
+        message: Interfaz.t(
+          'competencia.crear_competencia_screen.los_pastores_tienen_unas_hor',
+          'Los pastores tienen unas horas para aceptar. Después empieza la lectura.',
+        ),
+        confirmLabel: Interfaz.t(
+          'competencia.crear_competencia_screen.vamos',
+          '¡Vamos!',
+        ),
       );
       if (mounted) Navigator.of(context).pop();
       return;
     }
     await showGameDialog(
       context,
-      title: 'No se pudo crear',
+      title: Interfaz.t(
+        'competencia.crear_competencia_screen.no_se_pudo_crear',
+        'No se pudo crear',
+      ),
       message: MensajesServidor.de(
         r['reason'] as String?,
         'Revisa tu conexión e intenta de nuevo.',
@@ -120,7 +133,12 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Competencia de rebaños'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'competencia.crear_competencia_screen.competencia_de_rebanos',
+                    'Competencia de rebaños',
+                  ),
+                ),
                 Expanded(
                   child: libro == null
                       ? const Center(child: CircularProgressIndicator())
@@ -132,7 +150,13 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                           child: ListView(
                             padding: const EdgeInsets.all(16),
                             children: [
-                              Text('Qué leen', style: e.nombre),
+                              Text(
+                                Interfaz.t(
+                                  'competencia.crear_competencia_screen.que_leen',
+                                  'Qué leen',
+                                ),
+                                style: e.nombre,
+                              ),
                               DropdownButton<BibleBook>(
                                 value: libro,
                                 isExpanded: true,
@@ -151,7 +175,12 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                               ),
                               Row(
                                 children: [
-                                  const Text('Capítulos '),
+                                  Text(
+                                    Interfaz.t(
+                                      'competencia.crear_competencia_screen.capitulos',
+                                      'Capítulos ',
+                                    ),
+                                  ),
                                   DropdownButton<int>(
                                     value: _desde,
                                     items: [
@@ -166,7 +195,12 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                                       if (_hasta < _desde) _hasta = _desde;
                                     }),
                                   ),
-                                  const Text(' al '),
+                                  Text(
+                                    Interfaz.t(
+                                      'competencia.crear_competencia_screen.al',
+                                      ' al ',
+                                    ),
+                                  ),
                                   DropdownButton<int>(
                                     value: _hasta,
                                     items: [
@@ -184,7 +218,13 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              Text('Días', style: e.nombre),
+                              Text(
+                                Interfaz.t(
+                                  'competencia.crear_competencia_screen.dias',
+                                  'Días',
+                                ),
+                                style: e.nombre,
+                              ),
                               Wrap(
                                 spacing: 8,
                                 children: [
@@ -202,9 +242,18 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              Text('Jugadores por equipo', style: e.nombre),
                               Text(
-                                'Entran los que más semillas tienen este mes en cada rebaño.',
+                                Interfaz.t(
+                                  'competencia.crear_competencia_screen.jugadores_por_equipo',
+                                  'Jugadores por equipo',
+                                ),
+                                style: e.nombre,
+                              ),
+                              Text(
+                                Interfaz.t(
+                                  'competencia.crear_competencia_screen.entran_los_que_mas_semillas',
+                                  'Entran los que más semillas tienen este mes en cada rebaño.',
+                                ),
                                 style: e.suave,
                               ),
                               Wrap(
@@ -253,7 +302,11 @@ class _CrearCompetenciaScreenState extends State<CrearCompetenciaScreen> {
                                 ),
                               const SizedBox(height: 16),
                               AppButton(
-                                label: 'Enviar invitaciones',
+                                id: 'competencia.crear_competencia_screen.enviar_invitaciones',
+                                label: Interfaz.t(
+                                  'competencia.crear_competencia_screen.enviar_invitaciones_2',
+                                  'Enviar invitaciones',
+                                ),
                                 color: PlayfulColors.purple,
                                 busy: _creando,
                                 onPressed:

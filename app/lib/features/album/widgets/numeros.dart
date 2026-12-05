@@ -158,18 +158,21 @@ class _VisorFichasState extends State<_VisorFichas> {
                 )
               : BorderSide.none,
         ),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(
-              icon,
-              size: size * 0.6,
-              color: activo
-                  ? e.sobreAcento(widget.tab)
-                  : const Color(0xFFBDB8AD),
+        child: BotonServidor(
+          id: 'album.numeros.toque_toque',
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                icon,
+                size: size * 0.6,
+                color: activo
+                    ? e.sobreAcento(widget.tab)
+                    : const Color(0xFFBDB8AD),
+              ),
             ),
           ),
         ),

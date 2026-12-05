@@ -23,6 +23,9 @@ import '../../core/ui/diseno.dart';
 import 'elegir_version.dart';
 import 'estudio/estilo_biblia.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -65,9 +68,9 @@ class _BibleScreenState extends State<BibleScreen> {
     });
   }
 
-  void _abrirEstudio() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => EstudioScreen(repository: _repo)),
-  );
+  void _abrirEstudio() => Navigator.of(
+    context,
+  ).push(RutaServidor<void>(builder: (_) => EstudioScreen(repository: _repo)));
 
   @override
   void dispose() {
@@ -77,7 +80,7 @@ class _BibleScreenState extends State<BibleScreen> {
 
   void _openChapter(BibleBook book, int chapter) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) =>
             BibleReaderScreen(repository: _repo, book: book, chapter: chapter),
       ),
@@ -133,31 +136,34 @@ class _BibleScreenState extends State<BibleScreen> {
                                 : AppColors.goldSoft,
                           ),
                         ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => Navigator.pop(context, c),
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Text(
-                                  '$c',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                        child: BotonServidor(
+                          id: 'bible.bible_screen.toque_toque',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => Navigator.pop(context, c),
+                            child: Stack(
+                              children: [
+                                Center(
+                                  child: Text(
+                                    '$c',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (leidos.contains('${book.id}:$c'))
-                                const Positioned(
-                                  right: 2,
-                                  top: 2,
-                                  child: Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 13,
-                                    color: AppColors.success,
+                                if (leidos.contains('${book.id}:$c'))
+                                  const Positioned(
+                                    right: 2,
+                                    top: 2,
+                                    child: Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 13,
+                                      color: AppColors.success,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -197,7 +203,10 @@ class _BibleScreenState extends State<BibleScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Biblia', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t('bible.bible_screen.biblia', 'Biblia'),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<BibleBook>>(
                     future: _books,
@@ -233,6 +242,7 @@ class _BibleScreenState extends State<BibleScreen> {
                             children: [
                               if (lastLabel != null) ...[
                                 AppButton(
+                                  id: 'bible.bible_screen.boton',
                                   label: 'Seguir leyendo: $lastLabel',
                                   color: PlayfulColors.green,
                                   compact: true,
@@ -259,6 +269,7 @@ class _BibleScreenState extends State<BibleScreen> {
                                   final n =
                                       EstudioBiblia.instancia.marcas.length;
                                   return AppButton(
+                                    id: 'bible.bible_screen.boton_2',
                                     label: n == 0
                                         ? 'Mi estudio'
                                         : 'Mi estudio · ${numeroCorto(n)}',
@@ -275,12 +286,16 @@ class _BibleScreenState extends State<BibleScreen> {
                               ),
                               const SizedBox(height: 10),
                               AppButton(
-                                label: 'Buscar en la Biblia',
+                                id: 'bible.bible_screen.buscar_en_la_biblia',
+                                label: Interfaz.t(
+                                  'bible.bible_screen.buscar_en_la_biblia_2',
+                                  'Buscar en la Biblia',
+                                ),
                                 color: PlayfulColors.blue,
                                 compact: true,
                                 icon: const Icon(Icons.search_rounded),
                                 onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
+                                  RutaServidor<void>(
                                     builder: (_) =>
                                         BuscadorScreen(repository: _repo),
                                   ),
@@ -288,12 +303,16 @@ class _BibleScreenState extends State<BibleScreen> {
                               ),
                               const SizedBox(height: 10),
                               AppButton(
-                                label: 'Planes de lectura',
+                                id: 'bible.bible_screen.planes_de_lectura',
+                                label: Interfaz.t(
+                                  'bible.bible_screen.planes_de_lectura_2',
+                                  'Planes de lectura',
+                                ),
                                 color: PlayfulColors.orange,
                                 compact: true,
                                 icon: const Icon(Icons.event_note_outlined),
                                 onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
+                                  RutaServidor<void>(
                                     builder: (_) =>
                                         PlanesScreen(repository: _repo),
                                   ),
@@ -326,42 +345,49 @@ class _BibleScreenState extends State<BibleScreen> {
                                           width: playful ? 2.5 : 1,
                                         ),
                                       ),
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(16),
-                                        onTap: () => _pickChapter(b),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
+                                      child: BotonServidor(
+                                        id: 'bible.bible_screen.toque_toque_2',
+                                        child: InkWell(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  b.name,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w700,
-                                                    color:
-                                                        AppColors.textPrimary,
+                                          onTap: () => _pickChapter(b),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    b.name,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color:
+                                                          AppColors.textPrimary,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                              Text(
-                                                '${_leidosDe(b, leidos)}/${b.chapters}',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color:
-                                                      _leidosDe(b, leidos) ==
-                                                          b.chapters
-                                                      ? AppColors.success
-                                                      : AppColors.textSecondary,
+                                                Text(
+                                                  '${_leidosDe(b, leidos)}/${b.chapters}',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        _leidosDe(b, leidos) ==
+                                                            b.chapters
+                                                        ? AppColors.success
+                                                        : AppColors
+                                                              .textSecondary,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -411,23 +437,26 @@ class _TestamentSwitch extends StatelessWidget {
     Widget tab(String label, bool value) {
       final selected = newTestament == value;
       return Expanded(
-        child: GestureDetector(
-          onTap: () => onChanged(value),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected
-                  ? (playful ? PlayfulColors.blue : AppColors.gold)
-                  : Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                // Contraste: blanco sobre color, oscuro sobre blanco.
-                color: selected ? Colors.white : AppColors.textPrimary,
+        child: BotonServidor(
+          id: 'bible.bible_screen.toque_toque_3',
+          child: GestureDetector(
+            onTap: () => onChanged(value),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected
+                    ? (playful ? PlayfulColors.blue : AppColors.gold)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  // Contraste: blanco sobre color, oscuro sobre blanco.
+                  color: selected ? Colors.white : AppColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -471,29 +500,35 @@ class _BotonVersion extends StatelessWidget {
         borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
         side: BorderSide(color: e.borde, width: e.anchoBorde),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextoUnaLinea(
-                  'Versión: ${version.name} (${version.abbreviation})',
-                  estilo: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: e.texto,
+      child: BotonServidor(
+        id: 'bible.bible_screen.toque_cambiar',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextoUnaLinea(
+                    'Versión: ${version.name} (${version.abbreviation})',
+                    estilo: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Cambiar',
-                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Text(
+                  Interfaz.t('bible.bible_screen.cambiar', 'Cambiar'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: e.acento,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

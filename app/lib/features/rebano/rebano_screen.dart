@@ -34,6 +34,9 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/diseno.dart';
 import '../../core/ui/globo_aviso.dart';
 import '../../core/ui/disposicion/fila_botones.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';
@@ -84,6 +87,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
 
   /// Pestaña de abajo: miembros (true) o retos (false).
   bool _verMiembros = false;
+
+  /// Al entrar, si hay pedidos para entrar al rebaño, se muestran primero.
+  bool _abrirPedidos = true;
 
   /// Con quién hay un desafío abierto o recién jugado (botón apagado).
   Map<String, EstadoDesafio> _desafiosCon = const {};
@@ -138,7 +144,12 @@ class _RebanoScreenState extends State<RebanoScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Mi rebaño'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'rebano.rebano_screen.mi_rebano',
+                    'Mi rebaño',
+                  ),
+                ),
                 Expanded(
                   child: AbsorbPointer(
                     absorbing: _ocupado,
@@ -152,10 +163,11 @@ class _RebanoScreenState extends State<RebanoScreen> {
                         }
                         final d = snap.data;
                         if (snap.hasError || d == null) {
-                          return const SinCopiaAviso(
-                            texto:
-                                'Tu rebaño se descarga la primera vez que entras '
-                                'con conexión.',
+                          return SinCopiaAviso(
+                            texto: Interfaz.t(
+                              'rebano.rebano_screen.tu_rebano_se_descarga_la_pri',
+                              'Tu rebaño se descarga la primera vez que entras con conexión.',
+                            ),
                           );
                         }
                         final (datos, guardada) = d;
@@ -167,12 +179,13 @@ class _RebanoScreenState extends State<RebanoScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (guardada)
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.only(bottom: 8),
                                     child: CopiaGuardadaAviso(
-                                      texto:
-                                          'Sin conexión: ves la última copia '
-                                          'de tu rebaño.',
+                                      texto: Interfaz.t(
+                                        'rebano.rebano_screen.sin_conexion_ves_la_ultima_c',
+                                        'Sin conexión: ves la última copia de tu rebaño.',
+                                      ),
                                     ),
                                   ),
                                 Expanded(
@@ -188,12 +201,13 @@ class _RebanoScreenState extends State<RebanoScreen> {
                             padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                             children: [
                               if (guardada)
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(bottom: 8),
                                   child: CopiaGuardadaAviso(
-                                    texto:
-                                        'Sin conexión: ves la última copia de tu '
-                                        'rebaño.',
+                                    texto: Interfaz.t(
+                                      'rebano.rebano_screen.sin_conexion_ves_la_ultima_c_2',
+                                      'Sin conexión: ves la última copia de tu rebaño.',
+                                    ),
                                   ),
                                 ),
                               ..._sinRebano(datos, guardada),

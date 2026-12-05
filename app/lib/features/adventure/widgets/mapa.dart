@@ -134,60 +134,63 @@ class _LugarBiblico extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: abierto ? lugar.nombre : '${lugar.nombre} (bloqueado)',
-    child: GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: abierto ? PlayfulColors.red : const Color(0xFFB8B2A6),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-          ),
-          const SizedBox(width: 3),
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    child: BotonServidor(
+      id: 'adventure.mapa.toque_toque',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 12,
+              height: 12,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: abierto ? 0.9 : 0.7),
-                borderRadius: BorderRadius.circular(8),
+                shape: BoxShape.circle,
+                color: abierto ? PlayfulColors.red : const Color(0xFFB8B2A6),
+                border: Border.all(color: Colors.white, width: 2),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (!abierto) ...[
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 10,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 2),
-                  ],
-                  Flexible(
-                    child: Text(
-                      lugar.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: abierto
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: abierto ? 0.9 : 0.7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!abierto) ...[
+                      Icon(
+                        Icons.lock_rounded,
+                        size: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                    Flexible(
+                      child: Text(
+                        lugar.nombre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: abierto
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -341,7 +344,10 @@ class _ZonePin extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: 'Zona $number: $label',
-                    child: GestureDetector(onTap: onTap, child: pin),
+                    child: BotonServidor(
+                      id: 'adventure.mapa.toque_toque_2',
+                      child: GestureDetector(onTap: onTap, child: pin),
+                    ),
                   ),
                 )
               else if (avatarAbajo)
@@ -353,20 +359,23 @@ class _ZonePin extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: 'Zona $number: $label (estás aquí)',
-                    child: GestureDetector(
-                      onTap: onTap,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.flip(
-                            flipY: true,
-                            child: CustomPaint(
-                              size: const Size(18, 12),
-                              painter: _PointerPainter(),
+                    child: BotonServidor(
+                      id: 'adventure.mapa.toque_toque_3',
+                      child: GestureDetector(
+                        onTap: onTap,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Transform.flip(
+                              flipY: true,
+                              child: CustomPaint(
+                                size: const Size(18, 12),
+                                painter: _PointerPainter(),
+                              ),
                             ),
-                          ),
-                          avatar!,
-                        ],
+                            avatar!,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -378,17 +387,20 @@ class _ZonePin extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: 'Zona $number: $label (estás aquí)',
-                    child: GestureDetector(
-                      onTap: onTap,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          avatar!,
-                          CustomPaint(
-                            size: const Size(18, 12),
-                            painter: _PointerPainter(),
-                          ),
-                        ],
+                    child: BotonServidor(
+                      id: 'adventure.mapa.toque_toque_4',
+                      child: GestureDetector(
+                        onTap: onTap,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            avatar!,
+                            CustomPaint(
+                              size: const Size(18, 12),
+                              painter: _PointerPainter(),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -428,7 +440,10 @@ class _ZonePin extends StatelessWidget {
                         : avatar == null && side == 'right'
                         ? Alignment.centerLeft
                         : Alignment.center,
-                    child: GestureDetector(onTap: onTap, child: tag),
+                    child: BotonServidor(
+                      id: 'adventure.mapa.toque_toque_5',
+                      child: GestureDetector(onTap: onTap, child: tag),
+                    ),
                   ),
                 ),
             ],

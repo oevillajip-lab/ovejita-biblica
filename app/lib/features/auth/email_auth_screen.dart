@@ -11,6 +11,9 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 enum EmailAuthMode { signUp, signIn }
 
@@ -61,14 +64,23 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           // existe (por ejemplo, la de Google) en lugar de crear otra.
           final join = await showGameDialog(
             context,
-            title: 'Ese correo ya tiene cuenta',
+            title: Interfaz.t(
+              'auth.email_auth_screen.ese_correo_ya_tiene_cuenta',
+              'Ese correo ya tiene cuenta',
+            ),
             message:
                 'Ya hay una cuenta con ${_email.text.trim()} (quizás entraste '
                 'con Google). ¿Quieres unirla y crearle una contraseña? Es la '
                 'misma cuenta, con tu misma ovejita y tu avance, y podrás '
                 'entrar con Google o con correo y contraseña.',
-            confirmLabel: 'Unir y crear contraseña',
-            cancelLabel: 'Ahora no',
+            confirmLabel: Interfaz.t(
+              'auth.email_auth_screen.unir_y_crear_contrasena',
+              'Unir y crear contraseña',
+            ),
+            cancelLabel: Interfaz.t(
+              'auth.email_auth_screen.ahora_no',
+              'Ahora no',
+            ),
           );
           if (join == true) await _forgotPassword();
           return;
@@ -76,7 +88,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
         if (result == SignUpResult.confirmationEmailSent) {
           if (!mounted) return;
           await Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            RutaServidor<void>(
               builder: (_) => EmailCodeScreen(
                 state: widget.state,
                 email: _email.text.trim(),
@@ -112,7 +124,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
       await widget.state.auth.sendPasswordReset(email);
       if (!mounted) return;
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => EmailCodeScreen(
             state: widget.state,
             email: email,
@@ -165,14 +177,17 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                   ],
                   decoration: _decoration('Contraseña').copyWith(
                     helperText: _isSignUp ? 'Al menos 8 caracteres' : null,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                    suffixIcon: BotonServidor(
+                      id: 'auth.email_auth_screen.visibility_outlined',
+                      child: IconButton(
+                        icon: Icon(
+                          _hidePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _hidePassword = !_hidePassword),
                       ),
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
                     ),
                   ),
                   validator: (v) => (v == null || v.length < 8)
@@ -181,18 +196,27 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                 ),
                 const SizedBox(height: 24),
                 AppButton(
+                  id: 'auth.email_auth_screen.boton',
                   label: _isSignUp ? 'Crear cuenta' : 'Entrar',
                   color: PlayfulColors.green,
                   busy: _busy,
                   onPressed: _submit,
                 ),
                 if (!_isSignUp)
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: TextoFondo.fuerte(context),
+                  BotonServidor(
+                    id: 'auth.email_auth_screen.olvide_mi_contrasena',
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: TextoFondo.fuerte(context),
+                      ),
+                      onPressed: _busy ? null : _forgotPassword,
+                      child: Text(
+                        Interfaz.t(
+                          'auth.email_auth_screen.olvide_mi_contrasena_2',
+                          'Olvidé mi contraseña',
+                        ),
+                      ),
                     ),
-                    onPressed: _busy ? null : _forgotPassword,
-                    child: const Text('Olvidé mi contraseña'),
                   ),
                 if (_message != null) ...[
                   const SizedBox(height: 16),

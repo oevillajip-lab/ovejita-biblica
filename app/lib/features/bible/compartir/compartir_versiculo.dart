@@ -16,6 +16,7 @@ import '../../../core/ui/app_button.dart';
 import '../../../core/ui/aviso_conexion.dart';
 import '../../../core/ui/game_dialog.dart';
 import 'fondo_compartir.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Comparte un versículo como imagen (con el logo de Ovi repetido apenas
 /// visible de fondo, armado desde el servidor: fondo_compartir.dart) y el mensaje con el enlace del juego. El servidor decide
@@ -44,7 +45,10 @@ Future<void> compartirVersiculo(
   if (libre != null) {
     await showGameDialog(
       context,
-      title: 'Ya compartiste hace poco',
+      title: Interfaz.t(
+        'bible.compartir_versiculo.ya_compartiste_hace_poco',
+        'Ya compartiste hace poco',
+      ),
       message: 'Podrás compartir otro versículo ${_falta(libre)}.',
     );
     return;
@@ -125,7 +129,10 @@ class _VistaState extends State<_Vista> {
         setState(() => _enviando = false);
         await showGameDialog(
           context,
-          title: 'No se pudo compartir',
+          title: Interfaz.t(
+            'bible.compartir_versiculo.no_se_pudo_compartir',
+            'No se pudo compartir',
+          ),
           message: MensajesServidor.de(
             r['reason'] as String?,
             'Intenta de nuevo más tarde.',
@@ -160,14 +167,30 @@ class _VistaState extends State<_Vista> {
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Cuadrado')),
-                ButtonSegment(value: true, label: Text('Historia')),
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: Text(
+                    Interfaz.t(
+                      'bible.compartir_versiculo.cuadrado',
+                      'Cuadrado',
+                    ),
+                  ),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text(
+                    Interfaz.t(
+                      'bible.compartir_versiculo.historia',
+                      'Historia',
+                    ),
+                  ),
+                ),
               ],
               selected: {_historia},
               onSelectionChanged: (s) => setState(() => _historia = s.first),
@@ -194,7 +217,11 @@ class _VistaState extends State<_Vista> {
             ),
             const SizedBox(height: 12),
             AppButton(
-              label: 'Compartir',
+              id: 'bible.compartir_versiculo.compartir',
+              label: Interfaz.t(
+                'bible.compartir_versiculo.compartir_2',
+                'Compartir',
+              ),
               color: PlayfulColors.green,
               busy: _enviando || _fondo == null,
               icon: const Icon(Icons.share_rounded),

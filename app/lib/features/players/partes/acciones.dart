@@ -4,9 +4,7 @@ part of '../players_screen.dart';
 extension _JugadoresAcciones on _PlayersScreenState {
   Future<void> _verMensajes() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const MensajesScreen(rebano: false),
-      ),
+      RutaServidor<void>(builder: (_) => const MensajesScreen(rebano: false)),
     );
     if (mounted) await _contarMensajes();
   }
@@ -193,7 +191,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
     if (i < 0) return;
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => PerfilJugadorScreen(jugadores: ids, inicial: i),
         ),
       ),

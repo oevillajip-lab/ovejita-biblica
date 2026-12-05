@@ -12,6 +12,7 @@ import '../../core/sound/sonidos.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
 import '../comun/side_sheep.dart';
+import '../../core/interfaz/interfaz.dart';
 
 part 'partes/movimiento.dart';
 part 'partes/partida.dart';
@@ -261,7 +262,10 @@ class _RebanoGameState extends State<RebanoGame>
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: 'La oveja perdida',
+        title: Interfaz.t(
+          'rebano.rebano_game.la_oveja_perdida',
+          'La oveja perdida',
+        ),
         reference: 'Lucas 15:4-6',
         story:
             'Jesús contó que un buen pastor deja todo para buscar a cada oveja '

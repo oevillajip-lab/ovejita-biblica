@@ -11,6 +11,7 @@ import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/content/personajes.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Arma la figura: un rompecabezas en movimiento. Las piezas pasan por una
 /// cinta y hay que tocar justo cuando la correcta queda sobre el molde.
@@ -410,7 +411,10 @@ class _FiguraGameState extends State<FiguraGame>
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: 'Arma la figura',
+        title: Interfaz.t(
+          'figura.figura_game.arma_la_figura',
+          'Arma la figura',
+        ),
         reference: 'Salmo 139:13-14',
         story:
             'Dios nos formó a cada uno con amor, parte por parte: '
@@ -509,8 +513,8 @@ class _FiguraGameState extends State<FiguraGame>
                     ),
                   ],
                 ),
-                child: const Text(
-                  '¡AHÍ!',
+                child: Text(
+                  Interfaz.t('figura.figura_game.ahi', '¡AHÍ!'),
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w900,

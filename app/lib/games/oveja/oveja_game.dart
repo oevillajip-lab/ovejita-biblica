@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// La oveja perdida (tipo viborita): el pastor guía al rebaño y junta las
 /// ovejitas perdidas (Lucas 15). Cada oveja se suma a la fila. No hay que
@@ -205,14 +206,17 @@ class _OvejaGameState extends State<OvejaGame> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilledButton(
-                      onPressed: () => _turn(d),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF7CB342),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: BotonServidor(
+                      id: 'oveja.oveja_game.boton',
+                      child: FilledButton(
+                        onPressed: () => _turn(d),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF7CB342),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: Icon(icon, size: 30),
                       ),
-                      child: Icon(icon, size: 30),
                     ),
                   ),
                 ),

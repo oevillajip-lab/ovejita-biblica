@@ -24,6 +24,8 @@ import 'desafio_repository.dart';
 import 'resultado_screen.dart';
 import 'turno_screen.dart';
 import '../../core/errores/errores.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Pantalla del turno según el juego: preguntas o minijuego.
 Widget pantallaDeTurno({
@@ -183,10 +185,19 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
   Future<void> _quiereSalir() async {
     final salir = await showGameDialog(
       context,
-      title: '¿Abandonar el desafío?',
+      title: Interfaz.t(
+        'desafio.mini_turno_screen.abandonar_el_desafio',
+        '¿Abandonar el desafío?',
+      ),
       message: 'Si sales ahora pierdes la partida y gana ${widget.otroNombre}.',
-      confirmLabel: 'Salir y perder',
-      cancelLabel: 'Seguir jugando',
+      confirmLabel: Interfaz.t(
+        'desafio.mini_turno_screen.salir_y_perder',
+        'Salir y perder',
+      ),
+      cancelLabel: Interfaz.t(
+        'desafio.mini_turno_screen.seguir_jugando',
+        'Seguir jugando',
+      ),
       confirmColor: PlayfulColors.red,
     );
     if (salir && mounted) await _abandonar();
@@ -196,7 +207,7 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     _cerrado = true;
     unawaited(
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => ResultadoScreen(desafio: d)),
+        RutaServidor<void>(builder: (_) => ResultadoScreen(desafio: d)),
       ),
     );
   }
@@ -327,14 +338,18 @@ class _Antes extends StatelessWidget {
         const SizedBox(height: 8),
         SceneText(juego.reglas, fontSize: 17, fontWeight: FontWeight.w600),
         const SizedBox(height: 8),
-        const SceneText(
-          'Se juega una sola vez. Si sales en medio de la partida, pierdes.',
+        SceneText(
+          Interfaz.t(
+            'desafio.mini_turno_screen.se_juega_una_sola_vez_si_sal',
+            'Se juega una sola vez. Si sales en medio de la partida, pierdes.',
+          ),
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
         const SizedBox(height: 20),
         AppButton(
-          label: '¡A jugar!',
+          id: 'desafio.mini_turno_screen.a_jugar',
+          label: Interfaz.t('desafio.mini_turno_screen.a_jugar_2', '¡A jugar!'),
           color: PlayfulColors.green,
           onPressed: onJugar,
         ),
@@ -358,13 +373,20 @@ class _SinEnviar extends StatelessWidget {
         children: [
           const SinConexionDibujo(size: 90),
           const SizedBox(height: 12),
-          const SceneText(
-            'Terminaste, pero no hay conexión para mandar tu marca.',
+          SceneText(
+            Interfaz.t(
+              'desafio.mini_turno_screen.terminaste_pero_no_hay_conex',
+              'Terminaste, pero no hay conexión para mandar tu marca.',
+            ),
             fontSize: 18,
           ),
           const SizedBox(height: 16),
           AppButton(
-            label: 'Mandar de nuevo',
+            id: 'desafio.mini_turno_screen.mandar_de_nuevo',
+            label: Interfaz.t(
+              'desafio.mini_turno_screen.mandar_de_nuevo_2',
+              'Mandar de nuevo',
+            ),
             color: PlayfulColors.blue,
             onPressed: onReintentar,
           ),

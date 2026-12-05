@@ -23,6 +23,9 @@ import 'descubiertos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 part 'widgets/figuritas.dart';
 part 'widgets/historias.dart';
@@ -156,7 +159,9 @@ class _AlbumScreenState extends State<AlbumScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Mi álbum'),
+                GameTopBar(
+                  title: Interfaz.t('album.album_screen.mi_album', 'Mi álbum'),
+                ),
                 Expanded(
                   child: FutureBuilder<_Datos>(
                     future: _data,

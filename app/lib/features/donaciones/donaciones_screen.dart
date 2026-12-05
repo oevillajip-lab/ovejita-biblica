@@ -12,6 +12,8 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Donaciones y pagos: todo viene del servidor
 /// (contenido/recursos/assets/donaciones/donaciones.json), así se cambian
@@ -114,13 +116,24 @@ class _DonacionesScreenState extends State<DonacionesScreen> {
       Errores.anotar(fallo, pila, 'donaciones.abrir');
     }
     if (!abrio && mounted) {
-      showGameToast(context, 'No se pudo abrir. Prueba de nuevo más tarde.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'donaciones.donaciones_screen.no_se_pudo_abrir_prueba_de_n',
+          'No se pudo abrir. Prueba de nuevo más tarde.',
+        ),
+      );
     }
   }
 
   Future<void> _copiar(String dato) async {
     await Clipboard.setData(ClipboardData(text: dato));
-    if (mounted) showGameToast(context, '¡Copiado!');
+    if (mounted) {
+      showGameToast(
+        context,
+        Interfaz.t('donaciones.donaciones_screen.copiado', '¡Copiado!'),
+      );
+    }
   }
 
   @override
@@ -237,10 +250,18 @@ class _DonacionesScreenState extends State<DonacionesScreen> {
         ],
         if (m.enlace case final enlace?) ...[
           const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: () => unawaited(_abrir(enlace)),
-            icon: const Icon(Icons.open_in_new_rounded),
-            label: const Text('Ir a pagar'),
+          BotonServidor(
+            id: 'donaciones.donaciones_screen.ir_a_pagar',
+            child: FilledButton.icon(
+              onPressed: () => unawaited(_abrir(enlace)),
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: Text(
+                Interfaz.t(
+                  'donaciones.donaciones_screen.ir_a_pagar_2',
+                  'Ir a pagar',
+                ),
+              ),
+            ),
           ),
         ],
       ],

@@ -16,6 +16,8 @@ import 'missions_repository.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.
@@ -69,7 +71,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
       final data = await _repo!.claim(m.id);
       if (!mounted) return;
       if (data == null) {
-        showGameToast(context, 'No se pudo cobrar. Intenta de nuevo.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'missions.missions_screen.no_se_pudo_cobrar_intenta_de',
+            'No se pudo cobrar. Intenta de nuevo.',
+          ),
+        );
       } else {
         final newLevel = AppScope.of(context).applyTotals(data);
         await _load();
@@ -78,7 +86,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'missions_screen.claim');
       if (mounted) {
-        showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'missions.missions_screen.no_hay_conexion_intenta_de_n',
+            'No hay conexión. Intenta de nuevo.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _claiming = null);
@@ -96,7 +110,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Misiones del día', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'missions.missions_screen.misiones_del_dia',
+                    'Misiones del día',
+                  ),
+                  showHome: false,
+                ),
                 Expanded(
                   child: _error
                       ? Center(
@@ -105,15 +125,19 @@ class _MissionsScreenState extends State<MissionsScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SinCopiaAviso(
-                                  texto:
-                                      'Las misiones se descargan la primera vez '
-                                      'que entras con conexión. Vuelve cuando '
-                                      'tengas internet.',
+                                SinCopiaAviso(
+                                  texto: Interfaz.t(
+                                    'missions.missions_screen.las_misiones_se_descargan_la',
+                                    'Las misiones se descargan la primera vez que entras con conexión. Vuelve cuando tengas internet.',
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 AppButton(
-                                  label: 'Reintentar',
+                                  id: 'missions.missions_screen.reintentar',
+                                  label: Interfaz.t(
+                                    'missions.missions_screen.reintentar_2',
+                                    'Reintentar',
+                                  ),
                                   color: PlayfulColors.green,
                                   onPressed: _load,
                                 ),
@@ -132,15 +156,21 @@ class _MissionsScreenState extends State<MissionsScreen> {
                                 const CopiaGuardadaAviso(),
                                 const SizedBox(height: 14),
                               ],
-                              const SceneText(
-                                'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
+                              SceneText(
+                                Interfaz.t(
+                                  'missions.missions_screen.cumple_las_misiones_y_gana_p',
+                                  'Cumple las misiones y gana premios.\nSe renuevan cada día a medianoche.',
+                                ),
                                 fontSize: 17,
                                 fontWeight: FontWeight.w600,
                               ),
                               const SizedBox(height: 16),
                               if (missions.isEmpty)
-                                const SceneText(
-                                  'Hoy no hay misiones. ¡Vuelve mañana!',
+                                SceneText(
+                                  Interfaz.t(
+                                    'missions.missions_screen.hoy_no_hay_misiones_vuelve_m',
+                                    'Hoy no hay misiones. ¡Vuelve mañana!',
+                                  ),
                                   fontSize: 18,
                                 ),
                               for (final m in missions) ...[
@@ -200,102 +230,118 @@ class _MissionCard extends StatelessWidget {
     final accent = m.claimed
         ? AppColors.textSecondary
         : (playful ? PlayfulColors.orange : AppColors.gold);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onIr,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          // Fondo claro y texto oscuro.
-          color: m.claimed ? const Color(0xFFF4F1EA) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-            width: playful ? 3 : 1,
+    return BotonServidor(
+      id: 'missions.missions_screen.toque_cobrada',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onIr,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            // Fondo claro y texto oscuro.
+            color: m.claimed ? const Color(0xFFF4F1EA) : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+              width: playful ? 3 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(_icon, color: accent, size: 28),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    m.title,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: m.claimed
-                          ? AppColors.textSecondary
-                          : AppColors.textPrimary,
-                      decoration: m.claimed ? TextDecoration.lineThrough : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(_icon, color: accent, size: 28),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      m.title,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: m.claimed
+                            ? AppColors.textSecondary
+                            : AppColors.textPrimary,
+                        decoration: m.claimed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  '${m.progress}/${m.goal}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: m.goal == 0 ? 0 : m.progress / m.goal,
-                minHeight: 10,
-                backgroundColor: AppColors.apagado,
-                color: m.done ? PlayfulColors.green : accent,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: RewardRow(
-                    steps: m.rewardSteps,
-                    espigas: m.rewardEspigas,
-                    talentos: m.rewardTalentos,
-                    lamps: m.rewardLamps,
-                  ),
-                ),
-                if (m.claimed)
                   Text(
-                    '¡Cobrada!',
+                    '${m.progress}/${m.goal}',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
-                  )
-                else if (m.done)
-                  SizedBox(
-                    width: 120,
-                    child: AppButton(
-                      label: 'Recibir',
-                      compact: true,
-                      color: PlayfulColors.green,
-                      busy: busy,
-                      onPressed: onClaim,
-                    ),
-                  )
-                else if (onIr != null)
-                  SizedBox(
-                    width: 120,
-                    child: AppButton(
-                      label: 'Ir',
-                      compact: true,
-                      color: accent,
-                      onPressed: onIr,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-              ],
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: m.goal == 0 ? 0 : m.progress / m.goal,
+                  minHeight: 10,
+                  backgroundColor: AppColors.apagado,
+                  color: m.done ? PlayfulColors.green : accent,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: RewardRow(
+                      steps: m.rewardSteps,
+                      espigas: m.rewardEspigas,
+                      talentos: m.rewardTalentos,
+                      lamps: m.rewardLamps,
+                    ),
+                  ),
+                  if (m.claimed)
+                    Text(
+                      Interfaz.t(
+                        'missions.missions_screen.cobrada',
+                        '¡Cobrada!',
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
+                      ),
+                    )
+                  else if (m.done)
+                    SizedBox(
+                      width: 120,
+                      child: AppButton(
+                        id: 'missions.missions_screen.recibir',
+                        label: Interfaz.t(
+                          'missions.missions_screen.recibir_2',
+                          'Recibir',
+                        ),
+                        compact: true,
+                        color: PlayfulColors.green,
+                        busy: busy,
+                        onPressed: onClaim,
+                      ),
+                    )
+                  else if (onIr != null)
+                    SizedBox(
+                      width: 120,
+                      child: AppButton(
+                        id: 'missions.missions_screen.ir',
+                        label: Interfaz.t(
+                          'missions.missions_screen.ir_2',
+                          'Ir',
+                        ),
+                        compact: true,
+                        color: accent,
+                        onPressed: onIr,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -166,7 +166,7 @@ class _LampCounterState extends State<_LampCounter> {
       picture: const LamparaIcon(size: 64),
       title: 'Lámparas: ${state.lamps} de ${state.lampsMax}',
       message:
-          'Cada partida usa una Lámpara. '
+          '${Interfaz.t('home.contadores.cada_partida_usa_una_lampara', 'Cada partida usa una Lámpara. ')}'
           '${wait == null ? 'Están todas encendidas.' : 'La próxima se enciende en ${(wait.inSeconds / 60).ceil()} min.'}\n\n'
           '${MensajesServidor.de('texto_lamparas_recarga', 'Se encienden solas con el tiempo.')} '
           'También puedes ganar más '
@@ -185,41 +185,44 @@ class _LampCounterState extends State<_LampCounter> {
     return Semantics(
       label: '$lamps Lámparas',
       button: true,
-      child: GestureDetector(
-        onTap: _explain,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(6, 3, 12, 3),
-          decoration: _cardDecoration(playful),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              LamparaIcon(size: 30, lit: lamps > 0),
-              const SizedBox(width: 4),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$lamps/${state.lampsMax}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      height: 1.1,
-                    ),
-                  ),
-                  if (wait != null)
+      child: BotonServidor(
+        id: 'home.contadores.toque_toque',
+        child: GestureDetector(
+          onTap: _explain,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(6, 3, 12, 3),
+            decoration: _cardDecoration(playful),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LamparaIcon(size: 30, lit: lamps > 0),
+                const SizedBox(width: 4),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      '${(wait.inSeconds / 60).ceil()} min',
+                      '$lamps/${state.lampsMax}',
                       style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
                         height: 1.1,
                       ),
                     ),
-                ],
-              ),
-            ],
+                    if (wait != null)
+                      Text(
+                        '${(wait.inSeconds / 60).ceil()} min',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          height: 1.1,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

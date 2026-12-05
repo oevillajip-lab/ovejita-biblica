@@ -57,19 +57,22 @@ class _StopMarker extends StatelessWidget {
       child: Semantics(
         button: true,
         label: 'Parada $number: ${stop.title}',
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: bg,
-              shape: BoxShape.circle,
-              border: Border.all(color: PlayfulColors.outline, width: 3.5),
-              boxShadow: const [
-                BoxShadow(color: Color(0x55000000), offset: Offset(0, 4)),
-              ],
+        child: BotonServidor(
+          id: 'adventure.paradas.toque_toque',
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: bg,
+                shape: BoxShape.circle,
+                border: Border.all(color: PlayfulColors.outline, width: 3.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x55000000), offset: Offset(0, 4)),
+                ],
+              ),
+              child: child,
             ),
-            child: child,
           ),
         ),
       ),
@@ -108,9 +111,12 @@ class _MarcaSecreta extends StatelessWidget {
     child: Semantics(
       button: true,
       label: 'Misión secreta: ${mision.titulo}',
-      child: GestureDetector(
-        onTap: onTap,
-        child: FittedBox(child: GloboAviso(GloboAviso.alerta, alto: size)),
+      child: BotonServidor(
+        id: 'adventure.paradas.toque_toque_2',
+        child: GestureDetector(
+          onTap: onTap,
+          child: FittedBox(child: GloboAviso(GloboAviso.alerta, alto: size)),
+        ),
       ),
     ),
   );

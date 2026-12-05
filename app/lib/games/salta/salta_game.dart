@@ -12,6 +12,7 @@ import '../../core/sound/sonidos.dart';
 import '../comun/side_sheep.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20). La ovejita rebota sola
 /// en las nubes y piedras; con el dedo la mueves a los costados. Las nubes
@@ -250,7 +251,7 @@ class _SaltaGameState extends State<SaltaGame>
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: 'Subir al monte',
+        title: Interfaz.t('salta.salta_game.subir_al_monte', 'Subir al monte'),
         reference: 'Éxodo 19:20',
         story:
             'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió '

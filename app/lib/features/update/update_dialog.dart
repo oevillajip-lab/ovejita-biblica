@@ -9,6 +9,8 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/update/update_service.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Muestra el cartel "Nueva versión". Si es obligatoria no se puede cerrar.
 Future<void> showUpdateDialog(BuildContext context, AppRelease release) {
@@ -125,7 +127,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 ),
                 DancingSheep(characterId: characterId, size: 120),
                 Text(
-                  'No cierres el juego mientras se descarga.',
+                  Interfaz.t(
+                    'update.update_dialog.no_cierres_el_juego_mientras',
+                    'No cierres el juego mientras se descarga.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -150,7 +155,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Novedades',
+                          Interfaz.t(
+                            'update.update_dialog.novedades',
+                            'Novedades',
+                          ),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
@@ -182,6 +190,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 ],
                 const SizedBox(height: 16),
                 AppButton(
+                  id: 'update.update_dialog.boton',
                   label: _error == null ? 'Actualizar' : 'Intentar de nuevo',
                   color: PlayfulColors.green,
                   icon: const Icon(Icons.download_rounded),
@@ -189,13 +198,19 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 ),
                 if (!r.required) ...[
                   const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      'Más tarde',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary,
+                  BotonServidor(
+                    id: 'update.update_dialog.mas_tarde',
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(
+                        Interfaz.t(
+                          'update.update_dialog.mas_tarde_2',
+                          'Más tarde',
+                        ),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
@@ -203,7 +218,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'Esta actualización es necesaria para seguir jugando.',
+                      Interfaz.t(
+                        'update.update_dialog.esta_actualizacion_es_necesa',
+                        'Esta actualización es necesaria para seguir jugando.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.textSecondary),
                     ),

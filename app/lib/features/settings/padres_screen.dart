@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/pin_field.dart';
 import '../desafio/insignia.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Para padres (con el PIN de adulto): qué hizo en la semana y límite de
 /// minutos de juego por día. Todo lo guarda y lo hace cumplir el servidor.
@@ -38,7 +39,10 @@ class _PadresScreenState extends State<PadresScreen> {
       if (tienePin) {
         _pin = await askParentalPin(
           context,
-          message: 'Esta parte es para los padres.',
+          message: Interfaz.t(
+            'settings.padres_screen.esta_parte_es_para_los_padre',
+            'Esta parte es para los padres.',
+          ),
         );
         if (_pin == null) {
           if (mounted) Navigator.of(context).pop();
@@ -65,8 +69,14 @@ class _PadresScreenState extends State<PadresScreen> {
     }
     await showGameDialog(
       context,
-      title: 'PIN incorrecto',
-      message: 'Vuelve a intentarlo.',
+      title: Interfaz.t(
+        'settings.padres_screen.pin_incorrecto',
+        'PIN incorrecto',
+      ),
+      message: Interfaz.t(
+        'settings.padres_screen.vuelve_a_intentarlo',
+        'Vuelve a intentarlo.',
+      ),
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -92,15 +102,32 @@ class _PadresScreenState extends State<PadresScreen> {
       clave: 'padres',
       flotante: true,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Para padres')),
+        appBar: AppBar(
+          title: Text(
+            Interfaz.t('settings.padres_screen.para_padres', 'Para padres'),
+          ),
+        ),
         body: _cargando
             ? const Center(child: CircularProgressIndicator())
             : d == null
-            ? const Center(child: Text('Necesitas conexión para ver esto.'))
+            ? Center(
+                child: Text(
+                  Interfaz.t(
+                    'settings.padres_screen.necesitas_conexion_para_ver',
+                    'Necesitas conexión para ver esto.',
+                  ),
+                ),
+              )
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text('Esta semana', style: e.nombre),
+                  Text(
+                    Interfaz.t(
+                      'settings.padres_screen.esta_semana',
+                      'Esta semana',
+                    ),
+                    style: e.nombre,
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 10,
@@ -121,7 +148,13 @@ class _PadresScreenState extends State<PadresScreen> {
                       style: e.suave,
                     ),
                   const SizedBox(height: 16),
-                  Text('Tiempo de juego por día', style: e.nombre),
+                  Text(
+                    Interfaz.t(
+                      'settings.padres_screen.tiempo_de_juego_por_dia',
+                      'Tiempo de juego por día',
+                    ),
+                    style: e.nombre,
+                  ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,

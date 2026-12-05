@@ -301,7 +301,10 @@ extension _ParadaJuegos on _StopGameScreenState {
           formats: const ['verdadero_falso'],
           count: 4,
           seconds: 12,
-          title: 'Verdadero o falso',
+          title: Interfaz.t(
+            'stop_games.juegos.verdadero_o_falso',
+            'Verdadero o falso',
+          ),
           onFinish: _testDone,
         );
       case _Kind.completar:
@@ -312,7 +315,10 @@ extension _ParadaJuegos on _StopGameScreenState {
           formats: const ['completar'],
           count: 3,
           seconds: 25,
-          title: 'Completa el versículo',
+          title: Interfaz.t(
+            'stop_games.juegos.completa_el_versiculo',
+            'Completa el versículo',
+          ),
           onFinish: _testDone,
         );
       case _Kind.ordenar:
@@ -340,7 +346,7 @@ extension _ParadaJuegos on _StopGameScreenState {
     final version = repo;
     if (libro == null || !mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => BibleReaderScreen(
           repository: version,
           book: libro,

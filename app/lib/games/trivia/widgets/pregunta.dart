@@ -120,6 +120,7 @@ class _QuestionView extends StatelessWidget {
           if (answered) ...[
             const SizedBox(height: 12),
             AppButton(
+              id: 'trivia.pregunta.boton',
               label: isLast ? 'Ver resultado' : 'Siguiente',
               color: PlayfulColors.green,
               onPressed: onNext,

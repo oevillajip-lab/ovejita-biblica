@@ -13,6 +13,7 @@ import '../comun/game_kit.dart';
 import '../../core/sound/sonidos.dart';
 import '../comun/side_sheep.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// El laberinto: el pueblo sale de Egipto (Éxodo 14). Tocas un lugar del
 /// laberinto y tu ovejita corre hasta ahí por los caminos. Desde el nivel 2
@@ -307,7 +308,10 @@ class _LaberintoGameState extends State<LaberintoGame>
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: 'La salida de Egipto',
+        title: Interfaz.t(
+          'laberinto.laberinto_game.la_salida_de_egipto',
+          'La salida de Egipto',
+        ),
         reference: 'Éxodo 13:17-22; 14',
         story:
             'Dios sacó a su pueblo de Egipto y lo guiaba de día con una nube y '

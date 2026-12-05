@@ -16,6 +16,7 @@ import 'salta/salta_game.dart';
 import 'viajera/viajera_game.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
+import '../core/interfaz/boton_servidor.dart';
 
 /// 0: 3 a 6 años · 1: 7 a 11 · 2: jóvenes · 3: adultos.
 int gameLevel(AgeGroup a) => switch (a) {
@@ -123,35 +124,38 @@ class _StoneShopState extends State<_StoneShop> {
             ),
           ),
           if (!maxed)
-            FilledButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() => _busy = true);
-                      final err = await app.buyUpgrade(widget.game, 'piedra');
-                      if (!mounted) return;
-                      setState(() => _busy = false);
-                      showGameToast(
-                        this.context,
-                        err ?? '¡Tu piedra es más fuerte!',
-                      );
-                    },
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFF9A825),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${prices[tier]}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF3E2723),
+            BotonServidor(
+              id: 'games.mas_juegos.boton',
+              child: FilledButton(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        final err = await app.buyUpgrade(widget.game, 'piedra');
+                        if (!mounted) return;
+                        setState(() => _busy = false);
+                        showGameToast(
+                          this.context,
+                          err ?? '¡Tu piedra es más fuerte!',
+                        );
+                      },
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFF9A825),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${prices[tier]}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF3E2723),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const TalentoIcon(size: 20),
-                ],
+                    const SizedBox(width: 4),
+                    const TalentoIcon(size: 20),
+                  ],
+                ),
               ),
             ),
         ],

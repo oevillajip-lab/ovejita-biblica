@@ -38,6 +38,7 @@ import '../../core/accessories/estantes.dart';
 import '../mascot/estante_ventana.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/content/story_catalog.dart';
+import '../../core/push/aviso_notificaciones.dart';
 import '../../core/push/push_service.dart';
 import '../adventure/adventure_map.dart';
 import '../players/players_screen.dart';
@@ -99,6 +100,9 @@ import '../../core/servidor/reloj.dart';
 import '../../core/servidor/desbloqueos.dart';
 import '../reloj/hora_incorrecta_screen.dart';
 import '../bible/compartir/versiculo_dia.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';
@@ -212,6 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
       unawaited(StoryCatalog.load());
       // Accesorios: lista del servidor (las imágenes se bajan al ganarlos).
       unawaited(AccessoryCatalog.load());
+      PushService.permitidas.addListener(_revisarPermiso);
       unawaited(
         PushService.start(
           onOpen: (data) {
@@ -229,7 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 action: '${data['type'] ?? ''}'.isEmpty
                     ? null
                     : SnackBarAction(
-                        label: 'Ver',
+                        label: Interfaz.t('home.home_screen.ver', 'Ver'),
                         onPressed: () => _abrirAviso(data),
                       ),
               ),
@@ -281,8 +286,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Si el teléfono no deja mostrar notificaciones, se avisa (de vez en
+  /// cuando) para que no se pierda desafíos ni amistades.
+  void _revisarPermiso() {
+    if (mounted) unawaited(AvisoNotificaciones.revisar(context));
+  }
+
   @override
   void dispose() {
+    PushService.permitidas.removeListener(_revisarPermiso);
     if (IrA.abrir == _irA) IrA.abrir = null;
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
     DisenoDatos.instancia.removeListener(_disenoCambio);

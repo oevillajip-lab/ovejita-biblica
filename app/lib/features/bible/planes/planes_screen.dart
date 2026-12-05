@@ -14,6 +14,8 @@ import '../../../core/ui/nav_buttons.dart';
 import '../../desafio/insignia.dart';
 import '../bible_repository.dart';
 import '../lectura_lampara_screen.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
 
 /// Planes de lectura (servidor: planes_lista): «Juan en 21 días»… Cada
 /// capítulo se lee con su reloj y, al terminar el plan, hay premio.
@@ -71,7 +73,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
     final siguiente = capitulos.where((c) => !leidos.contains(c)).firstOrNull;
     if (siguiente != null && mounted) {
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => LecturaLamparaScreen(ref: siguiente),
         ),
       );
@@ -85,7 +87,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
           title: '¡Terminaste ${plan['nombre']}!',
           message:
               'Ganaste ${r['premio']} ${app.config.economy.coins}. ¡Qué bien!',
-          confirmLabel: '¡Gracias!',
+          confirmLabel: Interfaz.t('planes.planes_screen.gracias', '¡Gracias!'),
         );
       }
     } catch (fallo, pila) {
@@ -105,7 +107,13 @@ class _PlanesScreenState extends State<PlanesScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Planes de lectura', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'planes.planes_screen.planes_de_lectura',
+                    'Planes de lectura',
+                  ),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<Map<String, dynamic>>?>(
                     future: _planes,
@@ -117,7 +125,10 @@ class _PlanesScreenState extends State<PlanesScreen> {
                       if (planes == null) {
                         return Center(
                           child: Text(
-                            'Necesitas conexión para ver los planes.',
+                            Interfaz.t(
+                              'planes.planes_screen.necesitas_conexion_para_ver',
+                              'Necesitas conexión para ver los planes.',
+                            ),
                             style: TextStyle(color: TextoFondo.suave(context)),
                           ),
                         );
@@ -173,6 +184,7 @@ class _PlanesScreenState extends State<PlanesScreen> {
           Text('$leidos de ${caps.length} capítulos', style: e.suave),
           const SizedBox(height: 8),
           AppButton(
+            id: 'planes.planes_screen.boton',
             label: terminado
                 ? '¡Plan terminado!'
                 : p['empezado'] == null

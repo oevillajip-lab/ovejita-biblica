@@ -52,6 +52,7 @@ class _BotonRevanchaState extends State<BotonRevancha> {
   Widget build(BuildContext context) => SizedBox(
     width: widget.ancho,
     child: AppButton(
+      id: 'desafio.boton_revancha.boton',
       label: BotonRevancha.texto(widget.hasta, DateTime.now()),
       color: PlayfulColors.red,
       compact: true,

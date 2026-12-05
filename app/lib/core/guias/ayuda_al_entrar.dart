@@ -17,6 +17,8 @@ import 'guias.dart';
 import '../ui/boton_leer.dart';
 import '../../features/mascot/ovejas_corriendo.dart';
 import 'boton_ayuda.dart';
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// La primera vez que se entra a un lugar, muestra su ayuda (una sola
 /// ventanita). [clave] es el lugar en guias.json («armario», «juego:honda»…).
@@ -207,6 +209,7 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
   }) {
     if (ultimo && widget.regalo && _mensaje == null) {
       return AppButton(
+        id: 'guias.ayuda_al_entrar.boton',
         label: _cobrando ? 'Recibiendo…' : '¡Recibir regalo!',
         color: PlayfulColors.green,
         compact: n > 1,
@@ -215,6 +218,7 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
     }
     final accion = paso.accion;
     return AppButton(
+      id: 'guias.ayuda_al_entrar.boton_2',
       label:
           paso.boton ??
           (n == 1 ? '¡Entendido!' : (ultimo ? '¡Listo!' : 'Siguiente')),
@@ -307,7 +311,11 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
                   child: Visibility.maintain(
                     visible: _i > 0,
                     child: AppButton(
-                      label: 'Anterior',
+                      id: 'guias.ayuda_al_entrar.anterior',
+                      label: Interfaz.t(
+                        'guias.ayuda_al_entrar.anterior_2',
+                        'Anterior',
+                      ),
                       color: Colors.white,
                       compact: true,
                       onPressed: () => setState(() => _i--),
@@ -321,11 +329,17 @@ class _GuiaVentanaState extends State<_GuiaVentana> {
               ],
             ),
             if (!ultimo)
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  'Saltar',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: e.texto),
+              BotonServidor(
+                id: 'guias.ayuda_al_entrar.saltar',
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    Interfaz.t('guias.ayuda_al_entrar.saltar_2', 'Saltar'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: e.texto,
+                    ),
+                  ),
                 ),
               ),
           ] else

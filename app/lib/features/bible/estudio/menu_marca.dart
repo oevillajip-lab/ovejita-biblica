@@ -13,6 +13,8 @@ import 'estudio_biblia.dart';
 import 'marca.dart';
 import 'versiculo_vista.dart';
 import '../compartir/compartir_versiculo.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/boton_servidor.dart';
 
 /// Menú al tocar un versículo (o el capítulo): color, favorito, nota y
 /// copiar. Lo que se elige se guarda enseguida.
@@ -116,7 +118,10 @@ class _MenuMarca extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Text('Marcador', style: e.suave),
+                Text(
+                  Interfaz.t('estudio.menu_marca.marcador', 'Marcador'),
+                  style: e.suave,
+                ),
                 const SizedBox(height: 8),
                 _Colores(
                   elegido: m.color,
@@ -154,7 +159,10 @@ class _MenuMarca extends StatelessWidget {
                   const SizedBox(height: 10),
                   _Opcion(
                     imagen: imagenFavorito,
-                    texto: 'Compartir',
+                    texto: Interfaz.t(
+                      'estudio.menu_marca.compartir',
+                      'Compartir',
+                    ),
                     activo: false,
                     e: e,
                     onTap: () {
@@ -189,7 +197,11 @@ class _MenuMarca extends StatelessWidget {
                 if (t != null) ...[
                   const SizedBox(height: 16),
                   AppButton(
-                    label: 'Copiar versículo',
+                    id: 'estudio.menu_marca.copiar_versiculo',
+                    label: Interfaz.t(
+                      'estudio.menu_marca.copiar_versiculo_2',
+                      'Copiar versículo',
+                    ),
                     color: PlayfulColors.blue,
                     compact: true,
                     onPressed: () async {
@@ -197,7 +209,13 @@ class _MenuMarca extends StatelessWidget {
                         ClipboardData(text: '$t ($_referencia)'),
                       );
                       if (context.mounted) {
-                        showGameToast(context, 'Versículo copiado.');
+                        showGameToast(
+                          context,
+                          Interfaz.t(
+                            'estudio.menu_marca.versiculo_copiado',
+                            'Versículo copiado.',
+                          ),
+                        );
                       }
                     },
                   ),
@@ -235,20 +253,23 @@ class _Colores extends StatelessWidget {
       button: true,
       selected: marcado,
       label: nombre,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: vacio ? Colors.white : color,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: marcado ? e.texto : e.borde,
-              width: marcado ? 3.5 : e.anchoBorde,
+      child: BotonServidor(
+        id: 'estudio.menu_marca.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: vacio ? Colors.white : color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: marcado ? e.texto : e.borde,
+                width: marcado ? 3.5 : e.anchoBorde,
+              ),
             ),
+            child: vacio ? CustomPaint(painter: _Tachado(e.borde)) : null,
           ),
-          child: vacio ? CustomPaint(painter: _Tachado(e.borde)) : null,
         ),
       ),
     );
@@ -321,34 +342,41 @@ class _Opcion extends StatelessWidget {
       borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
       side: BorderSide(color: activo ? e.acento : e.borde, width: e.anchoBorde),
     ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Opacity(
-              opacity: activo ? 1 : 0.45,
-              child: SizedBox(width: 24, height: 24, child: GameImage(imagen)),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  texto,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: e.texto,
+    child: BotonServidor(
+      id: 'estudio.menu_marca.toque_toque_2',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Opacity(
+                opacity: activo ? 1 : 0.45,
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: GameImage(imagen),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    texto,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: e.texto,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -399,7 +427,10 @@ class _HojaNotaState extends State<_HojaNota> {
             maxLines: 8,
             style: TextStyle(color: AppColors.textPrimary),
             decoration: InputDecoration(
-              hintText: '¿Qué te enseña este versículo?',
+              hintText: Interfaz.t(
+                'estudio.menu_marca.que_te_ensena_este_versiculo',
+                '¿Qué te enseña este versículo?',
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: e.borde),
@@ -412,7 +443,11 @@ class _HojaNotaState extends State<_HojaNota> {
               if (widget.inicial.isNotEmpty) ...[
                 Expanded(
                   child: AppButton(
-                    label: 'Borrar nota',
+                    id: 'estudio.menu_marca.borrar_nota',
+                    label: Interfaz.t(
+                      'estudio.menu_marca.borrar_nota_2',
+                      'Borrar nota',
+                    ),
                     color: PlayfulColors.red,
                     compact: true,
                     onPressed: () => Navigator.pop(context, ''),
@@ -422,7 +457,8 @@ class _HojaNotaState extends State<_HojaNota> {
               ],
               Expanded(
                 child: AppButton(
-                  label: 'Guardar',
+                  id: 'estudio.menu_marca.guardar',
+                  label: Interfaz.t('estudio.menu_marca.guardar_2', 'Guardar'),
                   color: PlayfulColors.green,
                   compact: true,
                   onPressed: () => Navigator.pop(context, _texto.text.trim()),

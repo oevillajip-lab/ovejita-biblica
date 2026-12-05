@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/profile/age_group.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/boton_servidor.dart';
 
 /// Paso 1: elegir el rango de edad. Define juegos, contenido y estilo.
 class AgeStep extends StatelessWidget {
@@ -25,7 +27,7 @@ class AgeStep extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          '¿Quién va a jugar?',
+          Interfaz.t('steps.age_step.quien_va_a_jugar', '¿Quién va a jugar?'),
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: TextoFondo.fuerte(context),
@@ -33,7 +35,10 @@ class AgeStep extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Así elegimos los juegos y las historias.',
+          Interfaz.t(
+            'steps.age_step.asi_elegimos_los_juegos_y_la',
+            'Así elegimos los juegos y las historias.',
+          ),
           style: text.bodyMedium?.copyWith(color: TextoFondo.suave(context)),
         ),
         const SizedBox(height: 24),
@@ -48,7 +53,10 @@ class AgeStep extends StatelessWidget {
         ],
         if (selected?.isKid ?? false)
           Text(
-            'Un adulto debe acompañar a los más chicos al crear la cuenta.',
+            Interfaz.t(
+              'steps.age_step.un_adulto_debe_acompanar_a_l',
+              'Un adulto debe acompañar a los más chicos al crear la cuenta.',
+            ),
             style: text.bodySmall?.copyWith(color: TextoFondo.suave(context)),
           ),
       ],
@@ -77,37 +85,40 @@ class _AgeOption extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: AppColors.gold, width: selected ? 2 : 1),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+      child: BotonServidor(
+        id: 'steps.age_step.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      hint,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        hint,
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                selected ? Icons.check_circle : Icons.circle_outlined,
-                color: AppColors.gold,
-              ),
-            ],
+                Icon(
+                  selected ? Icons.check_circle : Icons.circle_outlined,
+                  color: AppColors.gold,
+                ),
+              ],
+            ),
           ),
         ),
       ),

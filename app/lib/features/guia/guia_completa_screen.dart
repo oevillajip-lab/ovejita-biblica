@@ -9,6 +9,8 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../desafio/insignia.dart';
 import '../mascot/lista_con_ovejita.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// La guía completa del juego, paso a paso (Ajustes → Ver guía completa).
 /// Los pasos salen del contenido (assets/guias/guias.json).
@@ -51,16 +53,25 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
               return Column(
                 children: [
                   GameTopBar(
-                    title: 'Guía de Ovi',
+                    title: Interfaz.t(
+                      'guia.guia_completa_screen.guia_de_ovi',
+                      'Guía de Ovi',
+                    ),
                     trailing: pasos.isEmpty || _i == ultimo
                         ? null
-                        : TextButton(
-                            onPressed: () => _ir(ultimo),
-                            child: Text(
-                              'Saltar',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: e.texto,
+                        : BotonServidor(
+                            id: 'guia.guia_completa_screen.saltar',
+                            child: TextButton(
+                              onPressed: () => _ir(ultimo),
+                              child: Text(
+                                Interfaz.t(
+                                  'guia.guia_completa_screen.saltar_2',
+                                  'Saltar',
+                                ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: e.texto,
+                                ),
                               ),
                             ),
                           ),
@@ -126,7 +137,11 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                                 child: Visibility.maintain(
                                   visible: _i > 0,
                                   child: AppButton(
-                                    label: 'Anterior',
+                                    id: 'guia.guia_completa_screen.anterior',
+                                    label: Interfaz.t(
+                                      'guia.guia_completa_screen.anterior_2',
+                                      'Anterior',
+                                    ),
                                     color: Colors.white,
                                     compact: true,
                                     onPressed: () => _ir(_i - 1),
@@ -136,6 +151,7 @@ class _GuiaCompletaScreenState extends State<GuiaCompletaScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: AppButton(
+                                  id: 'guia.guia_completa_screen.boton',
                                   label: _i == ultimo
                                       ? '¡A jugar!'
                                       : 'Siguiente',

@@ -8,6 +8,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'game_dialog.dart';
 import '../servidor/mensajes_servidor.dart';
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Dibujo de "sin conexión": nube tachada en un círculo suave. Usa solo lo
 /// que trae el APK, así se ve aunque no haya nada descargado.
@@ -100,7 +102,10 @@ Future<bool> asegurarRecursos(
   if (ok == false && context.mounted) {
     showGameToast(
       context,
-      'No se pudo bajar todo todavía. Prueba de nuevo en un ratito.',
+      Interfaz.t(
+        'ui.aviso_conexion.no_se_pudo_bajar_todo_todavi',
+        'No se pudo bajar todo todavía. Prueba de nuevo en un ratito.',
+      ),
     );
   }
   return false;
@@ -178,7 +183,10 @@ class _DescargandoState extends State<_Descargando> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Preparando los dibujos…',
+              Interfaz.t(
+                'ui.aviso_conexion.preparando_los_dibujos',
+                'Preparando los dibujos…',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -205,9 +213,12 @@ class _DescargandoState extends State<_Descargando> {
               ),
             ),
             const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Salir'),
+            BotonServidor(
+              id: 'ui.aviso_conexion.salir',
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(Interfaz.t('ui.aviso_conexion.salir_2', 'Salir')),
+              ),
             ),
           ],
         ),

@@ -19,6 +19,9 @@ import 'liga_sabiduria_screen.dart';
 import 'reto_datos.dart';
 import 'reto_examen_screen.dart';
 import 'titulo_brillante.dart';
+import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
 
 part 'partes/tarjetas.dart';
 
@@ -72,14 +75,14 @@ class _RetoSeccionState extends State<RetoSeccion> {
     if (r['ok'] == true || !mounted) return;
     await showGameDialog(
       context,
-      title: 'No se pudo',
+      title: Interfaz.t('reto.reto_seccion.no_se_pudo', 'No se pudo'),
       message: MensajesServidor.de(r['reason'] as String?, porDefecto),
     );
   }
 
   Future<void> _leer(String ref, {String tipo = 'capitulo'}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => LecturaLamparaScreen(ref: ref, tipo: tipo),
       ),
     );
@@ -103,8 +106,11 @@ class _RetoSeccionState extends State<RetoSeccion> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             children: [
-              const Text(
-                '¿Qué capítulo lees?',
+              Text(
+                Interfaz.t(
+                  'reto.reto_seccion.que_capitulo_lees',
+                  '¿Qué capítulo lees?',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
@@ -121,7 +127,9 @@ class _RetoSeccionState extends State<RetoSeccion> {
                   ),
                   title: Text(_nombre(c)),
                   subtitle: r.misLeidos.contains(c)
-                      ? const Text('Ya leído')
+                      ? Text(
+                          Interfaz.t('reto.reto_seccion.ya_leido', 'Ya leído'),
+                        )
                       : null,
                   onTap: () => Navigator.pop(context, c),
                 ),
@@ -189,7 +197,15 @@ class _RetoSeccionState extends State<RetoSeccion> {
       await _avisar(r, porDefecto);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'reto_seccion.accion');
-      if (mounted) showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+      if (mounted) {
+        showGameToast(
+          context,
+          Interfaz.t(
+            'reto.reto_seccion.no_hay_conexion_intenta_de_n',
+            'No hay conexión. Intenta de nuevo.',
+          ),
+        );
+      }
     }
     _recargar();
   }
@@ -198,7 +214,12 @@ class _RetoSeccionState extends State<RetoSeccion> {
     final dias = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('¿Cuántos días dura el reto?'),
+        title: Text(
+          Interfaz.t(
+            'reto.reto_seccion.cuantos_dias_dura_el_reto',
+            '¿Cuántos días dura el reto?',
+          ),
+        ),
         children: [
           for (var n = d.diasMin; n <= d.diasMax; n++)
             SimpleDialogOption(
@@ -251,7 +272,9 @@ class _RetoSeccionState extends State<RetoSeccion> {
                 onChanged: (n) => cambiar(() => f(n ?? 1)),
               );
           return AlertDialog(
-            title: const Text('Pasaje de hoy'),
+            title: Text(
+              Interfaz.t('reto.reto_seccion.pasaje_de_hoy', 'Pasaje de hoy'),
+            ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -274,18 +297,20 @@ class _RetoSeccionState extends State<RetoSeccion> {
                 ),
                 Row(
                   children: [
-                    const Text('Capítulo '),
+                    Text(Interfaz.t('reto.reto_seccion.capitulo', 'Capítulo ')),
                     numero(capitulo, libro.chapters, (n) => capitulo = n),
                   ],
                 ),
                 Row(
                   children: [
-                    const Text('Versículos '),
+                    Text(
+                      Interfaz.t('reto.reto_seccion.versiculos', 'Versículos '),
+                    ),
                     numero(desde, 176, (n) {
                       desde = n;
                       if (hasta < n) hasta = n;
                     }),
-                    const Text(' al '),
+                    Text(Interfaz.t('reto.reto_seccion.al', ' al ')),
                     numero(hasta, 176, (n) {
                       hasta = n;
                       if (desde > n) desde = n;
@@ -295,13 +320,23 @@ class _RetoSeccionState extends State<RetoSeccion> {
               ],
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancelar'),
+              BotonServidor(
+                id: 'reto.reto_seccion.cancelar',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(
+                    Interfaz.t('reto.reto_seccion.cancelar_2', 'Cancelar'),
+                  ),
+                ),
               ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Elegir'),
+              BotonServidor(
+                id: 'reto.reto_seccion.elegir',
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(
+                    Interfaz.t('reto.reto_seccion.elegir_2', 'Elegir'),
+                  ),
+                ),
               ),
             ],
           );
@@ -326,12 +361,19 @@ class _RetoSeccionState extends State<RetoSeccion> {
   Future<void> _cancelar(Reto r) async {
     final si = await showGameDialog(
       context,
-      title: '¿Cancelar el reto?',
-      message:
-          'Nadie gana semillas nuevas en este reto. El próximo se puede crear '
-          'una semana después de que empezó este.',
-      confirmLabel: 'Cancelar reto',
-      cancelLabel: 'Volver',
+      title: Interfaz.t(
+        'reto.reto_seccion.cancelar_el_reto',
+        '¿Cancelar el reto?',
+      ),
+      message: Interfaz.t(
+        'reto.reto_seccion.nadie_gana_semillas_nuevas_e',
+        'Nadie gana semillas nuevas en este reto. El próximo se puede crear una semana después de que empezó este.',
+      ),
+      confirmLabel: Interfaz.t(
+        'reto.reto_seccion.cancelar_reto',
+        'Cancelar reto',
+      ),
+      cancelLabel: Interfaz.t('reto.reto_seccion.volver', 'Volver'),
     );
     if (si && mounted) {
       await _accion(() => _repo.cancelar(r.id), 'No se pudo cancelar.');

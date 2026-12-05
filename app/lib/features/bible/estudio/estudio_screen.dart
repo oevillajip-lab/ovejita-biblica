@@ -21,6 +21,9 @@ import '../buscador/buscador_biblia.dart';
 import '../buscador/texto_resaltado.dart';
 import '../../../core/ui/boton_leer.dart';
 import '../../../core/guias/ayuda_al_entrar.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
+import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Qué se ve en «Mi estudio».
 enum OrdenEstudio {
@@ -135,7 +138,7 @@ class _EstudioScreenState extends State<EstudioScreen> {
 
   Future<void> _abrir(MarcaBiblia m, BibleBook libro) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => BibleReaderScreen(
             repository: widget.repository,
             book: libro,
@@ -157,7 +160,13 @@ class _EstudioScreenState extends State<EstudioScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Mi estudio', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'estudio.estudio_screen.mi_estudio',
+                    'Mi estudio',
+                  ),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<BibleBook>>(
                     future: _libros,
@@ -195,8 +204,10 @@ class _EstudioScreenState extends State<EstudioScreen> {
                                 controller: _buscar,
                                 onChanged: (_) => setState(() {}),
                                 decoration: InputDecoration(
-                                  hintText:
-                                      'Buscar palabras, notas o «Juan 3:16»',
+                                  hintText: Interfaz.t(
+                                    'estudio.estudio_screen.buscar_palabras_notas_o_juan',
+                                    'Buscar palabras, notas o «Juan 3:16»',
+                                  ),
                                   prefixIcon: const Icon(Icons.search),
                                   filled: true,
                                   fillColor: Colors.white,
@@ -274,24 +285,27 @@ class _Orden extends StatelessWidget {
         children: [
           for (final o in OrdenEstudio.values)
             Expanded(
-              child: GestureDetector(
-                onTap: () => onCambiar(o),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: o == orden ? e.acento : Colors.white,
-                    borderRadius: BorderRadius.circular(e.ninos ? 14 : 10),
-                  ),
-                  child: TextoUnaLinea(
-                    o.nombre,
-                    estilo: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      // Contraste: blanco sobre color, oscuro sobre blanco.
-                      color: o == orden
-                          ? Diseno.textoSobre(e.acento)
-                          : AppColors.textPrimary,
+              child: BotonServidor(
+                id: 'estudio.estudio_screen.toque_toque',
+                child: GestureDetector(
+                  onTap: () => onCambiar(o),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: o == orden ? e.acento : Colors.white,
+                      borderRadius: BorderRadius.circular(e.ninos ? 14 : 10),
+                    ),
+                    child: TextoUnaLinea(
+                      o.nombre,
+                      estilo: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        // Contraste: blanco sobre color, oscuro sobre blanco.
+                        color: o == orden
+                            ? Diseno.textoSobre(e.acento)
+                            : AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -326,17 +340,20 @@ class _Filtros extends StatelessWidget {
           button: true,
           selected: filtro == c.id,
           label: c.nombre,
-          child: GestureDetector(
-            onTap: () => onCambiar(c.id),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: c.punto,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: filtro == c.id ? e.texto : e.borde,
-                  width: filtro == c.id ? 3.5 : e.anchoBorde,
+          child: BotonServidor(
+            id: 'estudio.estudio_screen.toque_toque_2',
+            child: GestureDetector(
+              onTap: () => onCambiar(c.id),
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: c.punto,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: filtro == c.id ? e.texto : e.borde,
+                    width: filtro == c.id ? 3.5 : e.anchoBorde,
+                  ),
                 ),
               ),
             ),
@@ -384,120 +401,123 @@ class _Tarjeta extends StatelessWidget {
     final color = ColorMarcador.de(marca.color);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          decoration: e.tarjeta(),
-          clipBehavior: Clip.antiAlias,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(width: 10, color: color?.punto ?? e.borde),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextoUnaLinea(
-                                _referencia,
-                                estilo: e.titulo,
-                              ),
-                            ),
-                            if (marca.favorito)
-                              const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: GameImage(imagenFavorito),
-                              ),
-                            // Escuchar el versículo y la nota.
-                            FutureBuilder<String?>(
-                              future: _textos.putIfAbsent(
-                                '${repository.translation.id}:${marca.clave}',
-                                _texto,
-                              ),
-                              builder: (context, snap) {
-                                final t = snap.data;
-                                if (t == null && marca.nota.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-                                return BotonLeer(
-                                  tamano: 22,
-                                  texto: [
-                                    '$_referencia.',
-                                    ?t,
-                                    if (marca.nota.isNotEmpty)
-                                      'Mi nota: ${marca.nota}',
-                                  ].join(' '),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        FutureBuilder<String?>(
-                          future: _textos.putIfAbsent(
-                            '${repository.translation.id}:${marca.clave}',
-                            _texto,
-                          ),
-                          builder: (context, snap) {
-                            final t = snap.data;
-                            if (t == null) return const SizedBox.shrink();
-                            return Container(
-                              margin: const EdgeInsets.only(top: 6),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              color: color?.fondo,
-                              child: TextoResaltado(
-                                texto: t,
-                                palabras: resaltar,
-                                resalte: e.acento.withValues(alpha: 0.3),
-                                estilo: TextStyle(
-                                  fontSize: 15,
-                                  height: 1.4,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        if (marca.nota.isNotEmpty) ...[
-                          const SizedBox(height: 8),
+      child: BotonServidor(
+        id: 'estudio.estudio_screen.toque_mi_nota_marca_nota',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            decoration: e.tarjeta(),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(width: 10, color: color?.punto ?? e.borde),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: GameImage(imagenNota),
-                              ),
-                              const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
-                                  marca.nota,
-                                  maxLines: 4,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontStyle: FontStyle.italic,
-                                    color: AppColors.textSecondary,
-                                  ),
+                                child: TextoUnaLinea(
+                                  _referencia,
+                                  estilo: e.titulo,
                                 ),
+                              ),
+                              if (marca.favorito)
+                                const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: GameImage(imagenFavorito),
+                                ),
+                              // Escuchar el versículo y la nota.
+                              FutureBuilder<String?>(
+                                future: _textos.putIfAbsent(
+                                  '${repository.translation.id}:${marca.clave}',
+                                  _texto,
+                                ),
+                                builder: (context, snap) {
+                                  final t = snap.data;
+                                  if (t == null && marca.nota.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return BotonLeer(
+                                    tamano: 22,
+                                    texto: [
+                                      '$_referencia.',
+                                      ?t,
+                                      if (marca.nota.isNotEmpty)
+                                        'Mi nota: ${marca.nota}',
+                                    ].join(' '),
+                                  );
+                                },
                               ),
                             ],
                           ),
+                          FutureBuilder<String?>(
+                            future: _textos.putIfAbsent(
+                              '${repository.translation.id}:${marca.clave}',
+                              _texto,
+                            ),
+                            builder: (context, snap) {
+                              final t = snap.data;
+                              if (t == null) return const SizedBox.shrink();
+                              return Container(
+                                margin: const EdgeInsets.only(top: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                color: color?.fondo,
+                                child: TextoResaltado(
+                                  texto: t,
+                                  palabras: resaltar,
+                                  resalte: e.acento.withValues(alpha: 0.3),
+                                  estilo: TextStyle(
+                                    fontSize: 15,
+                                    height: 1.4,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          if (marca.nota.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: GameImage(imagenNota),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    marca.nota,
+                                    maxLines: 4,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontStyle: FontStyle.italic,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

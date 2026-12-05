@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
 import '../comun/side_sheep.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Niños: la ovejita corre sola; con un toque da un salto largo y suave.
 /// Junta premios y esquiva los obstáculos (chocar hace tropezar y pierde un
@@ -314,7 +315,7 @@ class _CarreraGameState extends State<CarreraGame>
                               ),
                       ),
                       if (_elapsed < 2.5)
-                        const Positioned(
+                        Positioned(
                           left: 0,
                           right: 0,
                           top: 16,
@@ -332,7 +333,10 @@ class _CarreraGameState extends State<CarreraGame>
                                   vertical: 6,
                                 ),
                                 child: Text(
-                                  'Toca la pantalla para saltar',
+                                  Interfaz.t(
+                                    'carrera.carrera_game.toca_la_pantalla_para_saltar',
+                                    'Toca la pantalla para saltar',
+                                  ),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFF2B2B2B),

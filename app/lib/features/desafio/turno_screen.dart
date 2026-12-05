@@ -20,6 +20,9 @@ import 'desafio_repository.dart';
 import 'resultado_screen.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Mi turno de un desafío: preguntas de a una con reloj, hasta el primer
 /// error. Salir (atrás o dejar la app) es abandonar: se pierde la partida.
@@ -172,12 +175,21 @@ class _TurnoScreenState extends State<TurnoScreen> {
   Future<void> _quiereSalir() async {
     final salir = await showGameDialog(
       context,
-      title: '¿Abandonar el desafío?',
+      title: Interfaz.t(
+        'desafio.turno_screen.abandonar_el_desafio',
+        '¿Abandonar el desafío?',
+      ),
       message:
-          'Si sales ahora pierdes la partida, aunque lleves aciertos, y gana '
+          '${Interfaz.t('desafio.turno_screen.si_sales_ahora_pierdes_la_pa', 'Si sales ahora pierdes la partida, aunque lleves aciertos, y gana ')}'
           '${widget.otroNombre}.',
-      confirmLabel: 'Salir y perder',
-      cancelLabel: 'Seguir jugando',
+      confirmLabel: Interfaz.t(
+        'desafio.turno_screen.salir_y_perder',
+        'Salir y perder',
+      ),
+      cancelLabel: Interfaz.t(
+        'desafio.turno_screen.seguir_jugando',
+        'Seguir jugando',
+      ),
       confirmColor: PlayfulColors.red,
     );
     if (salir && mounted) await _abandonar();
@@ -188,7 +200,7 @@ class _TurnoScreenState extends State<TurnoScreen> {
     _reloj?.cancel();
     unawaited(
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => ResultadoScreen(desafio: d)),
+        RutaServidor<void>(builder: (_) => ResultadoScreen(desafio: d)),
       ),
     );
   }
@@ -252,13 +264,18 @@ class _SinConexion extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SinCopiaAviso(
-            texto:
-                'Se cortó la conexión. Vuelve a intentar antes de que se '
-                'termine el tiempo de la pregunta.',
+          SinCopiaAviso(
+            texto: Interfaz.t(
+              'desafio.turno_screen.se_corto_la_conexion_vuelve',
+              'Se cortó la conexión. Vuelve a intentar antes de que se termine el tiempo de la pregunta.',
+            ),
           ),
           AppButton(
-            label: 'Reintentar',
+            id: 'desafio.turno_screen.reintentar',
+            label: Interfaz.t(
+              'desafio.turno_screen.reintentar_2',
+              'Reintentar',
+            ),
             color: PlayfulColors.green,
             onPressed: onReintentar,
           ),
@@ -440,33 +457,36 @@ class _Opcion extends StatelessWidget {
           width: playful ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Text(
-                letra,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: letraColor,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  texto,
+      child: BotonServidor(
+        id: 'desafio.turno_screen.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Text(
+                  letra,
                   style: TextStyle(
+                    fontWeight: FontWeight.w800,
                     fontSize: 18,
-                    fontWeight: FontWeight.w600,
                     color: letraColor,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    texto,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: letraColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

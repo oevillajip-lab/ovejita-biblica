@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../errores/errores.dart';
@@ -13,6 +14,10 @@ class PushService {
   PushService._();
 
   static bool _started = false;
+  static int _intentos = 0;
+
+  /// Si el teléfono deja mostrar notificaciones (null: todavía no se sabe).
+  static final ValueNotifier<bool?> permitidas = ValueNotifier(null);
 
   /// [onOpen] se llama al tocar una notificación (con sus datos);
   /// [onForeground] cuando llega con el juego abierto.
@@ -24,9 +29,12 @@ class PushService {
     if (_started) return;
     _started = true;
     try {
-      await Firebase.initializeApp();
+      if (Firebase.apps.isEmpty) await Firebase.initializeApp();
       final fm = FirebaseMessaging.instance;
-      await fm.requestPermission();
+      final permiso = await fm.requestPermission();
+      permitidas.value =
+          permiso.authorizationStatus == AuthorizationStatus.authorized ||
+          permiso.authorizationStatus == AuthorizationStatus.provisional;
       // Registro con el ID de instalación de Firebase (FID): el servidor lo
       // usa como destino de los avisos. Se escucha antes de registrar.
       fm.onRegistered.listen(_register);
@@ -44,7 +52,16 @@ class PushService {
       if (first != null) onOpen(first.data);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'push_service.start');
-      // Sin Firebase configurado: el juego sigue sin notificaciones.
+      // Falló el registro (sin conexión, Firebase ocupado…): se vuelve a
+      // intentar más tarde, unas pocas veces, para no quedar sin avisos.
+      _started = false;
+      if (_intentos < 5) {
+        _intentos++;
+        Timer(
+          Duration(seconds: 30 * _intentos),
+          () => unawaited(start(onOpen: onOpen, onForeground: onForeground)),
+        );
+      }
     }
   }
 

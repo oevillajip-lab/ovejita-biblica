@@ -12,6 +12,7 @@ import '../../desafio/insignia.dart';
 import '../bible_repository.dart';
 import 'compartir_versiculo.dart';
 import '../../../core/ui/boton_leer.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Versículo del día: una vez por día, al entrar al inicio (lista en el
 /// contenido: assets/biblia/versiculo_dia.json).
@@ -56,7 +57,15 @@ Future<void> mostrarVersiculoDelDia(BuildContext context) async {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Flexible(child: Text('Versículo del día', style: e.nombre)),
+                    Flexible(
+                      child: Text(
+                        Interfaz.t(
+                          'bible.versiculo_dia.versiculo_del_dia',
+                          'Versículo del día',
+                        ),
+                        style: e.nombre,
+                      ),
+                    ),
                     BotonLeer(texto: '$texto. ${libro.name} $cap, $vers.'),
                   ],
                 ),
@@ -79,7 +88,11 @@ Future<void> mostrarVersiculoDelDia(BuildContext context) async {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Compartir',
+                        id: 'bible.versiculo_dia.compartir',
+                        label: Interfaz.t(
+                          'bible.versiculo_dia.compartir_2',
+                          'Compartir',
+                        ),
                         color: Colors.white,
                         compact: true,
                         onPressed: () {
@@ -99,7 +112,11 @@ Future<void> mostrarVersiculoDelDia(BuildContext context) async {
                     const SizedBox(width: 10),
                     Expanded(
                       child: AppButton(
-                        label: '¡Amén!',
+                        id: 'bible.versiculo_dia.amen',
+                        label: Interfaz.t(
+                          'bible.versiculo_dia.amen_2',
+                          '¡Amén!',
+                        ),
                         color: PlayfulColors.green,
                         compact: true,
                         onPressed: () => Navigator.of(context).pop(),

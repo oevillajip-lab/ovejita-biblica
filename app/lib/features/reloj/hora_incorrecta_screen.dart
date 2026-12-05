@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// La hora del teléfono no coincide con la del servidor: no se puede jugar
 /// hasta corregirla (no se sale con «atrás»).
@@ -66,10 +67,13 @@ class _HoraIncorrectaScreenState extends State<HoraIncorrectaScreen> {
                   pie: Column(
                     children: [
                       if (_sigueMal)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(bottom: 10),
                           child: Text(
-                            'Todavía no coincide. Revisa la fecha y la hora.',
+                            Interfaz.t(
+                              'reloj.hora_incorrecta_screen.todavia_no_coincide_revisa_l',
+                              'Todavía no coincide. Revisa la fecha y la hora.',
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: AppColors.error,
@@ -78,6 +82,7 @@ class _HoraIncorrectaScreenState extends State<HoraIncorrectaScreen> {
                           ),
                         ),
                       AppButton(
+                        id: 'reloj.hora_incorrecta_screen.boton',
                         label: _revisando ? 'Revisando…' : 'Ya la corregí',
                         color: PlayfulColors.green,
                         onPressed: _revisando ? null : _revisar,

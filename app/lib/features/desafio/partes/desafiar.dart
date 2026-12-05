@@ -23,8 +23,8 @@ Future<bool> desafiarAmigo(
           'Está en una liga más alta que la tuya (${mia.nombre}). '
           '¿Seguro que quieres desafiarlo?',
       picture: Insignia(suya, size: 110),
-      confirmLabel: 'Desafiar',
-      cancelLabel: 'Mejor no',
+      confirmLabel: Interfaz.t('desafio.desafiar.desafiar', 'Desafiar'),
+      cancelLabel: Interfaz.t('desafio.desafiar.mejor_no', 'Mejor no'),
     );
     if (!seguro || !context.mounted) return false;
   }
@@ -48,7 +48,7 @@ Future<bool> desafiarAmigo(
     return false;
   }
   await Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    RutaServidor<void>(
       builder: (_) => pantallaDeTurno(
         desafioId: (r['id'] as num).toInt(),
         juego: juego,
@@ -67,7 +67,10 @@ Future<void> _noSePuede(
   DateTime? libre,
 ) => showGameDialog(
   context,
-  title: 'No se puede desafiar',
+  title: Interfaz.t(
+    'desafio.desafiar.no_se_puede_desafiar',
+    'No se puede desafiar',
+  ),
   // Primero el texto del servidor (así un bloqueo nuevo se explica sin
   // compilar); si no tiene, el de siempre.
   message:
@@ -172,7 +175,10 @@ Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
     } else {
       await showGameDialog(
         context,
-        title: 'Sin rival por ahora',
+        title: Interfaz.t(
+          'desafio.desafiar.sin_rival_por_ahora',
+          'Sin rival por ahora',
+        ),
         message: motivo == 'too_young'
             ? 'Los desafíos son para quienes ya leen las preguntas.'
             : 'No hay rivales libres en este momento. Prueba más tarde o '
@@ -186,11 +192,11 @@ Future<bool> desafiarAzar(BuildContext context, JuegoDesafio juego) async {
     context,
     title: '¡Tu rival es $nombre!',
     message: juego.reglas,
-    confirmLabel: '¡A jugar!',
+    confirmLabel: Interfaz.t('desafio.desafiar.a_jugar', '¡A jugar!'),
   );
   if (!context.mounted) return false;
   await Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    RutaServidor<void>(
       builder: (_) => pantallaDeTurno(
         desafioId: (r['id'] as num).toInt(),
         juego: juego,
@@ -218,8 +224,33 @@ Future<void> desafiarDesdeAmigos(BuildContext context, String pid) async {
     return;
   }
   if (!context.mounted) return;
-  final amigo = amigos.where((a) => a.pid == pid).firstOrNull;
-  if (amigo == null) return;
+  var amigo = amigos.where((a) => a.pid == pid).firstOrNull;
+  // No es amigo ni del rebaño: se lo busca igual (cualquiera de mi edad, si
+  // el servidor lo permite).
+  if (amigo == null) {
+    try {
+      amigo = await repo.jugador(juego, pid);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'elegir_amigo_screen.desafiarDesdeAmigos');
+      if (context.mounted) await mostrarAvisoConexion(context);
+      return;
+    }
+    if (!context.mounted) return;
+    if (amigo == null) {
+      await showGameDialog(
+        context,
+        title: Interfaz.t(
+          'desafio.desafiar.no_se_puede_desafiar_2',
+          'No se puede desafiar',
+        ),
+        message: Interfaz.t(
+          'desafio.desafiar.a_este_jugador_no_lo_puedes',
+          'A este jugador no lo puedes desafiar.',
+        ),
+      );
+      return;
+    }
+  }
   if (amigo.estado != 'libre' && !amigo.puedeRevancha(juego)) {
     await _noSePuede(context, amigo.estado, amigo.nombre, amigo.libreDesde);
     return;
@@ -255,8 +286,11 @@ Future<void> pedirRevancha(
     // Ya no hay revancha con este jugador (venció o ya se jugó): se avisa.
     await showGameDialog(
       context,
-      title: 'Revancha',
-      message: 'La revancha ya no está disponible.',
+      title: Interfaz.t('desafio.desafiar.revancha', 'Revancha'),
+      message: Interfaz.t(
+        'desafio.desafiar.la_revancha_ya_no_esta_dispo',
+        'La revancha ya no está disponible.',
+      ),
     );
     return;
   }

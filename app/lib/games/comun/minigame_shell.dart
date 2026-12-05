@@ -23,6 +23,7 @@ import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -269,6 +270,7 @@ class _MinigameShellState extends State<MinigameShell> {
                           ),
                           const SizedBox(height: 8),
                           AppButton(
+                            id: 'comun.minigame_shell.boton',
                             label: _stage == _Stage.starting
                                 ? 'Encendiendo…'
                                 : '¡Jugar!',
@@ -368,13 +370,21 @@ class _MinigameShellState extends State<MinigameShell> {
                           ),
                           const SizedBox(height: 18),
                           AppButton(
-                            label: 'Jugar otra vez',
+                            id: 'comun.minigame_shell.jugar_otra_vez',
+                            label: Interfaz.t(
+                              'comun.minigame_shell.jugar_otra_vez_2',
+                              'Jugar otra vez',
+                            ),
                             color: PlayfulColors.green,
                             onPressed: _saving ? null : _start,
                           ),
                           const SizedBox(height: 10),
                           AppButton(
-                            label: 'Volver',
+                            id: 'comun.minigame_shell.volver',
+                            label: Interfaz.t(
+                              'comun.minigame_shell.volver_2',
+                              'Volver',
+                            ),
                             compact: true,
                             color: PlayfulColors.blue,
                             onPressed: () => Navigator.of(context).maybePop(),

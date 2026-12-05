@@ -106,6 +106,7 @@ class _CoverScreenState extends State<CoverScreen>
                         child: Transform.translate(
                           offset: Offset(0, (1 - buttonsIn) * 40),
                           child: AppButton(
+                            id: 'cover.cover_screen.boton',
                             label: ready ? 'JUGAR' : 'Cargando...',
                             color: PlayfulColors.yellow,
                             busy: !ready,

@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
 import 'app_button.dart';
 import '../sound/sonidos.dart';
+import '../interfaz/boton_servidor.dart';
 
 /// Ventana con el diseño del juego (colorida para niños, blanca y dorada
 /// para mayores). Devuelve true si se tocó el botón principal.
@@ -87,18 +88,22 @@ class _GameDialog extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             AppButton(
+              id: 'ui.game_dialog.boton',
               label: confirmLabel,
               color: confirmColor ?? PlayfulColors.green,
               onPressed: () => Navigator.of(context).pop(true),
             ),
             if (cancelLabel != null)
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(
-                  cancelLabel!,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+              BotonServidor(
+                id: 'ui.game_dialog.boton_2',
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(
+                    cancelLabel!,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -247,19 +252,22 @@ class _GameToastState extends State<_GameToast>
                   ),
                   if (widget.actionLabel != null) ...[
                     const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () {
-                        _close();
-                        widget.onAction?.call();
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: widget.playful
-                            ? PlayfulColors.green
-                            : AppColors.gold,
-                        foregroundColor: Colors.white,
-                        visualDensity: VisualDensity.compact,
+                    BotonServidor(
+                      id: 'ui.game_dialog.boton_3',
+                      child: FilledButton(
+                        onPressed: () {
+                          _close();
+                          widget.onAction?.call();
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: widget.playful
+                              ? PlayfulColors.green
+                              : AppColors.gold,
+                          foregroundColor: Colors.white,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: Text(widget.actionLabel!),
                       ),
-                      child: Text(widget.actionLabel!),
                     ),
                   ],
                 ],

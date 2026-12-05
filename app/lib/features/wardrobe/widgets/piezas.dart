@@ -24,7 +24,15 @@ class _SugerirEstante extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
           ),
         ),
-        TextButton(onPressed: onTienda, child: const Text('Ir a la tienda')),
+        BotonServidor(
+          id: 'wardrobe.piezas.ir_a_la_tienda',
+          child: TextButton(
+            onPressed: onTienda,
+            child: Text(
+              Interfaz.t('wardrobe.piezas.ir_a_la_tienda_2', 'Ir a la tienda'),
+            ),
+          ),
+        ),
       ],
     ),
   );
@@ -51,77 +59,84 @@ class _ItemTile extends StatelessWidget {
       button: true,
       selected: selected,
       label: item.name,
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFF3C4) : const Color(0xFFF7F4EE),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected ? PlayfulColors.orange : const Color(0xFFE3DED3),
-              width: selected ? 3 : 1.5,
+      child: BotonServidor(
+        id: 'wardrobe.piezas.toque_x_count',
+        child: GestureDetector(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: selected
+                  ? const Color(0xFFFFF3C4)
+                  : const Color(0xFFF7F4EE),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: selected
+                    ? PlayfulColors.orange
+                    : const Color(0xFFE3DED3),
+                width: selected ? 3 : 1.5,
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Bloqueado: se ve apagado con su candado, para saber
-                    // que existe (al tocarlo dice cómo se consigue).
-                    Opacity(
-                      opacity: count > 0 ? 1 : 0.35,
-                      child: GameImage(item.icono),
-                    ),
-                    if (count <= 0)
-                      Align(
-                        alignment: Alignment.topLeft,
-                        child: Icon(
-                          Icons.lock_rounded,
-                          color: AppColors.textPrimary,
-                          size: 20,
-                        ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Bloqueado: se ve apagado con su candado, para saber
+                      // que existe (al tocarlo dice cómo se consigue).
+                      Opacity(
+                        opacity: count > 0 ? 1 : 0.35,
+                        child: GameImage(item.icono),
                       ),
-                    if (count > 1)
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
+                      if (count <= 0)
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: Icon(
+                            Icons.lock_rounded,
+                            color: AppColors.textPrimary,
+                            size: 20,
                           ),
-                          decoration: BoxDecoration(
-                            color: PlayfulColors.orange,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            'x$count',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                        ),
+                      if (count > 1)
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: PlayfulColors.orange,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'x$count',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                const SizedBox(height: 4),
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

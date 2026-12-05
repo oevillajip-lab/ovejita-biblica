@@ -14,6 +14,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Dibujos de la perla y la concha (en contenido/recursos/assets/perlas/:
 /// se cambian sin compilar).
@@ -216,7 +217,13 @@ class _PerlaGanadaState extends State<_PerlaGanada>
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: Column(
                         children: [
-                          const SceneText('¡Ganaste una perla!', fontSize: 30),
+                          SceneText(
+                            Interfaz.t(
+                              'desafio.perla.ganaste_una_perla',
+                              '¡Ganaste una perla!',
+                            ),
+                            fontSize: 30,
+                          ),
                           const SizedBox(height: 8),
                           const Text(
                             'Cuídala: las perlas son escasas y solo se ganan '
@@ -231,7 +238,11 @@ class _PerlaGanadaState extends State<_PerlaGanada>
                           ),
                           const SizedBox(height: 20),
                           AppButton(
-                            label: '¡Genial!',
+                            id: 'desafio.perla.genial',
+                            label: Interfaz.t(
+                              'desafio.perla.genial_2',
+                              '¡Genial!',
+                            ),
                             color: PlayfulColors.green,
                             onPressed: textos >= 1
                                 ? () => Navigator.of(context).pop()
@@ -317,16 +328,20 @@ Future<void> avisoPerlasPrimeraVez(BuildContext context) async {
   if (!context.mounted) return;
   await showGameDialog(
     context,
-    title: 'Las perlas valen mucho',
-    message:
-        'Solo se ganan aquí, en los desafíos. Con ellas subes en el ranking '
-        'y en tu liga, y suman para tu rebaño. ¡Cuídalas!',
+    title: Interfaz.t(
+      'desafio.perla.las_perlas_valen_mucho',
+      'Las perlas valen mucho',
+    ),
+    message: Interfaz.t(
+      'desafio.perla.solo_se_ganan_aqui_en_los_de',
+      'Solo se ganan aquí, en los desafíos. Con ellas subes en el ranking y en tu liga, y suman para tu rebaño. ¡Cuídalas!',
+    ),
     picture: const SizedBox(
       width: 72,
       height: 72,
       child: GameImage(perlaImagen),
     ),
-    confirmLabel: '¡A desafiar!',
+    confirmLabel: Interfaz.t('desafio.perla.a_desafiar', '¡A desafiar!'),
   );
   await prefs.setBool(_avisoVisto, true);
 }

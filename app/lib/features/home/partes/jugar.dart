@@ -8,7 +8,7 @@ extension _HomeJugar on _HomeScreenState {
   Future<void> _abrirJugar() async {
     _despertar(conCara: false);
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => ValueListenableBuilder(
           valueListenable: _refrescoJugar,
           builder: (context, _, _) => _pantallaJugar(context),
@@ -38,7 +38,7 @@ extension _HomeJugar on _HomeScreenState {
               children: [
                 _RoundButton(
                   icon: Icons.arrow_back_rounded,
-                  tooltip: 'Volver',
+                  tooltip: Interfaz.t('home.jugar.volver', 'Volver'),
                   onTap: () => Navigator.of(context).pop(),
                 ),
                 const SizedBox(width: 12),

@@ -15,6 +15,8 @@ import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 part 'partes/dibujo.dart';
 part 'partes/fisica.dart';

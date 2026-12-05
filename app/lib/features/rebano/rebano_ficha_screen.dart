@@ -25,10 +25,14 @@ import 'rebano_datos.dart';
 import 'rebano_screen.dart';
 import 'reto/titulo_brillante.dart';
 import '../../core/errores/errores.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Abre la ficha de un rebaño (o «Mi rebaño» si es el mío).
-Future<void> abrirRebano(BuildContext context, int id) => Navigator.of(context)
-    .push(MaterialPageRoute<void>(builder: (_) => RebanoFichaScreen(id: id)));
+Future<void> abrirRebano(BuildContext context, int id) =>
+    Navigator.of(context)
+        .push(RutaServidor<void>(builder: (_) => RebanoFichaScreen(id: id)));
 
 /// Ficha de cualquier rebaño de mi liga, como la de un clan: sello del rango,
 /// perlas, puesto y miembros (cada uno con su división y lo que aportó). Se
@@ -101,7 +105,7 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
     final ids = [for (final x in r.miembros) x.pid];
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) =>
               PerfilJugadorScreen(jugadores: ids, inicial: ids.indexOf(m.pid)),
         ),
@@ -119,7 +123,12 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Rebaño'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'rebano.rebano_ficha_screen.rebano',
+                    'Rebaño',
+                  ),
+                ),
                 Expanded(
                   child: FutureBuilder<FichaRebano?>(
                     future: _ficha,
@@ -129,8 +138,11 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
                       }
                       final f = snap.data;
                       if (f == null) {
-                        return const SinCopiaAviso(
-                          texto: 'Para ver este rebaño hace falta conexión.',
+                        return SinCopiaAviso(
+                          texto: Interfaz.t(
+                            'rebano.rebano_ficha_screen.para_ver_este_rebano_hace_fa',
+                            'Para ver este rebaño hace falta conexión.',
+                          ),
                         );
                       }
                       return _contenido(f);
@@ -206,21 +218,32 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
         const SizedBox(height: 12),
         if (f.esMio)
           AppButton(
-            label: 'Ir a mi rebaño',
+            id: 'rebano.rebano_ficha_screen.ir_a_mi_rebano',
+            label: Interfaz.t(
+              'rebano.rebano_ficha_screen.ir_a_mi_rebano_2',
+              'Ir a mi rebaño',
+            ),
             color: PlayfulColors.green,
             onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(builder: (_) => const RebanoScreen()),
+              RutaServidor<void>(builder: (_) => const RebanoScreen()),
             ),
           )
         else if (f.yaPedi)
-          const SceneText(
-            'Pedido enviado: espera a que el pastor acepte.',
+          SceneText(
+            Interfaz.t(
+              'rebano.rebano_ficha_screen.pedido_enviado_espera_a_que',
+              'Pedido enviado: espera a que el pastor acepte.',
+            ),
             fontSize: 15,
             fontWeight: FontWeight.w700,
           )
         else if (f.puedoPedir)
           AppButton(
-            label: 'Pedir entrar',
+            id: 'rebano.rebano_ficha_screen.pedir_entrar',
+            label: Interfaz.t(
+              'rebano.rebano_ficha_screen.pedir_entrar_2',
+              'Pedir entrar',
+            ),
             color: PlayfulColors.green,
             busy: _pidiendo,
             onPressed: () => _pedir(f),
@@ -231,57 +254,60 @@ class _RebanoFichaScreenState extends State<RebanoFichaScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
               color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => _perfil(r, m),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                  decoration: e.tarjeta(destacar: m.esYo),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 30,
-                        child: SceneText('${i + 1}', fontSize: 18),
-                      ),
-                      PlayerAvatar(
-                        characterId: m.personaje,
-                        colorId: m.color,
-                        size: 44,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              child: BotonServidor(
+                id: 'rebano.rebano_ficha_screen.toque_pastor',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _perfil(r, m),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+                    decoration: e.tarjeta(destacar: m.esYo),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: SceneText('${i + 1}', fontSize: 18),
+                        ),
+                        PlayerAvatar(
+                          characterId: m.personaje,
+                          colorId: m.color,
+                          size: 44,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                m.esYo ? '${m.nombre} (tú)' : m.nombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: e.nombre,
+                              ),
+                              Text(
+                                [
+                                  if (m.esDueno) 'Pastor',
+                                  if (m.online) 'En línea',
+                                ].join(' · '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: e.suave,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Insignia(Liga.dePerlas(m.perlasLiga), size: 30),
+                        const SizedBox(width: 6),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(
-                              m.esYo ? '${m.nombre} (tú)' : m.nombre,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: e.nombre,
-                            ),
-                            Text(
-                              [
-                                if (m.esDueno) 'Pastor',
-                                if (m.online) 'En línea',
-                              ].join(' · '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: e.suave,
-                            ),
+                            PerlaCuenta(m.perlas, size: 20, color: e.texto),
+                            SemillaCuenta(m.semillas, size: 13, color: e.texto),
                           ],
                         ),
-                      ),
-                      Insignia(Liga.dePerlas(m.perlasLiga), size: 30),
-                      const SizedBox(width: 6),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          PerlaCuenta(m.perlas, size: 20, color: e.texto),
-                          SemillaCuenta(m.semillas, size: 13, color: e.texto),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -6,6 +6,8 @@ import '../../core/sound/voz.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/nav_buttons.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Ajustes → Voz de la ovejita: qué tan rápido lee y con cuál de las voces
 /// del teléfono. Si el servidor fija la voz (voz.json, «forzar»), se avisa
@@ -67,7 +69,12 @@ class _VozScreenState extends State<VozScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: 'Voz de la ovejita'),
+              GameTopBar(
+                title: Interfaz.t(
+                  'settings.voz_screen.voz_de_la_ovejita',
+                  'Voz de la ovejita',
+                ),
+              ),
               Expanded(
                 child: voces == null
                     ? const Center(child: CircularProgressIndicator())
@@ -90,7 +97,10 @@ class _VozScreenState extends State<VozScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Velocidad',
+                                  Interfaz.t(
+                                    'settings.voz_screen.velocidad',
+                                    'Velocidad',
+                                  ),
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -127,7 +137,7 @@ class _VozScreenState extends State<VozScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Voz',
+                                  Interfaz.t('settings.voz_screen.voz', 'Voz'),
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -148,8 +158,11 @@ class _VozScreenState extends State<VozScreen> {
                                             RadioListTile<String?>(
                                               value: null,
                                               enabled: !_fija,
-                                              title: const Text(
-                                                'La que elige el juego',
+                                              title: Text(
+                                                Interfaz.t(
+                                                  'settings.voz_screen.la_que_elige_el_juego',
+                                                  'La que elige el juego',
+                                                ),
                                               ),
                                             ),
                                             for (final (i, v) in voces.indexed)
@@ -174,12 +187,20 @@ class _VozScreenState extends State<VozScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          FilledButton.icon(
-                            onPressed: () => unawaited(
-                              Voz.instancia.leer(_prueba, duenio: this),
+                          BotonServidor(
+                            id: 'settings.voz_screen.probar_la_voz',
+                            child: FilledButton.icon(
+                              onPressed: () => unawaited(
+                                Voz.instancia.leer(_prueba, duenio: this),
+                              ),
+                              icon: const Icon(Icons.record_voice_over),
+                              label: Text(
+                                Interfaz.t(
+                                  'settings.voz_screen.probar_la_voz_2',
+                                  'Probar la voz',
+                                ),
+                              ),
                             ),
-                            icon: const Icon(Icons.record_voice_over),
-                            label: const Text('Probar la voz'),
                           ),
                           const SizedBox(height: 10),
                           Text(

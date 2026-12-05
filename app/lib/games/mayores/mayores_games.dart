@@ -12,6 +12,7 @@ import '../trivia/trivia_repository.dart';
 import '../comun/game_common.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Preguntas de la parada. Llegan del servidor (de los libros de la zona y
 /// sin repetir las vistas en 7 días); si no hay conexión se usan las de la
@@ -134,7 +135,13 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
       Errores.anotar(fallo, pila, 'mayores_games.choose');
       if (!mounted) return;
       setState(() => _sending = false);
-      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'mayores.mayores_games.no_hay_conexion_intenta_de_n',
+          'No hay conexión. Intenta de nuevo.',
+        ),
+      );
     }
   }
 
@@ -202,10 +209,13 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
               ],
               if (_chosen != null) ...[
                 if (_chosen == TriviaRepository.timeoutChoice)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 6),
                     child: Text(
-                      '¡Se acabó el tiempo!',
+                      Interfaz.t(
+                        'mayores.mayores_games.se_acabo_el_tiempo',
+                        '¡Se acabó el tiempo!',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -221,16 +231,27 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
                     color: TextoFondo.suave(context),
                   ),
                 ),
-                const SizedBox(height: 12),
-                AppButton(
-                  label: _i + 1 >= qs.length ? 'Terminar' : 'Siguiente',
-                  color: PlayfulColors.green,
-                  onPressed: _next,
-                ),
               ],
             ],
           ),
         ),
+        // «Siguiente» fijo abajo, siempre a la vista aunque la pregunta sea
+        // larga (lo que se desliza es la pregunta, no el botón).
+        if (_chosen != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: AppButton(
+              id: 'mayores.mayores_games.siguiente',
+              label: _i + 1 >= qs.length
+                  ? Interfaz.t('mayores.mayores_games.terminar', 'Terminar')
+                  : Interfaz.t(
+                      'mayores.mayores_games.siguiente_texto',
+                      'Siguiente',
+                    ),
+              color: PlayfulColors.green,
+              onPressed: _next,
+            ),
+          ),
       ],
     );
   }
@@ -393,7 +414,8 @@ class _OrdenarGameState extends State<OrdenarGame> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: AppButton(
-            label: 'Comprobar',
+            id: 'mayores.mayores_games.comprobar',
+            label: Interfaz.t('mayores.mayores_games.comprobar_2', 'Comprobar'),
             color: PlayfulColors.green,
             onPressed: _check,
           ),

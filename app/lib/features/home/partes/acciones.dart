@@ -35,7 +35,10 @@ extension _HomeAcciones on _HomeScreenState {
     _setMoodFor(MascotMood.celebrating, const Duration(seconds: 3));
     await showGameDialog(
       context,
-      title: '¡Llegaron tus premios!',
+      title: Interfaz.t(
+        'home.acciones.llegaron_tus_premios',
+        '¡Llegaron tus premios!',
+      ),
       message: p.partidas == 1
           ? 'Lo que ganaste jugando sin conexión ya es tuyo.'
           : 'Lo que ganaste en ${p.partidas} partidas sin conexión ya es tuyo.',
@@ -47,7 +50,7 @@ extension _HomeAcciones on _HomeScreenState {
         alignment: MainAxisAlignment.center,
         size: 24,
       ),
-      confirmLabel: '¡Genial!',
+      confirmLabel: Interfaz.t('home.acciones.genial', '¡Genial!'),
     );
   }
 
@@ -137,9 +140,10 @@ extension _HomeAcciones on _HomeScreenState {
     if (conexion && widget.state.offline) {
       await mostrarAvisoConexion(
         context,
-        mensaje:
-            'Esto se juega con conexión a internet. Mientras tanto, puedes '
-            'seguir con la aventura y los minijuegos.',
+        mensaje: Interfaz.t(
+          'home.acciones.esto_se_juega_con_conexion_a',
+          'Esto se juega con conexión a internet. Mientras tanto, puedes seguir con la aventura y los minijuegos.',
+        ),
       );
       return;
     }
@@ -147,7 +151,7 @@ extension _HomeAcciones on _HomeScreenState {
     if (!mounted) return;
     _despertar(conCara: false);
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => screen));
+        .push(RutaServidor<void>(builder: (_) => screen));
     unawaited(Musica.instance.volverAlFondo());
     if (mounted) {
       unawaited(_loadMissions());
@@ -161,9 +165,8 @@ extension _HomeAcciones on _HomeScreenState {
   /// Misiones: al tocar una, lleva a donde se cumple.
   Future<void> _abrirMisiones() async {
     _despertar(conCara: false);
-    final kind = await Navigator.of(
-      context,
-    ).push<String>(MaterialPageRoute(builder: (_) => const MissionsScreen()));
+    final kind = await Navigator.of(context)
+        .push<String>(RutaServidor(builder: (_) => const MissionsScreen()));
     if (!mounted) return;
     unawaited(_loadMissions());
     switch (kind) {

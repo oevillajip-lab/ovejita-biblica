@@ -8,6 +8,8 @@ import '../comun/game_kit.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
 /// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
@@ -258,7 +260,10 @@ class _BloquesGameState extends State<BloquesGame> {
   Widget build(BuildContext context) {
     if (_intro) {
       return GameIntro(
-        title: 'El muro de Nehemías',
+        title: Interfaz.t(
+          'bloques.bloques_game.el_muro_de_nehemias',
+          'El muro de Nehemías',
+        ),
         reference: 'Nehemías 2:17-18; 6:15',
         story:
             'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a '
@@ -411,16 +416,21 @@ class _BloquesGameState extends State<BloquesGame> {
               child: SizedBox(
                 width: double.infinity,
                 height: 56,
-                child: FilledButton.icon(
-                  onPressed: _rotate,
-                  icon: const Icon(Icons.rotate_right_rounded, size: 30),
-                  label: const Text('Girar'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF8D6E63),
-                    foregroundColor: Colors.white,
-                    textStyle: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                child: BotonServidor(
+                  id: 'bloques.bloques_game.girar',
+                  child: FilledButton.icon(
+                    onPressed: _rotate,
+                    icon: const Icon(Icons.rotate_right_rounded, size: 30),
+                    label: Text(
+                      Interfaz.t('bloques.bloques_game.girar_2', 'Girar'),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF8D6E63),
+                      foregroundColor: Colors.white,
+                      textStyle: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                 ),

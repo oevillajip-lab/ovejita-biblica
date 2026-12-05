@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
 import '../../../core/ui/pin_field.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Paso para el adulto (solo perfiles de niños): crear un PIN de 4 números
 /// que protege el cambio de rango de edad y otros ajustes.
@@ -41,7 +42,7 @@ class _PinStepState extends State<PinStep> {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          'Para el adulto',
+          Interfaz.t('steps.pin_step.para_el_adulto', 'Para el adulto'),
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: TextoFondo.fuerte(context),
@@ -54,17 +55,24 @@ class _PinStepState extends State<PinStep> {
           style: text.bodyMedium?.copyWith(color: TextoFondo.suave(context)),
         ),
         const SizedBox(height: 24),
-        PinField(controller: _pin, label: 'PIN', onChanged: (_) => _update()),
+        PinField(
+          controller: _pin,
+          label: Interfaz.t('steps.pin_step.pin', 'PIN'),
+          onChanged: (_) => _update(),
+        ),
         const SizedBox(height: 16),
         PinField(
           controller: _repeat,
-          label: 'Repetir PIN',
+          label: Interfaz.t('steps.pin_step.repetir_pin', 'Repetir PIN'),
           onChanged: (_) => _update(),
         ),
         if (mismatch) ...[
           const SizedBox(height: 12),
-          const Text(
-            'Los PIN no coinciden.',
+          Text(
+            Interfaz.t(
+              'steps.pin_step.los_pin_no_coinciden',
+              'Los PIN no coinciden.',
+            ),
             style: TextStyle(color: AppColors.error),
           ),
         ],

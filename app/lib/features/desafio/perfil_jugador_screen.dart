@@ -15,6 +15,7 @@ import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/ovejita_escena.dart';
 import '../niveles/niveles.dart';
+import 'boton_desafiar.dart';
 import 'desafio_repository.dart';
 import '../bible/progreso_biblia.dart';
 import 'insignia.dart';
@@ -22,6 +23,10 @@ import 'liga.dart';
 import 'perla.dart';
 import '../rebano/rebano_ficha_screen.dart';
 import 'portada_juego.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/boton_servidor.dart';
+
+part 'partes/perfil_piezas.dart';
 
 /// Perfil de un jugador (de cualquiera, sea o no amigo): su ovejita con
 /// accesorios, pasos, liga del modo desafío y victorias por juego. Con las
@@ -68,7 +73,12 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const GameTopBar(title: 'Perfil'),
+              GameTopBar(
+                title: Interfaz.t(
+                  'desafio.perfil_jugador_screen.perfil',
+                  'Perfil',
+                ),
+              ),
               Expanded(
                 child: PageView.builder(
                   controller: _paginas,
@@ -86,7 +96,10 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                         opacity: _actual > 0 ? 1 : 0.35,
                         child: RoundIconButton(
                           icon: Icons.arrow_back_rounded,
-                          tooltip: 'Anterior',
+                          tooltip: Interfaz.t(
+                            'desafio.perfil_jugador_screen.anterior',
+                            'Anterior',
+                          ),
                           color: PlayfulColors.orange,
                           onPressed: () {
                             if (_actual > 0) _ir(_actual - 1);
@@ -105,7 +118,10 @@ class _PerfilJugadorScreenState extends State<PerfilJugadorScreen> {
                         opacity: _actual < total - 1 ? 1 : 0.35,
                         child: RoundIconButton(
                           icon: Icons.arrow_forward_rounded,
-                          tooltip: 'Siguiente',
+                          tooltip: Interfaz.t(
+                            'desafio.perfil_jugador_screen.siguiente',
+                            'Siguiente',
+                          ),
                           color: PlayfulColors.orange,
                           onPressed: () {
                             if (_actual < total - 1) _ir(_actual + 1);
@@ -161,16 +177,19 @@ class _PerfilState extends State<_Perfil> {
         // El servidor respondió pero no lo deja ver (es de la otra edad:
         // niños y mayores no se ven los perfiles).
         if (snap.data != null && !snap.data!.guardada && datos == null) {
-          return const SinCopiaAviso(
-            texto:
-                'Este perfil no se puede ver: es de un jugador de otra edad.',
+          return SinCopiaAviso(
+            texto: Interfaz.t(
+              'desafio.perfil_jugador_screen.este_perfil_no_se_puede_ver',
+              'Este perfil no se puede ver: es de un jugador de otra edad.',
+            ),
           );
         }
         if (datos is! Map) {
-          return const SinCopiaAviso(
-            texto:
-                'Este perfil se descarga la primera vez que lo abres con '
-                'conexión.',
+          return SinCopiaAviso(
+            texto: Interfaz.t(
+              'desafio.perfil_jugador_screen.este_perfil_se_descarga_la_p',
+              'Este perfil se descarga la primera vez que lo abres con conexión.',
+            ),
           );
         }
         return _Contenido(
@@ -218,278 +237,200 @@ class _Contenido extends StatelessWidget {
             _n(victorias[orden[0].id]) > _n(victorias[orden[1].id])
         ? orden[0].nombre
         : null;
+    // Cada parte con su nombre: el servidor puede cambiarles el orden u
+    // ocultarlas (interfaz.json → pantallas.PerfilJugadorScreen).
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      children: [
-        if (guardada) ...[
-          const CopiaGuardadaAviso(),
-          const SizedBox(height: 10),
-        ],
-        // Espacio arriba: sombreros y coronas sobresalen de la cabeza.
-        Padding(
-          padding: const EdgeInsets.only(top: 56),
-          child: Center(
-            // Con su estante y sus tesoros a la vista.
-            child: OvejitaEscena(
-              characterId: (p['personaje'] as String?) ?? 'ovejita',
-              mood: MascotMood.happy,
-              accessories: accesorios ?? const {},
-              size: 190,
-              editable: p['es_yo'] == true,
+      children: seccionesServidor('PerfilJugadorScreen', [
+        (
+          'aviso',
+          [
+            if (guardada) ...[
+              const CopiaGuardadaAviso(),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+        (
+          'ovejita',
+          [
+            // Espacio arriba: sombreros y coronas sobresalen de la cabeza.
+            Padding(
+              padding: const EdgeInsets.only(top: 56),
+              child: Center(
+                // Con su estante y sus tesoros a la vista.
+                child: OvejitaEscena(
+                  characterId: (p['personaje'] as String?) ?? 'ovejita',
+                  mood: MascotMood.happy,
+                  accessories: accesorios ?? const {},
+                  size: 190,
+                  editable: p['es_yo'] == true,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-        SceneText(
-          p['es_yo'] == true ? '${p['nombre']} (tú)' : '${p['nombre']}',
-          fontSize: 26,
-        ),
-        if (p['ovejita'] != null)
-          SceneText(
-            'Su ovejita: ${p['ovejita']}',
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        if (p['codigo'] is String) ...[
-          const SizedBox(height: 10),
-          _Codigo(codigo: p['codigo'] as String, e: e),
-        ],
-        if (p['rebano'] is Map) ...[
-          const SizedBox(height: 10),
-          _SuRebano(datos: Map<String, dynamic>.from(p['rebano'] as Map), e: e),
-        ],
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: e.tarjeta(),
-          child: Row(
-            children: [
-              Expanded(
-                child: _Dato(
-                  titulo: names.steps,
-                  valor: numeroCorto(_n(p['pasos'])),
-                  e: e,
-                ),
-              ),
-              // Su sello de nivel con el nombre (como en el inicio).
-              Expanded(
-                child: Row(
-                  children: [
-                    SelloNivel(nivel: _n(p['nivel']).clamp(1, 999), size: 40),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _Dato(
-                        titulo: 'Nivel ${_n(p['nivel'])}',
-                        valor: names.levelName(_n(p['nivel']).clamp(1, 999)),
-                        e: e,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: e.tarjeta(destacar: true),
-          child: Row(
-            children: [
-              Insignia(liga, size: 96),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p['liga'] == 'ninos'
-                          ? GrupoLiga.corderitos.nombre
-                          : GrupoLiga.valientes.nombre,
-                      style: e.suave,
-                    ),
-                    Text(liga.nombre, style: e.nombre),
-                    const SizedBox(height: 4),
-                    PerlaCuenta(liga.perlas, size: 26, color: e.texto),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: e.tarjeta(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Desafíos ganados', style: e.nombre),
-              const SizedBox(height: 8),
-              _PorJuego(cuenta: victorias, e: e),
-              if (favorito != null) ...[
-                const SizedBox(height: 8),
-                Text('Donde más gana: $favorito', style: e.suave),
-              ],
-              // Las derrotas solo las ve el mismo jugador.
-              if (derrotas != null) ...[
-                const SizedBox(height: 12),
-                Text('Desafíos perdidos (solo los ves tú)', style: e.suave),
-                const SizedBox(height: 4),
-                _PorJuego(cuenta: derrotas, e: e),
-              ],
-              // Lectura de la Biblia (si es pública, o la propia).
-              if (!guardada) ProgresoBiblia(pid: pid),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Código del jugador (#OVI-XXXX) para que lo busquen, con botón de copiar.
-class _Codigo extends StatelessWidget {
-  const _Codigo({required this.codigo, required this.e});
-
-  final String codigo;
-  final EstiloDesafio e;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      decoration: e.tarjeta(),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Código de jugador', style: e.suave),
-              Text(
-                '#$codigo',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.5,
-                  color: e.texto,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 100,
-            child: AppButton(
-              label: 'Copiar',
-              color: PlayfulColors.blue,
-              compact: true,
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: '#$codigo'));
-                if (context.mounted) {
-                  showGameToast(context, 'Código copiado: #$codigo');
-                }
-              },
+        (
+          'nombre',
+          [
+            SceneText(
+              p['es_yo'] == true ? '${p['nombre']} (tú)' : '${p['nombre']}',
+              fontSize: 26,
             ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Cuenta por juego: la portada de cada juego, su nombre y el número.
-class _PorJuego extends StatelessWidget {
-  const _PorJuego({required this.cuenta, required this.e});
-
-  final Map<String, dynamic> cuenta;
-  final EstiloDesafio e;
-
-  @override
-  Widget build(BuildContext context) => GrillaJuegos(
-    juegos: JuegoDesafio.values,
-    alto: 0.72,
-    portada: (j) => PortadaJuego(
-      juego: j,
-      debajo: Text(
-        numeroCorto((cuenta[j.id] as num?)?.toInt() ?? 0),
-        maxLines: 1,
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-          color: e.texto,
+            if (p['ovejita'] != null)
+              SceneText(
+                'Su ovejita: ${p['ovejita']}',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+          ],
         ),
-      ),
-    ),
-  );
-}
-
-/// El rebaño del jugador: sello y nombre; al tocarlo se abre su ficha.
-class _SuRebano extends StatelessWidget {
-  const _SuRebano({required this.datos, required this.e});
-
-  final Map<String, dynamic> datos;
-  final EstiloDesafio e;
-
-  @override
-  Widget build(BuildContext context) {
-    final rango = (datos['rango'] as num?)?.toInt() ?? 1;
-    return GestureDetector(
-      onTap: () => abrirRebano(context, (datos['id'] as num).toInt()),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
-        decoration: e.tarjeta(),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 56,
-              height: 56,
-              child: GameImage('assets/rebanos/rango-$rango.png'),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        (
+          'desafiar',
+          [
+            if (p['es_yo'] != true && p['pid'] is String)
+              BotonDesafiar(pid: p['pid'] as String),
+          ],
+        ),
+        (
+          'codigo',
+          [
+            if (p['codigo'] is String) ...[
+              const SizedBox(height: 10),
+              _Codigo(codigo: p['codigo'] as String, e: e),
+            ],
+          ],
+        ),
+        (
+          'rebano',
+          [
+            if (p['rebano'] is Map) ...[
+              const SizedBox(height: 10),
+              _SuRebano(
+                datos: Map<String, dynamic>.from(p['rebano'] as Map),
+                e: e,
+              ),
+            ],
+          ],
+        ),
+        (
+          'datos',
+          [
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: e.tarjeta(),
+              child: Row(
                 children: [
-                  Text('Rebaño', style: e.suave),
-                  Text(
-                    '${datos['nombre']}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: e.nombre,
+                  Expanded(
+                    child: _Dato(
+                      titulo: names.steps,
+                      valor: numeroCorto(_n(p['pasos'])),
+                      e: e,
+                    ),
+                  ),
+                  // Su sello de nivel con el nombre (como en el inicio).
+                  Expanded(
+                    child: Row(
+                      children: [
+                        SelloNivel(
+                          nivel: _n(p['nivel']).clamp(1, 999),
+                          size: 40,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _Dato(
+                            titulo: 'Nivel ${_n(p['nivel'])}',
+                            valor: names.levelName(
+                              _n(p['nivel']).clamp(1, 999),
+                            ),
+                            e: e,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
           ],
         ),
-      ),
+        (
+          'liga',
+          [
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: e.tarjeta(destacar: true),
+              child: Row(
+                children: [
+                  Insignia(liga, size: 96),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p['liga'] == 'ninos'
+                              ? GrupoLiga.corderitos.nombre
+                              : GrupoLiga.valientes.nombre,
+                          style: e.suave,
+                        ),
+                        Text(liga.nombre, style: e.nombre),
+                        const SizedBox(height: 4),
+                        PerlaCuenta(liga.perlas, size: 26, color: e.texto),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        (
+          'juegos',
+          [
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: e.tarjeta(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Interfaz.t(
+                      'desafio.perfil_jugador_screen.desafios_ganados',
+                      'Desafíos ganados',
+                    ),
+                    style: e.nombre,
+                  ),
+                  const SizedBox(height: 8),
+                  _PorJuego(cuenta: victorias, e: e),
+                  if (favorito != null) ...[
+                    const SizedBox(height: 8),
+                    Text('Donde más gana: $favorito', style: e.suave),
+                  ],
+                  // Las derrotas solo las ve el mismo jugador.
+                  if (derrotas != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      Interfaz.t(
+                        'desafio.perfil_jugador_screen.desafios_perdidos_solo_los_v',
+                        'Desafíos perdidos (solo los ves tú)',
+                      ),
+                      style: e.suave,
+                    ),
+                    const SizedBox(height: 4),
+                    _PorJuego(cuenta: derrotas, e: e),
+                  ],
+                  // Lectura de la Biblia (si es pública, o la propia).
+                  if (!guardada) ProgresoBiblia(pid: pid),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ]),
     );
   }
-}
-
-class _Dato extends StatelessWidget {
-  const _Dato({required this.titulo, required this.valor, required this.e});
-
-  final String titulo;
-  final String valor;
-  final EstiloDesafio e;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(titulo, style: e.suave),
-      Text(
-        valor,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          color: e.texto,
-        ),
-      ),
-    ],
-  );
 }

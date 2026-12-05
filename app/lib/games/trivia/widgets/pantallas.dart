@@ -198,6 +198,7 @@ class _Message extends StatelessWidget {
           SceneText(text, fontSize: 24),
           const SizedBox(height: 24),
           AppButton(
+            id: 'trivia.pantallas.boton_3',
             label: primary.$1,
             color: PlayfulColors.green,
             onPressed: primary.$2,
@@ -205,6 +206,7 @@ class _Message extends StatelessWidget {
           if (secondary != null) ...[
             const SizedBox(height: 12),
             AppButton(
+              id: 'trivia.pantallas.boton_4',
               label: secondary!.$1,
               color: PlayfulColors.blue,
               compact: true,
@@ -242,21 +244,29 @@ class _Menu extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const SceneText(
-          'Responde preguntas de la Biblia y gana Pasos.',
+        SceneText(
+          Interfaz.t(
+            'trivia.pantallas.responde_preguntas_de_la_bib',
+            'Responde preguntas de la Biblia y gana Pasos.',
+          ),
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
         const SizedBox(height: 24),
         AppButton(
-          label: 'Jugar solo',
+          id: 'trivia.pantallas.jugar_solo',
+          label: Interfaz.t('trivia.pantallas.jugar_solo_2', 'Jugar solo'),
           color: PlayfulColors.green,
           icon: const Icon(Icons.person_rounded),
           onPressed: onSolo,
         ),
         const SizedBox(height: 14),
         AppButton(
-          label: 'Desafiar a un amigo',
+          id: 'trivia.pantallas.desafiar_a_un_amigo',
+          label: Interfaz.t(
+            'trivia.pantallas.desafiar_a_un_amigo_2',
+            'Desafiar a un amigo',
+          ),
           color: PlayfulColors.blue,
           icon: const Icon(Icons.people_alt_rounded),
           onPressed: onDesafiar,

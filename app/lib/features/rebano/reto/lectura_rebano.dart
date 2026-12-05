@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../desafio/insignia.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/boton_servidor.dart';
 
 /// Cómo va un capítulo en el rebaño (del servidor: rebano_lectura).
 class CapituloRebano {
@@ -45,7 +47,13 @@ class LecturaRebanoGrilla extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Lo que leyó tu rebaño', style: e.nombre),
+        Text(
+          Interfaz.t(
+            'reto.lectura_rebano.lo_que_leyo_tu_rebano',
+            'Lo que leyó tu rebaño',
+          ),
+          style: e.nombre,
+        ),
         const SizedBox(height: 4),
         Text(
           'Más verde = más leído por tus $miembros ovejas. '
@@ -88,41 +96,44 @@ class _Celda extends StatelessWidget {
       message:
           'Capítulo ${c.capitulo}: ${c.leido}% leído, '
           '${c.terminaron} lo terminaron',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: fondo,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: elegido ? AppColors.gold : AppColors.goldSoft,
-              width: elegido ? 3 : 1,
-            ),
-          ),
-          child: Stack(
+      child: BotonServidor(
+        id: 'reto.lectura_rebano.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Container(
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
-            children: [
-              Text(
-                '${c.capitulo}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: elegido ? AppColors.gold : AppColors.goldSoft,
+                width: elegido ? 3 : 1,
               ),
-              if (c.propuesto)
-                Positioned(
-                  top: 1,
-                  right: 3,
-                  child: Text(
-                    '★',
-                    style: TextStyle(fontSize: 10, color: AppColors.gold),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  '${c.capitulo}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-            ],
+                if (c.propuesto)
+                  Positioned(
+                    top: 1,
+                    right: 3,
+                    child: Text(
+                      '★',
+                      style: TextStyle(fontSize: 10, color: AppColors.gold),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

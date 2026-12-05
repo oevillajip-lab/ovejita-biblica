@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import 'mascot_avatar.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Ventana de gestos: arriba tu ovejita y abajo los gestos. Cada uno que
 /// tocas, ella lo hace ahí mismo, sin cerrar. Con la X (o atrás) se cierra
@@ -77,18 +78,21 @@ class _VentanaGestosState extends State<_VentanaGestos> {
             width: ninos ? 2.5 : 1.5,
           ),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              nombre,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                // Dorado: letra blanca; colores de niños: letra oscura.
-                color: elegido && !ninos ? Colors.white : texto,
+        child: BotonServidor(
+          id: 'mascot.gestos_ventana.toque_toque',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Text(
+                nombre,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  // Dorado: letra blanca; colores de niños: letra oscura.
+                  color: elegido && !ninos ? Colors.white : texto,
+                ),
               ),
             ),
           ),
@@ -122,14 +126,17 @@ class _VentanaGestosState extends State<_VentanaGestos> {
                       ),
                     ),
                   ),
-                  IconButton.filled(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    style: IconButton.styleFrom(
-                      backgroundColor: ninos
-                          ? PlayfulColors.red
-                          : AppColors.gold,
-                      foregroundColor: Colors.white,
+                  BotonServidor(
+                    id: 'mascot.gestos_ventana.close_rounded',
+                    child: IconButton.filled(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                      style: IconButton.styleFrom(
+                        backgroundColor: ninos
+                            ? PlayfulColors.red
+                            : AppColors.gold,
+                        foregroundColor: Colors.white,
+                      ),
                     ),
                   ),
                 ],

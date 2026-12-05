@@ -7,6 +7,8 @@ import '../../core/ui/diseno.dart';
 import '../../core/ui/game_dialog.dart';
 import 'bible_repository.dart';
 import 'estudio/estilo_biblia.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Elegir la versión de la Biblia. Devuelve el repositorio de la versión
 /// nueva (ya probada: se pudo abrir), o null si no cambió.
@@ -48,7 +50,10 @@ Future<BibleRepository?> elegirVersion(
     if (context.mounted) {
       await showGameDialog(
         context,
-        title: 'Falta descargarla',
+        title: Interfaz.t(
+          'bible.elegir_version.falta_descargarla',
+          'Falta descargarla',
+        ),
         message:
             '${elegida.name} se descarga una sola vez con internet. Conéctate '
             'y vuelve a elegirla; después se lee sin conexión.',
@@ -81,7 +86,13 @@ class _Lista extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
-              child: Text('Versión de la Biblia', style: e.titulo),
+              child: Text(
+                Interfaz.t(
+                  'bible.elegir_version.version_de_la_biblia',
+                  'Versión de la Biblia',
+                ),
+                style: e.titulo,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -138,59 +149,62 @@ class _Fila extends StatelessWidget {
           width: elegida ? e.anchoBorde + 1 : e.anchoBorde,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: [
-              Container(
-                width: 58,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: elegida ? e.acento : Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: e.borde, width: e.anchoBorde),
-                ),
-                child: TextoUnaLinea(
-                  version.abbreviation,
-                  estilo: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: elegida ? Diseno.textoSobre(e.acento) : e.texto,
+      child: BotonServidor(
+        id: 'bible.elegir_version.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(e.ninos ? 18 : 14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 58,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: elegida ? e.acento : Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: e.borde, width: e.anchoBorde),
+                  ),
+                  child: TextoUnaLinea(
+                    version.abbreviation,
+                    estilo: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: elegida ? Diseno.textoSobre(e.acento) : e.texto,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextoUnaLinea(
-                      version.name,
-                      estilo: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: e.texto,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextoUnaLinea(
+                        version.name,
+                        estilo: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: e.texto,
+                        ),
                       ),
-                    ),
-                    Text(
-                      elegida
-                          ? '${version.license} · la que estás leyendo'
-                          : version.license,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      Text(
+                        elegida
+                            ? '${version.license} · la que estás leyendo'
+                            : version.license,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

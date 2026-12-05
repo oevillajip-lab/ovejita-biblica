@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/app_background.dart';
 import '../theme/app_style.dart';
 import 'recursos.dart';
+import '../interfaz/interfaz.dart';
 
 /// Barrita que muestra cuánto falta descargar de los recursos del juego.
 /// Desaparece sola cuando está todo en el teléfono.
@@ -20,7 +21,10 @@ class RecursosBarra extends StatelessWidget {
             : Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Semantics(
-                  label: 'Descargando recursos del juego',
+                  label: Interfaz.t(
+                    'resources.recursos_barra.descargando_recursos_del_jue',
+                    'Descargando recursos del juego',
+                  ),
                   value:
                       '${(p.fraccion * 100).floor().clamp(0, 99)} por ciento',
                   child: Row(

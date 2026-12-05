@@ -28,6 +28,8 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
 import '../../core/sound/voz.dart';
 import '../../core/ui/disposicion/ajustar_alto.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';
@@ -185,7 +187,13 @@ class _TriviaScreenState extends State<TriviaScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'trivia_screen.choose');
       if (!mounted) return;
-      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'trivia.trivia_screen.no_hay_conexion_intenta_de_n',
+          'No hay conexión. Intenta de nuevo.',
+        ),
+      );
       setState(() => _phase = _Phase.asking);
     }
   }
@@ -209,8 +217,11 @@ class _TriviaScreenState extends State<TriviaScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(
-                  title: 'Trivia bíblica',
+                GameTopBar(
+                  title: Interfaz.t(
+                    'trivia.trivia_screen.trivia_biblica',
+                    'Trivia bíblica',
+                  ),
                   trailing: EtiquetaEvento(juego: 'trivia', tamano: 36),
                 ),
                 Expanded(child: _body(context)),
@@ -231,7 +242,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
           characterId: characterId,
           onSolo: _load,
           onDesafiar: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            RutaServidor<void>(
               builder: (_) =>
                   const ElegirAmigoScreen(juego: JuegoDesafio.trivia),
             ),

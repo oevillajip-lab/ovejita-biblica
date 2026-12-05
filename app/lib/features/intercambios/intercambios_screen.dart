@@ -18,6 +18,8 @@ import '../../core/ui/player_avatar.dart';
 import '../desafio/insignia.dart';
 import 'cruce.dart';
 import 'intercambios_datos.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Intercambios con amigos: lo que te ofrecen (para responder), lo que
 /// ofreciste y los últimos hechos. Al cruzarse los objetos se ve la
@@ -96,7 +98,10 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
     if (r['ok'] != true) {
       await showGameDialog(
         context,
-        title: 'No se pudo',
+        title: Interfaz.t(
+          'intercambios.intercambios_screen.no_se_pudo',
+          'No se pudo',
+        ),
         message: MensajesServidor.de(
           r['reason'] as String?,
           'Intenta de nuevo en un rato.',
@@ -121,10 +126,14 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
     if (opciones.isEmpty) {
       await showGameDialog(
         context,
-        title: 'Nada para ofrecer',
-        message:
-            'No tienes repetidos de este tipo para dar a cambio. Puedes '
-            'rechazar la oferta o esperar a tener uno.',
+        title: Interfaz.t(
+          'intercambios.intercambios_screen.nada_para_ofrecer',
+          'Nada para ofrecer',
+        ),
+        message: Interfaz.t(
+          'intercambios.intercambios_screen.no_tienes_repetidos_de_este',
+          'No tienes repetidos de este tipo para dar a cambio. Puedes rechazar la oferta o esperar a tener uno.',
+        ),
       );
       return;
     }
@@ -141,29 +150,32 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
           crossAxisSpacing: 8,
           children: [
             for (final x in opciones)
-              GestureDetector(
-                onTap: () => Navigator.of(ctx).pop(x),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7F4EE),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    children: [
-                      Expanded(child: GameImage(x.imagen)),
-                      Text(
-                        x.loTiene ? 'Ya lo tiene' : x.nombre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: x.loTiene
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
+              BotonServidor(
+                id: 'intercambios.intercambios_screen.toque_ya_lo_tiene',
+                child: GestureDetector(
+                  onTap: () => Navigator.of(ctx).pop(x),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F4EE),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      children: [
+                        Expanded(child: GameImage(x.imagen)),
+                        Text(
+                          x.loTiene ? 'Ya lo tiene' : x.nombre,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: x.loTiene
+                                ? AppColors.textSecondary
+                                : AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -176,9 +188,15 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
       final igual = await showGameDialog(
         context,
         title: '${t.de.nombre} ya tiene ${o.nombre}',
-        message: '¿Quieres ofrecérselo igual?',
-        confirmLabel: 'Ofrecer igual',
-        cancelLabel: 'No',
+        message: Interfaz.t(
+          'intercambios.intercambios_screen.quieres_ofrecerselo_igual',
+          '¿Quieres ofrecérselo igual?',
+        ),
+        confirmLabel: Interfaz.t(
+          'intercambios.intercambios_screen.ofrecer_igual',
+          'Ofrecer igual',
+        ),
+        cancelLabel: Interfaz.t('intercambios.intercambios_screen.no', 'No'),
       );
       if (!igual || !mounted) return;
     }
@@ -219,7 +237,13 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Intercambios', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'intercambios.intercambios_screen.intercambios',
+                    'Intercambios',
+                  ),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<Intercambio>?>(
                     future: _lista,
@@ -352,21 +376,103 @@ class _Tarjeta extends StatelessWidget {
     final e = EstiloDesafio.de(context);
     final botones = <Widget>[
       if (t.meToca && t.estado == 'ofrecido' && t.regalo) ...[
-        TextButton(onPressed: onNo, child: const Text('No, gracias')),
-        FilledButton(onPressed: onAceptar, child: const Text('Aceptar')),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.no_gracias',
+          child: TextButton(
+            onPressed: onNo,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.no_gracias_2',
+                'No, gracias',
+              ),
+            ),
+          ),
+        ),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.aceptar',
+          child: FilledButton(
+            onPressed: onAceptar,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.aceptar_3',
+                'Aceptar',
+              ),
+            ),
+          ),
+        ),
       ] else if (t.meToca && t.estado == 'ofrecido') ...[
-        TextButton(onPressed: onNo, child: const Text('Rechazar')),
-        FilledButton(
-          onPressed: onContraofrecer,
-          child: const Text('Ofrecer algo'),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.rechazar',
+          child: TextButton(
+            onPressed: onNo,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.rechazar_3',
+                'Rechazar',
+              ),
+            ),
+          ),
+        ),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.ofrecer_algo',
+          child: FilledButton(
+            onPressed: onContraofrecer,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.ofrecer_algo_2',
+                'Ofrecer algo',
+              ),
+            ),
+          ),
         ),
       ] else if (t.meToca) ...[
-        TextButton(onPressed: onNo, child: const Text('Rechazar')),
-        FilledButton(onPressed: onAceptar, child: const Text('Aceptar')),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.rechazar_2',
+          child: TextButton(
+            onPressed: onNo,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.rechazar_4',
+                'Rechazar',
+              ),
+            ),
+          ),
+        ),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.aceptar_2',
+          child: FilledButton(
+            onPressed: onAceptar,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.aceptar_4',
+                'Aceptar',
+              ),
+            ),
+          ),
+        ),
       ] else if (t.abierto && t.soyQuienOfrece && t.estado == 'ofrecido')
-        TextButton(onPressed: onNo, child: const Text('Cancelar'))
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.cancelar',
+          child: TextButton(
+            onPressed: onNo,
+            child: Text(
+              Interfaz.t(
+                'intercambios.intercambios_screen.cancelar_2',
+                'Cancelar',
+              ),
+            ),
+          ),
+        )
       else if (t.estado == 'hecho')
-        TextButton(onPressed: onVer, child: const Text('Ver')),
+        BotonServidor(
+          id: 'intercambios.intercambios_screen.ver',
+          child: TextButton(
+            onPressed: onVer,
+            child: Text(
+              Interfaz.t('intercambios.intercambios_screen.ver_2', 'Ver'),
+            ),
+          ),
+        ),
     ];
     return Container(
       margin: const EdgeInsets.only(bottom: 10),

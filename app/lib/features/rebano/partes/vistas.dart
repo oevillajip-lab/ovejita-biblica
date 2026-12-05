@@ -4,80 +4,123 @@ part of '../rebano_screen.dart';
 extension _RebanoVistas on _RebanoScreenState {
   List<Widget> _sinRebano(DatosRebano d, bool guardada) {
     final e = EstiloDesafio.de(context);
-    return [
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: e.tarjeta(),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 90,
-              child: EmblemaRebano(rango: d.rangos.de(1), size: 90),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Juntos suman más',
-              style: e.nombre,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'En un rebaño se pueden desafiar aunque no sean amigos, y cada '
-              'perla que gana un miembro suma para todo el rebaño. Así suben '
-              'de rango y compiten en el ranking de rebaños. Hasta '
-              '${d.maxMiembros} miembros.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: e.texto),
-            ),
+    // Cada parte con su nombre: el servidor puede cambiarles el orden,
+    // ocultarlas o poner los botones en grilla (pantallas.RebanoScreen).
+    return seccionesServidor(
+      'RebanoScreen',
+      [
+        (
+          'invitaciones',
+          [
+            // Lo primero: las invitaciones, con sus botones a la vista (al tocar
+            // la notificación se llega directo acá).
+            if (d.invitaciones.isNotEmpty) ...[
+              _titulo('Te invitaron'),
+              for (final i in d.invitaciones)
+                _Tarjeta(
+                  destacar: true,
+                  izquierda: EmblemaRebano(
+                    rango: d.rangos.de(i.rango),
+                    size: 48,
+                  ),
+                  titulo: i.nombre,
+                  detalle:
+                      'Te invita ${i.de} · ${i.miembros} '
+                      '${i.miembros == 1 ? 'miembro' : 'miembros'}',
+                  extra: PerlaCuenta(i.perlas, size: 20, color: e.texto),
+                  accion: guardada
+                      ? null
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _boton(
+                              'rebano.vistas.aceptar',
+                              'Aceptar',
+                              PlayfulColors.green,
+                              () => _responder(i, true),
+                            ),
+                            const SizedBox(height: 6),
+                            _boton(
+                              'rebano.vistas.rechazar',
+                              'Rechazar',
+                              PlayfulColors.red,
+                              () => _responder(i, false),
+                            ),
+                          ],
+                        ),
+                ),
+            ],
           ],
         ),
-      ),
-      if (d.invitaciones.isNotEmpty) ...[
-        _titulo('Te invitaron'),
-        for (final i in d.invitaciones)
-          _Tarjeta(
-            destacar: true,
-            izquierda: EmblemaRebano(rango: d.rangos.de(i.rango), size: 48),
-            titulo: i.nombre,
-            detalle:
-                'Te invita ${i.de} · ${i.miembros} '
-                '${i.miembros == 1 ? 'miembro' : 'miembros'}',
-            extra: PerlaCuenta(i.perlas, size: 20, color: e.texto),
-            accion: guardada
-                ? null
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _boton(
-                        'Aceptar',
-                        PlayfulColors.green,
-                        () => _responder(i, true),
-                      ),
-                      const SizedBox(height: 6),
-                      _boton(
-                        'Rechazar',
-                        PlayfulColors.red,
-                        () => _responder(i, false),
-                      ),
-                    ],
+        (
+          'presentacion',
+          [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: e.tarjeta(),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 90,
+                    child: EmblemaRebano(rango: d.rangos.de(1), size: 90),
                   ),
-          ),
-      ],
-      if (!guardada) ...[
-        const SizedBox(height: 16),
-        AppButton(
-          label: 'Crear un rebaño',
-          color: PlayfulColors.green,
-          onPressed: _crear,
+                  const SizedBox(height: 8),
+                  Text(
+                    Interfaz.t(
+                      'rebano.vistas.juntos_suman_mas',
+                      'Juntos suman más',
+                    ),
+                    style: e.nombre,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'En un rebaño se pueden desafiar aunque no sean amigos, y cada '
+                    'perla que gana un miembro suma para todo el rebaño. Así suben '
+                    'de rango y compiten en el ranking de rebaños. Hasta '
+                    '${d.maxMiembros} miembros.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 15, color: e.texto),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
-        const SizedBox(height: 12),
-        AppButton(
-          label: 'Entrar con un código',
-          color: PlayfulColors.blue,
-          onPressed: _unirme,
+        (
+          'crear',
+          [
+            if (!guardada)
+              AppButton(
+                id: 'rebano.vistas.crear_un_rebano',
+                label: Interfaz.t(
+                  'rebano.vistas.crear_un_rebano_2',
+                  'Crear un rebaño',
+                ),
+                color: PlayfulColors.green,
+                onPressed: _crear,
+              ),
+          ],
+        ),
+        (
+          'entrar_con_codigo',
+          [
+            if (!guardada)
+              AppButton(
+                id: 'rebano.vistas.entrar_con_un_codigo',
+                label: Interfaz.t(
+                  'rebano.vistas.entrar_con_un_codigo_2',
+                  'Entrar con un código',
+                ),
+                color: PlayfulColors.blue,
+                onPressed: _unirme,
+              ),
+          ],
         ),
       ],
-    ];
+      botones: const {'crear', 'entrar_con_codigo'},
+    );
   }
 
   Widget _conRebano(DatosRebano d, Rebano r, bool guardada) {
@@ -88,7 +131,9 @@ extension _RebanoVistas on _RebanoScreenState {
     // Todo en una pantalla (docs/diseno.md): arriba el rebaño y sus
     // botones; abajo, en pestañas, los retos o los miembros (se mueven solo
     // dentro de su recuadro).
-    final verMiembros = _verMiembros || guardada;
+    // Si alguien pidió entrar, el pastor ve primero los pedidos.
+    final verMiembros =
+        _verMiembros || guardada || (_abrirPedidos && r.solicitudes.isNotEmpty);
     final contenido = verMiembros
         ? <Widget>[
             if (r.solicitudes.isNotEmpty && !guardada) ...[
@@ -117,12 +162,14 @@ extension _RebanoVistas on _RebanoScreenState {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _boton(
+                              'rebano.vistas.aceptar_2',
                               'Aceptar',
                               PlayfulColors.green,
                               () => _responderPedido(s, true),
                             ),
                             const SizedBox(height: 6),
                             _boton(
+                              'rebano.vistas.rechazar_2',
                               'Rechazar',
                               PlayfulColors.red,
                               () => _responderPedido(s, false),
@@ -143,12 +190,15 @@ extension _RebanoVistas on _RebanoScreenState {
                       width: 28,
                       child: SceneText('${i + 1}', fontSize: 18),
                     ),
-                    GestureDetector(
-                      onTap: () => _perfil(r, m),
-                      child: PlayerAvatar(
-                        characterId: m.personaje,
-                        colorId: m.color,
-                        size: 44,
+                    BotonServidor(
+                      id: 'rebano.vistas.toque_toque',
+                      child: GestureDetector(
+                        onTap: () => _perfil(r, m),
+                        child: PlayerAvatar(
+                          characterId: m.personaje,
+                          colorId: m.color,
+                          size: 44,
+                        ),
                       ),
                     ),
                   ],
@@ -179,6 +229,7 @@ extension _RebanoVistas on _RebanoScreenState {
                             )
                           else
                             _boton(
+                              'rebano.vistas.desafiar_miembro',
                               _desafiosCon[m.pid]?.etiqueta ?? 'Desafiar',
                               PlayfulColors.orange,
                               _desafiosCon.containsKey(m.pid)
@@ -188,6 +239,7 @@ extension _RebanoVistas on _RebanoScreenState {
                           if (r.soyDueno) ...[
                             const SizedBox(height: 6),
                             _boton(
+                              'rebano.vistas.opciones',
                               'Opciones',
                               PlayfulColors.purple,
                               () => _opciones(m),
@@ -280,7 +332,7 @@ extension _RebanoVistas on _RebanoScreenState {
             alto: 70,
             botones: [
               BotonFila(
-                titulo: 'Mensajes',
+                titulo: Interfaz.t('rebano.vistas.mensajes', 'Mensajes'),
                 icono: Icons.mail_rounded,
                 color: PlayfulColors.blue,
                 globo: _sinLeer,
@@ -288,7 +340,7 @@ extension _RebanoVistas on _RebanoScreenState {
               ),
               if (!lleno)
                 BotonFila(
-                  titulo: 'Invitar',
+                  titulo: Interfaz.t('rebano.vistas.invitar', 'Invitar'),
                   icono: Icons.person_add_alt_1_rounded,
                   color: PlayfulColors.green,
                   alTocar: _invitar,
@@ -303,7 +355,10 @@ extension _RebanoVistas on _RebanoScreenState {
             derecha: 'Miembros ${r.miembros.length}/${d.maxMiembros}',
             globoDerecha: r.solicitudes.length,
             derechaElegida: verMiembros,
-            onCambio: (v) => _redibujar(() => _verMiembros = v),
+            onCambio: (v) => _redibujar(() {
+              _verMiembros = v;
+              _abrirPedidos = false;
+            }),
           ),
         const SizedBox(height: 8),
         Expanded(
@@ -332,15 +387,17 @@ extension _RebanoVistas on _RebanoScreenState {
     );
   }
 
-  Widget _boton(String texto, Color color, VoidCallback? onTap) => SizedBox(
-    width: 110,
-    child: AppButton(
-      label: texto,
-      color: color,
-      compact: true,
-      onPressed: onTap,
-    ),
-  );
+  Widget _boton(String id, String texto, Color color, VoidCallback? onTap) =>
+      SizedBox(
+        width: 110,
+        child: AppButton(
+          id: id,
+          label: texto,
+          color: color,
+          compact: true,
+          onPressed: onTap,
+        ),
+      );
 }
 
 /// Dos pestañas: la elegida en color, la otra blanca.
@@ -365,32 +422,35 @@ class _Pestanas extends StatelessWidget {
     Widget pestana(String texto, bool valor, int globo) {
       final elegida = derechaElegida == valor;
       return Expanded(
-        child: GestureDetector(
-          onTap: () => onCambio(valor),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 9),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: elegida
-                  ? (playful ? PlayfulColors.blue : AppColors.gold)
-                  : Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: TextoUnaLinea(
-                    texto,
-                    estilo: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: elegida ? Colors.white : AppColors.textPrimary,
+        child: BotonServidor(
+          id: 'rebano.vistas.toque_toque_2',
+          child: GestureDetector(
+            onTap: () => onCambio(valor),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: elegida
+                    ? (playful ? PlayfulColors.blue : AppColors.gold)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: TextoUnaLinea(
+                      texto,
+                      estilo: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: elegida ? Colors.white : AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                if (globo > 0) ...[const SizedBox(width: 6), Globo(globo)],
-              ],
+                  if (globo > 0) ...[const SizedBox(width: 6), Globo(globo)],
+                ],
+              ),
             ),
           ),
         ),

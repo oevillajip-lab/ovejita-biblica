@@ -7,6 +7,8 @@ import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
 import '../comun/side_sheep.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
 /// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
@@ -164,8 +166,8 @@ class _AtraparGameState extends State<AtraparGame>
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Atrapa esto',
+              Text(
+                Interfaz.t('atrapar.atrapar_game.atrapa_esto', 'Atrapa esto'),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF2E7D32),
@@ -175,8 +177,11 @@ class _AtraparGameState extends State<AtraparGame>
               row(_good, true),
               if (_bad.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const Text(
-                  'Esto no: te resta 1',
+                Text(
+                  Interfaz.t(
+                    'atrapar.atrapar_game.esto_no_te_resta_1',
+                    'Esto no: te resta 1',
+                  ),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: Color(0xFFC62828),
@@ -186,20 +191,25 @@ class _AtraparGameState extends State<AtraparGame>
                 row(_bad, false),
               ],
               const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('¡Empezar!'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF43A047),
-                  foregroundColor: Colors.white,
-                  textStyle: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+              BotonServidor(
+                id: 'atrapar.atrapar_game.empezar',
+                child: FilledButton.icon(
+                  onPressed: _start,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(
+                    Interfaz.t('atrapar.atrapar_game.empezar_2', '¡Empezar!'),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 12,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF43A047),
+                    foregroundColor: Colors.white,
+                    textStyle: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 12,
+                    ),
                   ),
                 ),
               ),

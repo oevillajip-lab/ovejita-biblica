@@ -17,6 +17,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/errores/errores.dart';
 import 'bible_repository.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Leer para ganar una Lámpara (jóvenes y adultos): una lectura corta
 /// (~30 s) de versículos que todavía no leyó, que sugiere el servidor, en un
@@ -194,9 +195,15 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
     if (widget.tipo == 'dia') {
       await showGameDialog(
         context,
-        title: '¡Leíste el reto del día!',
+        title: Interfaz.t(
+          'bible.lectura_lampara_screen.leiste_el_reto_del_dia',
+          '¡Leíste el reto del día!',
+        ),
         message: semillas > 0 ? 'Ganaste $semillas semillas para tu rebaño.' : 'Ya hiciste el reto de hoy o no estás en un rebaño: mañana hay otro.',
-        confirmLabel: '¡Genial!',
+        confirmLabel: Interfaz.t(
+          'bible.lectura_lampara_screen.genial',
+          '¡Genial!',
+        ),
       );
       if (mounted) Navigator.of(context).pop();
       return;
@@ -220,7 +227,10 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
               'Lámparas por leer.',
       },
       picture: LamparaIcon(size: 90, lit: premio != PremioLectura.ninguno),
-      confirmLabel: '¡Genial!',
+      confirmLabel: Interfaz.t(
+        'bible.lectura_lampara_screen.genial_2',
+        '¡Genial!',
+      ),
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -249,7 +259,12 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Leer y ganar'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'bible.lectura_lampara_screen.leer_y_ganar',
+                    'Leer y ganar',
+                  ),
+                ),
                 Expanded(
                   child: Container(
                     margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
@@ -347,6 +362,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   child: AppButton(
+                    id: 'bible.lectura_lampara_screen.boton',
                     label: _faltan > 0 ? 'Lee… faltan $_faltan s' : 'OK',
                     color: PlayfulColors.green,
                     busy: _enviando,

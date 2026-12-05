@@ -22,6 +22,9 @@ import '../rebano/rebano_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/servidor/mensajes_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
@@ -52,30 +55,35 @@ class CampanaBoton extends StatelessWidget {
     return Semantics(
       button: true,
       label: cuenta > 0 ? 'Avisos, $cuenta nuevos' : 'Avisos',
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: 52,
-          height: 52,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-                    width: playful ? 3 : 1.5,
+      child: BotonServidor(
+        id: 'avisos.avisos_screen.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: playful
+                          ? PlayfulColors.outline
+                          : AppColors.goldSoft,
+                      width: playful ? 3 : 1.5,
+                    ),
                   ),
+                  child: const GameImage(campanaImagen),
                 ),
-                child: const GameImage(campanaImagen),
-              ),
-              Positioned(right: -6, top: -6, child: Globo(cuenta)),
-            ],
+                Positioned(right: -6, top: -6, child: Globo(cuenta)),
+              ],
+            ),
           ),
         ),
       ),
@@ -91,7 +99,10 @@ class Aviso {
       titulo = (j['titulo'] as String?) ?? '',
       cuerpo = (j['cuerpo'] as String?) ?? '',
       leido = j['leido'] == true,
-      creado = DateTime.tryParse('${j['creado']}')?.toLocal();
+      creado = DateTime.tryParse('${j['creado']}')?.toLocal(),
+      datos = j['datos'] is Map
+          ? Map<String, dynamic>.from(j['datos'] as Map)
+          : const {};
 
   final int id;
   final String tipo;
@@ -99,6 +110,9 @@ class Aviso {
   final String cuerpo;
   bool leido;
   final DateTime? creado;
+
+  /// Datos del aviso (por ejemplo desafio_id, para ir directo a ese desafío).
+  final Map<String, dynamic> datos;
 
   /// Dibujo según el tipo.
   String get dibujo => switch (tipo) {
@@ -179,7 +193,10 @@ class _AvisosScreenState extends State<AvisosScreen> {
       if (!vigente) {
         await showGameDialog(
           context,
-          title: 'Ya no está disponible',
+          title: Interfaz.t(
+            'avisos.avisos_screen.ya_no_esta_disponible',
+            'Ya no está disponible',
+          ),
           message: MensajesServidor.de(
             'aviso_vencido',
             'Esta invitación ya no está disponible.',
@@ -193,13 +210,16 @@ class _AvisosScreenState extends State<AvisosScreen> {
       'mensaje_rebano' => const MensajesScreen(rebano: true),
       'mensaje' => const MensajesScreen(rebano: false),
       'amistad' || 'amistad_aceptada' => const PlayersScreen(),
-      'desafio' || 'desafio_resultado' => const DesafiosScreen(),
+      // Directo a ese desafío: a jugar mi turno o a su resultado.
+      'desafio' || 'desafio_resultado' => DesafiosScreen(
+        abrir: int.tryParse('${a.datos['desafio_id'] ?? ''}'),
+      ),
       'logro' => const AchievementsScreen(),
       _ => null,
     };
     if (destino != null) {
       await Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => destino));
+          .push(RutaServidor<void>(builder: (_) => destino));
     }
   }
 
@@ -216,10 +236,16 @@ class _AvisosScreenState extends State<AvisosScreen> {
   Future<void> _borrarLeidos() async {
     final si = await showGameDialog(
       context,
-      title: '¿Borrar los avisos leídos?',
-      message: 'Los que todavía no leíste se quedan.',
-      confirmLabel: 'Borrar',
-      cancelLabel: 'Volver',
+      title: Interfaz.t(
+        'avisos.avisos_screen.borrar_los_avisos_leidos',
+        '¿Borrar los avisos leídos?',
+      ),
+      message: Interfaz.t(
+        'avisos.avisos_screen.los_que_todavia_no_leiste_se',
+        'Los que todavía no leíste se quedan.',
+      ),
+      confirmLabel: Interfaz.t('avisos.avisos_screen.borrar_3', 'Borrar'),
+      cancelLabel: Interfaz.t('avisos.avisos_screen.volver', 'Volver'),
       confirmColor: PlayfulColors.red,
     );
     if (si && await _llamar('avisos_borrar') && mounted) await _recargar();
@@ -235,7 +261,9 @@ class _AvisosScreenState extends State<AvisosScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Avisos'),
+                GameTopBar(
+                  title: Interfaz.t('avisos.avisos_screen.avisos', 'Avisos'),
+                ),
                 Expanded(
                   child: FutureBuilder<List<Aviso>?>(
                     future: _lista,
@@ -245,8 +273,11 @@ class _AvisosScreenState extends State<AvisosScreen> {
                       }
                       final lista = snap.data;
                       if (lista == null) {
-                        return const SinCopiaAviso(
-                          texto: 'Para ver los avisos hace falta conexión.',
+                        return SinCopiaAviso(
+                          texto: Interfaz.t(
+                            'avisos.avisos_screen.para_ver_los_avisos_hace_fal',
+                            'Para ver los avisos hace falta conexión.',
+                          ),
                         );
                       }
                       final hayNuevos = lista.any((a) => !a.leido);
@@ -257,7 +288,7 @@ class _AvisosScreenState extends State<AvisosScreen> {
                           padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
                           children: [
                             if (lista.isEmpty)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 40),
                                 child: Column(
                                   children: [
@@ -268,7 +299,10 @@ class _AvisosScreenState extends State<AvisosScreen> {
                                     ),
                                     SizedBox(height: 10),
                                     SceneText(
-                                      'No tienes avisos.',
+                                      Interfaz.t(
+                                        'avisos.avisos_screen.no_tienes_avisos',
+                                        'No tienes avisos.',
+                                      ),
                                       fontSize: 18,
                                     ),
                                   ],
@@ -281,7 +315,11 @@ class _AvisosScreenState extends State<AvisosScreen> {
                                   children: [
                                     Expanded(
                                       child: AppButton(
-                                        label: 'Leer todos',
+                                        id: 'avisos.avisos_screen.leer_todos',
+                                        label: Interfaz.t(
+                                          'avisos.avisos_screen.leer_todos_2',
+                                          'Leer todos',
+                                        ),
                                         color: PlayfulColors.green,
                                         compact: true,
                                         onPressed: hayNuevos ? _leerTodo : null,
@@ -290,7 +328,11 @@ class _AvisosScreenState extends State<AvisosScreen> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: AppButton(
-                                        label: 'Borrar leídos',
+                                        id: 'avisos.avisos_screen.borrar_leidos',
+                                        label: Interfaz.t(
+                                          'avisos.avisos_screen.borrar_leidos_2',
+                                          'Borrar leídos',
+                                        ),
                                         color: PlayfulColors.red,
                                         compact: true,
                                         onPressed: hayLeidos
@@ -350,67 +392,79 @@ class _FilaAviso extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
-            decoration: e.tarjeta(destacar: nuevo),
-            child: Row(
-              children: [
-                SizedBox(width: 44, height: 44, child: GameImage(aviso.dibujo)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (nuevo) ...[
-                            Container(
-                              width: 9,
-                              height: 9,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE53935),
-                                shape: BoxShape.circle,
+        child: BotonServidor(
+          id: 'avisos.avisos_screen.toque_borrar',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+              decoration: e.tarjeta(destacar: nuevo),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: GameImage(aviso.dibujo),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (nuevo) ...[
+                              Container(
+                                width: 9,
+                                height: 9,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFE53935),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: Text(
+                                aviso.titulo,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: e.nombre,
                               ),
                             ),
                             const SizedBox(width: 6),
+                            Text(_cuando(aviso.creado), style: e.suave),
                           ],
-                          Expanded(
-                            child: Text(
-                              aviso.titulo,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: e.nombre,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(_cuando(aviso.creado), style: e.suave),
-                        ],
-                      ),
-                      Text(
-                        aviso.cuerpo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: e.suave,
-                      ),
-                    ],
-                  ),
-                ),
-                // Borrar este aviso.
-                TextButton(
-                  onPressed: onBorrar,
-                  child: Text(
-                    'Borrar',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: e.ninos ? PlayfulColors.outline : AppColors.gold,
+                        ),
+                        Text(
+                          aviso.cuerpo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: e.suave,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  // Borrar este aviso.
+                  BotonServidor(
+                    id: 'avisos.avisos_screen.borrar',
+                    child: TextButton(
+                      onPressed: onBorrar,
+                      child: Text(
+                        Interfaz.t('avisos.avisos_screen.borrar_2', 'Borrar'),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: e.ninos
+                              ? PlayfulColors.outline
+                              : AppColors.gold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

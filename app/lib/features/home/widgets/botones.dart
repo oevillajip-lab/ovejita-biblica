@@ -23,10 +23,13 @@ class _RoundButton extends StatelessWidget {
           width: playful ? 3 : 1,
         ),
       ),
-      child: IconButton(
-        tooltip: tooltip,
-        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
-        onPressed: onTap,
+      child: BotonServidor(
+        id: 'home.botones.boton',
+        child: IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
+          onPressed: onTap,
+        ),
       ),
     );
   }
@@ -60,57 +63,60 @@ class _SideButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Column(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: playful ? color : Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: playful
-                          ? PlayfulColors.outline
-                          : AppColors.goldSoft,
-                      width: playful ? 3 : 1,
+      child: BotonServidor(
+        id: 'home.botones.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: playful ? color : Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: playful
+                            ? PlayfulColors.outline
+                            : AppColors.goldSoft,
+                        width: playful ? 3 : 1,
+                      ),
                     ),
+                    child: imagen != null
+                        ? Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: GameImage(imagen!),
+                          )
+                        : Icon(
+                            icon,
+                            color: playful ? Colors.white : AppColors.gold,
+                            size: 26,
+                          ),
                   ),
-                  child: imagen != null
-                      ? Padding(
-                          padding: const EdgeInsets.all(3),
-                          child: GameImage(imagen!),
-                        )
-                      : Icon(
-                          icon,
-                          color: playful ? Colors.white : AppColors.gold,
-                          size: 26,
-                        ),
-                ),
-                Positioned(right: -6, top: -6, child: Globo(globo)),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
+                  Positioned(right: -6, top: -6, child: Globo(globo)),
+                ],
               ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -201,70 +207,75 @@ class _ModeTile extends StatelessWidget {
           width: playful ? 3 : 1,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(compacto ? 10 : 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (picture case final dibujo?)
-                    SizedBox(width: 44, height: 44, child: dibujo)
-                  else
-                    Icon(
-                      icon,
-                      size: compacto ? 30 : 36,
-                      color: playful ? Colors.white : AppColors.gold,
-                    ),
-                  const Spacer(),
-                  // Chico: el título entra en una línea (se achica si hace
-                  // falta) y no lleva subtítulo.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: playful
-                        ? SceneText(
-                            title,
-                            fontSize: compacto ? 17 : 20,
-                            textAlign: TextAlign.start,
-                          )
-                        : Text(
-                            title,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: compacto ? 15 : 17,
-                              fontWeight: FontWeight.w700,
-                              color: fg,
-                            ),
-                          ),
-                  ),
-                  if (!compacto)
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: playful ? Colors.white : AppColors.textSecondary,
-                        shadows: playful
-                            ? const [
-                                Shadow(
-                                  color: PlayfulColors.outline,
-                                  blurRadius: 2,
-                                  offset: Offset(0, 1),
-                                ),
-                              ]
-                            : null,
+      child: BotonServidor(
+        id: 'home.botones.toque_toque_2',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(compacto ? 10 : 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (picture case final dibujo?)
+                      SizedBox(width: 44, height: 44, child: dibujo)
+                    else
+                      Icon(
+                        icon,
+                        size: compacto ? 30 : 36,
+                        color: playful ? Colors.white : AppColors.gold,
                       ),
+                    const Spacer(),
+                    // Chico: el título entra en una línea (se achica si hace
+                    // falta) y no lleva subtítulo.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: playful
+                          ? SceneText(
+                              title,
+                              fontSize: compacto ? 17 : 20,
+                              textAlign: TextAlign.start,
+                            )
+                          : Text(
+                              title,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: compacto ? 15 : 17,
+                                fontWeight: FontWeight.w700,
+                                color: fg,
+                              ),
+                            ),
                     ),
-                ],
+                    if (!compacto)
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: playful
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                          shadows: playful
+                              ? const [
+                                  Shadow(
+                                    color: PlayfulColors.outline,
+                                    blurRadius: 2,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -293,31 +304,34 @@ extension on _ModeTile {
           width: playful ? 3 : 1,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ExcludeSemantics(child: GameImage(escudo)),
-                    ),
-                    if (clave case final juego?)
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: EtiquetaEvento(juego: juego, tamano: 38),
+      child: BotonServidor(
+        id: 'home.botones.toque_toque_3',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ExcludeSemantics(child: GameImage(escudo)),
                       ),
-                  ],
+                      if (clave case final juego?)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: EtiquetaEvento(juego: juego, tamano: 38),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              TextoUnaLinea(frase, estilo: _ModeTile.estiloFrase(playful)),
-            ],
+                const SizedBox(height: 6),
+                TextoUnaLinea(frase, estilo: _ModeTile.estiloFrase(playful)),
+              ],
+            ),
           ),
         ),
       ),
@@ -360,51 +374,54 @@ class _MiniGameTile extends StatelessWidget {
         ? null
         : (cover!.startsWith('assets/') ? cover! : 'assets/juegos/$cover');
     final tarjeta = _tarjeta(ruta);
-    return GestureDetector(
-      onTap: onTap,
-      child: apagado == null
-          ? tarjeta
-          : Stack(
-              children: [
-                // Apagado: en grises y con su cartel.
-                ColorFiltered(
-                  colorFilter: const ColorFilter.matrix([
-                    0.33, 0.33, 0.33, 0, 20, //
-                    0.33, 0.33, 0.33, 0, 20, //
-                    0.33, 0.33, 0.33, 0, 20, //
-                    0, 0, 0, 1, 0, //
-                  ]),
-                  child: tarjeta,
-                ),
-                Positioned(
-                  left: 10,
-                  right: 10,
-                  top: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: PlayfulColors.outline,
-                        width: 2,
+    return BotonServidor(
+      id: 'home.botones.toque_toque_4',
+      child: GestureDetector(
+        onTap: onTap,
+        child: apagado == null
+            ? tarjeta
+            : Stack(
+                children: [
+                  // Apagado: en grises y con su cartel.
+                  ColorFiltered(
+                    colorFilter: const ColorFilter.matrix([
+                      0.33, 0.33, 0.33, 0, 20, //
+                      0.33, 0.33, 0.33, 0, 20, //
+                      0.33, 0.33, 0.33, 0, 20, //
+                      0, 0, 0, 1, 0, //
+                    ]),
+                    child: tarjeta,
+                  ),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                    ),
-                    child: TextoUnaLinea(
-                      apagado,
-                      estilo: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: PlayfulColors.outline,
+                          width: 2,
+                        ),
+                      ),
+                      child: TextoUnaLinea(
+                        apagado,
+                        estilo: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 

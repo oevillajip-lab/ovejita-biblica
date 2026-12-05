@@ -115,57 +115,60 @@ class _FiguritaVista extends StatelessWidget {
           width: estilo.ninos ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: forma,
-        onTap: f.onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-              child: Column(
-                children: [
-                  Expanded(child: GameImage(f.imagen)),
-                  const SizedBox(height: 4),
-                  Text(
-                    f.nombre,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.1,
-                      fontWeight: FontWeight.w900,
-                      color: estilo.texto,
+      child: BotonServidor(
+        id: 'album.figuritas.toque_x_f_cantidad',
+        child: InkWell(
+          borderRadius: forma,
+          onTap: f.onTap,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                child: Column(
+                  children: [
+                    Expanded(child: GameImage(f.imagen)),
+                    const SizedBox(height: 4),
+                    Text(
+                      f.nombre,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.1,
+                        fontWeight: FontWeight.w900,
+                        color: estilo.texto,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (f.cantidad > 1)
-              Align(
-                alignment: Alignment.topRight,
-                child: Container(
-                  margin: const EdgeInsets.all(6),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: estilo.acento(tab),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'x${f.cantidad}',
-                    style: TextStyle(
-                      color: estilo.sobreAcento(tab),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+              if (f.cantidad > 1)
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Container(
+                    margin: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: estilo.acento(tab),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'x${f.cantidad}',
+                      style: TextStyle(
+                        color: estilo.sobreAcento(tab),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

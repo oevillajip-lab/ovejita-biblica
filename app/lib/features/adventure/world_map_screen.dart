@@ -17,6 +17,9 @@ import '../../core/ui/globo_aviso.dart';
 import 'adventure_map.dart';
 import 'adventure_screen.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 part 'widgets/mapa.dart';
 part 'widgets/ruta.dart';
@@ -68,13 +71,11 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     }
     if (p.opens != null) {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => WorldMapScreen(mapId: p.opens!),
-        ),
+        RutaServidor<void>(builder: (_) => WorldMapScreen(mapId: p.opens!)),
       );
     } else {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => AdventureScreen(initialZone: p.zone),
         ),
       );
@@ -135,7 +136,10 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                         RoundIconButton(
                           icon: Icons.arrow_back_rounded,
                           color: PlayfulColors.orange,
-                          tooltip: 'Atrás',
+                          tooltip: Interfaz.t(
+                            'adventure.world_map_screen.atras',
+                            'Atrás',
+                          ),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
                         const SizedBox(width: 8),
@@ -431,7 +435,10 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
-                          'Mueve el mapa con el dedo · toca un lugar para entrar',
+                          Interfaz.t(
+                            'adventure.world_map_screen.mueve_el_mapa_con_el_dedo_to',
+                            'Mueve el mapa con el dedo · toca un lugar para entrar',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,

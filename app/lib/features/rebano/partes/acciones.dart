@@ -4,9 +4,7 @@ part of '../rebano_screen.dart';
 extension _RebanoAcciones on _RebanoScreenState {
   Future<void> _mensajes() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const MensajesScreen(rebano: true),
-      ),
+      RutaServidor<void>(builder: (_) => const MensajesScreen(rebano: true)),
     );
     if (mounted) await _contarMensajes();
   }
@@ -68,7 +66,10 @@ extension _RebanoAcciones on _RebanoScreenState {
   Future<void> _crear() async {
     final nombre = await _pedirTexto(
       context,
-      titulo: 'Nombre de tu rebaño',
+      titulo: Interfaz.t(
+        'rebano.acciones.nombre_de_tu_rebano',
+        'Nombre de tu rebaño',
+      ),
       pista: 'Por ejemplo: Los del Jordán',
       boton: 'Crear rebaño',
       largo: 24,
@@ -80,9 +81,12 @@ extension _RebanoAcciones on _RebanoScreenState {
     final seguro = await showGameDialog(
       context,
       title: '¿Tu rebaño se llamará «$nombre»?',
-      message: 'Este nombre queda para siempre.',
-      confirmLabel: 'Crear',
-      cancelLabel: 'Cambiarlo',
+      message: Interfaz.t(
+        'rebano.acciones.este_nombre_queda_para_siemp',
+        'Este nombre queda para siempre.',
+      ),
+      confirmLabel: Interfaz.t('rebano.acciones.crear', 'Crear'),
+      cancelLabel: Interfaz.t('rebano.acciones.cambiarlo', 'Cambiarlo'),
     );
     if (!seguro || !mounted) return;
     final r = await _llamar('rebano_crear', {'p_nombre': nombre});
@@ -94,7 +98,10 @@ extension _RebanoAcciones on _RebanoScreenState {
   Future<void> _unirme() async {
     final codigo = await _pedirTexto(
       context,
-      titulo: 'Código del rebaño',
+      titulo: Interfaz.t(
+        'rebano.acciones.codigo_del_rebano',
+        'Código del rebaño',
+      ),
       pista: '#REB-XXXX',
       boton: 'Entrar',
       largo: 12,
@@ -152,7 +159,10 @@ extension _RebanoAcciones on _RebanoScreenState {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             children: [
               Text(
-                'Invitar a un amigo',
+                Interfaz.t(
+                  'rebano.acciones.invitar_a_un_amigo',
+                  'Invitar a un amigo',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
@@ -162,14 +172,20 @@ extension _RebanoAcciones on _RebanoScreenState {
               ),
               const SizedBox(height: 6),
               Text(
-                'A los demás jugadores les puedes pasar el código del rebaño.',
+                Interfaz.t(
+                  'rebano.acciones.a_los_demas_jugadores_les_pu',
+                  'A los demás jugadores les puedes pasar el código del rebaño.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               if (amigos.isEmpty)
-                const Text(
-                  'Todavía no tienes amigos para invitar.',
+                Text(
+                  Interfaz.t(
+                    'rebano.acciones.todavia_no_tienes_amigos_par',
+                    'Todavía no tienes amigos para invitar.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
@@ -200,7 +216,10 @@ extension _RebanoAcciones on _RebanoScreenState {
                             ),
                             if (invitados.contains(a['pid']))
                               Text(
-                                'Invitación pendiente',
+                                Interfaz.t(
+                                  'rebano.acciones.invitacion_pendiente',
+                                  'Invitación pendiente',
+                                ),
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
@@ -232,14 +251,23 @@ extension _RebanoAcciones on _RebanoScreenState {
         'p_user': pid.substring(9),
       });
       if (c?['ok'] == true && mounted) {
-        showGameToast(context, 'Invitación cancelada.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'rebano.acciones.invitacion_cancelada',
+            'Invitación cancelada.',
+          ),
+        );
       }
       return;
     }
     final r = await _llamar('rebano_invitar', {'p_user': pid});
     if (r?['ok'] == true && mounted) {
       unawaited(PushService.notify('rebano', {'to': pid}));
-      showGameToast(context, 'Invitación enviada.');
+      showGameToast(
+        context,
+        Interfaz.t('rebano.acciones.invitacion_enviada', 'Invitación enviada.'),
+      );
     }
   }
 
@@ -253,7 +281,8 @@ extension _RebanoAcciones on _RebanoScreenState {
   }) {
     if (invitado) {
       return AppButton(
-        label: 'Cancelar',
+        id: 'rebano.acciones.cancelar',
+        label: Interfaz.t('rebano.acciones.cancelar_2', 'Cancelar'),
         color: Colors.white,
         compact: true,
         onPressed: () => Navigator.pop(context, 'cancelar:$pid'),
@@ -262,6 +291,7 @@ extension _RebanoAcciones on _RebanoScreenState {
     if (espera != null && espera.isAfter(DateTime.now())) {
       final m = espera.difference(DateTime.now()).inMinutes;
       return AppButton(
+        id: 'rebano.acciones.boton',
         label: m < 60 ? 'En ${m.clamp(1, 59)} min' : 'En ${(m / 60).ceil()} h',
         color: PlayfulColors.blue,
         compact: true,
@@ -269,7 +299,8 @@ extension _RebanoAcciones on _RebanoScreenState {
       );
     }
     return AppButton(
-      label: 'Invitar',
+      id: 'rebano.acciones.invitar',
+      label: Interfaz.t('rebano.acciones.invitar_2', 'Invitar'),
       color: PlayfulColors.blue,
       compact: true,
       onPressed: () => Navigator.pop(context, pid),
@@ -307,6 +338,7 @@ extension _RebanoAcciones on _RebanoScreenState {
               ),
               const SizedBox(height: 16),
               AppButton(
+                id: 'rebano.acciones.boton_2',
                 label: 'Copiar el código #${r.codigo}',
                 color: PlayfulColors.blue,
                 compact: true,
@@ -316,21 +348,37 @@ extension _RebanoAcciones on _RebanoScreenState {
               const SizedBox(height: 18),
               // Solo, el pastor elimina el rebaño; si hay más, se sale.
               if (r.soyDueno && r.miembros.length <= 1)
-                TextButton.icon(
-                  onPressed: () => Navigator.pop(context, 'eliminar'),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Eliminar el rebaño'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
+                BotonServidor(
+                  id: 'rebano.acciones.eliminar_el_rebano',
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.pop(context, 'eliminar'),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: Text(
+                      Interfaz.t(
+                        'rebano.acciones.eliminar_el_rebano_2',
+                        'Eliminar el rebaño',
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                    ),
                   ),
                 )
               else
-                TextButton.icon(
-                  onPressed: () => Navigator.pop(context, 'salir'),
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Salir del rebaño'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
+                BotonServidor(
+                  id: 'rebano.acciones.salir_del_rebano',
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.pop(context, 'salir'),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: Text(
+                      Interfaz.t(
+                        'rebano.acciones.salir_del_rebano_2',
+                        'Salir del rebaño',
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                    ),
                   ),
                 ),
             ],
@@ -353,11 +401,12 @@ extension _RebanoAcciones on _RebanoScreenState {
     final si = await showGameDialog(
       context,
       title: '¿Eliminar «${r.nombre}»?',
-      message:
-          'El rebaño, su nombre y sus semillas se borran para siempre. Tus '
-          'perlas te las quedás.',
-      confirmLabel: 'Eliminar',
-      cancelLabel: 'Volver',
+      message: Interfaz.t(
+        'rebano.acciones.el_rebano_su_nombre_y_sus_se',
+        'El rebaño, su nombre y sus semillas se borran para siempre. Tus perlas te las quedás.',
+      ),
+      confirmLabel: Interfaz.t('rebano.acciones.eliminar', 'Eliminar'),
+      cancelLabel: Interfaz.t('rebano.acciones.volver', 'Volver'),
       confirmColor: PlayfulColors.red,
     );
     if (si && mounted) await _llamar('rebano_eliminar');
@@ -374,8 +423,8 @@ extension _RebanoAcciones on _RebanoScreenState {
                 'aporte y ya no son tuyas. Tus perlas sí te las llevás, y se '
                 'le descuentan al rebaño.'
                 '${r.soyDueno ? ' El mando pasa al miembro más antiguo.' : ''}',
-      confirmLabel: 'Salir',
-      cancelLabel: 'Quedarme',
+      confirmLabel: Interfaz.t('rebano.acciones.salir', 'Salir'),
+      cancelLabel: Interfaz.t('rebano.acciones.quedarme', 'Quedarme'),
       confirmColor: PlayfulColors.red,
     );
     if (si && mounted) await _llamar('rebano_salir');
@@ -406,13 +455,21 @@ extension _RebanoAcciones on _RebanoScreenState {
               ),
               const SizedBox(height: 16),
               AppButton(
-                label: 'Pasarle el mando',
+                id: 'rebano.acciones.pasarle_el_mando',
+                label: Interfaz.t(
+                  'rebano.acciones.pasarle_el_mando_2',
+                  'Pasarle el mando',
+                ),
                 color: PlayfulColors.blue,
                 onPressed: () => Navigator.pop(context, 'mando'),
               ),
               const SizedBox(height: 10),
               AppButton(
-                label: 'Sacar del rebaño',
+                id: 'rebano.acciones.sacar_del_rebano',
+                label: Interfaz.t(
+                  'rebano.acciones.sacar_del_rebano_2',
+                  'Sacar del rebaño',
+                ),
                 color: PlayfulColors.red,
                 onPressed: () => Navigator.pop(context, 'sacar'),
               ),
@@ -432,7 +489,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                 'rebaño.'
           : 'Sus perlas dejan de sumar para el rebaño.',
       confirmLabel: elegido == 'mando' ? 'Pasar el mando' : 'Sacar',
-      cancelLabel: 'Volver',
+      cancelLabel: Interfaz.t('rebano.acciones.volver_2', 'Volver'),
       confirmColor: elegido == 'mando' ? PlayfulColors.blue : PlayfulColors.red,
     );
     if (!si || !mounted) return;
@@ -445,7 +502,7 @@ extension _RebanoAcciones on _RebanoScreenState {
     final ids = [for (final x in r.miembros) x.pid];
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) =>
               PerfilJugadorScreen(jugadores: ids, inicial: ids.indexOf(m.pid)),
         ),

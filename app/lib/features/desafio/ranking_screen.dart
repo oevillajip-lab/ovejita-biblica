@@ -22,6 +22,9 @@ import 'perfil_jugador_screen.dart';
 import '../rebano/rebano_datos.dart';
 import '../rebano/rebano_ficha_screen.dart';
 import '../rebano/rebano_screen.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Ranking de mi liga, en tres pestañas: toda la liga, solo mis amigos y los
 /// rebaños. Solo aparecen quienes ya ganaron perlas en desafíos.
@@ -75,7 +78,7 @@ class _RankingScreenState extends State<RankingScreen> {
     if (i < 0) return;
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        RutaServidor<void>(
           builder: (_) => PerfilJugadorScreen(jugadores: ids, inicial: i),
         ),
       ),
@@ -95,7 +98,12 @@ class _RankingScreenState extends State<RankingScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Ranking'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'desafio.ranking_screen.ranking',
+                    'Ranking',
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
                   child: CabeceraLiga(grupo: grupo),
@@ -125,10 +133,11 @@ class _RankingScreenState extends State<RankingScreen> {
                             }
                             final r = snap.data;
                             if (snap.hasError || r == null) {
-                              return const SinCopiaAviso(
-                                texto:
-                                    'El ranking se descarga la primera vez que '
-                                    'entras con conexión.',
+                              return SinCopiaAviso(
+                                texto: Interfaz.t(
+                                  'desafio.ranking_screen.el_ranking_se_descarga_la_pr',
+                                  'El ranking se descarga la primera vez que entras con conexión.',
+                                ),
                               );
                             }
                             final (ranking, guardada) = r;
@@ -143,12 +152,13 @@ class _RankingScreenState extends State<RankingScreen> {
                                 ),
                                 children: [
                                   if (guardada)
-                                    const Padding(
+                                    Padding(
                                       padding: EdgeInsets.only(bottom: 8),
                                       child: CopiaGuardadaAviso(
-                                        texto:
-                                            'Sin conexión: ves el último ranking '
-                                            'guardado.',
+                                        texto: Interfaz.t(
+                                          'desafio.ranking_screen.sin_conexion_ves_el_ultimo_r',
+                                          'Sin conexión: ves el último ranking guardado.',
+                                        ),
                                       ),
                                     ),
                                   if (ranking.miPuesto == null)
@@ -196,10 +206,11 @@ class _RankingScreenState extends State<RankingScreen> {
       }
       final r = snap.data;
       if (snap.hasError || r == null) {
-        return const SinCopiaAviso(
-          texto:
-              'El ranking de rebaños se descarga la primera vez que entras '
-              'con conexión.',
+        return SinCopiaAviso(
+          texto: Interfaz.t(
+            'desafio.ranking_screen.el_ranking_de_rebanos_se_des',
+            'El ranking de rebaños se descarga la primera vez que entras con conexión.',
+          ),
         );
       }
       final (ranking, guardada) = r;
@@ -210,10 +221,13 @@ class _RankingScreenState extends State<RankingScreen> {
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
             if (guardada)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: CopiaGuardadaAviso(
-                  texto: 'Sin conexión: ves el último ranking guardado.',
+                  texto: Interfaz.t(
+                    'desafio.ranking_screen.sin_conexion_ves_el_ultimo_r_2',
+                    'Sin conexión: ves el último ranking guardado.',
+                  ),
                 ),
               ),
             if (ranking.miPuesto == null)
@@ -227,54 +241,62 @@ class _RankingScreenState extends State<RankingScreen> {
                 ),
               ),
             if (ranking.lista.isEmpty)
-              const SceneText(
-                'Todavía no hay rebaños en tu liga.',
+              SceneText(
+                Interfaz.t(
+                  'desafio.ranking_screen.todavia_no_hay_rebanos_en_tu',
+                  'Todavía no hay rebaños en tu liga.',
+                ),
                 fontSize: 16,
               ),
             for (final f in ranking.lista)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: GestureDetector(
-                  onTap: () => abrirRebano(context, f.id),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                    decoration: e.tarjeta(destacar: f.esMio),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 38,
-                          child: SceneText('${f.puesto}', fontSize: 20),
-                        ),
-                        const SizedBox(width: 6),
-                        EmblemaRebano(
-                          rango: ranking.rangos.de(f.rango),
-                          size: 44,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                f.esMio ? '${f.nombre} (tu rebaño)' : f.nombre,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: e.nombre,
-                              ),
-                              Text(
-                                '${ranking.rangos.de(f.rango)?.nombre ?? ''} · '
-                                '${f.miembros} '
-                                '${f.miembros == 1 ? 'miembro' : 'miembros'}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: e.suave,
-                              ),
-                            ],
+                child: BotonServidor(
+                  id: 'desafio.ranking_screen.toque_miembro',
+                  child: GestureDetector(
+                    onTap: () => abrirRebano(context, f.id),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+                      decoration: e.tarjeta(destacar: f.esMio),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 38,
+                            child: SceneText('${f.puesto}', fontSize: 20),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        PerlaCuenta(f.perlas, size: 22, color: e.texto),
-                      ],
+                          const SizedBox(width: 6),
+                          EmblemaRebano(
+                            rango: ranking.rangos.de(f.rango),
+                            size: 44,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  f.esMio
+                                      ? '${f.nombre} (tu rebaño)'
+                                      : f.nombre,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: e.nombre,
+                                ),
+                                Text(
+                                  '${ranking.rangos.de(f.rango)?.nombre ?? ''} · '
+                                  '${f.miembros} '
+                                  '${f.miembros == 1 ? 'miembro' : 'miembros'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: e.suave,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          PerlaCuenta(f.perlas, size: 22, color: e.texto),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -308,19 +330,22 @@ class _RankingScreenState extends State<RankingScreen> {
           width: e.ninos ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => setState(() => _tab = index),
-        child: SizedBox(
-          height: 46,
-          child: Center(
-            child: Text(
-              nombre,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: letra,
+      child: BotonServidor(
+        id: 'desafio.ranking_screen.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => setState(() => _tab = index),
+          child: SizedBox(
+            height: 46,
+            child: Center(
+              child: Text(
+                nombre,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: letra,
+                ),
               ),
             ),
           ),
@@ -352,12 +377,15 @@ class _Fila extends StatelessWidget {
               child: SceneText('${fila.puesto}', fontSize: 20),
             ),
             const SizedBox(width: 6),
-            GestureDetector(
-              onTap: onPerfil,
-              child: PlayerAvatar(
-                characterId: fila.personaje,
-                colorId: fila.color,
-                size: 44,
+            BotonServidor(
+              id: 'desafio.ranking_screen.toque_toque_2',
+              child: GestureDetector(
+                onTap: onPerfil,
+                child: PlayerAvatar(
+                  characterId: fila.personaje,
+                  colorId: fila.color,
+                  size: 44,
+                ),
               ),
             ),
             const SizedBox(width: 12),

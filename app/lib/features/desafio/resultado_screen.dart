@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/interfaz/boton_servidor.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/theme/app_style.dart';
@@ -13,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/rewards.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
+import 'boton_revancha.dart';
 import 'desafio_repository.dart';
 import 'elegir_amigo_screen.dart';
 import 'insignia.dart';
@@ -21,6 +23,7 @@ import 'marcador_tarjeta.dart';
 import 'perla.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Cómo terminó mi parte de un desafío. Si el otro todavía no jugó, avisa
 /// que le toca; si terminó, muestra quién ganó, cobra el premio y la barra
@@ -81,7 +84,13 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'resultado_screen.alEntrar');
       if (mounted) {
-        showGameToast(context, 'Tu premio llega cuando vuelva la conexión.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'desafio.resultado_screen.tu_premio_llega_cuando_vuelv',
+            'Tu premio llega cuando vuelva la conexión.',
+          ),
+        );
       }
     }
   }
@@ -205,7 +214,13 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Tu premio', style: e.nombre),
+                            Text(
+                              Interfaz.t(
+                                'desafio.resultado_screen.tu_premio',
+                                'Tu premio',
+                              ),
+                              style: e.nombre,
+                            ),
                             const SizedBox(height: 6),
                             RewardRow(
                               espigas: d.premioDe('espigas'),
@@ -228,23 +243,30 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                       const SizedBox(height: 14),
                       BarraLiga(perlas: d.perlas, subio: _subio(d)),
                     ],
-                    // Revancha: en el desafío original que todavía no la tuvo
-                    // (el servidor decide si aún vale).
+                    // Revancha: solo si el servidor dice que todavía la
+                    // puedo pedir (soy el desafiado, no se usó, no venció).
                     if (d.terminado &&
-                        d.revanchaDe == null &&
-                        d.revanchaId == null &&
-                        d.otro != null) ...[
+                        d.otro != null &&
+                        d.revanchaHasta != null &&
+                        d.revanchaHasta!.isAfter(DateTime.now())) ...[
                       const SizedBox(height: 16),
-                      AppButton(
-                        label: 'Revancha',
-                        color: PlayfulColors.red,
-                        onPressed: () =>
+                      BotonServidor(
+                        id: 'desafio.resultado_screen.revancha',
+                        child: BotonRevancha(
+                          hasta: d.revanchaHasta,
+                          onTap: () => unawaited(
                             pedirRevancha(context, d.otro!, d.juego),
+                          ),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 20),
                     AppButton(
-                      label: 'Volver',
+                      id: 'desafio.resultado_screen.volver',
+                      label: Interfaz.t(
+                        'desafio.resultado_screen.volver_2',
+                        'Volver',
+                      ),
                       color: PlayfulColors.green,
                       onPressed: () => Navigator.of(context).pop(),
                     ),

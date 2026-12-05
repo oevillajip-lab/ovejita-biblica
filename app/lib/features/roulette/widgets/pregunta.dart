@@ -81,7 +81,13 @@ class _QuestionPageState extends State<_QuestionPage> {
       Errores.anotar(fallo, pila, 'roulette_screen.choose');
       if (!mounted) return;
       setState(() => _sending = false);
-      showGameToast(context, 'No hay conexión. Intenta de nuevo.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'roulette.pregunta.no_hay_conexion_intenta_de_n',
+          'No hay conexión. Intenta de nuevo.',
+        ),
+      );
     }
   }
 
@@ -111,13 +117,21 @@ class _QuestionPageState extends State<_QuestionPage> {
                         ),
                         const SizedBox(height: 16),
                         AppButton(
-                          label: 'Reintentar',
+                          id: 'roulette.pregunta.reintentar',
+                          label: Interfaz.t(
+                            'roulette.pregunta.reintentar_2',
+                            'Reintentar',
+                          ),
                           color: PlayfulColors.green,
                           onPressed: _load,
                         ),
                         const SizedBox(height: 10),
                         AppButton(
-                          label: 'Volver',
+                          id: 'roulette.pregunta.volver',
+                          label: Interfaz.t(
+                            'roulette.pregunta.volver_2',
+                            'Volver',
+                          ),
                           compact: true,
                           color: PlayfulColors.blue,
                           onPressed: () => Navigator.pop(context),
@@ -130,138 +144,153 @@ class _QuestionPageState extends State<_QuestionPage> {
               ? const Center(
                   child: CircularProgressIndicator(color: Colors.white),
                 )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              // «Seguir» fijo abajo, siempre a la vista aunque la pregunta o
+              // la explicación sean largas: lo que se desliza es el texto.
+              : Column(
                   children: [
-                    Row(
-                      children: [
-                        Icon(cat.icon, color: Colors.white, size: 30),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: SceneText(
-                            cat.name,
-                            fontSize: 24,
-                            textAlign: TextAlign.start,
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                        children: [
+                          Row(
+                            children: [
+                              Icon(cat.icon, color: Colors.white, size: 30),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: SceneText(
+                                  cat.name,
+                                  fontSize: 24,
+                                  textAlign: TextAlign.start,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: MascotAvatar(
-                        characterId: characterId,
-                        mood: a == null
-                            ? MascotMood.thinking
-                            : (a.correct
-                                  ? MascotMood.celebrating
-                                  : MascotMood.wrongAnswer),
-                        size: 130,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: PlayfulColors.outline,
-                          width: 3,
-                        ),
-                      ),
-                      child: Text(
-                        q.question,
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    for (var i = 0; i < q.options.length; i++) ...[
-                      _Option(
-                        text: q.options[i],
-                        letter: String.fromCharCode(65 + i),
-                        state: a == null
-                            ? (_chosen == i
-                                  ? _OptState.chosen
-                                  : _OptState.normal)
-                            : i == a.correctIndex
-                            ? _OptState.correct
-                            : (_chosen == i
-                                  ? _OptState.wrong
-                                  : _OptState.dimmed),
-                        onTap: () => _choose(i),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    if (a != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              a.correct
-                                  ? (widget.alreadyWon
-                                        ? '¡Bien! (ya tenías esta categoría)'
-                                        : '¡Ganaste ${cat.name}!')
-                                  : '¡Casi! Pierdes un corazón.',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: a.correct
-                                    ? const Color(0xFF2E7D32)
-                                    : const Color(0xFFC62828),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: MascotAvatar(
+                              characterId: characterId,
+                              mood: a == null
+                                  ? MascotMood.thinking
+                                  : (a.correct
+                                        ? MascotMood.celebrating
+                                        : MascotMood.wrongAnswer),
+                              size: 130,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: PlayfulColors.outline,
+                                width: 3,
                               ),
                             ),
-                            if (a.explanation != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                a.explanation!,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColors.textPrimary,
-                                ),
+                            child: Text(
+                              q.question,
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                                color: AppColors.textPrimary,
                               ),
-                            ],
-                            if (a.reference != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                a.reference!,
-                                style: TextStyle(
-                                  fontStyle: FontStyle.italic,
-                                  color: AppColors.textSecondary,
-                                ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          for (var i = 0; i < q.options.length; i++) ...[
+                            _Option(
+                              text: q.options[i],
+                              letter: String.fromCharCode(65 + i),
+                              state: a == null
+                                  ? (_chosen == i
+                                        ? _OptState.chosen
+                                        : _OptState.normal)
+                                  : i == a.correctIndex
+                                  ? _OptState.correct
+                                  : (_chosen == i
+                                        ? _OptState.wrong
+                                        : _OptState.dimmed),
+                              onTap: () => _choose(i),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          if (a != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
                               ),
-                            ],
-                            const SizedBox(height: 8),
-                            RewardRow(
-                              steps: a.stepsAwarded,
-                              espigas: a.espigasAwarded,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    a.correct
+                                        ? (widget.alreadyWon
+                                              ? '¡Bien! (ya tenías esta categoría)'
+                                              : '¡Ganaste ${cat.name}!')
+                                        : '¡Casi! Pierdes un corazón.',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: a.correct
+                                          ? const Color(0xFF2E7D32)
+                                          : const Color(0xFFC62828),
+                                    ),
+                                  ),
+                                  if (a.explanation != null) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      a.explanation!,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                  if (a.reference != null) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      a.reference!,
+                                      style: TextStyle(
+                                        fontStyle: FontStyle.italic,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 8),
+                                  RewardRow(
+                                    steps: a.stepsAwarded,
+                                    espigas: a.espigasAwarded,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 14),
-                      AppButton(
-                        label: 'Seguir',
-                        color: PlayfulColors.yellow,
-                        onPressed: () => Navigator.pop(
-                          context,
-                          _QuestionResult(
-                            a.correct,
-                            a.stepsAwarded,
-                            a.espigasAwarded,
+                    ),
+                    if (a != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                        child: AppButton(
+                          id: 'roulette.pregunta.seguir',
+                          label: Interfaz.t(
+                            'roulette.pregunta.seguir_2',
+                            'Seguir',
+                          ),
+                          color: PlayfulColors.yellow,
+                          onPressed: () => Navigator.pop(
+                            context,
+                            _QuestionResult(
+                              a.correct,
+                              a.stepsAwarded,
+                              a.espigasAwarded,
+                            ),
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
         ),
@@ -301,37 +330,40 @@ class _Option extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         side: const BorderSide(color: PlayfulColors.outline, width: 2.5),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Text(
-                letter,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: fg,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  text,
+      child: BotonServidor(
+        id: 'roulette.pregunta.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Text(
+                  letter,
                   style: TextStyle(
+                    fontWeight: FontWeight.w800,
                     fontSize: 18,
-                    fontWeight: FontWeight.w600,
                     color: fg,
                   ),
                 ),
-              ),
-              if (state == _OptState.correct)
-                const Icon(Icons.check_circle, color: Colors.white),
-              if (state == _OptState.wrong)
-                const Icon(Icons.cancel, color: Colors.white),
-            ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                ),
+                if (state == _OptState.correct)
+                  const Icon(Icons.check_circle, color: Colors.white),
+                if (state == _OptState.wrong)
+                  const Icon(Icons.cancel, color: Colors.white),
+              ],
+            ),
           ),
         ),
       ),

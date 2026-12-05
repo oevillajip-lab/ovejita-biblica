@@ -83,7 +83,13 @@ extension _HomeIrA on _HomeScreenState {
       ageGroup: widget.state.ageGroup,
     ).where((g) => g.id == id).firstOrNull;
     if (game == null) {
-      showGameToast(context, 'Ese juego no está disponible ahora.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'home.ir_a.ese_juego_no_esta_disponible',
+          'Ese juego no está disponible ahora.',
+        ),
+      );
       return;
     }
     await _abrirJuego(
@@ -112,7 +118,13 @@ extension _HomeIrA on _HomeScreenState {
       Errores.anotar(fallo, pila, 'inicio.abrirEnlace');
     }
     if (!abrio && mounted) {
-      showGameToast(context, 'No se pudo abrir el enlace.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'home.ir_a.no_se_pudo_abrir_el_enlace',
+          'No se pudo abrir el enlace.',
+        ),
+      );
     }
   }
 }

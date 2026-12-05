@@ -17,6 +17,8 @@ import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import 'logros_datos.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// "Mis logros": un camino de medallas por grupos (Aventura, Preguntas…).
 /// Todo viene del servidor: la lista, lo que lleva y los que ganó.
@@ -75,7 +77,13 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Mis logros', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'achievements.achievements_screen.mis_logros',
+                    'Mis logros',
+                  ),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<(LogrosEstado, bool)?>(
                     future: _estado,
@@ -85,11 +93,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       }
                       final data = snap.data;
                       if (data == null) {
-                        return const SinCopiaAviso(
-                          texto:
-                              'Tus logros se descargan la primera vez que '
-                              'entras con conexión. Vuelve cuando tengas '
-                              'internet.',
+                        return SinCopiaAviso(
+                          texto: Interfaz.t(
+                            'achievements.achievements_screen.tus_logros_se_descargan_la_p',
+                            'Tus logros se descargan la primera vez que entras con conexión. Vuelve cuando tengas internet.',
+                          ),
                         );
                       }
                       final (estado, guardada) = data;
@@ -367,66 +375,72 @@ class _Node extends StatelessWidget {
         ),
         child: Align(
           alignment: Alignment(align, -1),
-          child: GestureDetector(
-            onTap: () => _explicar(context),
-            behavior: HitTestBehavior.opaque,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    SizedBox(width: size, height: size, child: imagen),
-                    if (nuevo)
-                      Positioned(
-                        right: -8,
-                        top: -6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: PlayfulColors.orange,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Text(
-                            '¡Nuevo!',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
+          child: BotonServidor(
+            id: 'achievements.achievements_screen.toque_achievements_achievements_sc',
+            child: GestureDetector(
+              onTap: () => _explicar(context),
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      SizedBox(width: size, height: size, child: imagen),
+                      if (nuevo)
+                        Positioned(
+                          right: -8,
+                          top: -6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: PlayfulColors.orange,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              Interfaz.t(
+                                'achievements.achievements_screen.nuevo',
+                                '¡Nuevo!',
+                              ),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: TextoUnaLinea(
+                      reached
+                          ? logro.nombre
+                          : '${logro.nombre} · ${logro.valor.clamp(0, logro.meta)}/${logro.meta}',
+                      estilo: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: reached
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
                       ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 220),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextoUnaLinea(
-                    reached
-                        ? logro.nombre
-                        : '${logro.nombre} · ${logro.valor.clamp(0, logro.meta)}/${logro.meta}',
-                    estilo: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: reached
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

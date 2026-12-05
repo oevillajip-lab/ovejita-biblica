@@ -6,6 +6,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import 'desafio_repository.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Portada de un juego (juegos.json, «portadas»: se cambia sin compilar).
 String? portadaDe(JuegoDesafio juego) =>
@@ -45,22 +46,25 @@ class PortadaJuego extends StatelessWidget {
             width: playful ? 2.5 : 1,
           ),
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-            child: Column(
-              children: [
-                Expanded(
-                  child: portada == null
-                      ? const SizedBox.shrink()
-                      : ExcludeSemantics(child: GameImage(portada)),
-                ),
-                const SizedBox(height: 6),
-                TextoUnaLinea(juego.nombre, estilo: estiloNombre(playful)),
-                ?debajo,
-              ],
+        child: BotonServidor(
+          id: 'desafio.portada_juego.toque_toque',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: portada == null
+                        ? const SizedBox.shrink()
+                        : ExcludeSemantics(child: GameImage(portada)),
+                  ),
+                  const SizedBox(height: 6),
+                  TextoUnaLinea(juego.nombre, estilo: estiloNombre(playful)),
+                  ?debajo,
+                ],
+              ),
             ),
           ),
         ),

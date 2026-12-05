@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
 import '../../../core/ui/player_avatar.dart';
 import '../../mascot/mascot_avatar.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Paso 3: ponerle nombre al personaje.
 class NameStep extends StatefulWidget {
@@ -45,7 +46,10 @@ class _NameStepState extends State<NameStep> {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          '¿Cómo se va a llamar?',
+          Interfaz.t(
+            'steps.name_step.como_se_va_a_llamar',
+            '¿Cómo se va a llamar?',
+          ),
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: TextoFondo.fuerte(context),
@@ -80,7 +84,10 @@ class _NameStepState extends State<NameStep> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Elige el color de tu ícono',
+          Interfaz.t(
+            'steps.name_step.elige_el_color_de_tu_icono',
+            'Elige el color de tu ícono',
+          ),
           textAlign: TextAlign.center,
           style: text.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,

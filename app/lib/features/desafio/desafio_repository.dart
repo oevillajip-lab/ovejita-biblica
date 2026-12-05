@@ -139,7 +139,8 @@ class Desafio {
       suMarca = MarcaVista.de(j['su_marca']),
       vence = DateTime.tryParse('${j['vence']}')?.toLocal(),
       revanchaDe = (j['revancha_de'] as num?)?.toInt(),
-      revanchaId = (j['revancha_id'] as num?)?.toInt();
+      revanchaId = (j['revancha_id'] as num?)?.toInt(),
+      revanchaHasta = DateTime.tryParse('${j['revancha_hasta']}')?.toLocal();
 
   final int id;
   final JuegoDesafio juego;
@@ -180,6 +181,10 @@ class Desafio {
 
   /// Si tuvo revancha: el desafío de la revancha.
   final int? revanchaId;
+
+  /// Hasta cuándo puedo pedir la revancha (null: no puedo, porque desafié
+  /// yo, ya se usó o venció). Lo decide el servidor.
+  final DateTime? revanchaHasta;
 
   bool get terminado => estado == 'terminado';
 
@@ -395,6 +400,17 @@ class DesafioRepository {
     return [
       for (final r in rows) AmigoDesafio(Map<String, dynamic>.from(r as Map)),
     ];
+  }
+
+  /// Un jugador cualquiera de mi edad para desafiar en [juego] (amigo o no),
+  /// con el estado de la pareja. Null si no se lo puede desafiar.
+  Future<AmigoDesafio?> jugador(JuegoDesafio juego, String pid) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'desafio_jugador',
+      params: {'p_juego': juego.id, 'p_pid': pid},
+    );
+    if (rows.isEmpty) return null;
+    return AmigoDesafio(Map<String, dynamic>.from(rows.first as Map));
   }
 
   /// Con quién no se puede desafiar ahora (por id del jugador).

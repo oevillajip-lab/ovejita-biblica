@@ -25,7 +25,7 @@ extension _HomeSecciones on _HomeScreenState {
         child: _ModeTile(
           compacto: true,
           clave: 'aventura',
-          title: 'Aventura',
+          title: Interfaz.t('home.secciones.aventura', 'Aventura'),
           subtitle: 'El mapa de la Biblia',
           icon: Icons.map_rounded,
           color: PlayfulColors.orange,
@@ -37,7 +37,7 @@ extension _HomeSecciones on _HomeScreenState {
           compacto: true,
           clave: 'girar',
           fraseClave: 'frase_chicos',
-          title: '¡A girar!',
+          title: Interfaz.t('home.secciones.a_girar', '¡A girar!'),
           subtitle: 'Gira y encuentra',
           icon: Icons.casino_rounded,
           color: PlayfulColors.red,
@@ -47,7 +47,7 @@ extension _HomeSecciones on _HomeScreenState {
         _ModeTile(
           compacto: true,
           clave: 'girar',
-          title: '¡A girar!',
+          title: Interfaz.t('home.secciones.a_girar_2', '¡A girar!'),
           subtitle: 'Gira y gana las 5',
           icon: Icons.casino_rounded,
           color: PlayfulColors.red,
@@ -85,14 +85,18 @@ extension _HomeSecciones on _HomeScreenState {
       Row(
         children: [
           Semantics(
-            label: 'Mi perfil',
+            label: Interfaz.t('home.secciones.mi_perfil', 'Mi perfil'),
             button: true,
-            child: GestureDetector(
-              onTap: () => _open(ProfileScreen(state: state), recursos: false),
-              child: PlayerAvatar(
-                characterId: mascot.characterId,
-                colorId: state.profile?.avatarColor,
-                size: 54,
+            child: BotonServidor(
+              id: 'home.secciones.toque_toque',
+              child: GestureDetector(
+                onTap: () =>
+                    _open(ProfileScreen(state: state), recursos: false),
+                child: PlayerAvatar(
+                  characterId: mascot.characterId,
+                  colorId: state.profile?.avatarColor,
+                  size: 54,
+                ),
               ),
             ),
           ),
@@ -100,12 +104,15 @@ extension _HomeSecciones on _HomeScreenState {
           // El nivel ocupa todo el ancho: se lee entero y al tocarlo se ve
           // el detalle.
           Expanded(
-            child: GestureDetector(
-              onTap: () => unawaited(mostrarMiNivel(context)),
-              child: _LevelPill(
-                level: state.level,
-                name: state.levelName,
-                stepsName: names.steps,
+            child: BotonServidor(
+              id: 'home.secciones.toque_toque_2',
+              child: GestureDetector(
+                onTap: () => unawaited(mostrarMiNivel(context)),
+                child: _LevelPill(
+                  level: state.level,
+                  name: state.levelName,
+                  stepsName: names.steps,
+                ),
               ),
             ),
           ),
@@ -162,7 +169,7 @@ extension _HomeSecciones on _HomeScreenState {
               ),
               'ajustes' => _RoundButton(
                 icon: Icons.settings_outlined,
-                tooltip: 'Ajustes',
+                tooltip: Interfaz.t('home.secciones.ajustes', 'Ajustes'),
                 onTap: () =>
                     _open(SettingsScreen(state: state), recursos: false),
               ),
@@ -180,18 +187,21 @@ extension _HomeSecciones on _HomeScreenState {
     return Semantics(
       button: true,
       label: d.titulo,
-      child: GestureDetector(
-        onTap: d.accion,
-        child: Container(
-          width: 52,
-          height: 52,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: d.color,
-            shape: BoxShape.circle,
-            border: Border.all(color: PlayfulColors.outline, width: 3),
+      child: BotonServidor(
+        id: 'home.secciones.toque_toque_3',
+        child: GestureDetector(
+          onTap: d.accion,
+          child: Container(
+            width: 52,
+            height: 52,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: d.color,
+              shape: BoxShape.circle,
+              border: Border.all(color: PlayfulColors.outline, width: 3),
+            ),
+            child: _dibujo(d, tamano: 28, color: Colors.white),
           ),
-          child: _dibujo(d, tamano: 28, color: Colors.white),
         ),
       ),
     );
@@ -446,8 +456,8 @@ extension _HomeSecciones on _HomeScreenState {
       context,
       title: '¿Desbloquear $nombre?',
       message: 'Cuesta ${d.precio} $talentos. Una vez desbloqueado, es tuyo.',
-      confirmLabel: 'Desbloquear',
-      cancelLabel: 'Ahora no',
+      confirmLabel: Interfaz.t('home.secciones.desbloquear', 'Desbloquear'),
+      cancelLabel: Interfaz.t('home.secciones.ahora_no', 'Ahora no'),
     );
     if (!si || !mounted) return;
     Map<String, dynamic> r;
@@ -467,7 +477,10 @@ extension _HomeSecciones on _HomeScreenState {
     }
     await showGameDialog(
       context,
-      title: 'No se pudo desbloquear',
+      title: Interfaz.t(
+        'home.secciones.no_se_pudo_desbloquear',
+        'No se pudo desbloquear',
+      ),
       message: MensajesServidor.de(
         r['reason'] as String?,
         r['reason'] == 'no_talentos'

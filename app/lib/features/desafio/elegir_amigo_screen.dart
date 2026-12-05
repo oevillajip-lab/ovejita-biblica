@@ -20,6 +20,8 @@ import '../../core/errores/errores.dart';
 import 'boton_revancha.dart';
 import 'portada_juego.dart';
 import '../../core/servidor/mensajes_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'partes/desafiar.dart';
 
@@ -106,10 +108,11 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (snap.hasError || snap.data == null) {
-                      return const SinCopiaAviso(
-                        texto:
-                            'Para desafiar a un amigo hace falta conexión a '
-                            'internet.',
+                      return SinCopiaAviso(
+                        texto: Interfaz.t(
+                          'desafio.elegir_amigo_screen.para_desafiar_a_un_amigo_hac',
+                          'Para desafiar a un amigo hace falta conexión a internet.',
+                        ),
                       );
                     }
                     final (amigos, misPerlas) = snap.data!;
@@ -134,22 +137,30 @@ class _ElegirAmigoScreenState extends State<ElegirAmigoScreen> {
                         ),
                         const SizedBox(height: 14),
                         AppButton(
-                          label: 'Rival al azar',
+                          id: 'desafio.elegir_amigo_screen.rival_al_azar',
+                          label: Interfaz.t(
+                            'desafio.elegir_amigo_screen.rival_al_azar_2',
+                            'Rival al azar',
+                          ),
                           color: PlayfulColors.purple,
                           onPressed: _azar,
                         ),
                         const SizedBox(height: 8),
-                        const SceneText(
-                          'Alguien de tu liga, aunque no sea tu amigo.',
+                        SceneText(
+                          Interfaz.t(
+                            'desafio.elegir_amigo_screen.alguien_de_tu_liga_aunque_no',
+                            'Alguien de tu liga, aunque no sea tu amigo.',
+                          ),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                         const SizedBox(height: 14),
                         if (amigos.isEmpty)
-                          const SinCopiaAviso(
-                            texto:
-                                'Todavía no tienes amigos. Agrégalos en '
-                                'Amigos y desafíos para poder desafiarlos.',
+                          SinCopiaAviso(
+                            texto: Interfaz.t(
+                              'desafio.elegir_amigo_screen.todavia_no_tienes_amigos_agr',
+                              'Todavía no tienes amigos. Agrégalos en Amigos y desafíos para poder desafiarlos.',
+                            ),
                           ),
                         for (final a in amigos)
                           _FilaAmigo(
@@ -254,7 +265,11 @@ class _FilaAmigo extends StatelessWidget {
               SizedBox(
                 width: 120,
                 child: AppButton(
-                  label: 'Desafiar',
+                  id: 'desafio.elegir_amigo_screen.desafiar',
+                  label: Interfaz.t(
+                    'desafio.elegir_amigo_screen.desafiar_2',
+                    'Desafiar',
+                  ),
                   // Sin conexión, gris (al tocar explica que hace falta).
                   color: AppScope.of(context).offline
                       ? Colors.grey.shade400

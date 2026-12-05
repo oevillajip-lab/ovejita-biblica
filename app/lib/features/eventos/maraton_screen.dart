@@ -15,6 +15,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/ui/player_avatar.dart';
 import '../desafio/insignia.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Maratón: cuánto falta, los premios, los 10 primeros y mi puesto.
 class MaratonScreen extends StatefulWidget {
@@ -83,8 +84,11 @@ class _MaratonScreenState extends State<MaratonScreen> {
                           snap.stackTrace,
                           'maraton.cargar',
                         );
-                        return const SinCopiaAviso(
-                          texto: 'Para ver el ranking hace falta conexión.',
+                        return SinCopiaAviso(
+                          texto: Interfaz.t(
+                            'eventos.maraton_screen.para_ver_el_ranking_hace_fal',
+                            'Para ver el ranking hace falta conexión.',
+                          ),
                         );
                       }
                       final d = snap.data ?? const {};
@@ -134,7 +138,13 @@ class _MaratonScreenState extends State<MaratonScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Premios', style: e.nombre),
+                                  Text(
+                                    Interfaz.t(
+                                      'eventos.maraton_screen.premios',
+                                      'Premios',
+                                    ),
+                                    style: e.nombre,
+                                  ),
                                   for (final p in premios)
                                     Text(
                                       _premioTexto(
@@ -157,7 +167,10 @@ class _MaratonScreenState extends State<MaratonScreen> {
                             ),
                           if (primeros.isEmpty)
                             Text(
-                              'Nadie sumó puntos todavía. ¡Sé el primero!',
+                              Interfaz.t(
+                                'eventos.maraton_screen.nadie_sumo_puntos_todavia_se',
+                                'Nadie sumó puntos todavía. ¡Sé el primero!',
+                              ),
                               style: e.nombre.copyWith(
                                 color: TextoFondo.fuerte(context),
                               ),

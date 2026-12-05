@@ -80,7 +80,12 @@ class _UpdatesTileState extends State<_UpdatesTile> {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(Icons.system_update_rounded, color: AppColors.gold),
-      title: const Text('Buscar actualización'),
+      title: Text(
+        Interfaz.t(
+          'settings.piezas.buscar_actualizacion',
+          'Buscar actualización',
+        ),
+      ),
       subtitle: FutureBuilder<String>(
         future: UpdateService.installedVersion(),
         builder: (context, snap) =>

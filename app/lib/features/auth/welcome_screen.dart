@@ -12,6 +12,9 @@ import '../../core/ui/app_button.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../mascot/mascot_avatar.dart';
 import 'email_auth_screen.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Elegir cómo entrar (después de tocar JUGAR sin sesión iniciada).
 class WelcomeScreen extends StatefulWidget {
@@ -41,7 +44,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   void _openEmail(EmailAuthMode mode) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => EmailAuthScreen(state: widget.state, mode: mode),
       ),
     );
@@ -65,7 +68,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       alignment: Alignment.centerLeft,
                       child: RoundIconButton(
                         icon: Icons.arrow_back_rounded,
-                        tooltip: 'Volver a la portada',
+                        tooltip: Interfaz.t(
+                          'auth.welcome_screen.volver_a_la_portada',
+                          'Volver a la portada',
+                        ),
                         color: PlayfulColors.orange,
                         onPressed: widget.state.backToCover,
                       ),
@@ -91,7 +97,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ],
                     ),
                     Text(
-                      'Cuida a tu ovejita mientras recorres la Biblia.',
+                      Interfaz.t(
+                        'auth.welcome_screen.cuida_a_tu_ovejita_mientras',
+                        'Cuida a tu ovejita mientras recorres la Biblia.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
@@ -112,7 +121,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AppButton(
-                          label: 'Continuar con Google',
+                          id: 'auth.welcome_screen.continuar_con_google',
+                          label: Interfaz.t(
+                            'auth.welcome_screen.continuar_con_google_2',
+                            'Continuar con Google',
+                          ),
                           color: PlayfulColors.yellow,
                           icon: const Text(
                             'G',
@@ -123,31 +136,44 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ),
                         const SizedBox(height: 12),
                         AppButton(
-                          label: 'Crear cuenta con correo',
+                          id: 'auth.welcome_screen.crear_cuenta_con_correo',
+                          label: Interfaz.t(
+                            'auth.welcome_screen.crear_cuenta_con_correo_2',
+                            'Crear cuenta con correo',
+                          ),
                           color: PlayfulColors.blue,
                           onPressed: _busy
                               ? null
                               : () => _openEmail(EmailAuthMode.signUp),
                         ),
                         const SizedBox(height: 4),
-                        TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _openEmail(EmailAuthMode.signIn),
-                          child: Text(
-                            'Ya tengo cuenta',
-                            style: TextStyle(
-                              fontSize: 17,
-                              color: playful
-                                  ? TextoFondo.fuerte(context)
-                                  : AppColors.gold,
+                        BotonServidor(
+                          id: 'auth.welcome_screen.ya_tengo_cuenta',
+                          child: TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _openEmail(EmailAuthMode.signIn),
+                            child: Text(
+                              Interfaz.t(
+                                'auth.welcome_screen.ya_tengo_cuenta_2',
+                                'Ya tengo cuenta',
+                              ),
+                              style: TextStyle(
+                                fontSize: 17,
+                                color: playful
+                                    ? TextoFondo.fuerte(context)
+                                    : AppColors.gold,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
                     Text(
-                      'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',
+                      Interfaz.t(
+                        'auth.welcome_screen.si_eres_nino_o_nina_pide_a_u',
+                        'Si eres niño o niña, pide a un adulto que te ayude a crear la cuenta.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,

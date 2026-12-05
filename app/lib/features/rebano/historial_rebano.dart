@@ -5,6 +5,7 @@ import '../../core/errores/errores.dart';
 import '../../core/ui/diseno.dart';
 import '../desafio/insignia.dart';
 import 'rebano_datos.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Historial de un rebaño (función rebano_historial): cuántos miembros
 /// activos tiene hoy y, como recuerdo, lo más alto que alcanzó. El servidor
@@ -76,7 +77,13 @@ class _HistorialRebanoState extends State<HistorialRebano> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextoUnaLinea('Historial del rebaño', estilo: e.nombre),
+              TextoUnaLinea(
+                Interfaz.t(
+                  'rebano.historial_rebano.historial_del_rebano',
+                  'Historial del rebaño',
+                ),
+                estilo: e.nombre,
+              ),
               const SizedBox(height: 4),
               for (final f in filas) TextoUnaLinea(f, estilo: e.suave),
             ],

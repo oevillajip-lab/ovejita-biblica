@@ -41,19 +41,19 @@ extension _HomeDestinos on _HomeScreenState {
     final state = widget.state;
     final d = switch (id) {
       'armario' => _Destino(
-        titulo: 'Armario',
+        titulo: Interfaz.t('home.destinos.armario', 'Armario'),
         icono: Icons.checkroom_rounded,
         color: PlayfulColors.purple,
         accion: () => _open(const WardrobeScreen()),
       ),
       'gestos' => _Destino(
-        titulo: 'Gestos',
+        titulo: Interfaz.t('home.destinos.gestos', 'Gestos'),
         icono: Icons.mood_rounded,
         color: PlayfulColors.orange,
         accion: _showMoods,
       ),
       'rebano' => _Destino(
-        titulo: 'Rebaño',
+        titulo: Interfaz.t('home.destinos.rebano', 'Rebaño'),
         imagen: 'assets/rebanos/rango-1.png',
         color: PlayfulColors.green,
         globo: _sinLeer.globoRebano,
@@ -61,85 +61,85 @@ extension _HomeDestinos on _HomeScreenState {
       ),
       'tesoros' => _tesoros(),
       'album' => _Destino(
-        titulo: 'Álbum',
+        titulo: Interfaz.t('home.destinos.album', 'Álbum'),
         icono: Icons.auto_stories_rounded,
         color: PlayfulColors.blue,
         accion: () => _open(const AlbumScreen()),
       ),
       'historias' => _Destino(
-        titulo: 'Historias',
+        titulo: Interfaz.t('home.destinos.historias', 'Historias'),
         icono: Icons.movie_filter_rounded,
         color: PlayfulColors.green,
         accion: () => _open(const StoryPickerScreen()),
       ),
       'biblia' => _Destino(
-        titulo: 'Biblia',
+        titulo: Interfaz.t('home.destinos.biblia', 'Biblia'),
         icono: Icons.menu_book_rounded,
         color: PlayfulColors.yellow,
         accion: () => _open(const BibleScreen(), recursos: false),
       ),
       'amigos' => _Destino(
-        titulo: 'Amigos',
+        titulo: Interfaz.t('home.destinos.amigos', 'Amigos'),
         icono: Icons.groups_rounded,
         color: PlayfulColors.blue,
         globo: _sinLeer.globoAmigos,
         accion: () => _open(const PlayersScreen(), recursos: false),
       ),
       'desafios' => _Destino(
-        titulo: 'Desafíos',
+        titulo: Interfaz.t('home.destinos.desafios', 'Desafíos'),
         icono: Icons.sports_kabaddi_rounded,
         color: PlayfulColors.red,
         globo: _sinLeer.desafios,
         accion: () => _open(const DesafiosScreen(), recursos: false),
       ),
       'jugar' => _Destino(
-        titulo: '¡Jugar!',
+        titulo: Interfaz.t('home.destinos.jugar', '¡Jugar!'),
         icono: Icons.play_arrow_rounded,
         color: PlayfulColors.orange,
         globo: _misionSecreta,
         accion: _abrirJugar,
       ),
       'aventura' => _Destino(
-        titulo: 'Aventura',
+        titulo: Interfaz.t('home.destinos.aventura', 'Aventura'),
         icono: Icons.map_rounded,
         color: PlayfulColors.orange,
         globo: _misionSecreta,
         accion: () => _open(const WorldMapScreen()),
       ),
       'misiones' => _Destino(
-        titulo: 'Misiones',
+        titulo: Interfaz.t('home.destinos.misiones', 'Misiones'),
         icono: Icons.flag_rounded,
         color: PlayfulColors.orange,
         globo: _claimable,
         accion: _abrirMisiones,
       ),
       'logros' => _Destino(
-        titulo: 'Logros',
+        titulo: Interfaz.t('home.destinos.logros', 'Logros'),
         icono: Icons.emoji_events_rounded,
         color: PlayfulColors.purple,
         accion: () => _open(const AchievementsScreen(), recursos: false),
       ),
       'avisos' => _Destino(
-        titulo: 'Avisos',
+        titulo: Interfaz.t('home.destinos.avisos', 'Avisos'),
         icono: Icons.notifications_rounded,
         color: PlayfulColors.yellow,
         globo: _avisos,
         accion: () => _open(const AvisosScreen(), recursos: false),
       ),
       'perfil' => _Destino(
-        titulo: 'Perfil',
+        titulo: Interfaz.t('home.destinos.perfil', 'Perfil'),
         icono: Icons.person_rounded,
         color: PlayfulColors.blue,
         accion: () => _open(ProfileScreen(state: state), recursos: false),
       ),
       'temas' => _Destino(
-        titulo: 'Temas',
+        titulo: Interfaz.t('home.destinos.temas', 'Temas'),
         icono: Icons.palette_rounded,
         color: PlayfulColors.purple,
         accion: () => _open(const TemasScreen(), recursos: false),
       ),
       'ajustes' => _Destino(
-        titulo: 'Ajustes',
+        titulo: Interfaz.t('home.destinos.ajustes', 'Ajustes'),
         icono: Icons.settings_rounded,
         color: PlayfulColors.blue,
         accion: () => _open(SettingsScreen(state: state), recursos: false),
@@ -185,7 +185,7 @@ extension _HomeDestinos on _HomeScreenState {
         ? const <Accessory>[]
         : Estantes.propios(catalog, state.ownedAccessories);
     return _Destino(
-      titulo: 'Tesoros',
+      titulo: Interfaz.t('home.destinos.tesoros', 'Tesoros'),
       icono: propios.isEmpty ? Icons.auto_awesome_rounded : null,
       imagen: propios.lastOrNull?.icono,
       color: PlayfulColors.yellow,
@@ -198,13 +198,16 @@ extension _HomeDestinos on _HomeScreenState {
     if (propios.isEmpty || mascot == null) {
       final ir = await showGameDialog(
         context,
-        title: 'Tus tesoros',
-        message:
-            'Los tesoros que ganas se guardan en tus cajones. Para que tus '
-            'amigos los vean, consigue un estante en la tienda y ponlos '
-            'ahí.',
-        confirmLabel: 'Ir a la tienda',
-        cancelLabel: 'Ahora no',
+        title: Interfaz.t('home.destinos.tus_tesoros', 'Tus tesoros'),
+        message: Interfaz.t(
+          'home.destinos.los_tesoros_que_ganas_se_gua',
+          'Los tesoros que ganas se guardan en tus cajones. Para que tus amigos los vean, consigue un estante en la tienda y ponlos ahí.',
+        ),
+        confirmLabel: Interfaz.t(
+          'home.destinos.ir_a_la_tienda',
+          'Ir a la tienda',
+        ),
+        cancelLabel: Interfaz.t('home.destinos.ahora_no', 'Ahora no'),
       );
       if (ir && mounted) await _open(const TiendaScreen());
       return;

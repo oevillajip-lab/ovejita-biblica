@@ -22,13 +22,21 @@ extension _Tarjetas on _RetoSeccionState {
                 tamano: 18,
               ),
               const Spacer(),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const LigaSabiduriaScreen(),
+              BotonServidor(
+                id: 'reto.tarjetas.liga_de_sabiduria',
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    RutaServidor<void>(
+                      builder: (_) => const LigaSabiduriaScreen(),
+                    ),
+                  ),
+                  child: Text(
+                    Interfaz.t(
+                      'reto.tarjetas.liga_de_sabiduria_2',
+                      'Liga de Sabiduría',
+                    ),
                   ),
                 ),
-                child: const Text('Liga de Sabiduría'),
               ),
             ],
           ),
@@ -76,7 +84,10 @@ extension _Tarjetas on _RetoSeccionState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Reto del día', style: e.nombre),
+                  Text(
+                    Interfaz.t('reto.tarjetas.reto_del_dia', 'Reto del día'),
+                    style: e.nombre,
+                  ),
                   Text(
                     '${_nombre(d.ref)} · ${d.segundos} s · +${d.semillas} semillas',
                     style: e.suave,
@@ -87,6 +98,7 @@ extension _Tarjetas on _RetoSeccionState {
             SizedBox(
               width: 110,
               child: AppButton(
+                id: 'reto.tarjetas.boton',
                 label: d.hecho ? '¡Hecho!' : 'Leer',
                 color: PlayfulColors.green,
                 compact: true,
@@ -98,9 +110,17 @@ extension _Tarjetas on _RetoSeccionState {
         if (pastor)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _elegirPasaje,
-              child: const Text('Elegir el pasaje de hoy'),
+            child: BotonServidor(
+              id: 'reto.tarjetas.elegir_el_pasaje_de_hoy',
+              child: TextButton(
+                onPressed: _elegirPasaje,
+                child: Text(
+                  Interfaz.t(
+                    'reto.tarjetas.elegir_el_pasaje_de_hoy_2',
+                    'Elegir el pasaje de hoy',
+                  ),
+                ),
+              ),
             ),
           ),
       ],
@@ -116,7 +136,10 @@ extension _Tarjetas on _RetoSeccionState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Reto de lectura', style: e.nombre),
+            Text(
+              Interfaz.t('reto.tarjetas.reto_de_lectura', 'Reto de lectura'),
+              style: e.nombre,
+            ),
             const SizedBox(height: 4),
             Text(
               d.puedeCrear
@@ -130,11 +153,15 @@ extension _Tarjetas on _RetoSeccionState {
             if (d.puedeCrear) ...[
               const SizedBox(height: 10),
               AppButton(
-                label: 'Crear reto de lectura',
+                id: 'reto.tarjetas.crear_reto_de_lectura',
+                label: Interfaz.t(
+                  'reto.tarjetas.crear_reto_de_lectura_2',
+                  'Crear reto de lectura',
+                ),
                 color: PlayfulColors.orange,
                 onPressed: () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    RutaServidor<void>(
                       builder: (_) => CrearRetoScreen(
                         diasMin: d.diasMin,
                         diasMax: d.diasMax,
@@ -157,7 +184,10 @@ extension _Tarjetas on _RetoSeccionState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Reto de lectura', style: e.nombre),
+          Text(
+            Interfaz.t('reto.tarjetas.reto_de_lectura_2', 'Reto de lectura'),
+            style: e.nombre,
+          ),
           Text(switch (r.estado) {
             'lectura' => '$total capítulos · termina ${faltaPara(r.hasta)}',
             'examen' => 'Examen final · cierra ${faltaPara(r.examenHasta)}',
@@ -183,13 +213,18 @@ extension _Tarjetas on _RetoSeccionState {
           const SizedBox(height: 10),
           if (r.estado == 'lectura' && !r.unido)
             AppButton(
-              label: 'Unirme al reto',
+              id: 'reto.tarjetas.unirme_al_reto',
+              label: Interfaz.t(
+                'reto.tarjetas.unirme_al_reto_2',
+                'Unirme al reto',
+              ),
               color: PlayfulColors.green,
               onPressed: () =>
                   _accion(() => _repo.unirse(r.id), 'No se pudo unir.'),
             )
           else if (r.estado == 'lectura')
             AppButton(
+              id: 'reto.tarjetas.boton_2',
               label: mios >= total ? '¡Leíste todo!' : 'Leer un capítulo',
               color: PlayfulColors.green,
               onPressed: mios >= total ? null : () => _elegirCapitulo(r),
@@ -199,11 +234,15 @@ extension _Tarjetas on _RetoSeccionState {
               !r.examenHecho &&
               r.preguntas > 0)
             AppButton(
-              label: 'Hacer el examen',
+              id: 'reto.tarjetas.hacer_el_examen',
+              label: Interfaz.t(
+                'reto.tarjetas.hacer_el_examen_2',
+                'Hacer el examen',
+              ),
               color: PlayfulColors.orange,
               onPressed: () async {
                 await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  RutaServidor<void>(
                     builder: (_) => RetoExamenScreen(retoId: r.id),
                   ),
                 );
@@ -252,16 +291,21 @@ extension _Tarjetas on _RetoSeccionState {
                     ),
                   ),
                   if (r.estado == 'lectura' && r.unido && !p.esYo)
-                    IconButton(
-                      tooltip: p.toqueHoy
-                          ? 'Ya le mandaste ánimo hoy'
-                          : 'Ánimo',
-                      onPressed: p.toqueHoy ? null : () => _toque(p, d.toques),
-                      icon: Icon(
-                        Icons.waving_hand,
-                        color: p.toqueHoy
-                            ? AppColors.textSecondary
-                            : PlayfulColors.orange,
+                    BotonServidor(
+                      id: 'reto.tarjetas.waving_hand',
+                      child: IconButton(
+                        tooltip: p.toqueHoy
+                            ? 'Ya le mandaste ánimo hoy'
+                            : 'Ánimo',
+                        onPressed: p.toqueHoy
+                            ? null
+                            : () => _toque(p, d.toques),
+                        icon: Icon(
+                          Icons.waving_hand,
+                          color: p.toqueHoy
+                              ? AppColors.textSecondary
+                              : PlayfulColors.orange,
+                        ),
                       ),
                     ),
                 ],
@@ -271,17 +315,31 @@ extension _Tarjetas on _RetoSeccionState {
             Row(
               children: [
                 Expanded(
-                  child: TextButton(
-                    onPressed: () => _cambiarDias(r, d),
-                    child: const Text('Cambiar días'),
+                  child: BotonServidor(
+                    id: 'reto.tarjetas.cambiar_dias',
+                    child: TextButton(
+                      onPressed: () => _cambiarDias(r, d),
+                      child: Text(
+                        Interfaz.t(
+                          'reto.tarjetas.cambiar_dias_2',
+                          'Cambiar días',
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
-                  child: TextButton(
-                    onPressed: () => _cancelar(r),
-                    child: const Text(
-                      'Cancelar reto',
-                      style: TextStyle(color: AppColors.error),
+                  child: BotonServidor(
+                    id: 'reto.tarjetas.cancelar_reto',
+                    child: TextButton(
+                      onPressed: () => _cancelar(r),
+                      child: Text(
+                        Interfaz.t(
+                          'reto.tarjetas.cancelar_reto_2',
+                          'Cancelar reto',
+                        ),
+                        style: TextStyle(color: AppColors.error),
+                      ),
                     ),
                   ),
                 ),

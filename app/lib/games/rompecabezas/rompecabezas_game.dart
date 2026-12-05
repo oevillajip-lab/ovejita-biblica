@@ -9,6 +9,7 @@ import '../../core/theme/app_style.dart';
 import '../comun/game_common.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/errores/errores.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Rompecabezas: la imagen está cortada en piezas mezcladas. Se toca una
 /// pieza y después otra para cambiarlas de lugar. Las que quedan en su lugar
@@ -253,7 +254,10 @@ class _RompecabezasGameState extends State<RompecabezasGame> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Mantén para ver la imagen',
+                                  Interfaz.t(
+                                    'rompecabezas.rompecabezas_game.manten_para_ver_la_imagen',
+                                    'Mantén para ver la imagen',
+                                  ),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.textPrimary,

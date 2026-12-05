@@ -23,6 +23,9 @@ import '../intercambios/intercambios_screen.dart';
 import '../intercambios/ofrecer.dart';
 import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/piezas.dart';
 
@@ -115,8 +118,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (propios.isEmpty) {
       showGameToast(
         context,
-        'Para mostrar tus tesoros a tus amigos, consigue un estante en la '
-        'tienda.',
+        Interfaz.t(
+          'wardrobe.wardrobe_screen.para_mostrar_tus_tesoros_a_t',
+          'Para mostrar tus tesoros a tus amigos, consigue un estante en la tienda.',
+        ),
       );
       return;
     }
@@ -124,7 +129,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (lugar == null) {
       showGameToast(
         context,
-        'Tus estantes están llenos. Saca un tesoro o consigue otro estante.',
+        Interfaz.t(
+          'wardrobe.wardrobe_screen.tus_estantes_estan_llenos_sa',
+          'Tus estantes están llenos. Saca un tesoro o consigue otro estante.',
+        ),
       );
       return;
     }
@@ -150,7 +158,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   Future<void> _abrirTienda(BuildContext context) async {
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const TiendaScreen()));
+        .push(RutaServidor<void>(builder: (_) => const TiendaScreen()));
     if (mounted) setState(() {});
   }
 
@@ -189,7 +197,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'wardrobe_screen.save');
       if (mounted) {
-        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'wardrobe.wardrobe_screen.no_se_pudo_guardar_revisa_tu',
+            'No se pudo guardar. Revisa tu conexión.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -212,7 +226,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 final catalog = AccessoryCatalog.cached ?? snap.data;
                 return Column(
                   children: [
-                    const GameTopBar(title: 'Armario', showHome: false),
+                    GameTopBar(
+                      title: Interfaz.t(
+                        'wardrobe.wardrobe_screen.armario',
+                        'Armario',
+                      ),
+                      showHome: false,
+                    ),
                     // Tienda: accesorios que se compran con talentos.
                     Padding(
                       padding: const EdgeInsets.only(right: 12),
@@ -223,19 +243,35 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                   .config
                                   .intercambios['activo'] ==
                               true)
-                            TextButton.icon(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const IntercambiosScreen(),
+                            BotonServidor(
+                              id: 'wardrobe.wardrobe_screen.intercambios',
+                              child: TextButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  RutaServidor<void>(
+                                    builder: (_) => const IntercambiosScreen(),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.swap_horiz_rounded),
+                                label: Text(
+                                  Interfaz.t(
+                                    'wardrobe.wardrobe_screen.intercambios_2',
+                                    'Intercambios',
+                                  ),
                                 ),
                               ),
-                              icon: const Icon(Icons.swap_horiz_rounded),
-                              label: const Text('Intercambios'),
                             ),
-                          TextButton.icon(
-                            onPressed: () => _abrirTienda(context),
-                            icon: const Icon(Icons.storefront_outlined),
-                            label: const Text('Tienda'),
+                          BotonServidor(
+                            id: 'wardrobe.wardrobe_screen.tienda',
+                            child: TextButton.icon(
+                              onPressed: () => _abrirTienda(context),
+                              icon: const Icon(Icons.storefront_outlined),
+                              label: Text(
+                                Interfaz.t(
+                                  'wardrobe.wardrobe_screen.tienda_2',
+                                  'Tienda',
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -392,7 +428,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                       12,
                                     ),
                                     child: AppButton(
-                                      label: 'Guardar',
+                                      id: 'wardrobe.wardrobe_screen.guardar',
+                                      label: Interfaz.t(
+                                        'wardrobe.wardrobe_screen.guardar_2',
+                                        'Guardar',
+                                      ),
                                       color: PlayfulColors.green,
                                       busy: _saving,
                                       onPressed: _changed ? _save : null,

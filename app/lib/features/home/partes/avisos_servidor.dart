@@ -60,9 +60,8 @@ extension _HomeAvisosServidor on _HomeScreenState {
     final bien = await RelojServidor.horaCorrecta(widget.state.client);
     if (bien || !mounted || _horaMal) return;
     _horaMal = true;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const HoraIncorrectaScreen()),
-    );
+    await Navigator.of(context)
+        .push(RutaServidor<void>(builder: (_) => const HoraIncorrectaScreen()));
     _horaMal = false;
   }
 
@@ -273,6 +272,7 @@ class _TarjetaServidor extends StatelessWidget {
                     SizedBox(
                       width: 150,
                       child: AppButton(
+                        id: 'home.avisos_servidor.boton',
                         label: boton!,
                         color: PlayfulColors.red,
                         compact: true,
@@ -284,10 +284,16 @@ class _TarjetaServidor extends StatelessWidget {
               ),
             ),
             if (onCerrar != null)
-              IconButton(
-                tooltip: 'Cerrar',
-                onPressed: onCerrar,
-                icon: Icon(Icons.close_rounded, color: e.texto),
+              BotonServidor(
+                id: 'home.avisos_servidor.cerrar',
+                child: IconButton(
+                  tooltip: Interfaz.t(
+                    'home.avisos_servidor.cerrar_2',
+                    'Cerrar',
+                  ),
+                  onPressed: onCerrar,
+                  icon: Icon(Icons.close_rounded, color: e.texto),
+                ),
               ),
           ],
         ),

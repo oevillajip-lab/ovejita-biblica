@@ -12,6 +12,7 @@ import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../features/adventure/adventure_map.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// ¿Dónde está la ovejita? (Lucas 2:41-52: Jesús se quedó en el templo y
 /// María y José lo buscaron). Cada escena se arma sola: fondo de una zona y
@@ -216,7 +217,10 @@ class _EncuentraGameState extends State<EncuentraGame> {
     final c = app?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: '¿Dónde está la ovejita?',
+        title: Interfaz.t(
+          'encuentra.encuentra_game.donde_esta_la_ovejita',
+          '¿Dónde está la ovejita?',
+        ),
         reference: 'Lucas 2:41-52',
         story:
             'Cuando Jesús tenía 12 años, se quedó en el templo de Jerusalén y '

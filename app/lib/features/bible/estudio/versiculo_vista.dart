@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/game_image.dart';
 import 'estilo_biblia.dart';
 import 'marca.dart';
+import '../../../core/interfaz/boton_servidor.dart';
 
 /// Dibujos del juego para favorito y nota (nunca íconos genéricos).
 const imagenFavorito = 'assets/juegos/premios/estrella.png';
@@ -45,48 +46,51 @@ class VersiculoVista extends StatelessWidget {
               ? BorderSide(color: e.acento, width: 2)
               : BorderSide.none,
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Numero(numero: numero, tamano: tamano, e: e),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    texto,
-                    style: TextStyle(
-                      fontSize: tamano,
-                      height: 1.5,
-                      color: e.texto,
+        child: BotonServidor(
+          id: 'estudio.versiculo_vista.toque_toque',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Numero(numero: numero, tamano: tamano, e: e),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      texto,
+                      style: TextStyle(
+                        fontSize: tamano,
+                        height: 1.5,
+                        color: e.texto,
+                      ),
                     ),
                   ),
-                ),
-                if (m != null && (m.favorito || m.nota.isNotEmpty)) ...[
-                  const SizedBox(width: 6),
-                  Column(
-                    children: [
-                      if (m.favorito)
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: GameImage(imagenFavorito),
-                        ),
-                      if (m.nota.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: GameImage(imagenNota),
-                        ),
+                  if (m != null && (m.favorito || m.nota.isNotEmpty)) ...[
+                    const SizedBox(width: 6),
+                    Column(
+                      children: [
+                        if (m.favorito)
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: GameImage(imagenFavorito),
+                          ),
+                        if (m.nota.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: GameImage(imagenNota),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

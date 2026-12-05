@@ -21,6 +21,8 @@ import '../../core/ui/scene_text.dart';
 import '../desafio/insignia.dart';
 import '../../core/errores/errores.dart';
 import '../../core/servidor/mensajes_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Dibujo del sobre (contenido/recursos/assets/iconos/sobre.png).
 const sobreImagen = 'assets/iconos/sobre.png';
@@ -55,34 +57,37 @@ class SobreBoton extends StatelessWidget {
     return Semantics(
       button: true,
       label: cuenta > 0 ? 'Mensajes, $cuenta nuevos' : 'Mensajes',
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: size + 8,
-          height: size + 8,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: 0,
-                top: 8,
-                child: Container(
-                  width: size,
-                  height: size,
-                  padding: EdgeInsets.all(size * 0.14),
-                  decoration: BoxDecoration(
-                    color: playful ? PlayfulColors.yellow : Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: playful ? PlayfulColors.outline : AppColors.gold,
-                      width: playful ? 3 : 1.5,
+      child: BotonServidor(
+        id: 'rebano.mensajes.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: SizedBox(
+            width: size + 8,
+            height: size + 8,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 8,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    padding: EdgeInsets.all(size * 0.14),
+                    decoration: BoxDecoration(
+                      color: playful ? PlayfulColors.yellow : Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: playful ? PlayfulColors.outline : AppColors.gold,
+                        width: playful ? 3 : 1.5,
+                      ),
                     ),
+                    child: const GameImage(sobreImagen),
                   ),
-                  child: const GameImage(sobreImagen),
                 ),
-              ),
-              Positioned(right: 0, top: 0, child: Globo(cuenta)),
-            ],
+                Positioned(right: 0, top: 0, child: Globo(cuenta)),
+              ],
+            ),
           ),
         ),
       ),
@@ -232,7 +237,10 @@ Future<bool> mandarFrase(
     return false;
   }
   unawaited(PushService.notify('mensaje', {'mensaje_id': r['id']}));
-  showGameToast(context, '¡Mensaje enviado!');
+  showGameToast(
+    context,
+    Interfaz.t('rebano.mensajes.mensaje_enviado', '¡Mensaje enviado!'),
+  );
   return true;
 }
 
@@ -260,18 +268,21 @@ class _FraseChip extends StatelessWidget {
           width: playful ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Text(
-            frase.texto,
-            maxLines: 1,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: playful ? PlayfulColors.outline : AppColors.textPrimary,
+      child: BotonServidor(
+        id: 'rebano.mensajes.toque_toque_2',
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(
+              frase.texto,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: playful ? PlayfulColors.outline : AppColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -344,8 +355,11 @@ class _MensajesScreenState extends State<MensajesScreen> {
                     }
                     final lista = snap.data;
                     if (lista == null) {
-                      return const SinCopiaAviso(
-                        texto: 'Para ver los mensajes hace falta conexión.',
+                      return SinCopiaAviso(
+                        texto: Interfaz.t(
+                          'rebano.mensajes.para_ver_los_mensajes_hace_f',
+                          'Para ver los mensajes hace falta conexión.',
+                        ),
                       );
                     }
                     return RefreshIndicator(
@@ -385,7 +399,11 @@ class _MensajesScreenState extends State<MensajesScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                   child: AppButton(
-                    label: 'Mandar un mensaje',
+                    id: 'rebano.mensajes.mandar_un_mensaje',
+                    label: Interfaz.t(
+                      'rebano.mensajes.mandar_un_mensaje_2',
+                      'Mandar un mensaje',
+                    ),
                     color: PlayfulColors.green,
                     onPressed: _mandar,
                   ),

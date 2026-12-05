@@ -81,47 +81,53 @@ class _FilaHistoria extends StatelessWidget {
           width: abierta && estilo.ninos ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: forma,
-        onTap: abierta
-            ? () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      StoryWatchScreen(historia: historia, reward: false),
-                ),
-              )
-            : () => showGameToast(
-                context,
-                'Sigue avanzando en el mapa para descubrir esta historia.',
-              ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          child: Row(
-            children: [
-              Icon(
-                abierta ? Icons.auto_stories_rounded : Icons.lock_rounded,
-                color: abierta
-                    ? (estilo.ninos ? estilo.texto : AppColors.gold)
-                    : estilo.candado,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  historia.titulo,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: abierta ? estilo.texto : estilo.candado,
+      child: BotonServidor(
+        id: 'album.historias.toque_sigue_avanzando_en_el_mapa_p',
+        child: InkWell(
+          borderRadius: forma,
+          onTap: abierta
+              ? () => Navigator.of(context).push(
+                  RutaServidor<void>(
+                    builder: (_) =>
+                        StoryWatchScreen(historia: historia, reward: false),
+                  ),
+                )
+              : () => showGameToast(
+                  context,
+                  Interfaz.t(
+                    'album.historias.sigue_avanzando_en_el_mapa_p',
+                    'Sigue avanzando en el mapa para descubrir esta historia.',
                   ),
                 ),
-              ),
-              if (abierta)
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              children: [
                 Icon(
-                  Icons.play_circle_fill_rounded,
-                  size: 28,
-                  color: estilo.ninos ? estilo.texto : AppColors.gold,
+                  abierta ? Icons.auto_stories_rounded : Icons.lock_rounded,
+                  color: abierta
+                      ? (estilo.ninos ? estilo.texto : AppColors.gold)
+                      : estilo.candado,
                 ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    historia.titulo,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: abierta ? estilo.texto : estilo.candado,
+                    ),
+                  ),
+                ),
+                if (abierta)
+                  Icon(
+                    Icons.play_circle_fill_rounded,
+                    size: 28,
+                    color: estilo.ninos ? estilo.texto : AppColors.gold,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

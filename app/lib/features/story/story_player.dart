@@ -12,6 +12,7 @@ import '../../core/theme/app_style.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/sound/voz.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Reproduce una mini historia: la escena de fondo suave, los personajes
 /// aparecen con un saltito y hablan con un globito. La ovejita la va
@@ -140,166 +141,171 @@ class _StoryPlayerState extends State<StoryPlayer> {
     final stage = _onStage;
     final speaker = m.quien;
     final characterId = AppScope.of(context).mascot?.characterId ?? 'ovejita';
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _canNext ? _next : null,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final charH = box.maxHeight * 0.42;
-          return Stack(
-            children: [
-              // Escena de fondo, suave para que resalten los personajes.
-              Positioned.fill(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 700),
-                  child: Opacity(
-                    key: ValueKey(bg),
-                    opacity: 0.45,
-                    child: Image(
-                      image: Recursos.instance.imagen(bg),
-                      fit: BoxFit.cover,
+    return BotonServidor(
+      id: 'story.story_player.toque_assets_personajes_id_png',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _canNext ? _next : null,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final charH = box.maxHeight * 0.42;
+            return Stack(
+              children: [
+                // Escena de fondo, suave para que resalten los personajes.
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 700),
+                    child: Opacity(
+                      key: ValueKey(bg),
+                      opacity: 0.45,
+                      child: Image(
+                        image: Recursos.instance.imagen(bg),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0x00FFFFFF),
-                        Colors.white.withValues(alpha: 0.55),
-                      ],
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color(0x00FFFFFF),
+                          Colors.white.withValues(alpha: 0.55),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Personajes.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 54,
-                height: charH,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final id in stage)
-                      Expanded(
-                        child: _PopIn(
-                          key: ValueKey(id),
-                          child: AnimatedOpacity(
-                            duration: const Duration(milliseconds: 300),
-                            opacity: speaker == null || speaker == id ? 1 : 0.6,
-                            child: AnimatedScale(
+                // Personajes.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 54,
+                  height: charH,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final id in stage)
+                        Expanded(
+                          child: _PopIn(
+                            key: ValueKey(id),
+                            child: AnimatedOpacity(
                               duration: const Duration(milliseconds: 300),
-                              scale: speaker == id ? 1.08 : 0.92,
-                              alignment: Alignment.bottomCenter,
-                              child: Image(
-                                image: Recursos.instance.imagen(
-                                  'assets/personajes/$id.png',
+                              opacity: speaker == null || speaker == id
+                                  ? 1
+                                  : 0.6,
+                              child: AnimatedScale(
+                                duration: const Duration(milliseconds: 300),
+                                scale: speaker == id ? 1.08 : 0.92,
+                                alignment: Alignment.bottomCenter,
+                                child: Image(
+                                  image: Recursos.instance.imagen(
+                                    'assets/personajes/$id.png',
+                                  ),
+                                  fit: BoxFit.contain,
                                 ),
-                                fit: BoxFit.contain,
                               ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              // Globito de texto.
-              Positioned(
-                left: 14,
-                right: 14,
-                top: 14,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  transitionBuilder: (c, a) => FadeTransition(
-                    opacity: a,
-                    child: ScaleTransition(scale: a, child: c),
-                  ),
-                  child: _Bubble(
-                    key: ValueKey(_i),
-                    name: speaker == null
-                        ? null
-                        : personajes
-                                  .where((p) => p.id == speaker)
-                                  .firstOrNull
-                                  ?.nombre ??
-                              '',
-                    text: m.texto,
+                    ],
                   ),
                 ),
-              ),
-              // Ovi cuenta la historia asomándose desde el costado derecho,
-              // en el espacio libre entre el globito y los personajes.
-              // El recuadro tiene el alto de la ovejita entera (ladeada), así
-              // no se le corta la cabeza; solo se recorta el costado por
-              // donde entra.
-              Positioned(
-                right: 0,
-                top: box.maxHeight * 0.24,
-                width: 140,
-                height: 215,
-                child: ClipRect(
-                  child: AnimatedSlide(
-                    duration: const Duration(milliseconds: 450),
-                    curve: Curves.easeOutBack,
-                    offset: speaker == null
-                        ? const Offset(0.35, 0)
-                        : const Offset(1.2, 0),
-                    child: Transform.rotate(
-                      angle: -0.25,
-                      child: MascotAvatar(
-                        characterId: characterId,
-                        mood: MascotMood.happy,
-                        talking: speaker == null,
-                        size: 130,
-                      ),
+                // Globito de texto.
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  top: 14,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    transitionBuilder: (c, a) => FadeTransition(
+                      opacity: a,
+                      child: ScaleTransition(scale: a, child: c),
+                    ),
+                    child: _Bubble(
+                      key: ValueKey(_i),
+                      name: speaker == null
+                          ? null
+                          : personajes
+                                    .where((p) => p.id == speaker)
+                                    .firstOrNull
+                                    ?.nombre ??
+                                '',
+                      text: m.texto,
                     ),
                   ),
                 ),
-              ),
-              // Avance.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 12,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var k = 0; k < _m.length; k++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: k == _i ? 22 : 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: k <= _i
-                              ? PlayfulColors.orange
-                              : const Color(0x66FFFFFF),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: PlayfulColors.outline),
+                // Ovi cuenta la historia asomándose desde el costado derecho,
+                // en el espacio libre entre el globito y los personajes.
+                // El recuadro tiene el alto de la ovejita entera (ladeada), así
+                // no se le corta la cabeza; solo se recorta el costado por
+                // donde entra.
+                Positioned(
+                  right: 0,
+                  top: box.maxHeight * 0.24,
+                  width: 140,
+                  height: 215,
+                  child: ClipRect(
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 450),
+                      curve: Curves.easeOutBack,
+                      offset: speaker == null
+                          ? const Offset(0.35, 0)
+                          : const Offset(1.2, 0),
+                      child: Transform.rotate(
+                        angle: -0.25,
+                        child: MascotAvatar(
+                          characterId: characterId,
+                          mood: MascotMood.happy,
+                          talking: speaker == null,
+                          size: 130,
                         ),
                       ),
-                    const SizedBox(width: 10),
-                    AnimatedOpacity(
-                      duration: const Duration(milliseconds: 300),
-                      opacity: _canNext ? 1 : 0.3,
-                      child: Icon(
-                        Icons.touch_app_rounded,
-                        color: AppColors.textPrimary,
-                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                // Avance.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 12,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var k = 0; k < _m.length; k++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: k == _i ? 22 : 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: k <= _i
+                                ? PlayfulColors.orange
+                                : const Color(0x66FFFFFF),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: PlayfulColors.outline),
+                          ),
+                        ),
+                      const SizedBox(width: 10),
+                      AnimatedOpacity(
+                        duration: const Duration(milliseconds: 300),
+                        opacity: _canNext ? 1 : 0.3,
+                        child: Icon(
+                          Icons.touch_app_rounded,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -397,13 +403,16 @@ class _BotonNarrar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: Voz.instancia.narrar,
-    builder: (context, narrando, _) => IconButton(
-      tooltip: narrando ? 'Silenciar la narración' : 'Narrar la historia',
-      onPressed: () => unawaited(Voz.instancia.cambiarNarrar(!narrando)),
-      icon: Icon(
-        narrando ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-        size: 26,
-        color: narrando ? PlayfulColors.blue : PlayfulColors.red,
+    builder: (context, narrando, _) => BotonServidor(
+      id: 'story.story_player.volume_up_rounded',
+      child: IconButton(
+        tooltip: narrando ? 'Silenciar la narración' : 'Narrar la historia',
+        onPressed: () => unawaited(Voz.instancia.cambiarNarrar(!narrando)),
+        icon: Icon(
+          narrando ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+          size: 26,
+          color: narrando ? PlayfulColors.blue : PlayfulColors.red,
+        ),
       ),
     ),
   );

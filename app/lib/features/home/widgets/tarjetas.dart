@@ -50,7 +50,7 @@ class _BellyCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Panza',
+                      Interfaz.t('home.tarjetas.panza', 'Panza'),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -86,6 +86,7 @@ class _BellyCard extends StatelessWidget {
           SizedBox(
             width: 150,
             child: AppButton(
+              id: 'home.tarjetas.boton_3',
               label: 'Comer · ${rules.mealCost}',
               compact: true,
               color: PlayfulColors.green,
@@ -164,54 +165,63 @@ class _LigaBanner extends StatelessWidget {
           width: playful ? 3 : 1,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(26),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-          child: Row(
-            children: [
-              // El emblema ya trae el nombre de la liga escrito.
-              SizedBox(
-                width: 128,
-                height: 128,
-                child: GameImage(grupo.emblema, semanticLabel: grupo.nombre),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    playful
-                        ? const SceneText(
-                            'DESAFÍOS',
-                            fontSize: 26,
-                            letterSpacing: 1.2,
-                            textAlign: TextAlign.start,
-                          )
-                        : const Text(
-                            'Desafíos',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              color: blanco,
-                            ),
-                          ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Desafía, gana perlas y sube de liga',
-                      maxLines: 2,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: blanco,
-                        shadows: sombra,
-                      ),
-                    ),
-                  ],
+      child: BotonServidor(
+        id: 'home.tarjetas.toque_desafios',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+            child: Row(
+              children: [
+                // El emblema ya trae el nombre de la liga escrito.
+                SizedBox(
+                  width: 128,
+                  height: 128,
+                  child: GameImage(grupo.emblema, semanticLabel: grupo.nombre),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      playful
+                          ? SceneText(
+                              Interfaz.t('home.tarjetas.desafios', 'DESAFÍOS'),
+                              fontSize: 26,
+                              letterSpacing: 1.2,
+                              textAlign: TextAlign.start,
+                            )
+                          : Text(
+                              Interfaz.t(
+                                'home.tarjetas.desafios_2',
+                                'Desafíos',
+                              ),
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: blanco,
+                              ),
+                            ),
+                      const SizedBox(height: 4),
+                      Text(
+                        Interfaz.t(
+                          'home.tarjetas.desafia_gana_perlas_y_sube_d',
+                          'Desafía, gana perlas y sube de liga',
+                        ),
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: blanco,
+                          shadows: sombra,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

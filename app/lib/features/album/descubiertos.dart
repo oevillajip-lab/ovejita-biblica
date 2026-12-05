@@ -12,6 +12,7 @@ import '../../core/ui/game_image.dart';
 import '../adventure/adventure_map.dart';
 import 'album_datos.dart';
 import '../../core/sound/sonidos.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Personajes que ya están en el álbum: los de cada zona se reparten a lo
 /// largo de sus paradas, y quien aparece en una historia ya abierta también
@@ -81,7 +82,7 @@ Future<void> avisarPersonajesNuevos(BuildContext context, Historia h) async {
     message: nombres.length == 1
         ? '$lista ya está en tu álbum.'
         : '$lista ya están en tu álbum.',
-    confirmLabel: '¡Genial!',
+    confirmLabel: Interfaz.t('album.descubiertos.genial', '¡Genial!'),
     picture: Wrap(
       alignment: WrapAlignment.center,
       spacing: 6,

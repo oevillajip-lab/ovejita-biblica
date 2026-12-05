@@ -12,6 +12,8 @@ import '../../core/ui/player_avatar.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/errores/errores.dart';
 import 'campo_nombre.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Perfil del jugador: su ícono (la cabecita de su ovejita), su nombre, el
 /// nombre de la ovejita y el color del ícono.
@@ -63,11 +65,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _save() async {
     if (_mascotName.text.trim().isEmpty) {
-      showGameToast(context, 'Tu ovejita necesita un nombre.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'profile.profile_screen.tu_ovejita_necesita_un_nombr',
+          'Tu ovejita necesita un nombre.',
+        ),
+      );
       return;
     }
     if (_editandoNombre && _playerName.text.trim().length < 3) {
-      showGameToast(context, 'Tu nombre necesita al menos 3 letras.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'profile.profile_screen.tu_nombre_necesita_al_menos',
+          'Tu nombre necesita al menos 3 letras.',
+        ),
+      );
       return;
     }
     setState(() => _saving = true);
@@ -95,7 +109,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'profile_screen.save');
       if (mounted) {
-        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'profile.profile_screen.no_se_pudo_guardar_revisa_tu',
+            'No se pudo guardar. Revisa tu conexión.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -106,12 +126,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _quiereCambiarNombre() async {
     final si = await showGameDialog(
       context,
-      title: '¿Cambiar tu nombre?',
-      message:
-          'Tu nombre se puede cambiar una sola vez. Después de este cambio '
-          'queda fijo para siempre.',
-      confirmLabel: 'Cambiarlo',
-      cancelLabel: 'Dejarlo así',
+      title: Interfaz.t(
+        'profile.profile_screen.cambiar_tu_nombre',
+        '¿Cambiar tu nombre?',
+      ),
+      message: Interfaz.t(
+        'profile.profile_screen.tu_nombre_se_puede_cambiar_u',
+        'Tu nombre se puede cambiar una sola vez. Después de este cambio queda fijo para siempre.',
+      ),
+      confirmLabel: Interfaz.t('profile.profile_screen.cambiarlo', 'Cambiarlo'),
+      cancelLabel: Interfaz.t(
+        'profile.profile_screen.dejarlo_asi',
+        'Dejarlo así',
+      ),
     );
     if (si && mounted) setState(() => _editandoNombre = true);
   }
@@ -142,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           title: Text(
-            'Mi perfil',
+            Interfaz.t('profile.profile_screen.mi_perfil', 'Mi perfil'),
             style: TextStyle(color: AppColors.textPrimary),
           ),
         ),
@@ -195,7 +222,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Color de tu ícono',
+              Interfaz.t(
+                'profile.profile_screen.color_de_tu_icono',
+                'Color de tu ícono',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
@@ -210,7 +240,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              label: 'Guardar',
+              id: 'profile.profile_screen.guardar',
+              label: Interfaz.t('profile.profile_screen.guardar_2', 'Guardar'),
               color: PlayfulColors.green,
               busy: _saving,
               onPressed: _save,
@@ -243,10 +274,16 @@ class _NombreFijo extends StatelessWidget {
         enabled: false,
         suffixIcon: editar == null
             ? null
-            : IconButton(
-                tooltip: 'Cambiar mi nombre',
-                icon: Icon(Icons.edit_rounded, color: AppColors.gold),
-                onPressed: editar,
+            : BotonServidor(
+                id: 'profile.profile_screen.cambiar_mi_nombre',
+                child: IconButton(
+                  tooltip: Interfaz.t(
+                    'profile.profile_screen.cambiar_mi_nombre_2',
+                    'Cambiar mi nombre',
+                  ),
+                  icon: Icon(Icons.edit_rounded, color: AppColors.gold),
+                  onPressed: editar,
+                ),
               ),
         helperText: editar == null ? null : 'Se puede cambiar una sola vez',
       ),

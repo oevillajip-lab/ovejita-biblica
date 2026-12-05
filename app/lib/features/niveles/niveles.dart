@@ -11,6 +11,8 @@ import '../../core/progress/player_level.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// El sello (moneda) de un nivel; si el servidor no tiene sello para ese
 /// nivel, el número en un círculo como antes. [numero] agrega el número
@@ -155,13 +157,24 @@ Future<void> mostrarMiNivel(BuildContext context) async {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Ver todos los niveles'),
+            BotonServidor(
+              id: 'niveles.ver_todos_los_niveles',
+              child: TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(
+                  Interfaz.t(
+                    'niveles.ver_todos_los_niveles_2',
+                    'Ver todos los niveles',
+                  ),
+                ),
+              ),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cerrar'),
+            BotonServidor(
+              id: 'niveles.cerrar',
+              child: TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(Interfaz.t('niveles.cerrar_4', 'Cerrar')),
+              ),
             ),
           ],
         ),
@@ -195,33 +208,36 @@ Future<void> mostrarTodosLosNiveles(BuildContext context) {
             childAspectRatio: 0.78,
             children: [
               for (var n = 1; n <= total; n++)
-                GestureDetector(
-                  onTap: () => _verUno(ctx, names, n, actual),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: SelloNivel(
-                          nivel: n,
-                          size: 70,
-                          apagado: n > actual,
+                BotonServidor(
+                  id: 'niveles.toque_toque',
+                  child: GestureDetector(
+                    onTap: () => _verUno(ctx, names, n, actual),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: SelloNivel(
+                            nivel: n,
+                            size: 70,
+                            apagado: n > actual,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        names.levelName(n),
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: n == actual
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          color: n > actual
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
+                        const SizedBox(height: 4),
+                        Text(
+                          names.levelName(n),
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: n == actual
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            color: n > actual
+                                ? AppColors.textSecondary
+                                : AppColors.textPrimary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -229,9 +245,12 @@ Future<void> mostrarTodosLosNiveles(BuildContext context) {
         ),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cerrar'),
+          child: BotonServidor(
+            id: 'niveles.cerrar_2',
+            child: TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(Interfaz.t('niveles.cerrar_5', 'Cerrar')),
+            ),
           ),
         ),
       ],
@@ -263,9 +282,12 @@ void _verUno(BuildContext context, EconomyNames names, int n, int actual) {
           ),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cerrar'),
+            child: BotonServidor(
+              id: 'niveles.cerrar_3',
+              child: TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(Interfaz.t('niveles.cerrar_6', 'Cerrar')),
+              ),
             ),
           ),
         ],

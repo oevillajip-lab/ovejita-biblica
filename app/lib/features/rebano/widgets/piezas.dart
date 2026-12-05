@@ -195,6 +195,7 @@ class _HojaTextoState extends State<_HojaTexto> {
         ),
         const SizedBox(height: 8),
         AppButton(
+          id: 'rebano.piezas.boton',
           label: widget.boton,
           color: PlayfulColors.green,
           onPressed: _listo,
@@ -218,31 +219,34 @@ class _CodigoRebano extends StatelessWidget {
   final VoidCallback onCopiar;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(8),
-    onTap: onCopiar,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: TextoUnaLinea(
-              '#$codigo',
-              estilo: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: color.withValues(alpha: 0.7),
+  Widget build(BuildContext context) => BotonServidor(
+    id: 'rebano.piezas.toque_toque',
+    child: InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onCopiar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: TextoUnaLinea(
+                '#$codigo',
+                estilo: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: color.withValues(alpha: 0.7),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            Icons.copy_rounded,
-            size: 14,
-            color: color.withValues(alpha: 0.55),
-          ),
-        ],
+            const SizedBox(width: 4),
+            Icon(
+              Icons.copy_rounded,
+              size: 14,
+              color: color.withValues(alpha: 0.55),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -255,14 +259,20 @@ class _Engranaje extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onTap,
-    tooltip: 'Ajustes del rebaño',
-    visualDensity: VisualDensity.compact,
-    icon: Icon(
-      Icons.settings_rounded,
-      size: 22,
-      color: EstiloDesafio.de(context).texto.withValues(alpha: 0.6),
+  Widget build(BuildContext context) => BotonServidor(
+    id: 'rebano.piezas.ajustes_del_rebano',
+    child: IconButton(
+      onPressed: onTap,
+      tooltip: Interfaz.t(
+        'rebano.piezas.ajustes_del_rebano_2',
+        'Ajustes del rebaño',
+      ),
+      visualDensity: VisualDensity.compact,
+      icon: Icon(
+        Icons.settings_rounded,
+        size: 22,
+        color: EstiloDesafio.de(context).texto.withValues(alpha: 0.6),
+      ),
     ),
   );
 }
@@ -301,7 +311,12 @@ class _ParaHacer extends StatelessWidget {
             children: [
               const GloboAviso(GloboAviso.alerta),
               const SizedBox(width: 8),
-              Expanded(child: TextoUnaLinea('Para hacer', estilo: e.nombre)),
+              Expanded(
+                child: TextoUnaLinea(
+                  Interfaz.t('rebano.piezas.para_hacer', 'Para hacer'),
+                  estilo: e.nombre,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),

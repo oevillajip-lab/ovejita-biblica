@@ -10,6 +10,7 @@ import '../../features/mascot/mascot_avatar.dart';
 import 'app_button.dart';
 import 'economy_icons.dart';
 import '../sound/sonidos.dart';
+import '../interfaz/interfaz.dart';
 
 /// Fila de premios: "+25 Pasos  +2 Espigas  +1 Talento". Solo muestra los
 /// que son mayores que cero. Texto oscuro: va siempre sobre fondo claro.
@@ -121,7 +122,8 @@ Future<void> showLevelUp(BuildContext context, int level) {
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: '¡Genial!',
+              id: 'ui.rewards.genial',
+              label: Interfaz.t('ui.rewards.genial_2', '¡Genial!'),
               color: PlayfulColors.green,
               onPressed: () => Navigator.of(context).pop(),
             ),

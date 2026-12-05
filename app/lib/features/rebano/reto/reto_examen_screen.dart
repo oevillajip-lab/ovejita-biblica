@@ -11,6 +11,7 @@ import '../../../core/ui/game_dialog.dart';
 import '../../../core/ui/nav_buttons.dart';
 import '../../desafio/insignia.dart';
 import 'reto_datos.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// Examen final del reto: una pregunta por vez, con su tiempo (el que mide
 /// el servidor). Un solo intento.
@@ -117,10 +118,13 @@ class _RetoExamenScreenState extends State<RetoExamenScreen> {
     _reloj?.cancel();
     await showGameDialog(
       context,
-      title: '¡Terminaste el examen!',
+      title: Interfaz.t(
+        'reto.reto_examen_screen.terminaste_el_examen',
+        '¡Terminaste el examen!',
+      ),
       message:
           'Acertaste $_aciertos. Ganaste $_semillas semillas para tu rebaño.',
-      confirmLabel: '¡Genial!',
+      confirmLabel: Interfaz.t('reto.reto_examen_screen.genial', '¡Genial!'),
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -176,6 +180,7 @@ class _RetoExamenScreenState extends State<RetoExamenScreen> {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: AppButton(
+                                id: 'reto.reto_examen_screen.boton',
                                 label: opciones[i],
                                 color: _correcta == null
                                     ? (_elegida == i

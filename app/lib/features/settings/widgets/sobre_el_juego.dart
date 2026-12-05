@@ -8,6 +8,7 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../guia/guia_completa_screen.dart';
 import '../../info/info_screen.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
 
 /// Un botón de «Sobre el juego» (contenido: assets/ajustes/ajustes.json).
 class _Item {
@@ -143,7 +144,7 @@ class _SobreElJuegoState extends State<SobreElJuego> {
     final p = pantalla;
     if (p != null) {
       unawaited(
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => p)),
+        Navigator.of(context).push(RutaServidor<void>(builder: (_) => p)),
       );
     }
   }

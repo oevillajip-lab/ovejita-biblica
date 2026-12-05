@@ -18,6 +18,7 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../desafio/insignia.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Tienda: accesorios que se compran con talentos (precios en el servidor,
 /// tabla tienda).
@@ -81,8 +82,8 @@ class _TiendaScreenState extends State<TiendaScreen> {
         height: 90,
         child: GameImage('${item['imagen']}'),
       ),
-      confirmLabel: 'Comprar',
-      cancelLabel: 'Ahora no',
+      confirmLabel: Interfaz.t('wardrobe.tienda_screen.comprar', 'Comprar'),
+      cancelLabel: Interfaz.t('wardrobe.tienda_screen.ahora_no', 'Ahora no'),
     );
     if (!si || !mounted) return;
     setState(() => _comprando = '${item['id']}');
@@ -120,7 +121,10 @@ class _TiendaScreenState extends State<TiendaScreen> {
     }
     await showGameDialog(
       context,
-      title: 'No se pudo comprar',
+      title: Interfaz.t(
+        'wardrobe.tienda_screen.no_se_pudo_comprar',
+        'No se pudo comprar',
+      ),
       message: MensajesServidor.de(
         r['reason'] as String?,
         'Intenta de nuevo en un rato.',
@@ -156,7 +160,10 @@ class _TiendaScreenState extends State<TiendaScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Tienda', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t('wardrobe.tienda_screen.tienda', 'Tienda'),
+                  showHome: false,
+                ),
                 Expanded(
                   child: FutureBuilder<List<Map<String, dynamic>>?>(
                     future: _items,
@@ -221,6 +228,7 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   AppButton(
+                                    id: 'wardrobe.tienda_screen.boton',
                                     label: i['tengo'] == true
                                         ? '¡Ya es tuyo!'
                                         : _cerrado(i)

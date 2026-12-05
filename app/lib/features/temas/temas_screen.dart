@@ -12,6 +12,8 @@ import '../../core/ui/diseno.dart';
 import '../../core/ui/disposicion/pantalla_fija.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../mascot/ovejita_paseando.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Ajustes → Temas: los temas del juego en tres columnas, cada uno con una
 /// muestra de cómo se ve. Al tocar uno se pone enseguida, en todo el juego.
@@ -35,7 +37,11 @@ class TemasScreen extends StatelessWidget {
             showHills: false,
             child: PantallaFija(
               margen: EdgeInsets.zero,
-              arriba: const [GameTopBar(title: 'Temas')],
+              arriba: [
+                GameTopBar(
+                  title: Interfaz.t('temas.temas_screen.temas', 'Temas'),
+                ),
+              ],
               cuerpo: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: LayoutBuilder(
@@ -115,122 +121,128 @@ class _Muestra extends StatelessWidget {
       button: true,
       selected: elegido,
       label: 'Tema ${tema.nombre}',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: marco, width: 3),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: colorido
-                    ? const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          PlayfulColors.skyTop,
-                          PlayfulColors.skyBottom,
-                          PlayfulColors.grass,
-                        ],
-                        stops: [0, 0.7, 0.7],
-                      )
-                    : null,
-                color: colorido ? null : tema.fondo,
-                border: Border.all(color: borde, width: colorido ? 3 : 1.5),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Una tarjetita con dos renglones.
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: colorido ? Colors.white : tema.superficie,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: borde,
-                            width: colorido ? 2.5 : 1,
+      child: BotonServidor(
+        id: 'temas.temas_screen.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: marco, width: 3),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: colorido
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            PlayfulColors.skyTop,
+                            PlayfulColors.skyBottom,
+                            PlayfulColors.grass,
+                          ],
+                          stops: [0, 0.7, 0.7],
+                        )
+                      : null,
+                  color: colorido ? null : tema.fondo,
+                  border: Border.all(color: borde, width: colorido ? 3 : 1.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Una tarjetita con dos renglones.
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: colorido ? Colors.white : tema.superficie,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: borde,
+                              width: colorido ? 2.5 : 1,
+                            ),
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _Renglon(
-                              color: colorido
-                                  ? PlayfulColors.outline
-                                  : tema.texto,
-                              ancho: 0.8,
-                            ),
-                            const SizedBox(height: 4),
-                            _Renglon(
-                              color: colorido
-                                  ? PlayfulColors.blue
-                                  : tema.textoSuave,
-                              ancho: 0.55,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    // El botón.
-                    Container(
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: colorido ? PlayfulColors.orange : tema.detalle,
-                        borderRadius: BorderRadius.circular(8),
-                        border: colorido
-                            ? Border.all(color: PlayfulColors.outline, width: 2)
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      decoration: BoxDecoration(
-                        color: colorido
-                            ? Colors.white
-                            : tema.superficie.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (elegido) ...[
-                            Icon(
-                              Icons.check_circle_rounded,
-                              size: 16,
-                              color: colorido
-                                  ? PlayfulColors.green
-                                  : tema.detalle,
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Flexible(
-                            child: TextoUnaLinea(
-                              tema.nombre,
-                              estilo: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _Renglon(
                                 color: colorido
                                     ? PlayfulColors.outline
                                     : tema.texto,
+                                ancho: 0.8,
+                              ),
+                              const SizedBox(height: 4),
+                              _Renglon(
+                                color: colorido
+                                    ? PlayfulColors.blue
+                                    : tema.textoSuave,
+                                ancho: 0.55,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // El botón.
+                      Container(
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: colorido ? PlayfulColors.orange : tema.detalle,
+                          borderRadius: BorderRadius.circular(8),
+                          border: colorido
+                              ? Border.all(
+                                  color: PlayfulColors.outline,
+                                  width: 2,
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        decoration: BoxDecoration(
+                          color: colorido
+                              ? Colors.white
+                              : tema.superficie.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (elegido) ...[
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 16,
+                                color: colorido
+                                    ? PlayfulColors.green
+                                    : tema.detalle,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Flexible(
+                              child: TextoUnaLinea(
+                                tema.nombre,
+                                estilo: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: colorido
+                                      ? PlayfulColors.outline
+                                      : tema.texto,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

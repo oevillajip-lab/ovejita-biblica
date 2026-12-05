@@ -11,6 +11,8 @@ import '../../bible/bible_repository.dart';
 import '../../bible/lectura_lampara_screen.dart';
 import '../../desafio/insignia.dart';
 import 'crear_competencia_screen.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
 
 /// Competencia entre rebaños (dentro de «Mi rebaño»): invitar, aceptar, leer
 /// y ver la tabla. Todo lo decide el servidor.
@@ -63,7 +65,10 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
       if (r is Map && r['ok'] != true && mounted) {
         await showGameDialog(
           context,
-          title: 'No se pudo',
+          title: Interfaz.t(
+            'competencia.competencia_tarjeta.no_se_pudo',
+            'No se pudo',
+          ),
           message: MensajesServidor.de(
             r['reason'] as String?,
             'Intenta de nuevo.',
@@ -104,9 +109,9 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
       ),
     );
     if (ref == null || !mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => LecturaLamparaScreen(ref: ref)),
-    );
+    await Navigator.of(
+      context,
+    ).push(RutaServidor<void>(builder: (_) => LecturaLamparaScreen(ref: ref)));
     _recargar();
   }
 
@@ -126,7 +131,13 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Competencia entre rebaños', style: e.nombre),
+            Text(
+              Interfaz.t(
+                'competencia.competencia_tarjeta.competencia_entre_rebanos',
+                'Competencia entre rebaños',
+              ),
+              style: e.nombre,
+            ),
             if (c == null) ...[
               Text(
                 pastor
@@ -137,11 +148,15 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
               if (pastor) ...[
                 const SizedBox(height: 10),
                 AppButton(
-                  label: 'Desafiar a otros rebaños',
+                  id: 'competencia.competencia_tarjeta.desafiar_a_otros_rebanos',
+                  label: Interfaz.t(
+                    'competencia.competencia_tarjeta.desafiar_a_otros_rebanos_2',
+                    'Desafiar a otros rebaños',
+                  ),
                   color: PlayfulColors.purple,
                   onPressed: () async {
                     await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      RutaServidor<void>(
                         builder: (_) => CrearCompetenciaScreen(
                           opciones: Map<String, dynamic>.from(
                             d['opciones'] as Map? ?? const {},
@@ -217,7 +232,11 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Aceptar',
+                id: 'competencia.competencia_tarjeta.aceptar',
+                label: Interfaz.t(
+                  'competencia.competencia_tarjeta.aceptar_2',
+                  'Aceptar',
+                ),
                 color: PlayfulColors.green,
                 compact: true,
                 onPressed: () => _responder((c['id'] as num).toInt(), true),
@@ -226,7 +245,11 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
             const SizedBox(width: 10),
             Expanded(
               child: AppButton(
-                label: 'Rechazar',
+                id: 'competencia.competencia_tarjeta.rechazar',
+                label: Interfaz.t(
+                  'competencia.competencia_tarjeta.rechazar_2',
+                  'Rechazar',
+                ),
                 color: PlayfulColors.red,
                 compact: true,
                 onPressed: () => _responder((c['id'] as num).toInt(), false),
@@ -236,6 +259,7 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
         )
       else if (estado == 'en_curso' && c['en_equipo'] == true)
         AppButton(
+          id: 'competencia.competencia_tarjeta.boton',
           label: 'Leer para mi rebaño (${leidos.length}/${capitulos.length})',
           color: PlayfulColors.green,
           onPressed: leidos.length >= capitulos.length

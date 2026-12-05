@@ -15,6 +15,8 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import '../wardrobe/ficha_accesorio.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Abre los estantes: no se dibuja el mueble, se ve lo que hay dentro en
 /// tarjetitas, una hoja por estante (del más chico al más grande). Se toca
@@ -80,7 +82,13 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
       Errores.anotar(fallo, pila, 'estante.guardar');
       if (mounted) {
         setState(() => _puestos = antes);
-        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'mascot.estante_ventana.no_se_pudo_guardar_revisa_tu',
+            'No se pudo guardar. Revisa tu conexión.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -128,9 +136,14 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: tesoros.isEmpty
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Todavía no hay tesoros.'),
+                child: Text(
+                  Interfaz.t(
+                    'mascot.estante_ventana.todavia_no_hay_tesoros',
+                    'Todavía no hay tesoros.',
+                  ),
+                ),
               )
             : GridView.count(
                 crossAxisCount: 4,
@@ -291,21 +304,34 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        unawaited(IrA.ir('tienda'));
-                      },
-                      child: const Text('Ver estantes'),
+                    BotonServidor(
+                      id: 'mascot.estante_ventana.ver_estantes',
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          unawaited(IrA.ir('tienda'));
+                        },
+                        child: Text(
+                          Interfaz.t(
+                            'mascot.estante_ventana.ver_estantes_2',
+                            'Ver estantes',
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
             Align(
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cerrar'),
+              child: BotonServidor(
+                id: 'mascot.estante_ventana.cerrar',
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    Interfaz.t('mascot.estante_ventana.cerrar_2', 'Cerrar'),
+                  ),
+                ),
               ),
             ),
           ],
@@ -347,7 +373,10 @@ class _Hoja extends StatelessWidget {
     if (lugares.isEmpty) {
       return Center(
         child: Text(
-          'Todavía no hay tesoros aquí.',
+          Interfaz.t(
+            'mascot.estante_ventana.todavia_no_hay_tesoros_aqui',
+            'Todavía no hay tesoros aquí.',
+          ),
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -381,45 +410,48 @@ class _Lugar extends StatelessWidget {
     return Semantics(
       button: true,
       label: t?.name ?? 'Lugar vacío',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: t == null ? const Color(0xFFF4EFE6) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: t == null
-                  ? const Color(0xFFE3DCCF)
-                  : PlayfulColors.outline.withValues(alpha: 0.25),
-              width: 1.5,
+      child: BotonServidor(
+        id: 'mascot.estante_ventana.toque_toque',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: t == null ? const Color(0xFFF4EFE6) : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: t == null
+                    ? const Color(0xFFE3DCCF)
+                    : PlayfulColors.outline.withValues(alpha: 0.25),
+                width: 1.5,
+              ),
             ),
+            child: t == null
+                ? Icon(
+                    Icons.add_rounded,
+                    size: 30,
+                    color: AppColors.textSecondary.withValues(alpha: 0.6),
+                  )
+                : Column(
+                    children: [
+                      Expanded(
+                        child: GameImage(
+                          t.icono,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      TextoUnaLinea(
+                        t.name,
+                        estilo: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
-          child: t == null
-              ? Icon(
-                  Icons.add_rounded,
-                  size: 30,
-                  color: AppColors.textSecondary.withValues(alpha: 0.6),
-                )
-              : Column(
-                  children: [
-                    Expanded(
-                      child: GameImage(
-                        t.icono,
-                        filterQuality: FilterQuality.high,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextoUnaLinea(
-                      t.name,
-                      estilo: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
         ),
       ),
     );
@@ -441,29 +473,35 @@ class _Casilla extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: tesoro.name,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7F4EE),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE3DED3)),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Opacity(opacity: tengo ? 1 : 0.35, child: GameImage(tesoro.icono)),
-            if (!tengo)
-              Align(
-                alignment: Alignment.topRight,
-                child: Icon(
-                  Icons.lock_rounded,
-                  size: 16,
-                  color: AppColors.textSecondary,
-                ),
+    child: BotonServidor(
+      id: 'mascot.estante_ventana.toque_toque_2',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7F4EE),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE3DED3)),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Opacity(
+                opacity: tengo ? 1 : 0.35,
+                child: GameImage(tesoro.icono),
               ),
-          ],
+              if (!tengo)
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Icon(
+                    Icons.lock_rounded,
+                    size: 16,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     ),

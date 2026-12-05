@@ -9,6 +9,8 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/player_avatar.dart';
 import 'intercambios_datos.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// «¡Intercambio hecho!»: las caritas de los dos y los objetos que se cruzan
 /// en el aire (en un regalo, solo uno viaja).
@@ -115,9 +117,14 @@ class _CruceState extends State<_Cruce> with SingleTickerProviderStateMixin {
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('¡Genial!'),
+            BotonServidor(
+              id: 'intercambios.cruce.genial',
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  Interfaz.t('intercambios.cruce.genial_2', '¡Genial!'),
+                ),
+              ),
             ),
           ],
         ),

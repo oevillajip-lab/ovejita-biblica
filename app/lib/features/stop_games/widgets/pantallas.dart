@@ -66,58 +66,68 @@ class _Between extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) => ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        children: [
-          Center(
-            child: MascotAvatar(
-              characterId: characterId,
-              mood: Reacciones.porEstrellas(lastStars),
-              size: box.maxWidth * 0.42,
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 3; i++)
-                Icon(
-                  i < lastStars
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  size: 52,
-                  color: const Color(0xFFFFC93C),
+    // «Seguir» fijo abajo, siempre a la vista.
+    return Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              children: [
+                Center(
+                  child: MascotAvatar(
+                    characterId: characterId,
+                    mood: Reacciones.porEstrellas(lastStars),
+                    size: box.maxWidth * 0.42,
+                  ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Icon(
+                        i < lastStars
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        size: 52,
+                        color: const Color(0xFFFFC93C),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    lastStars >= 2
+                        ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
+                        : 'Vamos a la prueba ${done + 1} de $total.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-              lastStars >= 2
-                  ? '¡Muy bien! Vamos a la prueba ${done + 1} de $total.'
-                  : 'Vamos a la prueba ${done + 1} de $total.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
           ),
-          const SizedBox(height: 18),
-          AppButton(
-            label: 'Seguir',
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: AppButton(
+            id: 'stop_games.pantallas.seguir',
+            label: Interfaz.t('stop_games.pantallas.seguir_2', 'Seguir'),
             color: PlayfulColors.green,
             icon: const Icon(Icons.play_arrow_rounded),
             onPressed: onNext,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -172,7 +182,10 @@ class _Intro extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'DESAFÍO FINAL DE LA ZONA',
+                      Interfaz.t(
+                        'stop_games.pantallas.desafio_final_de_la_zona',
+                        'DESAFÍO FINAL DE LA ZONA',
+                      ),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -219,6 +232,7 @@ class _Intro extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           AppButton(
+            id: 'stop_games.pantallas.boton',
             label: busy ? 'Encendiendo…' : '¡Jugar!',
             color: PlayfulColors.green,
             icon: const Icon(Icons.play_arrow_rounded),
@@ -226,18 +240,27 @@ class _Intro extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Center(
-            child: TextButton.icon(
-              onPressed: onRead,
-              icon: Icon(Icons.menu_book_rounded, color: AppColors.textPrimary),
-              label: Text(
-                'Leer la historia en la Biblia',
-                style: TextStyle(
+            child: BotonServidor(
+              id: 'stop_games.pantallas.leer_la_historia_en_la_bibli',
+              child: TextButton.icon(
+                onPressed: onRead,
+                icon: Icon(
+                  Icons.menu_book_rounded,
                   color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
                 ),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: const Color(0xE6FFFFFF),
+                label: Text(
+                  Interfaz.t(
+                    'stop_games.pantallas.leer_la_historia_en_la_bibli_2',
+                    'Leer la historia en la Biblia',
+                  ),
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  backgroundColor: const Color(0xE6FFFFFF),
+                ),
               ),
             ),
           ),
@@ -303,7 +326,10 @@ class _Result extends StatelessWidget {
                 ? const Center(child: CircularProgressIndicator())
                 : reward == null
                 ? Text(
-                    'No se pudo guardar tu avance. Revisa tu conexión y juega de nuevo.',
+                    Interfaz.t(
+                      'stop_games.pantallas.no_se_pudo_guardar_tu_avance',
+                      'No se pudo guardar tu avance. Revisa tu conexión y juega de nuevo.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
@@ -334,7 +360,10 @@ class _Result extends StatelessWidget {
                           reward!['first_time'] != true &&
                           n('steps_awarded') == 0)
                         Text(
-                          'Los premios se ganan la primera vez que completas la parada.',
+                          Interfaz.t(
+                            'stop_games.pantallas.los_premios_se_ganan_la_prim',
+                            'Los premios se ganan la primera vez que completas la parada.',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
@@ -352,12 +381,17 @@ class _Result extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           AppButton(
-            label: 'Volver al mapa',
+            id: 'stop_games.pantallas.volver_al_mapa',
+            label: Interfaz.t(
+              'stop_games.pantallas.volver_al_mapa_2',
+              'Volver al mapa',
+            ),
             color: PlayfulColors.green,
             onPressed: saving ? null : onMap,
           ),
           const SizedBox(height: 10),
           AppButton(
+            id: 'stop_games.pantallas.boton_2',
             label: stars == 0 ? 'Intentar de nuevo' : 'Jugar otra vez',
             compact: true,
             color: PlayfulColors.blue,

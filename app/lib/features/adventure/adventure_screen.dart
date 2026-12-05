@@ -18,6 +18,9 @@ import '../../core/ui/globo_aviso.dart';
 import 'adventure_map.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/app_state.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/paradas.dart';
 
@@ -99,9 +102,10 @@ class _AdventureScreenState extends State<AdventureScreen>
     if (app.offline) {
       await mostrarAvisoConexion(
         context,
-        mensaje:
-            'Abrir una zona nueva necesita internet. Mientras tanto puedes '
-            'seguir jugando lo que ya tienes abierto.',
+        mensaje: Interfaz.t(
+          'adventure.adventure_screen.abrir_una_zona_nueva_necesit',
+          'Abrir una zona nueva necesita internet. Mientras tanto puedes seguir jugando lo que ya tienes abierto.',
+        ),
       );
       return false;
     }
@@ -135,13 +139,19 @@ class _AdventureScreenState extends State<AdventureScreen>
       if (!mounted) return;
     }
     if (global > prefs.mapStopsDone) {
-      showGameToast(context, 'Completa la parada anterior para abrir esta.');
+      showGameToast(
+        context,
+        Interfaz.t(
+          'adventure.adventure_screen.completa_la_parada_anterior',
+          'Completa la parada anterior para abrir esta.',
+        ),
+      );
       return;
     }
     // Nada a medias: la parada se abre con todos sus dibujos en el teléfono.
     if (!await asegurarRecursos(context) || !mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => StopGameScreen(
           zone: map.zones[zoneIndex],
           zoneNumber: zoneIndex + 1,
@@ -173,7 +183,7 @@ class _AdventureScreenState extends State<AdventureScreen>
     if (!await asegurarRecursos(context) || !mounted) return;
     final parada = m.parada.clamp(0, zone.stops.length - 1);
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => StopGameScreen(
           zone: zone,
           zoneNumber: zoneIndex + 1,
@@ -267,7 +277,10 @@ class _AdventureScreenState extends State<AdventureScreen>
                           RoundIconButton(
                             icon: Icons.arrow_back_rounded,
                             color: PlayfulColors.orange,
-                            tooltip: 'Atrás',
+                            tooltip: Interfaz.t(
+                              'adventure.adventure_screen.atras',
+                              'Atrás',
+                            ),
                             onPressed: () => Navigator.of(context).maybePop(),
                           ),
                           const Spacer(),
@@ -378,14 +391,22 @@ class _ZoneBanner extends StatelessWidget {
             ),
             if (onUnlock != null) ...[
               const SizedBox(width: 10),
-              FilledButton.icon(
-                onPressed: onUnlock,
-                icon: const TalentoIcon(size: 20),
-                label: const Text('Abrir · 5'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: PlayfulColors.green,
-                  foregroundColor: Colors.white,
-                  visualDensity: VisualDensity.compact,
+              BotonServidor(
+                id: 'adventure.adventure_screen.abrir_5',
+                child: FilledButton.icon(
+                  onPressed: onUnlock,
+                  icon: const TalentoIcon(size: 20),
+                  label: Text(
+                    Interfaz.t(
+                      'adventure.adventure_screen.abrir_5_2',
+                      'Abrir · 5',
+                    ),
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: PlayfulColors.green,
+                    foregroundColor: Colors.white,
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               ),
             ],

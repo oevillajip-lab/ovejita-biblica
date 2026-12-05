@@ -6,6 +6,8 @@ import '../../core/errores/errores.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Lo que se puede escribir en el nombre de jugador (igual que el servidor):
 /// letras, números, guión y guión bajo; sin espacios; hasta 20.
@@ -131,21 +133,27 @@ class _CampoNombreJugadorState extends State<CampoNombreJugador> {
             const SizedBox(width: 8),
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: TextButton(
-                onPressed: _buscando ? null : _comprobar,
-                child: _buscando
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        'Comprobar',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: acento,
+              child: BotonServidor(
+                id: 'profile.campo_nombre.comprobar',
+                child: TextButton(
+                  onPressed: _buscando ? null : _comprobar,
+                  child: _buscando
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          Interfaz.t(
+                            'profile.campo_nombre.comprobar_2',
+                            'Comprobar',
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: acento,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           ],

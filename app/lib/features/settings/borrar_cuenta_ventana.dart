@@ -10,6 +10,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/game_dialog.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Pregunta antes de borrar la cuenta: la ovejita triste, todo lo que se
 /// pierde para siempre y el botón «Borrar» apagado durante unos segundos
@@ -79,7 +80,10 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               ),
               const SizedBox(height: 6),
               Text(
-                '¿Seguro que quieres borrar tu cuenta?',
+                Interfaz.t(
+                  'settings.borrar_cuenta_ventana.seguro_que_quieres_borrar_tu',
+                  '¿Seguro que quieres borrar tu cuenta?',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 21,
@@ -116,8 +120,11 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
                   ),
                 ),
               const SizedBox(height: 6),
-              const Text(
-                'No se puede recuperar.',
+              Text(
+                Interfaz.t(
+                  'settings.borrar_cuenta_ventana.no_se_puede_recuperar',
+                  'No se puede recuperar.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -127,12 +134,17 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
               ),
               const SizedBox(height: 16),
               AppButton(
-                label: 'Mejor no, me quedo',
+                id: 'settings.borrar_cuenta_ventana.mejor_no_me_quedo',
+                label: Interfaz.t(
+                  'settings.borrar_cuenta_ventana.mejor_no_me_quedo_2',
+                  'Mejor no, me quedo',
+                ),
                 color: PlayfulColors.green,
                 onPressed: () => Navigator.of(context).pop(false),
               ),
               const SizedBox(height: 10),
               AppButton(
+                id: 'settings.borrar_cuenta_ventana.boton',
                 label: _falta > 0 ? 'Borrar ($_falta)' : 'Borrar mi cuenta',
                 color: PlayfulColors.red,
                 compact: true,

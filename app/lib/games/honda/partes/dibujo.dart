@@ -134,10 +134,13 @@ extension _HondaDibujo on _HondaGameState {
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: const Color(0xFF5D4037), width: 3),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Text(
-                      'David y Goliat',
+                      Interfaz.t(
+                        'honda.dibujo.david_y_goliat',
+                        'David y Goliat',
+                      ),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
@@ -145,7 +148,7 @@ extension _HondaDibujo on _HondaGameState {
                       ),
                     ),
                     Text(
-                      '1 Samuel 17',
+                      Interfaz.t('honda.dibujo.1_samuel_17', '1 Samuel 17'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -207,20 +210,25 @@ extension _HondaDibujo on _HondaGameState {
                 ),
               ),
               const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('¡A jugar!'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF43A047),
-                  foregroundColor: Colors.white,
-                  textStyle: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+              BotonServidor(
+                id: 'honda.dibujo.a_jugar',
+                child: FilledButton.icon(
+                  onPressed: _start,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(
+                    Interfaz.t('honda.dibujo.a_jugar_2', '¡A jugar!'),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 30,
-                    vertical: 14,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF43A047),
+                    foregroundColor: Colors.white,
+                    textStyle: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 30,
+                      vertical: 14,
+                    ),
                   ),
                 ),
               ),

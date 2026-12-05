@@ -9,6 +9,7 @@ import '../ui/disposicion/diseno_datos.dart';
 import '../ui/nav_buttons.dart';
 import 'ayuda_al_entrar.dart';
 import 'guias.dart';
+import '../interfaz/interfaz.dart';
 
 /// El lugar de ayuda de la pantalla (lo pone [AyudaAlEntrar]): la barra de
 /// arriba lo usa para mostrar el botón «?» de esa pantalla.
@@ -115,7 +116,7 @@ class _BotonAyudaState extends State<BotonAyuda>
       },
       child: RoundIconButton(
         icon: Icons.question_mark_rounded,
-        tooltip: 'Ayuda',
+        tooltip: Interfaz.t('guias.boton_ayuda.ayuda', 'Ayuda'),
         color: color,
         onPressed: _abrir,
       ),

@@ -32,6 +32,9 @@ import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 part 'widgets/pregunta.dart';
 part 'widgets/ruleta.dart';
@@ -129,13 +132,13 @@ class _RouletteScreenState extends State<RouletteScreen>
     final result = pictures
         ? await Navigator.of(context)
               .push<bool>(
-                MaterialPageRoute(
+                RutaServidor(
                   builder: (_) => PictureQuestionPage(color: cat.color),
                 ),
               )
               .then((ok) => ok == null ? null : _QuestionResult(ok, 0, 0))
         : await Navigator.of(context).push<_QuestionResult>(
-            MaterialPageRoute(
+            RutaServidor(
               builder: (_) => _QuestionPage(
                 category: cat,
                 alreadyWon: _won.contains(cat.id),
@@ -170,8 +173,11 @@ class _RouletteScreenState extends State<RouletteScreen>
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(
-                  title: '¡A girar!',
+                GameTopBar(
+                  title: Interfaz.t(
+                    'roulette.roulette_screen.a_girar',
+                    '¡A girar!',
+                  ),
                   trailing: EtiquetaEvento(juego: 'girar', tamano: 36),
                 ),
                 Expanded(

@@ -5,6 +5,7 @@ import '../../features/story/story_watch_screen.dart';
 import '../app_scope.dart';
 import 'economy_icons.dart';
 import 'game_dialog.dart';
+import '../interfaz/pantalla_servidor.dart';
 
 /// Avisa por qué no se pudo empezar a jugar. Si faltan Lámparas, ofrece
 /// ganar una ahí mismo: desde 12 años, leer un capítulo al azar con
@@ -30,7 +31,7 @@ void showPlayError(BuildContext context, String message) {
     actionLabel: canEarn ? (lee ? 'Leer' : 'Ver historia') : null,
     onAction: canEarn
         ? () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            RutaServidor<void>(
               builder: (_) =>
                   lee ? const LecturaLamparaScreen() : const StoryWatchScreen(),
             ),

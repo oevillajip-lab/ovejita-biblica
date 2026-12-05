@@ -45,6 +45,9 @@ import '../../core/sound/musica.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
 import '../../core/servidor/eventos.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'partes/juegos.dart';
 part 'widgets/pantallas.dart';
@@ -261,11 +264,23 @@ class _StopGameScreenState extends State<StopGameScreen> {
         if (didPop) return;
         final leave = await showGameDialog(
           context,
-          title: '¿Salir de la parada?',
-          message: 'Si sales ahora no se guarda el avance de esta parada.',
-          confirmLabel: 'Salir',
+          title: Interfaz.t(
+            'stop_games.stop_game_screen.salir_de_la_parada',
+            '¿Salir de la parada?',
+          ),
+          message: Interfaz.t(
+            'stop_games.stop_game_screen.si_sales_ahora_no_se_guarda',
+            'Si sales ahora no se guarda el avance de esta parada.',
+          ),
+          confirmLabel: Interfaz.t(
+            'stop_games.stop_game_screen.salir',
+            'Salir',
+          ),
           confirmColor: PlayfulColors.red,
-          cancelLabel: 'Seguir jugando',
+          cancelLabel: Interfaz.t(
+            'stop_games.stop_game_screen.seguir_jugando',
+            'Seguir jugando',
+          ),
         );
         if (leave && context.mounted) Navigator.of(context).pop();
       },

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
 import '../../mascot/mascot_avatar.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/boton_servidor.dart';
 
 /// Paso 2: elegir entre la ovejita y el ovejito.
 class VariantStep extends StatelessWidget {
@@ -23,7 +25,10 @@ class VariantStep extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          'Elige tu personaje',
+          Interfaz.t(
+            'steps.variant_step.elige_tu_personaje',
+            'Elige tu personaje',
+          ),
           style: text.headlineSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: TextoFondo.fuerte(context),
@@ -35,7 +40,7 @@ class VariantStep extends StatelessWidget {
             Expanded(
               child: _VariantCard(
                 id: 'ovejita',
-                label: 'Ovejita',
+                label: Interfaz.t('steps.variant_step.ovejita', 'Ovejita'),
                 selected: selected == 'ovejita',
                 onTap: () => onSelected('ovejita'),
               ),
@@ -44,7 +49,7 @@ class VariantStep extends StatelessWidget {
             Expanded(
               child: _VariantCard(
                 id: 'ovejito',
-                label: 'Carnerito',
+                label: Interfaz.t('steps.variant_step.carnerito', 'Carnerito'),
                 selected: selected == 'ovejito',
                 onTap: () => onSelected('ovejito'),
               ),
@@ -77,23 +82,26 @@ class _VariantCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: AppColors.gold, width: selected ? 2 : 1),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
-          child: Column(
-            children: [
-              MascotAvatar(characterId: id, size: 120),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+      child: BotonServidor(
+        id: 'steps.variant_step.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+            child: Column(
+              children: [
+                MascotAvatar(characterId: id, size: 120),
+                const SizedBox(height: 12),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

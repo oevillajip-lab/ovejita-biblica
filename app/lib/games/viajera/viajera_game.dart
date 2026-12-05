@@ -14,6 +14,7 @@ import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/vibrar.dart';
+import '../../core/interfaz/interfaz.dart';
 
 part 'partes/dibujo.dart';
 part 'partes/partida.dart';
@@ -134,7 +135,10 @@ class _ViajeraGameState extends State<ViajeraGame>
     final c = AppScope.maybeOf(context)?.mascot?.characterId ?? 'ovejita';
     if (_intro) {
       return GameIntro(
-        title: 'De viaje con Abraham',
+        title: Interfaz.t(
+          'viajera.viajera_game.de_viaje_con_abraham',
+          'De viaje con Abraham',
+        ),
         reference: 'Génesis 12:1-5',
         story:
             'Dios le dijo a Abraham: «Ve a la tierra que yo te mostraré». '

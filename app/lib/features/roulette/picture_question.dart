@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Pregunta con dibujos: "¿Dónde está Noé?" y tres personajes para tocar.
 /// Devuelve true si acertó.
@@ -129,37 +130,40 @@ class _PictureOption extends StatelessWidget {
       2 => const Color(0xFFE53935),
       _ => PlayfulColors.outline,
     };
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 250),
-        opacity: state == 3 ? 0.4 : 1,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: state == 1 ? const Color(0xFFE8F5E9) : Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: border, width: state == 0 ? 3 : 5),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Image(
-                  image: Recursos.instance.imagen(p.imagen),
-                  fit: BoxFit.contain,
+    return BotonServidor(
+      id: 'roulette.picture_question.toque_toque',
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 250),
+          opacity: state == 3 ? 0.4 : 1,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: state == 1 ? const Color(0xFFE8F5E9) : Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: border, width: state == 0 ? 3 : 5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Image(
+                    image: Recursos.instance.imagen(p.imagen),
+                    fit: BoxFit.contain,
+                  ),
                 ),
-              ),
-              if (state == 1 || state == 2)
-                Icon(
-                  state == 1
-                      ? Icons.check_circle_rounded
-                      : Icons.cancel_rounded,
-                  color: border,
-                  size: 44,
-                ),
-            ],
+                if (state == 1 || state == 2)
+                  Icon(
+                    state == 1
+                        ? Icons.check_circle_rounded
+                        : Icons.cancel_rounded,
+                    color: border,
+                    size: 44,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../guias/boton_ayuda.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Botón redondo. Estilo colorido: círculo de color con contorno grueso
 /// (como en los juegos para niños). Minimalista: ícono dorado con borde fino.
@@ -31,11 +33,14 @@ class RoundIconButton extends StatelessWidget {
           width: playful ? 3 : 1,
         ),
       ),
-      child: IconButton(
-        tooltip: tooltip,
-        iconSize: playful ? 28 : 24,
-        icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
-        onPressed: onPressed,
+      child: BotonServidor(
+        id: 'ui.nav_buttons.boton',
+        child: IconButton(
+          tooltip: tooltip,
+          iconSize: playful ? 28 : 24,
+          icon: Icon(icon, color: playful ? Colors.white : AppColors.gold),
+          onPressed: onPressed,
+        ),
       ),
     );
   }
@@ -64,7 +69,7 @@ class GameTopBar extends StatelessWidget {
         children: [
           RoundIconButton(
             icon: Icons.arrow_back_rounded,
-            tooltip: 'Atrás',
+            tooltip: Interfaz.t('ui.nav_buttons.atras', 'Atrás'),
             color: PlayfulColors.orange,
             onPressed: () => navigator.maybePop(),
           ),
@@ -113,7 +118,7 @@ class GameTopBar extends StatelessWidget {
           else if (showHome)
             RoundIconButton(
               icon: Icons.home_rounded,
-              tooltip: 'Inicio',
+              tooltip: Interfaz.t('ui.nav_buttons.inicio', 'Inicio'),
               color: PlayfulColors.green,
               onPressed: () => navigator.popUntil((route) => route.isFirst),
             )

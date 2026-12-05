@@ -22,6 +22,8 @@ import 'estudio/versiculo_vista.dart';
 import 'elegir_version.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Lectura de un capítulo. Fondo claro y letra oscura, con tamaño ajustable.
 /// Cada versículo va en su renglón con el número destacado; al tocarlo se
@@ -145,15 +147,18 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                           borderRadius: BorderRadius.circular(10),
                           side: BorderSide(color: e.borde, width: e.anchoBorde),
                         ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => Navigator.pop(context, v.number),
-                          child: Center(
-                            child: Text(
-                              '${v.number}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: e.texto,
+                        child: BotonServidor(
+                          id: 'bible.bible_reader_screen.toque_toque',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => Navigator.pop(context, v.number),
+                            child: Center(
+                              child: Text(
+                                '${v.number}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: e.texto,
+                                ),
                               ),
                             ),
                           ),
@@ -299,9 +304,14 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
           style: TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar'),
+          BotonServidor(
+            id: 'bible.bible_reader_screen.cerrar',
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                Interfaz.t('bible.bible_reader_screen.cerrar_2', 'Cerrar'),
+              ),
+            ),
           ),
         ],
       ),
@@ -329,15 +339,34 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             const BotonAyuda(clave: 'lectura'),
 
             PopupMenuButton<double>(
-              tooltip: 'Tamaño de letra',
-              icon: const Icon(Icons.text_fields),
+              tooltip: Interfaz.t(
+                'bible.bible_reader_screen.tamano_de_letra',
+                'Tamaño de letra',
+              ),
+              icon: Icon(Icons.text_fields),
               color: Colors.white,
               onSelected: (d) => prefs.setBibleFontSize(
                 (prefs.bibleFontSize + d).clamp(14, 34),
               ),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 2, child: Text('Letra más grande')),
-                PopupMenuItem(value: -2, child: Text('Letra más chica')),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 2,
+                  child: Text(
+                    Interfaz.t(
+                      'bible.bible_reader_screen.letra_mas_grande',
+                      'Letra más grande',
+                    ),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: -2,
+                  child: Text(
+                    Interfaz.t(
+                      'bible.bible_reader_screen.letra_mas_chica',
+                      'Letra más chica',
+                    ),
+                  ),
+                ),
               ],
             ),
             // Escuchar el capítulo (se calla al cambiar de capítulo o salir).
@@ -356,18 +385,30 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 );
               },
             ),
-            TextButton(
-              onPressed: _cambiarVersion,
-              child: Text(
-                _repo.translation.abbreviation,
-                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+            BotonServidor(
+              id: 'bible.bible_reader_screen.boton_2',
+              child: TextButton(
+                onPressed: _cambiarVersion,
+                child: Text(
+                  _repo.translation.abbreviation,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: e.acento,
+                  ),
+                ),
               ),
             ),
-            TextButton(
-              onPressed: _elegirVersiculo,
-              child: Text(
-                'Ir a',
-                style: TextStyle(fontWeight: FontWeight.w800, color: e.acento),
+            BotonServidor(
+              id: 'bible.bible_reader_screen.ir_a',
+              child: TextButton(
+                onPressed: _elegirVersiculo,
+                child: Text(
+                  Interfaz.t('bible.bible_reader_screen.ir_a_2', 'Ir a'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: e.acento,
+                  ),
+                ),
               ),
             ),
             // Favorito del capítulo (mantener: color o nota del capítulo).
@@ -379,24 +420,30 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 return Semantics(
                   button: true,
                   selected: fav,
-                  label: 'Capítulo favorito',
-                  child: GestureDetector(
-                    onTap: _favoritoCapitulo,
-                    onLongPress: () => mostrarMenuMarca(
-                      context,
-                      libro: _book.id,
-                      nombreLibro: _book.name,
-                      capitulo: _chapter,
-                      versiculo: 0,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Opacity(
-                        opacity: fav ? 1 : 0.35,
-                        child: const SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: GameImage(imagenFavorito),
+                  label: Interfaz.t(
+                    'bible.bible_reader_screen.capitulo_favorito',
+                    'Capítulo favorito',
+                  ),
+                  child: BotonServidor(
+                    id: 'bible.bible_reader_screen.toque_toque_2',
+                    child: GestureDetector(
+                      onTap: _favoritoCapitulo,
+                      onLongPress: () => mostrarMenuMarca(
+                        context,
+                        libro: _book.id,
+                        nombreLibro: _book.name,
+                        capitulo: _chapter,
+                        versiculo: 0,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Opacity(
+                          opacity: fav ? 1 : 0.35,
+                          child: const SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: GameImage(imagenFavorito),
+                          ),
                         ),
                       ),
                     ),
@@ -427,6 +474,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                       ),
                       const SizedBox(height: 16),
                       AppButton(
+                        id: 'bible.bible_reader_screen.boton',
                         label: 'Leer la ${BibleTranslation.vbl.abbreviation}',
                         color: PlayfulColors.green,
                         compact: true,
@@ -468,7 +516,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                         children: [
                           Expanded(
                             child: AppButton(
-                              label: 'Anterior',
+                              id: 'bible.bible_reader_screen.anterior',
+                              label: Interfaz.t(
+                                'bible.bible_reader_screen.anterior_2',
+                                'Anterior',
+                              ),
                               color: PlayfulColors.blue,
                               compact: true,
                               onPressed: () => _go(-1),
@@ -477,7 +529,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: AppButton(
-                              label: 'Siguiente',
+                              id: 'bible.bible_reader_screen.siguiente',
+                              label: Interfaz.t(
+                                'bible.bible_reader_screen.siguiente_2',
+                                'Siguiente',
+                              ),
                               color: PlayfulColors.green,
                               compact: true,
                               onPressed: () => _go(1),
@@ -486,17 +542,20 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: _showCredit,
-                        child: Text(
-                          '${_repo.translation.name} '
-                          '(${_repo.translation.abbreviation}) · '
-                          '${_repo.translation.license}',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                            decoration: TextDecoration.underline,
+                      BotonServidor(
+                        id: 'bible.bible_reader_screen.toque_toque_3',
+                        child: GestureDetector(
+                          onTap: _showCredit,
+                          child: Text(
+                            '${_repo.translation.name} '
+                            '(${_repo.translation.abbreviation}) · '
+                            '${_repo.translation.license}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
                       ),

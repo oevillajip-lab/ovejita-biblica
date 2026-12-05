@@ -9,6 +9,7 @@ import '../../core/profile/age_group.dart';
 import '../../features/adventure/adventure_map.dart';
 import 'rompecabezas_game.dart';
 import '../comun/minigame_shell.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Rompecabezas de una parte de las ilustraciones del mapa, al azar.
 ///   3 a 6 años: 4 piezas · 7 a 11: 9 · 12 a 17: 16 · adultos: 25.
@@ -33,7 +34,10 @@ class _RompecabezasScreenState extends State<RompecabezasScreen> {
     };
     return MinigameShell(
       claveAyuda: 'juego:rompecabezas',
-      title: 'Rompecabezas',
+      title: Interfaz.t(
+        'rompecabezas.rompecabezas_screen.rompecabezas',
+        'Rompecabezas',
+      ),
       description:
           'Toca una pieza y después otra para cambiarlas de lugar. '
           'Arma la imagen antes de que se acabe el tiempo ($side × $side piezas).',

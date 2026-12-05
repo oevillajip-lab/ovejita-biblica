@@ -184,6 +184,7 @@ class _StoryWatchScreenState extends State<StoryWatchScreen> {
                                           ),
                                         const SizedBox(height: 12),
                                         AppButton(
+                                          id: 'story.story_watch_screen.boton',
                                           label:
                                               _premio == PremioLectura.lampara
                                               ? '¡Gané una Lámpara!'

@@ -5,6 +5,8 @@ import '../../core/errores/errores.dart';
 import '../../core/theme/app_colors.dart';
 import '../desafio/insignia.dart';
 import 'bible_repository.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// Barra de cuánto leyó de la Biblia un jugador. Del propio jugador se ve
 /// siempre (con el interruptor Público / Privado); de otro, solo si lo hizo
@@ -138,7 +140,10 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
             : Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Su lectura de la Biblia es privada.',
+                  Interfaz.t(
+                    'bible.progreso_biblia.su_lectura_de_la_biblia_es_p',
+                    'Su lectura de la Biblia es privada.',
+                  ),
                   style: e.suave,
                 ),
               );
@@ -153,37 +158,45 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkWell(
-              onTap: () => _detalle(d),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Biblia leída: ${(pct * 100).toStringAsFixed(pct < 0.1 ? 1 : 0)} %',
-                    style: e.nombre,
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: pct,
-                      minHeight: 10,
-                      backgroundColor: AppColors.apagado,
-                      color: e.acento,
+            BotonServidor(
+              id: 'bible.progreso_biblia.toque_biblia_leida_pct_100_tostrin',
+              child: InkWell(
+                onTap: () => _detalle(d),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Biblia leída: ${(pct * 100).toStringAsFixed(pct < 0.1 ? 1 : 0)} %',
+                      style: e.nombre,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$leidos de $total capítulos · toca para ver el detalle',
-                    style: e.suave,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: pct,
+                        minHeight: 10,
+                        backgroundColor: AppColors.apagado,
+                        color: e.acento,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$leidos de $total capítulos · toca para ver el detalle',
+                      style: e.suave,
+                    ),
+                  ],
+                ),
               ),
             ),
             if (esMio)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Mostrar mi progreso a los demás'),
+                title: Text(
+                  Interfaz.t(
+                    'bible.progreso_biblia.mostrar_mi_progreso_a_los_de',
+                    'Mostrar mi progreso a los demás',
+                  ),
+                ),
                 subtitle: Text(
                   d['publica'] == true
                       ? 'Público: lo ve quien entra a tu perfil.'

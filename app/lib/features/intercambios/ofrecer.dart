@@ -12,6 +12,8 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/player_avatar.dart';
 import 'intercambios_datos.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// ¿Se puede ofrecer este objeto? (encendido en el servidor y con las copias
 /// que pide la regla; el servidor lo vuelve a revisar).
@@ -46,10 +48,11 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
   if (amigos.isEmpty) {
     await showGameDialog(
       context,
-      title: 'Intercambiar',
-      message:
-          'Todavía no tienes amigos con quienes intercambiar. '
-          'Agrega amigos desde la pestaña Amigos.',
+      title: Interfaz.t('intercambios.ofrecer.intercambiar', 'Intercambiar'),
+      message: Interfaz.t(
+        'intercambios.ofrecer.todavia_no_tienes_amigos_con',
+        'Todavía no tienes amigos con quienes intercambiar. Agrega amigos desde la pestaña Amigos.',
+      ),
     );
     return;
   }
@@ -82,7 +85,14 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
                 size: 42,
               ),
               title: Text(x.jugador.nombre),
-              subtitle: x.loTiene ? const Text('Ya lo tiene') : null,
+              subtitle: x.loTiene
+                  ? Text(
+                      Interfaz.t(
+                        'intercambios.ofrecer.ya_lo_tiene',
+                        'Ya lo tiene',
+                      ),
+                    )
+                  : null,
               onTap: () => Navigator.of(ctx).pop(x),
             ),
         ],
@@ -94,9 +104,15 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
     final igual = await showGameDialog(
       context,
       title: '${elegido.jugador.nombre} ya lo tiene',
-      message: '¿Quieres ofrecérselo igual?',
-      confirmLabel: 'Ofrecer igual',
-      cancelLabel: 'No',
+      message: Interfaz.t(
+        'intercambios.ofrecer.quieres_ofrecerselo_igual',
+        '¿Quieres ofrecérselo igual?',
+      ),
+      confirmLabel: Interfaz.t(
+        'intercambios.ofrecer.ofrecer_igual',
+        'Ofrecer igual',
+      ),
+      cancelLabel: Interfaz.t('intercambios.ofrecer.no', 'No'),
     );
     if (!igual || !context.mounted) return;
   }
@@ -108,13 +124,26 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
         title: Text('¿Cómo se lo das a ${elegido.jugador.nombre}?'),
         content: SizedBox(height: 90, child: GameImage(a.icono)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Regalarlo'),
+          BotonServidor(
+            id: 'intercambios.ofrecer.regalarlo',
+            child: TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                Interfaz.t('intercambios.ofrecer.regalarlo_2', 'Regalarlo'),
+              ),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Pedir algo a cambio'),
+          BotonServidor(
+            id: 'intercambios.ofrecer.pedir_algo_a_cambio',
+            child: TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                Interfaz.t(
+                  'intercambios.ofrecer.pedir_algo_a_cambio_2',
+                  'Pedir algo a cambio',
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -142,7 +171,10 @@ Future<void> ofrecerIntercambio(BuildContext context, Accessory a) async {
     unawaited(
       showGameDialog(
         context,
-        title: 'No se pudo ofrecer',
+        title: Interfaz.t(
+          'intercambios.ofrecer.no_se_pudo_ofrecer',
+          'No se pudo ofrecer',
+        ),
         message: MensajesServidor.de(
           res['reason'] as String?,
           'Intenta de nuevo en un rato.',

@@ -29,6 +29,9 @@ import '../../core/guias/guias.dart';
 import '../mascot/lista_con_ovejita.dart';
 import '../../core/theme/temas.dart';
 import '../temas/temas_screen.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/interfaz/interfaz.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/piezas.dart';
 
@@ -77,10 +80,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Text(
-                '¿Quién va a jugar?',
+                Interfaz.t(
+                  'settings.settings_screen.quien_va_a_jugar',
+                  '¿Quién va a jugar?',
+                ),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
             ),
@@ -112,7 +118,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_hasPin ?? true) {
       pin = await askParentalPin(
         context,
-        message: 'Para cambiar la edad, un adulto tiene que escribir el PIN.',
+        message: Interfaz.t(
+          'settings.settings_screen.para_cambiar_la_edad_un_adul',
+          'Para cambiar la edad, un adulto tiene que escribir el PIN.',
+        ),
       );
       if (pin == null || !mounted) return;
     }
@@ -149,31 +158,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (reset)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Solo funciona si iniciaste sesión hace menos de 10 minutos.',
+                  Interfaz.t(
+                    'settings.settings_screen.solo_funciona_si_iniciaste_s',
+                    'Solo funciona si iniciaste sesión hace menos de 10 minutos.',
+                  ),
                 ),
               ),
-            PinField(controller: pin, label: 'PIN', autofocus: true),
+            PinField(
+              controller: pin,
+              label: Interfaz.t('settings.settings_screen.pin', 'PIN'),
+              autofocus: true,
+            ),
             const SizedBox(height: 12),
-            PinField(controller: repeat, label: 'Repetir PIN'),
+            PinField(
+              controller: repeat,
+              label: Interfaz.t(
+                'settings.settings_screen.repetir_pin',
+                'Repetir PIN',
+              ),
+            ),
           ],
         ),
         actions: [
           const BotonAyuda(clave: 'ajustes'),
 
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+          BotonServidor(
+            id: 'settings.settings_screen.cancelar',
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                Interfaz.t('settings.settings_screen.cancelar_2', 'Cancelar'),
+              ),
+            ),
           ),
-          TextButton(
-            onPressed: () {
-              if (pin.text.length == 4 && pin.text == repeat.text) {
-                Navigator.pop(context, pin.text);
-              }
-            },
-            child: const Text('Guardar'),
+          BotonServidor(
+            id: 'settings.settings_screen.guardar',
+            child: TextButton(
+              onPressed: () {
+                if (pin.text.length == 4 && pin.text == repeat.text) {
+                  Navigator.pop(context, pin.text);
+                }
+              },
+              child: Text(
+                Interfaz.t('settings.settings_screen.guardar_2', 'Guardar'),
+              ),
+            ),
           ),
         ],
       ),
@@ -227,12 +259,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (faltan > 0) {
       final salir = await showGameDialog(
         context,
-        title: 'Tienes partidas sin enviar',
-        message:
-            'Conéctate a internet antes de salir para no perderlas. Si sales '
-            'ahora, se borran de este teléfono.',
-        confirmLabel: 'Salir igual',
-        cancelLabel: 'Quedarme',
+        title: Interfaz.t(
+          'settings.settings_screen.tienes_partidas_sin_enviar',
+          'Tienes partidas sin enviar',
+        ),
+        message: Interfaz.t(
+          'settings.settings_screen.conectate_a_internet_antes_d',
+          'Conéctate a internet antes de salir para no perderlas. Si sales ahora, se borran de este teléfono.',
+        ),
+        confirmLabel: Interfaz.t(
+          'settings.settings_screen.salir_igual',
+          'Salir igual',
+        ),
+        cancelLabel: Interfaz.t(
+          'settings.settings_screen.quedarme',
+          'Quedarme',
+        ),
         confirmColor: PlayfulColors.red,
       );
       if (!salir || !mounted) return;
@@ -265,7 +307,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return AyudaAlEntrar(
       clave: 'ajustes',
       child: Scaffold(
-        appBar: AppBar(title: const Text('Ajustes')),
+        appBar: AppBar(
+          title: Text(
+            Interfaz.t('settings.settings_screen.ajustes', 'Ajustes'),
+          ),
+        ),
         body: AbsorbPointer(
           absorbing: _busy,
           // Si la lista es más corta que la pantalla, abajo pasea la ovejita
@@ -279,14 +325,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   colorId: widget.state.profile?.avatarColor,
                   size: 44,
                 ),
-                title: const Text('Mi perfil'),
-                subtitle: const Text(
-                  'Tu nombre, el de tu ovejita y el color de tu ícono',
+                title: Text(
+                  Interfaz.t('settings.settings_screen.mi_perfil', 'Mi perfil'),
+                ),
+                subtitle: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.tu_nombre_el_de_tu_ovejita_y',
+                    'Tu nombre, el de tu ovejita y el color de tu ícono',
+                  ),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    RutaServidor<void>(
                       builder: (_) => ProfileScreen(state: widget.state),
                     ),
                   );
@@ -295,16 +346,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               ListTile(
                 leading: Icon(Icons.palette_outlined, color: AppColors.gold),
-                title: const Text('Temas'),
+                title: Text(
+                  Interfaz.t('settings.settings_screen.temas', 'Temas'),
+                ),
                 subtitle: Text(
                   'Colores del juego: ${Temas.instancia.actual.nombre}',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TemasScreen(),
-                    ),
+                    RutaServidor<void>(builder: (_) => const TemasScreen()),
                   );
                   if (mounted) setState(() {});
                 },
@@ -312,12 +363,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (email != null)
                 ListTile(
                   leading: Icon(Icons.person_outline, color: AppColors.gold),
-                  title: const Text('Cuenta'),
+                  title: Text(
+                    Interfaz.t('settings.settings_screen.cuenta', 'Cuenta'),
+                  ),
                   subtitle: Text(email),
                 ),
               ListTile(
                 leading: Icon(Icons.cake_outlined, color: AppColors.gold),
-                title: const Text('Edad del jugador'),
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.edad_del_jugador',
+                    'Edad del jugador',
+                  ),
+                ),
                 subtitle: Text(age.label),
                 trailing: Icon(
                   Icons.lock_outline,
@@ -328,7 +386,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               ListTile(
                 leading: Icon(Icons.pin_outlined, color: AppColors.gold),
-                title: const Text('PIN de adulto'),
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.pin_de_adulto',
+                    'PIN de adulto',
+                  ),
+                ),
                 subtitle: Text(switch (_hasPin) {
                   true => 'Activo',
                   false => 'Sin PIN: cualquiera puede cambiar la edad',
@@ -338,21 +401,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ? () => _createOrResetPin(reset: false)
                     : null,
                 trailing: _hasPin == true
-                    ? TextButton(
-                        onPressed: () => _createOrResetPin(reset: true),
-                        child: const Text('Olvidé el PIN'),
+                    ? BotonServidor(
+                        id: 'settings.settings_screen.olvide_el_pin',
+                        child: TextButton(
+                          onPressed: () => _createOrResetPin(reset: true),
+                          child: Text(
+                            Interfaz.t(
+                              'settings.settings_screen.olvide_el_pin_2',
+                              'Olvidé el PIN',
+                            ),
+                          ),
+                        ),
                       )
                     : null,
               ),
               ListTile(
                 leading: Icon(Icons.family_restroom, color: AppColors.gold),
-                title: const Text('Para padres'),
-                subtitle: const Text(
-                  'Resumen de la semana y tiempo de juego por día',
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.para_padres',
+                    'Para padres',
+                  ),
+                ),
+                subtitle: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.resumen_de_la_semana_y_tiemp',
+                    'Resumen de la semana y tiempo de juego por día',
+                  ),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const PadresScreen()),
+                  RutaServidor<void>(builder: (_) => const PadresScreen()),
                 ),
               ),
               // Donaciones: aparece cuando el servidor la activa.
@@ -371,7 +450,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: d.titulo.isEmpty ? null : Text(d.titulo),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      RutaServidor<void>(
                         builder: (_) => const DonacionesScreen(),
                       ),
                     ),
@@ -388,7 +467,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       _Toggle(
                         icon: Icons.notifications_outlined,
-                        title: 'Notificaciones',
+                        title: Interfaz.t(
+                          'settings.settings_screen.notificaciones',
+                          'Notificaciones',
+                        ),
                         subtitle:
                             'Recordatorio del reto diario y avisos de desafíos',
                         value: p.notifications,
@@ -396,28 +478,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       _Toggle(
                         icon: Icons.mail_outline,
-                        title: 'Mensajes',
+                        title: Interfaz.t(
+                          'settings.settings_screen.mensajes',
+                          'Mensajes',
+                        ),
                         subtitle: 'Avisos de mensajes del rebaño y de amigos',
                         value: p.avisosMensajes,
                         onChanged: _setAvisosMensajes,
                       ),
                       _Toggle(
                         icon: Icons.volume_up_outlined,
-                        title: 'Sonidos',
+                        title: Interfaz.t(
+                          'settings.settings_screen.sonidos',
+                          'Sonidos',
+                        ),
                         subtitle: 'Botones, aciertos y errores',
                         value: p.sounds,
                         onChanged: p.setSounds,
                       ),
                       _Toggle(
                         icon: Icons.music_note_outlined,
-                        title: 'Música',
+                        title: Interfaz.t(
+                          'settings.settings_screen.musica',
+                          'Música',
+                        ),
                         subtitle: 'Música de fondo',
                         value: p.music,
                         onChanged: p.setMusic,
                       ),
                       _Toggle(
                         icon: Icons.vibration,
-                        title: 'Vibración',
+                        title: Interfaz.t(
+                          'settings.settings_screen.vibracion',
+                          'Vibración',
+                        ),
                         subtitle: 'Golpes, caídas y errores',
                         value: p.vibration,
                         onChanged: p.setVibration,
@@ -431,12 +525,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icons.record_voice_over_outlined,
                   color: AppColors.gold,
                 ),
-                title: const Text('Voz de la ovejita'),
-                subtitle: const Text('Qué tan rápido lee y con qué voz'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const VozScreen()),
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.voz_de_la_ovejita',
+                    'Voz de la ovejita',
+                  ),
                 ),
+                subtitle: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.que_tan_rapido_lee_y_con_que',
+                    'Qué tan rápido lee y con qué voz',
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(RutaServidor<void>(builder: (_) => const VozScreen())),
               ),
               const Divider(height: 32),
               SobreElJuego(
@@ -449,7 +553,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(height: 32),
               ListTile(
                 leading: Icon(Icons.logout, color: AppColors.gold),
-                title: const Text('Cerrar sesión'),
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.cerrar_sesion',
+                    'Cerrar sesión',
+                  ),
+                ),
                 onTap: _signOut,
               ),
               ListTile(
@@ -457,8 +566,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icons.delete_outline,
                   color: AppColors.error,
                 ),
-                title: const Text(
-                  'Borrar mi cuenta',
+                title: Text(
+                  Interfaz.t(
+                    'settings.settings_screen.borrar_mi_cuenta',
+                    'Borrar mi cuenta',
+                  ),
                   style: TextStyle(color: AppColors.error),
                 ),
                 onTap: _deleteAccount,

@@ -34,45 +34,48 @@ class _BotonPestana extends StatelessWidget {
           width: estilo.ninos ? 2.5 : 1.5,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: SizedBox(
-          height: 58,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    nombre,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: letra,
+      child: BotonServidor(
+        id: 'album.pestanas.toque_toque',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: SizedBox(
+            height: 58,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      nombre,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: letra,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                // Segundo renglón siempre: el contador, o un ícono si la
-                // pestaña no cuenta nada (así todas quedan parejas).
-                SizedBox(
-                  height: 18,
-                  child: cuenta != null
-                      ? Text(
-                          cuenta!,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: letra,
-                          ),
-                        )
-                      : Icon(Icons.bar_chart_rounded, size: 18, color: letra),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  // Segundo renglón siempre: el contador, o un ícono si la
+                  // pestaña no cuenta nada (así todas quedan parejas).
+                  SizedBox(
+                    height: 18,
+                    child: cuenta != null
+                        ? Text(
+                            cuenta!,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: letra,
+                            ),
+                          )
+                        : Icon(Icons.bar_chart_rounded, size: 18, color: letra),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -118,11 +121,14 @@ class _Pie extends StatelessWidget {
           ),
         ),
       ];
-      return TextButton(
-        onPressed: activo ? () => onIr(destino) : null,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: alFinal ? partes.reversed.toList() : partes,
+      return BotonServidor(
+        id: 'album.pestanas.boton',
+        child: TextButton(
+          onPressed: activo ? () => onIr(destino) : null,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: alFinal ? partes.reversed.toList() : partes,
+          ),
         ),
       );
     }

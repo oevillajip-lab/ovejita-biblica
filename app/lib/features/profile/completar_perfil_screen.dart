@@ -13,6 +13,7 @@ import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/mascot/mascot_mood.dart';
 import 'campo_nombre.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Meses para elegir el cumpleaños.
 const mesesDelAnio = [
@@ -99,7 +100,13 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'completar_perfil.guardar');
       if (mounted) {
-        showGameToast(context, 'No se pudo guardar. Revisa tu conexión.');
+        showGameToast(
+          context,
+          Interfaz.t(
+            'profile.completar_perfil_screen.no_se_pudo_guardar_revisa_tu',
+            'No se pudo guardar. Revisa tu conexión.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -199,14 +206,23 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text('Tu cumpleaños', style: e.nombre),
+                      Text(
+                        Interfaz.t(
+                          'profile.completar_perfil_screen.tu_cumpleanos',
+                          'Tu cumpleaños',
+                        ),
+                        style: e.nombre,
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
                             flex: 2,
                             child: _desplegable<int>(
-                              titulo: 'Día',
+                              titulo: Interfaz.t(
+                                'profile.completar_perfil_screen.dia',
+                                'Día',
+                              ),
                               valor: _dia,
                               e: e,
                               opciones: [
@@ -220,7 +236,10 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                           Expanded(
                             flex: 3,
                             child: _desplegable<int>(
-                              titulo: 'Mes',
+                              titulo: Interfaz.t(
+                                'profile.completar_perfil_screen.mes',
+                                'Mes',
+                              ),
                               valor: _mes,
                               e: e,
                               opciones: [
@@ -240,7 +259,11 @@ class _CompletarPerfilScreenState extends State<CompletarPerfilScreen> {
                 ),
                 const SizedBox(height: 18),
                 AppButton(
-                  label: 'Guardar',
+                  id: 'profile.completar_perfil_screen.guardar',
+                  label: Interfaz.t(
+                    'profile.completar_perfil_screen.guardar_2',
+                    'Guardar',
+                  ),
                   color: PlayfulColors.green,
                   busy: _guardando,
                   onPressed: _guardar,

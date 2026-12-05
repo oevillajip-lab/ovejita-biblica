@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import 'diseno.dart';
 import '../theme/app_style.dart';
 import '../sound/sonidos.dart';
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Botón principal de la app. En el estilo colorido es grueso, de color, con
 /// contorno oscuro y sombra abajo (como un botón de juego). En el
@@ -18,7 +21,12 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.compact = false,
+    this.id,
   });
+
+  /// Nombre del botón para el servidor (interfaz.json → botones): se puede
+  /// ocultar, apagar, cambiarle el texto o llevarlo a otro lugar.
+  final String? id;
 
   final String label;
   final VoidCallback? onPressed;
@@ -31,8 +39,25 @@ class AppButton extends StatelessWidget {
   /// Más chico (para acciones secundarias).
   final bool compact;
 
+  /// El texto que se ve (el del servidor si lo cambió).
+  String get textoVisible => Interfaz.boton(id)?.texto ?? label;
+
+  /// El mismo botón, en tamaño chico (para las grillas).
+  AppButton compacto() => AppButton(
+    key: key,
+    id: id,
+    label: label,
+    onPressed: onPressed,
+    color: color,
+    icon: icon,
+    busy: busy,
+    compact: true,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final servidor = Interfaz.boton(id);
+    final label = servidor?.texto ?? this.label;
     final content = busy
         ? const SizedBox(
             width: 22,
@@ -45,14 +70,13 @@ class AppButton extends StatelessWidget {
               if (icon != null) ...[icon!, const SizedBox(width: 10)],
               // Siempre en una línea: si no entra, la letra se achica un poco
               // en vez de cortar la palabra en dos renglones.
+              // Con [TamanoComun] arriba (una grilla de botones), todos usan
+              // el mismo tamaño de letra.
               Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
+                child: Builder(
+                  builder: (context) => TextoUnaLinea(
                     label,
-                    maxLines: 1,
-                    softWrap: false,
-                    textAlign: TextAlign.center,
+                    estilo: DefaultTextStyle.of(context).style,
                   ),
                 ),
               ),
@@ -65,15 +89,18 @@ class AppButton extends StatelessWidget {
             unawaited(Sonidos.instance.tocar('toque'));
             onPressed!();
           };
-    if (!AppStyleData.of(context).isPlayful) {
-      return _BotonOro(onPressed: tocar, compact: compact, child: content);
-    }
-    return _ChunkyButton(
-      color: color,
-      onPressed: tocar,
-      compact: compact,
-      child: content,
-    );
+    final Widget boton = !AppStyleData.of(context).isPlayful
+        ? _BotonOro(onPressed: tocar, compact: compact, child: content)
+        : _ChunkyButton(
+            color: color,
+            onPressed: tocar,
+            compact: compact,
+            child: content,
+          );
+    final idServidor = id;
+    return idServidor == null
+        ? boton
+        : BotonServidor(id: idServidor, child: boton);
   }
 }
 

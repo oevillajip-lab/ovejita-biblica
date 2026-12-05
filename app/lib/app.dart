@@ -17,6 +17,7 @@ import 'features/cover/cover_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/profile/completar_perfil_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'core/interfaz/interfaz.dart';
 import 'core/resources/recursos.dart';
 import 'core/accessories/accessory_catalog.dart';
 import 'core/content/personajes.dart';
@@ -91,7 +92,10 @@ class _OviAppState extends State<OviApp> {
       Personajes.load(),
       JuegosDatos.load(),
       Reacciones.load(),
+      Interfaz.instance.cargar(),
     ]);
+    // Si el servidor publica otra interfaz (textos, botones), se toma sola.
+    Recursos.instance.addListener(_interfazAlDia);
     state.addListener(_desbloqueados);
     if (mounted) setState(() => _state = state);
     _desbloqueados();
@@ -145,18 +149,25 @@ class _OviAppState extends State<OviApp> {
 
   @override
   void dispose() {
+    Recursos.instance.removeListener(_interfazAlDia);
     _state?.removeListener(_desbloqueados);
     _idle.dispose();
     super.dispose();
   }
 
+  void _interfazAlDia() => unawaited(Interfaz.instance.cargar());
+
   @override
   Widget build(BuildContext context) {
     final state = _state;
     return ListenableBuilder(
-      listenable: Listenable.merge([state ?? _idle, Temas.instancia]),
+      listenable: Listenable.merge([
+        state ?? _idle,
+        Temas.instancia,
+        Interfaz.instance,
+      ]),
       builder: (context, _) => MaterialApp(
-        title: 'OVI: AB',
+        title: Interfaz.t('app.dart.app.ovi_ab', 'OVI: AB'),
         debugShowCheckedModeBanner: false,
         // El tema que eligió el jugador (el de niños viene puesto).
         theme: AppTheme.de(Temas.instancia.actual),

@@ -17,6 +17,7 @@ import '../../core/ui/scene_text.dart';
 import '../bible/bible_repository.dart';
 import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Si hoy es el cumpleaños del jugador, muestra el festejo una vez por año
 /// (con el regalo, si el servidor se lo dio). Se llama al entrar al inicio.
@@ -38,7 +39,7 @@ Future<void> festejarSiEsCumple(BuildContext context, AppState state) async {
   await prefs.setBool(clave, true);
   if (!context.mounted) return;
   await Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    RutaServidor<void>(
       fullscreenDialog: true,
       builder: (_) => CumpleScreen(
         state: state,
@@ -255,6 +256,7 @@ class _CumpleScreenState extends State<CumpleScreen> {
                   ],
                   const SizedBox(height: 20),
                   AppButton(
+                    id: 'cumple.boton',
                     label: s.boton,
                     color: PlayfulColors.green,
                     onPressed: () => Navigator.of(context).pop(),

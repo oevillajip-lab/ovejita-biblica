@@ -15,6 +15,9 @@ import '../elegir_version.dart';
 import '../estudio/estilo_biblia.dart';
 import 'buscador_biblia.dart';
 import 'texto_resaltado.dart';
+import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/interfaz/interfaz.dart';
+import '../../../core/interfaz/pantalla_servidor.dart';
 
 /// Buscar una palabra o frase en la Biblia (en la versión elegida, que se
 /// puede cambiar aquí mismo). Resultados en orden bíblico, por libro, con
@@ -75,7 +78,7 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
 
   void _abrir(Encontrado r) => unawaited(
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RutaServidor<void>(
         builder: (_) => BibleReaderScreen(
           repository: _repo,
           book: r.libro,
@@ -98,7 +101,13 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Buscar en la Biblia', showHome: false),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'buscador.buscador_screen.buscar_en_la_biblia',
+                    'Buscar en la Biblia',
+                  ),
+                  showHome: false,
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                   child: Row(
@@ -111,7 +120,10 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                           onChanged: (_) => _buscarPronto(),
                           onSubmitted: (_) => _buscar(),
                           decoration: InputDecoration(
-                            hintText: 'Palabra o "frase entre comillas"',
+                            hintText: Interfaz.t(
+                              'buscador.buscador_screen.palabra_o_frase_entre_comill',
+                              'Palabra o "frase entre comillas"',
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                             prefixIcon: const Icon(Icons.search),
@@ -136,7 +148,12 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: const Text('Similares'),
+                        label: Text(
+                          Interfaz.t(
+                            'buscador.buscador_screen.similares',
+                            'Similares',
+                          ),
+                        ),
                         selected: _similares,
                         onSelected: (v) {
                           setState(() => _similares = v);
@@ -189,7 +206,10 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
                               );
                               return Center(
                                 child: Text(
-                                  'No se pudo buscar en esta versión.',
+                                  Interfaz.t(
+                                    'buscador.buscador_screen.no_se_pudo_buscar_en_esta_ve',
+                                    'No se pudo buscar en esta versión.',
+                                  ),
                                   style: TextStyle(
                                     color: TextoFondo.suave(context),
                                   ),
@@ -284,9 +304,13 @@ class _BuscadorScreenState extends State<BuscadorScreen> {
               ),
             ),
           if (lista.length > visibles)
-            TextButton(
-              onPressed: () => setState(() => _visibles[id] = visibles + _deA),
-              child: Text('Ver más (${lista.length - visibles})'),
+            BotonServidor(
+              id: 'buscador.buscador_screen.boton',
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => _visibles[id] = visibles + _deA),
+                child: Text('Ver más (${lista.length - visibles})'),
+              ),
             ),
         ],
       ),

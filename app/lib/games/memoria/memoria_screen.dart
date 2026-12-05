@@ -4,6 +4,7 @@ import '../../core/app_scope.dart';
 import '../../core/profile/age_group.dart';
 import 'memoria_game.dart';
 import '../comun/minigame_shell.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Memoria con todos los dibujos del juego.
 ///   3 a 6 años: 6 cartas · 7 a 11: 12 cartas · jóvenes y adultos: grilla
@@ -26,7 +27,7 @@ class MemoriaScreen extends StatelessWidget {
     final count = pairs ?? n;
     return MinigameShell(
       claveAyuda: 'juego:memoria',
-      title: 'Memoria',
+      title: Interfaz.t('memoria.memoria_screen.memoria', 'Memoria'),
       description: age.isKid
           ? 'Da vuelta las cartas y encuentra las parejas de dibujos iguales.'
           : 'Encuentra todas las parejas que puedas antes de que se acabe el tiempo: $count parejas en $seconds segundos.',

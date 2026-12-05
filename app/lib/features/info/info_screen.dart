@@ -24,6 +24,7 @@ import '../desafio/insignia.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/errores/errores.dart';
 import '../mascot/lista_con_ovejita.dart';
+import '../../core/interfaz/interfaz.dart';
 
 /// Textos de Información (contenido/recursos/assets/info/info.json: se
 /// cambian sin compilar).
@@ -68,10 +69,11 @@ class _ConInfoState extends State<_ConInfo> {
                   }
                   final info = snap.data;
                   if (info == null) {
-                    return const SinCopiaAviso(
-                      texto:
-                          'Esta información se descarga la primera vez que '
-                          'entras con conexión.',
+                    return SinCopiaAviso(
+                      texto: Interfaz.t(
+                        'info.info_screen.esta_informacion_se_descarga',
+                        'Esta información se descarga la primera vez que entras con conexión.',
+                      ),
                     );
                   }
                   return ListaConOvejita(
@@ -223,7 +225,7 @@ class InfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ConInfo(
-    titulo: 'Información',
+    titulo: Interfaz.t('info.info_screen.informacion', 'Información'),
     armar: (context, info) {
       final e = EstiloDesafio.de(context);
       return [
@@ -234,7 +236,10 @@ class InfoScreen extends StatelessWidget {
         const SizedBox(height: 10),
         _Item(
           icono: 'assets/ligas/corderitos.png',
-          titulo: 'Para toda la familia',
+          titulo: Interfaz.t(
+            'info.info_screen.para_toda_la_familia',
+            'Para toda la familia',
+          ),
           texto: '${info['edades'] ?? ''}',
         ),
         const SizedBox(height: 6),
@@ -272,7 +277,8 @@ class InfoScreen extends StatelessWidget {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Contacto',
+                id: 'info.info_screen.contacto',
+                label: Interfaz.t('info.info_screen.contacto_2', 'Contacto'),
                 color: PlayfulColors.blue,
                 compact: true,
                 onPressed: () => escribirCorreo(context),
@@ -281,7 +287,11 @@ class InfoScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: AppButton(
-                label: 'Página web',
+                id: 'info.info_screen.pagina_web',
+                label: Interfaz.t(
+                  'info.info_screen.pagina_web_2',
+                  'Página web',
+                ),
                 color: PlayfulColors.green,
                 compact: true,
                 onPressed: () => abrirWeb(context),
@@ -382,9 +392,9 @@ Future<void> escribirCorreo(
   unawaited(
     showGameDialog(
       context,
-      title: 'Escríbenos',
+      title: Interfaz.t('info.info_screen.escribenos', 'Escríbenos'),
       message:
-          'No encontramos una app de correo en este teléfono. Copiamos la '
+          '${Interfaz.t('info.info_screen.no_encontramos_una_app_de_co', 'No encontramos una app de correo en este teléfono. Copiamos la ')}'
           'dirección para que la pegues donde quieras: $correo',
     ),
   );
@@ -418,7 +428,13 @@ Future<void> abrirEnlace(BuildContext context, String url) async {
     }
   }
   if (!abrio && context.mounted) {
-    showGameToast(context, 'No se pudo abrir la página. Prueba más tarde.');
+    showGameToast(
+      context,
+      Interfaz.t(
+        'info.info_screen.no_se_pudo_abrir_la_pagina_p',
+        'No se pudo abrir la página. Prueba más tarde.',
+      ),
+    );
   }
 }
 
@@ -439,8 +455,9 @@ Future<void> reportarProblema(BuildContext context) async {
 /// Calificar el juego: llega cuando esté en la Play Store.
 Future<void> calificarJuego(BuildContext context) => showGameDialog(
   context,
-  title: 'Próximamente',
-  message:
-      'Muy pronto Ovi va a estar en la Play Store y vas a poder calificarlo '
-      'desde aquí. ¡Gracias por jugar!',
+  title: Interfaz.t('info.info_screen.proximamente', 'Próximamente'),
+  message: Interfaz.t(
+    'info.info_screen.muy_pronto_ovi_va_a_estar_en',
+    'Muy pronto Ovi va a estar en la Play Store y vas a poder calificarlo desde aquí. ¡Gracias por jugar!',
+  ),
 );

@@ -14,6 +14,8 @@ import '../../bible/bible_repository.dart';
 import '../../desafio/insignia.dart';
 import 'lectura_rebano.dart';
 import 'reto_datos.dart';
+import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/interfaz/interfaz.dart';
 
 /// El pastor arma el reto: un libro, desde qué capítulo hasta cuál, y
 /// cuántos días dura (el servidor valida todo).
@@ -116,16 +118,25 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
     if (r['ok'] == true) {
       await showGameDialog(
         context,
-        title: '¡Reto creado!',
-        message: 'Les avisamos a todos los del rebaño. ¡A leer!',
-        confirmLabel: '¡Vamos!',
+        title: Interfaz.t(
+          'reto.crear_reto_screen.reto_creado',
+          '¡Reto creado!',
+        ),
+        message: Interfaz.t(
+          'reto.crear_reto_screen.les_avisamos_a_todos_los_del',
+          'Les avisamos a todos los del rebaño. ¡A leer!',
+        ),
+        confirmLabel: Interfaz.t('reto.crear_reto_screen.vamos', '¡Vamos!'),
       );
       if (mounted) Navigator.of(context).pop();
       return;
     }
     await showGameDialog(
       context,
-      title: 'No se pudo crear',
+      title: Interfaz.t(
+        'reto.crear_reto_screen.no_se_pudo_crear',
+        'No se pudo crear',
+      ),
       message: MensajesServidor.de(
         r['reason'] as String?,
         'Revisa tu conexión e intenta de nuevo.',
@@ -146,7 +157,12 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const GameTopBar(title: 'Nuevo reto de lectura'),
+                GameTopBar(
+                  title: Interfaz.t(
+                    'reto.crear_reto_screen.nuevo_reto_de_lectura',
+                    'Nuevo reto de lectura',
+                  ),
+                ),
                 Expanded(
                   child: libro == null
                       ? const Center(child: CircularProgressIndicator())
@@ -159,7 +175,13 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text('Libro', style: e.nombre),
+                                  Text(
+                                    Interfaz.t(
+                                      'reto.crear_reto_screen.libro',
+                                      'Libro',
+                                    ),
+                                    style: e.nombre,
+                                  ),
                                   DropdownButton<BibleBook>(
                                     value: libro,
                                     isExpanded: true,
@@ -181,10 +203,21 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                     },
                                   ),
                                   const SizedBox(height: 10),
-                                  Text('Capítulos', style: e.nombre),
+                                  Text(
+                                    Interfaz.t(
+                                      'reto.crear_reto_screen.capitulos',
+                                      'Capítulos',
+                                    ),
+                                    style: e.nombre,
+                                  ),
                                   Row(
                                     children: [
-                                      const Text('Desde '),
+                                      Text(
+                                        Interfaz.t(
+                                          'reto.crear_reto_screen.desde',
+                                          'Desde ',
+                                        ),
+                                      ),
                                       _numero(
                                         _desde,
                                         libro.chapters,
@@ -193,7 +226,12 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                           if (_hasta < n) _hasta = n;
                                         }),
                                       ),
-                                      const Text('  hasta '),
+                                      Text(
+                                        Interfaz.t(
+                                          'reto.crear_reto_screen.hasta',
+                                          '  hasta ',
+                                        ),
+                                      ),
                                       _numero(
                                         _hasta,
                                         libro.chapters,
@@ -228,17 +266,29 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                     ),
                                     Align(
                                       alignment: Alignment.centerLeft,
-                                      child: TextButton.icon(
-                                        onPressed: _menosLeido,
-                                        icon: const Icon(Icons.auto_awesome),
-                                        label: const Text(
-                                          'Elegir lo que menos leyeron',
+                                      child: BotonServidor(
+                                        id: 'reto.crear_reto_screen.elegir_lo_que_menos_leyeron',
+                                        child: TextButton.icon(
+                                          onPressed: _menosLeido,
+                                          icon: const Icon(Icons.auto_awesome),
+                                          label: Text(
+                                            Interfaz.t(
+                                              'reto.crear_reto_screen.elegir_lo_que_menos_leyeron_2',
+                                              'Elegir lo que menos leyeron',
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ],
                                   const SizedBox(height: 10),
-                                  Text('Días', style: e.nombre),
+                                  Text(
+                                    Interfaz.t(
+                                      'reto.crear_reto_screen.dias',
+                                      'Días',
+                                    ),
+                                    style: e.nombre,
+                                  ),
                                   Wrap(
                                     spacing: 8,
                                     children: [
@@ -266,7 +316,11 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                             ),
                             const SizedBox(height: 16),
                             AppButton(
-                              label: 'Crear reto',
+                              id: 'reto.crear_reto_screen.crear_reto',
+                              label: Interfaz.t(
+                                'reto.crear_reto_screen.crear_reto_2',
+                                'Crear reto',
+                              ),
                               color: PlayfulColors.orange,
                               busy: _creando,
                               onPressed:

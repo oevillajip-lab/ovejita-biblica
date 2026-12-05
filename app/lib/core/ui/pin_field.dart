@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import '../interfaz/boton_servidor.dart';
+import '../interfaz/interfaz.dart';
 
 /// Campo para escribir un PIN de 4 números.
 class PinField extends StatelessWidget {
@@ -60,7 +62,7 @@ Future<String?> askParentalPin(BuildContext context, {String? message}) {
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('PIN de adulto'),
+      title: Text(Interfaz.t('ui.pin_field.pin_de_adulto', 'PIN de adulto')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -69,13 +71,19 @@ Future<String?> askParentalPin(BuildContext context, {String? message}) {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+        BotonServidor(
+          id: 'ui.pin_field.cancelar',
+          child: TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(Interfaz.t('ui.pin_field.cancelar_2', 'Cancelar')),
+          ),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child: const Text('Aceptar'),
+        BotonServidor(
+          id: 'ui.pin_field.aceptar',
+          child: TextButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(Interfaz.t('ui.pin_field.aceptar_2', 'Aceptar')),
+          ),
         ),
       ],
     ),

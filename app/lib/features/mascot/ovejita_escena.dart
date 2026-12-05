@@ -15,6 +15,7 @@ import '../../core/ui/game_image.dart';
 import 'estante_ventana.dart';
 import 'mascot_avatar.dart';
 import 'puppet/puppet_rig.dart';
+import '../../core/interfaz/boton_servidor.dart';
 
 /// La ovejita con sus cosas: al lado, el estante como un íconito que se
 /// toca para ver los tesoros, y lo que tiene en el suelo. Si su personaje tiene piezas de
@@ -224,69 +225,75 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
       child: Semantics(
         button: true,
         label: 'Estante de tesoros: $cuantos',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => unawaited(
-            abrirEstante(
-              context,
-              estantes: estantes,
-              puestos: widget.accessories,
-              editable: widget.editable,
-            ),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                // Como los botones redondos del juego (mismo borde y color
-                // según el estilo elegido).
-                child: Container(
-                  padding: EdgeInsets.all(lado * 0.14),
-                  decoration: BoxDecoration(
-                    color: playful ? PlayfulColors.yellow : Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: playful
-                          ? PlayfulColors.outline
-                          : AppColors.goldSoft,
-                      width: playful ? 3 : 1,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: GameImage(e.icono, filterQuality: FilterQuality.high),
-                ),
+        child: BotonServidor(
+          id: 'mascot.ovejita_escena.toque_toque',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => unawaited(
+              abrirEstante(
+                context,
+                estantes: estantes,
+                puestos: widget.accessories,
+                editable: widget.editable,
               ),
-              if (cuantos > 0)
-                Positioned(
-                  right: -4,
-                  top: -4,
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  // Como los botones redondos del juego (mismo borde y color
+                  // según el estilo elegido).
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
+                    padding: EdgeInsets.all(lado * 0.14),
                     decoration: BoxDecoration(
-                      color: PlayfulColors.orange,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                    child: Text(
-                      '$cuantos',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                      color: playful ? PlayfulColors.yellow : Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: playful
+                            ? PlayfulColors.outline
+                            : AppColors.goldSoft,
+                        width: playful ? 3 : 1,
                       ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: GameImage(
+                      e.icono,
+                      filterQuality: FilterQuality.high,
                     ),
                   ),
                 ),
-            ],
+                if (cuantos > 0)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PlayfulColors.orange,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                      child: Text(
+                        '$cuantos',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -309,9 +316,12 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
       bottom: s * sec.num_('abajo', 0.02),
       width: w,
       height: h,
-      child: GestureDetector(
-        onTap: () => _verFicha(a),
-        child: GameImage(a.icono),
+      child: BotonServidor(
+        id: 'mascot.ovejita_escena.toque_toque_2',
+        child: GestureDetector(
+          onTap: () => _verFicha(a),
+          child: GameImage(a.icono),
+        ),
       ),
     );
   }
