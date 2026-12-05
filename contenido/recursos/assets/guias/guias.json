@@ -617,6 +617,16 @@
      "texto": "Toca «Ver todos los niveles» para conocer cada sello y qué significa. El más alto es Siervo fiel de oro."
     }
    ]
+  },
+  "liga": {
+   "titulo": "Mi liga",
+   "gesto": "celebrating",
+   "imagenes": [
+    "assets/perlas/perla.png"
+   ],
+   "texto": "Esta es tu liga: compites con jugadores de tu edad. Cada desafío que ganas te da una perla, y con perlas subes de rango: {{ligas.ligas.0}}, {{ligas.ligas.1}}, {{ligas.ligas.2}}, {{ligas.ligas.3}}, {{ligas.ligas.4}} y {{ligas.ligas.5}}, cada uno en {{ligas.divisiones.0}}, {{ligas.divisiones.1}} y {{ligas.divisiones.2}}, y al final {{ligas.ligas.6}}. Toca tu escudo para ver todos los rangos y abajo mira el ranking.",
+   "texto_ninos": "Gana desafíos, junta perlas y sube de rango. ¡Toca tu escudo para ver todos!",
+   "version": 1
   }
  },
  "guias": {
