@@ -17,8 +17,8 @@ AYUDA = ("Interfaz desde el servidor (sin compilar). 'textos': clave → texto (
          "puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de "
          "fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion "
          "como en los avisos: biblia, rebano, juego:honda, enlace:https://…). "
-         "'pantallas': nombre → {apagada, mensaje, escala_texto} (escala de 0.7 a "
-         "1.5). Se regenera con "
+         "'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, "
+         "ocultas}; orden y ocultas usan los nombres de '_secciones' (solo de referencia). Se regenera con "
          "scripts/interfaz_inventario.py.")
 
 
@@ -27,8 +27,21 @@ def desescapar(v):
     return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t'}.get(m.group(1), m.group(1)), v)
 
 
+def secciones_de(s):
+    """Secciones de seccionesServidor('Pantalla', [('id', [...]), …])."""
+    salida = {}
+    for m in re.finditer(r"seccionesServidor\(\s*'(\w+)'", s):
+        resto = s[m.end():]
+        fin = resto.find('\n                      ]),') if '\n                      ]),' in resto else len(resto)
+        ids = re.findall(r"\(\s*'([a-z_]+)',\s*\[", resto[:fin])
+        salida[m.group(1)] = ids
+    return salida
+
+
 def escaneo():
     textos, botones, pantallas = {}, {}, set()
+    global SECCIONES
+    SECCIONES = {}
     for raiz, _, archivos in os.walk(LIB):
         for f in sorted(archivos):
             if not f.endswith('.dart'):
@@ -36,10 +49,19 @@ def escaneo():
             s = open(os.path.join(raiz, f), encoding='utf-8').read()
             for k, v in re.findall(r"Interfaz\.t\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
                 textos[k] = desescapar(v)
-            for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\()\s*'([\w.]+)'", s):
+            for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'", s):
                 botones[k] = True
+            SECCIONES.update(secciones_de(s))
             pantallas.update(re.findall(r'class (\w+(?:Screen|Game))\s+extends\s+State(?:ful|less)Widget', s))
     return textos, botones, sorted(pantallas)
+
+
+def secc(nombre, datos):
+    """Anota (de referencia) las secciones que se pueden ordenar u ocultar."""
+    datos = dict(datos)
+    if nombre in SECCIONES:
+        datos['_secciones'] = SECCIONES[nombre]
+    return datos
 
 
 def main():
@@ -52,7 +74,7 @@ def main():
         '_ayuda': AYUDA,
         'textos': {k: vt.get(k, v) for k, v in sorted(textos.items())},
         'botones': {k: vb.get(k, {}) for k in sorted(botones)},
-        'pantallas': {k: vp.get(k, {}) for k in pantallas},
+        'pantallas': {k: secc(k, vp.get(k, {})) for k in pantallas},
     }
     os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, 'w', encoding='utf-8') as fh:
