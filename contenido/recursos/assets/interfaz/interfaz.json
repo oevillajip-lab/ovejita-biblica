@@ -709,7 +709,9 @@
   "intercambios.intercambios_screen.ver": {},
   "intercambios.ofrecer.pedir_algo_a_cambio": {},
   "intercambios.ofrecer.regalarlo": {},
-  "liga.liga_screen.como_subir": {},
+  "liga.liga_screen.como_subir": {
+   "oculto": true
+  },
   "liga.liga_screen.toque_grupo": {},
   "liga.liga_screen.toque_jugador": {},
   "liga.liga_screen.toque_mi_rango": {},
