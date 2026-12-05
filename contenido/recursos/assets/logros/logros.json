@@ -1,5 +1,5 @@
 {
- "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva).",
+ "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva). 'pantalla': cómo se ve la pantalla de logros (necesita la app nueva; la vieja lo ignora). 'vista': camino (medallas en zigzag), lista (tarjetas con su avance y botón ¡A jugar!) o grilla (medallas en 'columnas', de 2 a 5). 'tamano': tamaño de las medallas. 'ganados': en_su_lugar, juntos (todos arriba en una vitrina) o al_final (al final de su grupo). 'orden': grupos (como vienen) o cerca_primero (los que faltan, primero los más cerca de lograrse). 'bajar': al entrar baja solo hasta el primer logro que falta. 'resumen': el cuadro de arriba con nivel, pasos y racha. 'boton_jugar': los que faltan llevan a jugar. 'acciones': a dónde lleva ¡A jugar! según lo que cuenta cada logro (cualquier destino: aventura, trivia, lampara, desafios, tienda, zona:egipto...). Cada logro puede traer su propia 'accion', un 'orden' (número: lugar dentro de su grupo; los que no tienen cuentan como su puesto en la lista: 0, 1, 2...; un -1 va primero) y 'oculto': true; cada grupo, 'orden' y 'oculto'.",
  "barrer": true,
  "grupos": [
   {
@@ -339,5 +339,30 @@
    "premio": 20,
    "texto": "Haz 10 intercambios."
   }
- ]
+ ],
+ "pantalla": {
+  "vista": "lista",
+  "columnas": 3,
+  "tamano": 78,
+  "ganados": "juntos",
+  "orden": "cerca_primero",
+  "bajar": true,
+  "resumen": true,
+  "boton_jugar": true,
+  "acciones": {
+   "zonas": "aventura",
+   "historias": "aventura",
+   "capitulos": "lampara",
+   "correctas": "trivia",
+   "racha": "trivia",
+   "pasos": "trivia",
+   "desafios_ganados": "desafios",
+   "revanchas_ganadas": "desafios",
+   "accesorios": "tienda",
+   "estantes": "armario",
+   "amigos": "amigos",
+   "intercambios": "intercambios",
+   "rebano": "rebano"
+  }
+ }
 }

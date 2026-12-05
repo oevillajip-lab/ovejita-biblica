@@ -1,9 +1,20 @@
 {
  "_ayuda": "Interfaz desde el servidor (sin compilar). 'textos': clave → texto (se puede poner un valor del servidor entre llaves dobles, como en las ayudas); si se borra o queda vacío, va el de fábrica. 'botones': id → {oculto, apagado, mensaje, texto, accion} (accion como en los avisos: biblia, rebano, juego:honda, enlace:https://…). 'pantallas': nombre → {apagada, mensaje, escala_texto (0.7 a 1.5), orden, ocultas, columnas}; orden y ocultas usan los nombres de '_secciones'; columnas (1, 2 o 3) acomoda los botones de '_botones_en_grilla' (por defecto 2). Los que empiezan con _ son solo de referencia. Se regenera con scripts/interfaz_inventario.py.",
  "textos": {
+  "achievements.achievements_screen.a_jugar": "¡A jugar!",
+  "achievements.achievements_screen.cerrar": "Cerrar",
+  "achievements.achievements_screen.entendido": "Entendido",
+  "achievements.achievements_screen.ganaste_uno": "¡Ganaste un logro nuevo!",
+  "achievements.achievements_screen.ganaste_varios": "¡Ganaste logros nuevos!",
+  "achievements.achievements_screen.llevas": "Llevas",
+  "achievements.achievements_screen.logros": "logros",
+  "achievements.achievements_screen.mejor_racha": "Mejor racha",
   "achievements.achievements_screen.mis_logros": "Mis logros",
   "achievements.achievements_screen.nuevo": "¡Nuevo!",
+  "achievements.achievements_screen.premio": "Premio:",
   "achievements.achievements_screen.tus_logros_se_descargan_la_p": "Tus logros se descargan la primera vez que entras con conexión. Vuelve cuando tengas internet.",
+  "achievements.achievements_screen.ya_ganaste": "Ya ganaste",
+  "achievements.achievements_screen.ya_lo_ganaste": "¡Ya lo ganaste!",
   "adventure.adventure_screen.abrir_5_2": "Abrir · 5",
   "adventure.adventure_screen.abrir_una_zona_nueva_necesit": "Abrir una zona nueva necesita internet. Mientras tanto puedes seguir jugando lo que ya tienes abierto.",
   "adventure.adventure_screen.atras": "Atrás",
@@ -589,7 +600,11 @@
   "wardrobe.wardrobe_screen.tus_estantes_estan_llenos_sa": "Tus estantes están llenos. Saca un tesoro o consigue otro estante."
  },
  "botones": {
+  "achievements.achievements_screen.celda": {},
+  "achievements.achievements_screen.jugar": {},
+  "achievements.achievements_screen.tarjeta": {},
   "achievements.achievements_screen.toque_achievements_achievements_sc": {},
+  "achievements.achievements_screen.vitrina": {},
   "adventure.adventure_screen.abrir_5": {},
   "adventure.mapa.toque_toque": {},
   "adventure.mapa.toque_toque_2": {},
