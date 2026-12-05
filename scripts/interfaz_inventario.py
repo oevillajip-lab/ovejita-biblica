@@ -7,6 +7,7 @@ no existe en la app. Uso: python scripts/interfaz_inventario.py
 """
 import json
 import os
+import subprocess
 import re
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,21 +63,56 @@ def secciones_de(s):
     return salida
 
 
+def fuentes_locales():
+    """El código de la app como está en la carpeta (lo que se va a compilar)."""
+    for raiz, _, archivos in os.walk(LIB):
+        for f in sorted(archivos):
+            if f.endswith('.dart'):
+                yield open(os.path.join(raiz, f), encoding='utf-8').read()
+
+
+def fuentes_publicadas():
+    """El código de la app que ya está subido (el de la última compilación).
+
+    Los textos y botones que usa la app instalada no se borran del archivo
+    hasta que una compilación nueva los reemplace; si no, el servidor dejaría
+    de poder cambiarlos para quien tiene esa app.
+    """
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        lista = subprocess.run(
+            ['git', 'ls-tree', '-r', '--name-only', 'HEAD', 'app/lib'],
+            cwd=raiz, capture_output=True, text=True, check=True,
+        ).stdout.split()
+    except (OSError, subprocess.CalledProcessError) as fallo:
+        print(f'Sin git: solo se revisa el código local ({fallo})')
+        return
+    for nombre in lista:
+        if nombre.endswith('.dart'):
+            yield subprocess.run(
+                ['git', 'show', f'HEAD:{nombre}'],
+                cwd=raiz, capture_output=True, text=True, check=True,
+            ).stdout
+
+
+def leer(fuente, textos, botones, pantallas, secciones):
+    for s in fuente:
+        for k, v in re.findall(r"Interfaz\.t\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
+            textos.setdefault(k, desescapar(v))
+        for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'", s):
+            botones[k] = True
+        for k, v in secciones_de(s).items():
+            secciones.setdefault(k, v)
+        pantallas.update(re.findall(r'class (\w+(?:Screen|Game))\s+extends\s+State(?:ful|less)Widget', s))
+
+
 def escaneo():
     textos, botones, pantallas = {}, {}, set()
     global SECCIONES
     SECCIONES = {}
-    for raiz, _, archivos in os.walk(LIB):
-        for f in sorted(archivos):
-            if not f.endswith('.dart'):
-                continue
-            s = open(os.path.join(raiz, f), encoding='utf-8').read()
-            for k, v in re.findall(r"Interfaz\.t\(\s*'([\w.]+)',\s*'((?:[^'\\]|\\.)*)'", s):
-                textos[k] = desescapar(v)
-            for k in re.findall(r"(?:AppButton\(\s*id:|BotonServidor\(\s*id:|_action\(|_boton\()\s*'([\w.]+)'", s):
-                botones[k] = True
-            SECCIONES.update(secciones_de(s))
-            pantallas.update(re.findall(r'class (\w+(?:Screen|Game))\s+extends\s+State(?:ful|less)Widget', s))
+    # Primero el local (manda su texto y sus secciones), después lo publicado.
+    leer(fuentes_locales(), textos, botones, pantallas, SECCIONES)
+    leer(fuentes_publicadas(), textos, botones, pantallas, SECCIONES)
     return textos, botones, sorted(pantallas)
 
 
