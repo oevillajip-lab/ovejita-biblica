@@ -192,6 +192,7 @@ extension _ParadaJuegos on _StopGameScreenState {
             espigas = 0,
             talentos = 0,
             lamps = 0,
+            datos = const {},
           }) => _testDone(stars),
         );
       case _Kind.bloques:

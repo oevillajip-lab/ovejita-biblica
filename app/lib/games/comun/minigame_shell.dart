@@ -47,15 +47,9 @@ class GameRun {
   /// Mejoras compradas (mejora → escalón).
   final Map<String, int> upgrades;
 
-  /// Termina la partida: estrellas, nivel alcanzado y lo juntado.
-  final void Function(
-    int stars, {
-    required int level,
-    int espigas,
-    int talentos,
-    int lamps,
-  })
-  finish;
+  /// Termina la partida: estrellas, nivel alcanzado, lo juntado y las
+  /// cuentas de la partida (ver [RunFinished]).
+  final RunFinished finish;
 }
 
 /// Marco de los minijuegos del inicio: empezar gasta una Lámpara, se juega

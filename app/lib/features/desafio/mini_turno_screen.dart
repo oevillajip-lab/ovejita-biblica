@@ -224,6 +224,7 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
       int espigas = 0,
       int talentos = 0,
       int lamps = 0,
+      Map<String, int> datos = const {},
     }) {}
     return switch (widget.juego) {
       JuegoDesafio.laberinto => LaberintoGame(
