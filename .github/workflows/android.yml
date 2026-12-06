@@ -109,6 +109,7 @@ jobs:
 
       - name: Guardar el APK
         uses: actions/upload-artifact@v6
+        continue-on-error: true
         with:
           name: ovi-apk-${{ steps.version.outputs.nombre }}-${{ steps.version.outputs.numero }}
           path: app/build/app/outputs/flutter-apk/app-release.apk
