@@ -30,6 +30,8 @@ import '../rebano/rebano_ficha_screen.dart';
 import 'portada_juego.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/accessories/accessory_catalog.dart';
+import '../../core/resources/recursos.dart';
 
 part 'partes/perfil_piezas.dart';
 
@@ -274,6 +276,10 @@ class _Contenido extends StatelessWidget {
                 ),
               ),
             ),
+            if (accesorios != null && accesorios.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _LoQueLleva(puestos: accesorios),
+            ],
           ],
         ),
         (

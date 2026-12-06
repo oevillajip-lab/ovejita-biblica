@@ -67,6 +67,11 @@ class Accessory {
   /// Explicación que se ve al tocarlo (con su referencia bíblica).
   String get texto => _texto('texto') ?? '';
 
+  /// Cómo se consigue, para cuando alguien lo ve puesto en otra ovejita y
+  /// quiere saber («se gana completando Jueces»). Es contenido: se escribe en
+  /// accesorios.json, sin compilar.
+  String get como => _texto('como') ?? '';
+
   /// Imagen suelta para el armario, la tienda y el álbum (sin el molde del
   /// personaje). Si no hay, la puesta.
   String get icono => _texto('sola') ?? image;

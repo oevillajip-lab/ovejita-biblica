@@ -20,6 +20,8 @@ class Logro {
     required this.premio,
     required this.ganado,
     this.medalla,
+    this.premioNombre,
+    this.premioImagen,
     this.cuenta = '',
     this.accion,
     this.orden,
@@ -55,6 +57,12 @@ class Logro {
   /// Imagen propia del logro (null: la del grupo).
   final String? medalla;
 
+  /// Premio que no son talentos (un accesorio, una prenda): su nombre y su
+  /// dibujo, los dos del servidor. Mientras el logro falta se ve en silueta;
+  /// quien lo entrega es el servidor.
+  final String? premioNombre;
+  final String? premioImagen;
+
   factory Logro.fromJson(Map<String, dynamic> j) => Logro(
     id: (j['id'] as String?) ?? '',
     grupo: (j['grupo'] as String?) ?? '',
@@ -65,6 +73,8 @@ class Logro {
     premio: (j['premio'] as num?)?.toInt() ?? 0,
     ganado: j['ganado'] == true,
     medalla: j['medalla'] as String?,
+    premioNombre: j['premio_nombre'] as String?,
+    premioImagen: j['premio_imagen'] as String?,
     cuenta: (j['cuenta'] as String?) ?? '',
     accion: j['accion'] is String && (j['accion'] as String).isNotEmpty
         ? j['accion'] as String

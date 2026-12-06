@@ -173,3 +173,84 @@ class _Dato extends StatelessWidget {
     ],
   );
 }
+
+/// Lo que la ovejita lleva puesto, en chiquito y tocable: así quien mira el
+/// perfil de otro puede preguntarse «¿qué es eso?», tocarlo y enterarse de
+/// cómo se consigue. El texto («se gana completando Jueces») es contenido,
+/// se escribe en accesorios.json sin compilar.
+class _LoQueLleva extends StatelessWidget {
+  const _LoQueLleva({required this.puestos});
+
+  /// Lugar → id del accesorio, como lo guarda la mascota.
+  final Map<String, String> puestos;
+
+  @override
+  Widget build(BuildContext context) {
+    final listo = AccessoryCatalog.cached;
+    if (listo != null) return _fila(context, listo);
+    // Todavía sin catálogo: se pide y aparece cuando llega (el perfil ya se
+    // ve mientras tanto).
+    return FutureBuilder<AccessoryCatalog>(
+      future: AccessoryCatalog.load(),
+      builder: (context, snap) => snap.data == null
+          ? const SizedBox.shrink()
+          : _fila(context, snap.data!),
+    );
+  }
+
+  Widget _fila(BuildContext context, AccessoryCatalog catalogo) {
+    final cosas = [
+      for (final id in puestos.values)
+        ?switch (catalogo.byId(id)) {
+          final Accessory a when a.slot != 'estante' => a,
+          _ => null,
+        },
+    ];
+    if (cosas.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final a in cosas)
+          BotonServidor(
+            id: 'desafio.perfil_jugador_screen.lo_que_lleva',
+            child: Tooltip(
+              message: a.name,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => unawaited(_contar(context, a)),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Image(
+                    image: Recursos.instance.imagen(a.icono),
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) =>
+                        const SizedBox(width: 40, height: 40),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _contar(BuildContext context, Accessory a) => showGameDialog(
+    context,
+    title: a.name,
+    message: [
+      if (a.como.isNotEmpty) a.como,
+      if (a.texto.isNotEmpty) a.texto,
+    ].join('\n\n'),
+    picture: Image(
+      image: Recursos.instance.imagen(a.icono),
+      width: 110,
+      height: 110,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    ),
+  );
+}

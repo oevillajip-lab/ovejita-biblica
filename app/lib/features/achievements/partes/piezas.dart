@@ -47,7 +47,14 @@ class _DatosLogro {
             : '${Interfaz.t('achievements.achievements_screen.llevas', 'Llevas')} $lleva / ${logro.meta}',
         if (logro.premio > 0)
           '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} ${logro.premio} $currency',
+        if (logro.premioNombre != null)
+          '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} ${logro.premioNombre}',
       ].join('\n'),
+      // El premio que no son talentos se ve: ganado, su dibujo; mientras
+      // falta, su silueta (engancha y no cuenta cuál es).
+      picture: logro.premioImagen == null
+          ? null
+          : _PremioDibujo(logro: logro, playful: playful),
       confirmLabel: destino != null
           ? Interfaz.t('achievements.achievements_screen.a_jugar', '¡A jugar!')
           : Interfaz.t(
@@ -148,12 +155,107 @@ class _Nuevo extends StatelessWidget {
   );
 }
 
+/// El premio de un logro (un accesorio, una prenda): el dibujo si ya lo ganó
+/// y su silueta mientras falta. El dibujo vive en el contenido, así que se
+/// cambia sin compilar; si todavía no está subido, no se dibuja nada.
+class _PremioDibujo extends StatelessWidget {
+  const _PremioDibujo({required this.logro, required this.playful});
+
+  final Logro logro;
+  final bool playful;
+
+  @override
+  Widget build(BuildContext context) {
+    final dibujo = Image(
+      image: Recursos.instance.imagen(logro.premioImagen!),
+      width: 110,
+      height: 110,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+    if (logro.ganado) return dibujo;
+    // Silueta: la forma se ve, el dibujo no.
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(
+        playful ? PlayfulColors.outline : AppColors.textSecondary,
+        BlendMode.srcIn,
+      ),
+      child: Opacity(opacity: 0.55, child: dibujo),
+    );
+  }
+}
+
+/// «×3» sobre una medalla: cuántos logros ganados comparten ese dibujo.
+class _Cuantos extends StatelessWidget {
+  const _Cuantos({required this.cuantos, required this.playful});
+
+  final int cuantos;
+  final bool playful;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: playful ? PlayfulColors.outline : AppColors.gold,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.white, width: 2),
+    ),
+    child: Text(
+      '×$cuantos',
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        color: Colors.white,
+      ),
+    ),
+  );
+}
+
+/// Una medalla de la vitrina y cuántos logros ganados la comparten.
+class _Monton {
+  _Monton(this.grupo, this.medalla);
+
+  final LogroGrupo grupo;
+  final String medalla;
+  final List<Logro> logros = [];
+
+  int get cuantos => logros.length;
+}
+
 /// Los ganados, todos juntos arriba como en una vitrina.
+///
+/// Los logros no traen medalla propia: los de un mismo grupo comparten el
+/// dibujo del grupo. Verlo repetido diez veces no dice nada, así que va una
+/// sola medalla con «×N» y al tocarla se ven cuáles son.
 class _Vitrina extends StatelessWidget {
   const _Vitrina({required this.ganados, required this.datos});
 
   final List<(LogroGrupo, Logro)> ganados;
   final _DatosLogro datos;
+
+  /// Junta los ganados por el dibujo que les toca, en el orden en que venían.
+  static List<_Monton> _juntarPorMedalla(List<(LogroGrupo, Logro)> ganados) {
+    final montones = <String, _Monton>{};
+    for (final (g, l) in ganados) {
+      final medalla = l.medalla ?? g.medalla;
+      (montones[medalla] ??= _Monton(g, medalla)).logros.add(l);
+    }
+    return montones.values.toList();
+  }
+
+  /// Una sola: su explicación. Varias: la lista de las ganadas.
+  Future<void> _abrir(BuildContext context, _Monton m) async {
+    if (m.cuantos == 1) return datos.explicar(context, m.logros.first);
+    await showGameDialog(
+      context,
+      title: m.grupo.nombre,
+      message: [for (final l in m.logros) '• ${l.nombre}'].join('\n'),
+      confirmLabel: Interfaz.t(
+        'achievements.achievements_screen.entendido',
+        'Entendido',
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,24 +283,37 @@ class _Vitrina extends StatelessWidget {
             runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
-              for (final (g, l) in ganados)
+              for (final m in _juntarPorMedalla(ganados))
                 BotonServidor(
                   id: 'achievements.achievements_screen.vitrina',
                   child: GestureDetector(
-                    onTap: () => unawaited(datos.explicar(context, l)),
+                    onTap: () => unawaited(_abrir(context, m)),
                     child: Semantics(
                       button: true,
-                      label: l.nombre,
+                      label: m.cuantos == 1
+                          ? m.logros.first.nombre
+                          : '${m.grupo.nombre} · ${m.cuantos}',
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
                           _Medalla(
-                            logro: l,
-                            medallaGrupo: g.medalla,
+                            logro: m.logros.first,
+                            medallaGrupo: m.grupo.medalla,
                             tamano: tamano,
                             playful: datos.playful,
                           ),
-                          if (datos.nuevos.contains(l.id))
+                          // Repetir la misma medalla no dice nada: una sola
+                          // con «×3».
+                          if (m.cuantos > 1)
+                            Positioned(
+                              right: -4,
+                              bottom: -4,
+                              child: _Cuantos(
+                                cuantos: m.cuantos,
+                                playful: datos.playful,
+                              ),
+                            ),
+                          if (m.logros.any((l) => datos.nuevos.contains(l.id)))
                             const Positioned(
                               right: -6,
                               top: -6,
