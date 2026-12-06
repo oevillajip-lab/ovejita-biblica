@@ -369,8 +369,7 @@ class MapIcono {
   /// descarta: un dibujo mal escrito en el servidor no rompe el mapa.
   static List<MapIcono> lista(Object? v) => [
     for (final i in (v is List ? v : const []))
-      if (i is Map)
-        if (MapIcono.fromJson(Map<String, dynamic>.from(i)) case final ic?) ic,
+      if (i is Map) ?MapIcono.fromJson(Map<String, dynamic>.from(i)),
   ];
 
   static MapIcono? fromJson(Map<String, dynamic> j) {
