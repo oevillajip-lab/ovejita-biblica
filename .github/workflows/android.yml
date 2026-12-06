@@ -112,7 +112,12 @@ jobs:
         with:
           name: ovi-apk-${{ steps.version.outputs.nombre }}-${{ steps.version.outputs.numero }}
           path: app/build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 30
+          # Pocos días: la APK pesa 65 MB y se compila varias veces por día,
+          # así que con 30 se llenaba la cuota de GitHub y entonces fallaba
+          # este paso y se salteaba el de publicar (la b191 no salió por eso).
+          # Lo que se instala vive en las releases de ovejita-actualizaciones;
+          # esta copia es solo para bajarla a mano el mismo día.
+          retention-days: 3
 
       - name: Subir como prueba al repositorio de descargas
         env:
