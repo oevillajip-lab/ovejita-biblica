@@ -16,6 +16,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/rewards.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import 'game_common.dart';
+import 'game_kit.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
