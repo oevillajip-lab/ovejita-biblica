@@ -66,6 +66,11 @@ class _TriviaScreenState extends State<TriviaScreen> {
   int? _chosen;
   TriviaAnswer? _answer;
   int _correctCount = 0;
+
+  /// La partida abierta: al terminar se le mandan los aciertos y los errores,
+  /// que es con lo que el servidor arma los logros de hazaña («sin errar
+  /// ninguna») sin compilar.
+  int? _playId;
   int _stepsEarned = 0;
   int _levelAtStart = 1;
   int _levelNow = 1;
@@ -117,6 +122,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
       });
       return;
     }
+    _playId = play.playId;
     try {
       final round = await _repo!.fetchRound(size: widget.roundSize);
       if (!mounted) return;
@@ -206,6 +212,15 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   void _next() {
     if (_index + 1 >= _questions.length) {
+      final id = _playId;
+      if (id != null) {
+        unawaited(
+          AppScope.of(context).partidaDatos(id, {
+            'aciertos': _correctCount,
+            'errores': _questions.length - _correctCount,
+          }),
+        );
+      }
       setState(() => _phase = _Phase.finished);
     } else {
       _index++;

@@ -237,6 +237,7 @@ class _BloquesGameState extends State<BloquesGame> {
           level: r >= 1 ? _lvl + 1 : _lvl,
           espigas: _lines,
           talentos: r >= 1 ? 1 : 0,
+          datos: {'piezas': _piezas},
         );
       } else {
         widget.onFinish(stars);

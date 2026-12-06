@@ -188,6 +188,13 @@ extension _HondaPartida on _HondaGameState {
           espigas: _espigas,
           talentos: _wins,
           lamps: _lamparaAtrapada ? 1 : 0,
+          // Para los logros de hazaña: «sin que la piedra te toque», «sin
+          // perder un corazón» (se arman desde el servidor).
+          datos: {
+            'golpes': _golpes,
+            'pedradas': _pedradas,
+            'corazones': _hearts,
+          },
         );
       } else {
         widget.onFinish(stars);

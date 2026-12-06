@@ -28,12 +28,17 @@ Widget spr(
 );
 
 /// Resultado de una partida con niveles.
+///
+/// [datos] son las cuentas de la partida (golpes, errores, corazones…), las
+/// mismas de [MarcaDesafio]: el servidor las guarda y con ellas se arman
+/// logros de hazaña («gana sin que la piedra te toque») sin compilar.
 typedef RunFinished = void Function(
   int stars, {
   required int level,
   int espigas,
   int talentos,
   int lamps,
+  Map<String, int> datos,
 });
 
 /// Marca de una partida de desafío: tiempo de juego en milisegundos (sin

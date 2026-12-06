@@ -133,6 +133,7 @@ class _MinigameShellState extends State<MinigameShell> {
     int espigas = 0,
     int talentos = 0,
     int lamps = 0,
+    Map<String, int> datos = const {},
   }) async {
     setState(() {
       _stars = stars;
@@ -144,6 +145,9 @@ class _MinigameShellState extends State<MinigameShell> {
     unawaited(Sonidos.instance.resultado(stars));
     final app = AppScope.of(context);
     final before = app.level.level;
+    // Las cuentas de la partida van antes del cierre: así el servidor ya las
+    // tiene cuando revisa los logros de hazaña.
+    if (datos.isNotEmpty) await app.partidaDatos(_playId!, datos);
     final data = await app.finishMinigame2(
       _playId!,
       stars,

@@ -309,6 +309,7 @@ class _LaberintoGameState extends State<LaberintoGame>
           level: won ? widget.startLevel + 1 : widget.startLevel,
           espigas: _espigas,
           talentos: won ? 1 : 0,
+          datos: {'espigas': _espigas},
         );
       }
     });

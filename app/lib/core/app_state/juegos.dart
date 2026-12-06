@@ -306,6 +306,24 @@ extension AppStateJuegos on AppState {
     }
   }
 
+  /// Guarda las cuentas de una partida (golpes, errores, corazones…) para que
+  /// el servidor pueda premiar hazañas sin que haya que compilar: cada logro
+  /// nuevo sobre esos datos se agrega en app_config.
+  ///
+  /// Si no hay conexión no pasa nada: la hazaña simplemente no se cuenta (los
+  /// premios de la partida sí se mandan después, por su propia cola).
+  Future<void> partidaDatos(int playId, Map<String, int> datos) async {
+    if (playId < 0 || datos.isEmpty) return;
+    try {
+      await _client.rpc(
+        'partida_datos',
+        params: {'p_play_id': playId, 'p_datos': datos},
+      );
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.partidaDatos');
+    }
+  }
+
   /// Termina un minijuego con nivel alcanzado y lo juntado (el servidor
   /// pone los topes).
   Future<Map<String, dynamic>?> finishMinigame2(
