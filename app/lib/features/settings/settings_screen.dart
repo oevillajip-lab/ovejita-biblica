@@ -54,13 +54,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// Prende y apaga el «ocupado» (la lista no recibe toques mientras tanto).
   ///
-  /// Al soltarlo se saca el foco: `AbsorbPointer` deja de absorber, Flutter
-  /// vuelve a repartir el foco y se lo quedaba el renglón de abajo, que
-  /// aparecía marcado como si lo hubieran tocado (tocabas «Cerrar sesión» y
-  /// se marcaba «Borrar mi cuenta»).
+  /// Los renglones de la lista llevan `key`: el renglón de la cuenta sale de
+  /// la lista al cerrar sesión y, sin clave, Flutter reemparejaba los de
+  /// abajo por posición y «Borrar mi cuenta» heredaba la marca de tinta de
+  /// «Cerrar sesión».
   void _ocupado(bool si) {
     if (!mounted) return;
-    if (!si) FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = si);
   }
 
@@ -114,6 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             for (final g in AgeGroup.values)
               ListTile(
+                key: ValueKey('ajustes.edad.${g.name}'),
                 title: Text(g.label),
                 trailing: g == current
                     ? Icon(Icons.check, color: AppColors.gold)
@@ -368,6 +368,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
               ListTile(
+                key: const ValueKey('ajustes.perfil'),
                 leading: PlayerAvatar(
                   characterId: widget.state.mascot?.characterId ?? 'ovejita',
                   colorId: widget.state.profile?.avatarColor,
@@ -393,6 +394,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               ListTile(
+                key: const ValueKey('ajustes.temas'),
                 leading: Icon(Icons.palette_outlined, color: AppColors.gold),
                 title: Text(
                   Interfaz.t('settings.settings_screen.temas', 'Temas'),
@@ -414,6 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               if (email != null)
                 ListTile(
+                  key: const ValueKey('ajustes.cuenta'),
                   leading: Icon(Icons.person_outline, color: AppColors.gold),
                   title: Text(
                     Interfaz.t('settings.settings_screen.cuenta', 'Cuenta'),
@@ -421,6 +424,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(email),
                 ),
               ListTile(
+                key: const ValueKey('ajustes.edad'),
                 leading: Icon(Icons.cake_outlined, color: AppColors.gold),
                 title: Text(
                   Interfaz.t(
@@ -437,6 +441,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: _changeAge,
               ),
               ListTile(
+                key: const ValueKey('ajustes.pin'),
                 leading: Icon(Icons.pin_outlined, color: AppColors.gold),
                 title: Text(
                   Interfaz.t(
@@ -474,6 +479,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     : null,
               ),
               ListTile(
+                key: const ValueKey('ajustes.padres'),
                 leading: Icon(Icons.family_restroom, color: AppColors.gold),
                 title: Text(
                   Interfaz.t(
@@ -598,6 +604,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               ListTile(
+                key: const ValueKey('ajustes.voz'),
                 leading: Icon(
                   Icons.record_voice_over_outlined,
                   color: AppColors.gold,
@@ -634,6 +641,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const _UpdatesTile(),
               const Divider(height: 32),
               ListTile(
+                key: const ValueKey('ajustes.cerrar_sesion'),
                 leading: Icon(Icons.logout, color: AppColors.gold),
                 title: Text(
                   Interfaz.t(
@@ -644,6 +652,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: _signOut,
               ),
               ListTile(
+                key: const ValueKey('ajustes.borrar_cuenta'),
                 leading: const Icon(
                   Icons.delete_outline,
                   color: AppColors.error,
