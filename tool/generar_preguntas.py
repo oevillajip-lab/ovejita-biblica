@@ -202,6 +202,17 @@ def main():
         if q.get('verse'):
             rows.append((q, options, correct, ref + ':' + str(q['verse'])))
             continue
+        # «¿De qué libro es este versículo?»: ahí la respuesta correcta es el
+        # nombre del libro, que nunca va a estar dentro del capítulo. Lo que
+        # hay que comprobar es lo otro: que el versículo citado sea de verdad
+        # de ese capítulo, que además es una verificación más fuerte.
+        cita = re.search(r'[«“](.+?)[»”]', q['question'])
+        if cita and norm(q['answers'][0]) == norm(books[q['book']]['nombre']):
+            if norm(cita.group(1)) not in norm(chapters):
+                warnings.append(
+                    f"{q['where']}: el versículo citado no está en {ref}")
+            rows.append((q, options, correct, ref))
+            continue
         probe = q['explanation'] if q['fmt'] == 'verdadero_falso' else q['answers'][0]
         ws = words(probe)
         if ws and not any(w in chapters or w[:-1] in chapters for w in ws):
