@@ -12,18 +12,43 @@ import '../../core/ui/game_dialog.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../core/interfaz/interfaz.dart';
 
-/// Pregunta antes de borrar la cuenta: la ovejita triste, todo lo que se
-/// pierde para siempre y el botón «Borrar» apagado durante unos segundos
-/// para que no se borre sin pensarlo. Quedarse se puede tocar enseguida.
-/// Devuelve true solo si se confirmó.
+/// Pregunta antes de borrar la cuenta, en dos pasos para que no pase por
+/// error:
+///
+/// 1. La ovejita triste y todo lo que se pierde para siempre, con
+///    «Continuar» apagado unos segundos (el tiempo de leerlo). Quedarse se
+///    puede tocar enseguida.
+/// 2. Ya leído, la última pregunta, corta y sin espera.
+///
+/// Devuelve true solo si se confirmaron los dos.
 Future<bool> confirmarBorrarCuenta(BuildContext context) async {
   unawaited(Sonidos.instance.tocar('abrir'));
-  final r = await showDialog<bool>(
+  final leido = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => const _BorrarCuenta(),
   );
-  return r == true;
+  if (leido != true || !context.mounted) return false;
+  return showGameDialog(
+    context,
+    title: Interfaz.t(
+      'settings.borrar_cuenta_ventana.borras_tu_cuenta_para_siempre',
+      '¿Borras tu cuenta para siempre?',
+    ),
+    message: Interfaz.t(
+      'settings.borrar_cuenta_ventana.esto_no_se_puede_deshacer',
+      'Esto no se puede deshacer.',
+    ),
+    confirmLabel: Interfaz.t(
+      'settings.borrar_cuenta_ventana.si_borrar',
+      'Sí, borrar',
+    ),
+    cancelLabel: Interfaz.t(
+      'settings.borrar_cuenta_ventana.quedarme',
+      'Quedarme',
+    ),
+    confirmColor: PlayfulColors.red,
+  );
 }
 
 class _BorrarCuenta extends StatefulWidget {
@@ -163,13 +188,13 @@ class _BorrarCuentaState extends State<_BorrarCuenta> {
                 id: 'settings.borrar_cuenta_ventana.boton',
                 label: _falta > 0
                     ? Interfaz.f(
-                        'settings.borrar_cuenta_ventana.borrar',
-                        'Borrar ({1})',
+                        'settings.borrar_cuenta_ventana.continuar_espera',
+                        'Continuar ({1})',
                         [_falta],
                       )
                     : Interfaz.t(
-                        'settings.borrar_cuenta_ventana.borrar_mi_cuenta',
-                        'Borrar mi cuenta',
+                        'settings.borrar_cuenta_ventana.continuar',
+                        'Continuar',
                       ),
                 color: PlayfulColors.red,
                 compact: true,

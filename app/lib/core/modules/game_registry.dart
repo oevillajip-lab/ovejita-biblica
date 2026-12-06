@@ -14,7 +14,7 @@ import '../../games/trivia/trivia_module.dart';
 class GameRegistry {
   GameRegistry._();
 
-  static final List<GameModule> all = [
+  static List<GameModule> get all => [
     const MemoriaModule(),
     const RompecabezasModule(),
     const TriviaModule(),

@@ -20,7 +20,7 @@ class VozScreen extends StatefulWidget {
 }
 
 class _VozScreenState extends State<VozScreen> {
-  static final _prueba = Interfaz.t(
+  static String get _prueba => Interfaz.t(
     'settings.voz_screen.hola_soy_tu_ovejita_asi_leo',
     '¡Hola! Soy tu ovejita. Así leo las historias de la Biblia.',
   );

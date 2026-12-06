@@ -31,7 +31,7 @@ class _Item {
 }
 
 /// Lo mismo que trae el contenido, por si todavía no se pudo leer.
-final _porDefecto = [
+List<_Item> get _porDefecto => [
   _Item(
     Interfaz.t(
       'settings.sobre_el_juego.ver_guia_completa',

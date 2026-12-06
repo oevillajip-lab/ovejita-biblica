@@ -94,9 +94,28 @@ class RecursoImagen extends ImageProvider<RecursoImagen> {
   );
 
   Future<ui.Codec> _cargar(ImageDecoderCallback decode) async {
-    final datos = await Recursos.instance.bytes(clave);
+    Uint8List datos;
+    try {
+      datos = await Recursos.instance.bytes(clave);
+    } catch (fallo, pila) {
+      // Un dibujo que el servidor nombró mal o renombró no puede romper la
+      // pantalla: queda un hueco y el faltante se anota para arreglarlo en
+      // el contenido (los textos y los JSON sí siguen fallando fuerte).
+      Errores.anotar(fallo, pila, 'recursos.imagen($clave)');
+      datos = _vacia;
+    }
     return decode(await ui.ImmutableBuffer.fromUint8List(datos));
   }
+
+  /// PNG de 1×1 transparente: el hueco que se dibuja si falta el archivo.
+  static final Uint8List _vacia = Uint8List.fromList(const [
+    137, 80, 78, 71, 13, 10, 26, 10, //
+    0, 0, 0, 13, 73, 72, 68, 82,
+    0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137,
+    0, 0, 0, 10, 73, 68, 65, 84,
+    120, 156, 99, 0, 1, 0, 0, 5, 0, 1, 13, 10, 45, 180,
+    0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+  ]);
 
   @override
   bool operator ==(Object other) =>

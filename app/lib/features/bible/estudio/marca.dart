@@ -131,7 +131,7 @@ class ColorMarcador {
       Color(int.parse(v.replaceFirst('#', ''), radix: 16) | 0xFF000000);
 
   /// Mientras el contenido no se descargó (primera vez sin conexión).
-  static final _porDefecto = [
+  static List<ColorMarcador> get _porDefecto => [
     ColorMarcador(
       id: 'amarillo',
       nombre: Interfaz.t('estudio.marca.amarillo', 'Amarillo'),

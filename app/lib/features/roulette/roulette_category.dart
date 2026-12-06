@@ -19,7 +19,10 @@ class RouletteCategory {
   final Color color;
   final IconData icon;
 
-  static final all = [
+  /// Getter y no `static final`: un `static final` se calcula una sola
+  /// vez y queda cacheado, así que el servidor no podría cambiar estos
+  /// nombres hasta reabrir la app.
+  static List<RouletteCategory> get all => [
     RouletteCategory(
       'antiguo',
       Interfaz.t(

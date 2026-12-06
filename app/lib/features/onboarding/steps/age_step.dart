@@ -13,7 +13,7 @@ class AgeStep extends StatelessWidget {
   final AgeGroup? selected;
   final ValueChanged<AgeGroup> onSelected;
 
-  static final _hints = {
+  static Map<AgeGroup, String> get _hints => {
     AgeGroup.kids3to6: Interfaz.t(
       'steps.age_step.juegos_con_imagenes_y_voz',
       'Juegos con imágenes y voz',

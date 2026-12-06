@@ -52,6 +52,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
   bool? _hasPin;
 
+  /// Prende y apaga el «ocupado» (la lista no recibe toques mientras tanto).
+  ///
+  /// Al soltarlo se saca el foco: `AbsorbPointer` deja de absorber, Flutter
+  /// vuelve a repartir el foco y se lo quedaba el renglón de abajo, que
+  /// aparecía marcado como si lo hubieran tocado (tocabas «Cerrar sesión» y
+  /// se marcaba «Borrar mi cuenta»).
+  void _ocupado(bool si) {
+    if (!mounted) return;
+    if (!si) FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _busy = si);
+  }
+
   ParentalControlService get _parental => widget.state.parental;
 
   @override
@@ -127,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (pin == null || !mounted) return;
     }
 
-    setState(() => _busy = true);
+    _ocupado(true);
     try {
       final result = await _parental.changeAgeGroup(chosen, pin: pin);
       if (!result.ok) {
@@ -152,7 +164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       _toast(friendlyAuthError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      _ocupado(false);
     }
   }
 
@@ -230,7 +242,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (value == null) return;
-    setState(() => _busy = true);
+    _ocupado(true);
     try {
       final result = reset
           ? await _parental.resetPin(value)
@@ -247,7 +259,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       _toast(friendlyAuthError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      _ocupado(false);
     }
   }
 
@@ -288,10 +300,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _signOut() async {
     // Primero se manda lo jugado sin conexión: al salir se borra del
     // teléfono todo lo de esta cuenta.
-    setState(() => _busy = true);
+    _ocupado(true);
     final faltan = await widget.state.enviarAntesDeSalir();
     if (!mounted) return;
-    setState(() => _busy = false);
+    _ocupado(false);
     if (faltan > 0) {
       final salir = await showGameDialog(
         context,
@@ -325,14 +337,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirmed = await confirmarBorrarCuenta(context);
     if (!confirmed) return;
 
-    setState(() => _busy = true);
+    _ocupado(true);
     try {
       await widget.state.borrarCuenta();
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e) {
       _toast(friendlyAuthError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      _ocupado(false);
     }
   }
 

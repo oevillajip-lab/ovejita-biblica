@@ -91,7 +91,7 @@ class Temas extends ChangeNotifier {
   static const predefinido = 'ninos';
 
   /// Lo que trae la app (igual al archivo del servidor).
-  static final deLaApp = <Tema>[
+  static List<Tema> get deLaApp => <Tema>[
     Tema(
       id: 'ninos',
       nombre: Interfaz.t('theme.temas.ninos', 'Niños'),
@@ -152,11 +152,13 @@ class Temas extends ChangeNotifier {
     ),
   ];
 
-  List<Tema> _lista = deLaApp;
+  /// La del servidor; mientras no llegó, la de la app (se arma al pedirla,
+  /// así toma los textos de la interfaz ya cargados).
+  List<Tema>? _lista;
   String _id = predefinido;
   SharedPreferences? _prefs;
 
-  List<Tema> get lista => _lista;
+  List<Tema> get lista => _lista ?? deLaApp;
 
   /// Letra sobre el fondo de noche (cielo oscuro). Vienen puestas en la app
   /// y se cambian desde temas.json, bloque "noche".
@@ -165,8 +167,8 @@ class Temas extends ChangeNotifier {
 
   /// El tema puesto (si el guardado ya no existe, el de niños).
   Tema get actual =>
-      _lista.where((t) => t.id == _id).firstOrNull ??
-      _lista.where((t) => t.id == predefinido).firstOrNull ??
+      lista.where((t) => t.id == _id).firstOrNull ??
+      lista.where((t) => t.id == predefinido).firstOrNull ??
       deLaApp.first;
 
   /// Al abrir la app: el tema guardado en el teléfono y la lista del

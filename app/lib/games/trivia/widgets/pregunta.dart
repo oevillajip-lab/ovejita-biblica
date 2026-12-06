@@ -153,8 +153,8 @@ class _QuestionViewState extends State<_QuestionView> {
                       ),
                       const SizedBox(height: 12),
                       AppButton(
-                        key: _llaveSiguiente,
                         id: 'trivia.pregunta.boton',
+                        key: _llaveSiguiente,
                         label: widget.isLast
                             ? Interfaz.t(
                                 'trivia.pregunta.ver_resultado',

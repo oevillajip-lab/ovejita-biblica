@@ -4,7 +4,9 @@ import '../interfaz/interfaz.dart';
 class AppInfo {
   AppInfo._();
 
-  static final name = Interfaz.t(
+  /// Getter, no `static final`: así el servidor lo puede cambiar aunque se
+  /// lea antes de que termine de cargar la interfaz (ver AppTypography).
+  static String get name => Interfaz.t(
     'config.app_info.ovi_aventura_biblica',
     'Ovi: aventura bíblica',
   );

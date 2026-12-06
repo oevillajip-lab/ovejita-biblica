@@ -15,8 +15,10 @@ import '../../core/mascot/mascot_mood.dart';
 import 'campo_nombre.dart';
 import '../../core/interfaz/interfaz.dart';
 
-/// Meses para elegir el cumpleaños.
-final mesesDelAnio = [
+/// Meses para elegir el cumpleaños. Getter y no `final`: un `final` de
+/// nivel superior se calcula una sola vez y queda cacheado, así que no
+/// tomaría los textos que el servidor cambie.
+List<String> get mesesDelAnio => [
   Interfaz.t('profile.completar_perfil_screen.enero', 'Enero'),
   Interfaz.t('profile.completar_perfil_screen.febrero', 'Febrero'),
   Interfaz.t('profile.completar_perfil_screen.marzo', 'Marzo'),

@@ -177,7 +177,10 @@ class _StoneShopState extends State<_StoneShop> {
   }
 }
 
-final masJuegos = <GameModule>[
+/// Getter y no `final`: un `final` de nivel superior se calcula una sola
+/// vez y queda cacheado, así que los nombres que el servidor cambie no se
+/// verían hasta reabrir la app.
+List<GameModule> get masJuegos => <GameModule>[
   LevelGameModule(
     id: 'honda',
     displayName: Interfaz.t(

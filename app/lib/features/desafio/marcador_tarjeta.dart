@@ -9,7 +9,7 @@ import '../../core/interfaz/interfaz.dart';
 
 /// Nombre e ícono de cada dato (contenido: juegos.json, «marcador»; se
 /// cambian sin compilar). Los íconos son dibujos del juego.
-final _porDefecto = <String, (String, String)>{
+Map<String, (String, String)> get _porDefecto => <String, (String, String)>{
   'aciertos': (
     Interfaz.t('desafio.marcador_tarjeta.aciertos', 'Aciertos'),
     'assets/juegos/premios/estrella.png',
