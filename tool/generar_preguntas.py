@@ -244,6 +244,10 @@ def main():
         return
 
     lines = [
+        # El banco se reemplaza entero: eso borra las preguntas viejas y, con
+        # ellas, el registro de cuáles vio cada jugador (apunta a preguntas
+        # que ya no existen). La guardia de datos exige declararlo.
+        '-- permite-borrar: trivia_questions, trivia_seen',
         '-- Banco de preguntas de toda la Biblia (generado por tool/generar_preguntas.py',
         '-- desde tool/preguntas/*.txt; no editar a mano).',
         '-- Reemplaza las preguntas anteriores.',

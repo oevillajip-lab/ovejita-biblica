@@ -1,3 +1,4 @@
+-- permite-borrar: trivia_questions, trivia_seen
 -- Banco de preguntas de toda la Biblia (generado por tool/generar_preguntas.py
 -- desde tool/preguntas/*.txt; no editar a mano).
 -- Reemplaza las preguntas anteriores.
