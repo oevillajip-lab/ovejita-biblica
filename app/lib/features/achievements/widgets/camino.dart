@@ -14,20 +14,112 @@ class _Camino extends StatelessWidget {
 
   static const _lados = [-0.6, 0.0, 0.6, 0.0];
 
+  /// Dónde va la marca de mitad de camino (null: no va).
+  ///
+  /// Con menos de seis logros no se pone: el grupo es tan corto que la mitad
+  /// no significa nada y el cartel solo estorba.
+  int? get _mitad {
+    if (!datos.pantalla.mitad || logros.length < 6) return null;
+    return logros.length ~/ 2;
+  }
+
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < logros.length; i++)
-        _Node(
-          key: datos.llaveDe(logros[i]),
-          logro: logros[i],
-          medallaGrupo: grupo.medalla,
-          datos: datos,
-          align: _lados[i % 4],
-          nextAlign: i + 1 < logros.length ? _lados[(i + 1) % 4] : null,
+  Widget build(BuildContext context) {
+    final mitad = _mitad;
+    return Column(
+      children: [
+        for (var i = 0; i < logros.length; i++) ...[
+          if (i == mitad)
+            _MitadDelCamino(
+              // Hasta la mitad: cuántos de los de antes están ganados.
+              hechos: logros.take(i).where((l) => l.ganado).length,
+              total: i,
+              datos: datos,
+            ),
+          _Node(
+            key: datos.llaveDe(logros[i]),
+            logro: logros[i],
+            medallaGrupo: grupo.medalla,
+            datos: datos,
+            align: _lados[i % 4],
+            nextAlign: i + 1 < logros.length ? _lados[(i + 1) % 4] : null,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Un cartelito en el medio del camino, con la línea pasando por detrás.
+class _MitadDelCamino extends StatelessWidget {
+  const _MitadDelCamino({
+    required this.hechos,
+    required this.total,
+    required this.datos,
+  });
+
+  final int hechos;
+  final int total;
+  final _DatosLogro datos;
+
+  @override
+  Widget build(BuildContext context) {
+    final llegó = total > 0 && hechos >= total;
+    final texto = datos.pantalla.mitadTexto.isNotEmpty
+        ? datos.pantalla.mitadTexto
+        : Interfaz.t(
+            'achievements.achievements_screen.mitad_del_camino',
+            '¡Mitad del camino!',
+          );
+    return SizedBox(
+      height: 54,
+      child: CustomPaint(
+        // La línea sigue de largo: el cartel no corta el camino.
+        painter: _Trail(
+          from: 0,
+          to: 0,
+          color: datos.playful ? Colors.white : AppColors.goldSoft,
+          alto: 0,
         ),
-    ],
-  );
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: llegó
+                  ? (datos.playful ? PlayfulColors.orange : AppColors.gold)
+                  : Colors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: datos.playful
+                    ? PlayfulColors.outline
+                    : AppColors.goldSoft,
+                width: datos.playful ? 3 : 1.4,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.flag_rounded,
+                  size: 18,
+                  color: llegó ? Colors.white : AppColors.gold,
+                ),
+                const SizedBox(width: 6),
+                TextoUnaLinea(
+                  texto,
+                  estilo: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: llegó ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Node extends StatelessWidget {

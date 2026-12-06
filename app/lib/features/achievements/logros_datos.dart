@@ -238,6 +238,8 @@ class LogrosPantalla {
     this.tamano = 78,
     this.ganados = 'en_su_lugar',
     this.orden = 'grupos',
+    this.mitad = false,
+    this.mitadTexto = '',
     this.bajar = true,
     this.resumen = true,
     this.botonJugar = true,
@@ -261,6 +263,12 @@ class LogrosPantalla {
   /// 'grupos' (como vienen) o 'cerca_primero' (los que faltan, primero los
   /// que están más cerca de lograrse).
   final String orden;
+
+  /// En el camino, una marca a mitad del grupo («¡Mitad del camino!»).
+  final bool mitad;
+
+  /// Lo que dice esa marca (vacío: el texto de siempre).
+  final String mitadTexto;
 
   /// Al entrar baja solo hasta el primer logro que falta.
   final bool bajar;
@@ -296,6 +304,10 @@ class LogrosPantalla {
         'al_final',
       ], 'en_su_lugar'),
       orden: uno('orden', ['grupos', 'cerca_primero'], 'grupos'),
+      mitad: j['mitad'] is Map && (j['mitad'] as Map)['mostrar'] != false,
+      mitadTexto: j['mitad'] is Map && (j['mitad'] as Map)['texto'] is String
+          ? (j['mitad'] as Map)['texto'] as String
+          : '',
       bajar: j['bajar'] != false,
       resumen: j['resumen'] != false,
       botonJugar: j['boton_jugar'] != false,
