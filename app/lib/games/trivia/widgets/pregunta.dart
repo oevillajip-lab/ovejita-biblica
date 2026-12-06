@@ -1,7 +1,7 @@
 // Trivia: la pregunta, sus opciones y el progreso.
 part of '../trivia_screen.dart';
 
-class _QuestionView extends StatelessWidget {
+class _QuestionView extends StatefulWidget {
   const _QuestionView({
     required this.characterId,
     required this.question,
@@ -33,33 +33,66 @@ class _QuestionView extends StatelessWidget {
   final bool isLast;
 
   @override
+  State<_QuestionView> createState() => _QuestionViewState();
+}
+
+class _QuestionViewState extends State<_QuestionView> {
+  /// Para traer «Siguiente» (y la explicación) a la vista al responder.
+  final _llaveSiguiente = GlobalKey();
+
+  @override
+  void didUpdateWidget(_QuestionView old) {
+    super.didUpdateWidget(old);
+    // Recién contestó: la explicación y «Siguiente» aparecen abajo, así que
+    // la pantalla sube sola hasta ellos (nada queda cortado).
+    if (old.answer == null && widget.answer != null) {
+      unawaited(_mostrarSiguiente());
+    }
+  }
+
+  Future<void> _mostrarSiguiente() async {
+    // Un cuadro para que «Siguiente» ya esté dibujado.
+    await WidgetsBinding.instance.endOfFrame;
+    final destino = _llaveSiguiente.currentContext;
+    if (!mounted || destino == null || !destino.mounted) return;
+    await Scrollable.ensureVisible(
+      destino,
+      alignment: 1,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
+    final question = widget.question;
+    final answer = widget.answer;
     final answered = answer != null;
     final mood = !answered
-        ? (sending ? MascotMood.thinking : MascotMood.idle)
-        : (answer!.correct ? MascotMood.celebrating : MascotMood.wrongAnswer);
+        ? (widget.sending ? MascotMood.thinking : MascotMood.idle)
+        : (answer.correct ? MascotMood.celebrating : MascotMood.wrongAnswer);
 
-    // Todo entra en la pantalla (docs/diseno.md): la pregunta y sus
-    // opciones se achican si son largas, y «Siguiente» queda siempre fijo
-    // abajo, nunca escondido.
+    // El reloj y el avance quedan fijos arriba; el resto se desliza. Al
+    // responder, la pantalla sube sola hasta «Siguiente» en vez de dejarlo
+    // clavado abajo tapando las opciones (docs/diseno.md).
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ProgressRow(
-            number: number,
-            total: total,
-            seconds: seconds,
-            secondsLeft: secondsLeft,
-            answered: answered || sending,
+            number: widget.number,
+            total: widget.total,
+            seconds: widget.seconds,
+            secondsLeft: widget.secondsLeft,
+            answered: answered || widget.sending,
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: AjustarAlto(
-              child: LayoutBuilder(
-                builder: (context, box) => Column(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -67,9 +100,9 @@ class _QuestionView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         MascotAvatar(
-                          characterId: characterId,
+                          characterId: widget.characterId,
                           mood: mood,
-                          talking: !answered && !sending,
+                          talking: !answered && !widget.sending,
                           size: box.maxWidth * 0.3,
                         ),
                         const SizedBox(width: 8),
@@ -95,25 +128,44 @@ class _QuestionView extends StatelessWidget {
                         letter: String.fromCharCode(65 + i),
                         color: _answerColors[i % _answerColors.length],
                         status: !answered
-                            ? (chosen == i
+                            ? (widget.chosen == i
                                   ? _OptionStatus.chosen
                                   : _OptionStatus.normal)
-                            : i == answer!.correctIndex
+                            : i == answer.correctIndex
                             ? _OptionStatus.correct
-                            : (chosen == i
+                            : (widget.chosen == i
                                   ? _OptionStatus.wrong
                                   : _OptionStatus.dimmed),
-                        onTap: answered || sending ? null : () => onChoose(i),
+                        onTap: answered || widget.sending
+                            ? null
+                            : () => widget.onChoose(i),
                       ),
                       const SizedBox(height: 10),
                     ],
                     if (answered) ...[
                       const SizedBox(height: 6),
                       _Feedback(
-                        answer: answer!,
-                        timedOut: chosen == TriviaRepository.timeoutChoice,
-                        currency: currency,
+                        answer: answer,
+                        timedOut:
+                            widget.chosen == TriviaRepository.timeoutChoice,
+                        currency: widget.currency,
                         playful: playful,
+                      ),
+                      const SizedBox(height: 12),
+                      AppButton(
+                        key: _llaveSiguiente,
+                        id: 'trivia.pregunta.boton',
+                        label: widget.isLast
+                            ? Interfaz.t(
+                                'trivia.pregunta.ver_resultado',
+                                'Ver resultado',
+                              )
+                            : Interfaz.t(
+                                'trivia.pregunta.siguiente',
+                                'Siguiente',
+                              ),
+                        color: PlayfulColors.green,
+                        onPressed: widget.onNext,
                       ),
                     ],
                   ],
@@ -121,17 +173,6 @@ class _QuestionView extends StatelessWidget {
               ),
             ),
           ),
-          if (answered) ...[
-            const SizedBox(height: 12),
-            AppButton(
-              id: 'trivia.pregunta.boton',
-              label: isLast
-                  ? Interfaz.t('trivia.pregunta.ver_resultado', 'Ver resultado')
-                  : Interfaz.t('trivia.pregunta.siguiente', 'Siguiente'),
-              color: PlayfulColors.green,
-              onPressed: onNext,
-            ),
-          ],
         ],
       ),
     );

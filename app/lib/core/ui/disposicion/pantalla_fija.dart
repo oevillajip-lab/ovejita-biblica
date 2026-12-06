@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 /// medio el contenido que ocupa todo lo que sobra y abajo la barra.
 ///
 /// El contenido del medio recibe el alto exacto que queda; para que nunca
-/// se salga se arma con Expanded/Flexible o con [AjustarAlto]. Las listas
-/// que de verdad son largas se mueven solo dentro de su propio recuadro.
+/// se salga se arma con Expanded/Flexible. Las listas largas de contenido
+/// se deslizan enteras con `ListaConOvejita` (ver docs/diseno.md).
 class PantallaFija extends StatelessWidget {
   const PantallaFija({
     super.key,

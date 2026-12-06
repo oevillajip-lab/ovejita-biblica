@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ovejita_biblica/core/theme/app_style.dart';
-import 'package:ovejita_biblica/core/ui/disposicion/ajustar_alto.dart';
 import 'package:ovejita_biblica/core/ui/disposicion/barra_abajo.dart';
 import 'package:ovejita_biblica/core/ui/disposicion/diseno_datos.dart';
 
@@ -84,35 +83,6 @@ void main() {
     expect(DisenoDatos.colorDe('fucsia'), isNull);
     expect(DisenoDatos.colorDe('#12'), isNull);
     expect(DisenoDatos.colorDe(3), isNull);
-  });
-
-  testWidgets('AjustarAlto achica lo que no entra en lugar de salirse', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Center(
-          child: SizedBox(
-            width: 300,
-            height: 200,
-            child: AjustarAlto(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < 12; i++)
-                    const SizedBox(height: 50, child: Text('Una opción larga')),
-                  const SizedBox(height: 50, child: Text('Siguiente')),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    final abajo = tester.getBottomLeft(find.text('Siguiente'));
-    final caja = tester.getBottomLeft(find.byType(AjustarAlto));
-    expect(abajo.dy, lessThanOrEqualTo(caja.dy));
   });
 
   test('arriba, ocultar y botones que llevan a otro lado o se esconden', () {

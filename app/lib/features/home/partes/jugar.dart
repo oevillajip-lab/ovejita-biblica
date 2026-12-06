@@ -54,79 +54,44 @@ extension _HomeJugar on _HomeScreenState {
             ),
             const SizedBox(height: 12),
           ],
-          cuerpo: LayoutBuilder(
-            builder: (context, box) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Los modos arriba: si el teléfono es chico se achican, para
-                // dejar siempre lugar a los minijuegos.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: box.maxHeight * 0.55),
-                  child: AjustarAlto(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: _modosDeJuego(
-                        state,
-                        _modos(state, trivia),
-                        playful,
-                      ),
-                    ),
-                  ),
+          // Se desliza todo junto (modos, título y juegos): no es un juego,
+          // no hay nada que apretar para seguir, y un recuadro que se mueve
+          // adentro de una pantalla quieta corta los juegos (docs/diseno.md).
+          cuerpo: ListaConOvejita(
+            children: [
+              ..._modosDeJuego(state, _modos(state, trivia), playful),
+              const SizedBox(height: 14),
+              if (tarjetas.isNotEmpty)
+                SceneText(
+                  playful
+                      ? 'MINIJUEGOS'
+                      : Interfaz.t('home.jugar.minijuegos', 'Minijuegos'),
+                  fontSize: playful ? 24 : 18,
+                  letterSpacing: playful ? 1.5 : 0.3,
+                  textAlign: playful ? TextAlign.center : TextAlign.start,
                 ),
-                const SizedBox(height: 14),
-                if (tarjetas.isNotEmpty)
-                  SceneText(
-                    playful
-                        ? 'MINIJUEGOS'
-                        : Interfaz.t('home.jugar.minijuegos', 'Minijuegos'),
-                    fontSize: playful ? 24 : 18,
-                    letterSpacing: playful ? 1.5 : 0.3,
-                    textAlign: playful ? TextAlign.center : TextAlign.start,
-                  ),
-                const SizedBox(height: 8),
-                Expanded(child: _grillaMinijuegos(tarjetas)),
-              ],
-            ),
+              const SizedBox(height: 8),
+              _grillaMinijuegos(tarjetas),
+            ],
           ),
         ),
       ),
     );
   }
 
-  /// Los minijuegos llenan el lugar que queda: si entran todos, lo que
-  /// sobra abajo lo ocupa la ovejita paseando; si no entran, se mueven solo
-  /// dentro de su recuadro (el resto de la pantalla queda quieto).
-  Widget _grillaMinijuegos(List<Widget> tarjetas) {
-    const separacion = 10.0;
-    const proporcion = 0.92;
-    final columnas = tarjetas.length > 4 ? 3 : 2;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final ancho = (box.maxWidth - separacion * (columnas - 1)) / columnas;
-        final filas = (tarjetas.length / columnas).ceil();
-        final alto = filas * ancho / proporcion + (filas - 1) * separacion;
-        final entran = alto <= box.maxHeight;
-        final grilla = GridView.count(
-          crossAxisCount: columnas,
-          shrinkWrap: entran,
-          physics: entran ? const NeverScrollableScrollPhysics() : null,
-          padding: const EdgeInsets.only(bottom: 16),
-          mainAxisSpacing: separacion,
-          crossAxisSpacing: separacion,
-          childAspectRatio: proporcion,
-          children: tarjetas,
-        );
-        if (!entran) return grilla;
-        return Column(
-          children: [
-            grilla,
-            const Expanded(child: OvejitaPaseando()),
-          ],
-        );
-      },
-    );
-  }
+  /// Los minijuegos, todos a su tamaño: no tienen scroll propio, se mueven
+  /// con la pantalla entera (de lo que sobra abajo se ocupa
+  /// [ListaConOvejita]).
+  Widget _grillaMinijuegos(List<Widget> tarjetas) => GridView.count(
+    crossAxisCount: tarjetas.length > 4 ? 3 : 2,
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    padding: const EdgeInsets.only(bottom: 16),
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
+    childAspectRatio: 0.92,
+    children: tarjetas,
+  );
 
   /// La misión «Juega partidas» lleva directo a los juegos.
   Future<void> _irAMinijuegos() => _abrirJugar();

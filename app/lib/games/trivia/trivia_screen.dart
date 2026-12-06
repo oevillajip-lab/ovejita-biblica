@@ -27,7 +27,6 @@ import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
 import '../../core/sound/voz.dart';
-import '../../core/ui/disposicion/ajustar_alto.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 

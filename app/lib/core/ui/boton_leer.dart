@@ -82,17 +82,32 @@ class _BotonLeerState extends State<BotonLeer>
             final t = _latido.value;
             return Stack(
               alignment: Alignment.center,
+              // El anillo se sale del botón al latir: se dibuja afuera.
+              clipBehavior: Clip.none,
               children: [
-                // El anillo que se agranda y se apaga: «tócame».
+                // El anillo que se agranda y se apaga: «tócame». Va en
+                // Positioned.fill + OverflowBox para que crezca sin cambiar
+                // el tamaño del botón: si midiera, el alto de la fila
+                // cambiaría en cada cuadro y lo de alrededor se movería.
                 if (!leyendo && _latido.isAnimating)
-                  Container(
-                    width: widget.tamano * (1.2 + t),
-                    height: widget.tamano * (1.2 + t),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: color.withValues(alpha: 1 - t),
-                        width: 2.5,
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Center(
+                        child: OverflowBox(
+                          maxWidth: double.infinity,
+                          maxHeight: double.infinity,
+                          child: Container(
+                            width: widget.tamano * (1.2 + t),
+                            height: widget.tamano * (1.2 + t),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: color.withValues(alpha: 1 - t),
+                                width: 2.5,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
