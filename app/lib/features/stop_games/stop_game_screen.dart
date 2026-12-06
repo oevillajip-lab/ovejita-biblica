@@ -189,6 +189,8 @@ class _StopGameScreenState extends State<StopGameScreen> {
   }
 
   void _testDone(int stars) {
+    // Un juego que avisa dos veces no suma dos pruebas ni se sale del plan.
+    if (_testStars.length >= _plan.length) return;
     // Cada prueba queda anotada con su tipo: la nota de la parada la saca el
     // servidor con ese detalle (ver «aventura.aprobar» en app_config).
     _pruebas.add({'j': _plan[_testStars.length].name, 'e': stars});
