@@ -37,7 +37,7 @@ void main() {
   });
 }
 
-/// Los accesorios viven por lugar y zona: contenido/accesorios/<lugar>/…
+/// Los accesorios viven por lugar y zona: `contenido/accesorios/<lugar>/…`
 bool _enAccesorios(String rel) {
   if (!rel.startsWith('accesorios/')) return false;
   final nombre = rel.split('/').last;
