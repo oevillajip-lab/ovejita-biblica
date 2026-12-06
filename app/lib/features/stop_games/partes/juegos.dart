@@ -271,7 +271,19 @@ extension _ParadaJuegos on _StopGameScreenState {
             onFinish: _testDone,
           );
         }
-        final img = widget.zone.image!;
+        // Un mundo por capas no tiene una ilustración para recortar: su
+        // fondo es liso y daría un rompecabezas de puro pasto. Se juega a
+        // la memoria con los dibujos de la parada.
+        final img = widget.zone.image;
+        if (img == null) {
+          return MemoriaGame(
+            key: key,
+            pairs: easy ? (_isFinal ? 4 : 3) : (kids ? 6 : 8),
+            seconds: easy ? 75 : (kids ? 90 : 75),
+            pictures: _stopPictures,
+            onFinish: _testDone,
+          );
+        }
         return RompecabezasGame(
           key: key,
           image: img,

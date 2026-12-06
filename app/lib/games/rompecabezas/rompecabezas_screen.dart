@@ -85,7 +85,14 @@ class _RandomPuzzleState extends State<_RandomPuzzle> {
       return;
     }
     widget.map.then((map) {
-      final zones = map.zones.where((z) => z.ready).toList();
+      // Solo las zonas ilustradas: de un mundo por capas se recortaría el
+      // fondo liso y el rompecabezas sería de puro pasto.
+      final zones = map.zones.where((z) => z.ready && z.image != null).toList();
+      if (zones.isEmpty) {
+        final all = escenas.entries.toList();
+        if (mounted) setState(() => _scene = all[rnd.nextInt(all.length)]);
+        return;
+      }
       final zone = zones[rnd.nextInt(zones.length)];
       final stop = zone.stops[rnd.nextInt(zone.stops.length)];
       if (mounted) setState(() => _pick = (zone, stop));

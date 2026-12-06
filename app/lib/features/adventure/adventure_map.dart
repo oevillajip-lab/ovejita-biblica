@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 
 import '../../core/resources/recursos.dart';
+import 'camino_zona.dart';
 
 /// Una parada del mapa: una historia de la Biblia.
 class MapStop {
@@ -30,15 +31,31 @@ class MapStop {
   final int chapter;
 
   /// Posición sobre la imagen de la zona, de 0 a 1.
+  ///
+  /// En las zonas por capas no viene en los datos: la pone [enCamino] a
+  /// partir del camino de la zona.
   final double x;
   final double y;
 
+  /// La misma parada, movida a [x] e [y].
+  MapStop enCamino(double x, double y) => MapStop(
+    title: title,
+    bookId: bookId,
+    chapter: chapter,
+    x: x,
+    y: y,
+    summary: summary,
+    kidsGame: kidsGame,
+  );
+
+  /// Una parada sin `x` ni `y` queda en el centro hasta que el camino de la
+  /// zona la acomode.
   factory MapStop.fromJson(Map<String, dynamic> j) => MapStop(
     title: j['titulo'] as String,
     bookId: j['libro'] as String,
     chapter: (j['capitulo'] as num).toInt(),
-    x: (j['x'] as num).toDouble(),
-    y: (j['y'] as num).toDouble(),
+    x: j['x'] is num ? (j['x'] as num).toDouble() : 0.5,
+    y: j['y'] is num ? (j['y'] as num).toDouble() : 0.5,
     summary: j['resumen'] as String? ?? '',
     kidsGame: Map<String, dynamic>.from((j['ninos'] as Map?) ?? const {}),
   );
@@ -75,6 +92,9 @@ class MapZone {
     this.pin,
     this.questions = const [],
     this.pairs = const [],
+    this.fondo,
+    this.camino,
+    this.iconos = const [],
   });
 
   /// Preguntas de la zona (jóvenes y adultos).
@@ -96,19 +116,65 @@ class MapZone {
   /// Lugar de la zona en el mapa general.
   final MapPin? pin;
 
-  bool get ready => image != null && stops.isNotEmpty;
+  /// Fondo liso de la zona, para los mundos armados por capas.
+  final String? fondo;
 
-  factory MapZone.fromJson(Map<String, dynamic> j) => MapZone(
+  /// El camino por donde van las paradas (null: las paradas traen su lugar).
+  final CaminoZona? camino;
+
+  /// Los dibujos que se ponen encima del fondo.
+  final List<MapIcono> iconos;
+
+  /// Armada por capas: fondo + camino + dibujos, en vez de una sola imagen.
+  bool get porCapas => fondo != null;
+
+  /// Los dibujos en el orden en que se pintan: primero el `orden` que diga
+  /// el servidor y, a igual orden, los de más arriba del mapa van detrás.
+  List<MapIcono> get iconosEnOrden => iconos.toList()
+    ..sort(
+      (a, b) =>
+          a.orden != b.orden ? a.orden.compareTo(b.orden) : a.y.compareTo(b.y),
+    );
+
+  /// La imagen de abajo de todo, sea la pintada o el fondo liso.
+  String? get imagenFondo => image ?? fondo;
+
+  bool get ready => imagenFondo != null && stops.isNotEmpty;
+
+  factory MapZone.fromJson(Map<String, dynamic> j) {
+    final camino = CaminoZona.leer(j['camino']);
+    var paradas = [
+      for (final s in j['paradas'] as List)
+        MapStop.fromJson(Map<String, dynamic>.from(s as Map)),
+    ];
+    // Con camino, las paradas se reparten solas: la primera al principio, la
+    // última al final. Así agregar una parada desde el servidor no obliga a
+    // tocar la imagen ni a calcular coordenadas a mano.
+    if (camino != null) {
+      final lugares = camino.repartir(paradas.length);
+      paradas = [
+        for (var i = 0; i < paradas.length; i++)
+          paradas[i].enCamino(lugares[i].$1, lugares[i].$2),
+      ];
+    }
+    return MapZone._desde(j, paradas, camino);
+  }
+
+  factory MapZone._desde(
+    Map<String, dynamic> j,
+    List<MapStop> paradas,
+    CaminoZona? camino,
+  ) => MapZone(
     id: j['id'] as String,
     name: j['nombre'] as String,
     reference: j['referencia'] as String,
     image: j['imagen'] as String?,
     width: (j['ancho'] as num).toDouble(),
     height: (j['alto'] as num).toDouble(),
-    stops: [
-      for (final s in j['paradas'] as List)
-        MapStop.fromJson(Map<String, dynamic>.from(s as Map)),
-    ],
+    stops: paradas,
+    fondo: j['fondo'] as String?,
+    camino: camino,
+    iconos: MapIcono.lista(j['iconos']),
     questions: [
       for (final q in (j['preguntas'] as List?) ?? const [])
         ZoneQuestion.fromJson(Map<String, dynamic>.from(q as Map)),

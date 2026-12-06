@@ -16,6 +16,7 @@ import '../stop_games/stop_game_screen.dart';
 import '../../core/servidor/eventos.dart';
 import '../../core/ui/globo_aviso.dart';
 import 'adventure_map.dart';
+import 'camino_zona.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/app_state.dart';
 import '../../core/interfaz/boton_servidor.dart';
@@ -513,9 +514,38 @@ class _ZoneView extends StatelessWidget {
                       0, 0, 0, 1, 0,
                     ])
                   : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
-              child: GameImage(zone.image!, fit: BoxFit.fill),
+              child: GameImage(zone.imagenFondo!, fit: BoxFit.fill),
             ),
           ),
+          // Mundo por capas: encima del fondo liso va el camino y después
+          // los dibujos. Todo viene del servidor, nada está en el código.
+          if (zone.camino != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: CaminoPintado(
+                    camino: zone.camino!,
+                    color: locked
+                        ? const Color(0x55FFFFFF)
+                        : const Color(0xCCFFF3D6),
+                  ),
+                ),
+              ),
+            ),
+          for (final ic in zone.iconosEnOrden)
+            // La `y` es donde el dibujo apoya en el piso, así que se ancla
+            // por abajo: el alto lo pone la imagen y no hace falta saberlo.
+            Positioned(
+              left: (ic.x - ic.ancho / 2) * width,
+              bottom: (1 - ic.y) * height,
+              width: ic.ancho * width,
+              child: IgnorePointer(
+                child: Transform.flip(
+                  flipX: ic.voltear,
+                  child: GameImage(ic.imagen, fit: BoxFit.contain),
+                ),
+              ),
+            ),
           for (var i = 0; i < zone.stops.length; i++)
             _StopMarker(
               stop: zone.stops[i],
