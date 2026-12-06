@@ -42,7 +42,14 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VBL = os.path.join(ROOT, 'app', 'assets', 'biblia', 'vbl')
-OUT = os.path.join(ROOT, 'supabase', 'migrations', '20261129090000_banco_de_preguntas.sql')
+# El banco se reemplaza entero cada vez, pero Supabase solo aplica las
+# migraciones nuevas: si se reescribiera la de siempre, el cambio no llegaría
+# nunca a la base que ya la tiene aplicada. Por eso el banco va a su propio
+# archivo con fecha, y el viejo queda como estaba. Al cambiar BANCO hay que
+# borrar el archivo del banco anterior: cada uno empieza con un
+# «delete from trivia_questions», así que de todos modos gana el último.
+BANCO = '20261206190000_banco_de_preguntas.sql'
+OUT = os.path.join(ROOT, 'supabase', 'migrations', BANCO)
 
 GROUPS = {'k': 'kids_7_11', 't': 'teens_12_17', 'a': 'adults'}
 CATS = {'a': 'antiguo', 'n': 'nuevo', 'p': 'personajes', 'm': 'milagros', 'l': 'libros'}
