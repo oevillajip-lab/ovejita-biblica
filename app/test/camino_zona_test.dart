@@ -151,21 +151,29 @@ void main() {
   });
 
   group('dibujos del mapa', () {
-    test('se descarta el dibujo sin imagen y se queda el bueno', () {
+    test('se descarta el dibujo incompleto y se queda el bueno', () {
       final lista = MapIcono.lista([
         {'x': 0.5, 'y': 0.5},
-        {'imagen': 'mapa/iconos/arbol.webp', 'x': 0.2, 'y': 0.4},
+        {
+          'imagen': 'mapa/iconos/arbol.webp',
+          'x': 0.2,
+          'y': 0.4,
+          'ancho': 0.1,
+          'alto': 0.08,
+        },
         'basura',
       ]);
       expect(lista.length, 1);
       expect(lista.single.imagen, 'mapa/iconos/arbol.webp');
     });
 
-    test('un ancho disparatado del servidor no tapa la pantalla', () {
+    test('el dibujo se apoya en el piso salvo que se diga otra cosa', () {
       final ic = MapIcono.lista([
-        {'imagen': 'a.webp', 'ancho': 99},
+        {'imagen': 'a.webp', 'x': 0.5, 'y': 0.5, 'ancho': 0.1, 'alto': 0.1},
       ]).single;
-      expect(ic.ancho, lessThanOrEqualTo(0.6));
+      expect(ic.ancla, 0.75);
+      expect(ic.orden, 0);
+      expect(ic.voltear, isFalse);
     });
 
     test('se pintan por orden y, a igual orden, los de arriba atrás', () {
@@ -175,9 +183,9 @@ void main() {
            "ancho": 1000, "alto": 1800,
            "camino": [[0.1, 0.9], [0.9, 0.1]],
            "iconos": [
-             {"imagen": "abajo.webp", "x": 0.5, "y": 0.9},
-             {"imagen": "arriba.webp", "x": 0.5, "y": 0.2},
-             {"imagen": "encima.webp", "x": 0.5, "y": 0.5, "orden": 5}
+             {"imagen": "abajo.webp", "x": 0.5, "y": 0.9, "ancho": 0.1, "alto": 0.1},
+             {"imagen": "arriba.webp", "x": 0.5, "y": 0.2, "ancho": 0.1, "alto": 0.1},
+             {"imagen": "encima.webp", "x": 0.5, "y": 0.5, "ancho": 0.1, "alto": 0.1, "orden": 5}
            ],
            "paradas": [{"titulo": "1", "libro": "GEN", "capitulo": 1}]}
         ''') as Map<String, dynamic>,

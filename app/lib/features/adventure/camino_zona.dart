@@ -17,61 +17,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Un dibujo suelto sobre el mapa: un árbol, un pozo, una oveja.
-///
-/// Igual que un accesorio de la ovejita: una imagen, dónde va, qué tamaño
-/// tiene y en qué orden se pinta.
-class MapIcono {
-  const MapIcono({
-    required this.imagen,
-    required this.x,
-    required this.y,
-    required this.ancho,
-    this.orden = 0,
-    this.voltear = false,
-  });
-
-  /// Clave de la imagen en los recursos.
-  final String imagen;
-
-  /// Centro del dibujo sobre la zona, de 0 a 1.
-  final double x;
-  final double y;
-
-  /// Ancho del dibujo como parte del ancho de la zona, de 0 a 1.
-  final double ancho;
-
-  /// Más alto se pinta después (más adelante). Los de abajo del mapa van
-  /// delante de los de arriba, así que el orden normal es por `y`.
-  final int orden;
-
-  /// Espejado, para que el mismo árbol no se vea repetido.
-  final bool voltear;
-
-  factory MapIcono.fromJson(Map<String, dynamic> j) => MapIcono(
-    imagen: j['imagen'] as String,
-    x: _entre(j['x'], 0, 1, 0.5),
-    y: _entre(j['y'], 0, 1, 0.5),
-    // Un dibujo que tapa media pantalla casi seguro es un error de datos.
-    ancho: _entre(j['ancho'], 0.01, 0.6, 0.12),
-    orden: j['orden'] is num ? (j['orden'] as num).toInt() : 0,
-    voltear: j['voltear'] == true,
-  );
-
-  /// Lee la lista de dibujos de una zona. Lo que no se entiende se descarta:
-  /// un icono mal escrito en el servidor no puede romper el mapa.
-  static List<MapIcono> lista(Object? v) => [
-    for (final i in (v is List ? v : const []))
-      if (i is Map && i['imagen'] is String)
-        MapIcono.fromJson(Map<String, dynamic>.from(i)),
-  ];
-}
-
-/// Mantiene un número adentro de lo razonable aunque el servidor mande
-/// cualquier cosa.
-double _entre(Object? v, double min, double max, double si) =>
-    v is num ? v.toDouble().clamp(min, max) : si;
-
 /// El camino de una zona: los puntos por donde pasa, de 0 a 1.
 ///
 /// Se guarda como `[[x, y], ...]`, igual que la línea del mapa general.

@@ -533,12 +533,13 @@ class _ZoneView extends StatelessWidget {
               ),
             ),
           for (final ic in zone.iconosEnOrden)
-            // La `y` es donde el dibujo apoya en el piso, así que se ancla
-            // por abajo: el alto lo pone la imagen y no hace falta saberlo.
+            // `ancla` dice qué parte del dibujo cae sobre el punto: 1 lo
+            // apoya en el piso, 0.5 lo centra.
             Positioned(
               left: (ic.x - ic.ancho / 2) * width,
-              bottom: (1 - ic.y) * height,
+              top: ic.y * height - ic.alto * height * ic.ancla,
               width: ic.ancho * width,
+              height: ic.alto * height,
               child: IgnorePointer(
                 child: Transform.flip(
                   flipX: ic.voltear,

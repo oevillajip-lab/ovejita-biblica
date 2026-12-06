@@ -341,6 +341,8 @@ class MapIcono {
     required this.ancho,
     required this.alto,
     this.ancla = 0.75,
+    this.orden = 0,
+    this.voltear = false,
   });
 
   final String imagen;
@@ -356,6 +358,21 @@ class MapIcono {
   /// Qué parte del dibujo (0 arriba, 1 abajo) cae sobre el punto.
   final double ancla;
 
+  /// Más alto se pinta después. A igual orden mandan los de más abajo del
+  /// mapa, que son los que están más cerca.
+  final int orden;
+
+  /// Espejado, para que el mismo árbol no se vea repetido.
+  final bool voltear;
+
+  /// Lee la lista de dibujos de una zona. Lo que no se entiende se
+  /// descarta: un dibujo mal escrito en el servidor no rompe el mapa.
+  static List<MapIcono> lista(Object? v) => [
+    for (final i in (v is List ? v : const []))
+      if (i is Map)
+        if (MapIcono.fromJson(Map<String, dynamic>.from(i)) case final ic?) ic,
+  ];
+
   static MapIcono? fromJson(Map<String, dynamic> j) {
     final img = j['imagen'];
     final x = j['x'], y = j['y'], an = j['ancho'], al = j['alto'];
@@ -369,6 +386,8 @@ class MapIcono {
       ancho: an.toDouble(),
       alto: al.toDouble(),
       ancla: (j['ancla'] as num?)?.toDouble() ?? 0.75,
+      orden: (j['orden'] as num?)?.toInt() ?? 0,
+      voltear: j['voltear'] == true,
     );
   }
 }
