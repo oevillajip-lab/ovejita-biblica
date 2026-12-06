@@ -23,6 +23,7 @@ import '../../core/content/historias.dart';
 import '../../core/content/story_catalog.dart';
 import '../../games/mas_juegos.dart';
 import '../story/story_player.dart';
+import 'nota_parada.dart';
 import '../../games/bloques/bloques_game.dart';
 import '../../games/escena/escena_game.dart';
 import '../../games/honda/honda_game.dart';
@@ -110,6 +111,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
   int? _playId;
   List<_Kind> _plan = const [];
   final List<int> _testStars = [];
+  final List<Map<String, Object>> _pruebas = [];
   int _stars = 0;
   Map<String, dynamic>? _reward;
   bool _saving = false;
@@ -187,6 +189,9 @@ class _StopGameScreenState extends State<StopGameScreen> {
   }
 
   void _testDone(int stars) {
+    // Cada prueba queda anotada con su tipo: la nota de la parada la saca el
+    // servidor con ese detalle (ver «aventura.aprobar» en app_config).
+    _pruebas.add({'j': _plan[_testStars.length].name, 'e': stars});
     _testStars.add(stars);
     if (_testStars.length < _plan.length) {
       setState(() => _phase = _Phase.between);
@@ -196,8 +201,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
   }
 
   Future<void> _finished() async {
-    final total = _testStars.fold<int>(0, (a, b) => a + b);
-    final stars = (total / _testStars.length).round().clamp(0, 3);
+    final stars = notaDeLaParada(_pruebas);
     setState(() {
       _phase = _Phase.result;
       _stars = stars;
@@ -209,11 +213,18 @@ class _StopGameScreenState extends State<StopGameScreen> {
     final before = app.level.level;
     final m = widget.secreta;
     final data = m == null
-        ? await app.completeStop(_playId!, widget.globalIndex, stars)
+        ? await app.completeStop(
+            _playId!,
+            widget.globalIndex,
+            stars,
+            pruebas: _pruebas,
+          )
         : await _completarSecreta(app, m, stars);
     if (!mounted) return;
     setState(() {
       _reward = data;
+      // Si el servidor sacó otra nota, la suya es la que vale.
+      _stars = ((data?['stars'] as num?)?.toInt() ?? stars).clamp(0, 3);
       _saving = false;
     });
     if (((data?['lamps_awarded'] as num?) ?? 0) > 0) {

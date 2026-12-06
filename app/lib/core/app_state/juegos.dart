@@ -125,12 +125,17 @@ extension AppStateJuegos on AppState {
 
   /// Avisa al servidor que se terminó una parada. Devuelve la respuesta (con
   /// premios y totales) o null si no se pudo.
+  /// `pruebas` es el detalle de cada prueba (`{'j': tipo, 'e': estrellas}`):
+  /// con eso el servidor saca la nota de la parada y decide si se avanza.
   Future<Map<String, dynamic>?> completeStop(
     int playId,
     int index,
-    int stars,
-  ) async {
-    if (playId < 0) return _completeStopOffline(playId, index, stars);
+    int stars, {
+    List<Map<String, Object>> pruebas = const [],
+  }) async {
+    if (playId < 0) {
+      return _completeStopOffline(playId, index, stars, pruebas);
+    }
     try {
       final data = Map<String, dynamic>.from(
         await _client.rpc(
@@ -139,6 +144,7 @@ extension AppStateJuegos on AppState {
             'play_id': playId,
             'stop_index': index,
             'earned_stars': stars,
+            'pruebas': pruebas,
           },
         ) as Map,
       );
@@ -151,7 +157,7 @@ extension AppStateJuegos on AppState {
       return data;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.completeStop');
-      return _completeStopOffline(playId, index, stars);
+      return _completeStopOffline(playId, index, stars, pruebas);
     }
   }
 
@@ -161,6 +167,7 @@ extension AppStateJuegos on AppState {
     int playId,
     int index,
     int stars,
+    List<Map<String, Object>> pruebas,
   ) async {
     final firstTime = index == _stopsDone && stars >= 1;
     if (firstTime) _stopsDone++;
@@ -170,6 +177,7 @@ extension AppStateJuegos on AppState {
     final data = await _pendingResult(playId, 'parada', {
       'stop_index': index,
       'stars': stars,
+      'pruebas': pruebas,
     });
     _avisar();
     return {...data, 'first_time': firstTime};
