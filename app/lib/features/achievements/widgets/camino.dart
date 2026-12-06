@@ -64,7 +64,7 @@ class _MitadDelCamino extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final llegó = total > 0 && hechos >= total;
+    final completo = total > 0 && hechos >= total;
     final texto = datos.pantalla.mitadTexto.isNotEmpty
         ? datos.pantalla.mitadTexto
         : Interfaz.t(
@@ -85,7 +85,7 @@ class _MitadDelCamino extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
-              color: llegó
+              color: completo
                   ? (datos.playful ? PlayfulColors.orange : AppColors.gold)
                   : Colors.white.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(14),
@@ -102,7 +102,7 @@ class _MitadDelCamino extends StatelessWidget {
                 Icon(
                   Icons.flag_rounded,
                   size: 18,
-                  color: llegó ? Colors.white : AppColors.gold,
+                  color: completo ? Colors.white : AppColors.gold,
                 ),
                 const SizedBox(width: 6),
                 TextoUnaLinea(
@@ -110,7 +110,7 @@ class _MitadDelCamino extends StatelessWidget {
                   estilo: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: llegó ? Colors.white : AppColors.textSecondary,
+                    color: completo ? Colors.white : AppColors.textSecondary,
                   ),
                 ),
               ],
