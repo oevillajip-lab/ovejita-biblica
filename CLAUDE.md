@@ -52,3 +52,13 @@
 - No subir hasta haber corrido todo lo que se puede correr local
   (`dart format`, pruebas SQL). Cada vuelta de CI son 2 minutos y medio.
 - Dart no acepta tildes ni eñes en los nombres: `final llegó` no compila.
+
+## Ritmo de trabajo (el usuario paga cada minuto)
+- Un cambio, se sube, y **se corta ahí**: «subí esto, estamos acá». No seguir
+  de largo con lo siguiente sin que el usuario lo pida.
+- Nunca dejarlo esperando sin noticias. Si algo va a tardar, decirlo y parar.
+- Si algo falla: un intento, y si vuelve a fallar se le avisa. Nunca insistir
+  solo.
+- No quedarse mirando un workflow. Se avisa que está corriendo y se corta.
+- Decidir el enfoque **antes** de programar. No construir tres versiones
+  mientras se conversa cuál conviene.
