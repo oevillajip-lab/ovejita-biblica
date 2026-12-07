@@ -239,6 +239,129 @@
       ]
     },
     {
+      "id": "caida",
+      "nombre": "Fuera del jardín",
+      "referencia": "Génesis 3-5",
+      "imagen": "mapa/zonas/02b-caida.webp",
+      "ancho": 1438,
+      "alto": 2576,
+      "paradas": [
+        {
+          "titulo": "La serpiente engaña",
+          "libro": "GEN",
+          "capitulo": 3,
+          "x": 0.44,
+          "y": 0.95
+        },
+        {
+          "titulo": "Adán y Eva desobedecen",
+          "libro": "GEN",
+          "capitulo": 3,
+          "x": 0.73,
+          "y": 0.82
+        },
+        {
+          "titulo": "Fuera del jardín",
+          "libro": "GEN",
+          "capitulo": 3,
+          "x": 0.5,
+          "y": 0.645
+        },
+        {
+          "titulo": "La ofrenda de Caín y Abel",
+          "libro": "GEN",
+          "capitulo": 4,
+          "x": 0.8,
+          "y": 0.52
+        },
+        {
+          "titulo": "Caín se va lejos",
+          "libro": "GEN",
+          "capitulo": 4,
+          "x": 0.345,
+          "y": 0.345
+        },
+        {
+          "titulo": "Enoc caminó con Dios",
+          "libro": "GEN",
+          "capitulo": 5,
+          "x": 0.44,
+          "y": 0.12
+        }
+      ],
+      "general": {
+        "mapa": "general",
+        "x": 0.6748,
+        "y": 0.251,
+        "etiqueta": "Nod",
+        "lado": "right"
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Quién engañó a Eva en el jardín?",
+          "opciones": [
+            "La serpiente",
+            "Un león",
+            "Un ángel",
+            "Caín"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 3:1-5"
+        },
+        {
+          "pregunta": "¿Qué pasó después de que desobedecieron?",
+          "opciones": [
+            "Salieron del jardín",
+            "Se quedaron igual",
+            "Volaron",
+            "Durmieron"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 3:23-24"
+        },
+        {
+          "pregunta": "¿Qué trabajo tenía Abel?",
+          "opciones": [
+            "Pastor de ovejas",
+            "Pescador",
+            "Carpintero",
+            "Rey"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 4:2"
+        },
+        {
+          "pregunta": "¿Qué hizo Enoc toda su vida?",
+          "opciones": [
+            "Caminó con Dios",
+            "Construyó un barco",
+            "Peleó",
+            "Viajó al mar"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 5:24"
+        }
+      ],
+      "parejas": [
+        {
+          "a": "Serpiente",
+          "b": "Engaño"
+        },
+        {
+          "a": "Abel",
+          "b": "Ovejas"
+        },
+        {
+          "a": "Caín",
+          "b": "La tierra"
+        },
+        {
+          "a": "Enoc",
+          "b": "Caminó con Dios"
+        }
+      ]
+    },
+    {
       "id": "diluvio",
       "nombre": "El arca y el diluvio",
       "referencia": "Génesis 6-9",
