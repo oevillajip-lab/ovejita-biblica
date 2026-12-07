@@ -181,11 +181,16 @@ class _StopGameScreenState extends State<StopGameScreen> {
     // terminar la parada (se ve en el resultado).
     unawaited(app.sortearLampara(play.playId!));
     // Lo que ya había hecho en esta parada antes de salir.
-    final hechas = await app.paradaRetomar(widget.globalIndex);
+    final plan = _makePlan(app.ageGroup);
+    var hechas = await app.paradaRetomar(widget.globalIndex);
     if (!mounted) return;
+    // Si la secuencia se acortó desde el servidor, lo guardado puede ser más
+    // largo que el plan de ahora. Se recorta en vez de dar la parada por
+    // terminada: si no, el que la dejó a medias no la puede volver a jugar.
+    if (hechas.length > plan.length) hechas = hechas.take(plan.length).toList();
     setState(() {
       _playId = play.playId;
-      _plan = _makePlan(app.ageGroup);
+      _plan = plan;
       _testStars
         ..clear()
         ..addAll(hechas.map((h) => (h['e'] as num?)?.toInt() ?? 0));
@@ -196,8 +201,6 @@ class _StopGameScreenState extends State<StopGameScreen> {
       _round++;
       _phase = _Phase.playing;
     });
-    // Si ya estaba terminada y se cortó justo al cerrarla, se cierra ahora.
-    if (_testStars.length >= _plan.length) unawaited(_finished());
   }
 
   void _testDone(int stars) {
