@@ -37,14 +37,83 @@ select pg_temp.debe(
   'los contadores de siempre no se perdieron');
 
 -- Un mundo nuevo trae su contador solo, sin tocar el servidor.
+-- Un mundo son sus dos datos: su nombre y cuántas paradas tiene.
 update public.app_config
-   set value = jsonb_insert(value, '{zone_ids,-1}', '"mundo_de_prueba"', true)
+   set value = jsonb_insert(
+                 jsonb_insert(value, '{zone_ids,-1}', '"mundo_de_prueba"', true),
+                 '{zone_stops,-1}', '4', true)
  where key = 'map';
 select pg_temp.debe(
   public._logros_valores(:'caro', 'adultos') ? 'zona_mundo_de_prueba',
   'agregar un mundo en app_config alcanza para que tenga su contador');
+select pg_temp.debe(
+  public._logros_valores(:'caro', 'adultos') ? 'paradas_mundo_de_prueba',
+  'y tambien su contador de paradas');
 update public.app_config
-   set value = jsonb_set(value, '{zone_ids}',
-         (select jsonb_agg(x) from jsonb_array_elements(value -> 'zone_ids') x
-           where x <> '"mundo_de_prueba"'))
+   set value = jsonb_set(
+         jsonb_set(value, '{zone_ids}',
+           (select jsonb_agg(x order by n)
+              from jsonb_array_elements(value -> 'zone_ids') with ordinality t(x, n)
+             where x <> '"mundo_de_prueba"')),
+         '{zone_stops}',
+         (select jsonb_agg(x order by n)
+            from jsonb_array_elements(value -> 'zone_stops') with ordinality t(x, n)
+           where n <= jsonb_array_length(value -> 'zone_stops') - 1))
  where key = 'map';
+
+-- ---------------------------------------------------------------------------
+-- Cuántas paradas lleva de cada mundo, para los logros del camino.
+insert into public.map_progress (user_id, slot, stops_done, zones_unlocked)
+  values (:'caro', 'adultos', 0, 1)
+on conflict (user_id, slot) do update set stops_done = 0;
+select pg_temp.debe(
+  (public._logros_valores(:'caro', 'adultos') ->> 'paradas_eden')::integer = 0,
+  'sin jugar no hay paradas hechas');
+
+-- Los dos primeros mundos, sean los que sean: la prueba no depende de sus
+-- nombres, que cambian cada vez que se agrega un mundo al mapa.
+create temp table dos as
+  select t.value as id, t.ordinality as nro
+    from public.app_config c,
+         jsonb_array_elements_text(c.value -> 'zone_ids')
+           with ordinality as t(value, ordinality)
+   where c.key = 'map' and t.ordinality <= 2;
+
+-- Tres paradas: todas caen en el primer mundo.
+update public.map_progress set stops_done = 3
+ where user_id = :'caro' and slot = 'adultos';
+select pg_temp.debe(
+  (public._logros_valores(:'caro', 'adultos')
+     ->> ('paradas_' || (select id from dos where nro = 1)))::integer = 3,
+  'tres paradas son tres del primer mundo');
+select pg_temp.debe(
+  (public._logros_valores(:'caro', 'adultos')
+     ->> ('paradas_' || (select id from dos where nro = 2)))::integer = 0,
+  'y cero de los que vienen despues');
+
+-- Pasado el primer mundo, el suyo queda lleno y el siguiente empieza.
+update public.map_progress set stops_done =
+  (select (t.value)::integer + 2 from public.app_config c,
+          jsonb_array_elements_text(c.value -> 'zone_stops')
+            with ordinality as t(value, ordinality)
+    where c.key = 'map' and t.ordinality = 1)
+ where user_id = :'caro' and slot = 'adultos';
+select pg_temp.debe(
+  (public._logros_valores(:'caro', 'adultos')
+     ->> ('paradas_' || (select id from dos where nro = 1)))::integer
+  = (select (t.value)::integer from public.app_config c,
+            jsonb_array_elements_text(c.value -> 'zone_stops')
+              with ordinality as t(value, ordinality)
+      where c.key = 'map' and t.ordinality = 1),
+  'un mundo terminado no pasa de sus paradas');
+select pg_temp.debe(
+  (public._logros_valores(:'caro', 'adultos')
+     ->> ('paradas_' || (select id from dos where nro = 2)))::integer = 2,
+  'y el que sigue cuenta las que sobran');
+
+-- Hay un contador de paradas por cada mundo.
+select pg_temp.debe(
+  (select count(*) from jsonb_object_keys(public._logros_valores(:'caro', 'adultos')) k
+    where k like 'paradas\_%')
+  = (select jsonb_array_length(value -> 'zone_ids') from public.app_config where key = 'map'),
+  'hay un contador de paradas por cada mundo');
