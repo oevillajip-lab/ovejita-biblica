@@ -24,6 +24,7 @@ import '../../core/content/story_catalog.dart';
 import '../../games/mas_juegos.dart';
 import '../story/story_player.dart';
 import 'nota_parada.dart';
+import '../../core/ui/diseno.dart';
 import 'secuencia_parada.dart';
 import '../../games/bloques/bloques_game.dart';
 import '../../games/escena/escena_game.dart';
