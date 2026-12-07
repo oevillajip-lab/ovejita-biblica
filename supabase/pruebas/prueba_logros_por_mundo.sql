@@ -79,9 +79,11 @@ create temp table dos as
            with ordinality as t(value, ordinality)
    where c.key = 'map' and t.ordinality <= 2;
 
--- Tres paradas: todas caen en el primer mundo.
-update public.map_progress set stops_done = 3
- where user_id = :'caro' and slot = 'adultos';
+-- Tres paradas: todas caen en el primer mundo. El avance se guarda por
+-- nombre, así que se anotan las paradas, no un contador.
+insert into public.map_paradas_hechas (user_id, slot, zona, parada, estrellas)
+select :'caro', 'adultos', (select id from dos where nro = 1), n.i, 3
+  from generate_series(0, 2) as n(i);
 select pg_temp.debe(
   (public._logros_valores(:'caro', 'adultos')
      ->> ('paradas_' || (select id from dos where nro = 1)))::integer = 3,
@@ -91,13 +93,19 @@ select pg_temp.debe(
      ->> ('paradas_' || (select id from dos where nro = 2)))::integer = 0,
   'y cero de los que vienen despues');
 
--- Pasado el primer mundo, el suyo queda lleno y el siguiente empieza.
-update public.map_progress set stops_done =
-  (select (t.value)::integer + 2 from public.app_config c,
-          jsonb_array_elements_text(c.value -> 'zone_stops')
-            with ordinality as t(value, ordinality)
-    where c.key = 'map' and t.ordinality = 1)
- where user_id = :'caro' and slot = 'adultos';
+-- Pasado el primer mundo, el suyo queda lleno y el siguiente empieza:
+-- se completa el primero y se anotan dos del segundo.
+insert into public.map_paradas_hechas (user_id, slot, zona, parada, estrellas)
+select :'caro', 'adultos', (select id from dos where nro = 1), n.i, 3
+  from generate_series(0, (select (t.value)::integer - 1 from public.app_config c,
+         jsonb_array_elements_text(c.value -> 'zone_stops')
+           with ordinality as t(value, ordinality)
+        where c.key = 'map' and t.ordinality = 1)) as n(i)
+on conflict do nothing;
+insert into public.map_paradas_hechas (user_id, slot, zona, parada, estrellas)
+select :'caro', 'adultos', (select id from dos where nro = 2), n.i, 3
+  from generate_series(0, 1) as n(i)
+on conflict do nothing;
 select pg_temp.debe(
   (public._logros_valores(:'caro', 'adultos')
      ->> ('paradas_' || (select id from dos where nro = 1)))::integer
