@@ -119,6 +119,8 @@ cada dos o tres días. Los estantes siguen con su escala (35 a 1.050).
 |---|---|---|
 | Común | 10 | gafas |
 | Medio | 12 | gorros, gorras, sombreros |
+| Bufandas | 10 | bufandas |
+| Túnicas | 15 | túnicas |
 | Especial | 20 | corona con joyas, galera, turbante morado |
 
 Lo que se gana en logros, retos y zonas no se vende nunca (`especiales/`,

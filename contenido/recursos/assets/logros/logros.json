@@ -255,7 +255,10 @@
    "nombre": "Medalla de El jardín del Edén",
    "cuenta": "paradas_eden",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-blanca-celeste"
+   },
    "texto": "Termina todas las paradas de El jardín del Edén.",
    "premio_nombre": "Medalla de El jardín del Edén",
    "premio_imagen": "assets/logros/medallas/eden.png",
@@ -322,7 +325,10 @@
    "nombre": "Medalla de Fuera del jardín",
    "cuenta": "paradas_caida",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-azul-noche"
+   },
    "texto": "Termina todas las paradas de Fuera del jardín.",
    "premio_nombre": "Medalla de Fuera del jardín",
    "premio_imagen": "assets/logros/medallas/caida.png",
@@ -389,7 +395,10 @@
    "nombre": "Medalla de El arca y el diluvio",
    "cuenta": "paradas_diluvio",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-viajero"
+   },
    "texto": "Termina todas las paradas de El arca y el diluvio.",
    "premio_nombre": "Medalla de El arca y el diluvio",
    "premio_imagen": "assets/logros/medallas/diluvio.png",
@@ -456,7 +465,10 @@
    "nombre": "Medalla de La torre de Babel",
    "cuenta": "paradas_babel",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-blanca-cantimplora"
+   },
    "texto": "Termina todas las paradas de La torre de Babel.",
    "premio_nombre": "Medalla de La torre de Babel",
    "premio_imagen": "assets/logros/medallas/babel.png",
@@ -523,7 +535,10 @@
    "nombre": "Medalla de El viaje de Abraham",
    "cuenta": "paradas_abraham",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-verde-bolsa"
+   },
    "texto": "Termina todas las paradas de El viaje de Abraham.",
    "premio_nombre": "Medalla de El viaje de Abraham",
    "premio_imagen": "assets/logros/medallas/abraham.png",
@@ -590,7 +605,10 @@
    "nombre": "Medalla de Egipto",
    "cuenta": "paradas_egipto",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-terracota"
+   },
    "texto": "Termina todas las paradas de Egipto.",
    "premio_nombre": "Medalla de Egipto",
    "premio_imagen": "assets/logros/medallas/egipto.png",
@@ -668,7 +686,10 @@
    "nombre": "Medalla de El mar Rojo y el Sinaí",
    "cuenta": "paradas_sinai",
    "meta": 7,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-lunares"
+   },
    "texto": "Termina todas las paradas de El mar Rojo y el Sinaí.",
    "premio_nombre": "Medalla de El mar Rojo y el Sinaí",
    "premio_imagen": "assets/logros/medallas/sinai.png",
@@ -735,7 +756,10 @@
    "nombre": "Medalla de El desierto",
    "cuenta": "paradas_desierto",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-remendada"
+   },
    "texto": "Termina todas las paradas de El desierto.",
    "premio_nombre": "Medalla de El desierto",
    "premio_imagen": "assets/logros/medallas/desierto.png",
@@ -791,7 +815,10 @@
    "nombre": "Medalla de Jericó",
    "cuenta": "paradas_jerico",
    "meta": 5,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-margaritas"
+   },
    "texto": "Termina todas las paradas de Jericó.",
    "premio_nombre": "Medalla de Jericó",
    "premio_imagen": "assets/logros/medallas/jerico.png",
@@ -858,7 +885,10 @@
    "nombre": "Medalla de Jueces y Rut",
    "cuenta": "paradas_jueces",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-cuadros-pastor"
+   },
    "texto": "Termina todas las paradas de Jueces y Rut.",
    "premio_nombre": "Medalla de Jueces y Rut",
    "premio_imagen": "assets/logros/medallas/jueces.png",
@@ -914,7 +944,10 @@
    "nombre": "Medalla de David y Jerusalén",
    "cuenta": "paradas_david",
    "meta": 5,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-verde-oliva"
+   },
    "texto": "Termina todas las paradas de David y Jerusalén.",
    "premio_nombre": "Medalla de David y Jerusalén",
    "premio_imagen": "assets/logros/medallas/david.png",
@@ -981,7 +1014,10 @@
    "nombre": "Medalla de Elías y Eliseo",
    "cuenta": "paradas_elias",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "gorro-estrellas"
+   },
    "texto": "Termina todas las paradas de Elías y Eliseo.",
    "premio_nombre": "Medalla de Elías y Eliseo",
    "premio_imagen": "assets/logros/medallas/elias.png",
@@ -1048,7 +1084,10 @@
    "nombre": "Medalla de Profetas y exilio",
    "cuenta": "paradas_profetas",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-azul-dorada"
+   },
    "texto": "Termina todas las paradas de Profetas y exilio.",
    "premio_nombre": "Medalla de Profetas y exilio",
    "premio_imagen": "assets/logros/medallas/profetas.png",
@@ -1104,7 +1143,10 @@
    "nombre": "Medalla de Belén",
    "cuenta": "paradas_belen",
    "meta": 5,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-morada"
+   },
    "texto": "Termina todas las paradas de Belén.",
    "premio_nombre": "Medalla de Belén",
    "premio_imagen": "assets/logros/medallas/belen.png",
@@ -1171,7 +1213,10 @@
    "nombre": "Medalla de Galilea",
    "cuenta": "paradas_galilea",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "gorro-lana-pompon"
+   },
    "texto": "Termina todas las paradas de Galilea.",
    "premio_nombre": "Medalla de Galilea",
    "premio_imagen": "assets/logros/medallas/galilea.png",
@@ -1227,7 +1272,10 @@
    "nombre": "Medalla de Jerusalén y la Pascua",
    "cuenta": "paradas_pascua",
    "meta": 5,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "gorro-dorado-rubi"
+   },
    "texto": "Termina todas las paradas de Jerusalén y la Pascua.",
    "premio_nombre": "Medalla de Jerusalén y la Pascua",
    "premio_imagen": "assets/logros/medallas/pascua.png",
@@ -1294,7 +1342,10 @@
    "nombre": "Medalla de La Iglesia primitiva",
    "cuenta": "paradas_iglesia",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-rosa-hojas"
+   },
    "texto": "Termina todas las paradas de La Iglesia primitiva.",
    "premio_nombre": "Medalla de La Iglesia primitiva",
    "premio_imagen": "assets/logros/medallas/iglesia.png",
@@ -1361,7 +1412,10 @@
    "nombre": "Medalla de Los viajes de Pablo",
    "cuenta": "paradas_pablo",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-olivo"
+   },
    "texto": "Termina todas las paradas de Los viajes de Pablo.",
    "premio_nombre": "Medalla de Los viajes de Pablo",
    "premio_imagen": "assets/logros/medallas/pablo.png",
@@ -1428,7 +1482,10 @@
    "nombre": "Medalla de Las cartas y el Apocalipsis",
    "cuenta": "paradas_apocalipsis",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-tejida"
+   },
    "texto": "Termina todas las paradas de Las cartas y el Apocalipsis.",
    "premio_nombre": "Medalla de Las cartas y el Apocalipsis",
    "premio_imagen": "assets/logros/medallas/apocalipsis.png",
@@ -1810,7 +1867,10 @@
    "nombre": "Medalla de Isaac y Jacob",
    "cuenta": "paradas_jacob",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-terracota"
+   },
    "texto": "Termina todas las paradas de Isaac y Jacob.",
    "premio_nombre": "Medalla de Isaac y Jacob",
    "premio_imagen": "assets/logros/medallas/jacob.png",
@@ -1877,7 +1937,10 @@
    "nombre": "Medalla de José en Egipto",
    "cuenta": "paradas_jose",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-real-morada"
+   },
    "texto": "Termina todas las paradas de José en Egipto.",
    "premio_nombre": "Medalla de José en Egipto",
    "premio_imagen": "assets/logros/medallas/jose.png",
@@ -1944,7 +2007,10 @@
    "nombre": "Medalla de El tabernáculo",
    "cuenta": "paradas_tabernaculo",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-rayas-terracota"
+   },
    "texto": "Termina todas las paradas de El tabernáculo.",
    "premio_nombre": "Medalla de El tabernáculo",
    "premio_imagen": "assets/logros/medallas/tabernaculo.png",
@@ -2011,7 +2077,10 @@
    "nombre": "Medalla de Las llanuras de Moab",
    "cuenta": "paradas_moab",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-amarilla-faja"
+   },
    "texto": "Termina todas las paradas de Las llanuras de Moab.",
    "premio_nombre": "Medalla de Las llanuras de Moab",
    "premio_imagen": "assets/logros/medallas/moab.png",
@@ -2078,7 +2147,10 @@
    "nombre": "Medalla de Samuel y Saúl",
    "cuenta": "paradas_samuel",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-rayas-azul"
+   },
    "texto": "Termina todas las paradas de Samuel y Saúl.",
    "premio_nombre": "Medalla de Samuel y Saúl",
    "premio_imagen": "assets/logros/medallas/samuel.png",
@@ -2145,7 +2217,10 @@
    "nombre": "Medalla de Salomón y el templo",
    "cuenta": "paradas_salomon",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-roja-rey"
+   },
    "texto": "Termina todas las paradas de Salomón y el templo.",
    "premio_nombre": "Medalla de Salomón y el templo",
    "premio_imagen": "assets/logros/medallas/salomon.png",
@@ -2212,7 +2287,10 @@
    "nombre": "Medalla de El reino dividido",
    "cuenta": "paradas_reino-dividido",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-granate-bordada"
+   },
    "texto": "Termina todas las paradas de El reino dividido.",
    "premio_nombre": "Medalla de El reino dividido",
    "premio_imagen": "assets/logros/medallas/reino-dividido.png",
@@ -2279,7 +2357,10 @@
    "nombre": "Medalla de Isaías y Ezequías",
    "cuenta": "paradas_isaias",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-rayas-roja"
+   },
    "texto": "Termina todas las paradas de Isaías y Ezequías.",
    "premio_nombre": "Medalla de Isaías y Ezequías",
    "premio_imagen": "assets/logros/medallas/isaias.png",
@@ -2346,7 +2427,10 @@
    "nombre": "Medalla de Jeremías",
    "cuenta": "paradas_jeremias",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-lino-bordada"
+   },
    "texto": "Termina todas las paradas de Jeremías.",
    "premio_nombre": "Medalla de Jeremías",
    "premio_imagen": "assets/logros/medallas/jeremias.png",
@@ -2413,7 +2497,10 @@
    "nombre": "Medalla de Ezequiel",
    "cuenta": "paradas_ezequiel",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-estrellas"
+   },
    "texto": "Termina todas las paradas de Ezequiel.",
    "premio_nombre": "Medalla de Ezequiel",
    "premio_imagen": "assets/logros/medallas/ezequiel.png",
@@ -2480,7 +2567,10 @@
    "nombre": "Medalla de El regreso",
    "cuenta": "paradas_regreso",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "gorro-olivo"
+   },
    "texto": "Termina todas las paradas de El regreso.",
    "premio_nombre": "Medalla de El regreso",
    "premio_imagen": "assets/logros/medallas/regreso.png",
@@ -2547,7 +2637,10 @@
    "nombre": "Medalla de Job y los sabios",
    "cuenta": "paradas_job",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "bufanda-amarilla-flecos"
+   },
    "texto": "Termina todas las paradas de Job y los sabios.",
    "premio_nombre": "Medalla de Job y los sabios",
    "premio_imagen": "assets/logros/medallas/job.png",
@@ -2614,7 +2707,10 @@
    "nombre": "Medalla de Los salmos",
    "cuenta": "paradas_salmos",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "gorro-blanco-flor"
+   },
    "texto": "Termina todas las paradas de Los salmos.",
    "premio_nombre": "Medalla de Los salmos",
    "premio_imagen": "assets/logros/medallas/salmos.png",
@@ -2681,7 +2777,10 @@
    "nombre": "Medalla de Las cartas",
    "cuenta": "paradas_cartas",
    "meta": 6,
-   "premio": 10,
+   "premio": {
+    "talentos": 10,
+    "accesorio": "tunica-morada-real"
+   },
    "texto": "Termina todas las paradas de Las cartas.",
    "premio_nombre": "Medalla de Las cartas",
    "premio_imagen": "assets/logros/medallas/cartas.png",

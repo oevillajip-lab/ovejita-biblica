@@ -99,6 +99,7 @@
       <button data-vista="reportes" class="activa">Reportes</button>
       <button data-vista="jugadores">Jugadores</button>
       <button data-vista="conexiones">Conexiones</button>
+      <button data-vista="retos">Retos</button>
     </nav>
 
     <div id="vistaReportes">
@@ -121,6 +122,61 @@
         <button id="buscarBtn" class="primario">Buscar</button>
       </div>
       <div id="jugadores"></div>
+    </div>
+
+    <div id="vistaRetos" class="oculto">
+      <div class="tarjeta">
+        <strong id="retoTitulo">Nuevo reto</strong>
+        <input type="hidden" id="rId">
+        <div class="fila" style="margin-top:8px">
+          <input id="rTitulo" class="crece" placeholder="título (lo ve el jugador)">
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <input id="rTexto" class="crece" placeholder="qué hay que hacer (opcional)">
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <label class="crece chico">Juego
+            <input id="rJuego" placeholder="todos, trivia, parada, rompecabezas…" value="todos"></label>
+          <label class="crece chico">Cuenta
+            <select id="rCuenta" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
+              <option value="partidas">Partidas que cumplan</option>
+              <option value="suma">Suma de un dato</option>
+            </select></label>
+          <label class="chico" style="width:90px">Meta<input id="rMeta" type="number" min="1" value="1"></label>
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <label class="crece chico">Dato (opcional)
+            <select id="rDato" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
+              <option value="">— ninguno —</option>
+              <option>errores</option><option>aciertos</option><option>estrellas</option>
+              <option>corazones</option><option>vidas</option><option>fallos</option>
+              <option>golpes</option><option>pedradas</option><option>parejas</option>
+              <option>piezas</option><option>perfecto</option><option>tiempo_ms</option>
+            </select></label>
+          <label class="chico" style="width:90px">Mínimo<input id="rMin" type="number"></label>
+          <label class="chico" style="width:90px">Máximo<input id="rMax" type="number"></label>
+        </div>
+        <div class="chico" style="margin-top:4px">Ejemplo «sin equivocarte»: dato errores, máximo 0. «Con 3 estrellas»: dato estrellas, mínimo 3.</div>
+        <div class="fila" style="margin-top:8px">
+          <label class="chico" style="width:90px">Talentos<input id="rTal" type="number" min="0"></label>
+          <label class="chico" style="width:90px">Espigas<input id="rEsp" type="number" min="0"></label>
+          <label class="chico" style="width:90px">Lámparas<input id="rLam" type="number" min="0"></label>
+          <label class="crece chico">Accesorio de premio
+            <select id="rAcc" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
+              <option value="">— ninguno —</option>
+            </select></label>
+        </div>
+        <div class="fila" style="margin-top:8px">
+          <label class="crece chico">Desde<input id="rDesde" type="datetime-local"></label>
+          <label class="crece chico">Hasta<input id="rHasta" type="datetime-local"></label>
+          <label class="crece chico">Botón «¡Jugar!» lleva a<input id="rIr" placeholder="juego:rompecabezas, trivia, mapa…"></label>
+        </div>
+        <div class="fila" style="margin-top:10px">
+          <button id="rGuardar" class="primario">Guardar reto</button>
+          <button id="rNuevo">Nuevo</button>
+        </div>
+      </div>
+      <div id="retos"></div>
     </div>
 
     <div id="vistaConexiones" class="oculto">
@@ -434,6 +490,131 @@ async function cargarConexiones() {
     'chico'));
 }
 
+// --- Retos -------------------------------------------------------------
+let accesorios = [];
+
+function aLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const z = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+
+function numero(id) {
+  const v = $(id).value.trim();
+  return v === '' ? null : Number(v);
+}
+
+function limpiarReto() {
+  for (const id of ['rId', 'rTitulo', 'rTexto', 'rMin', 'rMax', 'rTal', 'rEsp', 'rLam', 'rIr'])
+    $(id).value = '';
+  $('rJuego').value = 'todos'; $('rCuenta').value = 'partidas'; $('rMeta').value = '1';
+  $('rDato').value = ''; $('rAcc').value = '';
+  const ahora = new Date();
+  $('rDesde').value = aLocal(ahora.toISOString());
+  $('rHasta').value = aLocal(new Date(ahora.getTime() + 864e5).toISOString());
+  $('retoTitulo').textContent = 'Nuevo reto';
+}
+
+function editarReto(r) {
+  $('rId').value = r.id; $('rTitulo').value = r.titulo ?? ''; $('rTexto').value = r.texto ?? '';
+  $('rJuego').value = r.juego ?? 'todos'; $('rCuenta').value = r.cuenta ?? 'partidas';
+  $('rMeta').value = r.meta ?? 1; $('rDato').value = r.dato ?? '';
+  $('rMin').value = r.minimo ?? ''; $('rMax').value = r.maximo ?? '';
+  const p = r.premio ?? {};
+  $('rTal').value = p.talentos ?? ''; $('rEsp').value = p.espigas ?? ''; $('rLam').value = p.lamparas ?? '';
+  $('rAcc').value = (p.accesorios ?? [])[0] ?? '';
+  $('rDesde').value = aLocal(r.desde); $('rHasta').value = aLocal(r.hasta); $('rIr').value = r.ir ?? '';
+  $('retoTitulo').textContent = 'Cambiar reto #' + r.id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function cargarRetos() {
+  if (!accesorios.length) {
+    const { data } = await sb.rpc('panel_accesorios', {});
+    accesorios = data ?? [];
+    const sel = $('rAcc');
+    for (const a of accesorios) {
+      const o = document.createElement('option');
+      o.value = a.id;
+      o.textContent = `${a.nombre} (${a.lugar})${a.se_vende ? ' · se vende en la tienda' : ''}`;
+      sel.append(o);
+    }
+  }
+  const caja = $('retos');
+  caja.textContent = 'Cargando…';
+  const { data, error } = await sb.rpc('panel_retos', {});
+  if (error) { caja.textContent = ''; return avisar(error.message); }
+  caja.innerHTML = '';
+  const lista = data ?? [];
+  if (!lista.length) caja.append(texto('p', 'Todavía no hay retos.', 'chico'));
+  for (const r of lista) {
+    const c = document.createElement('div');
+    c.className = 'tarjeta';
+    const cab = document.createElement('div');
+    cab.className = 'fila';
+    cab.append(texto('strong', r.titulo, 'crece'));
+    cab.append(texto('span', r.vigente ? 'Vigente' : (r.activo ? 'Fuera de fecha' : 'Apagado'),
+                     'etiqueta ' + (r.vigente ? 'respondido' : 'cerrado')));
+    c.append(cab);
+    const p = r.premio ?? {};
+    const premio = [p.talentos && p.talentos + ' talentos', p.espigas && p.espigas + ' espigas',
+                    p.lamparas && p.lamparas + ' lámparas',
+                    ...(p.accesorios ?? []).map((id) => accesorios.find((a) => a.id === id)?.nombre ?? id)]
+      .filter(Boolean).join(' + ') || 'sin premio';
+    c.append(texto('div',
+      `${r.juego} · ${r.cuenta === 'suma' ? 'sumar ' + r.dato : 'partidas'}` +
+      `${r.dato && r.cuenta !== 'suma' ? ` (${r.dato} ${r.minimo ?? ''}–${r.maximo ?? ''})` : ''}` +
+      ` · meta ${r.meta} · premio: ${premio}`, 'chico'));
+    c.append(texto('div', `${cuando(r.desde)} → ${cuando(r.hasta)} · cumplido por ${r.cumplidos}`, 'chico'));
+    const acc = document.createElement('div');
+    acc.className = 'fila'; acc.style.marginTop = '8px';
+    const ed = document.createElement('button'); ed.textContent = 'Cambiar';
+    ed.onclick = () => editarReto(r);
+    const on = document.createElement('button'); on.textContent = r.activo ? 'Apagar' : 'Prender';
+    on.onclick = async () => {
+      const { error } = await sb.rpc('panel_reto_activo', { p_id: r.id, p_activo: !r.activo });
+      if (error) return avisar(error.message);
+      cargarRetos();
+    };
+    acc.append(ed, on);
+    c.append(acc);
+    caja.append(c);
+  }
+}
+
+$('rNuevo').onclick = limpiarReto;
+$('rGuardar').onclick = async () => {
+  const premio = {};
+  if (numero('rTal')) premio.talentos = numero('rTal');
+  if (numero('rEsp')) premio.espigas = numero('rEsp');
+  if (numero('rLam')) premio.lamparas = numero('rLam');
+  if ($('rAcc').value) premio.accesorio = $('rAcc').value;
+  const desde = $('rDesde').value, hasta = $('rHasta').value;
+  const p = {
+    id: $('rId').value ? Number($('rId').value) : null,
+    titulo: $('rTitulo').value.trim(), texto: $('rTexto').value.trim(),
+    juego: $('rJuego').value.trim() || 'todos', cuenta: $('rCuenta').value,
+    meta: numero('rMeta') ?? 1, dato: $('rDato').value || null,
+    minimo: numero('rMin'), maximo: numero('rMax'), premio,
+    desde: desde ? new Date(desde).toISOString() : null,
+    hasta: hasta ? new Date(hasta).toISOString() : null,
+    ir: $('rIr').value.trim() || null,
+  };
+  if (!p.titulo || !p.hasta) return avisar('Falta el título o la fecha «hasta».');
+  if (p.cuenta === 'suma' && !p.dato) return avisar('Para «suma de un dato» elegí el dato.');
+  const acc = accesorios.find((a) => a.id === premio.accesorio);
+  if (acc?.se_vende && !confirm(`«${acc.nombre}» se vende en la tienda. ¿Darlo igual de premio?`)) return;
+  $('rGuardar').disabled = true;
+  const { data, error } = await sb.rpc('panel_reto_guardar', { p });
+  $('rGuardar').disabled = false;
+  if (error) return avisar(error.message);
+  if (!data?.ok) return avisar('No se pudo guardar: ' + (data?.reason ?? '') + ' ' + (data?.detalle ?? ''));
+  avisar('Reto guardado. Ya lo ven los jugadores en la pantalla Retos.', true);
+  limpiarReto();
+  cargarRetos();
+};
+
 // --- Pestañas y arranque ---------------------------------------------
 for (const b of document.querySelectorAll('nav button')) {
   b.onclick = () => {
@@ -442,6 +623,8 @@ for (const b of document.querySelectorAll('nav button')) {
     $('vistaReportes').classList.toggle('oculto', b.dataset.vista !== 'reportes');
     $('vistaJugadores').classList.toggle('oculto', b.dataset.vista !== 'jugadores');
     $('vistaConexiones').classList.toggle('oculto', b.dataset.vista !== 'conexiones');
+    $('vistaRetos').classList.toggle('oculto', b.dataset.vista !== 'retos');
+    if (b.dataset.vista === 'retos') { if (!$('rId').value && !$('rTitulo').value) limpiarReto(); cargarRetos(); }
     if (b.dataset.vista === 'conexiones') cargarConexiones();
   };
 }

@@ -7,8 +7,13 @@ Una sola página, sin compilar nada: se abre y anda.
 - **Reportes:** los problemas que mandan los jugadores, con quién lo mandó,
   su código, su liga y su versión de la app. Se responde desde acá y la
   respuesta le llega como aviso en la campanita del juego.
-- **Jugadores:** buscar por nombre o código, ver su avance y sus reportes, y
-  poner o levantar una sanción.
+- **Jugadores:** buscar por nombre o código, ver su avance, su versión, cuánto
+  juega y sus reportes, y poner o levantar una sanción.
+- **Conexiones:** en línea ahora, cuántos jugaron hoy y en la semana, y qué
+  versión tiene cada uno.
+- **Retos (misiones especiales):** cargar, cambiar, prender o apagar retos con
+  su juego, condición, meta, fechas y premio (talentos, espigas, lámparas o un
+  accesorio). Avisa si el accesorio elegido también se vende en la tienda.
 
 ## Cómo entrar
 
@@ -29,8 +34,14 @@ nunca como HTML: por eso alguien no puede mandar algo que se ejecute acá.
 
 Abrir `index.html` en el navegador. Anda igual desde el disco.
 
-## Publicarlo (opcional)
+## Publicarlo en una dirección web (Cloudflare Pages)
 
-Cloudflare Pages, apuntando a este repo con la carpeta `panel/` como raíz.
-Publica solo en cada push, sin ningún token. Encima conviene poner Cloudflare
-Access con el correo, para que ni siquiera cargue la página quien no sea vos.
+1. Entrar a dash.cloudflare.com → Workers y Pages → Crear → Pages →
+   Conectar a Git → elegir el repo `ovejita-biblica`.
+2. Configuración de compilación: ninguna (sin comando). Directorio de salida:
+   `panel`.
+3. Guardar: queda en una dirección `….pages.dev` y se actualiza solo en cada
+   subida a main.
+4. Recomendado: Zero Trust → Access → Aplicación para esa dirección, con
+   permiso solo para tu correo. Así la página ni siquiera carga para otros
+   (igual, sin ser administrador no se ve nada).
