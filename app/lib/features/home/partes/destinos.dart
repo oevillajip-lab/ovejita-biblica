@@ -119,6 +119,12 @@ extension _HomeDestinos on _HomeScreenState {
         color: PlayfulColors.purple,
         accion: () => _open(const AchievementsScreen(), recursos: false),
       ),
+      'retos' => _Destino(
+        titulo: Interfaz.t('home.destinos.retos', 'Retos'),
+        icono: Icons.flag_rounded,
+        color: PlayfulColors.orange,
+        accion: () => _open(const RetosScreen(), recursos: false),
+      ),
       'avisos' => _Destino(
         titulo: Interfaz.t('home.destinos.avisos', 'Avisos'),
         icono: Icons.notifications_rounded,

@@ -34,6 +34,7 @@ class _DatosLogro {
   Future<void> explicar(BuildContext context, Logro logro) async {
     final lleva = logro.valor.clamp(0, logro.meta);
     final destino = jugar(logro);
+    final imagen = _imagenPremio(logro);
     final ir = await showGameDialog(
       context,
       title: logro.nombre,
@@ -47,14 +48,16 @@ class _DatosLogro {
             : '${Interfaz.t('achievements.achievements_screen.llevas', 'Llevas')} $lleva / ${logro.meta}',
         if (logro.premio > 0)
           '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} ${logro.premio} $currency',
-        if (logro.premioNombre != null)
+        for (final extra in _extras(context, logro))
+          '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} $extra',
+        if (logro.premioNombre != null && logro.regalo.accesorios.isEmpty)
           '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} ${logro.premioNombre}',
       ].join('\n'),
       // El premio que no son talentos se ve: ganado, su dibujo; mientras
       // falta, su silueta (engancha y no cuenta cuál es).
-      picture: logro.premioImagen == null
+      picture: imagen == null
           ? null
-          : _PremioDibujo(logro: logro, playful: playful),
+          : _PremioDibujo(logro: logro, imagen: imagen, playful: playful),
       confirmLabel: destino != null
           ? Interfaz.t('achievements.achievements_screen.a_jugar', '¡A jugar!')
           : Interfaz.t(
@@ -66,6 +69,28 @@ class _DatosLogro {
           : null,
     );
     if (ir && destino != null) await IrA.ir(destino);
+  }
+
+  /// Lo que se gana además de talentos: espigas, lámparas y accesorios.
+  List<String> _extras(BuildContext context, Logro l) {
+    final nombres = AppScope.of(context).config.economy;
+    final r = l.regalo;
+    final catalogo = AccessoryCatalog.cached;
+    final lamparas = Interfaz.t('achievements.piezas.lamparas', 'lámparas');
+    return [
+      if (r.espigas > 0) '${r.espigas} ${nombres.food}',
+      if (r.lamparas > 0) '${r.lamparas} $lamparas',
+      for (final id in r.accesorios) catalogo?.byId(id)?.name ?? id,
+    ];
+  }
+
+  /// El dibujo del premio: el que trae el logro o el del primer accesorio.
+  String? _imagenPremio(Logro l) {
+    final propia = l.premioImagen;
+    if (propia != null) return propia;
+    final acc = l.regalo.accesorios.firstOrNull;
+    if (acc == null) return null;
+    return AccessoryCatalog.cached?.byId(acc)?.icono;
   }
 }
 
@@ -159,15 +184,20 @@ class _Nuevo extends StatelessWidget {
 /// y su silueta mientras falta. El dibujo vive en el contenido, así que se
 /// cambia sin compilar; si todavía no está subido, no se dibuja nada.
 class _PremioDibujo extends StatelessWidget {
-  const _PremioDibujo({required this.logro, required this.playful});
+  const _PremioDibujo({
+    required this.logro,
+    required this.imagen,
+    required this.playful,
+  });
 
   final Logro logro;
+  final String imagen;
   final bool playful;
 
   @override
   Widget build(BuildContext context) {
     final dibujo = Image(
-      image: Recursos.instance.imagen(logro.premioImagen!),
+      image: Recursos.instance.imagen(imagen),
       width: 110,
       height: 110,
       fit: BoxFit.contain,
@@ -378,94 +408,88 @@ class _Summary extends StatelessWidget {
   );
 }
 
-/// Un grupo de logros, plegable. Con 33 mundos, mostrarlos todos abiertos
-/// deja un scroll interminable: así se ve el mundo en el que está el jugador
-/// y los demás se abren tocándolos.
-class _Seccion extends StatelessWidget {
-  const _Seccion({
+/// Botón de un grupo (un mundo, Preguntas, Amigos…) en la fila que se
+/// desliza: su medalla, su nombre y cuántos lleva.
+class _BotonGrupo extends StatelessWidget {
+  const _BotonGrupo({
     required this.grupo,
-    required this.logros,
-    required this.abierta,
-    required this.plegable,
+    required this.ganados,
+    required this.total,
+    required this.elegido,
+    required this.playful,
     required this.onTocar,
-    required this.hijo,
   });
 
   final LogroGrupo grupo;
-  final List<Logro> logros;
-  final bool abierta;
-  final bool plegable;
+  final int ganados;
+  final int total;
+  final bool elegido;
+  final bool playful;
   final VoidCallback onTocar;
-  final Widget hijo;
 
   @override
   Widget build(BuildContext context) {
-    final ganados = logros.where((l) => l.ganado).length;
-    final completo = ganados == logros.length;
-    final titulo = '${grupo.nombre} · $ganados/${logros.length}';
-    if (!plegable) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SceneText(titulo, fontSize: 18),
-          const SizedBox(height: 6),
-          hijo,
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: abierta,
-          label: titulo,
-          child: BotonServidor(
-            id: 'achievements.seccion.plegar',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTocar,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(child: SceneText(titulo, fontSize: 18)),
-                    const SizedBox(width: 8),
-                    // Una palomita cuando el mundo está completo, y la
-                    // flecha que dice si está abierto o cerrado.
-                    if (completo)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 4),
-                        child: Icon(
-                          Icons.check_circle,
-                          size: 20,
-                          color: Color(0xFF4CAF50),
-                        ),
-                      ),
-                    AnimatedRotation(
-                      turns: abierta ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: const Icon(Icons.expand_more, size: 24),
-                    ),
-                  ],
-                ),
+    final completo = ganados == total;
+    final fondo = elegido
+        ? (playful ? PlayfulColors.blue : AppColors.gold)
+        : Colors.white;
+    final letra = elegido ? Colors.white : AppColors.textPrimary;
+    return Semantics(
+      button: true,
+      selected: elegido,
+      label: grupo.nombre,
+      child: BotonServidor(
+        id: 'achievements.grupo',
+        child: GestureDetector(
+          onTap: onTocar,
+          child: Container(
+            width: 112,
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+                width: playful ? 3 : 1.5,
               ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(
+                  dimension: 44,
+                  child: Image(
+                    image: Recursos.instance.imagen(grupo.medalla),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => Icon(
+                      Icons.star_rounded,
+                      size: 40,
+                      color: completo ? PlayfulColors.yellow : letra,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextoUnaLinea(
+                  grupo.nombre,
+                  estilo: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: letra,
+                  ),
+                ),
+                Text(
+                  '$ganados/$total',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: letra,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        AnimatedCrossFade(
-          firstChild: const SizedBox(width: double.infinity),
-          secondChild: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: hijo,
-          ),
-          crossFadeState: abierta
-              ? CrossFadeState.showSecond
-              : CrossFadeState.showFirst,
-          duration: const Duration(milliseconds: 200),
-          sizeCurve: Curves.easeOutCubic,
-        ),
-      ],
+      ),
     );
   }
 }

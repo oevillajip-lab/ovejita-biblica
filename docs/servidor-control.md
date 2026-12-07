@@ -276,7 +276,8 @@ from profiles;
 
 `contenido/recursos/assets/logros/logros.json` (el flujo Contenido lo copia a
 `app_config.logros`). Cada logro: `id`, `grupo`, `nombre`, `texto`, `cuenta`,
-`meta`, `premio` (talentos), `medalla` opcional y `apagado` opcional. Cuentas:
+`meta`, `premio`, `medalla` opcional y `apagado` opcional. `premio` puede
+ser un número (talentos) o un premio completo (ver «Premios»). Cuentas:
 zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados,
 revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano.
 El servidor (`logros_estado`, `_logros_revisar`) cuenta, da el logro una sola
@@ -337,3 +338,58 @@ desde `contenido/recursos/assets/interfaz/interfaz.json`, sin compilar:
 - Textos: todos van con `Interfaz.t` o `Interfaz.f` (con huecos `{1}`,
   `{2}`). Quedan fuera solo los nombres de la economía (vienen de
   app_config) y el crédito legal de la Biblia.
+
+## Premios (lo mismo para logros, retos y lo que venga)
+
+```json
+{"talentos": 5, "espigas": 10, "lamparas": 1, "accesorio": "turbante-dorado"}
+```
+
+También `"accesorios": ["a", "b"]`. Un número suelto son talentos. El
+servidor lo entrega (`_dar_premio`) y la app lo muestra con sus íconos y el
+dibujo del accesorio. Un accesorio que no está en el catálogo no se entrega.
+Un accesorio sin `precio` y fuera de las carpetas de zona solo se consigue
+como premio: así se hacen los exclusivos (dorados, de temporada).
+
+## Retos (tabla `retos`)
+
+Un reto con premio, con fechas. La app lo muestra en la pantalla Retos
+(destino `retos`, para un botón de diseno.json o un aviso con
+`"accion": "retos"`) y lo festeja al terminar la partida que lo cumple.
+
+- `juego`: id del juego (`rompecabezas`, `honda`…), tipo (`trivia`,
+  `parada`, `girar`, `minijuego`) o `todos`.
+- `cuenta`: `partidas` (cuántas partidas que cumplan) o `suma` (suma el
+  `dato` de todas).
+- `dato`, `minimo`, `maximo`: el dato de la partida (`errores`, `aciertos`,
+  `estrellas`, `corazones`, `vidas`… ver app_config `partida_datos`) y su
+  rango para que la partida cuente.
+- `meta`, `premio`, `desde`, `hasta`, `edades`, `ir` (a dónde lleva
+  «¡Jugar!»), `orden`, `activo`.
+
+Pasada la fecha ya no se puede ganar; para repetirlo se carga de nuevo.
+Para que salte al entrar al juego, se acompaña con un aviso (`anuncios`,
+`abrir = true`, botón con `"accion": "retos"`) y `notificar` para el teléfono.
+
+```sql
+-- Hoy: 5 rompecabezas y gana el turbante dorado.
+insert into retos (titulo, texto, juego, meta, premio, hasta, ir)
+values ('Día del rompecabezas', 'Juega 5 rompecabezas hoy', 'rompecabezas', 5,
+        '{"accesorio": "turbante-dorado"}', now() + interval '1 day', 'juego:rompecabezas');
+
+-- La trivia sin equivocarte, 3 veces esta semana.
+insert into retos (titulo, juego, dato, maximo, meta, premio, hasta, ir)
+values ('Trivia perfecta', 'trivia', 'errores', 0, 3,
+        '{"talentos": 20, "espigas": 30}', now() + interval '7 days', 'trivia');
+
+-- Junta 50 aciertos en la semana.
+insert into retos (titulo, juego, cuenta, dato, meta, premio, hasta)
+values ('50 aciertos', 'trivia', 'suma', 'aciertos', 50, '{"lamparas": 2}',
+        now() + interval '7 days');
+```
+
+## Tiempo de juego y versión (panel)
+
+El latido de la app (`ping_presence`, cada 90 s) trae la versión instalada y
+suma a cada día el rato seguido (`conexiones_dia`). El panel lo muestra en
+cada jugador y en la pestaña Conexiones (`panel_conexiones`).

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errores/errores.dart';
+import '../../core/premios/premio.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/interfaz/interfaz.dart';
 
@@ -19,6 +20,7 @@ class Logro {
     required this.valor,
     required this.premio,
     required this.ganado,
+    this.regalo = const Premio(),
     this.medalla,
     this.premioNombre,
     this.premioImagen,
@@ -51,8 +53,12 @@ class Logro {
   final String texto;
   final int meta;
   final int valor;
+  /// Talentos del premio (lo de siempre).
   final int premio;
   final bool ganado;
+
+  /// El premio completo: talentos, espigas, lámparas y accesorios.
+  final Premio regalo;
 
   /// Imagen propia del logro (null: la del grupo).
   final String? medalla;
@@ -63,25 +69,29 @@ class Logro {
   final String? premioNombre;
   final String? premioImagen;
 
-  factory Logro.fromJson(Map<String, dynamic> j) => Logro(
-    id: (j['id'] as String?) ?? '',
-    grupo: (j['grupo'] as String?) ?? '',
-    nombre: (j['nombre'] as String?) ?? '',
-    texto: (j['texto'] as String?) ?? '',
-    meta: ((j['meta'] as num?)?.toInt() ?? 1).clamp(1, 1 << 30),
-    valor: (j['valor'] as num?)?.toInt() ?? 0,
-    premio: (j['premio'] as num?)?.toInt() ?? 0,
-    ganado: j['ganado'] == true,
-    medalla: j['medalla'] as String?,
-    premioNombre: j['premio_nombre'] as String?,
-    premioImagen: j['premio_imagen'] as String?,
-    cuenta: (j['cuenta'] as String?) ?? '',
-    accion: j['accion'] is String && (j['accion'] as String).isNotEmpty
-        ? j['accion'] as String
-        : null,
-    orden: j['orden'] is num ? j['orden'] as num : null,
-    oculto: j['oculto'] == true,
-  );
+  factory Logro.fromJson(Map<String, dynamic> j) {
+    final regalo = Premio.desdeJson(j['premio']);
+    return Logro(
+      id: (j['id'] as String?) ?? '',
+      grupo: (j['grupo'] as String?) ?? '',
+      nombre: (j['nombre'] as String?) ?? '',
+      texto: (j['texto'] as String?) ?? '',
+      meta: ((j['meta'] as num?)?.toInt() ?? 1).clamp(1, 1 << 30),
+      valor: (j['valor'] as num?)?.toInt() ?? 0,
+      premio: regalo.talentos,
+      ganado: j['ganado'] == true,
+      regalo: regalo,
+      medalla: j['medalla'] as String?,
+      premioNombre: j['premio_nombre'] as String?,
+      premioImagen: j['premio_imagen'] as String?,
+      cuenta: (j['cuenta'] as String?) ?? '',
+      accion: j['accion'] is String && (j['accion'] as String).isNotEmpty
+          ? j['accion'] as String
+          : null,
+      orden: j['orden'] is num ? j['orden'] as num : null,
+      oculto: j['oculto'] == true,
+    );
+  }
 }
 
 class LogroGrupo {
@@ -167,6 +177,19 @@ class LogrosEstado {
         ),
         sueltos,
       ));
+    }
+    return salida;
+  }
+
+  /// Todos los grupos que se ven, cada uno con sus logros visibles en el
+  /// orden de la pantalla: uno por botón, sin recortar ni plegar.
+  List<(LogroGrupo, List<Logro>)> gruposVisibles(LogrosPantalla pantalla) {
+    final salida = <(LogroGrupo, List<Logro>)>[];
+    for (final (g, l) in _ordenarPorLugar(porGrupo(), (x) => x.$1.orden)) {
+      if (g.oculto) continue;
+      final ordenados = _ordenarPorLugar(l, (x) => x.orden);
+      final visibles = ordenados.where((x) => !x.oculto).toList();
+      if (visibles.isNotEmpty) salida.add((g, visibles));
     }
     return salida;
   }

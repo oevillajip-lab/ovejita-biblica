@@ -25,6 +25,7 @@ import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/premios/premio.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -141,8 +142,9 @@ class _MinigameShellState extends State<MinigameShell> {
     final app = AppScope.of(context);
     final before = app.level.level;
     // Las cuentas de la partida van antes del cierre: así el servidor ya las
-    // tiene cuando revisa los logros de hazaña.
-    if (datos.isNotEmpty) await app.partidaDatos(_playId!, datos);
+    // tiene cuando revisa los logros de hazaña. Las estrellas van siempre:
+    // un reto puede pedir «con 3 estrellas».
+    await app.partidaDatos(_playId!, {...datos, 'estrellas': stars});
     final data = await app.finishMinigame2(
       _playId!,
       stars,
@@ -164,6 +166,8 @@ class _MinigameShellState extends State<MinigameShell> {
       unawaited(Sonidos.instance.tocar('lampara'));
     }
     if (app.level.level > before) await showLevelUp(context, app.level.level);
+    // Si con esta partida cumplió un reto, el servidor lo paga y se festeja.
+    if (mounted) await revisarRetos(context);
   }
 
   Future<void> _finished(int stars) async {
@@ -187,6 +191,8 @@ class _MinigameShellState extends State<MinigameShell> {
       unawaited(Sonidos.instance.tocar('lampara'));
     }
     if (app.level.level > before) await showLevelUp(context, app.level.level);
+    // Si con esta partida cumplió un reto, el servidor lo paga y se festeja.
+    if (mounted) await revisarRetos(context);
   }
 
   @override

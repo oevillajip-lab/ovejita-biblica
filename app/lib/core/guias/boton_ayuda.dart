@@ -100,8 +100,10 @@ class _BotonAyudaState extends State<BotonAyuda>
           alignment: Alignment.center,
           children: [
             if (flecha > 0.05)
+              // Debajo del botón, señalando hacia arriba: a un costado
+              // tapaba el título de la pantalla.
               Positioned(
-                right: 50 + math.sin(t * math.pi * 6) * 4,
+                top: 50 + math.sin(t * math.pi * 6) * 4,
                 child: Opacity(
                   opacity: flecha.clamp(0, 1),
                   child: _Flecha(texto: estilo.textoFlecha, color: color),
@@ -124,7 +126,7 @@ class _BotonAyudaState extends State<BotonAyuda>
   }
 }
 
-/// «¿Ayuda? →» chiquito que señala el botón.
+/// «↑ ¿Ayuda?» chiquito que señala el botón desde abajo.
 class _Flecha extends StatelessWidget {
   const _Flecha({required this.texto, required this.color});
 
@@ -134,7 +136,7 @@ class _Flecha extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Container(
-      padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+      padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -143,6 +145,7 @@ class _Flecha extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Icon(Icons.arrow_upward_rounded, size: 18, color: color),
           Text(
             texto,
             style: TextStyle(
@@ -151,7 +154,6 @@ class _Flecha extends StatelessWidget {
               color: color,
             ),
           ),
-          Icon(Icons.arrow_forward_rounded, size: 18, color: color),
         ],
       ),
     ),

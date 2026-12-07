@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/premios/premio.dart';
 import '../../core/ui/game_dialog.dart';
 
 import '../../core/app_scope.dart';
@@ -211,17 +212,20 @@ class _TriviaScreenState extends State<TriviaScreen> {
     }
   }
 
+  /// Manda las cuentas de la trivia y, ya guardadas, revisa los retos: si
+  /// con esta cumplió uno, el servidor lo paga y se festeja.
+  Future<void> _datosYRetos(int id) async {
+    await AppScope.of(context).partidaDatos(id, {
+      'aciertos': _correctCount,
+      'errores': _questions.length - _correctCount,
+    });
+    if (mounted) await revisarRetos(context);
+  }
+
   void _next() {
     if (_index + 1 >= _questions.length) {
       final id = _playId;
-      if (id != null) {
-        unawaited(
-          AppScope.of(context).partidaDatos(id, {
-            'aciertos': _correctCount,
-            'errores': _questions.length - _correctCount,
-          }),
-        );
-      }
+      if (id != null) unawaited(_datosYRetos(id));
       setState(() => _phase = _Phase.finished);
     } else {
       _index++;

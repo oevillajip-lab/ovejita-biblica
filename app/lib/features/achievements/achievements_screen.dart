@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
 import '../../core/navegacion/ir_a.dart';
 import '../../core/offline/copia_local.dart';
@@ -174,10 +175,12 @@ class _Logros extends StatefulWidget {
 class _LogrosState extends State<_Logros> {
   final _target = GlobalKey();
 
-  /// Grupos abiertos. Con 33 mundos, mostrarlos todos a la vez es un scroll
-  /// que no termina nunca.
-  final _abiertas = <String>{};
-  bool _abriPrimera = false;
+  /// El grupo elegido en la fila de botones (null: el que tenga algo
+  /// pendiente, o el último si ya logró todo).
+  String? _grupo;
+
+  /// Qué logros del grupo se ven: todos, los que faltan o los ganados.
+  String _filtro = 'todos';
 
   @override
   void initState() {
@@ -204,28 +207,31 @@ class _LogrosState extends State<_Logros> {
   Widget build(BuildContext context) {
     final pantalla = widget.pantalla;
     final playful = AppStyleData.of(context).isPlayful;
-    final vista = widget.estado.vista(pantalla);
-    final todos = [
-      for (final (_, l) in widget.estado.porGrupo())
-        ...l.where((x) => !x.oculto),
-    ];
+    final grupos = widget.estado.gruposVisibles(pantalla);
+    final todos = [for (final (_, l) in grupos) ...l];
     final done = todos.where((l) => l.ganado).length;
     final mejorRacha = todos
         .where((l) => l.cuenta == 'racha' || l.id.startsWith('racha'))
         .fold<int>(0, (m, l) => l.valor > m ? l.valor : m);
-    // El primer logro que falta, en el orden de la pantalla.
-    final enGrupos = vista.enGrupos;
-    final actual = enGrupos.where((l) => !l.ganado).firstOrNull;
-    if (!_abriPrimera) {
-      // Al entrar queda abierto el grupo en el que está el jugador: el
-      // primero con algo pendiente, o el último si ya logró todo.
-      _abriPrimera = true;
-      final conPendiente = vista.secciones
-          .where((s) => s.$2.any((l) => !l.ganado))
+    if (!grupos.any((g) => g.$1.id == _grupo)) {
+      final conPendiente = grupos
+          .where((g) => g.$2.any((l) => !l.ganado))
           .firstOrNull;
-      final cual = conPendiente ?? vista.secciones.lastOrNull;
-      if (cual != null) _abiertas.add(cual.$1.id);
+      _grupo = (conPendiente ?? grupos.lastOrNull)?.$1.id;
     }
+    final elegido = grupos.where((g) => g.$1.id == _grupo).firstOrNull;
+    final suyos = elegido?.$2 ?? const <Logro>[];
+    var faltan = suyos.where((l) => !l.ganado).toList();
+    if (pantalla.orden == 'cerca_primero') {
+      faltan = [...faltan]..sort((a, b) => b.avance.compareTo(a.avance));
+    }
+    final ganados = suyos.where((l) => l.ganado).toList();
+    final filtrados = switch (_filtro) {
+      'hechos' => ganados,
+      'por_hacer' => faltan,
+      _ => suyos,
+    };
+    final actual = faltan.firstOrNull;
     final datos = _DatosLogro(
       pantalla: pantalla,
       playful: playful,
@@ -261,31 +267,112 @@ class _LogrosState extends State<_Logros> {
             '$done / ${todos.length} ${Interfaz.t('achievements.achievements_screen.logros', 'logros')}',
             fontSize: 20,
           ),
-          if (vista.vitrina.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _Vitrina(ganados: vista.vitrina, datos: datos),
-          ],
-          for (final (grupo, logros) in vista.secciones) ...[
-            const SizedBox(height: 14),
-            _Seccion(
-              grupo: grupo,
-              logros: logros,
-              // Plegada, salvo la primera que tenga algo pendiente: esa es
-              // en la que está el jugador ahora.
-              abierta: !pantalla.plegado || _abiertas.contains(grupo.id),
-              plegable: pantalla.plegado,
-              onTocar: () => setState(() {
-                if (!_abiertas.remove(grupo.id)) _abiertas.add(grupo.id);
-              }),
-              hijo: switch (pantalla.vista) {
-                'lista' => _Lista(logros: logros, grupo: grupo, datos: datos),
-                'grilla' => _Grilla(logros: logros, grupo: grupo, datos: datos),
-                _ => _Camino(logros: logros, grupo: grupo, datos: datos),
-              },
+          const SizedBox(height: 12),
+          // Un botón por grupo, en una fila que se desliza.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final (g, l) in grupos)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: _BotonGrupo(
+                      grupo: g,
+                      ganados: l.where((x) => x.ganado).length,
+                      total: l.length,
+                      elegido: g.id == _grupo,
+                      playful: playful,
+                      onTocar: () => setState(() => _grupo = g.id),
+                    ),
+                  ),
+              ],
             ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              for (final (id, nombre) in [
+                (
+                  'todos',
+                  Interfaz.t('achievements.achievements_screen.todos', 'Todos'),
+                ),
+                (
+                  'por_hacer',
+                  Interfaz.t(
+                    'achievements.achievements_screen.por_hacer',
+                    'Por hacer',
+                  ),
+                ),
+                (
+                  'hechos',
+                  Interfaz.t(
+                    'achievements.achievements_screen.hechos',
+                    'Hechos',
+                  ),
+                ),
+              ])
+                ChoiceChip(
+                  label: Text(nombre),
+                  selected: _filtro == id,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _filtro == id ? Colors.white : AppColors.textPrimary,
+                  ),
+                  selectedColor: playful
+                      ? PlayfulColors.purple
+                      : AppColors.gold,
+                  backgroundColor: Colors.white,
+                  onSelected: (_) => setState(() => _filtro = id),
+                ),
+            ],
+          ),
+          if (elegido != null) ...[
+            const SizedBox(height: 12),
+            SceneText(
+              '${elegido.$1.nombre} · ${ganados.length}/${suyos.length}',
+              fontSize: 18,
+            ),
+            const SizedBox(height: 6),
+            _contenido(elegido.$1, filtrados, datos),
           ],
         ],
       ),
     );
+  }
+
+  /// Los logros del grupo elegido, según el filtro: los ganados en su
+  /// vitrina y los demás como pida la pantalla (camino, lista o grilla).
+  Widget _contenido(LogroGrupo grupo, List<Logro> logros, _DatosLogro datos) {
+    if (logros.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: SceneText(
+          _filtro == 'hechos'
+              ? Interfaz.t(
+                  'achievements.achievements_screen.todavia_ninguno',
+                  'Todavía ninguno. ¡Tú puedes!',
+                )
+              : Interfaz.t(
+                  'achievements.achievements_screen.completo',
+                  '¡Completaste todo este grupo!',
+                ),
+          fontSize: 16,
+        ),
+      );
+    }
+    if (_filtro == 'hechos') {
+      return _Vitrina(
+        ganados: [for (final l in logros) (grupo, l)],
+        datos: datos,
+      );
+    }
+    return switch (widget.pantalla.vista) {
+      'lista' => _Lista(logros: logros, grupo: grupo, datos: datos),
+      'grilla' => _Grilla(logros: logros, grupo: grupo, datos: datos),
+      _ => _Camino(logros: logros, grupo: grupo, datos: datos),
+    };
   }
 }
