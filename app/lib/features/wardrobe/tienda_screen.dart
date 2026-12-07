@@ -305,9 +305,7 @@ class _TiendaScreenState extends State<TiendaScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
                     child: Text(
                       texto,
-                      style: e.suave.copyWith(
-                        color: TextoFondo.suave(context),
-                      ),
+                      style: e.suave.copyWith(color: TextoFondo.suave(context)),
                     ),
                   ),
                 GridView.count(

@@ -20,7 +20,13 @@ import '../../core/interfaz/interfaz.dart';
 bool puedeIntercambiar(BuildContext context, Accessory a) {
   final app = AppScope.of(context);
   final cfg = app.config.intercambios;
-  if (cfg['activo'] != true || a.slot == 'estante') return false;
+  if (cfg['activo'] != true) return false;
+  // Solo lo comprado en la tienda o lo que era para todos desde el principio.
+  // Lo ganado, los estantes, los tesoros y las medallas no se intercambian
+  // (el servidor lo vuelve a revisar: _intercambiable).
+  const nunca = {'estante', 'tesoro', 'medalla'};
+  if (nunca.contains(a.slot)) return false;
+  if (a.precio == null && a.zone != 0) return false;
   final secciones = cfg['secciones'];
   if (secciones is List &&
       secciones.isNotEmpty &&

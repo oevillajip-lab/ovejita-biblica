@@ -291,17 +291,13 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
                       'Todavía no hay intercambios. En el armario, mantén presionado un objeto repetido para ofrecérselo a un amigo.',
                     ),
               textAlign: TextAlign.center,
-              style: e.suave.copyWith(
-                color: TextoFondo.suave(context),
-              ),
+              style: e.suave.copyWith(color: TextoFondo.suave(context)),
             ),
           ),
         );
       }
       final toca = l.where((t) => t.meToca).toList();
-      final espera = l
-          .where((t) => t.abierto && !t.meToca)
-          .toList();
+      final espera = l.where((t) => t.abierto && !t.meToca).toList();
       final fin = l.where((t) => !t.abierto).toList();
       return RefreshIndicator(
         onRefresh: () async {
@@ -336,17 +332,10 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
             ])
               if (grupo.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    4,
-                    8,
-                    4,
-                    6,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
                   child: Text(
                     titulo,
-                    style: e.nombre.copyWith(
-                      color: TextoFondo.fuerte(context),
-                    ),
+                    style: e.nombre.copyWith(color: TextoFondo.fuerte(context)),
                   ),
                 ),
                 for (final t in grupo)
