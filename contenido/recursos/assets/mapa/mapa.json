@@ -596,6 +596,129 @@
       ]
     },
     {
+      "id": "babel",
+      "nombre": "La torre de Babel",
+      "referencia": "Génesis 10-11",
+      "imagen": "mapa/zonas/03b-babel.webp",
+      "ancho": 1438,
+      "alto": 2576,
+      "paradas": [
+        {
+          "titulo": "Los hijos de Noé",
+          "libro": "GEN",
+          "capitulo": 10,
+          "x": 0.695,
+          "y": 0.955
+        },
+        {
+          "titulo": "Las familias se reparten",
+          "libro": "GEN",
+          "capitulo": 10,
+          "x": 0.5,
+          "y": 0.785
+        },
+        {
+          "titulo": "Una sola lengua",
+          "libro": "GEN",
+          "capitulo": 11,
+          "x": 0.335,
+          "y": 0.7
+        },
+        {
+          "titulo": "Hagamos ladrillos",
+          "libro": "GEN",
+          "capitulo": 11,
+          "x": 0.52,
+          "y": 0.56
+        },
+        {
+          "titulo": "La torre hasta el cielo",
+          "libro": "GEN",
+          "capitulo": 11,
+          "x": 0.645,
+          "y": 0.4
+        },
+        {
+          "titulo": "Dios confunde las lenguas",
+          "libro": "GEN",
+          "capitulo": 11,
+          "x": 0.515,
+          "y": 0.145
+        }
+      ],
+      "general": {
+        "mapa": "general",
+        "x": 0.752,
+        "y": 0.204,
+        "etiqueta": "Babel",
+        "lado": "left"
+      },
+      "preguntas": [
+        {
+          "pregunta": "¿Con qué construían la torre?",
+          "opciones": [
+            "Ladrillos",
+            "Hielo",
+            "Vidrio",
+            "Papel"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 11:3"
+        },
+        {
+          "pregunta": "¿Hasta dónde querían que llegue la torre?",
+          "opciones": [
+            "Hasta el cielo",
+            "Hasta el río",
+            "Hasta el mar",
+            "Hasta el bosque"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 11:4"
+        },
+        {
+          "pregunta": "¿Qué hizo Dios en Babel?",
+          "opciones": [
+            "Confundió sus lenguas",
+            "Mandó lluvia",
+            "Les dio oro",
+            "Cerró el río"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 11:7"
+        },
+        {
+          "pregunta": "¿Qué pasó después con la gente?",
+          "opciones": [
+            "Se repartió por la tierra",
+            "Se quedó junta",
+            "Volvió al arca",
+            "Durmió"
+          ],
+          "correcta": 0,
+          "cita": "Génesis 11:8"
+        }
+      ],
+      "parejas": [
+        {
+          "a": "Babel",
+          "b": "Torre"
+        },
+        {
+          "a": "Ladrillos",
+          "b": "Barro cocido"
+        },
+        {
+          "a": "Sinar",
+          "b": "La llanura"
+        },
+        {
+          "a": "Lenguas",
+          "b": "Se confundieron"
+        }
+      ]
+    },
+    {
       "id": "abraham",
       "nombre": "El viaje de Abraham",
       "referencia": "Génesis 12-24",
