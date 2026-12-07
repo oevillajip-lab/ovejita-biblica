@@ -10,6 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../errores/errores.dart';
 import '../resources/recursos.dart';
 
+part 'partes/secciones.dart';
+
 /// Un accesorio del armario (túnica, gorro, gafas, estante, tesoro...).
 ///
 /// Todo viene del servidor: la tabla accessory_catalog (que arma la tarea
@@ -178,134 +180,56 @@ class EstanteLugares {
   );
 }
 
-/// Cómo se usa una sección del armario (secciones.json, campo "modo").
-enum ModoSeccion {
-  /// Se dibuja encima del personaje, enganchado a su hueso (`@acc:<id>` en
-  /// piezas/armado.json): gorros, gafas, bufandas, bolsos.
-  encima,
-
-  /// Reemplaza una pieza del cuerpo (`pieza`): las túnicas reemplazan la
-  /// panza; con `piezas` del accesorio, también los brazos.
-  reemplaza,
-
-  /// En la mano: encima, con punto de agarre y balanceo.
-  mano,
-
-  /// En el suelo, al lado del personaje.
-  suelo,
-
-  /// El estante de fondo donde se muestran los tesoros.
-  estante,
-
-  /// Tesoros: no se visten, se ponen en los lugares del estante.
-  tesoro;
-
-  static ModoSeccion de(Object? v) => switch (v) {
-    'reemplaza' => reemplaza,
-    'mano' => mano,
-    'suelo' => suelo,
-    'estante' => estante,
-    'tesoro' => tesoro,
-    _ => encima,
-  };
-
-  /// Se lleva puesto (se dibuja con el personaje).
-  bool get vestido => this == encima || this == reemplaza || this == mano;
-}
-
-/// Qué se ve de un accesorio cuando el personaje está de espaldas.
-enum VistaEspalda {
-  /// Su imagen de espaldas (si no tiene, no se ve).
-  propia,
-
-  /// La de frente, espejada (gorros redondos, bastones).
-  espejo,
-
-  /// No se ve (gafas).
-  oculto;
-
-  static VistaEspalda de(Object? v) => switch (v) {
-    'propia' => propia,
-    'oculto' => oculto,
-    _ => espejo,
-  };
-}
-
-/// Una sección del armario (pestaña): todo se define en secciones.json, así
-/// que sumar una sección nueva (guantes, bolsos...) no requiere compilar.
-class AccessorySlot {
-  const AccessorySlot(
-    this.id,
-    this.name, {
-    this.modo = ModoSeccion.encima,
-    this.espalda = VistaEspalda.espejo,
-    this.pieza,
-    this.caja = const [0, 0, 0, 0],
-    this.agarre,
-    this.balanceo = 0,
-    this.tapa = const {},
-    this.visible = true,
-    this.texto = '',
-    this.escena = const {},
-  });
-
-  final String id;
-  final String name;
-  final ModoSeccion modo;
-  final VistaEspalda espalda;
-
-  /// Pieza del cuerpo que reemplaza (modo reemplaza).
-  final String? pieza;
-
-  /// Cuánto se agranda la pieza reemplazada: [izq, arriba, der, abajo].
-  final List<double> caja;
-
-  /// Agarre y balanceo por defecto (modo mano).
-  final List<double>? agarre;
-  final double balanceo;
-
-  /// Lo que no se dibuja cuando hay algo puesto acá (@ojos, @cejas o piezas).
-  final Set<String> tapa;
-
-  /// Tiene pestaña en el armario.
-  final bool visible;
-
-  /// Explicación de la sección (se ve en el armario).
-  final String texto;
-
-  /// Ubicación en la escena (suelo y estante): ver secciones.json.
-  final Map<String, dynamic> escena;
-
-  double num_(String k, double defecto) =>
-      (escena[k] as num?)?.toDouble() ?? defecto;
-
-  factory AccessorySlot.desdeJson(Map<String, dynamic> j) => AccessorySlot(
-    j['id'] as String,
-    (j['nombre'] as String?) ?? j['id'] as String,
-    modo: ModoSeccion.de(j['modo']),
-    espalda: VistaEspalda.de(j['espalda']),
-    pieza: j['pieza'] as String?,
-    caja: Accessory._numeros(j['caja'], 4) ?? const [0, 0, 0, 0],
-    agarre: Accessory._numeros(j['agarre'], 2),
-    balanceo: (j['balanceo'] as num?)?.toDouble() ?? 0,
-    tapa: {...?(j['tapa'] as List?)?.whereType<String>()},
-    visible: j['visible'] != false,
-    texto: (j['texto'] as String?) ?? '',
-    escena: switch (j['escena']) {
-      final Map m => Map<String, dynamic>.from(m),
-      _ => const {},
-    },
-  );
-}
-
 /// Catálogo de accesorios y secciones. Las secciones vienen de
 /// assets/accesorios/secciones.json (del servidor, con las del juego de
 /// respaldo) y los accesorios de la tabla accessory_catalog.
 class AccessoryCatalog {
-  const AccessoryCatalog(this.slots, this.items);
+  AccessoryCatalog(this.slots, this.items, [this.grupos = const []]);
 
   final List<AccessorySlot> slots;
   final List<Accessory> items;
+  final List<GrupoSecciones> grupos;
+
+  GrupoSecciones? grupo(String id) {
+    for (final g in grupos) {
+      if (g.id == id) return g;
+    }
+    return null;
+  }
+
+  List<PestanaArmario>? _pestanas;
+
+  /// Las pestañas del armario, en el orden de las secciones. Las secciones
+  /// de un mismo grupo caen en una sola pestaña, donde aparece la primera.
+  /// Se arman una vez: el catálogo no cambia, se reemplaza.
+  List<PestanaArmario> get pestanas => _pestanas ??= _armarPestanas();
+
+  List<PestanaArmario> _armarPestanas() {
+    final orden = <String>[];
+    final miembros = <String, List<String>>{};
+    for (final s in slots) {
+      if (!s.visible) continue;
+      final id = s.grupo ?? s.id;
+      if (!miembros.containsKey(id)) orden.add(id);
+      (miembros[id] ??= <String>[]).add(s.id);
+    }
+    final lista = <PestanaArmario>[];
+    for (final id in orden) {
+      final dentro = miembros[id]!;
+      final g = grupo(id);
+      // Una pestaña de una sola sección toma el nombre y el texto de ella.
+      final sola = dentro.length == 1 ? seccion(dentro.first) : null;
+      lista.add(
+        PestanaArmario(
+          id: id,
+          name: g?.name ?? sola?.name ?? id,
+          texto: g?.texto ?? sola?.texto ?? '',
+          secciones: dentro,
+        ),
+      );
+    }
+    return lista;
+  }
 
   Accessory? byId(String id) {
     for (final a in items) {
@@ -348,7 +272,9 @@ class AccessoryCatalog {
   /// actualiza en segundo plano. Las imágenes las baja [prefetchOwned].
   static Future<AccessoryCatalog> load({AssetBundle? bundle}) async {
     if (_cache != null) return _cache!;
-    final slots = await _cargarSecciones(bundle ?? rootBundle);
+    final (slots: slots, grupos: grupos) = await _cargarSecciones(
+      bundle ?? rootBundle,
+    );
     var items = <Accessory>[];
     if (bundle == null) {
       try {
@@ -368,22 +294,24 @@ class AccessoryCatalog {
         Errores.anotar(fallo, pila, 'accessory_catalog.load');
       }
     }
-    return _cache = AccessoryCatalog(slots, items);
+    return _cache = AccessoryCatalog(slots, items, grupos);
   }
 
-  /// Secciones del servidor; si todavía no llegaron, las del juego.
-  static Future<List<AccessorySlot>> _cargarSecciones(
-    AssetBundle bundle,
-  ) async {
+  /// Secciones y grupos del servidor; si todavía no llegaron, los del juego.
+  static Future<({List<AccessorySlot> slots, List<GrupoSecciones> grupos})>
+  _cargarSecciones(AssetBundle bundle) async {
     try {
       final j = jsonDecode(await Recursos.instance.texto(_secciones));
       final lista = j is Map ? j['secciones'] : null;
       if (lista is List && lista.isNotEmpty) {
-        return [
-          for (final s in lista)
-            if (s is Map && s['id'] is String)
-              AccessorySlot.desdeJson(Map<String, dynamic>.from(s)),
-        ];
+        return (
+          slots: [
+            for (final s in lista)
+              if (s is Map && s['id'] is String)
+                AccessorySlot.desdeJson(Map<String, dynamic>.from(s)),
+          ],
+          grupos: _grupos(j is Map ? j['grupos'] : null),
+        );
       }
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'accessory_catalog.secciones');
@@ -391,11 +319,21 @@ class AccessoryCatalog {
     final raw = jsonDecode(
       await bundle.loadString('assets/accesorios/accesorios.json'),
     ) as Map<String, dynamic>;
-    return [
-      for (final s in raw['lugares'] as List)
-        AccessorySlot.desdeJson(Map<String, dynamic>.from(s as Map)),
-    ];
+    return (
+      slots: [
+        for (final s in raw['lugares'] as List)
+          AccessorySlot.desdeJson(Map<String, dynamic>.from(s as Map)),
+      ],
+      grupos: _grupos(raw['grupos']),
+    );
   }
+
+  static List<GrupoSecciones> _grupos(Object? lista) => [
+    if (lista is List)
+      for (final g in lista)
+        if (g is Map && g['id'] is String)
+          GrupoSecciones.desdeJson(Map<String, dynamic>.from(g)),
+  ];
 
   static List<Accessory> _parse(List rows) => [
     for (final r in rows)
@@ -419,9 +357,11 @@ class AccessoryCatalog {
       final fresh = await _fetch();
       if (fresh == null) return;
       await prefs.setString(_prefsKey, jsonEncode(fresh));
+      final secciones = await _cargarSecciones(rootBundle);
       _cache = AccessoryCatalog(
-        await _cargarSecciones(rootBundle),
+        secciones.slots,
         _parse(fresh),
+        secciones.grupos,
       );
       cambios.add(null);
     } catch (fallo, pila) {

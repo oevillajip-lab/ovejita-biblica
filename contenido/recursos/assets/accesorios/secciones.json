@@ -1,5 +1,5 @@
 {
- "_ayuda": "Secciones del armario (una pestaña cada una, en este orden). Se cambian sin compilar. modo: 'encima' (se dibuja sobre el personaje, enganchado a su hueso con @acc:<id> en piezas/armado.json), 'reemplaza' (cambia la pieza 'pieza' del cuerpo por la imagen del accesorio, agrandada 'caja' = [izq, arriba, der, abajo] en puntos del lienzo), 'mano' (encima, con 'agarre' [0-1, 0-1] y 'balanceo' 0 a 1), 'suelo' (al lado, en el piso), 'estante' (un íconito al lado de la ovejita que abre sus tesoros) o 'tesoro' (va en los lugares del estante). espalda: qué se ve cuando gira: 'propia' (su imagen --espalda), 'espejo' o 'oculto'. tapa: lo que no se dibuja con algo puesto (@ojos, @cejas o piezas). x, y, w: lugar por defecto en el lienzo (900 x 1220). escena del suelo: ancho (veces el ancho de la ovejita), abajo, lado ('der' o 'izq'), dentro. escena del estante: boton (tamaño del íconito, veces el ancho de la ovejita, entre boton_min y boton_max), x (dónde va su centro, veces el ancho de la ovejita desde su borde; negativo = afuera), lado ('izq' o 'der'), alto (altura desde el piso, veces el alto de la ovejita); ancho, abajo y alto_max solo los usa la versión anterior de la app. Para una sección nueva: agregarla acá y crear la carpeta contenido/accesorios/<id>/ (si es 'encima', sumar @acc:<id> en el hueso que corresponda de armado.json).",
+ "_ayuda": "Secciones del armario (una pestaña cada una, en este orden). Se cambian sin compilar. modo: 'encima' (se dibuja sobre el personaje, enganchado a su hueso con @acc:<id> en piezas/armado.json), 'reemplaza' (cambia la pieza 'pieza' del cuerpo por la imagen del accesorio, agrandada 'caja' = [izq, arriba, der, abajo] en puntos del lienzo), 'mano' (encima, con 'agarre' [0-1, 0-1] y 'balanceo' 0 a 1), 'suelo' (al lado, en el piso), 'estante' (un íconito al lado de la ovejita que abre sus tesoros) o 'tesoro' (va en los lugares del estante). espalda: qué se ve cuando gira: 'propia' (su imagen --espalda), 'espejo' o 'oculto'. tapa: lo que no se dibuja con algo puesto (@ojos, @cejas o piezas). x, y, w: lugar por defecto en el lienzo (900 x 1220). escena del suelo: ancho (veces el ancho de la ovejita), abajo, lado ('der' o 'izq'), dentro. escena del estante: boton (tamaño del íconito, veces el ancho de la ovejita, entre boton_min y boton_max), x (dónde va su centro, veces el ancho de la ovejita desde su borde; negativo = afuera), lado ('izq' o 'der'), alto (altura desde el piso, veces el alto de la ovejita); ancho, abajo y alto_max solo los usa la versión anterior de la app. grupo: la pestaña que comparte con otras secciones (se declaran en 'grupos', con id, nombre y texto); sin grupo, la sección es su propia pestaña. Para una sección nueva: agregarla acá y crear la carpeta contenido/accesorios/<id>/ (si es 'encima', sumar @acc:<id> en el hueso que corresponda de armado.json).",
  "secciones": [
   {
    "id": "cuerpo",
@@ -56,7 +56,8 @@
    "espalda": "espejo",
    "x": 462,
    "y": 800,
-   "w": 720
+   "w": 720,
+   "grupo": "accesorios"
   },
   {
    "id": "mano",
@@ -66,7 +67,8 @@
    "balanceo": 0,
    "x": 840,
    "y": 820,
-   "w": 230
+   "w": 230,
+   "grupo": "accesorios"
   },
   {
    "id": "suelo",
@@ -81,7 +83,8 @@
     "abajo": 0.02,
     "dentro": 0.35
    },
-   "texto": "Cosas que tu ovejita tiene a su lado, en el suelo."
+   "texto": "Cosas que tu ovejita tiene a su lado, en el suelo.",
+   "grupo": "accesorios"
   },
   {
    "id": "estante",
@@ -119,6 +122,13 @@
    "y": 600,
    "w": 400,
    "texto": "Las medallas que ya ganaste. Se gana una al completar todas las paradas de un mundo. Mantén presionada una para leer de qué mundo es y cómo se gana."
+  }
+ ],
+ "grupos": [
+  {
+   "id": "accesorios",
+   "nombre": "Accesorios",
+   "texto": "Las alas, lo que lleva en la mano y lo que tiene a su lado. Cada cosa se acomoda sola en su lugar."
   }
  ]
 }

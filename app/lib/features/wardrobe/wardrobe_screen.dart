@@ -61,7 +61,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   String? _character;
   Map<String, String>? _worn;
-  String _slot = 'cabeza';
+
+  /// Pestaña elegida (null = la primera que traiga el catálogo).
+  String? _pestana;
   bool _saving = false;
 
   void _init() {
@@ -164,10 +166,24 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (mounted) setState(() {});
   }
 
-  /// En Cajones y Estantes, si todavía no tiene estante, se le sugiere.
+  /// La pestaña abierta: la elegida, o la primera si todavía no eligió (o si
+  /// la que tenía desapareció al cambiar las secciones en el servidor).
+  PestanaArmario _actual(AccessoryCatalog catalog) {
+    final pestanas = catalog.pestanas;
+    for (final p in pestanas) {
+      if (p.id == _pestana) return p;
+    }
+    return pestanas.first;
+  }
+
+  /// En Tesoros, Medallas y Estantes, si todavía no tiene estante, se le
+  /// sugiere: sin estante no tiene dónde ponerlos.
   bool _sugerirEstante(AccessoryCatalog catalog) {
-    final modo = catalog.seccion(_slot)?.modo;
-    return (modo == ModoSeccion.tesoro || modo == ModoSeccion.estante) &&
+    final modos = _actual(catalog).secciones
+        .map((s) => catalog.seccion(s)?.modo);
+    return modos.any(
+          (m) => m == ModoSeccion.tesoro || m == ModoSeccion.estante,
+        ) &&
         _propios(catalog).isEmpty;
   }
 
@@ -345,115 +361,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         ),
                         child: catalog == null
                             ? const Center(child: CircularProgressIndicator())
-                            : Column(
-                                children: [
-                                  SizedBox(
-                                    height: 54,
-                                    child: ListView(
-                                      scrollDirection: Axis.horizontal,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        12,
-                                        10,
-                                        12,
-                                        4,
-                                      ),
-                                      children: [
-                                        for (final s in catalog.slots.where(
-                                          (s) => s.visible,
-                                        ))
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              right: 8,
-                                            ),
-                                            child: ChoiceChip(
-                                              label: Text(s.name),
-                                              selected: _slot == s.id,
-                                              labelStyle: TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                color: _slot == s.id
-                                                    ? Colors.white
-                                                    : AppColors.textPrimary,
-                                              ),
-                                              selectedColor: playful
-                                                  ? PlayfulColors.blue
-                                                  : AppColors.gold,
-                                              onSelected: (_) =>
-                                                  setState(() => _slot = s.id),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (catalog.seccion(_slot)?.texto
-                                      case final t? when t.isNotEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        2,
-                                        16,
-                                        4,
-                                      ),
-                                      child: Text(
-                                        t,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  if (_sugerirEstante(catalog))
-                                    _SugerirEstante(
-                                      onTienda: () => _abrirTienda(context),
-                                    ),
-                                  Expanded(
-                                    child: GridView.count(
-                                      crossAxisCount: 3,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        12,
-                                        6,
-                                        12,
-                                        12,
-                                      ),
-                                      mainAxisSpacing: 10,
-                                      crossAxisSpacing: 10,
-                                      children: [
-                                        for (final a in catalog.items.where(
-                                          (a) => a.slot == _slot,
-                                        ))
-                                          _ItemTile(
-                                            item: a,
-                                            selected: _puesto(a, catalog),
-                                            count:
-                                                AppScope.of(context)
-                                                    .ownedAccessories[a.id] ??
-                                                0,
-                                            onTap: () => _toggle(a, catalog),
-                                            onLongPress: () => _ficha(a),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      0,
-                                      16,
-                                      12,
-                                    ),
-                                    child: AppButton(
-                                      id: 'wardrobe.wardrobe_screen.guardar',
-                                      label: Interfaz.t(
-                                        'wardrobe.wardrobe_screen.guardar_2',
-                                        'Guardar',
-                                      ),
-                                      color: PlayfulColors.green,
-                                      busy: _saving,
-                                      onPressed: _changed ? _save : null,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            : _armario(catalog, playful),
                       ),
                     ),
                   ],
@@ -463,6 +371,83 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Las pestañas, el texto de la que está abierta y sus accesorios.
+  Widget _armario(AccessoryCatalog catalog, bool playful) {
+    final actual = _actual(catalog);
+    return Column(
+      children: [
+        SizedBox(
+          height: 54,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+            children: [
+              for (final p in catalog.pestanas)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(p.name),
+                    selected: actual.id == p.id,
+                    labelStyle: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: actual.id == p.id
+                          ? Colors.white
+                          : AppColors.textPrimary,
+                    ),
+                    selectedColor: playful
+                        ? PlayfulColors.blue
+                        : AppColors.gold,
+                    onSelected: (_) => setState(() => _pestana = p.id),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (actual.texto.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+            child: Text(
+              t,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+          ),
+        if (_sugerirEstante(catalog))
+          _SugerirEstante(onTienda: () => _abrirTienda(context)),
+        Expanded(
+          child: GridView.count(
+            crossAxisCount: 3,
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            children: [
+              for (final a in catalog.items.where(
+                (a) => actual.secciones.contains(a.slot),
+              ))
+                _ItemTile(
+                  item: a,
+                  selected: _puesto(a, catalog),
+                  count: AppScope.of(context).ownedAccessories[a.id] ?? 0,
+                  onTap: () => _toggle(a, catalog),
+                  onLongPress: () => _ficha(a),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: AppButton(
+            id: 'wardrobe.wardrobe_screen.guardar',
+            label: Interfaz.t('wardrobe.wardrobe_screen.guardar_2', 'Guardar'),
+            color: PlayfulColors.green,
+            busy: _saving,
+            onPressed: _changed ? _save : null,
+          ),
+        ),
+      ],
     );
   }
 }
