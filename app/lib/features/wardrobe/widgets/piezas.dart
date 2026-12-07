@@ -57,6 +57,7 @@ class _ItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final precio = item.precio;
     return Semantics(
       button: true,
       selected: selected,
@@ -92,7 +93,14 @@ class _ItemTile extends StatelessWidget {
                         opacity: count > 0 ? 1 : 0.35,
                         child: GameImage(item.icono),
                       ),
-                      if (count <= 0)
+                      // Se compra: la monedita y su precio. Si no, el
+                      // candado (se gana jugando).
+                      if (count <= 0 && precio != null)
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: _Precio(precio: precio),
+                        )
+                      else if (count <= 0)
                         Align(
                           alignment: Alignment.topLeft,
                           child: Icon(
@@ -144,4 +152,36 @@ class _ItemTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Monedita y precio sobre un objeto que se compra en la tienda.
+class _Precio extends StatelessWidget {
+  const _Precio({required this.precio});
+
+  final int precio;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(3, 2, 7, 2),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: PlayfulColors.yellow, width: 1.5),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const TalentoIcon(size: 16),
+        const SizedBox(width: 3),
+        Text(
+          '$precio',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    ),
+  );
 }
