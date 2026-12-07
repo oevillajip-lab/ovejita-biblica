@@ -454,26 +454,6 @@ Future<void> abrirEnlace(BuildContext context, String url) async {
   }
 }
 
-/// Reportar un problema: abre el correo con la versión del juego ya escrita.
-Future<void> reportarProblema(BuildContext context) async {
-  final version = await UpdateService.installedVersion();
-  if (!context.mounted) return;
-  await escribirCorreo(
-    context,
-    clave: 'correo_problemas',
-    asunto: Interfaz.f(
-      'info.info_screen.problema_en_ovi_version',
-      'Problema en Ovi (versión {1})',
-      [version],
-    ),
-    cuerpo: Interfaz.f(
-      'info.info_screen.version_del_juego_n_ncuentanos_que',
-      'Versión del juego: {1}\n\nCuéntanos qué pasó (si puedes, adjunta una captura):\n\n',
-      [version],
-    ),
-  );
-}
-
 /// Calificar el juego: llega cuando esté en la Play Store.
 Future<void> calificarJuego(BuildContext context) => showGameDialog(
   context,

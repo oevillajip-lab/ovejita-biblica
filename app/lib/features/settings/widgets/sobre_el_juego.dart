@@ -8,6 +8,7 @@ import '../../../core/resources/recursos.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../guia/guia_completa_screen.dart';
 import '../../info/info_screen.dart';
+import '../reportar_ventana.dart';
 import '../../../core/interfaz/pantalla_servidor.dart';
 import '../../../core/interfaz/interfaz.dart';
 
