@@ -21,7 +21,7 @@ class _SugerirEstante extends StatelessWidget {
           child: Text(
             Interfaz.t(
               'wardrobe.piezas.quieres_mostrar_tus_tesoros_a_tus',
-              '¿Quieres mostrar tus tesoros a tus amigos? Consigue un estante en la tienda.',
+              '¿Sin estante todavía? Consigue uno en la tienda.',
             ),
             style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
           ),

@@ -103,7 +103,7 @@
     "alto_max": 0.9,
     "abajo": 0.18
    },
-   "texto": "El mueble donde se lucen tus tesoros. Se consigue en la tienda y cada uno suma una hoja más. Todo lo que coloques ahí lo ve cualquiera que entre a tu perfil."
+   "texto": "Donde se lucen tus tesoros. Tus amigos los ven en tu perfil."
   },
   {
    "id": "tesoro",
@@ -112,7 +112,7 @@
    "x": 450,
    "y": 600,
    "w": 400,
-   "texto": "Los tesoros no se usan: se guardan. Consigue un estante en la tienda y toca un tesoro para colocarlo ahí, y así lo ven tus amigos cuando entran a tu perfil."
+   "texto": "Toca un tesoro para ponerlo en tu estante."
   },
   {
    "id": "medalla",
@@ -137,7 +137,7 @@
   {
    "id": "accesorios",
    "nombre": "Accesorios",
-   "texto": "Las alas, lo que lleva en la mano y lo que tiene a su lado. Cada cosa se acomoda sola en su lugar."
+   "texto": "Alas, lo que lleva en la mano y lo que tiene al lado."
   }
  ]
 }

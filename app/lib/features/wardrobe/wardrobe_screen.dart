@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
@@ -251,120 +252,40 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       ),
                       showHome: false,
                     ),
-                    // Tienda: accesorios que se compran con talentos.
-                    Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                    // Todo se desliza junto: la ovejita, los botones y la
+                    // grilla. Guardar queda fijo abajo, encima de la grilla.
+                    Expanded(
+                      child: Stack(
                         children: [
-                          if (AppScope.of(context)
-                                  .config
-                                  .intercambios['activo'] ==
-                              true)
-                            BotonServidor(
-                              id: 'wardrobe.wardrobe_screen.intercambios',
-                              child: TextButton.icon(
-                                onPressed: () => Navigator.of(context).push(
-                                  RutaServidor<void>(
-                                    builder: (_) => const IntercambiosScreen(),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.swap_horiz_rounded),
-                                label: Text(
-                                  Interfaz.t(
-                                    'wardrobe.wardrobe_screen.intercambios_2',
-                                    'Intercambios',
-                                  ),
-                                ),
+                          CustomScrollView(
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: _cabecera(context, playful),
                               ),
-                            ),
-                          BotonServidor(
-                            id: 'wardrobe.wardrobe_screen.tienda',
-                            child: TextButton.icon(
-                              onPressed: () => _abrirTienda(context),
-                              icon: const Icon(Icons.storefront_outlined),
-                              label: Text(
-                                Interfaz.t(
-                                  'wardrobe.wardrobe_screen.tienda_2',
-                                  'Tienda',
-                                ),
+                              // El panel blanco llena hasta abajo aunque
+                              // haya pocos objetos: sin huecos vacíos.
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: _panel(catalog, playful),
                               ),
+                            ],
+                          ),
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 12,
+                            child: AppButton(
+                              id: 'wardrobe.wardrobe_screen.guardar',
+                              label: Interfaz.t(
+                                'wardrobe.wardrobe_screen.guardar_2',
+                                'Guardar',
+                              ),
+                              color: PlayfulColors.green,
+                              busy: _saving,
+                              onPressed: _changed ? _save : null,
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                    LayoutBuilder(
-                      builder: (context, box) => OvejitaEscena(
-                        characterId: _character!,
-                        mood: MascotMood.happy,
-                        accessories: _worn!,
-                        size: box.maxWidth * 0.42,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Ovejita u ovejito.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final (id, label) in [
-                          (
-                            'ovejita',
-                            Interfaz.t(
-                              'wardrobe.wardrobe_screen.ovejita',
-                              'Ovejita',
-                            ),
-                          ),
-                          (
-                            'ovejito',
-                            Interfaz.t(
-                              'wardrobe.wardrobe_screen.carnerito',
-                              'Carnerito',
-                            ),
-                          ),
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: ChoiceChip(
-                              label: Text(label),
-                              selected: _character == id,
-                              labelStyle: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: _character == id
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
-                              ),
-                              selectedColor: playful
-                                  ? PlayfulColors.purple
-                                  : AppColors.gold,
-                              backgroundColor: Colors.white,
-                              onSelected: (_) =>
-                                  setState(() => _character = id),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Container(
-                        // Sin esto los hijos se dibujan encima del borde y
-                        // fuera de la curva: las pestañas se ven cortadas.
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(28),
-                          ),
-                          border: Border.all(
-                            color: playful
-                                ? PlayfulColors.outline
-                                : AppColors.goldSoft,
-                            width: playful ? 3 : 1,
-                          ),
-                        ),
-                        child: catalog == null
-                            ? const Center(child: CircularProgressIndicator())
-                            : _armario(catalog, playful),
                       ),
                     ),
                   ],
@@ -377,81 +298,201 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
-  /// Las pestañas, el texto de la que está abierta y sus accesorios.
-  Widget _armario(AccessoryCatalog catalog, bool playful) {
-    final actual = _actual(catalog);
+  /// Intercambios y Tienda (botones del juego, siempre legibles: no quedan
+  /// detrás del sol ni se pierden de noche), la ovejita y ovejita/carnerito.
+  Widget _cabecera(BuildContext context, bool playful) {
+    final intercambios =
+        AppScope.of(context).config.intercambios['activo'] == true;
     return Column(
       children: [
-        // Sin alto fijo: con la letra grande del teléfono, 54 px cortaban
-        // las pestañas por arriba y por abajo.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: Row(
             children: [
-              for (final p in catalog.pestanas)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(p.name),
-                    selected: actual.id == p.id,
-                    labelStyle: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: actual.id == p.id
-                          ? Colors.white
-                          : AppColors.textPrimary,
+              if (intercambios) ...[
+                Expanded(
+                  child: AppButton(
+                    id: 'wardrobe.wardrobe_screen.intercambios',
+                    label: Interfaz.t(
+                      'wardrobe.wardrobe_screen.intercambios_2',
+                      'Intercambios',
                     ),
-                    selectedColor: playful
-                        ? PlayfulColors.blue
-                        : AppColors.gold,
-                    onSelected: (_) => setState(() => _pestana = p.id),
+                    color: PlayfulColors.purple,
+                    compact: true,
+                    onPressed: () => Navigator.of(context).push(
+                      RutaServidor<void>(
+                        builder: (_) => const IntercambiosScreen(),
+                      ),
+                    ),
                   ),
                 ),
-            ],
-          ),
-        ),
-        if (actual.texto.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-            child: Text(
-              actual.texto,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-          ),
-        if (_sugerirEstante(catalog))
-          _SugerirEstante(onTienda: () => _abrirTienda(context)),
-        Expanded(
-          child: GridView.count(
-            crossAxisCount: 3,
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            children: [
-              for (final a in catalog.items.where(
-                (a) => actual.secciones.contains(a.slot),
-              ))
-                _ItemTile(
-                  item: a,
-                  selected: _puesto(a, catalog),
-                  count: AppScope.of(context).ownedAccessories[a.id] ?? 0,
-                  onTap: () => _toggle(a, catalog),
-                  onLongPress: () => _ficha(a),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: AppButton(
+                  id: 'wardrobe.wardrobe_screen.tienda',
+                  label: Interfaz.t(
+                    'wardrobe.wardrobe_screen.tienda_2',
+                    'Tienda',
+                  ),
+                  color: PlayfulColors.yellow,
+                  compact: true,
+                  icon: const TalentoIcon(size: 22),
+                  onPressed: () => _abrirTienda(context),
                 ),
+              ),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: AppButton(
-            id: 'wardrobe.wardrobe_screen.guardar',
-            label: Interfaz.t('wardrobe.wardrobe_screen.guardar_2', 'Guardar'),
-            color: PlayfulColors.green,
-            busy: _saving,
-            onPressed: _changed ? _save : null,
+        LayoutBuilder(
+          builder: (context, box) => OvejitaEscena(
+            characterId: _character!,
+            mood: MascotMood.happy,
+            accessories: _worn!,
+            size: box.maxWidth * 0.42,
           ),
         ),
+        const SizedBox(height: 8),
+        // Ovejita u ovejito.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final (id, label) in [
+              (
+                'ovejita',
+                Interfaz.t('wardrobe.wardrobe_screen.ovejita', 'Ovejita'),
+              ),
+              (
+                'ovejito',
+                Interfaz.t('wardrobe.wardrobe_screen.carnerito', 'Carnerito'),
+              ),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: ChoiceChip(
+                  label: Text(label),
+                  selected: _character == id,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _character == id
+                        ? Colors.white
+                        : AppColors.textPrimary,
+                  ),
+                  selectedColor: playful
+                      ? PlayfulColors.purple
+                      : AppColors.gold,
+                  backgroundColor: Colors.white,
+                  onSelected: (_) => setState(() => _character = id),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
       ],
+    );
+  }
+
+  /// El panel blanco: los botones de cada sección (todos a la vista, en
+  /// las filas que hagan falta), el texto de la abierta y sus objetos.
+  ///
+  /// Sin grillas ni LayoutBuilder adentro: el panel llena el alto que sobra
+  /// y para eso Flutter le pregunta cuánto mide antes de dibujarlo.
+  Widget _panel(AccessoryCatalog? catalog, bool playful) {
+    final actual = catalog == null ? null : _actual(catalog);
+    // Tres por fila, del mismo ancho, con el ancho de la pantalla.
+    const margen = 12.0;
+    const separacion = 10.0;
+    // El borde del panel también ocupa lugar: sin restarlo, el tercero
+    // no entra y baja solo a la fila siguiente.
+    final borde = playful ? 3.0 : 1.0;
+    final pantalla = MediaQuery.sizeOf(context).width;
+    final libre = pantalla - borde * 2 - margen * 2 - separacion * 2;
+    final ancho = (libre / 3).floorToDouble();
+    final tengo = AppScope.of(context).ownedAccessories;
+    return Container(
+      // Sin esto los hijos se dibujan encima del borde y fuera de la curva.
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border.all(
+          color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+          width: borde,
+        ),
+      ),
+      child: catalog == null || actual == null
+          ? const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(margen, 14, margen, 4),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final p in catalog.pestanas)
+                        ChoiceChip(
+                          label: Text(p.name),
+                          selected: actual.id == p.id,
+                          labelStyle: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: actual.id == p.id
+                                ? Colors.white
+                                : AppColors.textPrimary,
+                          ),
+                          selectedColor: playful
+                              ? PlayfulColors.blue
+                              : AppColors.gold,
+                          onSelected: (_) => setState(() => _pestana = p.id),
+                        ),
+                    ],
+                  ),
+                ),
+                if (actual.texto.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                    child: Text(
+                      actual.texto,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                if (_sugerirEstante(catalog))
+                  _SugerirEstante(onTienda: () => _abrirTienda(context)),
+                Padding(
+                  // Abajo deja lugar para Guardar, que va encima.
+                  padding: const EdgeInsets.fromLTRB(margen, 6, margen, 96),
+                  child: Wrap(
+                    spacing: separacion,
+                    runSpacing: separacion,
+                    children: [
+                      for (final a in catalog.items.where(
+                        (a) => actual.secciones.contains(a.slot),
+                      ))
+                        SizedBox(
+                          width: ancho,
+                          height: ancho,
+                          child: _ItemTile(
+                            item: a,
+                            selected: _puesto(a, catalog),
+                            count: tengo[a.id] ?? 0,
+                            onTap: () => _toggle(a, catalog),
+                            onLongPress: () => _ficha(a),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
