@@ -20,7 +20,6 @@ import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/accessories/estantes.dart';
 import '../mascot/ovejita_escena.dart';
-import '../intercambios/intercambios_screen.dart';
 import '../intercambios/ofrecer.dart';
 import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
@@ -298,36 +297,16 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
-  /// Intercambios y Tienda (botones del juego, siempre legibles: no quedan
-  /// detrás del sol ni se pierden de noche), la ovejita y ovejita/carnerito.
+  /// El botón de la Tienda (del juego, siempre legible: no queda detrás del
+  /// sol ni se pierde de noche), la ovejita y ovejita/carnerito. Comprar e
+  /// intercambiar están en la Tienda.
   Widget _cabecera(BuildContext context, bool playful) {
-    final intercambios =
-        AppScope.of(context).config.intercambios['activo'] == true;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: Row(
             children: [
-              if (intercambios) ...[
-                Expanded(
-                  child: AppButton(
-                    id: 'wardrobe.wardrobe_screen.intercambios',
-                    label: Interfaz.t(
-                      'wardrobe.wardrobe_screen.intercambios_2',
-                      'Intercambios',
-                    ),
-                    color: PlayfulColors.purple,
-                    compact: true,
-                    onPressed: () => Navigator.of(context).push(
-                      RutaServidor<void>(
-                        builder: (_) => const IntercambiosScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
               Expanded(
                 child: AppButton(
                   id: 'wardrobe.wardrobe_screen.tienda',
@@ -409,6 +388,15 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final libre = pantalla - borde * 2 - margen * 2 - separacion * 2;
     final ancho = (libre / 3).floorToDouble();
     final tengo = AppScope.of(context).ownedAccessories;
+    // En el Armario solo lo que ya tiene: lo demás se compra en la Tienda o
+    // se gana jugando.
+    final suyos = actual == null
+        ? const <Accessory>[]
+        : [
+            for (final a in catalog!.items)
+              if (actual.secciones.contains(a.slot) && (tengo[a.id] ?? 0) > 0)
+                a,
+          ];
     return Container(
       // Sin esto los hijos se dibujan encima del borde y fuera de la curva.
       clipBehavior: Clip.antiAlias,
@@ -467,6 +455,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                   ),
                 if (_sugerirEstante(catalog))
                   _SugerirEstante(onTienda: () => _abrirTienda(context)),
+                if (suyos.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 96),
+                    child: Text(
+                      Interfaz.t(
+                        'wardrobe.wardrobe_screen.todavia_no_tienes',
+                        'Todavía no tienes nada aquí. Mira la Tienda o juega para ganar premios.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
                 Padding(
                   // Abajo deja lugar para Guardar, que va encima.
                   padding: const EdgeInsets.fromLTRB(margen, 6, margen, 96),
@@ -474,9 +477,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     spacing: separacion,
                     runSpacing: separacion,
                     children: [
-                      for (final a in catalog.items.where(
-                        (a) => actual.secciones.contains(a.slot),
-                      ))
+                      for (final a in suyos)
                         SizedBox(
                           width: ancho,
                           height: ancho,

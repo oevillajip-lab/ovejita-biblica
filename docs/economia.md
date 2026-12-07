@@ -108,3 +108,19 @@ Modelo: `scripts/economia_rebanos.py`.
 Fuerte: 20 miembros (6 muy activos, 8 constantes, 6 regulares). Típico: 20
 (2 muy activos, 4 constantes, 8 regulares, 6 ocasionales). Un rebaño chico
 no pasa del nivel que permiten sus miembros activos.
+
+## Tienda de accesorios (diciembre 2026)
+
+Meta: quien juega regular (unos 12 talentos por día) se compra uno o dos
+accesorios por día; el constante (~22), dos o tres; el ocasional (~4), uno
+cada dos o tres días. Los estantes siguen con su escala (35 a 1.050).
+
+| Tipo | Precio | Ejemplos |
+|---|---|---|
+| Común | 10 | gafas |
+| Medio | 12 | gorros, gorras, sombreros |
+| Especial | 20 | corona con joyas, galera, turbante morado |
+
+Lo que se gana en logros, retos y zonas no se vende nunca (`especiales/`,
+`bloqueados/`). Lo de la tienda se puede comprar más de una vez para
+intercambiar; los estantes, uno de cada uno.

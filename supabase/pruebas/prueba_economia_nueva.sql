@@ -38,7 +38,8 @@ insert into public.tienda (accesorio, precio) select id, 12 from public.accessor
 select pg_temp.como(:'caro');
 create temp table item as select public.tienda_lista()->0->>'id' id;
 select pg_temp.debe((public.tienda_comprar((select id from item))->>'ok')::boolean, 'Caro compra un accesorio');
-select pg_temp.debe(public.tienda_comprar((select id from item))->>'reason' = 'ya_lo_tienes', 'no lo compra dos veces');
+-- Se puede comprar otro igual (para intercambiar), pero no le alcanza.
+select pg_temp.debe(public.tienda_comprar((select id from item))->>'reason' = 'no_talentos', 'sin talentos no compra otro');
 reset role;
 select pg_temp.debe((select talentos from public.wallets where user_id = :'caro' and slot = 'adultos') = 3, 'se cobraron 12 talentos');
 

@@ -25,7 +25,10 @@ import '../../core/interfaz/interfaz.dart';
 /// ofreciste y los últimos hechos. Al cruzarse los objetos se ve la
 /// animación con las caritas de los dos.
 class IntercambiosScreen extends StatefulWidget {
-  const IntercambiosScreen({super.key});
+  const IntercambiosScreen({super.key, this.sinBarra = false});
+
+  /// Solo la lista, sin título ni fondo: va adentro de la Tienda.
+  final bool sinBarra;
 
   @override
   State<IntercambiosScreen> createState() => _IntercambiosScreenState();
@@ -241,6 +244,7 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
   @override
   Widget build(BuildContext context) {
     final e = EstiloDesafio.de(context);
+    if (widget.sinBarra) return _cuerpo(e);
     return AyudaAlEntrar(
       clave: 'intercambios',
       child: Scaffold(
@@ -256,108 +260,7 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
                   ),
                   showHome: false,
                 ),
-                Expanded(
-                  child: FutureBuilder<List<Intercambio>?>(
-                    future: _lista,
-                    builder: (context, snap) {
-                      if (snap.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final l = snap.data;
-                      if (l == null || l.isEmpty) {
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              l == null
-                                  ? Interfaz.t(
-                                      'intercambios.intercambios_screen.los_intercambios_necesitan_conexion',
-                                      'Los intercambios necesitan conexión.',
-                                    )
-                                  : Interfaz.t(
-                                      'intercambios.intercambios_screen.todavia_no_hay_intercambios_en_el',
-                                      'Todavía no hay intercambios. En el armario, mantén presionado un objeto repetido para ofrecérselo a un amigo.',
-                                    ),
-                              textAlign: TextAlign.center,
-                              style: e.suave.copyWith(
-                                color: TextoFondo.suave(context),
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-                      final toca = l.where((t) => t.meToca).toList();
-                      final espera = l
-                          .where((t) => t.abierto && !t.meToca)
-                          .toList();
-                      final fin = l.where((t) => !t.abierto).toList();
-                      return RefreshIndicator(
-                        onRefresh: () async {
-                          setState(() => _lista = _cargar());
-                          await _lista;
-                        },
-                        child: ListView(
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            for (final (titulo, grupo) in [
-                              (
-                                Interfaz.t(
-                                  'intercambios.intercambios_screen.te_toca_responder',
-                                  'Te toca responder',
-                                ),
-                                toca,
-                              ),
-                              (
-                                Interfaz.t(
-                                  'intercambios.intercambios_screen.esperando_respuesta',
-                                  'Esperando respuesta',
-                                ),
-                                espera,
-                              ),
-                              (
-                                Interfaz.t(
-                                  'intercambios.intercambios_screen.ultimos',
-                                  'Últimos',
-                                ),
-                                fin,
-                              ),
-                            ])
-                              if (grupo.isNotEmpty) ...[
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    4,
-                                    8,
-                                    4,
-                                    6,
-                                  ),
-                                  child: Text(
-                                    titulo,
-                                    style: e.nombre.copyWith(
-                                      color: TextoFondo.fuerte(context),
-                                    ),
-                                  ),
-                                ),
-                                for (final t in grupo)
-                                  _Tarjeta(
-                                    t: t,
-                                    ocupado: _ocupado == t.id,
-                                    onAceptar: () => _aceptar(t),
-                                    onContraofrecer: () => _contraofrecer(t),
-                                    onNo: () => _hacer(
-                                      t,
-                                      () => t.soyQuienOfrece
-                                          ? _datos.decidir(t.id, aceptar: false)
-                                          : _datos.responder(t.id, 'rechazar'),
-                                    ),
-                                    onVer: () => mostrarCruce(context, t),
-                                  ),
-                              ],
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                Expanded(child: _cuerpo(e)),
               ],
             ),
           ),
@@ -365,6 +268,107 @@ class _IntercambiosScreenState extends State<IntercambiosScreen> {
       ),
     );
   }
+
+  Widget _cuerpo(EstiloDesafio e) => FutureBuilder<List<Intercambio>?>(
+    future: _lista,
+    builder: (context, snap) {
+      if (snap.connectionState != ConnectionState.done) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final l = snap.data;
+      if (l == null || l.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l == null
+                  ? Interfaz.t(
+                      'intercambios.intercambios_screen.los_intercambios_necesitan_conexion',
+                      'Los intercambios necesitan conexión.',
+                    )
+                  : Interfaz.t(
+                      'intercambios.intercambios_screen.todavia_no_hay_intercambios_en_el',
+                      'Todavía no hay intercambios. En el armario, mantén presionado un objeto repetido para ofrecérselo a un amigo.',
+                    ),
+              textAlign: TextAlign.center,
+              style: e.suave.copyWith(
+                color: TextoFondo.suave(context),
+              ),
+            ),
+          ),
+        );
+      }
+      final toca = l.where((t) => t.meToca).toList();
+      final espera = l
+          .where((t) => t.abierto && !t.meToca)
+          .toList();
+      final fin = l.where((t) => !t.abierto).toList();
+      return RefreshIndicator(
+        onRefresh: () async {
+          setState(() => _lista = _cargar());
+          await _lista;
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (final (titulo, grupo) in [
+              (
+                Interfaz.t(
+                  'intercambios.intercambios_screen.te_toca_responder',
+                  'Te toca responder',
+                ),
+                toca,
+              ),
+              (
+                Interfaz.t(
+                  'intercambios.intercambios_screen.esperando_respuesta',
+                  'Esperando respuesta',
+                ),
+                espera,
+              ),
+              (
+                Interfaz.t(
+                  'intercambios.intercambios_screen.ultimos',
+                  'Últimos',
+                ),
+                fin,
+              ),
+            ])
+              if (grupo.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    4,
+                    8,
+                    4,
+                    6,
+                  ),
+                  child: Text(
+                    titulo,
+                    style: e.nombre.copyWith(
+                      color: TextoFondo.fuerte(context),
+                    ),
+                  ),
+                ),
+                for (final t in grupo)
+                  _Tarjeta(
+                    t: t,
+                    ocupado: _ocupado == t.id,
+                    onAceptar: () => _aceptar(t),
+                    onContraofrecer: () => _contraofrecer(t),
+                    onNo: () => _hacer(
+                      t,
+                      () => t.soyQuienOfrece
+                          ? _datos.decidir(t.id, aceptar: false)
+                          : _datos.responder(t.id, 'rechazar'),
+                    ),
+                    onVer: () => mostrarCruce(context, t),
+                  ),
+              ],
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _Tarjeta extends StatelessWidget {
