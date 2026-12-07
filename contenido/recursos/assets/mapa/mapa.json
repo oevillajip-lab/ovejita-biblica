@@ -242,7 +242,7 @@
       "id": "caida",
       "nombre": "Fuera del jardín",
       "referencia": "Génesis 3-5",
-      "imagen": "mapa/zonas/02b-caida.webp",
+      "imagen": "assets/mapa/zonas/02b-caida.webp",
       "ancho": 1438,
       "alto": 2576,
       "paradas": [
@@ -683,7 +683,7 @@
       "id": "babel",
       "nombre": "La torre de Babel",
       "referencia": "Génesis 10-11",
-      "imagen": "mapa/zonas/03b-babel.webp",
+      "imagen": "assets/mapa/zonas/03b-babel.webp",
       "ancho": 1438,
       "alto": 2576,
       "paradas": [

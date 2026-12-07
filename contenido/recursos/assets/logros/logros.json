@@ -3,27 +3,336 @@
   "barrer": true,
   "grupos": [
     {
+      "id": "mundo_eden",
+      "nombre": "El jardín del Edén",
+      "medalla": "assets/logros/medallas/eden.png"
+    },
+    {
+      "id": "mundo_caida",
+      "nombre": "Fuera del jardín",
+      "medalla": "assets/logros/medallas/caida.png"
+    },
+    {
+      "id": "mundo_diluvio",
+      "nombre": "El arca y el diluvio",
+      "medalla": "assets/logros/medallas/diluvio.png"
+    },
+    {
+      "id": "mundo_babel",
+      "nombre": "La torre de Babel",
+      "medalla": "assets/logros/medallas/babel.png"
+    },
+    {
+      "id": "mundo_abraham",
+      "nombre": "El viaje de Abraham",
+      "medalla": "assets/logros/medallas/abraham.png"
+    },
+    {
+      "id": "mundo_egipto",
+      "nombre": "Egipto",
+      "medalla": "assets/logros/medallas/egipto.png"
+    },
+    {
+      "id": "mundo_sinai",
+      "nombre": "El mar Rojo y el Sinaí",
+      "medalla": "assets/logros/medallas/sinai.png"
+    },
+    {
+      "id": "mundo_desierto",
+      "nombre": "El desierto",
+      "medalla": "assets/logros/medallas/desierto.png"
+    },
+    {
+      "id": "mundo_jerico",
+      "nombre": "Jericó",
+      "medalla": "assets/logros/medallas/jerico.png"
+    },
+    {
+      "id": "mundo_jueces",
+      "nombre": "Jueces y Rut",
+      "medalla": "assets/logros/medallas/jueces.png"
+    },
+    {
+      "id": "mundo_david",
+      "nombre": "David y Jerusalén",
+      "medalla": "assets/logros/medallas/david.png"
+    },
+    {
+      "id": "mundo_elias",
+      "nombre": "Elías y Eliseo",
+      "medalla": "assets/logros/medallas/elias.png"
+    },
+    {
+      "id": "mundo_profetas",
+      "nombre": "Profetas y exilio",
+      "medalla": "assets/logros/medallas/profetas.png"
+    },
+    {
+      "id": "mundo_belen",
+      "nombre": "Belén",
+      "medalla": "assets/logros/medallas/belen.png"
+    },
+    {
+      "id": "mundo_galilea",
+      "nombre": "Galilea",
+      "medalla": "assets/logros/medallas/galilea.png"
+    },
+    {
+      "id": "mundo_pascua",
+      "nombre": "Jerusalén y la Pascua",
+      "medalla": "assets/logros/medallas/pascua.png"
+    },
+    {
+      "id": "mundo_iglesia",
+      "nombre": "La Iglesia primitiva",
+      "medalla": "assets/logros/medallas/iglesia.png"
+    },
+    {
+      "id": "mundo_pablo",
+      "nombre": "Los viajes de Pablo",
+      "medalla": "assets/logros/medallas/pablo.png"
+    },
+    {
+      "id": "mundo_apocalipsis",
+      "nombre": "Las cartas y el Apocalipsis",
+      "medalla": "assets/logros/medallas/apocalipsis.png"
+    },
+    {
       "id": "aventura",
-      "nombre": "Aventura"
+      "nombre": "Aventura",
+      "medalla": "assets/logros/medallas/generica.png"
     },
     {
       "id": "preguntas",
-      "nombre": "Preguntas"
+      "nombre": "Preguntas",
+      "medalla": "assets/logros/medallas/generica.png"
     },
     {
       "id": "desafios",
-      "nombre": "Desafíos"
+      "nombre": "Desafíos",
+      "medalla": "assets/logros/medallas/generica.png"
     },
     {
       "id": "coleccion",
-      "nombre": "Colección"
+      "nombre": "Colección",
+      "medalla": "assets/logros/medallas/generica.png"
     },
     {
       "id": "amigos",
-      "nombre": "Amigos"
+      "nombre": "Amigos",
+      "medalla": "assets/logros/medallas/generica.png"
     }
   ],
   "logros": [
+    {
+      "id": "mundo_eden_completo",
+      "grupo": "mundo_eden",
+      "nombre": "Medalla de El jardín del Edén",
+      "cuenta": "zona_eden",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de El jardín del Edén.",
+      "premio_nombre": "Medalla de El jardín del Edén",
+      "premio_imagen": "assets/logros/medallas/eden.png"
+    },
+    {
+      "id": "mundo_caida_completo",
+      "grupo": "mundo_caida",
+      "nombre": "Medalla de Fuera del jardín",
+      "cuenta": "zona_caida",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Fuera del jardín.",
+      "premio_nombre": "Medalla de Fuera del jardín",
+      "premio_imagen": "assets/logros/medallas/caida.png"
+    },
+    {
+      "id": "mundo_diluvio_completo",
+      "grupo": "mundo_diluvio",
+      "nombre": "Medalla de El arca y el diluvio",
+      "cuenta": "zona_diluvio",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de El arca y el diluvio.",
+      "premio_nombre": "Medalla de El arca y el diluvio",
+      "premio_imagen": "assets/logros/medallas/diluvio.png"
+    },
+    {
+      "id": "mundo_babel_completo",
+      "grupo": "mundo_babel",
+      "nombre": "Medalla de La torre de Babel",
+      "cuenta": "zona_babel",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de La torre de Babel.",
+      "premio_nombre": "Medalla de La torre de Babel",
+      "premio_imagen": "assets/logros/medallas/babel.png"
+    },
+    {
+      "id": "mundo_abraham_completo",
+      "grupo": "mundo_abraham",
+      "nombre": "Medalla de El viaje de Abraham",
+      "cuenta": "zona_abraham",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de El viaje de Abraham.",
+      "premio_nombre": "Medalla de El viaje de Abraham",
+      "premio_imagen": "assets/logros/medallas/abraham.png"
+    },
+    {
+      "id": "mundo_egipto_completo",
+      "grupo": "mundo_egipto",
+      "nombre": "Medalla de Egipto",
+      "cuenta": "zona_egipto",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Egipto.",
+      "premio_nombre": "Medalla de Egipto",
+      "premio_imagen": "assets/logros/medallas/egipto.png"
+    },
+    {
+      "id": "mundo_sinai_completo",
+      "grupo": "mundo_sinai",
+      "nombre": "Medalla de El mar Rojo y el Sinaí",
+      "cuenta": "zona_sinai",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de El mar Rojo y el Sinaí.",
+      "premio_nombre": "Medalla de El mar Rojo y el Sinaí",
+      "premio_imagen": "assets/logros/medallas/sinai.png"
+    },
+    {
+      "id": "mundo_desierto_completo",
+      "grupo": "mundo_desierto",
+      "nombre": "Medalla de El desierto",
+      "cuenta": "zona_desierto",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de El desierto.",
+      "premio_nombre": "Medalla de El desierto",
+      "premio_imagen": "assets/logros/medallas/desierto.png"
+    },
+    {
+      "id": "mundo_jerico_completo",
+      "grupo": "mundo_jerico",
+      "nombre": "Medalla de Jericó",
+      "cuenta": "zona_jerico",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Jericó.",
+      "premio_nombre": "Medalla de Jericó",
+      "premio_imagen": "assets/logros/medallas/jerico.png"
+    },
+    {
+      "id": "mundo_jueces_completo",
+      "grupo": "mundo_jueces",
+      "nombre": "Medalla de Jueces y Rut",
+      "cuenta": "zona_jueces",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Jueces y Rut.",
+      "premio_nombre": "Medalla de Jueces y Rut",
+      "premio_imagen": "assets/logros/medallas/jueces.png"
+    },
+    {
+      "id": "mundo_david_completo",
+      "grupo": "mundo_david",
+      "nombre": "Medalla de David y Jerusalén",
+      "cuenta": "zona_david",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de David y Jerusalén.",
+      "premio_nombre": "Medalla de David y Jerusalén",
+      "premio_imagen": "assets/logros/medallas/david.png"
+    },
+    {
+      "id": "mundo_elias_completo",
+      "grupo": "mundo_elias",
+      "nombre": "Medalla de Elías y Eliseo",
+      "cuenta": "zona_elias",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Elías y Eliseo.",
+      "premio_nombre": "Medalla de Elías y Eliseo",
+      "premio_imagen": "assets/logros/medallas/elias.png"
+    },
+    {
+      "id": "mundo_profetas_completo",
+      "grupo": "mundo_profetas",
+      "nombre": "Medalla de Profetas y exilio",
+      "cuenta": "zona_profetas",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Profetas y exilio.",
+      "premio_nombre": "Medalla de Profetas y exilio",
+      "premio_imagen": "assets/logros/medallas/profetas.png"
+    },
+    {
+      "id": "mundo_belen_completo",
+      "grupo": "mundo_belen",
+      "nombre": "Medalla de Belén",
+      "cuenta": "zona_belen",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Belén.",
+      "premio_nombre": "Medalla de Belén",
+      "premio_imagen": "assets/logros/medallas/belen.png"
+    },
+    {
+      "id": "mundo_galilea_completo",
+      "grupo": "mundo_galilea",
+      "nombre": "Medalla de Galilea",
+      "cuenta": "zona_galilea",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Galilea.",
+      "premio_nombre": "Medalla de Galilea",
+      "premio_imagen": "assets/logros/medallas/galilea.png"
+    },
+    {
+      "id": "mundo_pascua_completo",
+      "grupo": "mundo_pascua",
+      "nombre": "Medalla de Jerusalén y la Pascua",
+      "cuenta": "zona_pascua",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Jerusalén y la Pascua.",
+      "premio_nombre": "Medalla de Jerusalén y la Pascua",
+      "premio_imagen": "assets/logros/medallas/pascua.png"
+    },
+    {
+      "id": "mundo_iglesia_completo",
+      "grupo": "mundo_iglesia",
+      "nombre": "Medalla de La Iglesia primitiva",
+      "cuenta": "zona_iglesia",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de La Iglesia primitiva.",
+      "premio_nombre": "Medalla de La Iglesia primitiva",
+      "premio_imagen": "assets/logros/medallas/iglesia.png"
+    },
+    {
+      "id": "mundo_pablo_completo",
+      "grupo": "mundo_pablo",
+      "nombre": "Medalla de Los viajes de Pablo",
+      "cuenta": "zona_pablo",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Los viajes de Pablo.",
+      "premio_nombre": "Medalla de Los viajes de Pablo",
+      "premio_imagen": "assets/logros/medallas/pablo.png"
+    },
+    {
+      "id": "mundo_apocalipsis_completo",
+      "grupo": "mundo_apocalipsis",
+      "nombre": "Medalla de Las cartas y el Apocalipsis",
+      "cuenta": "zona_apocalipsis",
+      "meta": 1,
+      "premio": 10,
+      "texto": "Termina todas las paradas de Las cartas y el Apocalipsis.",
+      "premio_nombre": "Medalla de Las cartas y el Apocalipsis",
+      "premio_imagen": "assets/logros/medallas/apocalipsis.png"
+    },
     {
       "id": "zona_1",
       "grupo": "aventura",
