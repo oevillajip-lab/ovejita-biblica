@@ -172,24 +172,18 @@ class _TarjetaReto extends StatelessWidget {
     final horas = falta.inHours;
     final minutos = falta.inMinutes.clamp(1, 59);
     if (dias >= 1) {
-      return Interfaz.f(
-        'retos.retos_screen.quedan_dias',
-        'Quedan {1} días',
-        [dias],
-      );
+      return Interfaz.f('retos.retos_screen.quedan_dias', 'Quedan {1} días', [
+        dias,
+      ]);
     }
     if (horas >= 1) {
-      return Interfaz.f(
-        'retos.retos_screen.quedan_horas',
-        'Quedan {1} h',
-        [horas],
-      );
+      return Interfaz.f('retos.retos_screen.quedan_horas', 'Quedan {1} h', [
+        horas,
+      ]);
     }
-    return Interfaz.f(
-      'retos.retos_screen.quedan_minutos',
-      'Quedan {1} min',
-      [minutos],
-    );
+    return Interfaz.f('retos.retos_screen.quedan_minutos', 'Quedan {1} min', [
+      minutos,
+    ]);
   }
 
   @override

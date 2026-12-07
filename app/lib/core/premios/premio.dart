@@ -183,8 +183,7 @@ Future<void> festejarPremios(
 List<(String, Premio)> retosCumplidos(Object? datos) => [
   if (datos is List)
     for (final r in datos)
-      if (r is Map)
-        ('${r['titulo'] ?? ''}', Premio.desdeJson(r['premio'])),
+      if (r is Map) ('${r['titulo'] ?? ''}', Premio.desdeJson(r['premio'])),
 ];
 
 /// Al terminar una partida: si con ella se cumplió algún reto, el servidor

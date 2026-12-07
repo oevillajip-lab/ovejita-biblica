@@ -383,7 +383,13 @@ class _AlbumScreenState extends State<AlbumScreen> {
         // alas, mano y al lado): lo que el servidor diga allá vale acá.
         final porPestana = [
           for (final p in catalog.pestanas)
-            (p, [for (final a in items) if (p.secciones.contains(a.slot)) a]),
+            (
+              p,
+              [
+                for (final a in items)
+                  if (p.secciones.contains(a.slot)) a,
+              ],
+            ),
         ];
         final fichas = [
           for (final (_, suyos) in porPestana)

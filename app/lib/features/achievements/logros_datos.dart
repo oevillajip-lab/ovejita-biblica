@@ -53,6 +53,7 @@ class Logro {
   final String texto;
   final int meta;
   final int valor;
+
   /// Talentos del premio (lo de siempre).
   final int premio;
   final bool ganado;
