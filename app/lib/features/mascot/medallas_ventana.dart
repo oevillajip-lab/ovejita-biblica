@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
@@ -6,6 +5,7 @@ import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/ui/app_button.dart';
 import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 

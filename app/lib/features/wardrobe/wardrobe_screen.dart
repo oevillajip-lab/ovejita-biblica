@@ -410,7 +410,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
             child: Text(
-              t,
+              actual.texto,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
