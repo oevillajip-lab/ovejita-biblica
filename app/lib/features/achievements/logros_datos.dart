@@ -179,7 +179,7 @@ class LogrosEstado {
         if (!g.oculto) (g, _ordenarPorLugar(l, (x) => x.orden)),
     ];
     final vitrina = <(LogroGrupo, Logro)>[];
-    final secciones = <(LogroGrupo, List<Logro>)>[];
+    final secciones = <(LogroGrupo, List<Logro>, bool)>[];
     for (final (g, logros) in grupos) {
       final visibles = logros.where((l) => !l.oculto).toList();
       final ganados = visibles.where((l) => l.ganado).toList();
@@ -199,9 +199,38 @@ class LogrosEstado {
               ? [...ganados, ...faltan]
               : visibles;
       }
-      if (suyos.isNotEmpty) secciones.add((g, suyos));
+      if (suyos.isNotEmpty) {
+        // Empezado: algo ganado o algo en marcha.
+        final empezado = visibles.any((l) => l.ganado || l.avance > 0);
+        secciones.add((g, suyos, empezado));
+      }
     }
-    return LogrosVista(vitrina: vitrina, secciones: secciones);
+    return LogrosVista(
+      vitrina: vitrina,
+      secciones: _recortar(secciones, pantalla.soloAlcanzados),
+    );
+  }
+
+  /// Deja los grupos empezados y el primero que todavía no: así se ve a
+  /// dónde se va, sin la lista entera de lo que falta.
+  static List<(LogroGrupo, List<Logro>)> _recortar(
+    List<(LogroGrupo, List<Logro>, bool)> todas,
+    bool soloAlcanzados,
+  ) {
+    if (!soloAlcanzados) {
+      return [for (final (g, l, _) in todas) (g, l)];
+    }
+    final out = <(LogroGrupo, List<Logro>)>[];
+    var yaMostreUnoSinEmpezar = false;
+    for (final (g, l, empezado) in todas) {
+      if (empezado) {
+        out.add((g, l));
+      } else if (!yaMostreUnoSinEmpezar) {
+        out.add((g, l));
+        yaMostreUnoSinEmpezar = true;
+      }
+    }
+    return out;
   }
 
   /// Ordena por el número que da [lugar]; sin número quedan como venían.
@@ -244,6 +273,8 @@ class LogrosPantalla {
     this.resumen = true,
     this.botonJugar = true,
     this.acciones = const {},
+    this.soloAlcanzados = true,
+    this.plegado = true,
   });
 
   /// 'camino' (medallas en zigzag), 'lista' (tarjetas con su avance y
@@ -282,6 +313,14 @@ class LogrosPantalla {
   /// A dónde lleva «¡A jugar!» según lo que cuenta el logro.
   final Map<String, String> acciones;
 
+  /// Solo se ven los grupos empezados, más el siguiente. Con 33 mundos,
+  /// mostrarlos todos abiertos es un scroll interminable.
+  final bool soloAlcanzados;
+
+  /// Cada grupo arranca cerrado y se abre al tocarlo. Queda abierto el
+  /// primero que tenga algo pendiente.
+  final bool plegado;
+
   /// A dónde lleva «¡A jugar!» para [l] (null: no lleva a ningún lado).
   String? accionDe(Logro l) => l.accion ?? acciones[l.cuenta];
 
@@ -309,6 +348,8 @@ class LogrosPantalla {
           ? (j['mitad'] as Map)['texto'] as String
           : '',
       bajar: j['bajar'] != false,
+      soloAlcanzados: j['solo_alcanzados'] != false,
+      plegado: j['plegado'] != false,
       resumen: j['resumen'] != false,
       botonJugar: j['boton_jugar'] != false,
       acciones: {

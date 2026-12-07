@@ -377,3 +377,95 @@ class _Summary extends StatelessWidget {
     ),
   );
 }
+
+/// Un grupo de logros, plegable. Con 33 mundos, mostrarlos todos abiertos
+/// deja un scroll interminable: así se ve el mundo en el que está el jugador
+/// y los demás se abren tocándolos.
+class _Seccion extends StatelessWidget {
+  const _Seccion({
+    required this.grupo,
+    required this.logros,
+    required this.abierta,
+    required this.plegable,
+    required this.onTocar,
+    required this.hijo,
+  });
+
+  final LogroGrupo grupo;
+  final List<Logro> logros;
+  final bool abierta;
+  final bool plegable;
+  final VoidCallback onTocar;
+  final Widget hijo;
+
+  @override
+  Widget build(BuildContext context) {
+    final ganados = logros.where((l) => l.ganado).length;
+    final completo = ganados == logros.length;
+    final titulo = '${grupo.nombre} · $ganados/${logros.length}';
+    if (!plegable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SceneText(titulo, fontSize: 18),
+          const SizedBox(height: 6),
+          hijo,
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: abierta,
+          label: titulo,
+          child: BotonServidor(
+            id: 'achievements.seccion.plegar',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTocar,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(child: SceneText(titulo, fontSize: 18)),
+                    const SizedBox(width: 8),
+                    // Una palomita cuando el mundo está completo, y la
+                    // flecha que dice si está abierto o cerrado.
+                    if (completo)
+                      const Padding(
+                        padding: EdgeInsets.only(right: 4),
+                        child: Icon(
+                          Icons.check_circle,
+                          size: 20,
+                          color: Color(0xFF4CAF50),
+                        ),
+                      ),
+                    AnimatedRotation(
+                      turns: abierta ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 180),
+                      child: const Icon(Icons.expand_more, size: 24),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedCrossFade(
+          firstChild: const SizedBox(width: double.infinity),
+          secondChild: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: hijo,
+          ),
+          crossFadeState: abierta
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          duration: const Duration(milliseconds: 200),
+          sizeCurve: Curves.easeOutCubic,
+        ),
+      ],
+    );
+  }
+}

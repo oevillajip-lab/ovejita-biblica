@@ -174,6 +174,11 @@ class _Logros extends StatefulWidget {
 class _LogrosState extends State<_Logros> {
   final _target = GlobalKey();
 
+  /// Grupos abiertos. Con 33 mundos, mostrarlos todos a la vez es un scroll
+  /// que no termina nunca.
+  final _abiertas = <String>{};
+  bool _abriPrimera = false;
+
   @override
   void initState() {
     super.initState();
@@ -211,6 +216,16 @@ class _LogrosState extends State<_Logros> {
     // El primer logro que falta, en el orden de la pantalla.
     final enGrupos = vista.enGrupos;
     final actual = enGrupos.where((l) => !l.ganado).firstOrNull;
+    if (!_abriPrimera) {
+      // Al entrar queda abierto el grupo en el que está el jugador: el
+      // primero con algo pendiente, o el último si ya logró todo.
+      _abriPrimera = true;
+      final conPendiente = vista.secciones
+          .where((s) => s.$2.any((l) => !l.ganado))
+          .firstOrNull;
+      final cual = conPendiente ?? vista.secciones.lastOrNull;
+      if (cual != null) _abiertas.add(cual.$1.id);
+    }
     final datos = _DatosLogro(
       pantalla: pantalla,
       playful: playful,
@@ -252,16 +267,22 @@ class _LogrosState extends State<_Logros> {
           ],
           for (final (grupo, logros) in vista.secciones) ...[
             const SizedBox(height: 14),
-            SceneText(
-              '${grupo.nombre} · ${logros.where((l) => l.ganado).length}/${logros.length}',
-              fontSize: 18,
+            _Seccion(
+              grupo: grupo,
+              logros: logros,
+              // Plegada, salvo la primera que tenga algo pendiente: esa es
+              // en la que está el jugador ahora.
+              abierta: !pantalla.plegado || _abiertas.contains(grupo.id),
+              plegable: pantalla.plegado,
+              onTocar: () => setState(() {
+                if (!_abiertas.remove(grupo.id)) _abiertas.add(grupo.id);
+              }),
+              hijo: switch (pantalla.vista) {
+                'lista' => _Lista(logros: logros, grupo: grupo, datos: datos),
+                'grilla' => _Grilla(logros: logros, grupo: grupo, datos: datos),
+                _ => _Camino(logros: logros, grupo: grupo, datos: datos),
+              },
             ),
-            const SizedBox(height: 6),
-            switch (pantalla.vista) {
-              'lista' => _Lista(logros: logros, grupo: grupo, datos: datos),
-              'grilla' => _Grilla(logros: logros, grupo: grupo, datos: datos),
-              _ => _Camino(logros: logros, grupo: grupo, datos: datos),
-            },
           ],
         ],
       ),

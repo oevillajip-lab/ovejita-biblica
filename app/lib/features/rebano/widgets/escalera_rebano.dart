@@ -41,6 +41,9 @@ class _EscaleraRebanoState extends State<_EscaleraRebano> {
       initialChildSize: 0.85,
       maxChildSize: 0.95,
       builder: (context, scroll) => Container(
+        // Sin esto, al desplazar, el contenido se dibuja en las esquinas
+        // redondeadas de arriba.
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

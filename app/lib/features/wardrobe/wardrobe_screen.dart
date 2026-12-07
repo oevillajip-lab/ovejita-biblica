@@ -347,6 +347,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     const SizedBox(height: 8),
                     Expanded(
                       child: Container(
+                        // Sin esto los hijos se dibujan encima del borde y
+                        // fuera de la curva: las pestañas se ven cortadas.
+                        clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: const BorderRadius.vertical(
@@ -379,11 +382,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final actual = _actual(catalog);
     return Column(
       children: [
-        SizedBox(
-          height: 54,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        // Sin alto fijo: con la letra grande del teléfono, 54 px cortaban
+        // las pestañas por arriba y por abajo.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          child: Row(
             children: [
               for (final p in catalog.pestanas)
                 Padding(
