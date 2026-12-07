@@ -379,10 +379,16 @@ class _AlbumScreenState extends State<AlbumScreen> {
             return z != 0 ? z : x.$1.compareTo(y.$1);
           });
         final items = [for (final (_, a) in ordenados) a];
+        // Agrupados igual que las pestañas del Armario (Accesorios junta
+        // alas, mano y al lado): lo que el servidor diga allá vale acá.
+        final porPestana = [
+          for (final p in catalog.pestanas)
+            (p, [for (final a in items) if (p.secciones.contains(a.slot)) a]),
+        ];
         final fichas = [
-          for (final s in catalog.slots)
-            for (final a in items)
-              if (a.slot == s.id && tiene(a.id))
+          for (final (_, suyos) in porPestana)
+            for (final a in suyos)
+              if (tiene(a.id))
                 _Ficha(
                   a.icono,
                   a.name,
@@ -392,18 +398,13 @@ class _AlbumScreenState extends State<AlbumScreen> {
         ];
         final indice = {for (final (i, f) in fichas.indexed) f.imagen: i};
         return [
-          for (final s in catalog.slots)
-            if (items.any((a) => a.slot == s.id))
-              for (final grupo in trozos([
-                for (final a in items)
-                  if (a.slot == s.id) a,
-              ]))
+          for (final (p, suyos) in porPestana)
+            if (suyos.isNotEmpty)
+              for (final grupo in trozos(suyos))
                 _PaginaFiguritas(
-                  titulo: s.name,
-                  tiene: items
-                      .where((a) => a.slot == s.id && tiene(a.id))
-                      .length,
-                  total: items.where((a) => a.slot == s.id).length,
+                  titulo: p.name,
+                  tiene: suyos.where((a) => tiene(a.id)).length,
+                  total: suyos.length,
                   columnas: datos.columnas,
                   filas: filas,
                   estilo: estilo,
