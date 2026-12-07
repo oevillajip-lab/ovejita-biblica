@@ -29,6 +29,7 @@ import '../../core/ui/boton_leer.dart';
 import '../../core/sound/voz.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
+import 'pregunta_larga.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';

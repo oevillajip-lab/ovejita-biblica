@@ -96,30 +96,21 @@ class _QuestionViewState extends State<_QuestionView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        MascotAvatar(
-                          characterId: widget.characterId,
-                          mood: mood,
-                          talking: !answered && !widget.sending,
-                          size: box.maxWidth * 0.3,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(child: _Bubble(text: question.question)),
-                        // Leer en voz alta la pregunta y sus opciones.
-                        BotonLeer(
-                          texto: [
-                            question.question,
-                            for (final (i, o) in question.options.indexed)
-                              Interfaz.f(
-                                'trivia.pregunta.opcion',
-                                'Opción {1}: {2}.',
-                                [i + 1, o],
-                              ),
-                          ].join(' '),
-                        ),
-                      ],
+                    _Encabezado(
+                      pregunta: question.question,
+                      characterId: widget.characterId,
+                      mood: mood,
+                      hablando: !answered && !widget.sending,
+                      ancho: box.maxWidth,
+                      leer: [
+                        question.question,
+                        for (final (i, o) in question.options.indexed)
+                          Interfaz.f(
+                            'trivia.pregunta.opcion',
+                            'Opción {1}: {2}.',
+                            [i + 1, o],
+                          ),
+                      ].join(' '),
                     ),
                     const SizedBox(height: 18),
                     for (var i = 0; i < question.options.length; i++) ...[
@@ -251,6 +242,67 @@ class _ProgressRow extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// La ovejita, la pregunta y el botón de escuchar.
+///
+/// Con la ovejita al lado, a la burbuja le queda la mitad del ancho de la
+/// pantalla. Una pregunta corta entra bien así, pero una larga se parte en
+/// una docena de renglones y empuja las respuestas fuera de la vista.
+///
+/// Por eso, pasada cierta cantidad de letras, la pregunta se lleva el ancho
+/// completo y la ovejita baja debajo, al lado del botón de escuchar.
+class _Encabezado extends StatelessWidget {
+  const _Encabezado({
+    required this.pregunta,
+    required this.characterId,
+    required this.mood,
+    required this.hablando,
+    required this.ancho,
+    required this.leer,
+  });
+
+  final String pregunta;
+  final String characterId;
+  final MascotMood mood;
+  final bool hablando;
+  final double ancho;
+  final String leer;
+
+  @override
+  Widget build(BuildContext context) {
+    final oveja = MascotAvatar(
+      characterId: characterId,
+      mood: mood,
+      talking: hablando,
+      size: ancho * (preguntaLarga(pregunta) ? 0.22 : 0.3),
+    );
+    final boton = BotonLeer(texto: leer);
+
+    if (!preguntaLarga(pregunta)) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          oveja,
+          const SizedBox(width: 8),
+          Expanded(child: _Bubble(text: pregunta)),
+          boton,
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Bubble(text: pregunta),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [oveja, const Spacer(), boton],
+        ),
       ],
     );
   }
