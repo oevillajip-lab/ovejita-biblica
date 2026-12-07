@@ -23,7 +23,12 @@ extension AppStateConexion on AppState {
   /// a modo sin conexión y el latido se apaga solo.
   Future<void> _latir() async {
     try {
-      await _client.rpc<dynamic>('ping_presence');
+      // Con la versión instalada: el panel ve quién tiene cuál.
+      final version = await UpdateService.installedVersion();
+      await _client.rpc<dynamic>(
+        'ping_presence',
+        params: {'p_version': version},
+      );
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.latir');
       await checkConnection();

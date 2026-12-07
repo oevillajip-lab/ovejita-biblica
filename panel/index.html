@@ -98,6 +98,7 @@
     <nav>
       <button data-vista="reportes" class="activa">Reportes</button>
       <button data-vista="jugadores">Jugadores</button>
+      <button data-vista="conexiones">Conexiones</button>
     </nav>
 
     <div id="vistaReportes">
@@ -120,6 +121,13 @@
         <button id="buscarBtn" class="primario">Buscar</button>
       </div>
       <div id="jugadores"></div>
+    </div>
+
+    <div id="vistaConexiones" class="oculto">
+      <div class="fila" style="margin-bottom:10px">
+        <button id="recargarCon">Actualizar</button>
+      </div>
+      <div id="conexiones"></div>
     </div>
   </section>
 </main>
@@ -303,10 +311,43 @@ function tarjetaJugador(j) {
   c.append(cab);
 
   const pie = [j.codigo, j.liga, j.ovejita,
+               j.version ? 'versión ' + j.version : 'versión sin dato',
                (j.paradas ?? 0) + ' paradas', (j.pasos ?? 0) + ' pasos',
                j.reportes ? j.reportes + ' reportes' : null]
     .filter(Boolean).join(' · ');
   c.append(texto('div', pie, 'chico'));
+
+  // Cuánto juega: última vez, hoy, la semana y en total.
+  const tiempo = [
+    j.en_linea ? 'En línea ahora'
+      : (j.ultima_conexion ? 'Última vez: ' + cuando(j.ultima_conexion)
+                           : 'Nunca se conectó'),
+    'hoy ' + minutos(j.minutos_hoy),
+    'semana ' + minutos(j.minutos_semana),
+    'total ' + minutos(j.minutos_total),
+    (j.dias_jugados ?? 0) + ' días jugados',
+  ].join(' · ');
+  c.append(texto('div', tiempo, 'chico'));
+
+  const verDias = document.createElement('button');
+  verDias.textContent = 'Ver sus días';
+  verDias.style.marginTop = '6px';
+  const dias = document.createElement('div');
+  verDias.onclick = async () => {
+    verDias.disabled = true;
+    const { data, error } = await sb.rpc('panel_conexiones', { p_pid: j.pid });
+    verDias.disabled = false;
+    if (error) return avisar(error.message);
+    dias.innerHTML = '';
+    const lista = data?.dias ?? [];
+    if (!lista.length) dias.append(texto('div', 'Sin días registrados.', 'chico'));
+    for (const d of lista) {
+      dias.append(texto('div',
+        `${d.dia}: ${minutos(d.minutos)} · ${d.entradas} entradas · ` +
+        `de ${hora(d.primera)} a ${hora(d.ultima)}`, 'chico'));
+    }
+  };
+  c.append(verDias, dias);
 
   if (j.sancion?.motivo) {
     c.append(texto('div', 'Motivo: ' + j.sancion.motivo, 'chico'));
@@ -352,6 +393,47 @@ function tarjetaJugador(j) {
   return c;
 }
 
+function minutos(m) {
+  const n = Math.round(Number(m) || 0);
+  if (n < 60) return n + ' min';
+  return Math.floor(n / 60) + ' h ' + (n % 60) + ' min';
+}
+
+function hora(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleTimeString('es', { timeStyle: 'short' });
+}
+
+// --- Conexiones -------------------------------------------------------
+async function cargarConexiones() {
+  const caja = $('conexiones');
+  caja.textContent = 'Cargando…';
+  const { data, error } = await sb.rpc('panel_conexiones', {});
+  if (error) { caja.textContent = ''; return avisar(error.message); }
+  caja.innerHTML = '';
+  const resumen = document.createElement('div');
+  resumen.className = 'tarjeta';
+  resumen.append(
+    texto('div', `En línea ahora: ${data?.en_linea ?? 0}`),
+    texto('div', `Jugaron hoy: ${data?.hoy ?? 0}`),
+    texto('div', `Jugaron esta semana: ${data?.semana ?? 0}`));
+  caja.append(resumen);
+
+  const versiones = document.createElement('div');
+  versiones.className = 'tarjeta';
+  versiones.append(texto('strong', 'Versión instalada (último mes)'));
+  const filas = Object.entries(data?.versiones ?? {})
+    .sort((a, b) => b[0].localeCompare(a[0], 'es', { numeric: true }));
+  if (!filas.length) versiones.append(texto('div', 'Sin datos todavía.', 'chico'));
+  for (const [v, n] of filas) {
+    versiones.append(texto('div', `${v}: ${n} jugador${n === 1 ? '' : 'es'}`));
+  }
+  caja.append(versiones);
+  caja.append(texto('p',
+    'Para ver cuánto juega cada uno: pestaña Jugadores → Ver sus días.',
+    'chico'));
+}
+
 // --- Pestañas y arranque ---------------------------------------------
 for (const b of document.querySelectorAll('nav button')) {
   b.onclick = () => {
@@ -359,9 +441,12 @@ for (const b of document.querySelectorAll('nav button')) {
       o.classList.toggle('activa', o === b);
     $('vistaReportes').classList.toggle('oculto', b.dataset.vista !== 'reportes');
     $('vistaJugadores').classList.toggle('oculto', b.dataset.vista !== 'jugadores');
+    $('vistaConexiones').classList.toggle('oculto', b.dataset.vista !== 'conexiones');
+    if (b.dataset.vista === 'conexiones') cargarConexiones();
   };
 }
 $('recargar').onclick = cargarReportes;
+$('recargarCon').onclick = cargarConexiones;
 $('filtro').onchange = cargarReportes;
 $('buscarBtn').onclick = buscarJugadores;
 $('buscar').onkeydown = (e) => { if (e.key === 'Enter') buscarJugadores(); };

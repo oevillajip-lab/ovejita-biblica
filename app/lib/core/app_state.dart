@@ -32,6 +32,7 @@ import 'settings/app_preferences.dart';
 import 'mascot/reacciones.dart';
 import 'servidor/mensajes_servidor.dart';
 import 'interfaz/interfaz.dart';
+import 'update/update_service.dart';
 
 part 'app_state/billetera.dart';
 part 'app_state/conexion.dart';
