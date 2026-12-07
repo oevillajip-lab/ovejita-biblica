@@ -6,8 +6,8 @@
    "nombre": "El jardín del Edén",
    "referencia": "Génesis 1-2",
    "imagen": "assets/mapa/zonas/01-eden.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Dios crea la luz",
@@ -243,8 +243,8 @@
    "nombre": "Fuera del jardín",
    "referencia": "Génesis 3-5",
    "imagen": "assets/mapa/zonas/02b-caida.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "La serpiente engaña",
@@ -450,8 +450,8 @@
    "nombre": "El arca y el diluvio",
    "referencia": "Génesis 6-9",
    "imagen": "assets/mapa/zonas/02-diluvio-b.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Noé obedece a Dios",
@@ -684,8 +684,8 @@
    "nombre": "La torre de Babel",
    "referencia": "Génesis 10-11",
    "imagen": "assets/mapa/zonas/03b-babel.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Los hijos de Noé",
@@ -891,8 +891,8 @@
    "nombre": "El viaje de Abraham",
    "referencia": "Génesis 12-24",
    "imagen": "assets/mapa/zonas/03-abraham.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Dios llama a Abraham",
@@ -1135,8 +1135,8 @@
    "nombre": "Isaac y Jacob",
    "referencia": "Génesis 25-36",
    "imagen": "assets/mapa/zonas/jacob.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Nacen Esaú y Jacob",
@@ -1341,8 +1341,8 @@
    "nombre": "José en Egipto",
    "referencia": "Génesis 37-50",
    "imagen": "assets/mapa/zonas/jose.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "La túnica de colores",
@@ -1547,8 +1547,8 @@
    "nombre": "Egipto",
    "referencia": "Génesis 37-50",
    "imagen": "assets/mapa/zonas/04-egipto.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Los sueños de José",
@@ -1793,8 +1793,8 @@
    "nombre": "El mar Rojo y el Sinaí",
    "referencia": "Éxodo 2-20",
    "imagen": "assets/mapa/zonas/05-sinai.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Moisés en el río",
@@ -2057,8 +2057,8 @@
    "nombre": "El tabernáculo",
    "referencia": "Éxodo 25-40",
    "imagen": "assets/mapa/zonas/tabernaculo.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Una ofrenda de corazón",
@@ -2261,8 +2261,8 @@
    "nombre": "El desierto",
    "referencia": "Éxodo 16 y Números",
    "imagen": "assets/mapa/zonas/06-desierto.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "El maná del cielo",
@@ -2495,8 +2495,8 @@
    "nombre": "Las llanuras de Moab",
    "referencia": "Deuteronomio",
    "imagen": "assets/mapa/zonas/moab.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Moisés recuerda el camino",
@@ -2696,8 +2696,8 @@
    "nombre": "Jericó",
    "referencia": "Josué 1-6",
    "imagen": "assets/mapa/zonas/07-jerico.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Josué, el nuevo líder",
@@ -2909,8 +2909,8 @@
    "nombre": "Jueces y Rut",
    "referencia": "Jueces 4 - 1 Samuel 3",
    "imagen": "assets/mapa/zonas/08-jueces.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Débora bajo la palmera",
@@ -3136,8 +3136,8 @@
    "nombre": "Samuel y Saúl",
    "referencia": "1 Samuel 1-15",
    "imagen": "assets/mapa/zonas/samuel.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Ana pide un hijo",
@@ -3338,8 +3338,8 @@
    "nombre": "David y Jerusalén",
    "referencia": "1 Samuel 16 - 1 Reyes 8",
    "imagen": "assets/mapa/zonas/09-david.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "David, el pastor",
@@ -3552,8 +3552,8 @@
    "nombre": "Salomón y el templo",
    "referencia": "1 Reyes 1-11",
    "imagen": "assets/mapa/zonas/salomon.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Salomón pide sabiduría",
@@ -3755,8 +3755,8 @@
    "nombre": "El reino dividido",
    "referencia": "1 Reyes 12-16",
    "imagen": "assets/mapa/zonas/reino-dividido.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Roboam no escucha",
@@ -3956,8 +3956,8 @@
    "nombre": "Elías y Eliseo",
    "referencia": "1 Reyes 17 - 2 Reyes 2",
    "imagen": "assets/mapa/zonas/10-elias.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Los cuervos alimentan a Elías",
@@ -4182,8 +4182,8 @@
    "nombre": "Isaías y Ezequías",
    "referencia": "Isaías; 2 Reyes 18-20",
    "imagen": "assets/mapa/zonas/isaias.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "La visión del templo",
@@ -4383,8 +4383,8 @@
    "nombre": "Jeremías",
    "referencia": "Jeremías; Lamentaciones",
    "imagen": "assets/mapa/zonas/jeremias.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Dios llama a Jeremías",
@@ -4583,8 +4583,8 @@
    "nombre": "Ezequiel",
    "referencia": "Ezequiel",
    "imagen": "assets/mapa/zonas/ezequiel.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Junto al río Quebar",
@@ -4784,8 +4784,8 @@
    "nombre": "Profetas y exilio",
    "referencia": "Jonás, Daniel, Ester y Nehemías",
    "imagen": "assets/mapa/zonas/11-profetas.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Jonás y el gran pez",
@@ -5029,8 +5029,8 @@
    "nombre": "El regreso",
    "referencia": "Esdras; Nehemías",
    "imagen": "assets/mapa/zonas/regreso.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "El decreto de Ciro",
@@ -5230,8 +5230,8 @@
    "nombre": "Job y los sabios",
    "referencia": "Job; Proverbios",
    "imagen": "assets/mapa/zonas/job.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Job lo pierde todo",
@@ -5436,8 +5436,8 @@
    "nombre": "Los salmos",
    "referencia": "Salmos",
    "imagen": "assets/mapa/zonas/salmos.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "El Señor es mi pastor",
@@ -5639,8 +5639,8 @@
    "nombre": "Belén",
    "referencia": "Lucas 1-2, Mateo 2",
    "imagen": "assets/mapa/zonas/12-belen.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "El ángel visita a María",
@@ -5851,8 +5851,8 @@
    "nombre": "Galilea",
    "referencia": "Mateo 4-14, Lucas 5",
    "imagen": "assets/mapa/zonas/13-galilea.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Jesús llama a los pescadores",
@@ -6085,8 +6085,8 @@
    "nombre": "Jerusalén y la Pascua",
    "referencia": "Lucas 19-24",
    "imagen": "assets/mapa/zonas/14-pascua.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Jesús entra a Jerusalén",
@@ -6291,8 +6291,8 @@
    "nombre": "La Iglesia primitiva",
    "referencia": "Hechos 1-12",
    "imagen": "assets/mapa/zonas/15-iglesia.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Jesús sube al cielo",
@@ -6520,8 +6520,8 @@
    "nombre": "Los viajes de Pablo",
    "referencia": "Hechos 13-28",
    "imagen": "assets/mapa/zonas/16-pablo.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Saulo ve una gran luz",
@@ -6749,8 +6749,8 @@
    "nombre": "Las cartas",
    "referencia": "Romanos a Judas",
    "imagen": "assets/mapa/zonas/cartas.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Nada nos separa",
@@ -6950,8 +6950,8 @@
    "nombre": "Las cartas y el Apocalipsis",
    "referencia": "Cartas y Apocalipsis",
    "imagen": "assets/mapa/zonas/17-apocalipsis.webp",
-   "ancho": 1438,
-   "alto": 2576,
+   "ancho": 1080,
+   "alto": 1934,
    "paradas": [
     {
      "titulo": "Cartas a las iglesias",
@@ -7189,8 +7189,8 @@
  "mapas": {
   "general": {
    "imagen": "assets/mapa/mundo.webp",
-   "ancho": 4096,
-   "alto": 2595,
+   "ancho": 2048,
+   "alto": 1297,
    "regiones": [
     {
      "id": "canaan",
