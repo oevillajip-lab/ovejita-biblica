@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/errores/errores.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_style.dart';
@@ -233,6 +234,18 @@ class _Contenido extends StatelessWidget {
     final accesorios = (p['accesorios'] as Map?)?.map(
       (k, v) => MapEntry('$k', '$v'),
     );
+    // Las medallas las manda el servidor: no se visten, se ganan.
+    final medallas = <Accessory>[];
+    if (p['medallas'] case final List lista) {
+      for (final m in lista) {
+        if (m is! Map) continue;
+        try {
+          medallas.add(Accessory.fromJson(Map<String, dynamic>.from(m)));
+        } catch (fallo, pila) {
+          Errores.anotar(fallo, pila, 'perfil_jugador.medallas');
+        }
+      }
+    }
     final liga = Liga.dePerlas(_n(p['perlas']));
     final victorias = p['victorias'] is Map
         ? Map<String, dynamic>.from(p['victorias'] as Map)
@@ -266,13 +279,17 @@ class _Contenido extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 56),
               child: Center(
-                // Con su estante y sus tesoros a la vista.
+                // Con su estante, sus tesoros y sus medallas a la vista.
                 child: OvejitaEscena(
                   characterId: (p['personaje'] as String?) ?? 'ovejita',
                   mood: MascotMood.happy,
                   accessories: accesorios ?? const {},
                   size: 190,
                   editable: p['es_yo'] == true,
+                  medallas: medallas,
+                  nombreDueno: p['es_yo'] == true
+                      ? null
+                      : p['nombre'] as String?,
                 ),
               ),
             ),

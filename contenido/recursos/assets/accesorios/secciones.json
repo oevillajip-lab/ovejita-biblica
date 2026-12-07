@@ -122,7 +122,15 @@
    "y": 600,
    "w": 400,
    "texto": "Las medallas que ganaste al completar un mundo.",
-   "visible": false
+   "visible": false,
+   "escena": {
+    "boton": 0.3,
+    "boton_min": 36,
+    "boton_max": 70,
+    "x": -0.04,
+    "lado": "der",
+    "alto": 0.34
+   }
   }
  ],
  "grupos": [

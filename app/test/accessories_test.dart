@@ -132,6 +132,51 @@ void main() {
       }
     },
   );
+
+  // Una medalla se gana y queda: no se viste, no se elige y no se guarda.
+  // Si alguien la vuelve a poner en una sección que se lleva puesta, se
+  // dibuja sobre la ovejita (salió como bufanda una vez) y queda mal.
+  group('las medallas no son ropa', () {
+    final medalla = (_secciones()['secciones'] as List)
+        .cast<Map>()
+        .where((s) => s['id'] == 'medalla')
+        .firstOrNull;
+
+    test('existe la sección de las medallas', () {
+      expect(medalla, isNotNull, reason: 'falta la sección medalla');
+    });
+
+    test('no tiene pestaña en el armario', () {
+      expect(
+        medalla!['visible'],
+        isFalse,
+        reason: 'las medallas no se eligen: la sección va invisible',
+      );
+    });
+
+    test('su modo no se lleva puesto', () {
+      expect(
+        ModoSeccion.de(medalla!['modo']).vestido,
+        isFalse,
+        reason: 'con un modo que se viste, la medalla se dibuja encima',
+      );
+    });
+
+    test('cada medalla de contenido/ está en su sección', () {
+      final fuera = <String>[];
+      for (final f in Directory(
+        '../contenido/accesorios',
+      ).listSync(recursive: true).whereType<File>()) {
+        final nombre = f.uri.pathSegments.last;
+        if (!nombre.startsWith('medalla-') || !nombre.endsWith('.png')) {
+          continue;
+        }
+        final lugar = f.path.split('accesorios/').last.split('/').first;
+        if (lugar != 'medalla') fuera.add('$lugar/$nombre');
+      }
+      expect(fuera, isEmpty, reason: 'medallas fuera de su sección: $fuera');
+    });
+  });
 }
 
 Map<String, dynamic> _secciones() => jsonDecode(

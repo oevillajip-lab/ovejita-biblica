@@ -12,6 +12,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
 import '../../core/ui/disposicion/diseno_datos.dart';
 import '../../core/ui/game_image.dart';
+import 'boton_medallas.dart';
 import 'estante_ventana.dart';
 import 'mascot_avatar.dart';
 import 'puppet/puppet_rig.dart';
@@ -33,6 +34,8 @@ class OvejitaEscena extends StatefulWidget {
     this.size = 180,
     this.editable = false,
     this.onTapOvejita,
+    this.medallas,
+    this.nombreDueno,
   });
 
   final String characterId;
@@ -46,9 +49,22 @@ class OvejitaEscena extends StatefulWidget {
   final bool editable;
   final VoidCallback? onTapOvejita;
 
+  /// Las medallas del dueño de esta ovejita. En un perfil ajeno las manda el
+  /// servidor (perfil_jugador → 'medallas'); si es la propia y no se pasan,
+  /// salen de lo que uno tiene.
+  final List<Accessory>? medallas;
+
+  /// Nombre del jugador cuando no es la ovejita propia: se usa para titular
+  /// sus medallas («Medallas de Beto»).
+  final String? nombreDueno;
+
   @override
   State<OvejitaEscena> createState() => _OvejitaEscenaState();
 }
+
+/// La sección del armario donde viven las medallas: invisible, porque no se
+/// eligen ni se ponen.
+const _seccionMedalla = 'medalla';
 
 class _OvejitaEscenaState extends State<OvejitaEscena>
     with SingleTickerProviderStateMixin {
@@ -122,6 +138,20 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     final estante = DisenoDatos.instancia.value.ocultar.contains('estante')
         ? null
         : estantes.lastOrNull;
+    // Medallas: las que mandó el servidor (perfil ajeno) o las propias.
+    final medallas =
+        widget.medallas ??
+        (catalog == null || dueno == null
+            ? const <Accessory>[]
+            : [
+                for (final a in catalog.items)
+                  if (a.slot == _seccionMedalla &&
+                      (dueno.ownedAccessories[a.id] ?? 0) > 0)
+                    a,
+              ]);
+    final secMedalla = medallas.isEmpty
+        ? null
+        : catalog?.seccion(_seccionMedalla);
     final suelo = _de(ModoSeccion.suelo);
     final secEstante = estante == null ? null : catalog?.seccionDe(estante);
     final secSuelo = suelo == null ? null : catalog?.seccionDe(suelo);
@@ -135,10 +165,16 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     // El íconito del estante puede quedar afuera de la ovejita: el ancho lo
     // incluye para que se pueda tocar.
     final boton = secEstante == null ? null : _medidaBoton(secEstante, s);
-    final ancho = math.max(
-      math.max(s, s + 2 * anchoSuelo * 0.6),
-      boton == null ? 0.0 : s + 2 * math.max(0.0, boton.lado / 2 - s * boton.x),
-    );
+    final botonMed = secMedalla == null ? null : _medidaBoton(secMedalla, s);
+    final ancho = [
+      s,
+      s + 2 * anchoSuelo * 0.6,
+      // Los íconitos de los costados también tienen que entrar, o no se
+      // pueden tocar.
+      if (boton != null) s + 2 * math.max(0.0, boton.lado / 2 - s * boton.x),
+      if (botonMed != null)
+        s + 2 * math.max(0.0, botonMed.lado / 2 - s * botonMed.x),
+    ].reduce(math.max);
 
     final ovejita = AnimatedBuilder(
       animation: _giro,
@@ -182,6 +218,15 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
             _suelo(suelo, secSuelo, ancho, anchoSuelo, s),
           if (estante != null && secEstante != null)
             _botonEstante(estantes, secEstante, boton!, ancho, s, altoOvejita),
+          if (secMedalla != null)
+            _botonMedallas(
+              medallas,
+              secMedalla,
+              botonMed!,
+              ancho,
+              s,
+              altoOvejita,
+            ),
         ],
       ),
     );
@@ -200,6 +245,33 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     return (
       lado: (s * sec.num_('boton', 0.24)).clamp(min, max),
       x: sec.num_('x', 0.1),
+    );
+  }
+
+  /// Dónde va el íconito de las medallas (el botón se dibuja solo). Tamaño
+  /// y lado salen de secciones.json → medalla → escena, así que se acomoda
+  /// sin compilar.
+  Widget _botonMedallas(
+    List<Accessory> medallas,
+    AccessorySlot sec,
+    ({double lado, double x}) medida,
+    double ancho,
+    double s,
+    double altoOv,
+  ) {
+    final izquierda = sec.escena['lado'] != 'der';
+    final margen = (ancho - s) / 2 + s * medida.x - medida.lado / 2;
+    return Positioned(
+      left: izquierda ? margen : null,
+      right: izquierda ? null : margen,
+      bottom: altoOv * sec.num_('alto', 0.34),
+      width: medida.lado,
+      height: medida.lado,
+      child: BotonMedallas(
+        medallas: medallas,
+        lado: medida.lado,
+        nombreDueno: widget.nombreDueno,
+      ),
     );
   }
 

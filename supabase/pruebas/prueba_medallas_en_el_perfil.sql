@@ -64,3 +64,12 @@ select pg_temp.debe(
 select pg_temp.debe(
   (select public.perfil_jugador(:'ana') ->> 'es_yo') = 'false',
   'el perfil de otro no dice que es mío');
+
+-- La app arma los accesorios con Accessory.fromJson, que pide estos campos
+-- sin nulos: si falta uno, revienta al abrir el perfil.
+select pg_temp.debe(
+  (select bool_and(m ? k)
+     from jsonb_array_elements(public.perfil_jugador(:'ana') -> 'medallas') m,
+          unnest(array['id','nombre','lugar','imagen','ancho','alto',
+                       'x','y','w','zona','datos']) k),
+  'cada medalla trae todos los campos que la app necesita');
