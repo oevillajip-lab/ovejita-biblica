@@ -49,10 +49,7 @@ class SecuenciaParada {
     final todas = parada is Map ? parada['secuencia'] : null;
     final lista = todas is Map ? todas[modo] : null;
     if (lista is! List) return basica;
-    final actividades = [
-      for (final a in lista)
-        if (Actividad.desde(a) case final act?) act,
-    ];
+    final actividades = [for (final a in lista) ?Actividad.desde(a)];
     return actividades.isEmpty ? basica : SecuenciaParada(actividades);
   }
 }

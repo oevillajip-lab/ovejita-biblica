@@ -52,6 +52,10 @@
 - No subir hasta haber corrido todo lo que se puede correr local
   (`dart format`, pruebas SQL). Cada vuelta de CI son 2 minutos y medio.
 - Dart no acepta tildes ni eñes en los nombres: `final llegó` no compila.
+- Para saltear nulos en una lista va `?expresion`, no `if (x case final y?) y`:
+  el análisis lo exige (`use_null_aware_elements`).
+- Un archivo `part of` no tiene imports propios: lo que use va importado en
+  la biblioteca padre.
 
 ## Ritmo de trabajo (el usuario paga cada minuto)
 - Un cambio, se sube, y **se corta ahí**: «subí esto, estamos acá». No seguir
