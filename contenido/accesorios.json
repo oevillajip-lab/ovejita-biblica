@@ -119,5 +119,20 @@
  {"id": "tunica-rayas-pastor", "nombre": "Túnica de pastor con cuerno", "x": 459, "y": 865, "w": 556, "texto": "A rayas, con el cuerno de aceite, como el que usó Samuel con David (1 Samuel 16:13).", "como": "Se gana como premio de un reto o de un logro."},
  {"id": "tunica-verde-oliva", "nombre": "Túnica verde oliva", "x": 459, "y": 865, "w": 556, "texto": "Verde oliva con cinturón de cuerda.", "como": "Se gana como premio de un reto o de un logro."},
  {"id": "tunica-amarilla-faja", "nombre": "Túnica amarilla", "x": 459, "y": 865, "w": 556, "texto": "Amarilla con faja de tela.", "como": "Se gana como premio de un reto o de un logro."},
- {"id": "tunica-blanca-cantimplora", "nombre": "Túnica blanca de viaje", "x": 459, "y": 865, "w": 556, "texto": "Blanca con cinturón trenzado y cantimplora.", "como": "Se gana como premio de un reto o de un logro."}
+ {"id": "tunica-blanca-cantimplora", "nombre": "Túnica blanca de viaje", "x": 459, "y": 865, "w": 556, "texto": "Blanca con cinturón trenzado y cantimplora.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-sabio", "nombre": "Gafas de sabio", "x": 450, "y": 432, "w": 560, "texto": "Redondas y doradas, como las de un sabio que estudia las Escrituras.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-nube", "nombre": "Gafas de nube", "x": 450, "y": 432, "w": 560, "texto": "Con forma de nube, como la nube que guiaba al pueblo de día (Éxodo 13:21).", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-sol-dorado", "nombre": "Gafas de sol dorado", "x": 450, "y": 432, "w": 560, "texto": "Con forma de sol. «El Señor es sol y escudo» (Salmo 84:11).", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-olivo", "nombre": "Gafas de olivo", "x": 450, "y": 432, "w": 560, "texto": "De sol, con forma de hoja de olivo.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-cadenita", "nombre": "Gafas con cadenita", "x": 450, "y": 432, "w": 560, "texto": "Doradas, con cadenita para no perderlas.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-madera", "nombre": "Gafas de madera", "x": 450, "y": 432, "w": 560, "texto": "De madera, como las que haría un carpintero de Nazaret.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-brillos", "nombre": "Gafas con brillos", "x": 450, "y": 432, "w": 560, "texto": "Celestes con brillitos de estrella.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-gotita", "nombre": "Gafas de gotita", "x": 450, "y": 432, "w": 560, "texto": "Rojas con forma de gotita.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-piedritas", "nombre": "Gafas con piedritas", "x": 450, "y": 432, "w": 560, "texto": "Moradas con piedritas doradas en las esquinas.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "antifaz-azul", "nombre": "Antifaz azul", "x": 450, "y": 432, "w": 560, "texto": "Antifaz de tela azul para la fiesta.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-carey", "nombre": "Gafas de carey", "x": 450, "y": 432, "w": 560, "texto": "Redondas de carey marrón.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-aviador-negras", "nombre": "Gafas negras de sol", "x": 450, "y": 432, "w": 560, "texto": "Oscuras, con marco dorado, para el sol del desierto.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-plateadas", "nombre": "Gafas plateadas", "x": 450, "y": 432, "w": 560, "texto": "Ovaladas y plateadas.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-flor", "nombre": "Gafas de flor", "x": 450, "y": 432, "w": 560, "texto": "Rosadas con forma de flor del campo.", "como": "Se gana como premio de un reto o de un logro."},
+ {"id": "gafas-hojitas", "nombre": "Gafas con hojitas", "x": 450, "y": 432, "w": 560, "texto": "Verdes, con dos hojitas que brotan.", "como": "Se gana como premio de un reto o de un logro."}
 ]
