@@ -64,3 +64,27 @@ select pg_temp.debe(
 select pg_temp.debe(
   exists (select 1 from public.list_players() where pid = :'ana'),
   'y se ve a sí mismo en la lista');
+
+-- Su rebaño tampoco se lista, pero el nombre queda reservado. Con Caro, que
+-- es adulta como Ana: los nombres se reservan dentro de cada grupo de edad.
+reset role;
+insert into public.rebanos (nombre, codigo, grupo, dueno)
+values ('Los Probadores', 'REB-TEST', public._grupo_edad(:'ana'), :'ana');
+insert into public.rebano_miembros (rebano_id, user_id)
+select id, :'ana' from public.rebanos where codigo = 'REB-TEST'
+on conflict do nothing;
+
+select pg_temp.como(:'caro');
+select pg_temp.debe(
+  not exists (select 1 from jsonb_array_elements(
+      public.rebano_ranking() -> 'lista') f
+    where f ->> 'nombre' = 'Los Probadores'),
+  'el rebaño del creador no sale en el ranking de rebaños');
+select pg_temp.debe(
+  not exists (select 1 from jsonb_array_elements(
+      public.liga_sabiduria() -> 'lista') f
+    where f ->> 'nombre' = 'Los Probadores'),
+  'ni en la liga de sabiduría');
+select pg_temp.debe(
+  (public.rebano_crear('los probadores') ->> 'reason') = 'nombre_usado',
+  'pero su nombre queda reservado: nadie puede repetirlo');
