@@ -95,6 +95,7 @@ class MapZone {
     this.fondo,
     this.camino,
     this.iconos = const [],
+    this.tamanoParada = 0.15,
   });
 
   /// Preguntas de la zona (jóvenes y adultos).
@@ -124,6 +125,12 @@ class MapZone {
 
   /// Los dibujos que se ponen encima del fondo.
   final List<MapIcono> iconos;
+
+  /// Diámetro del circulito de cada parada, como parte del ancho del mapa.
+  ///
+  /// Un mundo con muchas paradas los necesita más chicos para que no se
+  /// amontonen. Sale de `paradas_tamano` en mapa.json.
+  final double tamanoParada;
 
   /// Armada por capas: fondo + camino + dibujos, en vez de una sola imagen.
   bool get porCapas => fondo != null;
@@ -175,6 +182,9 @@ class MapZone {
     fondo: j['fondo'] as String?,
     camino: camino,
     iconos: MapIcono.lista(j['iconos']),
+    tamanoParada: j['paradas_tamano'] is num
+        ? (j['paradas_tamano'] as num).toDouble().clamp(0.04, 0.25)
+        : 0.15,
     questions: [
       for (final q in (j['preguntas'] as List?) ?? const [])
         ZoneQuestion.fromJson(Map<String, dynamic>.from(q as Map)),

@@ -496,7 +496,9 @@ class _ZoneView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = width * zone.height / zone.width;
-    final size = width * 0.15;
+    // Cuanto más paradas tiene un mundo, más chicos tienen que ser los
+    // circulitos para no amontonarse. Sale de mapa.json.
+    final size = width * zone.tamanoParada;
     final locked = done < firstIndex;
     return SizedBox(
       width: width,
