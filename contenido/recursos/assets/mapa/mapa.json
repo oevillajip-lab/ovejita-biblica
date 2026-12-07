@@ -1271,8 +1271,70 @@
     "etiqueta": "Betel",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué soñó Jacob en Betel?",
+     "opciones": [
+      "Una escalera al cielo",
+      "Un barco",
+      "Una tormenta",
+      "Un león"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 28:12"
+    },
+    {
+     "pregunta": "¿Por qué cambió Esaú su derecho de hijo mayor?",
+     "opciones": [
+      "Por un plato de comida",
+      "Por una oveja",
+      "Por oro",
+      "Por una casa"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 25:33-34"
+    },
+    {
+     "pregunta": "¿Qué nombre nuevo recibió Jacob?",
+     "opciones": [
+      "Israel",
+      "Abraham",
+      "Pedro",
+      "Moisés"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 32:28"
+    },
+    {
+     "pregunta": "¿Dónde conoció Jacob a Raquel?",
+     "opciones": [
+      "Junto a un pozo",
+      "En el mar",
+      "En el templo",
+      "En Egipto"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 29:10"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Jacob",
+     "b": "Israel"
+    },
+    {
+     "a": "Esaú",
+     "b": "El plato de lentejas"
+    },
+    {
+     "a": "Betel",
+     "b": "La escalera"
+    },
+    {
+     "a": "Raquel",
+     "b": "El pozo"
+    }
+   ]
   },
   {
    "id": "jose",
@@ -1415,8 +1477,70 @@
     "etiqueta": "Egipto (José)",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué le regaló Jacob a José?",
+     "opciones": [
+      "Una túnica de colores",
+      "Una espada",
+      "Un caballo",
+      "Una corona"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 37:3"
+    },
+    {
+     "pregunta": "¿Qué significaban las siete vacas flacas?",
+     "opciones": [
+      "Siete años de hambre",
+      "Siete reyes",
+      "Siete ríos",
+      "Siete fiestas"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 41:27"
+    },
+    {
+     "pregunta": "¿Qué hizo José cuando volvió a ver a sus hermanos?",
+     "opciones": [
+      "Los perdonó",
+      "Los echó",
+      "Los encerró",
+      "Se escondió"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 45:4-5"
+    },
+    {
+     "pregunta": "¿A dónde se llevaron a José?",
+     "opciones": [
+      "A Egipto",
+      "A Babilonia",
+      "A Roma",
+      "A Jericó"
+     ],
+     "correcta": 0,
+     "cita": "Génesis 37:28"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "José",
+     "b": "La túnica de colores"
+    },
+    {
+     "a": "Faraón",
+     "b": "Los sueños"
+    },
+    {
+     "a": "Egipto",
+     "b": "Los graneros"
+    },
+    {
+     "a": "Los hermanos",
+     "b": "El perdón"
+    }
+   ]
   },
   {
    "id": "egipto",
@@ -2067,8 +2191,70 @@
     "etiqueta": "El tabernáculo",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué se guardaba dentro del arca?",
+     "opciones": [
+      "Las tablas de la ley",
+      "Pan",
+      "Monedas",
+      "Agua"
+     ],
+     "correcta": 0,
+     "cita": "Éxodo 25:16"
+    },
+    {
+     "pregunta": "¿De qué era el candelabro del lugar santo?",
+     "opciones": [
+      "De oro",
+      "De barro",
+      "De madera",
+      "De piedra"
+     ],
+     "correcta": 0,
+     "cita": "Éxodo 25:31"
+    },
+    {
+     "pregunta": "¿Qué pasó cuando terminaron el tabernáculo?",
+     "opciones": [
+      "La gloria de Dios lo llenó",
+      "Se cayó",
+      "Llovió",
+      "Se fueron todos"
+     ],
+     "correcta": 0,
+     "cita": "Éxodo 40:34"
+    },
+    {
+     "pregunta": "¿Quién usaba las ropas de sacerdote?",
+     "opciones": [
+      "Aarón",
+      "Josué",
+      "David",
+      "Noé"
+     ],
+     "correcta": 0,
+     "cita": "Éxodo 28:1-2"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "El arca",
+     "b": "Las tablas"
+    },
+    {
+     "a": "El candelabro",
+     "b": "La luz"
+    },
+    {
+     "a": "Aarón",
+     "b": "El sacerdote"
+    },
+    {
+     "a": "La nube",
+     "b": "La gloria"
+    }
+   ]
   },
   {
    "id": "desierto",
@@ -2440,8 +2626,70 @@
     "etiqueta": "Moab",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Desde qué monte vio Moisés la tierra prometida?",
+     "opciones": [
+      "El monte Nebo",
+      "El Sinaí",
+      "El Carmelo",
+      "El Olivos"
+     ],
+     "correcta": 0,
+     "cita": "Deuteronomio 34:1"
+    },
+    {
+     "pregunta": "¿Quién tomó el lugar de Moisés?",
+     "opciones": [
+      "Josué",
+      "Aarón",
+      "Caleb",
+      "Samuel"
+     ],
+     "correcta": 0,
+     "cita": "Deuteronomio 31:7"
+    },
+    {
+     "pregunta": "¿Qué dice «Escucha, Israel»?",
+     "opciones": [
+      "Que amemos a Dios con todo el corazón",
+      "Que corramos",
+      "Que guardemos oro",
+      "Que construyamos"
+     ],
+     "correcta": 0,
+     "cita": "Deuteronomio 6:5"
+    },
+    {
+     "pregunta": "¿Qué dos caminos puso Moisés delante del pueblo?",
+     "opciones": [
+      "Bendición y maldición",
+      "Norte y sur",
+      "Mar y desierto",
+      "Día y noche"
+     ],
+     "correcta": 0,
+     "cita": "Deuteronomio 30:19"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Moisés",
+     "b": "El monte Nebo"
+    },
+    {
+     "a": "Josué",
+     "b": "Esfuérzate y sé valiente"
+    },
+    {
+     "a": "Deuteronomio",
+     "b": "La ley repetida"
+    },
+    {
+     "a": "Moab",
+     "b": "Las llanuras"
+    }
+   ]
   },
   {
    "id": "jerico",
@@ -3020,8 +3268,70 @@
     "etiqueta": "Siloh",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué respondió Samuel cuando Dios lo llamó?",
+     "opciones": [
+      "Habla, que tu siervo escucha",
+      "No puedo",
+      "Mañana",
+      "¿Quién eres?"
+     ],
+     "correcta": 0,
+     "cita": "1 Samuel 3:10"
+    },
+    {
+     "pregunta": "¿Quién fue el primer rey de Israel?",
+     "opciones": [
+      "Saúl",
+      "David",
+      "Salomón",
+      "Josué"
+     ],
+     "correcta": 0,
+     "cita": "1 Samuel 10:1"
+    },
+    {
+     "pregunta": "¿Qué le dijo Samuel a Saúl que vale más que una ofrenda?",
+     "opciones": [
+      "Obedecer",
+      "Correr",
+      "Cantar",
+      "Pelear"
+     ],
+     "correcta": 0,
+     "cita": "1 Samuel 15:22"
+    },
+    {
+     "pregunta": "¿Quién fue la mamá de Samuel?",
+     "opciones": [
+      "Ana",
+      "Rut",
+      "Sara",
+      "Raquel"
+     ],
+     "correcta": 0,
+     "cita": "1 Samuel 1:20"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Ana",
+     "b": "La oración"
+    },
+    {
+     "a": "Samuel",
+     "b": "Habla, Señor"
+    },
+    {
+     "a": "Saúl",
+     "b": "El primer rey"
+    },
+    {
+     "a": "El arca",
+     "b": "Los filisteos"
+    }
+   ]
   },
   {
    "id": "david",
@@ -3375,8 +3685,70 @@
     "etiqueta": "El templo",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué le pidió Salomón a Dios?",
+     "opciones": [
+      "Sabiduría",
+      "Oro",
+      "Caballos",
+      "Una corona"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 3:9"
+    },
+    {
+     "pregunta": "¿Qué construyó Salomón en Jerusalén?",
+     "opciones": [
+      "El templo",
+      "Un barco",
+      "Una muralla",
+      "Un puente"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 6:1"
+    },
+    {
+     "pregunta": "¿Quién vino de lejos a conocer su sabiduría?",
+     "opciones": [
+      "La reina de Sabá",
+      "El faraón",
+      "Goliat",
+      "Nabucodonosor"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 10:1"
+    },
+    {
+     "pregunta": "¿Cómo descubrió Salomón a la verdadera madre?",
+     "opciones": [
+      "Porque prefirió que el bebé viviera",
+      "Por su ropa",
+      "Por su voz",
+      "Por una carta"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 3:26"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Salomón",
+     "b": "La sabiduría"
+    },
+    {
+     "a": "El templo",
+     "b": "El cedro"
+    },
+    {
+     "a": "La reina de Sabá",
+     "b": "Los regalos"
+    },
+    {
+     "a": "Las dos madres",
+     "b": "El bebé"
+    }
+   ]
   },
   {
    "id": "reino-dividido",
@@ -3514,8 +3886,70 @@
     "etiqueta": "Samaria",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿En cuántas partes se dividió el reino?",
+     "opciones": [
+      "Dos",
+      "Tres",
+      "Cuatro",
+      "Cinco"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 12:16-20"
+    },
+    {
+     "pregunta": "¿Qué hizo Jeroboam para que no fueran a Jerusalén?",
+     "opciones": [
+      "Dos becerros de oro",
+      "Un muro",
+      "Un río",
+      "Una torre"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 12:28"
+    },
+    {
+     "pregunta": "¿Por qué el pueblo se enojó con Roboam?",
+     "opciones": [
+      "Porque les respondió con dureza",
+      "Porque se fue",
+      "Porque cantó",
+      "Porque era niño"
+     ],
+     "correcta": 0,
+     "cita": "1 Reyes 12:13-14"
+    },
+    {
+     "pregunta": "¿Qué rey del sur mandó maestros a enseñar la ley?",
+     "opciones": [
+      "Josafat",
+      "Acab",
+      "Jeroboam",
+      "Saúl"
+     ],
+     "correcta": 0,
+     "cita": "2 Crónicas 17:7-9"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Roboam",
+     "b": "El reino del sur"
+    },
+    {
+     "a": "Jeroboam",
+     "b": "El reino del norte"
+    },
+    {
+     "a": "Samaria",
+     "b": "La capital del norte"
+    },
+    {
+     "a": "Josafat",
+     "b": "Los maestros de la ley"
+    }
+   ]
   },
   {
    "id": "elias",
@@ -3879,8 +4313,70 @@
     "etiqueta": "El estanque",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué dijo Isaías cuando vio a Dios en el templo?",
+     "opciones": [
+      "Aquí estoy, envíame a mí",
+      "Me voy",
+      "No sé hablar",
+      "Tengo miedo"
+     ],
+     "correcta": 0,
+     "cita": "Isaías 6:8"
+    },
+    {
+     "pregunta": "¿Qué significa Emanuel?",
+     "opciones": [
+      "Dios con nosotros",
+      "Rey fuerte",
+      "Luz del cielo",
+      "Buen pastor"
+     ],
+     "correcta": 0,
+     "cita": "Isaías 7:14"
+    },
+    {
+     "pregunta": "¿Qué hizo Ezequías con la carta del enemigo?",
+     "opciones": [
+      "La extendió delante de Dios",
+      "La rompió",
+      "La quemó",
+      "La escondió"
+     ],
+     "correcta": 0,
+     "cita": "2 Reyes 19:14"
+    },
+    {
+     "pregunta": "¿Cuántos años más de vida recibió Ezequías?",
+     "opciones": [
+      "Quince",
+      "Dos",
+      "Cuarenta",
+      "Cien"
+     ],
+     "correcta": 0,
+     "cita": "2 Reyes 20:6"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Isaías",
+     "b": "Envíame a mí"
+    },
+    {
+     "a": "Emanuel",
+     "b": "Dios con nosotros"
+    },
+    {
+     "a": "Ezequías",
+     "b": "La oración en el templo"
+    },
+    {
+     "a": "El túnel",
+     "b": "El agua de la ciudad"
+    }
+   ]
   },
   {
    "id": "jeremias",
@@ -4017,8 +4513,70 @@
     "etiqueta": "La muralla",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué le dijo Dios a Jeremías cuando se sintió muy joven?",
+     "opciones": [
+      "No tengas miedo, yo estoy contigo",
+      "Espera diez años",
+      "Vuelve a casa",
+      "Busca a otro"
+     ],
+     "correcta": 0,
+     "cita": "Jeremías 1:8"
+    },
+    {
+     "pregunta": "¿A quién fue a ver Jeremías para aprender una lección?",
+     "opciones": [
+      "Al alfarero",
+      "Al rey",
+      "Al pescador",
+      "Al pastor"
+     ],
+     "correcta": 0,
+     "cita": "Jeremías 18:3"
+    },
+    {
+     "pregunta": "¿Dónde lo bajaron con sogas por decir la verdad?",
+     "opciones": [
+      "A una cisterna",
+      "A un barco",
+      "A una cueva",
+      "A un pozo de leones"
+     ],
+     "correcta": 0,
+     "cita": "Jeremías 38:6"
+    },
+    {
+     "pregunta": "¿Qué escribió Jeremías que es nuevo cada mañana?",
+     "opciones": [
+      "El amor de Dios",
+      "El pan",
+      "La lluvia",
+      "El camino"
+     ],
+     "correcta": 0,
+     "cita": "Lamentaciones 3:22-23"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Jeremías",
+     "b": "El profeta que lloró"
+    },
+    {
+     "a": "El alfarero",
+     "b": "La vasija"
+    },
+    {
+     "a": "La cisterna",
+     "b": "Las sogas"
+    },
+    {
+     "a": "Lamentaciones",
+     "b": "Nuevas cada mañana"
+    }
+   ]
   },
   {
    "id": "ezequiel",
@@ -4156,8 +4714,70 @@
     "etiqueta": "Río Quebar",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Junto a qué río vio Ezequiel la gloria de Dios?",
+     "opciones": [
+      "El río Quebar",
+      "El Jordán",
+      "El Nilo",
+      "El mar Rojo"
+     ],
+     "correcta": 0,
+     "cita": "Ezequiel 1:1"
+    },
+    {
+     "pregunta": "¿Qué vio Ezequiel en el valle?",
+     "opciones": [
+      "Huesos secos que revivieron",
+      "Un ejército",
+      "Un bosque",
+      "Un barco"
+     ],
+     "correcta": 0,
+     "cita": "Ezequiel 37:1-10"
+    },
+    {
+     "pregunta": "¿Qué corazón prometió Dios dar?",
+     "opciones": [
+      "Un corazón nuevo",
+      "Un corazón de piedra",
+      "Ningún corazón",
+      "Un corazón de oro"
+     ],
+     "correcta": 0,
+     "cita": "Ezequiel 36:26"
+    },
+    {
+     "pregunta": "¿Qué salía del templo en la visión?",
+     "opciones": [
+      "Un río que sanaba",
+      "Humo",
+      "Fuego",
+      "Viento"
+     ],
+     "correcta": 0,
+     "cita": "Ezequiel 47:1"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Ezequiel",
+     "b": "El centinela"
+    },
+    {
+     "a": "El valle",
+     "b": "Los huesos secos"
+    },
+    {
+     "a": "El río Quebar",
+     "b": "El destierro"
+    },
+    {
+     "a": "El templo",
+     "b": "El río que sana"
+    }
+   ]
   },
   {
    "id": "profetas",
@@ -4540,8 +5160,70 @@
     "etiqueta": "La puerta nueva",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué rey dejó volver al pueblo a Jerusalén?",
+     "opciones": [
+      "Ciro",
+      "Faraón",
+      "Herodes",
+      "Saúl"
+     ],
+     "correcta": 0,
+     "cita": "Esdras 1:1-2"
+    },
+    {
+     "pregunta": "¿Qué hizo Nehemías al saber que el muro estaba caído?",
+     "opciones": [
+      "Lloró y oró",
+      "Se rió",
+      "Se fue",
+      "Escribió un libro"
+     ],
+     "correcta": 0,
+     "cita": "Nehemías 1:4"
+    },
+    {
+     "pregunta": "¿En cuántos días terminaron el muro?",
+     "opciones": [
+      "Cincuenta y dos",
+      "Siete",
+      "Cien",
+      "Mil"
+     ],
+     "correcta": 0,
+     "cita": "Nehemías 6:15"
+    },
+    {
+     "pregunta": "¿Qué profeta animó al pueblo a seguir construyendo?",
+     "opciones": [
+      "Hageo",
+      "Jonás",
+      "Elías",
+      "Daniel"
+     ],
+     "correcta": 0,
+     "cita": "Hageo 1:8"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Ciro",
+     "b": "El permiso para volver"
+    },
+    {
+     "a": "Esdras",
+     "b": "La ley"
+    },
+    {
+     "a": "Nehemías",
+     "b": "El muro"
+    },
+    {
+     "a": "Hageo",
+     "b": "El ánimo para seguir"
+    }
+   ]
   },
   {
    "id": "job",
@@ -4684,8 +5366,70 @@
     "etiqueta": "Uz",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué hizo Job cuando lo perdió todo?",
+     "opciones": [
+      "Siguió confiando en Dios",
+      "Se escondió",
+      "Se fue lejos",
+      "Dejó de hablar"
+     ],
+     "correcta": 0,
+     "cita": "Job 1:21"
+    },
+    {
+     "pregunta": "¿Desde dónde le habló Dios a Job?",
+     "opciones": [
+      "Desde la tormenta",
+      "Desde el mar",
+      "Desde una nube",
+      "Desde el templo"
+     ],
+     "correcta": 0,
+     "cita": "Job 38:1"
+    },
+    {
+     "pregunta": "¿Qué recibió Job al final?",
+     "opciones": [
+      "El doble de lo que tenía",
+      "Una corona",
+      "Un barco",
+      "Nada"
+     ],
+     "correcta": 0,
+     "cita": "Job 42:10"
+    },
+    {
+     "pregunta": "¿Dónde empieza la sabiduría, según Proverbios?",
+     "opciones": [
+      "En el respeto a Dios",
+      "En la escuela",
+      "En el dinero",
+      "En los años"
+     ],
+     "correcta": 0,
+     "cita": "Proverbios 1:7"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Job",
+     "b": "La paciencia"
+    },
+    {
+     "a": "Los amigos",
+     "b": "Las palabras de más"
+    },
+    {
+     "a": "Proverbios",
+     "b": "La sabiduría"
+    },
+    {
+     "a": "Eclesiastés",
+     "b": "Todo tiene su tiempo"
+    }
+   ]
   },
   {
    "id": "salmos",
@@ -4825,8 +5569,70 @@
     "etiqueta": "Las gradas",
     "lado": "right"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Cómo empieza el salmo 23?",
+     "opciones": [
+      "El Señor es mi pastor",
+      "Alaben al Señor",
+      "Dios es mi luz",
+      "Cantad al Señor"
+     ],
+     "correcta": 0,
+     "cita": "Salmo 23:1"
+    },
+    {
+     "pregunta": "¿A qué compara el salmo 119 la palabra de Dios?",
+     "opciones": [
+      "A una lámpara",
+      "A un río",
+      "A una montaña",
+      "A un árbol"
+     ],
+     "correcta": 0,
+     "cita": "Salmo 119:105"
+    },
+    {
+     "pregunta": "¿Qué pidió David en el salmo 51?",
+     "opciones": [
+      "Un corazón limpio",
+      "Oro",
+      "Un trono",
+      "Un ejército"
+     ],
+     "correcta": 0,
+     "cita": "Salmo 51:10"
+    },
+    {
+     "pregunta": "¿Cómo termina el libro de los Salmos?",
+     "opciones": [
+      "Que todo lo que respira alabe a Dios",
+      "Con una guerra",
+      "Con un viaje",
+      "Con una carta"
+     ],
+     "correcta": 0,
+     "cita": "Salmo 150:6"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Salmo 23",
+     "b": "El pastor"
+    },
+    {
+     "a": "Salmo 119",
+     "b": "La lámpara"
+    },
+    {
+     "a": "Salmo 51",
+     "b": "El corazón limpio"
+    },
+    {
+     "a": "Salmo 150",
+     "b": "La alabanza"
+    }
+   ]
   },
   {
    "id": "belen",
@@ -6074,8 +6880,70 @@
     "etiqueta": "Las cartas",
     "lado": "left"
    },
-   "preguntas": [],
-   "parejas": []
+   "preguntas": [
+    {
+     "pregunta": "¿Qué dijo Pablo que no puede separarnos de Dios?",
+     "opciones": [
+      "Nada",
+      "El mar",
+      "La noche",
+      "El invierno"
+     ],
+     "correcta": 0,
+     "cita": "Romanos 8:38-39"
+    },
+    {
+     "pregunta": "¿Qué es lo más grande, según 1 Corintios 13?",
+     "opciones": [
+      "El amor",
+      "La fuerza",
+      "El oro",
+      "La fama"
+     ],
+     "correcta": 0,
+     "cita": "1 Corintios 13:13"
+    },
+    {
+     "pregunta": "¿De qué habló Pablo en Efesios 6?",
+     "opciones": [
+      "De la armadura de Dios",
+      "De un barco",
+      "De una casa",
+      "De un camino"
+     ],
+     "correcta": 0,
+     "cita": "Efesios 6:11"
+    },
+    {
+     "pregunta": "¿Qué escribió Juan sobre Dios?",
+     "opciones": [
+      "Dios es amor",
+      "Dios está lejos",
+      "Dios duerme",
+      "Dios se fue"
+     ],
+     "correcta": 0,
+     "cita": "1 Juan 4:8"
+    }
+   ],
+   "parejas": [
+    {
+     "a": "Romanos",
+     "b": "Nada nos separa"
+    },
+    {
+     "a": "1 Corintios",
+     "b": "El amor"
+    },
+    {
+     "a": "Efesios",
+     "b": "La armadura"
+    },
+    {
+     "a": "Santiago",
+     "b": "La fe en acción"
+    }
+   ]
   },
   {
    "id": "apocalipsis",
