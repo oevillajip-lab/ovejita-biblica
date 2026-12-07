@@ -71,5 +71,7 @@ jobs:
           git add contenido/recursos/assets/juegos/juegos.json contenido/recursos/assets/juegos/fondos
           if git diff --cached --quiet; then echo "Todo ordenado: no hay restos que quitar"; exit 0; fi
           git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" commit -qm "Ordenar accesorios y quitar restos de imágenes borradas"
-          git pull -q --rebase origin main
+          # El rebase rehace el commit: necesita la misma identidad, o falla si
+          # main avanzó mientras corría (otra subida en el medio).
+          git -c user.name="ovi-bot" -c user.email="ovi-bot@users.noreply.github.com" pull -q --rebase origin main
           git push -q origin main
