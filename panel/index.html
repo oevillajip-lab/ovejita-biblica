@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Ovi</title>
+<style>
+  :root {
+    --fondo: #f6f3ec; --hoja: #fffbf3; --borde: #e3d9c4;
+    --texto: #2f2a22; --suave: #7a7060; --oro: #c8a24a;
+    --verde: #4c8a4a; --rojo: #b84a3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+    background: var(--hoja); border-bottom: 2px solid var(--borde);
+    position: sticky; top: 0; z-index: 5;
+  }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .tarjeta {
+    background: var(--hoja); border: 1px solid var(--borde);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    overflow: hidden;
+  }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--borde); background: #fff; color: var(--texto);
+    border-radius: 12px; padding: 9px 14px;
+  }
+  button.primario { background: var(--oro); border-color: var(--oro); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  input, textarea {
+    font: inherit; width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--borde); background: #fff; color: var(--texto);
+  }
+  textarea { resize: vertical; min-height: 72px; }
+  nav { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  nav button.activa { background: var(--oro); border-color: var(--oro); color: #fff; }
+  .fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .crece { flex: 1; min-width: 160px; }
+  .chico { font-size: 13px; color: var(--suave); }
+  .etiqueta {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px; background: #eee7d6;
+  }
+  .nuevo { background: #fde9c8; }
+  .respondido { background: #d8ecd6; }
+  .cerrado { background: #e6e2da; }
+  /* El texto que escribió un jugador va siempre como texto, nunca como
+     HTML: se pone con textContent y se respeta tal cual lo escribió. */
+  .dicho {
+    white-space: pre-wrap; word-break: break-word; margin: 8px 0;
+    padding: 10px 12px; background: #fff; border: 1px solid var(--borde);
+    border-radius: 12px;
+  }
+  .aviso { padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; }
+  .aviso.mal { background: #f7ddd8; color: var(--rojo); }
+  .aviso.bien { background: #ddeedc; color: var(--verde); }
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel · Ovi</h1>
+  <span id="quien" class="chico"></span>
+  <button id="salir" class="oculto">Salir</button>
+</header>
+
+<main>
+  <div id="mensaje"></div>
+
+  <!-- Entrar -->
+  <section id="entrar" class="tarjeta">
+    <h2 style="margin-top:0;font-size:17px">Entrar</h2>
+    <p class="chico">Se manda un código al correo. Solo entran los correos
+      autorizados; el servidor lo comprueba de nuevo en cada pedido.</p>
+    <div class="fila">
+      <input id="correo" class="crece" type="email" inputmode="email"
+             autocomplete="email" placeholder="tu correo">
+      <button id="pedirCodigo" class="primario">Mandar código</button>
+    </div>
+    <div id="pasoCodigo" class="fila oculto" style="margin-top:10px">
+      <input id="codigo" class="crece" inputmode="numeric"
+             autocomplete="one-time-code" placeholder="código del correo">
+      <button id="confirmar" class="primario">Entrar</button>
+    </div>
+  </section>
+
+  <!-- Adentro -->
+  <section id="adentro" class="oculto">
+    <nav>
+      <button data-vista="reportes" class="activa">Reportes</button>
+      <button data-vista="jugadores">Jugadores</button>
+    </nav>
+
+    <div id="vistaReportes">
+      <div class="fila" style="margin-bottom:10px">
+        <select id="filtro" style="font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--borde)">
+          <option value="">Todos</option>
+          <option value="nuevo">Nuevos</option>
+          <option value="leido">Leídos</option>
+          <option value="respondido">Respondidos</option>
+          <option value="cerrado">Cerrados</option>
+        </select>
+        <button id="recargar">Actualizar</button>
+      </div>
+      <div id="reportes"></div>
+    </div>
+
+    <div id="vistaJugadores" class="oculto">
+      <div class="fila" style="margin-bottom:10px">
+        <input id="buscar" class="crece" placeholder="nombre o código del jugador">
+        <button id="buscarBtn" class="primario">Buscar</button>
+      </div>
+      <div id="jugadores"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// La clave publicable no es un secreto: está hecha para el navegador. Quién
+// puede hacer qué lo decide el servidor en cada función, no esta página.
+const sb = createClient(
+  'https://vpsalqovbrxzeubajsid.supabase.co',
+  'sb_publishable_HkpyYHviFAaZ5H8aO-tebw_L_I0Bhcy',
+);
+
+const $ = (id) => document.getElementById(id);
+
+function avisar(texto, bien = false) {
+  const caja = $('mensaje');
+  caja.innerHTML = '';
+  if (!texto) return;
+  const d = document.createElement('div');
+  d.className = 'aviso ' + (bien ? 'bien' : 'mal');
+  d.textContent = texto;          // texto, nunca HTML
+  caja.append(d);
+}
+
+/** Un trozo de texto, siempre como texto. */
+function texto(tag, valor, clase) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  e.textContent = valor ?? '';
+  return e;
+}
+
+function cuando(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+// --- Entrar -----------------------------------------------------------
+$('pedirCodigo').onclick = async () => {
+  const email = $('correo').value.trim();
+  if (!email) return avisar('Escribí tu correo.');
+  $('pedirCodigo').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({
+    email, options: { shouldCreateUser: false },
+  });
+  $('pedirCodigo').disabled = false;
+  if (error) return avisar(error.message);
+  $('pasoCodigo').classList.remove('oculto');
+  avisar('Te mandamos un código al correo.', true);
+};
+
+$('confirmar').onclick = async () => {
+  const email = $('correo').value.trim();
+  const token = $('codigo').value.trim();
+  if (!token) return avisar('Escribí el código.');
+  $('confirmar').disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+  $('confirmar').disabled = false;
+  if (error) return avisar(error.message);
+  avisar('');
+  await arrancar();
+};
+
+$('salir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// --- Reportes ---------------------------------------------------------
+async function cargarReportes() {
+  const caja = $('reportes');
+  caja.textContent = 'Cargando…';
+  const { data, error } = await sb.rpc('reportes_ver', {
+    p_estado: $('filtro').value || null, p_limite: 100,
+  });
+  if (error) { caja.textContent = ''; return avisar(error.message); }
+  caja.innerHTML = '';
+  const lista = data ?? [];
+  if (!lista.length) {
+    caja.append(texto('p', 'No hay reportes.', 'chico'));
+    return;
+  }
+  for (const r of lista) caja.append(tarjetaReporte(r));
+}
+
+function tarjetaReporte(r) {
+  const c = document.createElement('div');
+  c.className = 'tarjeta';
+
+  const cab = document.createElement('div');
+  cab.className = 'fila';
+  cab.append(texto('strong', r.nombre, 'crece'));
+  cab.append(texto('span', r.estado, 'etiqueta ' + r.estado));
+  c.append(cab);
+
+  const pie = [r.codigo, r.liga, r.version && 'v' + r.version, cuando(r.creado)]
+    .filter(Boolean).join(' · ');
+  c.append(texto('div', pie, 'chico'));
+
+  // Lo que escribió el jugador: como texto, nunca interpretado.
+  c.append(texto('div', r.texto, 'dicho'));
+
+  if (r.respuesta) {
+    c.append(texto('div', 'Le respondiste:', 'chico'));
+    c.append(texto('div', r.respuesta, 'dicho'));
+  }
+
+  const area = document.createElement('textarea');
+  area.placeholder = 'Escribile una respuesta…';
+  const acciones = document.createElement('div');
+  acciones.className = 'fila';
+  acciones.style.marginTop = '8px';
+
+  const enviar = document.createElement('button');
+  enviar.className = 'primario';
+  enviar.textContent = 'Responder';
+  enviar.onclick = async () => {
+    const t = area.value.trim();
+    if (!t) return avisar('Escribí la respuesta.');
+    enviar.disabled = true;
+    const { data, error } = await sb.rpc('reporte_responder',
+      { p_id: r.id, p_texto: t });
+    enviar.disabled = false;
+    if (error) return avisar(error.message);
+    if (!data?.ok) return avisar('No se pudo: ' + (data?.reason ?? ''));
+    avisar('Respondido. Le llega como aviso en el juego.', true);
+    cargarReportes();
+  };
+  acciones.append(enviar);
+
+  for (const [nombre, estado] of [['Marcar leído', 'leido'],
+                                  ['Cerrar', 'cerrado']]) {
+    const b = document.createElement('button');
+    b.textContent = nombre;
+    b.onclick = async () => {
+      const { error } = await sb.rpc('reporte_estado',
+        { p_id: r.id, p_estado: estado });
+      if (error) return avisar(error.message);
+      cargarReportes();
+    };
+    acciones.append(b);
+  }
+
+  c.append(area, acciones);
+  return c;
+}
+
+// --- Jugadores --------------------------------------------------------
+const NIVELES = [
+  [0, 'Sin sanción'], [1, 'Aviso'], [2, 'Un día'],
+  [3, 'Una semana'], [4, 'Para siempre'],
+];
+
+async function buscarJugadores() {
+  const caja = $('jugadores');
+  caja.textContent = 'Buscando…';
+  const { data, error } = await sb.rpc('panel_jugadores',
+    { p_texto: $('buscar').value.trim() || null, p_limite: 40 });
+  if (error) { caja.textContent = ''; return avisar(error.message); }
+  caja.innerHTML = '';
+  const lista = data ?? [];
+  if (!lista.length) {
+    caja.append(texto('p', 'Nadie con ese nombre o código.', 'chico'));
+    return;
+  }
+  for (const j of lista) caja.append(tarjetaJugador(j));
+}
+
+function tarjetaJugador(j) {
+  const c = document.createElement('div');
+  c.className = 'tarjeta';
+
+  const cab = document.createElement('div');
+  cab.className = 'fila';
+  cab.append(texto('strong', j.nombre, 'crece'));
+  if (j.sancion) {
+    const n = NIVELES.find((x) => x[0] === j.sancion.nivel);
+    cab.append(texto('span', 'Sancionado: ' + (n ? n[1] : j.sancion.nivel),
+                     'etiqueta nuevo'));
+  }
+  c.append(cab);
+
+  const pie = [j.codigo, j.liga, j.ovejita,
+               (j.paradas ?? 0) + ' paradas', (j.pasos ?? 0) + ' pasos',
+               j.reportes ? j.reportes + ' reportes' : null]
+    .filter(Boolean).join(' · ');
+  c.append(texto('div', pie, 'chico'));
+
+  if (j.sancion?.motivo) {
+    c.append(texto('div', 'Motivo: ' + j.sancion.motivo, 'chico'));
+  }
+
+  const acciones = document.createElement('div');
+  acciones.className = 'fila';
+  acciones.style.marginTop = '8px';
+
+  const sel = document.createElement('select');
+  sel.style.cssText =
+    'font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--borde)';
+  for (const [n, nombre] of NIVELES) {
+    const o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = nombre;
+    o.selected = (j.sancion?.nivel ?? 0) === n;
+    sel.append(o);
+  }
+
+  const motivo = document.createElement('input');
+  motivo.className = 'crece';
+  motivo.placeholder = 'motivo (opcional)';
+
+  const aplicar = document.createElement('button');
+  aplicar.textContent = 'Aplicar';
+  aplicar.onclick = async () => {
+    const nivel = Number(sel.value);
+    const nombre = NIVELES.find((x) => x[0] === nivel)?.[1] ?? nivel;
+    if (!confirm(`¿Poner «${nombre}» a ${j.nombre}?`)) return;
+    aplicar.disabled = true;
+    const { data, error } = await sb.rpc('panel_sancionar',
+      { p_user: j.pid, p_nivel: nivel, p_motivo: motivo.value.trim() || null });
+    aplicar.disabled = false;
+    if (error) return avisar(error.message);
+    if (!data?.ok) return avisar('No se pudo: ' + (data?.reason ?? ''));
+    avisar('Listo. Al jugador le llega un aviso en el juego.', true);
+    buscarJugadores();
+  };
+
+  acciones.append(sel, motivo, aplicar);
+  c.append(acciones);
+  return c;
+}
+
+// --- Pestañas y arranque ---------------------------------------------
+for (const b of document.querySelectorAll('nav button')) {
+  b.onclick = () => {
+    for (const o of document.querySelectorAll('nav button'))
+      o.classList.toggle('activa', o === b);
+    $('vistaReportes').classList.toggle('oculto', b.dataset.vista !== 'reportes');
+    $('vistaJugadores').classList.toggle('oculto', b.dataset.vista !== 'jugadores');
+  };
+}
+$('recargar').onclick = cargarReportes;
+$('filtro').onchange = cargarReportes;
+$('buscarBtn').onclick = buscarJugadores;
+$('buscar').onkeydown = (e) => { if (e.key === 'Enter') buscarJugadores(); };
+
+async function arrancar() {
+  const { data: { session } } = await sb.auth.getSession();
+  const dentro = !!session;
+  $('entrar').classList.toggle('oculto', dentro);
+  $('adentro').classList.toggle('oculto', !dentro);
+  $('salir').classList.toggle('oculto', !dentro);
+  $('quien').textContent = session?.user?.email ?? '';
+  if (dentro) await cargarReportes();
+}
+
+arrancar();
+</script>
+</body>
+</html>

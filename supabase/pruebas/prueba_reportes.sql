@@ -105,3 +105,51 @@ select pg_temp.debe(
   (public.reportar_problema('un texto perfectamente válido acá')
      ->> 'reason') = 'sin_sesion',
   'sin sesión no se puede reportar');
+
+-- ---------------------------------------------------------------------------
+-- La búsqueda del panel y las sanciones a mano.
+select pg_temp.como(:'beto');
+select pg_temp.debe(
+  jsonb_array_length(public.panel_jugadores()) = 0,
+  'el que no es administrador no busca jugadores en el panel');
+select pg_temp.debe(
+  (public.panel_sancionar(:'caro', 2, 'prueba') ->> 'reason') = 'no_autorizado',
+  'ni puede sancionar');
+
+select pg_temp.como(:'ana');
+select pg_temp.debe(
+  jsonb_array_length(public.panel_jugadores()) >= 4,
+  'la administradora ve a todos, de cualquier edad');
+select pg_temp.debe(
+  jsonb_array_length(public.panel_jugadores('Beto')) = 1,
+  'y puede buscar por nombre');
+select pg_temp.debe(
+  (public.panel_jugadores('Beto') -> 0 ->> 'codigo') is not null,
+  'con su código a la vista');
+
+select pg_temp.debe(
+  (public.panel_sancionar(:'ana', 2) ->> 'reason') = 'es_uno_mismo',
+  'no se puede sancionar a sí misma');
+select pg_temp.debe(
+  (public.panel_sancionar(:'beto', 9) ->> 'reason') = 'nivel_raro',
+  'un nivel inventado no entra');
+
+select pg_temp.debe(
+  (public.panel_sancionar(:'beto', 3, 'por hacer trampa') ->> 'ok')::boolean,
+  'puede sancionar');
+select pg_temp.debe(
+  (select nivel from public.sanciones where user_id = :'beto') = 3,
+  'la sanción queda puesta');
+select pg_temp.debe(
+  exists (select 1 from public.avisos where user_id = :'beto' and tipo = 'sancion'),
+  'y al jugador le llega el aviso');
+select pg_temp.debe(
+  (public.panel_jugadores('Beto') -> 0 -> 'sancion' ->> 'nivel') = '3',
+  'la búsqueda del panel la muestra');
+
+select pg_temp.debe(
+  (public.panel_sancionar(:'beto', 0) ->> 'ok')::boolean,
+  'y se puede levantar');
+select pg_temp.debe(
+  not exists (select 1 from public.sanciones where user_id = :'beto'),
+  'con lo que la sanción desaparece');
