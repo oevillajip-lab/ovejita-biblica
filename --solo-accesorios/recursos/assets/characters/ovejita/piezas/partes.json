@@ -1,0 +1,50 @@
+{
+ "brazo-der": [
+  289,
+  308
+ ],
+ "brazo-izq": [
+  289,
+  308
+ ],
+ "cabeza": [
+  772,
+  535
+ ],
+ "cuerpo-lana": [
+  521,
+  437
+ ],
+ "lana-cabeza": [
+  628,
+  355
+ ],
+ "mejilla-der": [
+  100,
+  58
+ ],
+ "mejilla-izq": [
+  100,
+  58
+ ],
+ "oreja-der": [
+  301,
+  235
+ ],
+ "oreja-izq": [
+  301,
+  235
+ ],
+ "pierna-der": [
+  176,
+  328
+ ],
+ "pierna-izq": [
+  176,
+  328
+ ],
+ "sombra": [
+  361,
+  105
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "_ayuda": "Textos de las fichas del álbum. personajes: id -> {texto, cita}. accesorios: id -> texto. Se cambian sin compilar.",
+ "personajes": {
+  "adan": {
+   "texto": "El primer hombre. Dios lo formó del polvo de la tierra, le dio vida y lo puso a cuidar el jardín del Edén y a ponerle nombre a todos los animales.",
+   "cita": "Génesis 2"
+  },
+  "eva": {
+   "texto": "La primera mujer. Dios la creó para que fuera la compañera de Adán. Juntos vivían en el jardín del Edén, donde Dios los visitaba.",
+   "cita": "Génesis 2–3"
+  },
+  "serpiente": {
+   "texto": "Engañó a Eva para que comiera del único árbol que Dios había prohibido. Desde entonces nos recuerda que siempre es mejor obedecer a Dios.",
+   "cita": "Génesis 3"
+  },
+  "noe": {
+   "texto": "Un hombre justo que amaba a Dios. Por obedecerle construyó un arca enorme y salvó a su familia y a parejas de todos los animales del diluvio.",
+   "cita": "Génesis 6–9"
+  },
+  "esposa_noe": {
+   "texto": "Acompañó a Noé dentro del arca durante el diluvio y ayudó a cuidar a toda la familia y a los animales hasta que volvió a salir el sol.",
+   "cita": "Génesis 7"
+  },
+  "abraham": {
+   "texto": "Dios lo llamó a dejar su tierra y le prometió una familia tan grande como las estrellas del cielo. Abraham confió y obedeció.",
+   "cita": "Génesis 12–15"
+  },
+  "sara": {
+   "texto": "Esposa de Abraham. Ya era muy anciana cuando Dios cumplió su promesa y le dio un hijo, Isaac. ¡Se rió de alegría!",
+   "cita": "Génesis 21"
+  },
+  "isaac": {
+   "texto": "El hijo prometido de Abraham y Sara. Su nombre significa «risa». Fue un hombre de paz y padre de Jacob y Esaú.",
+   "cita": "Génesis 21–27"
+  },
+  "jacob": {
+   "texto": "Nieto de Abraham. Soñó con una escalera que llegaba al cielo. Dios le cambió el nombre a Israel y tuvo doce hijos.",
+   "cita": "Génesis 28–35"
+  },
+  "jose": {
+   "texto": "El hijo preferido de Jacob, que le regaló una túnica de colores. Sus hermanos lo vendieron, pero Dios estuvo siempre con él.",
+   "cita": "Génesis 37"
+  },
+  "jose_gobernador": {
+   "texto": "Dios ayudó a José a explicar los sueños del faraón y llegó a gobernar Egipto. Salvó a muchos del hambre y perdonó a sus hermanos.",
+   "cita": "Génesis 41–45"
+  },
+  "moises_bebe": {
+   "texto": "Su mamá lo escondió en una canastita en el río Nilo para salvarlo. La hija del faraón lo encontró y lo crió como a su hijo.",
+   "cita": "Éxodo 2"
+  },
+  "moises": {
+   "texto": "Dios le habló desde una zarza que ardía sin quemarse y lo envió a sacar a su pueblo de Egipto. Con la ayuda de Dios abrió el mar Rojo.",
+   "cita": "Éxodo 3–14"
+  },
+  "moises_tablas": {
+   "texto": "En el monte Sinaí, Dios le dio a Moisés los Diez Mandamientos escritos en tablas de piedra para que el pueblo supiera cómo vivir.",
+   "cita": "Éxodo 20"
+  },
+  "aaron": {
+   "texto": "Hermano de Moisés. Hablaba por él ante el faraón y fue el primer sacerdote del pueblo de Israel.",
+   "cita": "Éxodo 4; 28"
+  },
+  "josue": {
+   "texto": "Ayudante de Moisés y luego líder del pueblo. Confió en Dios y las murallas de Jericó cayeron después de rodearlas siete días.",
+   "cita": "Josué 6"
+  },
+  "debora": {
+   "texto": "Una mujer sabia que juzgaba al pueblo bajo una palmera. Con valentía animó a Israel a confiar en Dios y ganaron la batalla.",
+   "cita": "Jueces 4–5"
+  },
+  "sanson": {
+   "texto": "Dios le dio una fuerza enorme. Cuando se arrepintió de sus errores, oró a Dios y recibió fuerzas una vez más.",
+   "cita": "Jueces 13–16"
+  },
+  "rut": {
+   "texto": "No quiso dejar sola a su suegra Noemí y le dijo: «Tu Dios será mi Dios». Por su fidelidad fue bisabuela del rey David.",
+   "cita": "Rut 1–4"
+  },
+  "samuel_nino": {
+   "texto": "Vivía en el templo desde pequeño. Una noche Dios lo llamó por su nombre y Samuel respondió: «Habla, que tu siervo escucha».",
+   "cita": "1 Samuel 3"
+  },
+  "david_nino": {
+   "texto": "Un pastorcito que cuidaba ovejas y tocaba el arpa. Dios miró su corazón y lo eligió para ser rey.",
+   "cita": "1 Samuel 16"
+  },
+  "goliat": {
+   "texto": "Un gigante que se burlaba del pueblo de Dios. David lo venció con una honda y una piedra, confiando en el Señor.",
+   "cita": "1 Samuel 17"
+  },
+  "salomon": {
+   "texto": "Hijo de David. Le pidió a Dios sabiduría en lugar de riquezas, y Dios lo hizo el rey más sabio. Construyó el templo de Jerusalén.",
+   "cita": "1 Reyes 3"
+  },
+  "elias": {
+   "texto": "Un profeta valiente. Dios lo alimentó con cuervos, envió fuego del cielo en el monte Carmelo y al final se lo llevó en un carro de fuego.",
+   "cita": "1 Reyes 17–18; 2 Reyes 2"
+  },
+  "isaias": {
+   "texto": "Un profeta que anunció, muchos años antes, que nacería un niño llamado Emanuel, que significa «Dios con nosotros».",
+   "cita": "Isaías 7; 9"
+  },
+  "daniel": {
+   "texto": "Oraba a Dios tres veces al día aunque estaba prohibido. Lo echaron al foso de los leones, pero Dios cerró la boca de los leones.",
+   "cita": "Daniel 6"
+  },
+  "jonas": {
+   "texto": "Quiso huir de lo que Dios le pidió y un gran pez se lo tragó. Después de tres días obedeció y fue a predicar a Nínive.",
+   "cita": "Jonás 1–3"
+  },
+  "ester": {
+   "texto": "Una joven valiente que llegó a ser reina. Arriesgó su vida hablando con el rey para salvar a todo su pueblo.",
+   "cita": "Ester 4–8"
+  },
+  "nehemias": {
+   "texto": "Sirvió al rey de Persia y oró por Jerusalén. Volvió a su ciudad y guió al pueblo para reconstruir sus murallas en solo 52 días.",
+   "cita": "Nehemías 2–6"
+  },
+  "angel_gabriel": {
+   "texto": "Un mensajero de Dios. Le anunció a María que sería la mamá de Jesús, el Hijo de Dios.",
+   "cita": "Lucas 1"
+  },
+  "maria": {
+   "texto": "Una joven humilde que dijo «sí» a Dios. Fue la mamá de Jesús y guardaba en su corazón todo lo que Dios hacía.",
+   "cita": "Lucas 1–2"
+  },
+  "jose_esposo_de_maria": {
+   "texto": "Un carpintero bueno y justo. Cuidó de María y de Jesús, y los protegió llevándolos a Egipto cuando hubo peligro.",
+   "cita": "Mateo 1–2"
+  },
+  "angel_cantor": {
+   "texto": "En la noche en que nació Jesús, muchos ángeles cantaron: «¡Gloria a Dios en las alturas y paz en la tierra!».",
+   "cita": "Lucas 2"
+  },
+  "pastor_belen": {
+   "texto": "Cuidaba ovejas de noche cerca de Belén cuando los ángeles le avisaron del nacimiento de Jesús. Corrió a verlo al pesebre.",
+   "cita": "Lucas 2"
+  },
+  "jesus_bebe": {
+   "texto": "El Hijo de Dios nació en Belén y lo acostaron en un pesebre porque no había lugar en la posada.",
+   "cita": "Lucas 2"
+  },
+  "sabio_oro": {
+   "texto": "Uno de los sabios de oriente que siguieron una estrella para adorar a Jesús. Le regaló oro, un regalo digno de un rey.",
+   "cita": "Mateo 2"
+  },
+  "sabio_incienso": {
+   "texto": "Otro de los sabios que vinieron de lejos siguiendo la estrella. Le regaló incienso a Jesús.",
+   "cita": "Mateo 2"
+  },
+  "sabio_mirra": {
+   "texto": "El sabio que le llevó mirra, un perfume muy valioso, al niño Jesús.",
+   "cita": "Mateo 2"
+  },
+  "jesus_nino": {
+   "texto": "A los doce años se quedó en el templo conversando con los maestros, que se asombraban de lo que sabía.",
+   "cita": "Lucas 2"
+  },
+  "juan_bautista": {
+   "texto": "Primo de Jesús. Vivía en el desierto, preparaba el camino del Señor y bautizó a Jesús en el río Jordán.",
+   "cita": "Mateo 3"
+  },
+  "jesus": {
+   "texto": "El Hijo de Dios. Enseñó el amor de Dios, sanó a los enfermos, multiplicó panes y peces y llamó a doce amigos para seguirlo.",
+   "cita": "Mateo 4; Juan 6"
+  },
+  "pedro": {
+   "texto": "Un pescador al que Jesús invitó a ser «pescador de personas». Caminó sobre el agua hacia Jesús y llegó a guiar a la iglesia.",
+   "cita": "Mateo 4; 14"
+  },
+  "andres": {
+   "texto": "Hermano de Pedro y pescador. Fue de los primeros en seguir a Jesús y llevó a su hermano a conocerlo.",
+   "cita": "Juan 1"
+  },
+  "santiago_zebedeo": {
+   "texto": "Pescador e hijo de Zebedeo, hermano de Juan. Jesús los llamaba «hijos del trueno». Estuvo muy cerca de Jesús.",
+   "cita": "Marcos 3"
+  },
+  "juan": {
+   "texto": "El discípulo amado. Escribió un evangelio y cartas que hablan mucho del amor de Dios.",
+   "cita": "Juan 13; 1 Juan 4"
+  },
+  "felipe": {
+   "texto": "Era de Betsaida. Jesús le dijo «Sígueme» y él fue a contarle a su amigo Natanael que había encontrado al Mesías.",
+   "cita": "Juan 1"
+  },
+  "bartolome": {
+   "texto": "También llamado Natanael. Jesús dijo de él que era un hombre sincero, sin engaño.",
+   "cita": "Juan 1"
+  },
+  "mateo": {
+   "texto": "Cobraba impuestos cuando Jesús lo llamó. Lo dejó todo para seguirlo y escribió uno de los evangelios.",
+   "cita": "Mateo 9"
+  },
+  "tomas": {
+   "texto": "Dudó cuando le contaron que Jesús había resucitado, pero al verlo dijo: «¡Señor mío y Dios mío!».",
+   "cita": "Juan 20"
+  },
+  "santiago_alfeo": {
+   "texto": "Uno de los doce apóstoles, hijo de Alfeo. Siguió a Jesús y aprendió de Él junto a los demás.",
+   "cita": "Mateo 10"
+  },
+  "tadeo": {
+   "texto": "Uno de los doce apóstoles. En la última cena le hizo una pregunta a Jesús sobre cómo se mostraría a sus amigos.",
+   "cita": "Juan 14"
+  },
+  "simon_zelote": {
+   "texto": "Uno de los doce apóstoles. Antes quería cambiar el mundo con lucha; Jesús le enseñó el camino del amor.",
+   "cita": "Lucas 6"
+  },
+  "marta": {
+   "texto": "Amiga de Jesús en Betania. Le gustaba servir y atender a las visitas, y creyó que Jesús es el Hijo de Dios.",
+   "cita": "Lucas 10; Juan 11"
+  },
+  "maria_de_betania": {
+   "texto": "Hermana de Marta. Se sentaba a los pies de Jesús para escucharlo, y Jesús dijo que había elegido lo mejor.",
+   "cita": "Lucas 10"
+  },
+  "lazaro": {
+   "texto": "Amigo de Jesús y hermano de Marta y María. Murió, y Jesús lo resucitó llamándolo: «¡Lázaro, sal fuera!».",
+   "cita": "Juan 11"
+  },
+  "zaqueo": {
+   "texto": "Era bajito y se subió a un árbol para ver a Jesús. Jesús fue a su casa y Zaqueo cambió su vida y devolvió lo que había quitado.",
+   "cita": "Lucas 19"
+  },
+  "jesus_resucitado": {
+   "texto": "Al tercer día, Jesús venció a la muerte y resucitó. Se apareció a sus amigos y les dio paz y alegría.",
+   "cita": "Lucas 24"
+  },
+  "matias": {
+   "texto": "Fue elegido para completar los doce apóstoles después de que Jesús subió al cielo.",
+   "cita": "Hechos 1"
+  },
+  "pablo": {
+   "texto": "Antes perseguía a los cristianos, pero Jesús se le apareció en el camino a Damasco. Viajó por muchos países contando de Jesús.",
+   "cita": "Hechos 9"
+  },
+  "gedeon": {
+   "texto": "Un joven que se sentía pequeño, pero Dios lo llamó valiente. Con solo 300 hombres, trompetas, cántaros y antorchas, ganó la batalla confiando en Dios.",
+   "cita": "Jueces 6–7"
+  },
+  "eliseo": {
+   "texto": "El ayudante de Elías. Cuando Elías subió al cielo, recibió su manto y siguió sirviendo a Dios con muchos milagros.",
+   "cita": "2 Reyes 2"
+  },
+  "naaman": {
+   "texto": "Un general del ejército de Siria que estaba enfermo. Obedeció a Eliseo, se lavó siete veces en el río Jordán y quedó sano.",
+   "cita": "2 Reyes 5"
+  },
+  "tres_amigos": {
+   "texto": "Sadrac, Mesac y Abed-nego no se inclinaron ante la estatua del rey. Los echaron al horno de fuego, pero Dios los cuidó y salieron sin quemarse.",
+   "cita": "Daniel 3"
+  },
+  "etiope": {
+   "texto": "Un viajero importante de Etiopía que leía al profeta Isaías. Felipe le explicó que hablaba de Jesús, y se bautizó lleno de alegría.",
+   "cita": "Hechos 8"
+  },
+  "juan_anciano": {
+   "texto": "Ya anciano, en la isla de Patmos, el apóstol Juan vio a Jesús lleno de luz y escribió el libro del Apocalipsis para animar a las iglesias.",
+   "cita": "Apocalipsis 1"
+  }
+ },
+ "accesorios": {
+  "flores": "Una corona hecha con flores del campo, como las que Dios creó para alegrar el jardín del Edén.",
+  "sombrero-paja": "Un sombrero fresco para los días de sol, ideal para pasear entre los árboles del jardín.",
+  "flores-2": "Una corona de flores rosadas. ¡Dios llenó el mundo de colores!",
+  "gorro-higuera": "Un gorrito de hojas de higuera, como las que usaron Adán y Eva en el jardín.",
+  "turbante-abraham": "Un turbante para el sol del desierto, como el que usaba Abraham en sus largos viajes.",
+  "sombrero-explorador": "Para recorrer caminos nuevos, como Abraham cuando salió hacia la tierra que Dios le mostraría.",
+  "corona": "La corona de los reyes, como la de David y Salomón, que gobernaron al pueblo de Israel.",
+  "gafas-sol": "Para cuidar los ojos del sol fuerte del desierto.",
+  "antiparras": "Para nadar sin que entre agua en los ojos. ¡Jonás las hubiera querido!",
+  "gafas-aviador": "Gafas de aventurero para mirar lejos, como quien busca la tierra prometida.",
+  "gafas-corazon": "Para mirar todo con amor, como nos enseñó Jesús.",
+  "lentes-lectura": "Para leer bien de cerca la Palabra de Dios.",
+  "gafas-estrella": "Para seguir la estrella, como los sabios que buscaban al niño Jesús.",
+  "panuelo-explorador": "Un pañuelo para el polvo del camino durante los viajes largos.",
+  "bufanda-verde": "Una bufanda de lana tibia, hecha con la lana de las ovejas.",
+  "tunica-jose": "La túnica de colores que Jacob le regaló a su hijo José.",
+  "tunica-pastor": "Una túnica sencilla de pastor, como la del pequeño David cuidando sus ovejas.",
+  "alitas-angel": "Alitas como las de los ángeles que cantaron cuando nació Jesús.",
+  "canasta-panes-peces": "Cinco panes y dos peces: con eso Jesús alimentó a más de cinco mil personas.",
+  "llave-pedro": "Las llaves que Jesús le prometió a Pedro, como señal de que guiaría a la iglesia.",
+  "rama-olivo": "La paloma volvió al arca con una ramita de olivo: ¡el diluvio había terminado!",
+  "cayado": "El bastón del pastor, para guiar y cuidar a las ovejas. «El Señor es mi pastor».",
+  "lampara": "Una lámpara de aceite. «Tu palabra es una lámpara a mis pies» (Salmo 119).",
+  "pergamino": "Un rollo como los que usaban para escribir las Escrituras.",
+  "mapa-enrollado": "Un mapa enrollado para no perderse en el viaje.",
+  "mapa": "Un mapa abierto para ver todo el camino de la aventura bíblica.",
+  "banderita": "Una banderita para celebrar cada parada lograda.",
+  "shofar": "El cuerno que sonó en Jericó antes de que cayeran sus murallas.",
+  "arpa-david": "El arpa de David. Cuando la tocaba, el rey Saúl se calmaba.",
+  "honda-david": "La honda con la que David venció al gigante Goliat confiando en Dios.",
+  "farol-belen": "Un farolito para la noche de Belén, cuando nació Jesús."
+ }
+}

@@ -52,6 +52,9 @@
 - No subir hasta haber corrido todo lo que se puede correr local
   (`dart format`, pruebas SQL). Cada vuelta de CI son 2 minutos y medio.
 - Dart no acepta tildes ni eñes en los nombres: `final llegó` no compila.
+- Insertar un mundo en el mapa corre de lugar todo lo que se gana «por zona»:
+  los accesorios de `contenido/accesorios/<lugar>/bloqueados/zona-N/` hay que
+  remapearlos a su mundo de siempre, o se desbloquean en el equivocado.
 - Para saltear nulos en una lista va `?expresion`, no `if (x case final y?) y`:
   el análisis lo exige (`use_null_aware_elements`).
 - Un archivo `part of` no tiene imports propios: lo que use va importado en

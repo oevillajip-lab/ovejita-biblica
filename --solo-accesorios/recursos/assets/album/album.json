@@ -1,0 +1,12 @@
+{
+ "_ayuda": "Álbum (se cambia sin compilar). por_pagina: figuritas por página; columnas: cuántas por fila (se agrandan para llenar la página). pestanas: orden y nombre de cada pestaña; tipos: personajes (una página por zona del mapa), historias (una página por zona), accesorios (una página por lugar, primero los libres y después los de cada zona), numeros. aviso_descubrir: título del aviso cuando aparecen personajes nuevos en una historia. Los colores salen del diseño del juego (normal o niños).",
+ "por_pagina": 6,
+ "columnas": 2,
+ "aviso_descubrir": "¡Descubriste nuevos personajes de la Biblia!",
+ "pestanas": [
+  {"tipo": "personajes", "nombre": "Personajes"},
+  {"tipo": "historias", "nombre": "Historias"},
+  {"tipo": "accesorios", "nombre": "Accesorios"},
+  {"tipo": "numeros", "nombre": "Mis números"}
+ ]
+}

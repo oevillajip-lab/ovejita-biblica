@@ -1,0 +1,10 @@
+{
+  "_ayuda": "Biblia de estudio: colores para marcar versículos (se cambian sin compilar). 'id' en minúsculas y sin espacios (es lo que se guarda); 'fondo' es el color del resaltado detrás del versículo y 'punto' el del círculo para elegirlo. Si se quita un color, las marcas que lo usaban se ven en el primero de la lista.",
+  "colores": [
+    {"id": "amarillo", "nombre": "Amarillo", "fondo": "#FFF1A8", "punto": "#F4C531"},
+    {"id": "verde", "nombre": "Verde", "fondo": "#D5F2CF", "punto": "#5BAE52"},
+    {"id": "celeste", "nombre": "Celeste", "fondo": "#D3EBFB", "punto": "#4A9FDB"},
+    {"id": "rosa", "nombre": "Rosa", "fondo": "#FADCE6", "punto": "#E2709A"},
+    {"id": "lila", "nombre": "Lila", "fondo": "#E6DCF7", "punto": "#9572D1"}
+  ]
+}
