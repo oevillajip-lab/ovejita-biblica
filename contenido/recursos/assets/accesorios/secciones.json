@@ -121,7 +121,8 @@
    "x": 450,
    "y": 600,
    "w": 400,
-   "texto": "Las medallas que ya ganaste. Se gana una al completar todas las paradas de un mundo. Mantén presionada una para leer de qué mundo es y cómo se gana."
+   "texto": "Las medallas que ganaste al completar un mundo.",
+   "visible": false
   }
  ],
  "grupos": [
