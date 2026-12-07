@@ -1514,6 +1514,7 @@
   "steps.variant_step.ovejita": "Ovejita",
   "stop_games.juegos.completa_el_versiculo": "Completa el versículo",
   "stop_games.juegos.verdadero_o_falso": "Verdadero o falso",
+  "stop_games.pantallas.avance": "{1} de {2}",
   "stop_games.pantallas.bien_jugado": "¡Bien jugado!",
   "stop_games.pantallas.casi_necesitas_al_menos_una_estrella": "¡Casi! Necesitas al menos una estrella.",
   "stop_games.pantallas.desafio_final_de_la_zona": "DESAFÍO FINAL DE LA ZONA",

@@ -2,7 +2,30 @@
 part of '../stop_game_screen.dart';
 
 extension _ParadaJuegos on _StopGameScreenState {
+  /// El plan de la parada: una actividad por cada paso de la secuencia que
+  /// manda el servidor.
+  ///
+  /// Los juegos salen de [_juegosDe], que es la rueda de siempre, y se van
+  /// repitiendo si la secuencia pide más juegos que los que tiene la rueda.
+  /// Las preguntas son trivia.
   List<_Kind> _makePlan(AgeGroup age) {
+    final juegos = _juegosDe(age);
+    final secuencia = SecuenciaParada.desdeJson(
+      AppScope.of(context).config.aventura,
+      age.isKid ? 'ninos' : 'adultos',
+    );
+    var siguiente = 0;
+    return [
+      for (final act in secuencia.actividades)
+        if (act == Actividad.pregunta)
+          _Kind.trivia
+        else
+          juegos[siguiente++ % juegos.length],
+    ];
+  }
+
+  /// La rueda de juegos de esta parada, sin las preguntas.
+  List<_Kind> _juegosDe(AgeGroup age) {
     final i = widget.stopIndex;
     // Una sola rueda de juegos distintos para todo el mapa: cada parada toma
     // los siguientes de la rueda, así ninguno se repite hasta que pasaron
@@ -21,37 +44,29 @@ extension _ParadaJuegos on _StopGameScreenState {
         if (!little) _Kind.honda,
         if (!little) _Kind.historia,
       ];
-      final perStop = _isFinal ? 4 : 3;
-      final trivia = age == AgeGroup.kids7to11;
-      final games = trivia ? perStop - 1 : perStop;
+      // Se devuelve la rueda entera arrancando donde le toca a esta
+      // parada: la secuencia decide cuántos de esos juegos se usan.
       final start = (widget.globalIndex * 3) % wheel.length;
-      final picked = <_Kind>[];
-      for (var k = 0; picked.length < games; k++) {
-        final kind = wheel[(start + k) % wheel.length];
-        if (!picked.contains(kind)) picked.add(kind);
-      }
-      if (trivia) picked.insert(1, _Kind.trivia);
-      return picked;
-    }
-    if (_isFinal) {
       return [
-        _Kind.trivia,
-        _Kind.verdaderoFalso,
-        _Kind.completar,
-        _Kind.ordenar,
+        for (var k = 0; k < wheel.length; k++)
+          wheel[(start + k) % wheel.length],
       ];
     }
+    // Grandes: primero los de leer y después los de jugar, y en la última
+    // parada de la zona se suma «ordenar», que es el más difícil.
+    const salon = [
+      _Kind.ordenar,
+      _Kind.bloques,
+      _Kind.memoria,
+      _Kind.honda,
+      _Kind.rompecabezas,
+      _Kind.escena,
+    ];
     return [
-      _Kind.trivia,
       i.isEven ? _Kind.verdaderoFalso : _Kind.completar,
-      [
-        _Kind.ordenar,
-        _Kind.bloques,
-        _Kind.memoria,
-        _Kind.honda,
-        _Kind.rompecabezas,
-        _Kind.escena,
-      ][widget.globalIndex % 6],
+      for (var k = 0; k < salon.length; k++)
+        salon[(widget.globalIndex + k) % salon.length],
+      if (_isFinal) _Kind.ordenar,
     ];
   }
 

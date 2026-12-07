@@ -24,6 +24,7 @@ import '../../core/content/story_catalog.dart';
 import '../../games/mas_juegos.dart';
 import '../story/story_player.dart';
 import 'nota_parada.dart';
+import 'secuencia_parada.dart';
 import '../../games/bloques/bloques_game.dart';
 import '../../games/escena/escena_game.dart';
 import '../../games/honda/honda_game.dart';
@@ -178,14 +179,24 @@ class _StopGameScreenState extends State<StopGameScreen> {
     // ¿Aparece una lamparita? La sortea el servidor y la entrega al
     // terminar la parada (se ve en el resultado).
     unawaited(app.sortearLampara(play.playId!));
+    // Lo que ya había hecho en esta parada antes de salir.
+    final hechas = await app.paradaRetomar(widget.globalIndex);
+    if (!mounted) return;
     setState(() {
       _playId = play.playId;
       _plan = _makePlan(app.ageGroup);
-      _testStars.clear();
+      _testStars
+        ..clear()
+        ..addAll(hechas.map((h) => (h['e'] as num?)?.toInt() ?? 0));
+      _pruebas
+        ..clear()
+        ..addAll(hechas);
       _reward = null;
       _round++;
       _phase = _Phase.playing;
     });
+    // Si ya estaba terminada y se cortó justo al cerrarla, se cierra ahora.
+    if (_testStars.length >= _plan.length) unawaited(_finished());
   }
 
   void _testDone(int stars) {
@@ -193,8 +204,13 @@ class _StopGameScreenState extends State<StopGameScreen> {
     if (_testStars.length >= _plan.length) return;
     // Cada prueba queda anotada con su tipo: la nota de la parada la saca el
     // servidor con ese detalle (ver «aventura.aprobar» en app_config).
-    _pruebas.add({'j': _plan[_testStars.length].name, 'e': stars});
+    final hecha = {'j': _plan[_testStars.length].name, 'e': stars};
+    _pruebas.add(hecha);
     _testStars.add(stars);
+    // Y se guarda en el servidor apenas termina, para poder salir y volver.
+    if (widget.secreta == null) {
+      unawaited(AppScope.of(context).paradaAvance(widget.globalIndex, hecha));
+    }
     if (_testStars.length < _plan.length) {
       setState(() => _phase = _Phase.between);
     } else {

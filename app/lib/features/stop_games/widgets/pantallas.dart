@@ -8,8 +8,13 @@ class _TestDots extends StatelessWidget {
   final int total;
   final List<int> stars;
 
+  /// Pasadas estas actividades, los casilleros no entran en la pantalla y se
+  /// muestra una barra con la cuenta.
+  static const _cuantosCaben = 5;
+
   @override
   Widget build(BuildContext context) {
+    if (total > _cuantosCaben) return _barra(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -43,6 +48,43 @@ class _TestDots extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// Una barra con la cuenta, para las paradas largas.
+  ///
+  /// Lo que importa ahí no es cómo salió cada actividad sino cuánto falta,
+  /// sobre todo porque se puede salir a la mitad y volver después.
+  Widget _barra(BuildContext context) {
+    final hechas = stars.length.clamp(0, total);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: total == 0 ? 0 : hechas / total,
+                minHeight: 14,
+                backgroundColor: const Color(0x55FFFFFF),
+                valueColor: const AlwaysStoppedAnimation(Color(0xFF6FC45A)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          TextoUnaLinea(
+            Interfaz.f('stop_games.pantallas.avance', '{1} de {2}', [
+              hechas,
+              total,
+            ]),
+            estilo: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
         ],
       ),
     );

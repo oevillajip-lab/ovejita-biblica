@@ -125,6 +125,40 @@ extension AppStateJuegos on AppState {
 
   /// Avisa al servidor que se terminó una parada. Devuelve la respuesta (con
   /// premios y totales) o null si no se pudo.
+  /// Guarda una actividad terminada de una parada, para poder salir y volver
+  /// después sin perderla.
+  Future<void> paradaAvance(int parada, Map<String, Object> prueba) async {
+    try {
+      await _client.rpc(
+        'parada_avance',
+        params: {'p_parada': parada, 'p_prueba': prueba},
+      );
+    } catch (fallo, pila) {
+      // Sin conexión se sigue jugando: lo que se pierde es poder retomar.
+      Errores.anotar(fallo, pila, 'app_state.paradaAvance');
+    }
+  }
+
+  /// Lo que ya llevaba hecho en una parada que dejó por la mitad.
+  Future<List<Map<String, Object>>> paradaRetomar(int parada) async {
+    try {
+      final data = await _client.rpc(
+        'parada_retomar',
+        params: {'p_parada': parada},
+      );
+      final hechas = (data as Map?)?['hechas'];
+      if (hechas is! List) return const [];
+      return [
+        for (final h in hechas)
+          if (h is Map && h['j'] is String)
+            {'j': h['j'] as String, 'e': (h['e'] as num?)?.toInt() ?? 0},
+      ];
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.paradaRetomar');
+      return const [];
+    }
+  }
+
   /// `pruebas` es el detalle de cada prueba (`{'j': tipo, 'e': estrellas}`):
   /// con eso el servidor saca la nota de la parada y decide si se avanza.
   Future<Map<String, dynamic>?> completeStop(
