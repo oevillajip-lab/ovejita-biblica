@@ -250,43 +250,127 @@
           "titulo": "La serpiente engaña",
           "libro": "GEN",
           "capitulo": 3,
+          "resumen": "La serpiente engañó a Eva y le dijo que comiera del árbol que Dios había prohibido.",
           "x": 0.44,
-          "y": 0.95
+          "y": 0.95,
+          "ninos": {
+            "tipo": "elegir",
+            "pedido": "¡Encuentra a la serpiente!",
+            "correctos": [
+              "animales/serpiente"
+            ],
+            "otros": [
+              "animales/conejo",
+              "animales/ciervo",
+              "animales/ardilla",
+              "animales/gorrion"
+            ]
+          }
         },
         {
           "titulo": "Adán y Eva desobedecen",
           "libro": "GEN",
           "capitulo": 3,
+          "resumen": "Adán y Eva comieron y supieron que habían desobedecido a Dios.",
           "x": 0.73,
-          "y": 0.82
+          "y": 0.82,
+          "ninos": {
+            "tipo": "atrapar",
+            "pedido": "¡Junta las frutas buenas!",
+            "buenos": [
+              "comida/manzana",
+              "comida/higo"
+            ],
+            "malos": [
+              "obstaculos/arbusto-espinas"
+            ],
+            "fondo": "#CFE8B6"
+          }
         },
         {
           "titulo": "Fuera del jardín",
           "libro": "GEN",
           "capitulo": 3,
+          "resumen": "Dios los sacó del jardín, pero les hizo ropa y no los dejó solos.",
           "x": 0.5,
-          "y": 0.645
+          "y": 0.645,
+          "ninos": {
+            "tipo": "carrera",
+            "pedido": "¡Corre fuera del jardín!",
+            "fondo": "assets/juegos/fondos/carrera-eden.webp",
+            "obstaculos": [
+              "obstaculos/arbusto-espinas",
+              "obstaculos/piedra",
+              "obstaculos/rama"
+            ],
+            "premios": [
+              "premios/espigas",
+              "premios/moneda"
+            ]
+          }
         },
         {
           "titulo": "La ofrenda de Caín y Abel",
           "libro": "GEN",
           "capitulo": 4,
+          "resumen": "Caín trajo frutos de la tierra y Abel trajo lo mejor de sus ovejas.",
           "x": 0.8,
-          "y": 0.52
+          "y": 0.52,
+          "ninos": {
+            "tipo": "elegir",
+            "pedido": "¡Elige las ovejas de Abel!",
+            "correctos": [
+              "animales/oveja",
+              "animales/carnero"
+            ],
+            "otros": [
+              "animales/conejo",
+              "animales/burro",
+              "animales/caballo",
+              "animales/ciervo"
+            ]
+          }
         },
         {
           "titulo": "Caín se va lejos",
           "libro": "GEN",
           "capitulo": 4,
+          "resumen": "Caín se fue a vivir lejos, a la tierra de Nod, al oriente del Edén.",
           "x": 0.345,
-          "y": 0.345
+          "y": 0.345,
+          "ninos": {
+            "tipo": "atrapar",
+            "pedido": "¡Esquiva las piedras del camino!",
+            "buenos": [
+              "comida/manzana",
+              "comida/higo"
+            ],
+            "malos": [
+              "obstaculos/piedra"
+            ],
+            "fondo": "#D9CDB8"
+          }
         },
         {
           "titulo": "Enoc caminó con Dios",
           "libro": "GEN",
           "capitulo": 5,
+          "resumen": "Enoc caminó con Dios toda su vida, y Dios se lo llevó con Él.",
           "x": 0.44,
-          "y": 0.12
+          "y": 0.12,
+          "ninos": {
+            "tipo": "elegir",
+            "pedido": "¡Encuentra a los que caminan con Dios!",
+            "correctos": [
+              "animales/oveja"
+            ],
+            "otros": [
+              "animales/cuervo",
+              "animales/conejo",
+              "animales/ardilla",
+              "animales/gorrion"
+            ]
+          }
         }
       ],
       "general": {
@@ -607,43 +691,127 @@
           "titulo": "Los hijos de Noé",
           "libro": "GEN",
           "capitulo": 10,
+          "resumen": "Los hijos de Noé tuvieron muchos hijos y la tierra se volvió a llenar de gente.",
           "x": 0.695,
-          "y": 0.955
+          "y": 0.955,
+          "ninos": {
+            "tipo": "elegir",
+            "pedido": "¡Elige los animales del campo!",
+            "correctos": [
+              "animales/oveja",
+              "animales/burro"
+            ],
+            "otros": [
+              "animales/cuervo",
+              "animales/abeja",
+              "animales/gorrion",
+              "animales/conejo"
+            ]
+          }
         },
         {
           "titulo": "Las familias se reparten",
           "libro": "GEN",
           "capitulo": 10,
+          "resumen": "Cada familia fue formando su pueblo, con su tierra y su manera de hablar.",
           "x": 0.5,
-          "y": 0.785
+          "y": 0.785,
+          "ninos": {
+            "tipo": "atrapar",
+            "pedido": "¡Junta las espigas del campo!",
+            "buenos": [
+              "comida/manzana",
+              "comida/higo"
+            ],
+            "malos": [
+              "obstaculos/charco"
+            ],
+            "fondo": "#CFE8B6"
+          }
         },
         {
           "titulo": "Una sola lengua",
           "libro": "GEN",
           "capitulo": 11,
+          "resumen": "En toda la tierra se hablaba una sola lengua y todos se entendían.",
           "x": 0.335,
-          "y": 0.7
+          "y": 0.7,
+          "ninos": {
+            "tipo": "carrera",
+            "pedido": "¡Corre por la llanura!",
+            "fondo": "assets/juegos/fondos/carrera-eden.webp",
+            "obstaculos": [
+              "obstaculos/ladrillos",
+              "obstaculos/piedra",
+              "obstaculos/cantaro-roto"
+            ],
+            "premios": [
+              "premios/espigas",
+              "premios/moneda"
+            ]
+          }
         },
         {
           "titulo": "Hagamos ladrillos",
           "libro": "GEN",
           "capitulo": 11,
+          "resumen": "En la llanura de Sinar hicieron ladrillos de barro y los cocieron al fuego.",
           "x": 0.52,
-          "y": 0.56
+          "y": 0.56,
+          "ninos": {
+            "tipo": "atrapar",
+            "pedido": "¡Junta los ladrillos!",
+            "buenos": [
+              "obstaculos/ladrillos"
+            ],
+            "malos": [
+              "obstaculos/cantaro-roto"
+            ],
+            "fondo": "#E8D3BE"
+          }
         },
         {
           "titulo": "La torre hasta el cielo",
           "libro": "GEN",
           "capitulo": 11,
+          "resumen": "Quisieron construir una torre que llegara al cielo para hacerse famosos.",
           "x": 0.645,
-          "y": 0.4
+          "y": 0.4,
+          "ninos": {
+            "tipo": "elegir",
+            "pedido": "¡Elige lo que usaban para construir!",
+            "correctos": [
+              "obstaculos/ladrillos"
+            ],
+            "otros": [
+              "animales/oveja",
+              "animales/burro",
+              "animales/conejo",
+              "animales/cuervo"
+            ]
+          }
         },
         {
           "titulo": "Dios confunde las lenguas",
           "libro": "GEN",
           "capitulo": 11,
+          "resumen": "Dios confundió sus lenguas y la gente se repartió por toda la tierra.",
           "x": 0.515,
-          "y": 0.145
+          "y": 0.145,
+          "ninos": {
+            "tipo": "carrera",
+            "pedido": "¡Corre antes de que se separen!",
+            "fondo": "assets/juegos/fondos/carrera-eden.webp",
+            "obstaculos": [
+              "obstaculos/ladrillos",
+              "obstaculos/roca",
+              "obstaculos/cerca"
+            ],
+            "premios": [
+              "premios/espigas",
+              "premios/moneda"
+            ]
+          }
         }
       ],
       "general": {
