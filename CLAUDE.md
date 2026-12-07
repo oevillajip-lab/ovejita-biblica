@@ -41,3 +41,14 @@
 - El APK se compila solo a mano (botón en GitHub) y con confirmación
   explícita del usuario. Antes de cada subida se dice si toca código de la
   app.
+
+## Cómo trabajar (para no desperdiciar)
+- Antes de escribir una clase o función nueva, buscar el nombre en el repo.
+  Puede ya existir y estar mejor resuelta.
+- Un fallo que no se arregla desde acá (facturación, cuota, red, permisos):
+  avisar y parar. Cero reintentos.
+- Una sola consulta por vez para saber un resultado. Nunca una en segundo
+  plano y otra directa a la vez.
+- No subir hasta haber corrido todo lo que se puede correr local
+  (`dart format`, pruebas SQL). Cada vuelta de CI son 2 minutos y medio.
+- Dart no acepta tildes ni eñes en los nombres: `final llegó` no compila.
