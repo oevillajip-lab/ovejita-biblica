@@ -386,6 +386,8 @@ class _OptionButton extends StatelessWidget {
           label: label,
           color: bg,
           compact: true,
+          // Todas las respuestas arrancan en la misma columna.
+          aLaIzquierda: true,
           icon: mark ?? _LetterBadge(letter: letter),
           onPressed: onTap ?? () {},
         ),

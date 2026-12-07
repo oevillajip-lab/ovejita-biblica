@@ -21,6 +21,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.compact = false,
+    this.aLaIzquierda = false,
     this.id,
   });
 
@@ -38,6 +39,12 @@ class AppButton extends StatelessWidget {
 
   /// Más chico (para acciones secundarias).
   final bool compact;
+
+  /// El contenido arranca a la izquierda en vez de ir centrado.
+  ///
+  /// Para listas de opciones: todas las respuestas empiezan en la misma
+  /// columna y se leen de un vistazo.
+  final bool aLaIzquierda;
 
   /// El texto que se ve (el del servidor si lo cambió).
   String get textoVisible => Interfaz.boton(id)?.texto ?? label;
@@ -65,7 +72,10 @@ class AppButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2.5),
           )
         : Row(
-            mainAxisSize: MainAxisSize.min,
+            // Alineado a la izquierda, el texto arranca siempre en el mismo
+            // lugar: una lista de respuestas se lee de un vistazo en vez de
+            // quedar cada una corrida según su largo.
+            mainAxisSize: aLaIzquierda ? MainAxisSize.max : MainAxisSize.min,
             children: [
               if (icon != null) ...[icon!, const SizedBox(width: 10)],
               // Siempre en una línea: si no entra, la letra se achica un poco

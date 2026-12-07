@@ -70,6 +70,27 @@ class _QuestionPageState extends State<_QuestionPage> {
     }
   }
 
+  /// Dejar la pregunta sin responder.
+  ///
+  /// No cuesta vida ni da premio: se vuelve a la ruleta como si no hubiera
+  /// pasado nada. Se pregunta antes para que nadie salga sin querer.
+  Future<void> _salir() async {
+    final seguro = await showGameDialog(
+      context,
+      title: Interfaz.t(
+        'roulette.pregunta.salir_titulo',
+        '¿Dejar la pregunta?',
+      ),
+      message: Interfaz.t(
+        'roulette.pregunta.salir_texto',
+        'Volvés a la ruleta sin responder. No perdés ninguna vida.',
+      ),
+      confirmLabel: Interfaz.t('roulette.pregunta.salir_si', 'Salir'),
+      cancelLabel: Interfaz.t('roulette.pregunta.salir_no', 'Seguir jugando'),
+    );
+    if (seguro && mounted) Navigator.pop(context);
+  }
+
   Future<void> _choose(int i) async {
     if (_answer != null || _sending) return;
     setState(() {
@@ -171,6 +192,21 @@ class _QuestionPageState extends State<_QuestionPage> {
                                   textAlign: TextAlign.start,
                                 ),
                               ),
+                              // Salir sin responder: no cuesta vida ni da
+                              // premio, pero nadie queda encerrado.
+                              if (a == null)
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                  tooltip: Interfaz.t(
+                                    'roulette.pregunta.salir',
+                                    'Salir',
+                                  ),
+                                  onPressed: _salir,
+                                ),
                             ],
                           ),
                           const SizedBox(height: 8),
