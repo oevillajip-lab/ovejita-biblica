@@ -1,8 +1,21 @@
--- Aventura reordenada (17 zonas): lo jugado queda hecho, sigue desde la
--- primera zona que falta, las estrellas pasan a su lugar y las zonas ya
--- jugadas se saltan solas.
+-- Aventura reordenada: lo jugado queda hecho, sigue desde la primera zona
+-- que falta, las estrellas pasan a su lugar y las zonas ya jugadas se saltan
+-- solas.
+--
+-- La prueba arma su propio mapa de 17 zonas. Antes leía el de producción y
+-- se rompía cada vez que se agregaba un mundo, que es justo lo que tiene que
+-- poder hacerse sin romper nada.
+update public.app_config
+   set value = jsonb_build_object(
+     'zone_ids', '["eden","diluvio","abraham","egipto","sinai","desierto",
+                   "jerico","jueces","david","elias","profetas","belen",
+                   "galilea","pascua","iglesia","pablo","apocalipsis"]'::jsonb,
+     'zone_stops', '[6,6,6,6,7,6,5,6,5,6,6,5,6,5,6,6,6]'::jsonb,
+     'unlock_cost', 5)
+ where key = 'map';
+
 select pg_temp.debe(jsonb_array_length((select value -> 'zone_ids' from public.app_config where key = 'map')) = 17,
-  'el mapa tiene 17 zonas');
+  'el mapa de la prueba tiene 17 zonas');
 select pg_temp.debe((select value -> 'zone_ids' ->> 7 from public.app_config where key = 'map') = 'jueces',
   'Jueces va entre Jericó y David');
 

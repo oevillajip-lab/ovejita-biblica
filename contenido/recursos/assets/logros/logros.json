@@ -1,1712 +1,2720 @@
 {
-  "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva). 'pantalla': cómo se ve la pantalla de logros (necesita la app nueva; la vieja lo ignora). 'vista': camino (medallas en zigzag), lista (tarjetas con su avance y botón ¡A jugar!) o grilla (medallas en 'columnas', de 2 a 5). 'tamano': tamaño de las medallas. 'ganados': en_su_lugar, juntos (todos arriba en una vitrina) o al_final (al final de su grupo). 'orden': grupos (como vienen) o cerca_primero (los que faltan, primero los más cerca de lograrse). 'bajar': al entrar baja solo hasta el primer logro que falta. 'resumen': el cuadro de arriba con nivel, pasos y racha. 'boton_jugar': los que faltan llevan a jugar. 'acciones': a dónde lleva ¡A jugar! según lo que cuenta cada logro (cualquier destino: aventura, trivia, lampara, desafios, tienda, zona:egipto...). Cada logro puede traer su propia 'accion', un 'orden' (número: lugar dentro de su grupo; los que no tienen cuentan como su puesto en la lista: 0, 1, 2...; un -1 va primero) y 'oculto': true; cada grupo, 'orden' y 'oculto'.",
-  "barrer": true,
-  "grupos": [
-    {
-      "id": "mundo_eden",
-      "nombre": "El jardín del Edén",
-      "medalla": "assets/logros/medallas/eden.png"
-    },
-    {
-      "id": "mundo_caida",
-      "nombre": "Fuera del jardín",
-      "medalla": "assets/logros/medallas/caida.png"
-    },
-    {
-      "id": "mundo_diluvio",
-      "nombre": "El arca y el diluvio",
-      "medalla": "assets/logros/medallas/diluvio.png"
-    },
-    {
-      "id": "mundo_babel",
-      "nombre": "La torre de Babel",
-      "medalla": "assets/logros/medallas/babel.png"
-    },
-    {
-      "id": "mundo_abraham",
-      "nombre": "El viaje de Abraham",
-      "medalla": "assets/logros/medallas/abraham.png"
-    },
-    {
-      "id": "mundo_egipto",
-      "nombre": "Egipto",
-      "medalla": "assets/logros/medallas/egipto.png"
-    },
-    {
-      "id": "mundo_sinai",
-      "nombre": "El mar Rojo y el Sinaí",
-      "medalla": "assets/logros/medallas/sinai.png"
-    },
-    {
-      "id": "mundo_desierto",
-      "nombre": "El desierto",
-      "medalla": "assets/logros/medallas/desierto.png"
-    },
-    {
-      "id": "mundo_jerico",
-      "nombre": "Jericó",
-      "medalla": "assets/logros/medallas/jerico.png"
-    },
-    {
-      "id": "mundo_jueces",
-      "nombre": "Jueces y Rut",
-      "medalla": "assets/logros/medallas/jueces.png"
-    },
-    {
-      "id": "mundo_david",
-      "nombre": "David y Jerusalén",
-      "medalla": "assets/logros/medallas/david.png"
-    },
-    {
-      "id": "mundo_elias",
-      "nombre": "Elías y Eliseo",
-      "medalla": "assets/logros/medallas/elias.png"
-    },
-    {
-      "id": "mundo_profetas",
-      "nombre": "Profetas y exilio",
-      "medalla": "assets/logros/medallas/profetas.png"
-    },
-    {
-      "id": "mundo_belen",
-      "nombre": "Belén",
-      "medalla": "assets/logros/medallas/belen.png"
-    },
-    {
-      "id": "mundo_galilea",
-      "nombre": "Galilea",
-      "medalla": "assets/logros/medallas/galilea.png"
-    },
-    {
-      "id": "mundo_pascua",
-      "nombre": "Jerusalén y la Pascua",
-      "medalla": "assets/logros/medallas/pascua.png"
-    },
-    {
-      "id": "mundo_iglesia",
-      "nombre": "La Iglesia primitiva",
-      "medalla": "assets/logros/medallas/iglesia.png"
-    },
-    {
-      "id": "mundo_pablo",
-      "nombre": "Los viajes de Pablo",
-      "medalla": "assets/logros/medallas/pablo.png"
-    },
-    {
-      "id": "mundo_apocalipsis",
-      "nombre": "Las cartas y el Apocalipsis",
-      "medalla": "assets/logros/medallas/apocalipsis.png"
-    },
-    {
-      "id": "aventura",
-      "nombre": "Aventura",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "preguntas",
-      "nombre": "Preguntas",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "desafios",
-      "nombre": "Desafíos",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "coleccion",
-      "nombre": "Colección",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "amigos",
-      "nombre": "Amigos",
-      "medalla": "assets/logros/medallas/generica.png"
-    }
-  ],
-  "logros": [
-    {
-      "id": "mundo_eden_1",
-      "grupo": "mundo_eden",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_eden",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de El jardín del Edén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_eden_2",
-      "grupo": "mundo_eden",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_eden",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de El jardín del Edén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_eden_3",
-      "grupo": "mundo_eden",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_eden",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de El jardín del Edén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_eden_4",
-      "grupo": "mundo_eden",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_eden",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de El jardín del Edén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_eden_5",
-      "grupo": "mundo_eden",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_eden",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de El jardín del Edén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_eden_completo",
-      "grupo": "mundo_eden",
-      "nombre": "Medalla de El jardín del Edén",
-      "cuenta": "paradas_eden",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de El jardín del Edén.",
-      "premio_nombre": "Medalla de El jardín del Edén",
-      "premio_imagen": "assets/logros/medallas/eden.png",
-      "medalla": "assets/logros/medallas/eden.png"
-    },
-    {
-      "id": "mundo_caida_1",
-      "grupo": "mundo_caida",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_caida",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Fuera del jardín.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_caida_2",
-      "grupo": "mundo_caida",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_caida",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Fuera del jardín.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_caida_3",
-      "grupo": "mundo_caida",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_caida",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Fuera del jardín.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_caida_4",
-      "grupo": "mundo_caida",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_caida",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Fuera del jardín.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_caida_5",
-      "grupo": "mundo_caida",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_caida",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Fuera del jardín.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_caida_completo",
-      "grupo": "mundo_caida",
-      "nombre": "Medalla de Fuera del jardín",
-      "cuenta": "paradas_caida",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Fuera del jardín.",
-      "premio_nombre": "Medalla de Fuera del jardín",
-      "premio_imagen": "assets/logros/medallas/caida.png",
-      "medalla": "assets/logros/medallas/caida.png"
-    },
-    {
-      "id": "mundo_diluvio_1",
-      "grupo": "mundo_diluvio",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_diluvio",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de El arca y el diluvio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_diluvio_2",
-      "grupo": "mundo_diluvio",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_diluvio",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de El arca y el diluvio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_diluvio_3",
-      "grupo": "mundo_diluvio",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_diluvio",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de El arca y el diluvio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_diluvio_4",
-      "grupo": "mundo_diluvio",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_diluvio",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de El arca y el diluvio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_diluvio_5",
-      "grupo": "mundo_diluvio",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_diluvio",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de El arca y el diluvio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_diluvio_completo",
-      "grupo": "mundo_diluvio",
-      "nombre": "Medalla de El arca y el diluvio",
-      "cuenta": "paradas_diluvio",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de El arca y el diluvio.",
-      "premio_nombre": "Medalla de El arca y el diluvio",
-      "premio_imagen": "assets/logros/medallas/diluvio.png",
-      "medalla": "assets/logros/medallas/diluvio.png"
-    },
-    {
-      "id": "mundo_babel_1",
-      "grupo": "mundo_babel",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_babel",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de La torre de Babel.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_babel_2",
-      "grupo": "mundo_babel",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_babel",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de La torre de Babel.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_babel_3",
-      "grupo": "mundo_babel",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_babel",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de La torre de Babel.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_babel_4",
-      "grupo": "mundo_babel",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_babel",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de La torre de Babel.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_babel_5",
-      "grupo": "mundo_babel",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_babel",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de La torre de Babel.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_babel_completo",
-      "grupo": "mundo_babel",
-      "nombre": "Medalla de La torre de Babel",
-      "cuenta": "paradas_babel",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de La torre de Babel.",
-      "premio_nombre": "Medalla de La torre de Babel",
-      "premio_imagen": "assets/logros/medallas/babel.png",
-      "medalla": "assets/logros/medallas/babel.png"
-    },
-    {
-      "id": "mundo_abraham_1",
-      "grupo": "mundo_abraham",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_abraham",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de El viaje de Abraham.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_abraham_2",
-      "grupo": "mundo_abraham",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_abraham",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de El viaje de Abraham.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_abraham_3",
-      "grupo": "mundo_abraham",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_abraham",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de El viaje de Abraham.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_abraham_4",
-      "grupo": "mundo_abraham",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_abraham",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de El viaje de Abraham.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_abraham_5",
-      "grupo": "mundo_abraham",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_abraham",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de El viaje de Abraham.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_abraham_completo",
-      "grupo": "mundo_abraham",
-      "nombre": "Medalla de El viaje de Abraham",
-      "cuenta": "paradas_abraham",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de El viaje de Abraham.",
-      "premio_nombre": "Medalla de El viaje de Abraham",
-      "premio_imagen": "assets/logros/medallas/abraham.png",
-      "medalla": "assets/logros/medallas/abraham.png"
-    },
-    {
-      "id": "mundo_egipto_1",
-      "grupo": "mundo_egipto",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_egipto",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Egipto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_egipto_2",
-      "grupo": "mundo_egipto",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_egipto",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Egipto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_egipto_3",
-      "grupo": "mundo_egipto",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_egipto",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Egipto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_egipto_4",
-      "grupo": "mundo_egipto",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_egipto",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Egipto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_egipto_5",
-      "grupo": "mundo_egipto",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_egipto",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Egipto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_egipto_completo",
-      "grupo": "mundo_egipto",
-      "nombre": "Medalla de Egipto",
-      "cuenta": "paradas_egipto",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Egipto.",
-      "premio_nombre": "Medalla de Egipto",
-      "premio_imagen": "assets/logros/medallas/egipto.png",
-      "medalla": "assets/logros/medallas/egipto.png"
-    },
-    {
-      "id": "mundo_sinai_1",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_sinai",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_2",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_sinai",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_3",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_sinai",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_4",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_sinai",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_5",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_sinai",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_6",
-      "grupo": "mundo_sinai",
-      "nombre": "Parada 6",
-      "cuenta": "paradas_sinai",
-      "meta": 6,
-      "premio": 2,
-      "texto": "Completa 6 paradas de El mar Rojo y el Sinaí.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_sinai_completo",
-      "grupo": "mundo_sinai",
-      "nombre": "Medalla de El mar Rojo y el Sinaí",
-      "cuenta": "paradas_sinai",
-      "meta": 7,
-      "premio": 10,
-      "texto": "Termina todas las paradas de El mar Rojo y el Sinaí.",
-      "premio_nombre": "Medalla de El mar Rojo y el Sinaí",
-      "premio_imagen": "assets/logros/medallas/sinai.png",
-      "medalla": "assets/logros/medallas/sinai.png"
-    },
-    {
-      "id": "mundo_desierto_1",
-      "grupo": "mundo_desierto",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_desierto",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de El desierto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_desierto_2",
-      "grupo": "mundo_desierto",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_desierto",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de El desierto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_desierto_3",
-      "grupo": "mundo_desierto",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_desierto",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de El desierto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_desierto_4",
-      "grupo": "mundo_desierto",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_desierto",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de El desierto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_desierto_5",
-      "grupo": "mundo_desierto",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_desierto",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de El desierto.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_desierto_completo",
-      "grupo": "mundo_desierto",
-      "nombre": "Medalla de El desierto",
-      "cuenta": "paradas_desierto",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de El desierto.",
-      "premio_nombre": "Medalla de El desierto",
-      "premio_imagen": "assets/logros/medallas/desierto.png",
-      "medalla": "assets/logros/medallas/desierto.png"
-    },
-    {
-      "id": "mundo_jerico_1",
-      "grupo": "mundo_jerico",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_jerico",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Jericó.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jerico_2",
-      "grupo": "mundo_jerico",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_jerico",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Jericó.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jerico_3",
-      "grupo": "mundo_jerico",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_jerico",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Jericó.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jerico_4",
-      "grupo": "mundo_jerico",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_jerico",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Jericó.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jerico_completo",
-      "grupo": "mundo_jerico",
-      "nombre": "Medalla de Jericó",
-      "cuenta": "paradas_jerico",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Jericó.",
-      "premio_nombre": "Medalla de Jericó",
-      "premio_imagen": "assets/logros/medallas/jerico.png",
-      "medalla": "assets/logros/medallas/jerico.png"
-    },
-    {
-      "id": "mundo_jueces_1",
-      "grupo": "mundo_jueces",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_jueces",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Jueces y Rut.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jueces_2",
-      "grupo": "mundo_jueces",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_jueces",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Jueces y Rut.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jueces_3",
-      "grupo": "mundo_jueces",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_jueces",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Jueces y Rut.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jueces_4",
-      "grupo": "mundo_jueces",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_jueces",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Jueces y Rut.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jueces_5",
-      "grupo": "mundo_jueces",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_jueces",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Jueces y Rut.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_jueces_completo",
-      "grupo": "mundo_jueces",
-      "nombre": "Medalla de Jueces y Rut",
-      "cuenta": "paradas_jueces",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Jueces y Rut.",
-      "premio_nombre": "Medalla de Jueces y Rut",
-      "premio_imagen": "assets/logros/medallas/jueces.png",
-      "medalla": "assets/logros/medallas/jueces.png"
-    },
-    {
-      "id": "mundo_david_1",
-      "grupo": "mundo_david",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_david",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de David y Jerusalén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_david_2",
-      "grupo": "mundo_david",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_david",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de David y Jerusalén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_david_3",
-      "grupo": "mundo_david",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_david",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de David y Jerusalén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_david_4",
-      "grupo": "mundo_david",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_david",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de David y Jerusalén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_david_completo",
-      "grupo": "mundo_david",
-      "nombre": "Medalla de David y Jerusalén",
-      "cuenta": "paradas_david",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Termina todas las paradas de David y Jerusalén.",
-      "premio_nombre": "Medalla de David y Jerusalén",
-      "premio_imagen": "assets/logros/medallas/david.png",
-      "medalla": "assets/logros/medallas/david.png"
-    },
-    {
-      "id": "mundo_elias_1",
-      "grupo": "mundo_elias",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_elias",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Elías y Eliseo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_elias_2",
-      "grupo": "mundo_elias",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_elias",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Elías y Eliseo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_elias_3",
-      "grupo": "mundo_elias",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_elias",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Elías y Eliseo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_elias_4",
-      "grupo": "mundo_elias",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_elias",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Elías y Eliseo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_elias_5",
-      "grupo": "mundo_elias",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_elias",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Elías y Eliseo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_elias_completo",
-      "grupo": "mundo_elias",
-      "nombre": "Medalla de Elías y Eliseo",
-      "cuenta": "paradas_elias",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Elías y Eliseo.",
-      "premio_nombre": "Medalla de Elías y Eliseo",
-      "premio_imagen": "assets/logros/medallas/elias.png",
-      "medalla": "assets/logros/medallas/elias.png"
-    },
-    {
-      "id": "mundo_profetas_1",
-      "grupo": "mundo_profetas",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_profetas",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Profetas y exilio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_profetas_2",
-      "grupo": "mundo_profetas",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_profetas",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Profetas y exilio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_profetas_3",
-      "grupo": "mundo_profetas",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_profetas",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Profetas y exilio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_profetas_4",
-      "grupo": "mundo_profetas",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_profetas",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Profetas y exilio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_profetas_5",
-      "grupo": "mundo_profetas",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_profetas",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Profetas y exilio.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_profetas_completo",
-      "grupo": "mundo_profetas",
-      "nombre": "Medalla de Profetas y exilio",
-      "cuenta": "paradas_profetas",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Profetas y exilio.",
-      "premio_nombre": "Medalla de Profetas y exilio",
-      "premio_imagen": "assets/logros/medallas/profetas.png",
-      "medalla": "assets/logros/medallas/profetas.png"
-    },
-    {
-      "id": "mundo_belen_1",
-      "grupo": "mundo_belen",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_belen",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Belén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_belen_2",
-      "grupo": "mundo_belen",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_belen",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Belén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_belen_3",
-      "grupo": "mundo_belen",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_belen",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Belén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_belen_4",
-      "grupo": "mundo_belen",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_belen",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Belén.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_belen_completo",
-      "grupo": "mundo_belen",
-      "nombre": "Medalla de Belén",
-      "cuenta": "paradas_belen",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Belén.",
-      "premio_nombre": "Medalla de Belén",
-      "premio_imagen": "assets/logros/medallas/belen.png",
-      "medalla": "assets/logros/medallas/belen.png"
-    },
-    {
-      "id": "mundo_galilea_1",
-      "grupo": "mundo_galilea",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_galilea",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Galilea.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_galilea_2",
-      "grupo": "mundo_galilea",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_galilea",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Galilea.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_galilea_3",
-      "grupo": "mundo_galilea",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_galilea",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Galilea.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_galilea_4",
-      "grupo": "mundo_galilea",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_galilea",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Galilea.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_galilea_5",
-      "grupo": "mundo_galilea",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_galilea",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Galilea.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_galilea_completo",
-      "grupo": "mundo_galilea",
-      "nombre": "Medalla de Galilea",
-      "cuenta": "paradas_galilea",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Galilea.",
-      "premio_nombre": "Medalla de Galilea",
-      "premio_imagen": "assets/logros/medallas/galilea.png",
-      "medalla": "assets/logros/medallas/galilea.png"
-    },
-    {
-      "id": "mundo_pascua_1",
-      "grupo": "mundo_pascua",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_pascua",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Jerusalén y la Pascua.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pascua_2",
-      "grupo": "mundo_pascua",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_pascua",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Jerusalén y la Pascua.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pascua_3",
-      "grupo": "mundo_pascua",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_pascua",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Jerusalén y la Pascua.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pascua_4",
-      "grupo": "mundo_pascua",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_pascua",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Jerusalén y la Pascua.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pascua_completo",
-      "grupo": "mundo_pascua",
-      "nombre": "Medalla de Jerusalén y la Pascua",
-      "cuenta": "paradas_pascua",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Jerusalén y la Pascua.",
-      "premio_nombre": "Medalla de Jerusalén y la Pascua",
-      "premio_imagen": "assets/logros/medallas/pascua.png",
-      "medalla": "assets/logros/medallas/pascua.png"
-    },
-    {
-      "id": "mundo_iglesia_1",
-      "grupo": "mundo_iglesia",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_iglesia",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de La Iglesia primitiva.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_iglesia_2",
-      "grupo": "mundo_iglesia",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_iglesia",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de La Iglesia primitiva.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_iglesia_3",
-      "grupo": "mundo_iglesia",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_iglesia",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de La Iglesia primitiva.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_iglesia_4",
-      "grupo": "mundo_iglesia",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_iglesia",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de La Iglesia primitiva.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_iglesia_5",
-      "grupo": "mundo_iglesia",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_iglesia",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de La Iglesia primitiva.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_iglesia_completo",
-      "grupo": "mundo_iglesia",
-      "nombre": "Medalla de La Iglesia primitiva",
-      "cuenta": "paradas_iglesia",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de La Iglesia primitiva.",
-      "premio_nombre": "Medalla de La Iglesia primitiva",
-      "premio_imagen": "assets/logros/medallas/iglesia.png",
-      "medalla": "assets/logros/medallas/iglesia.png"
-    },
-    {
-      "id": "mundo_pablo_1",
-      "grupo": "mundo_pablo",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_pablo",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Los viajes de Pablo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pablo_2",
-      "grupo": "mundo_pablo",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_pablo",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Los viajes de Pablo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pablo_3",
-      "grupo": "mundo_pablo",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_pablo",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Los viajes de Pablo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pablo_4",
-      "grupo": "mundo_pablo",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_pablo",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Los viajes de Pablo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pablo_5",
-      "grupo": "mundo_pablo",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_pablo",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Los viajes de Pablo.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_pablo_completo",
-      "grupo": "mundo_pablo",
-      "nombre": "Medalla de Los viajes de Pablo",
-      "cuenta": "paradas_pablo",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Los viajes de Pablo.",
-      "premio_nombre": "Medalla de Los viajes de Pablo",
-      "premio_imagen": "assets/logros/medallas/pablo.png",
-      "medalla": "assets/logros/medallas/pablo.png"
-    },
-    {
-      "id": "mundo_apocalipsis_1",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Parada 1",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Completa 1 parada de Las cartas y el Apocalipsis.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_apocalipsis_2",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Parada 2",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 2,
-      "premio": 2,
-      "texto": "Completa 2 paradas de Las cartas y el Apocalipsis.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_apocalipsis_3",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Parada 3",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 3,
-      "premio": 2,
-      "texto": "Completa 3 paradas de Las cartas y el Apocalipsis.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_apocalipsis_4",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Parada 4",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 4,
-      "premio": 2,
-      "texto": "Completa 4 paradas de Las cartas y el Apocalipsis.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_apocalipsis_5",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Parada 5",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 5,
-      "premio": 2,
-      "texto": "Completa 5 paradas de Las cartas y el Apocalipsis.",
-      "premio_imagen": "assets/logros/medallas/generica.png",
-      "medalla": "assets/logros/medallas/generica.png"
-    },
-    {
-      "id": "mundo_apocalipsis_completo",
-      "grupo": "mundo_apocalipsis",
-      "nombre": "Medalla de Las cartas y el Apocalipsis",
-      "cuenta": "paradas_apocalipsis",
-      "meta": 6,
-      "premio": 10,
-      "texto": "Termina todas las paradas de Las cartas y el Apocalipsis.",
-      "premio_nombre": "Medalla de Las cartas y el Apocalipsis",
-      "premio_imagen": "assets/logros/medallas/apocalipsis.png",
-      "medalla": "assets/logros/medallas/apocalipsis.png"
-    },
-    {
-      "id": "zona_1",
-      "grupo": "aventura",
-      "nombre": "Primer paso",
-      "cuenta": "zonas",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Completa tu primera zona del mapa."
-    },
-    {
-      "id": "zona_5",
-      "grupo": "aventura",
-      "nombre": "Viajero",
-      "cuenta": "zonas",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Completa 5 zonas del mapa."
-    },
-    {
-      "id": "zona_10",
-      "grupo": "aventura",
-      "nombre": "Gran viajero",
-      "cuenta": "zonas",
-      "meta": 10,
-      "premio": 20,
-      "texto": "Completa 10 zonas del mapa."
-    },
-    {
-      "id": "zona_17",
-      "grupo": "aventura",
-      "nombre": "Todo el mapa",
-      "cuenta": "zonas",
-      "meta": 17,
-      "premio": 50,
-      "texto": "Completa todas las zonas del mapa."
-    },
-    {
-      "id": "historia_1",
-      "grupo": "aventura",
-      "nombre": "Primera historia",
-      "cuenta": "historias",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Mira tu primera historia."
-    },
-    {
-      "id": "historia_10",
-      "grupo": "aventura",
-      "nombre": "Buen oyente",
-      "cuenta": "historias",
-      "meta": 10,
-      "premio": 10,
-      "texto": "Mira 10 historias."
-    },
-    {
-      "id": "historia_30",
-      "grupo": "aventura",
-      "nombre": "Cuentacuentos",
-      "cuenta": "historias",
-      "meta": 30,
-      "premio": 25,
-      "texto": "Mira 30 historias."
-    },
-    {
-      "id": "capitulo_1",
-      "grupo": "aventura",
-      "nombre": "Primer capítulo",
-      "cuenta": "capitulos",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Lee tu primer capítulo de la Biblia."
-    },
-    {
-      "id": "capitulo_10",
-      "grupo": "aventura",
-      "nombre": "Lector",
-      "cuenta": "capitulos",
-      "meta": 10,
-      "premio": 10,
-      "texto": "Lee 10 capítulos de la Biblia."
-    },
-    {
-      "id": "capitulo_50",
-      "grupo": "aventura",
-      "nombre": "Gran lector",
-      "cuenta": "capitulos",
-      "meta": 50,
-      "premio": 30,
-      "texto": "Lee 50 capítulos de la Biblia."
-    },
-    {
-      "id": "correcta_1",
-      "grupo": "preguntas",
-      "nombre": "Primera respuesta",
-      "cuenta": "correctas",
-      "meta": 1,
-      "premio": 2,
-      "texto": "Responde bien tu primera pregunta."
-    },
-    {
-      "id": "racha_3",
-      "grupo": "preguntas",
-      "nombre": "3 seguidas",
-      "cuenta": "racha",
-      "meta": 3,
-      "premio": 3,
-      "texto": "Responde bien 3 preguntas seguidas."
-    },
-    {
-      "id": "correcta_10",
-      "grupo": "preguntas",
-      "nombre": "10 correctas",
-      "cuenta": "correctas",
-      "meta": 10,
-      "premio": 5,
-      "texto": "Responde bien 10 preguntas."
-    },
-    {
-      "id": "pasos_100",
-      "grupo": "preguntas",
-      "nombre": "100 Pasos",
-      "cuenta": "pasos",
-      "meta": 100,
-      "premio": 5,
-      "texto": "Junta 100 Pasos."
-    },
-    {
-      "id": "racha_5",
-      "grupo": "preguntas",
-      "nombre": "5 seguidas",
-      "cuenta": "racha",
-      "meta": 5,
-      "premio": 5,
-      "texto": "Responde bien 5 preguntas seguidas."
-    },
-    {
-      "id": "correcta_25",
-      "grupo": "preguntas",
-      "nombre": "25 correctas",
-      "cuenta": "correctas",
-      "meta": 25,
-      "premio": 10,
-      "texto": "Responde bien 25 preguntas."
-    },
-    {
-      "id": "pasos_500",
-      "grupo": "preguntas",
-      "nombre": "500 Pasos",
-      "cuenta": "pasos",
-      "meta": 500,
-      "premio": 10,
-      "texto": "Junta 500 Pasos."
-    },
-    {
-      "id": "racha_10",
-      "grupo": "preguntas",
-      "nombre": "10 seguidas",
-      "cuenta": "racha",
-      "meta": 10,
-      "premio": 10,
-      "texto": "Responde bien 10 preguntas seguidas."
-    },
-    {
-      "id": "correcta_50",
-      "grupo": "preguntas",
-      "nombre": "50 correctas",
-      "cuenta": "correctas",
-      "meta": 50,
-      "premio": 15,
-      "texto": "Responde bien 50 preguntas."
-    },
-    {
-      "id": "correcta_100",
-      "grupo": "preguntas",
-      "nombre": "100 correctas",
-      "cuenta": "correctas",
-      "meta": 100,
-      "premio": 25,
-      "texto": "Responde bien 100 preguntas."
-    },
-    {
-      "id": "pasos_1000",
-      "grupo": "preguntas",
-      "nombre": "1000 Pasos",
-      "cuenta": "pasos",
-      "meta": 1000,
-      "premio": 25,
-      "texto": "Junta 1000 Pasos."
-    },
-    {
-      "id": "desafio_1",
-      "grupo": "desafios",
-      "nombre": "Primera victoria",
-      "cuenta": "desafios_ganados",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Gana tu primer desafío."
-    },
-    {
-      "id": "revancha_1",
-      "grupo": "desafios",
-      "nombre": "La revancha",
-      "cuenta": "revanchas_ganadas",
-      "meta": 1,
-      "premio": 10,
-      "texto": "Gana una revancha."
-    },
-    {
-      "id": "desafio_10",
-      "grupo": "desafios",
-      "nombre": "Campeón",
-      "cuenta": "desafios_ganados",
-      "meta": 10,
-      "premio": 20,
-      "texto": "Gana 10 desafíos."
-    },
-    {
-      "id": "desafio_50",
-      "grupo": "desafios",
-      "nombre": "Gran campeón",
-      "cuenta": "desafios_ganados",
-      "meta": 50,
-      "premio": 50,
-      "texto": "Gana 50 desafíos."
-    },
-    {
-      "id": "accesorio_1",
-      "grupo": "coleccion",
-      "nombre": "Primer accesorio",
-      "cuenta": "accesorios",
-      "meta": 1,
-      "premio": 3,
-      "texto": "Consigue tu primer accesorio."
-    },
-    {
-      "id": "accesorio_10",
-      "grupo": "coleccion",
-      "nombre": "Coleccionista",
-      "cuenta": "accesorios",
-      "meta": 10,
-      "premio": 10,
-      "texto": "Consigue 10 accesorios distintos."
-    },
-    {
-      "id": "accesorio_25",
-      "grupo": "coleccion",
-      "nombre": "Gran armario",
-      "cuenta": "accesorios",
-      "meta": 25,
-      "premio": 25,
-      "texto": "Consigue 25 accesorios distintos."
-    },
-    {
-      "id": "estante_1",
-      "grupo": "coleccion",
-      "nombre": "Mi estante",
-      "cuenta": "estantes",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Compra tu primer estante."
-    },
-    {
-      "id": "estante_3",
-      "grupo": "coleccion",
-      "nombre": "Sala de tesoros",
-      "cuenta": "estantes",
-      "meta": 3,
-      "premio": 20,
-      "texto": "Ten 3 estantes."
-    },
-    {
-      "id": "amigo_1",
-      "grupo": "amigos",
-      "nombre": "Primer amigo",
-      "cuenta": "amigos",
-      "meta": 1,
-      "premio": 3,
-      "texto": "Haz tu primer amigo."
-    },
-    {
-      "id": "amigo_5",
-      "grupo": "amigos",
-      "nombre": "Buen compañero",
-      "cuenta": "amigos",
-      "meta": 5,
-      "premio": 10,
-      "texto": "Ten 5 amigos."
-    },
-    {
-      "id": "rebano_1",
-      "grupo": "amigos",
-      "nombre": "Parte del rebaño",
-      "cuenta": "rebano",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Únete a un rebaño."
-    },
-    {
-      "id": "intercambio_1",
-      "grupo": "amigos",
-      "nombre": "Primer intercambio",
-      "cuenta": "intercambios",
-      "meta": 1,
-      "premio": 5,
-      "texto": "Haz tu primer intercambio con un amigo."
-    },
-    {
-      "id": "intercambio_10",
-      "grupo": "amigos",
-      "nombre": "Gran intercambiador",
-      "cuenta": "intercambios",
-      "meta": 10,
-      "premio": 20,
-      "texto": "Haz 10 intercambios."
-    }
-  ],
-  "pantalla": {
-    "vista": "camino",
-    "columnas": 3,
-    "tamano": 78,
-    "ganados": "en_su_lugar",
-    "orden": "grupos",
-    "bajar": true,
-    "resumen": true,
-    "boton_jugar": true,
-    "acciones": {
-      "zonas": "aventura",
-      "historias": "aventura",
-      "capitulos": "lampara",
-      "correctas": "trivia",
-      "racha": "trivia",
-      "pasos": "trivia",
-      "desafios_ganados": "desafios",
-      "revanchas_ganadas": "desafios",
-      "accesorios": "tienda",
-      "estantes": "armario",
-      "amigos": "amigos",
-      "intercambios": "intercambios",
-      "rebano": "rebano"
-    },
-    "mitad": {
-      "mostrar": true,
-      "texto": "¡Mitad del camino!"
-    }
+ "_ayuda": "Logros: se cuentan y se ganan solos en el servidor. 'cuenta' puede ser: zonas, historias, capitulos, correctas, racha, pasos, desafios_ganados, revanchas_ganadas, accesorios, estantes, amigos, intercambios, rebano. 'premio' son talentos. 'medalla' (opcional) es la imagen del logro; sin ella se usa la del grupo (assets/logros/<grupo>.png) y, si tampoco está, una estrella. 'barrer': true hace que el servidor revise cada 10 minutos a los que jugaron y les avise solos (se prende cuando todos tienen la app nueva). 'pantalla': cómo se ve la pantalla de logros (necesita la app nueva; la vieja lo ignora). 'vista': camino (medallas en zigzag), lista (tarjetas con su avance y botón ¡A jugar!) o grilla (medallas en 'columnas', de 2 a 5). 'tamano': tamaño de las medallas. 'ganados': en_su_lugar, juntos (todos arriba en una vitrina) o al_final (al final de su grupo). 'orden': grupos (como vienen) o cerca_primero (los que faltan, primero los más cerca de lograrse). 'bajar': al entrar baja solo hasta el primer logro que falta. 'resumen': el cuadro de arriba con nivel, pasos y racha. 'boton_jugar': los que faltan llevan a jugar. 'acciones': a dónde lleva ¡A jugar! según lo que cuenta cada logro (cualquier destino: aventura, trivia, lampara, desafios, tienda, zona:egipto...). Cada logro puede traer su propia 'accion', un 'orden' (número: lugar dentro de su grupo; los que no tienen cuentan como su puesto en la lista: 0, 1, 2...; un -1 va primero) y 'oculto': true; cada grupo, 'orden' y 'oculto'.",
+ "barrer": true,
+ "grupos": [
+  {
+   "id": "mundo_eden",
+   "nombre": "El jardín del Edén",
+   "medalla": "assets/logros/medallas/eden.png"
+  },
+  {
+   "id": "mundo_caida",
+   "nombre": "Fuera del jardín",
+   "medalla": "assets/logros/medallas/caida.png"
+  },
+  {
+   "id": "mundo_diluvio",
+   "nombre": "El arca y el diluvio",
+   "medalla": "assets/logros/medallas/diluvio.png"
+  },
+  {
+   "id": "mundo_babel",
+   "nombre": "La torre de Babel",
+   "medalla": "assets/logros/medallas/babel.png"
+  },
+  {
+   "id": "mundo_abraham",
+   "nombre": "El viaje de Abraham",
+   "medalla": "assets/logros/medallas/abraham.png"
+  },
+  {
+   "id": "mundo_egipto",
+   "nombre": "Egipto",
+   "medalla": "assets/logros/medallas/egipto.png"
+  },
+  {
+   "id": "mundo_sinai",
+   "nombre": "El mar Rojo y el Sinaí",
+   "medalla": "assets/logros/medallas/sinai.png"
+  },
+  {
+   "id": "mundo_desierto",
+   "nombre": "El desierto",
+   "medalla": "assets/logros/medallas/desierto.png"
+  },
+  {
+   "id": "mundo_jerico",
+   "nombre": "Jericó",
+   "medalla": "assets/logros/medallas/jerico.png"
+  },
+  {
+   "id": "mundo_jueces",
+   "nombre": "Jueces y Rut",
+   "medalla": "assets/logros/medallas/jueces.png"
+  },
+  {
+   "id": "mundo_david",
+   "nombre": "David y Jerusalén",
+   "medalla": "assets/logros/medallas/david.png"
+  },
+  {
+   "id": "mundo_elias",
+   "nombre": "Elías y Eliseo",
+   "medalla": "assets/logros/medallas/elias.png"
+  },
+  {
+   "id": "mundo_profetas",
+   "nombre": "Profetas y exilio",
+   "medalla": "assets/logros/medallas/profetas.png"
+  },
+  {
+   "id": "mundo_belen",
+   "nombre": "Belén",
+   "medalla": "assets/logros/medallas/belen.png"
+  },
+  {
+   "id": "mundo_galilea",
+   "nombre": "Galilea",
+   "medalla": "assets/logros/medallas/galilea.png"
+  },
+  {
+   "id": "mundo_pascua",
+   "nombre": "Jerusalén y la Pascua",
+   "medalla": "assets/logros/medallas/pascua.png"
+  },
+  {
+   "id": "mundo_iglesia",
+   "nombre": "La Iglesia primitiva",
+   "medalla": "assets/logros/medallas/iglesia.png"
+  },
+  {
+   "id": "mundo_pablo",
+   "nombre": "Los viajes de Pablo",
+   "medalla": "assets/logros/medallas/pablo.png"
+  },
+  {
+   "id": "mundo_apocalipsis",
+   "nombre": "Las cartas y el Apocalipsis",
+   "medalla": "assets/logros/medallas/apocalipsis.png"
+  },
+  {
+   "id": "aventura",
+   "nombre": "Aventura",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "preguntas",
+   "nombre": "Preguntas",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "desafios",
+   "nombre": "Desafíos",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "coleccion",
+   "nombre": "Colección",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "amigos",
+   "nombre": "Amigos",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob",
+   "nombre": "Isaac y Jacob",
+   "medalla": "assets/logros/medallas/jacob.png"
+  },
+  {
+   "id": "mundo_jose",
+   "nombre": "José en Egipto",
+   "medalla": "assets/logros/medallas/jose.png"
+  },
+  {
+   "id": "mundo_tabernaculo",
+   "nombre": "El tabernáculo",
+   "medalla": "assets/logros/medallas/tabernaculo.png"
+  },
+  {
+   "id": "mundo_moab",
+   "nombre": "Las llanuras de Moab",
+   "medalla": "assets/logros/medallas/moab.png"
+  },
+  {
+   "id": "mundo_samuel",
+   "nombre": "Samuel y Saúl",
+   "medalla": "assets/logros/medallas/samuel.png"
+  },
+  {
+   "id": "mundo_salomon",
+   "nombre": "Salomón y el templo",
+   "medalla": "assets/logros/medallas/salomon.png"
+  },
+  {
+   "id": "mundo_reino-dividido",
+   "nombre": "El reino dividido",
+   "medalla": "assets/logros/medallas/reino-dividido.png"
+  },
+  {
+   "id": "mundo_isaias",
+   "nombre": "Isaías y Ezequías",
+   "medalla": "assets/logros/medallas/isaias.png"
+  },
+  {
+   "id": "mundo_jeremias",
+   "nombre": "Jeremías",
+   "medalla": "assets/logros/medallas/jeremias.png"
+  },
+  {
+   "id": "mundo_ezequiel",
+   "nombre": "Ezequiel",
+   "medalla": "assets/logros/medallas/ezequiel.png"
+  },
+  {
+   "id": "mundo_regreso",
+   "nombre": "El regreso",
+   "medalla": "assets/logros/medallas/regreso.png"
+  },
+  {
+   "id": "mundo_job",
+   "nombre": "Job y los sabios",
+   "medalla": "assets/logros/medallas/job.png"
+  },
+  {
+   "id": "mundo_salmos",
+   "nombre": "Los salmos",
+   "medalla": "assets/logros/medallas/salmos.png"
+  },
+  {
+   "id": "mundo_cartas",
+   "nombre": "Las cartas",
+   "medalla": "assets/logros/medallas/cartas.png"
   }
+ ],
+ "logros": [
+  {
+   "id": "mundo_eden_1",
+   "grupo": "mundo_eden",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_eden",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El jardín del Edén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_eden_2",
+   "grupo": "mundo_eden",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_eden",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El jardín del Edén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_eden_3",
+   "grupo": "mundo_eden",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_eden",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El jardín del Edén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_eden_4",
+   "grupo": "mundo_eden",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_eden",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El jardín del Edén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_eden_5",
+   "grupo": "mundo_eden",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_eden",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El jardín del Edén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_eden_completo",
+   "grupo": "mundo_eden",
+   "nombre": "Medalla de El jardín del Edén",
+   "cuenta": "paradas_eden",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El jardín del Edén.",
+   "premio_nombre": "Medalla de El jardín del Edén",
+   "premio_imagen": "assets/logros/medallas/eden.png",
+   "medalla": "assets/logros/medallas/eden.png"
+  },
+  {
+   "id": "mundo_caida_1",
+   "grupo": "mundo_caida",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_caida",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Fuera del jardín.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_caida_2",
+   "grupo": "mundo_caida",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_caida",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Fuera del jardín.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_caida_3",
+   "grupo": "mundo_caida",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_caida",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Fuera del jardín.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_caida_4",
+   "grupo": "mundo_caida",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_caida",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Fuera del jardín.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_caida_5",
+   "grupo": "mundo_caida",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_caida",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Fuera del jardín.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_caida_completo",
+   "grupo": "mundo_caida",
+   "nombre": "Medalla de Fuera del jardín",
+   "cuenta": "paradas_caida",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Fuera del jardín.",
+   "premio_nombre": "Medalla de Fuera del jardín",
+   "premio_imagen": "assets/logros/medallas/caida.png",
+   "medalla": "assets/logros/medallas/caida.png"
+  },
+  {
+   "id": "mundo_diluvio_1",
+   "grupo": "mundo_diluvio",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_diluvio",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El arca y el diluvio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_diluvio_2",
+   "grupo": "mundo_diluvio",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_diluvio",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El arca y el diluvio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_diluvio_3",
+   "grupo": "mundo_diluvio",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_diluvio",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El arca y el diluvio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_diluvio_4",
+   "grupo": "mundo_diluvio",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_diluvio",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El arca y el diluvio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_diluvio_5",
+   "grupo": "mundo_diluvio",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_diluvio",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El arca y el diluvio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_diluvio_completo",
+   "grupo": "mundo_diluvio",
+   "nombre": "Medalla de El arca y el diluvio",
+   "cuenta": "paradas_diluvio",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El arca y el diluvio.",
+   "premio_nombre": "Medalla de El arca y el diluvio",
+   "premio_imagen": "assets/logros/medallas/diluvio.png",
+   "medalla": "assets/logros/medallas/diluvio.png"
+  },
+  {
+   "id": "mundo_babel_1",
+   "grupo": "mundo_babel",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_babel",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de La torre de Babel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_babel_2",
+   "grupo": "mundo_babel",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_babel",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de La torre de Babel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_babel_3",
+   "grupo": "mundo_babel",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_babel",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de La torre de Babel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_babel_4",
+   "grupo": "mundo_babel",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_babel",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de La torre de Babel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_babel_5",
+   "grupo": "mundo_babel",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_babel",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de La torre de Babel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_babel_completo",
+   "grupo": "mundo_babel",
+   "nombre": "Medalla de La torre de Babel",
+   "cuenta": "paradas_babel",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de La torre de Babel.",
+   "premio_nombre": "Medalla de La torre de Babel",
+   "premio_imagen": "assets/logros/medallas/babel.png",
+   "medalla": "assets/logros/medallas/babel.png"
+  },
+  {
+   "id": "mundo_abraham_1",
+   "grupo": "mundo_abraham",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_abraham",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El viaje de Abraham.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_abraham_2",
+   "grupo": "mundo_abraham",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_abraham",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El viaje de Abraham.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_abraham_3",
+   "grupo": "mundo_abraham",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_abraham",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El viaje de Abraham.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_abraham_4",
+   "grupo": "mundo_abraham",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_abraham",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El viaje de Abraham.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_abraham_5",
+   "grupo": "mundo_abraham",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_abraham",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El viaje de Abraham.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_abraham_completo",
+   "grupo": "mundo_abraham",
+   "nombre": "Medalla de El viaje de Abraham",
+   "cuenta": "paradas_abraham",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El viaje de Abraham.",
+   "premio_nombre": "Medalla de El viaje de Abraham",
+   "premio_imagen": "assets/logros/medallas/abraham.png",
+   "medalla": "assets/logros/medallas/abraham.png"
+  },
+  {
+   "id": "mundo_egipto_1",
+   "grupo": "mundo_egipto",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_egipto",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_egipto_2",
+   "grupo": "mundo_egipto",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_egipto",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_egipto_3",
+   "grupo": "mundo_egipto",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_egipto",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_egipto_4",
+   "grupo": "mundo_egipto",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_egipto",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_egipto_5",
+   "grupo": "mundo_egipto",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_egipto",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_egipto_completo",
+   "grupo": "mundo_egipto",
+   "nombre": "Medalla de Egipto",
+   "cuenta": "paradas_egipto",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Egipto.",
+   "premio_nombre": "Medalla de Egipto",
+   "premio_imagen": "assets/logros/medallas/egipto.png",
+   "medalla": "assets/logros/medallas/egipto.png"
+  },
+  {
+   "id": "mundo_sinai_1",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_sinai",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_2",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_sinai",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_3",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_sinai",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_4",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_sinai",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_5",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_sinai",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_6",
+   "grupo": "mundo_sinai",
+   "nombre": "Parada 6",
+   "cuenta": "paradas_sinai",
+   "meta": 6,
+   "premio": 2,
+   "texto": "Completa 6 paradas de El mar Rojo y el Sinaí.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_sinai_completo",
+   "grupo": "mundo_sinai",
+   "nombre": "Medalla de El mar Rojo y el Sinaí",
+   "cuenta": "paradas_sinai",
+   "meta": 7,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El mar Rojo y el Sinaí.",
+   "premio_nombre": "Medalla de El mar Rojo y el Sinaí",
+   "premio_imagen": "assets/logros/medallas/sinai.png",
+   "medalla": "assets/logros/medallas/sinai.png"
+  },
+  {
+   "id": "mundo_desierto_1",
+   "grupo": "mundo_desierto",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_desierto",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El desierto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_desierto_2",
+   "grupo": "mundo_desierto",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_desierto",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El desierto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_desierto_3",
+   "grupo": "mundo_desierto",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_desierto",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El desierto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_desierto_4",
+   "grupo": "mundo_desierto",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_desierto",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El desierto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_desierto_5",
+   "grupo": "mundo_desierto",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_desierto",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El desierto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_desierto_completo",
+   "grupo": "mundo_desierto",
+   "nombre": "Medalla de El desierto",
+   "cuenta": "paradas_desierto",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El desierto.",
+   "premio_nombre": "Medalla de El desierto",
+   "premio_imagen": "assets/logros/medallas/desierto.png",
+   "medalla": "assets/logros/medallas/desierto.png"
+  },
+  {
+   "id": "mundo_jerico_1",
+   "grupo": "mundo_jerico",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_jerico",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Jericó.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jerico_2",
+   "grupo": "mundo_jerico",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_jerico",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Jericó.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jerico_3",
+   "grupo": "mundo_jerico",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_jerico",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Jericó.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jerico_4",
+   "grupo": "mundo_jerico",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_jerico",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Jericó.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jerico_completo",
+   "grupo": "mundo_jerico",
+   "nombre": "Medalla de Jericó",
+   "cuenta": "paradas_jerico",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Jericó.",
+   "premio_nombre": "Medalla de Jericó",
+   "premio_imagen": "assets/logros/medallas/jerico.png",
+   "medalla": "assets/logros/medallas/jerico.png"
+  },
+  {
+   "id": "mundo_jueces_1",
+   "grupo": "mundo_jueces",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_jueces",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Jueces y Rut.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jueces_2",
+   "grupo": "mundo_jueces",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_jueces",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Jueces y Rut.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jueces_3",
+   "grupo": "mundo_jueces",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_jueces",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Jueces y Rut.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jueces_4",
+   "grupo": "mundo_jueces",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_jueces",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Jueces y Rut.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jueces_5",
+   "grupo": "mundo_jueces",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_jueces",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Jueces y Rut.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jueces_completo",
+   "grupo": "mundo_jueces",
+   "nombre": "Medalla de Jueces y Rut",
+   "cuenta": "paradas_jueces",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Jueces y Rut.",
+   "premio_nombre": "Medalla de Jueces y Rut",
+   "premio_imagen": "assets/logros/medallas/jueces.png",
+   "medalla": "assets/logros/medallas/jueces.png"
+  },
+  {
+   "id": "mundo_david_1",
+   "grupo": "mundo_david",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_david",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de David y Jerusalén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_david_2",
+   "grupo": "mundo_david",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_david",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de David y Jerusalén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_david_3",
+   "grupo": "mundo_david",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_david",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de David y Jerusalén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_david_4",
+   "grupo": "mundo_david",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_david",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de David y Jerusalén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_david_completo",
+   "grupo": "mundo_david",
+   "nombre": "Medalla de David y Jerusalén",
+   "cuenta": "paradas_david",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Termina todas las paradas de David y Jerusalén.",
+   "premio_nombre": "Medalla de David y Jerusalén",
+   "premio_imagen": "assets/logros/medallas/david.png",
+   "medalla": "assets/logros/medallas/david.png"
+  },
+  {
+   "id": "mundo_elias_1",
+   "grupo": "mundo_elias",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_elias",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Elías y Eliseo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_elias_2",
+   "grupo": "mundo_elias",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_elias",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Elías y Eliseo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_elias_3",
+   "grupo": "mundo_elias",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_elias",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Elías y Eliseo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_elias_4",
+   "grupo": "mundo_elias",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_elias",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Elías y Eliseo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_elias_5",
+   "grupo": "mundo_elias",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_elias",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Elías y Eliseo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_elias_completo",
+   "grupo": "mundo_elias",
+   "nombre": "Medalla de Elías y Eliseo",
+   "cuenta": "paradas_elias",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Elías y Eliseo.",
+   "premio_nombre": "Medalla de Elías y Eliseo",
+   "premio_imagen": "assets/logros/medallas/elias.png",
+   "medalla": "assets/logros/medallas/elias.png"
+  },
+  {
+   "id": "mundo_profetas_1",
+   "grupo": "mundo_profetas",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_profetas",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Profetas y exilio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_profetas_2",
+   "grupo": "mundo_profetas",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_profetas",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Profetas y exilio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_profetas_3",
+   "grupo": "mundo_profetas",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_profetas",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Profetas y exilio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_profetas_4",
+   "grupo": "mundo_profetas",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_profetas",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Profetas y exilio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_profetas_5",
+   "grupo": "mundo_profetas",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_profetas",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Profetas y exilio.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_profetas_completo",
+   "grupo": "mundo_profetas",
+   "nombre": "Medalla de Profetas y exilio",
+   "cuenta": "paradas_profetas",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Profetas y exilio.",
+   "premio_nombre": "Medalla de Profetas y exilio",
+   "premio_imagen": "assets/logros/medallas/profetas.png",
+   "medalla": "assets/logros/medallas/profetas.png"
+  },
+  {
+   "id": "mundo_belen_1",
+   "grupo": "mundo_belen",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_belen",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Belén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_belen_2",
+   "grupo": "mundo_belen",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_belen",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Belén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_belen_3",
+   "grupo": "mundo_belen",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_belen",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Belén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_belen_4",
+   "grupo": "mundo_belen",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_belen",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Belén.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_belen_completo",
+   "grupo": "mundo_belen",
+   "nombre": "Medalla de Belén",
+   "cuenta": "paradas_belen",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Belén.",
+   "premio_nombre": "Medalla de Belén",
+   "premio_imagen": "assets/logros/medallas/belen.png",
+   "medalla": "assets/logros/medallas/belen.png"
+  },
+  {
+   "id": "mundo_galilea_1",
+   "grupo": "mundo_galilea",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_galilea",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Galilea.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_galilea_2",
+   "grupo": "mundo_galilea",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_galilea",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Galilea.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_galilea_3",
+   "grupo": "mundo_galilea",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_galilea",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Galilea.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_galilea_4",
+   "grupo": "mundo_galilea",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_galilea",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Galilea.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_galilea_5",
+   "grupo": "mundo_galilea",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_galilea",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Galilea.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_galilea_completo",
+   "grupo": "mundo_galilea",
+   "nombre": "Medalla de Galilea",
+   "cuenta": "paradas_galilea",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Galilea.",
+   "premio_nombre": "Medalla de Galilea",
+   "premio_imagen": "assets/logros/medallas/galilea.png",
+   "medalla": "assets/logros/medallas/galilea.png"
+  },
+  {
+   "id": "mundo_pascua_1",
+   "grupo": "mundo_pascua",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_pascua",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Jerusalén y la Pascua.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pascua_2",
+   "grupo": "mundo_pascua",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_pascua",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Jerusalén y la Pascua.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pascua_3",
+   "grupo": "mundo_pascua",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_pascua",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Jerusalén y la Pascua.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pascua_4",
+   "grupo": "mundo_pascua",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_pascua",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Jerusalén y la Pascua.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pascua_completo",
+   "grupo": "mundo_pascua",
+   "nombre": "Medalla de Jerusalén y la Pascua",
+   "cuenta": "paradas_pascua",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Jerusalén y la Pascua.",
+   "premio_nombre": "Medalla de Jerusalén y la Pascua",
+   "premio_imagen": "assets/logros/medallas/pascua.png",
+   "medalla": "assets/logros/medallas/pascua.png"
+  },
+  {
+   "id": "mundo_iglesia_1",
+   "grupo": "mundo_iglesia",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_iglesia",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de La Iglesia primitiva.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_iglesia_2",
+   "grupo": "mundo_iglesia",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_iglesia",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de La Iglesia primitiva.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_iglesia_3",
+   "grupo": "mundo_iglesia",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_iglesia",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de La Iglesia primitiva.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_iglesia_4",
+   "grupo": "mundo_iglesia",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_iglesia",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de La Iglesia primitiva.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_iglesia_5",
+   "grupo": "mundo_iglesia",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_iglesia",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de La Iglesia primitiva.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_iglesia_completo",
+   "grupo": "mundo_iglesia",
+   "nombre": "Medalla de La Iglesia primitiva",
+   "cuenta": "paradas_iglesia",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de La Iglesia primitiva.",
+   "premio_nombre": "Medalla de La Iglesia primitiva",
+   "premio_imagen": "assets/logros/medallas/iglesia.png",
+   "medalla": "assets/logros/medallas/iglesia.png"
+  },
+  {
+   "id": "mundo_pablo_1",
+   "grupo": "mundo_pablo",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_pablo",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Los viajes de Pablo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pablo_2",
+   "grupo": "mundo_pablo",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_pablo",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Los viajes de Pablo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pablo_3",
+   "grupo": "mundo_pablo",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_pablo",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Los viajes de Pablo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pablo_4",
+   "grupo": "mundo_pablo",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_pablo",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Los viajes de Pablo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pablo_5",
+   "grupo": "mundo_pablo",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_pablo",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Los viajes de Pablo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_pablo_completo",
+   "grupo": "mundo_pablo",
+   "nombre": "Medalla de Los viajes de Pablo",
+   "cuenta": "paradas_pablo",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Los viajes de Pablo.",
+   "premio_nombre": "Medalla de Los viajes de Pablo",
+   "premio_imagen": "assets/logros/medallas/pablo.png",
+   "medalla": "assets/logros/medallas/pablo.png"
+  },
+  {
+   "id": "mundo_apocalipsis_1",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Las cartas y el Apocalipsis.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_apocalipsis_2",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Las cartas y el Apocalipsis.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_apocalipsis_3",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Las cartas y el Apocalipsis.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_apocalipsis_4",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Las cartas y el Apocalipsis.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_apocalipsis_5",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Las cartas y el Apocalipsis.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_apocalipsis_completo",
+   "grupo": "mundo_apocalipsis",
+   "nombre": "Medalla de Las cartas y el Apocalipsis",
+   "cuenta": "paradas_apocalipsis",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Las cartas y el Apocalipsis.",
+   "premio_nombre": "Medalla de Las cartas y el Apocalipsis",
+   "premio_imagen": "assets/logros/medallas/apocalipsis.png",
+   "medalla": "assets/logros/medallas/apocalipsis.png"
+  },
+  {
+   "id": "zona_1",
+   "grupo": "aventura",
+   "nombre": "Primer paso",
+   "cuenta": "zonas",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Completa tu primera zona del mapa."
+  },
+  {
+   "id": "zona_5",
+   "grupo": "aventura",
+   "nombre": "Viajero",
+   "cuenta": "zonas",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Completa 5 zonas del mapa."
+  },
+  {
+   "id": "zona_10",
+   "grupo": "aventura",
+   "nombre": "Gran viajero",
+   "cuenta": "zonas",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Completa 10 zonas del mapa."
+  },
+  {
+   "id": "zona_17",
+   "grupo": "aventura",
+   "nombre": "Todo el mapa",
+   "cuenta": "zonas",
+   "meta": 17,
+   "premio": 50,
+   "texto": "Completa todas las zonas del mapa."
+  },
+  {
+   "id": "historia_1",
+   "grupo": "aventura",
+   "nombre": "Primera historia",
+   "cuenta": "historias",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Mira tu primera historia."
+  },
+  {
+   "id": "historia_10",
+   "grupo": "aventura",
+   "nombre": "Buen oyente",
+   "cuenta": "historias",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Mira 10 historias."
+  },
+  {
+   "id": "historia_30",
+   "grupo": "aventura",
+   "nombre": "Cuentacuentos",
+   "cuenta": "historias",
+   "meta": 30,
+   "premio": 25,
+   "texto": "Mira 30 historias."
+  },
+  {
+   "id": "capitulo_1",
+   "grupo": "aventura",
+   "nombre": "Primer capítulo",
+   "cuenta": "capitulos",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Lee tu primer capítulo de la Biblia."
+  },
+  {
+   "id": "capitulo_10",
+   "grupo": "aventura",
+   "nombre": "Lector",
+   "cuenta": "capitulos",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Lee 10 capítulos de la Biblia."
+  },
+  {
+   "id": "capitulo_50",
+   "grupo": "aventura",
+   "nombre": "Gran lector",
+   "cuenta": "capitulos",
+   "meta": 50,
+   "premio": 30,
+   "texto": "Lee 50 capítulos de la Biblia."
+  },
+  {
+   "id": "correcta_1",
+   "grupo": "preguntas",
+   "nombre": "Primera respuesta",
+   "cuenta": "correctas",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Responde bien tu primera pregunta."
+  },
+  {
+   "id": "racha_3",
+   "grupo": "preguntas",
+   "nombre": "3 seguidas",
+   "cuenta": "racha",
+   "meta": 3,
+   "premio": 3,
+   "texto": "Responde bien 3 preguntas seguidas."
+  },
+  {
+   "id": "correcta_10",
+   "grupo": "preguntas",
+   "nombre": "10 correctas",
+   "cuenta": "correctas",
+   "meta": 10,
+   "premio": 5,
+   "texto": "Responde bien 10 preguntas."
+  },
+  {
+   "id": "pasos_100",
+   "grupo": "preguntas",
+   "nombre": "100 Pasos",
+   "cuenta": "pasos",
+   "meta": 100,
+   "premio": 5,
+   "texto": "Junta 100 Pasos."
+  },
+  {
+   "id": "racha_5",
+   "grupo": "preguntas",
+   "nombre": "5 seguidas",
+   "cuenta": "racha",
+   "meta": 5,
+   "premio": 5,
+   "texto": "Responde bien 5 preguntas seguidas."
+  },
+  {
+   "id": "correcta_25",
+   "grupo": "preguntas",
+   "nombre": "25 correctas",
+   "cuenta": "correctas",
+   "meta": 25,
+   "premio": 10,
+   "texto": "Responde bien 25 preguntas."
+  },
+  {
+   "id": "pasos_500",
+   "grupo": "preguntas",
+   "nombre": "500 Pasos",
+   "cuenta": "pasos",
+   "meta": 500,
+   "premio": 10,
+   "texto": "Junta 500 Pasos."
+  },
+  {
+   "id": "racha_10",
+   "grupo": "preguntas",
+   "nombre": "10 seguidas",
+   "cuenta": "racha",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Responde bien 10 preguntas seguidas."
+  },
+  {
+   "id": "correcta_50",
+   "grupo": "preguntas",
+   "nombre": "50 correctas",
+   "cuenta": "correctas",
+   "meta": 50,
+   "premio": 15,
+   "texto": "Responde bien 50 preguntas."
+  },
+  {
+   "id": "correcta_100",
+   "grupo": "preguntas",
+   "nombre": "100 correctas",
+   "cuenta": "correctas",
+   "meta": 100,
+   "premio": 25,
+   "texto": "Responde bien 100 preguntas."
+  },
+  {
+   "id": "pasos_1000",
+   "grupo": "preguntas",
+   "nombre": "1000 Pasos",
+   "cuenta": "pasos",
+   "meta": 1000,
+   "premio": 25,
+   "texto": "Junta 1000 Pasos."
+  },
+  {
+   "id": "desafio_1",
+   "grupo": "desafios",
+   "nombre": "Primera victoria",
+   "cuenta": "desafios_ganados",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Gana tu primer desafío."
+  },
+  {
+   "id": "revancha_1",
+   "grupo": "desafios",
+   "nombre": "La revancha",
+   "cuenta": "revanchas_ganadas",
+   "meta": 1,
+   "premio": 10,
+   "texto": "Gana una revancha."
+  },
+  {
+   "id": "desafio_10",
+   "grupo": "desafios",
+   "nombre": "Campeón",
+   "cuenta": "desafios_ganados",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Gana 10 desafíos."
+  },
+  {
+   "id": "desafio_50",
+   "grupo": "desafios",
+   "nombre": "Gran campeón",
+   "cuenta": "desafios_ganados",
+   "meta": 50,
+   "premio": 50,
+   "texto": "Gana 50 desafíos."
+  },
+  {
+   "id": "accesorio_1",
+   "grupo": "coleccion",
+   "nombre": "Primer accesorio",
+   "cuenta": "accesorios",
+   "meta": 1,
+   "premio": 3,
+   "texto": "Consigue tu primer accesorio."
+  },
+  {
+   "id": "accesorio_10",
+   "grupo": "coleccion",
+   "nombre": "Coleccionista",
+   "cuenta": "accesorios",
+   "meta": 10,
+   "premio": 10,
+   "texto": "Consigue 10 accesorios distintos."
+  },
+  {
+   "id": "accesorio_25",
+   "grupo": "coleccion",
+   "nombre": "Gran armario",
+   "cuenta": "accesorios",
+   "meta": 25,
+   "premio": 25,
+   "texto": "Consigue 25 accesorios distintos."
+  },
+  {
+   "id": "estante_1",
+   "grupo": "coleccion",
+   "nombre": "Mi estante",
+   "cuenta": "estantes",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Compra tu primer estante."
+  },
+  {
+   "id": "estante_3",
+   "grupo": "coleccion",
+   "nombre": "Sala de tesoros",
+   "cuenta": "estantes",
+   "meta": 3,
+   "premio": 20,
+   "texto": "Ten 3 estantes."
+  },
+  {
+   "id": "amigo_1",
+   "grupo": "amigos",
+   "nombre": "Primer amigo",
+   "cuenta": "amigos",
+   "meta": 1,
+   "premio": 3,
+   "texto": "Haz tu primer amigo."
+  },
+  {
+   "id": "amigo_5",
+   "grupo": "amigos",
+   "nombre": "Buen compañero",
+   "cuenta": "amigos",
+   "meta": 5,
+   "premio": 10,
+   "texto": "Ten 5 amigos."
+  },
+  {
+   "id": "rebano_1",
+   "grupo": "amigos",
+   "nombre": "Parte del rebaño",
+   "cuenta": "rebano",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Únete a un rebaño."
+  },
+  {
+   "id": "intercambio_1",
+   "grupo": "amigos",
+   "nombre": "Primer intercambio",
+   "cuenta": "intercambios",
+   "meta": 1,
+   "premio": 5,
+   "texto": "Haz tu primer intercambio con un amigo."
+  },
+  {
+   "id": "intercambio_10",
+   "grupo": "amigos",
+   "nombre": "Gran intercambiador",
+   "cuenta": "intercambios",
+   "meta": 10,
+   "premio": 20,
+   "texto": "Haz 10 intercambios."
+  },
+  {
+   "id": "mundo_jacob_1",
+   "grupo": "mundo_jacob",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_jacob",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Isaac y Jacob.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob_2",
+   "grupo": "mundo_jacob",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_jacob",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Isaac y Jacob.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob_3",
+   "grupo": "mundo_jacob",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_jacob",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Isaac y Jacob.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob_4",
+   "grupo": "mundo_jacob",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_jacob",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Isaac y Jacob.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob_5",
+   "grupo": "mundo_jacob",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_jacob",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Isaac y Jacob.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jacob_completo",
+   "grupo": "mundo_jacob",
+   "nombre": "Medalla de Isaac y Jacob",
+   "cuenta": "paradas_jacob",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Isaac y Jacob.",
+   "premio_nombre": "Medalla de Isaac y Jacob",
+   "premio_imagen": "assets/logros/medallas/jacob.png",
+   "medalla": "assets/logros/medallas/jacob.png"
+  },
+  {
+   "id": "mundo_jose_1",
+   "grupo": "mundo_jose",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_jose",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de José en Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jose_2",
+   "grupo": "mundo_jose",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_jose",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de José en Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jose_3",
+   "grupo": "mundo_jose",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_jose",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de José en Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jose_4",
+   "grupo": "mundo_jose",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_jose",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de José en Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jose_5",
+   "grupo": "mundo_jose",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_jose",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de José en Egipto.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jose_completo",
+   "grupo": "mundo_jose",
+   "nombre": "Medalla de José en Egipto",
+   "cuenta": "paradas_jose",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de José en Egipto.",
+   "premio_nombre": "Medalla de José en Egipto",
+   "premio_imagen": "assets/logros/medallas/jose.png",
+   "medalla": "assets/logros/medallas/jose.png"
+  },
+  {
+   "id": "mundo_tabernaculo_1",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El tabernáculo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_tabernaculo_2",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El tabernáculo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_tabernaculo_3",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El tabernáculo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_tabernaculo_4",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El tabernáculo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_tabernaculo_5",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El tabernáculo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_tabernaculo_completo",
+   "grupo": "mundo_tabernaculo",
+   "nombre": "Medalla de El tabernáculo",
+   "cuenta": "paradas_tabernaculo",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El tabernáculo.",
+   "premio_nombre": "Medalla de El tabernáculo",
+   "premio_imagen": "assets/logros/medallas/tabernaculo.png",
+   "medalla": "assets/logros/medallas/tabernaculo.png"
+  },
+  {
+   "id": "mundo_moab_1",
+   "grupo": "mundo_moab",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_moab",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Las llanuras de Moab.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_moab_2",
+   "grupo": "mundo_moab",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_moab",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Las llanuras de Moab.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_moab_3",
+   "grupo": "mundo_moab",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_moab",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Las llanuras de Moab.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_moab_4",
+   "grupo": "mundo_moab",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_moab",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Las llanuras de Moab.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_moab_5",
+   "grupo": "mundo_moab",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_moab",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Las llanuras de Moab.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_moab_completo",
+   "grupo": "mundo_moab",
+   "nombre": "Medalla de Las llanuras de Moab",
+   "cuenta": "paradas_moab",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Las llanuras de Moab.",
+   "premio_nombre": "Medalla de Las llanuras de Moab",
+   "premio_imagen": "assets/logros/medallas/moab.png",
+   "medalla": "assets/logros/medallas/moab.png"
+  },
+  {
+   "id": "mundo_samuel_1",
+   "grupo": "mundo_samuel",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_samuel",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Samuel y Saúl.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_samuel_2",
+   "grupo": "mundo_samuel",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_samuel",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Samuel y Saúl.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_samuel_3",
+   "grupo": "mundo_samuel",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_samuel",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Samuel y Saúl.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_samuel_4",
+   "grupo": "mundo_samuel",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_samuel",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Samuel y Saúl.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_samuel_5",
+   "grupo": "mundo_samuel",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_samuel",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Samuel y Saúl.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_samuel_completo",
+   "grupo": "mundo_samuel",
+   "nombre": "Medalla de Samuel y Saúl",
+   "cuenta": "paradas_samuel",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Samuel y Saúl.",
+   "premio_nombre": "Medalla de Samuel y Saúl",
+   "premio_imagen": "assets/logros/medallas/samuel.png",
+   "medalla": "assets/logros/medallas/samuel.png"
+  },
+  {
+   "id": "mundo_salomon_1",
+   "grupo": "mundo_salomon",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_salomon",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Salomón y el templo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salomon_2",
+   "grupo": "mundo_salomon",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_salomon",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Salomón y el templo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salomon_3",
+   "grupo": "mundo_salomon",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_salomon",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Salomón y el templo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salomon_4",
+   "grupo": "mundo_salomon",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_salomon",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Salomón y el templo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salomon_5",
+   "grupo": "mundo_salomon",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_salomon",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Salomón y el templo.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salomon_completo",
+   "grupo": "mundo_salomon",
+   "nombre": "Medalla de Salomón y el templo",
+   "cuenta": "paradas_salomon",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Salomón y el templo.",
+   "premio_nombre": "Medalla de Salomón y el templo",
+   "premio_imagen": "assets/logros/medallas/salomon.png",
+   "medalla": "assets/logros/medallas/salomon.png"
+  },
+  {
+   "id": "mundo_reino-dividido_1",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El reino dividido.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_reino-dividido_2",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El reino dividido.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_reino-dividido_3",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El reino dividido.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_reino-dividido_4",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El reino dividido.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_reino-dividido_5",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El reino dividido.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_reino-dividido_completo",
+   "grupo": "mundo_reino-dividido",
+   "nombre": "Medalla de El reino dividido",
+   "cuenta": "paradas_reino-dividido",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El reino dividido.",
+   "premio_nombre": "Medalla de El reino dividido",
+   "premio_imagen": "assets/logros/medallas/reino-dividido.png",
+   "medalla": "assets/logros/medallas/reino-dividido.png"
+  },
+  {
+   "id": "mundo_isaias_1",
+   "grupo": "mundo_isaias",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_isaias",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Isaías y Ezequías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_isaias_2",
+   "grupo": "mundo_isaias",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_isaias",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Isaías y Ezequías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_isaias_3",
+   "grupo": "mundo_isaias",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_isaias",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Isaías y Ezequías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_isaias_4",
+   "grupo": "mundo_isaias",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_isaias",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Isaías y Ezequías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_isaias_5",
+   "grupo": "mundo_isaias",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_isaias",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Isaías y Ezequías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_isaias_completo",
+   "grupo": "mundo_isaias",
+   "nombre": "Medalla de Isaías y Ezequías",
+   "cuenta": "paradas_isaias",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Isaías y Ezequías.",
+   "premio_nombre": "Medalla de Isaías y Ezequías",
+   "premio_imagen": "assets/logros/medallas/isaias.png",
+   "medalla": "assets/logros/medallas/isaias.png"
+  },
+  {
+   "id": "mundo_jeremias_1",
+   "grupo": "mundo_jeremias",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_jeremias",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Jeremías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jeremias_2",
+   "grupo": "mundo_jeremias",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_jeremias",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Jeremías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jeremias_3",
+   "grupo": "mundo_jeremias",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_jeremias",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Jeremías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jeremias_4",
+   "grupo": "mundo_jeremias",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_jeremias",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Jeremías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jeremias_5",
+   "grupo": "mundo_jeremias",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_jeremias",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Jeremías.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_jeremias_completo",
+   "grupo": "mundo_jeremias",
+   "nombre": "Medalla de Jeremías",
+   "cuenta": "paradas_jeremias",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Jeremías.",
+   "premio_nombre": "Medalla de Jeremías",
+   "premio_imagen": "assets/logros/medallas/jeremias.png",
+   "medalla": "assets/logros/medallas/jeremias.png"
+  },
+  {
+   "id": "mundo_ezequiel_1",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_ezequiel",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Ezequiel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_ezequiel_2",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_ezequiel",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Ezequiel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_ezequiel_3",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_ezequiel",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Ezequiel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_ezequiel_4",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_ezequiel",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Ezequiel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_ezequiel_5",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_ezequiel",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Ezequiel.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_ezequiel_completo",
+   "grupo": "mundo_ezequiel",
+   "nombre": "Medalla de Ezequiel",
+   "cuenta": "paradas_ezequiel",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Ezequiel.",
+   "premio_nombre": "Medalla de Ezequiel",
+   "premio_imagen": "assets/logros/medallas/ezequiel.png",
+   "medalla": "assets/logros/medallas/ezequiel.png"
+  },
+  {
+   "id": "mundo_regreso_1",
+   "grupo": "mundo_regreso",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_regreso",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de El regreso.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_regreso_2",
+   "grupo": "mundo_regreso",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_regreso",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de El regreso.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_regreso_3",
+   "grupo": "mundo_regreso",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_regreso",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de El regreso.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_regreso_4",
+   "grupo": "mundo_regreso",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_regreso",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de El regreso.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_regreso_5",
+   "grupo": "mundo_regreso",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_regreso",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de El regreso.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_regreso_completo",
+   "grupo": "mundo_regreso",
+   "nombre": "Medalla de El regreso",
+   "cuenta": "paradas_regreso",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de El regreso.",
+   "premio_nombre": "Medalla de El regreso",
+   "premio_imagen": "assets/logros/medallas/regreso.png",
+   "medalla": "assets/logros/medallas/regreso.png"
+  },
+  {
+   "id": "mundo_job_1",
+   "grupo": "mundo_job",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_job",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Job y los sabios.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_job_2",
+   "grupo": "mundo_job",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_job",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Job y los sabios.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_job_3",
+   "grupo": "mundo_job",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_job",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Job y los sabios.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_job_4",
+   "grupo": "mundo_job",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_job",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Job y los sabios.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_job_5",
+   "grupo": "mundo_job",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_job",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Job y los sabios.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_job_completo",
+   "grupo": "mundo_job",
+   "nombre": "Medalla de Job y los sabios",
+   "cuenta": "paradas_job",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Job y los sabios.",
+   "premio_nombre": "Medalla de Job y los sabios",
+   "premio_imagen": "assets/logros/medallas/job.png",
+   "medalla": "assets/logros/medallas/job.png"
+  },
+  {
+   "id": "mundo_salmos_1",
+   "grupo": "mundo_salmos",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_salmos",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Los salmos.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salmos_2",
+   "grupo": "mundo_salmos",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_salmos",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Los salmos.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salmos_3",
+   "grupo": "mundo_salmos",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_salmos",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Los salmos.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salmos_4",
+   "grupo": "mundo_salmos",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_salmos",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Los salmos.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salmos_5",
+   "grupo": "mundo_salmos",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_salmos",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Los salmos.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_salmos_completo",
+   "grupo": "mundo_salmos",
+   "nombre": "Medalla de Los salmos",
+   "cuenta": "paradas_salmos",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Los salmos.",
+   "premio_nombre": "Medalla de Los salmos",
+   "premio_imagen": "assets/logros/medallas/salmos.png",
+   "medalla": "assets/logros/medallas/salmos.png"
+  },
+  {
+   "id": "mundo_cartas_1",
+   "grupo": "mundo_cartas",
+   "nombre": "Parada 1",
+   "cuenta": "paradas_cartas",
+   "meta": 1,
+   "premio": 2,
+   "texto": "Completa 1 parada de Las cartas.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_cartas_2",
+   "grupo": "mundo_cartas",
+   "nombre": "Parada 2",
+   "cuenta": "paradas_cartas",
+   "meta": 2,
+   "premio": 2,
+   "texto": "Completa 2 paradas de Las cartas.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_cartas_3",
+   "grupo": "mundo_cartas",
+   "nombre": "Parada 3",
+   "cuenta": "paradas_cartas",
+   "meta": 3,
+   "premio": 2,
+   "texto": "Completa 3 paradas de Las cartas.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_cartas_4",
+   "grupo": "mundo_cartas",
+   "nombre": "Parada 4",
+   "cuenta": "paradas_cartas",
+   "meta": 4,
+   "premio": 2,
+   "texto": "Completa 4 paradas de Las cartas.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_cartas_5",
+   "grupo": "mundo_cartas",
+   "nombre": "Parada 5",
+   "cuenta": "paradas_cartas",
+   "meta": 5,
+   "premio": 2,
+   "texto": "Completa 5 paradas de Las cartas.",
+   "premio_imagen": "assets/logros/medallas/generica.png",
+   "medalla": "assets/logros/medallas/generica.png"
+  },
+  {
+   "id": "mundo_cartas_completo",
+   "grupo": "mundo_cartas",
+   "nombre": "Medalla de Las cartas",
+   "cuenta": "paradas_cartas",
+   "meta": 6,
+   "premio": 10,
+   "texto": "Termina todas las paradas de Las cartas.",
+   "premio_nombre": "Medalla de Las cartas",
+   "premio_imagen": "assets/logros/medallas/cartas.png",
+   "medalla": "assets/logros/medallas/cartas.png"
+  }
+ ],
+ "pantalla": {
+  "vista": "camino",
+  "columnas": 3,
+  "tamano": 78,
+  "ganados": "en_su_lugar",
+  "orden": "grupos",
+  "bajar": true,
+  "resumen": true,
+  "boton_jugar": true,
+  "acciones": {
+   "zonas": "aventura",
+   "historias": "aventura",
+   "capitulos": "lampara",
+   "correctas": "trivia",
+   "racha": "trivia",
+   "pasos": "trivia",
+   "desafios_ganados": "desafios",
+   "revanchas_ganadas": "desafios",
+   "accesorios": "tienda",
+   "estantes": "armario",
+   "amigos": "amigos",
+   "intercambios": "intercambios",
+   "rebano": "rebano"
+  },
+  "mitad": {
+   "mostrar": true,
+   "texto": "¡Mitad del camino!"
+  }
+ }
 }
