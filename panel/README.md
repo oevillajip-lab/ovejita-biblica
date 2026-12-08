@@ -34,7 +34,15 @@ nunca como HTML: por eso alguien no puede mandar algo que se ejecute acá.
 
 Abrir `index.html` en el navegador. Anda igual desde el disco.
 
-## Publicarlo en una dirección web (Cloudflare Pages)
+## Dónde está publicado
+
+https://oevillajip-lab.github.io/ovejita-actualizaciones/panel/
+
+Es una copia de este `index.html` en `docs/panel/` del repo
+ovejita-actualizaciones. Cuando se cambia el panel acá, hay que copiarlo allá
+también.
+
+## Otra opción: Cloudflare Pages
 
 1. Entrar a dash.cloudflare.com → Workers y Pages → Crear → Pages →
    Conectar a Git → elegir el repo `ovejita-biblica`.
