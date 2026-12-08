@@ -1,3 +1,4 @@
+
 # Una vez por día manda al administrador un correo con los errores nuevos de
 # la app (los que los teléfonos registraron en errores_app). Sin errores
 # nuevos no manda nada.
@@ -7,8 +8,6 @@
 name: Errores de la app
 
 on:
-  schedule:
-    - cron: "13 23 * * *"
   workflow_dispatch:
     inputs:
       prueba:
