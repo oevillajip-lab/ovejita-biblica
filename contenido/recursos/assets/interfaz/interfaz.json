@@ -1694,7 +1694,6 @@
   "wardrobe.wardrobe_screen.carnerito": "Carnerito",
   "wardrobe.wardrobe_screen.guardar_2": "Guardar",
   "wardrobe.wardrobe_screen.intercambiar": "Intercambiar",
-  "wardrobe.wardrobe_screen.intercambios_2": "Intercambios",
   "wardrobe.wardrobe_screen.no_se_pudo_guardar_revisa_tu": "No se pudo guardar. Revisa tu conexión.",
   "wardrobe.wardrobe_screen.ovejita": "Ovejita",
   "wardrobe.wardrobe_screen.para_mostrar_tus_tesoros_a_t": "Para mostrar tus tesoros a tus amigos, consigue un estante en la tienda.",
@@ -2008,10 +2007,10 @@
   "wardrobe.piezas.ir_a_la_tienda": {},
   "wardrobe.piezas.toque_x_count": {},
   "wardrobe.tienda_screen.boton": {},
+  "wardrobe.tienda_screen.objeto": {},
   "wardrobe.tienda_screen.pestana_comprar": {},
   "wardrobe.tienda_screen.pestana_intercambiar": {},
   "wardrobe.wardrobe_screen.guardar": {},
-  "wardrobe.wardrobe_screen.intercambios": {},
   "wardrobe.wardrobe_screen.tienda": {}
  },
  "pantallas": {

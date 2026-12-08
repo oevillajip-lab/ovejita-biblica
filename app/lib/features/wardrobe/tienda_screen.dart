@@ -11,6 +11,9 @@ import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/diseno.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
@@ -37,6 +40,12 @@ class _TiendaScreenState extends State<TiendaScreen> {
 
   /// La pestaña de arriba: comprar (false) o intercambiar (true).
   bool _intercambiar = false;
+
+  /// El grupo elegido en Comprar (null: el primero).
+  String? _grupo;
+
+  /// Color del botón de arriba que no está elegido.
+  static const _apagado = Color(0xFFB9B1A3);
 
   @override
   void didChangeDependencies() {
@@ -89,10 +98,13 @@ class _TiendaScreenState extends State<TiendaScreen> {
       title: Interfaz.f('wardrobe.tienda_screen.comprar_2', '¿Comprar {1}?', [
         item['nombre'],
       ]),
-      message: Interfaz.f('wardrobe.tienda_screen.cuesta', 'Cuesta {1} {2}.', [
-        item['precio'],
-        talentos,
-      ]),
+      message: [
+        if ('${item['texto'] ?? ''}'.isNotEmpty) '${item['texto']}',
+        Interfaz.f('wardrobe.tienda_screen.cuesta', 'Cuesta {1} {2}.', [
+          item['precio'],
+          talentos,
+        ]),
+      ].join('\n\n'),
       picture: SizedBox(
         width: 90,
         height: 90,
@@ -202,41 +214,41 @@ class _TiendaScreenState extends State<TiendaScreen> {
                   title: Interfaz.t('wardrobe.tienda_screen.tienda', 'Tienda'),
                   showHome: false,
                 ),
-                // Comprar o intercambiar: dos botones arriba.
+                // Comprar o intercambiar: dos botones arriba. El elegido con
+                // su color; el otro gris, sin transparencia (de noche la luna
+                // se veía a través).
                 if (intercambios)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                     child: Row(
                       children: [
                         Expanded(
-                          child: _Pestana(
-                            elegida: !_intercambiar,
-                            child: AppButton(
-                              id: 'wardrobe.tienda_screen.pestana_comprar',
-                              label: Interfaz.t(
-                                'wardrobe.tienda_screen.comprar_pestana',
-                                'Comprar',
-                              ),
-                              color: PlayfulColors.yellow,
-                              compact: true,
-                              onPressed: () => _elegir(intercambiar: false),
+                          child: AppButton(
+                            id: 'wardrobe.tienda_screen.pestana_comprar',
+                            label: Interfaz.t(
+                              'wardrobe.tienda_screen.comprar_pestana',
+                              'Comprar',
                             ),
+                            color: _intercambiar
+                                ? _apagado
+                                : PlayfulColors.yellow,
+                            compact: true,
+                            onPressed: () => _elegir(intercambiar: false),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _Pestana(
-                            elegida: _intercambiar,
-                            child: AppButton(
-                              id: 'wardrobe.tienda_screen.pestana_intercambiar',
-                              label: Interfaz.t(
-                                'wardrobe.tienda_screen.intercambiar_pestana',
-                                'Intercambiar',
-                              ),
-                              color: PlayfulColors.purple,
-                              compact: true,
-                              onPressed: () => _elegir(intercambiar: true),
+                          child: AppButton(
+                            id: 'wardrobe.tienda_screen.pestana_intercambiar',
+                            label: Interfaz.t(
+                              'wardrobe.tienda_screen.intercambiar_pestana',
+                              'Intercambiar',
                             ),
+                            color: _intercambiar
+                                ? PlayfulColors.purple
+                                : _apagado,
+                            compact: true,
+                            onPressed: () => _elegir(intercambiar: true),
                           ),
                         ),
                       ],
@@ -286,38 +298,54 @@ class _TiendaScreenState extends State<TiendaScreen> {
             );
           }
           final grupos = _agrupar(items);
+          final elegido =
+              grupos.where((g) => g.$1 == _grupo).firstOrNull ?? grupos.first;
+          final (_, texto, suyos) = elegido;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
             children: [
-              for (final (nombre, texto, suyos) in grupos) ...[
+              // Un botón por tipo (túnicas, gorros, gafas…): se ve uno a la
+              // vez, sin mezclarse.
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final (nombre, _, _) in grupos)
+                    ChoiceChip(
+                      label: Text(nombre),
+                      selected: nombre == elegido.$1,
+                      labelStyle: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: nombre == elegido.$1
+                            ? Colors.white
+                            : AppColors.textPrimary,
+                      ),
+                      selectedColor: PlayfulColors.blue,
+                      backgroundColor: Colors.white,
+                      onSelected: (_) => setState(() => _grupo = nombre),
+                    ),
+                ],
+              ),
+              if (texto.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
                   child: Text(
-                    nombre,
-                    style: e.nombre.copyWith(
-                      fontSize: 18,
-                      color: TextoFondo.fuerte(context),
-                    ),
+                    texto,
+                    textAlign: TextAlign.center,
+                    style: e.suave.copyWith(color: TextoFondo.suave(context)),
                   ),
                 ),
-                if (texto.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-                    child: Text(
-                      texto,
-                      style: e.suave.copyWith(color: TextoFondo.suave(context)),
-                    ),
-                  ),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.78,
-                  children: [for (final i in suyos) _tarjeta(e, i)],
-                ),
-              ],
+              const SizedBox(height: 8),
+              GridView.count(
+                crossAxisCount: 4,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 0.7,
+                children: [for (final i in suyos) _tarjeta(e, i)],
+              ),
             ],
           );
         },
@@ -366,89 +394,114 @@ class _TiendaScreenState extends State<TiendaScreen> {
     ]);
   }
 
+  /// Un objeto, chiquito (cuatro por fila): el dibujo, el nombre y el precio.
+  /// Se toca entero: sale su ficha con la historia y el botón de comprar.
   Widget _tarjeta(EstiloDesafio e, Map<String, dynamic> i) {
     final cuantos = _cuantos(i);
     final sinPrecio = _unoSolo(i) || _cerrado(i);
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: e.tarjeta(),
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Opacity(
-                  opacity: _cerrado(i) ? 0.45 : 1,
-                  child: GameImage('${i['imagen']}'),
+    final tocar = _unoSolo(i) || _comprando != null
+        ? null
+        : _cerrado(i)
+        ? () => _verCerrado(i)
+        : () => _comprar(i);
+    return BotonServidor(
+      id: 'wardrobe.tienda_screen.objeto',
+      child: GestureDetector(
+        onTap: tocar,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: PlayfulColors.outline, width: 2),
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Opacity(
+                      opacity: _cerrado(i) ? 0.45 : 1,
+                      child: GameImage('${i['imagen']}'),
+                    ),
+                    if (_comprando == '${i['id']}')
+                      const Center(child: CircularProgressIndicator()),
+                    // Lo que ya tiene: cuántos (se puede comprar otro para
+                    // intercambiar).
+                    if (cuantos > 0)
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: _Globito(texto: '×$cuantos'),
+                      ),
+                  ],
                 ),
-                if (_cerrado(i))
-                  const Align(
-                    alignment: Alignment.topRight,
-                    child: Icon(Icons.lock_rounded, size: 20),
-                  ),
-                // Lo que ya tiene: cuántos (se puede comprar otro para
-                // intercambiar).
-                if (cuantos > 0)
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: PlayfulColors.orange,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '×$cuantos',
-                        style: const TextStyle(
-                          color: Colors.white,
+              ),
+              Text(
+                '${i['nombre']}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                decoration: BoxDecoration(
+                  color: PlayfulColors.yellow,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!sinPrecio) ...[
+                      const TalentoIcon(size: 13),
+                      const SizedBox(width: 3),
+                    ],
+                    Flexible(
+                      child: TextoUnaLinea(
+                        sinPrecio ? _etiqueta(i) : '${i['precio']}',
+                        estilo: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Text(
-            '${i['nombre']}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: e.nombre,
-          ),
-          const SizedBox(height: 6),
-          AppButton(
-            id: 'wardrobe.tienda_screen.boton',
-            label: _etiqueta(i),
-            color: PlayfulColors.yellow,
-            icon: sinPrecio ? null : const TalentoIcon(size: 18),
-            compact: true,
-            busy: _comprando == '${i['id']}',
-            onPressed: _unoSolo(i) || _comprando != null
-                ? null
-                : _cerrado(i)
-                ? () => _verCerrado(i)
-                : () => _comprar(i),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Botón de arriba (Comprar / Intercambiar): el elegido entero, el otro
-/// apagado.
-class _Pestana extends StatelessWidget {
-  const _Pestana({required this.elegida, required this.child});
+/// Cartelito naranja (por ejemplo «×2») sobre un objeto.
+class _Globito extends StatelessWidget {
+  const _Globito({required this.texto});
 
-  final bool elegida;
-  final Widget child;
+  final String texto;
 
   @override
-  Widget build(BuildContext context) =>
-      Opacity(opacity: elegida ? 1 : 0.55, child: child);
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    decoration: BoxDecoration(
+      color: PlayfulColors.orange,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      texto,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
 }
