@@ -64,6 +64,7 @@
   .aviso.mal { background: #f7ddd8; color: var(--rojo); }
   .aviso.bien { background: #ddeedc; color: var(--verde); }
   .oculto { display: none; }
+  .sel { font: inherit; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--borde); background: #fff; }
 </style>
 </head>
 <body>
@@ -128,49 +129,45 @@
       <div class="tarjeta">
         <strong id="retoTitulo">Nuevo reto</strong>
         <input type="hidden" id="rId">
+        <label class="chico" style="display:block;margin-top:8px">1. ¿Qué tienen que hacer?
+          <select id="rTipo" class="sel">
+            <option value="partidas">Jugar varias partidas de un juego</option>
+            <option value="estrellas">Ganar con 3 estrellas en un juego</option>
+            <option value="sin_errores">Trivia sin equivocarse</option>
+            <option value="aciertos">Juntar respuestas correctas en la Trivia</option>
+          </select></label>
         <div class="fila" style="margin-top:8px">
-          <input id="rTitulo" class="crece" placeholder="título (lo ve el jugador)">
+          <label class="crece chico" id="rJuegoCaja">2. ¿Qué juego?
+            <select id="rJuegoSel" class="sel"></select></label>
+          <label class="chico" style="width:120px"><span id="rMetaTexto">¿Cuántas veces?</span>
+            <input id="rMeta" type="number" min="1" value="3"></label>
         </div>
-        <div class="fila" style="margin-top:8px">
-          <input id="rTexto" class="crece" placeholder="qué hay que hacer (opcional)">
+        <label class="chico" style="display:block;margin-top:8px">3. ¿Hasta cuándo?
+          <select id="rDura" class="sel">
+            <option value="hoy">Solo hoy</option>
+            <option value="3d">3 días</option>
+            <option value="7d" selected>Una semana</option>
+            <option value="otro">Elegir fechas</option>
+          </select></label>
+        <div class="fila oculto" id="rFechas" style="margin-top:8px">
+          <label class="crece chico">Desde<input id="rDesde" type="datetime-local"></label>
+          <label class="crece chico">Hasta<input id="rHasta" type="datetime-local"></label>
         </div>
-        <div class="fila" style="margin-top:8px">
-          <label class="crece chico">Juego
-            <input id="rJuego" placeholder="todos, trivia, parada, rompecabezas…" value="todos"></label>
-          <label class="crece chico">Cuenta
-            <select id="rCuenta" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
-              <option value="partidas">Partidas que cumplan</option>
-              <option value="suma">Suma de un dato</option>
-            </select></label>
-          <label class="chico" style="width:90px">Meta<input id="rMeta" type="number" min="1" value="1"></label>
-        </div>
-        <div class="fila" style="margin-top:8px">
-          <label class="crece chico">Dato (opcional)
-            <select id="rDato" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
-              <option value="">— ninguno —</option>
-              <option>errores</option><option>aciertos</option><option>estrellas</option>
-              <option>corazones</option><option>vidas</option><option>fallos</option>
-              <option>golpes</option><option>pedradas</option><option>parejas</option>
-              <option>piezas</option><option>perfecto</option><option>tiempo_ms</option>
-            </select></label>
-          <label class="chico" style="width:90px">Mínimo<input id="rMin" type="number"></label>
-          <label class="chico" style="width:90px">Máximo<input id="rMax" type="number"></label>
-        </div>
-        <div class="chico" style="margin-top:4px">Ejemplo «sin equivocarte»: dato errores, máximo 0. «Con 3 estrellas»: dato estrellas, mínimo 3.</div>
-        <div class="fila" style="margin-top:8px">
+        <div class="chico" style="margin-top:10px">4. Premio</div>
+        <div class="fila">
           <label class="chico" style="width:90px">Talentos<input id="rTal" type="number" min="0"></label>
           <label class="chico" style="width:90px">Espigas<input id="rEsp" type="number" min="0"></label>
           <label class="chico" style="width:90px">Lámparas<input id="rLam" type="number" min="0"></label>
-          <label class="crece chico">Accesorio de premio
-            <select id="rAcc" style="font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--borde)">
-              <option value="">— ninguno —</option>
-            </select></label>
         </div>
-        <div class="fila" style="margin-top:8px">
-          <label class="crece chico">Desde<input id="rDesde" type="datetime-local"></label>
-          <label class="crece chico">Hasta<input id="rHasta" type="datetime-local"></label>
-          <label class="crece chico">Botón «¡Jugar!» lleva a<input id="rIr" placeholder="juego:rompecabezas, trivia, mapa…"></label>
-        </div>
+        <label class="chico" style="display:block;margin-top:6px">Accesorio de regalo (opcional)
+          <select id="rAcc" class="sel"><option value="">— ninguno —</option></select></label>
+        <label class="chico" style="display:block;margin-top:8px">5. Título que ve el jugador
+          <input id="rTitulo" placeholder="se completa solo"></label>
+        <details style="margin-top:8px">
+          <summary class="chico">Más opciones (texto, botón «¡Jugar!»)</summary>
+          <input id="rTexto" placeholder="explicación corta (opcional)" style="margin-top:6px">
+          <input id="rIr" placeholder="a dónde lleva «¡Jugar!» (se completa solo)" style="margin-top:6px">
+        </details>
         <div class="fila" style="margin-top:10px">
           <button id="rGuardar" class="primario">Guardar reto</button>
           <button id="rNuevo">Nuevo</button>
@@ -491,7 +488,19 @@ async function cargarConexiones() {
 }
 
 // --- Retos -------------------------------------------------------------
+// El formulario arma el reto con plantillas: se elige qué hacer, el juego,
+// cuántas veces, hasta cuándo y el premio. Lo técnico (dato, mínimo, máximo,
+// a dónde lleva «¡Jugar!») se completa solo.
 let accesorios = [];
+let juegos = [];
+let tituloTocado = false;
+
+const TIPOS = {
+  partidas:    { cuenta: 'partidas', dato: null,        minimo: null, maximo: null, trivia: false },
+  estrellas:   { cuenta: 'partidas', dato: 'estrellas', minimo: 3,    maximo: null, trivia: false },
+  sin_errores: { cuenta: 'partidas', dato: 'errores',   minimo: null, maximo: 0,    trivia: true },
+  aciertos:    { cuenta: 'suma',     dato: 'aciertos',  minimo: null, maximo: null, trivia: true },
+};
 
 function aLocal(iso) {
   if (!iso) return '';
@@ -505,42 +514,91 @@ function numero(id) {
   return v === '' ? null : Number(v);
 }
 
+function nombreJuego(id) {
+  return juegos.find((j) => j.id === id)?.nombre ?? id;
+}
+
+// Lo que el formulario muestra según el tipo, y el título sugerido.
+function ajustarFormulario() {
+  const tipo = $('rTipo').value, t = TIPOS[tipo];
+  $('rJuegoCaja').classList.toggle('oculto', t.trivia);
+  $('rMetaTexto').textContent = tipo === 'aciertos' ? '¿Cuántas correctas?' : '¿Cuántas veces?';
+  $('rFechas').classList.toggle('oculto', $('rDura').value !== 'otro');
+  if (!tituloTocado) {
+    const n = numero('rMeta') ?? 1, juego = nombreJuego($('rJuegoSel').value);
+    $('rTitulo').value = {
+      partidas: $('rJuegoSel').value === 'todos' ? `Juega ${n} partidas` : `Juega ${n} veces a ${juego}`,
+      estrellas: `Gana ${n} veces con 3 estrellas en ${juego}`,
+      sin_errores: `Trivia perfecta: ${n} sin equivocarte`,
+      aciertos: `Junta ${n} respuestas correctas`,
+    }[tipo];
+  }
+}
+
+function fechas() {
+  const d = $('rDura').value, ahora = new Date();
+  if (d === 'otro') {
+    return { desde: $('rDesde').value ? new Date($('rDesde').value).toISOString() : ahora.toISOString(),
+             hasta: $('rHasta').value ? new Date($('rHasta').value).toISOString() : null };
+  }
+  const hasta = new Date(ahora);
+  if (d === 'hoy') hasta.setHours(23, 59, 0, 0);
+  else hasta.setDate(hasta.getDate() + (d === '3d' ? 3 : 7));
+  return { desde: ahora.toISOString(), hasta: hasta.toISOString() };
+}
+
 function limpiarReto() {
-  for (const id of ['rId', 'rTitulo', 'rTexto', 'rMin', 'rMax', 'rTal', 'rEsp', 'rLam', 'rIr'])
-    $(id).value = '';
-  $('rJuego').value = 'todos'; $('rCuenta').value = 'partidas'; $('rMeta').value = '1';
-  $('rDato').value = ''; $('rAcc').value = '';
-  const ahora = new Date();
-  $('rDesde').value = aLocal(ahora.toISOString());
-  $('rHasta').value = aLocal(new Date(ahora.getTime() + 864e5).toISOString());
+  for (const id of ['rId', 'rTitulo', 'rTexto', 'rTal', 'rEsp', 'rLam', 'rIr']) $(id).value = '';
+  $('rTipo').value = 'partidas'; $('rMeta').value = '3'; $('rDura').value = '7d';
+  $('rAcc').value = ''; if (juegos.length) $('rJuegoSel').value = 'todos';
+  tituloTocado = false;
   $('retoTitulo').textContent = 'Nuevo reto';
+  ajustarFormulario();
 }
 
 function editarReto(r) {
-  $('rId').value = r.id; $('rTitulo').value = r.titulo ?? ''; $('rTexto').value = r.texto ?? '';
-  $('rJuego').value = r.juego ?? 'todos'; $('rCuenta').value = r.cuenta ?? 'partidas';
-  $('rMeta').value = r.meta ?? 1; $('rDato').value = r.dato ?? '';
-  $('rMin').value = r.minimo ?? ''; $('rMax').value = r.maximo ?? '';
+  const tipo = r.cuenta === 'suma' ? 'aciertos'
+    : r.dato === 'estrellas' ? 'estrellas'
+    : r.dato === 'errores' ? 'sin_errores' : 'partidas';
+  $('rId').value = r.id; $('rTipo').value = tipo; $('rMeta').value = r.meta ?? 1;
+  if (!TIPOS[tipo].trivia) $('rJuegoSel').value = r.juego ?? 'todos';
+  $('rDura').value = 'otro'; $('rDesde').value = aLocal(r.desde); $('rHasta').value = aLocal(r.hasta);
   const p = r.premio ?? {};
   $('rTal').value = p.talentos ?? ''; $('rEsp').value = p.espigas ?? ''; $('rLam').value = p.lamparas ?? '';
   $('rAcc').value = (p.accesorios ?? [])[0] ?? '';
-  $('rDesde').value = aLocal(r.desde); $('rHasta').value = aLocal(r.hasta); $('rIr').value = r.ir ?? '';
+  $('rTitulo').value = r.titulo ?? ''; $('rTexto').value = r.texto ?? ''; $('rIr').value = r.ir ?? '';
+  tituloTocado = true;
   $('retoTitulo').textContent = 'Cambiar reto #' + r.id;
+  ajustarFormulario();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-async function cargarRetos() {
+async function cargarListas() {
+  if (!juegos.length) {
+    const { data } = await sb.rpc('panel_juegos', {});
+    juegos = data ?? [];
+    for (const j of juegos) {
+      const o = document.createElement('option');
+      o.value = j.id; o.textContent = j.nombre;
+      $('rJuegoSel').append(o);
+    }
+  }
   if (!accesorios.length) {
     const { data } = await sb.rpc('panel_accesorios', {});
     accesorios = data ?? [];
-    const sel = $('rAcc');
-    for (const a of accesorios) {
+    // Primero los que no se venden: son los que valen como premio especial.
+    const orden = [...accesorios].sort((a, b) => Number(a.se_vende) - Number(b.se_vende));
+    for (const a of orden) {
       const o = document.createElement('option');
       o.value = a.id;
-      o.textContent = `${a.nombre} (${a.lugar})${a.se_vende ? ' · se vende en la tienda' : ''}`;
-      sel.append(o);
+      o.textContent = `${a.nombre}${a.se_vende ? ' (se vende en la tienda)' : ''}`;
+      $('rAcc').append(o);
     }
   }
+}
+
+async function cargarRetos() {
+  await cargarListas();
   const caja = $('retos');
   caja.textContent = 'Cargando…';
   const { data, error } = await sb.rpc('panel_retos', {});
@@ -562,11 +620,8 @@ async function cargarRetos() {
                     p.lamparas && p.lamparas + ' lámparas',
                     ...(p.accesorios ?? []).map((id) => accesorios.find((a) => a.id === id)?.nombre ?? id)]
       .filter(Boolean).join(' + ') || 'sin premio';
-    c.append(texto('div',
-      `${r.juego} · ${r.cuenta === 'suma' ? 'sumar ' + r.dato : 'partidas'}` +
-      `${r.dato && r.cuenta !== 'suma' ? ` (${r.dato} ${r.minimo ?? ''}–${r.maximo ?? ''})` : ''}` +
-      ` · meta ${r.meta} · premio: ${premio}`, 'chico'));
-    c.append(texto('div', `${cuando(r.desde)} → ${cuando(r.hasta)} · cumplido por ${r.cumplidos}`, 'chico'));
+    c.append(texto('div', `Premio: ${premio}`, 'chico'));
+    c.append(texto('div', `Hasta ${cuando(r.hasta)} · lo cumplieron ${r.cumplidos}`, 'chico'));
     const acc = document.createElement('div');
     acc.className = 'fila'; acc.style.marginTop = '8px';
     const ed = document.createElement('button'); ed.textContent = 'Cambiar';
@@ -583,26 +638,30 @@ async function cargarRetos() {
   }
 }
 
+for (const id of ['rTipo', 'rJuegoSel', 'rMeta', 'rDura']) $(id).addEventListener('input', ajustarFormulario);
+$('rTitulo').addEventListener('input', () => { tituloTocado = true; });
 $('rNuevo').onclick = limpiarReto;
 $('rGuardar').onclick = async () => {
+  const tipo = $('rTipo').value, t = TIPOS[tipo];
+  const juego = t.trivia ? 'trivia' : $('rJuegoSel').value || 'todos';
   const premio = {};
   if (numero('rTal')) premio.talentos = numero('rTal');
   if (numero('rEsp')) premio.espigas = numero('rEsp');
   if (numero('rLam')) premio.lamparas = numero('rLam');
   if ($('rAcc').value) premio.accesorio = $('rAcc').value;
-  const desde = $('rDesde').value, hasta = $('rHasta').value;
+  if (!Object.keys(premio).length) return avisar('Poné algún premio: talentos, espigas, lámparas o un accesorio.');
+  const { desde, hasta } = fechas();
+  if (!hasta) return avisar('Elegí la fecha «hasta».');
+  const irSolo = juego === 'todos' ? 'jugar' : juego === 'trivia' ? 'trivia'
+    : juego === 'parada' ? 'mapa' : 'juego:' + juego;
   const p = {
     id: $('rId').value ? Number($('rId').value) : null,
     titulo: $('rTitulo').value.trim(), texto: $('rTexto').value.trim(),
-    juego: $('rJuego').value.trim() || 'todos', cuenta: $('rCuenta').value,
-    meta: numero('rMeta') ?? 1, dato: $('rDato').value || null,
-    minimo: numero('rMin'), maximo: numero('rMax'), premio,
-    desde: desde ? new Date(desde).toISOString() : null,
-    hasta: hasta ? new Date(hasta).toISOString() : null,
-    ir: $('rIr').value.trim() || null,
+    juego, cuenta: t.cuenta, dato: t.dato, minimo: t.minimo, maximo: t.maximo,
+    meta: numero('rMeta') ?? 1, premio, desde, hasta,
+    ir: $('rIr').value.trim() || irSolo,
   };
-  if (!p.titulo || !p.hasta) return avisar('Falta el título o la fecha «hasta».');
-  if (p.cuenta === 'suma' && !p.dato) return avisar('Para «suma de un dato» elegí el dato.');
+  if (!p.titulo) return avisar('Falta el título.');
   const acc = accesorios.find((a) => a.id === premio.accesorio);
   if (acc?.se_vende && !confirm(`«${acc.nombre}» se vende en la tienda. ¿Darlo igual de premio?`)) return;
   $('rGuardar').disabled = true;
@@ -610,7 +669,7 @@ $('rGuardar').onclick = async () => {
   $('rGuardar').disabled = false;
   if (error) return avisar(error.message);
   if (!data?.ok) return avisar('No se pudo guardar: ' + (data?.reason ?? '') + ' ' + (data?.detalle ?? ''));
-  avisar('Reto guardado. Ya lo ven los jugadores en la pantalla Retos.', true);
+  avisar('¡Reto guardado! Ya lo ven los jugadores en la pantalla Retos.', true);
   limpiarReto();
   cargarRetos();
 };
@@ -624,7 +683,7 @@ for (const b of document.querySelectorAll('nav button')) {
     $('vistaJugadores').classList.toggle('oculto', b.dataset.vista !== 'jugadores');
     $('vistaConexiones').classList.toggle('oculto', b.dataset.vista !== 'conexiones');
     $('vistaRetos').classList.toggle('oculto', b.dataset.vista !== 'retos');
-    if (b.dataset.vista === 'retos') { if (!$('rId').value && !$('rTitulo').value) limpiarReto(); cargarRetos(); }
+    if (b.dataset.vista === 'retos') cargarRetos().then(() => { if (!$('rId').value) limpiarReto(); });
     if (b.dataset.vista === 'conexiones') cargarConexiones();
   };
 }

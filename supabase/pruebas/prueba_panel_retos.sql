@@ -20,3 +20,9 @@ select pg_temp.debe((public.panel_reto_activo((select (j -> 'reto' ->> 'id')::bi
   'y lo apaga');
 select pg_temp.debe((public.panel_reto_guardar('{"titulo":"x","hasta":"no-es-fecha"}') ->> 'reason') = 'datos_invalidos',
   'una fecha mal escrita no rompe nada');
+
+-- La lista de juegos para elegir.
+select pg_temp.como(:'ana');
+select pg_temp.debe(jsonb_array_length(public.panel_juegos()) >= 3, 'la administradora ve los juegos');
+select pg_temp.como(:'beto');
+select pg_temp.debe(public.panel_juegos() = '[]'::jsonb, 'un jugador no');
