@@ -26,3 +26,9 @@ select pg_temp.como(:'ana');
 select pg_temp.debe(jsonb_array_length(public.panel_juegos()) >= 3, 'la administradora ve los juegos');
 select pg_temp.como(:'beto');
 select pg_temp.debe(public.panel_juegos() = '[]'::jsonb, 'un jugador no');
+
+-- Quién es administrador.
+select pg_temp.como(:'ana');
+select pg_temp.debe(public.panel_soy_admin(), 'Ana sí');
+select pg_temp.como(:'beto');
+select pg_temp.debe(not public.panel_soy_admin(), 'Beto no');

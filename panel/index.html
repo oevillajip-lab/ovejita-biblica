@@ -695,12 +695,22 @@ $('buscar').onkeydown = (e) => { if (e.key === 'Enter') buscarJugadores(); };
 
 async function arrancar() {
   const { data: { session } } = await sb.auth.getSession();
-  const dentro = !!session;
-  $('entrar').classList.toggle('oculto', dentro);
-  $('adentro').classList.toggle('oculto', !dentro);
-  $('salir').classList.toggle('oculto', !dentro);
-  $('quien').textContent = session?.user?.email ?? '';
-  if (dentro) await cargarReportes();
+  // Solo un administrador ve el panel: a cualquier otro correo se le cierra
+  // la sesión y no se le muestra nada (ni las pestañas).
+  let admin = false;
+  if (session) {
+    const { data } = await sb.rpc('panel_soy_admin', {});
+    admin = data === true;
+    if (!admin) {
+      await sb.auth.signOut();
+      avisar('Este correo no tiene acceso al panel.');
+    }
+  }
+  $('entrar').classList.toggle('oculto', admin);
+  $('adentro').classList.toggle('oculto', !admin);
+  $('salir').classList.toggle('oculto', !admin);
+  $('quien').textContent = admin ? session.user.email : '';
+  if (admin) await cargarReportes();
 }
 
 arrancar();
