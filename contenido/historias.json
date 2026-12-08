@@ -2027,5 +2027,364 @@
     "texto": "Allí Dios secará toda lágrima: no habrá más tristeza ni dolor. ¡Jesús hace nuevas todas las cosas!"
    }
   ]
+ },
+ {
+  "zona": "jacob",
+  "titulo": "Esaú y Jacob se abrazan",
+  "fondo": "assets/mapa/zonas/jacob.webp",
+  "momentos": [
+   {
+    "texto": "Jacob y Esaú eran hermanos mellizos, pero se habían peleado y vivían lejos."
+   },
+   {
+    "quien": "jacob",
+    "texto": "Después de muchos años volví a casa. Tenía miedo de que mi hermano siguiera enojado."
+   },
+   {
+    "quien": "esau",
+    "texto": "¡Pero corrí a abrazarlo! Ya no estaba enojado: lo había perdonado."
+   },
+   {
+    "texto": "Los dos lloraron de alegría. Dios nos ayuda a perdonar y hacer las paces."
+   }
+  ]
+ },
+ {
+  "zona": "jose",
+  "titulo": "Trigo para todos",
+  "fondo": "assets/mapa/zonas/jose.webp",
+  "momentos": [
+   {
+    "texto": "Llegaron los años de hambre que Dios le había mostrado a José."
+   },
+   {
+    "quien": "faraon",
+    "texto": "Gracias a José teníamos los graneros llenos. Le dije a todos: «Vayan a José»."
+   },
+   {
+    "quien": "jose_gobernador",
+    "texto": "Gente de muchos países venía a comprar trigo, ¡y había para todos!"
+   },
+   {
+    "texto": "Dios cuida a su pueblo y prepara todo antes de que lo necesitemos."
+   }
+  ]
+ },
+ {
+  "zona": "tabernaculo",
+  "titulo": "Bezalel y el tabernáculo",
+  "fondo": "assets/mapa/zonas/tabernaculo.webp",
+  "momentos": [
+   {
+    "quien": "moises",
+    "texto": "Dios nos pidió hacer una tienda especial para reunirnos con Él: el tabernáculo."
+   },
+   {
+    "quien": "bezalel",
+    "texto": "Dios me llenó de su Espíritu y me dio habilidad para trabajar el oro, la plata y la madera."
+   },
+   {
+    "texto": "El pueblo trajo ofrendas con alegría, ¡tantas que hubo que decirles que pararan!"
+   },
+   {
+    "texto": "Dios nos dio talentos para usarlos con amor para Él."
+   }
+  ]
+ },
+ {
+  "zona": "moab",
+  "titulo": "La burrita que habló",
+  "fondo": "assets/mapa/zonas/moab.webp",
+  "momentos": [
+   {
+    "texto": "Un rey le pidió a Balaam que hablara mal del pueblo de Dios."
+   },
+   {
+    "quien": "balaam",
+    "texto": "Salí en mi burrita, pero ella se detenía y no quería seguir."
+   },
+   {
+    "texto": "¡Dios hizo hablar a la burrita! Había visto un ángel en el camino."
+   },
+   {
+    "quien": "balaam",
+    "texto": "Entonces entendí: solo diría lo que Dios me mandara. ¡Y bendije a su pueblo!"
+   }
+  ]
+ },
+ {
+  "zona": "samuel",
+  "titulo": "Ana pide un hijo",
+  "fondo": "assets/mapa/zonas/samuel.webp",
+  "momentos": [
+   {
+    "quien": "ana",
+    "texto": "Yo quería mucho tener un hijo, y oré a Dios con todo mi corazón."
+   },
+   {
+    "texto": "Dios escuchó a Ana y le dio un niño: Samuel."
+   },
+   {
+    "quien": "ana",
+    "texto": "Le di gracias a Dios y llevé a Samuel al templo para que sirviera a Dios."
+   },
+   {
+    "quien": "samuel_nino",
+    "texto": "Desde chiquito aprendí a escuchar la voz de Dios."
+   }
+  ]
+ },
+ {
+  "zona": "samuel",
+  "titulo": "Saúl, el primer rey",
+  "fondo": "assets/mapa/zonas/samuel.webp",
+  "momentos": [
+   {
+    "texto": "El pueblo de Israel pidió un rey, como tenían otros pueblos."
+   },
+   {
+    "texto": "Samuel derramó aceite sobre la cabeza de Saúl: Dios lo había elegido."
+   },
+   {
+    "quien": "saul",
+    "texto": "¡Yo era más alto que todos! Me daba vergüenza y me escondí entre las cosas."
+   },
+   {
+    "texto": "Dios mira el corazón. Lo más importante es obedecerle siempre."
+   }
+  ]
+ },
+ {
+  "zona": "salomon",
+  "titulo": "La reina de Saba visita a Salomón",
+  "fondo": "assets/mapa/zonas/salomon.webp",
+  "momentos": [
+   {
+    "quien": "reina_saba",
+    "texto": "Oí hablar de la sabiduría del rey Salomón y viajé desde muy lejos para conocerlo."
+   },
+   {
+    "texto": "Le hizo muchas preguntas difíciles, y Salomón las respondió todas."
+   },
+   {
+    "quien": "salomon",
+    "texto": "Mi sabiduría no era mía: Dios me la había regalado."
+   },
+   {
+    "quien": "reina_saba",
+    "texto": "Le dije: «¡Bendito sea tu Dios!» y le dejé muchos regalos."
+   }
+  ]
+ },
+ {
+  "zona": "reino-dividido",
+  "titulo": "Josías, el niño rey",
+  "fondo": "assets/mapa/zonas/reino-dividido.webp",
+  "momentos": [
+   {
+    "quien": "josias",
+    "texto": "Fui rey cuando tenía solo 8 años."
+   },
+   {
+    "texto": "Arreglando el templo, encontraron el libro de la Ley de Dios."
+   },
+   {
+    "quien": "josias",
+    "texto": "Cuando lo escuché, quise que todo el pueblo volviera a amar y obedecer a Dios."
+   },
+   {
+    "texto": "No importa la edad: un niño también puede seguir a Dios con todo el corazón."
+   }
+  ]
+ },
+ {
+  "zona": "isaias",
+  "titulo": "Ezequías ora a Dios",
+  "fondo": "assets/mapa/zonas/isaias.webp",
+  "momentos": [
+   {
+    "texto": "El rey Ezequías se enfermó gravemente."
+   },
+   {
+    "quien": "ezequias",
+    "texto": "Volví mi cara hacia la pared y le pedí a Dios con lágrimas que me sanara."
+   },
+   {
+    "quien": "isaias",
+    "texto": "Dios me mandó a decirle: «Escuché tu oración y vi tus lágrimas. Te daré quince años más»."
+   },
+   {
+    "texto": "Dios escucha cuando oramos de corazón."
+   }
+  ]
+ },
+ {
+  "zona": "jeremias",
+  "titulo": "Jeremías, no tengas miedo",
+  "fondo": "assets/mapa/zonas/jeremias.webp",
+  "momentos": [
+   {
+    "quien": "jeremias",
+    "texto": "Dios me llamó cuando era joven, ¡y yo pensé que no sabía hablar!"
+   },
+   {
+    "texto": "Dios le dijo: «No digas que eres muy joven. No tengas miedo, yo estoy contigo»."
+   },
+   {
+    "quien": "jeremias",
+    "texto": "Dios puso sus palabras en mi boca para hablarle al pueblo."
+   },
+   {
+    "texto": "Dios nos ayuda a hacer lo que nos pide, aunque nos sintamos pequeños."
+   }
+  ]
+ },
+ {
+  "zona": "ezequiel",
+  "titulo": "El valle de huesos secos",
+  "fondo": "assets/mapa/zonas/ezequiel.webp",
+  "momentos": [
+   {
+    "quien": "ezequiel",
+    "texto": "Dios me llevó a un valle lleno de huesos secos."
+   },
+   {
+    "texto": "Dios le preguntó: «¿Podrán vivir estos huesos?». Y Ezequiel habló como Dios le mandó."
+   },
+   {
+    "quien": "ezequiel",
+    "texto": "¡Los huesos se juntaron, Dios les dio aliento y se pusieron de pie!"
+   },
+   {
+    "texto": "Dios puede dar vida nueva y esperanza, aunque todo parezca perdido."
+   }
+  ]
+ },
+ {
+  "zona": "regreso",
+  "titulo": "Esdras lee la Palabra",
+  "fondo": "assets/mapa/zonas/regreso.webp",
+  "momentos": [
+   {
+    "texto": "El pueblo volvió a Jerusalén y reconstruyó la muralla."
+   },
+   {
+    "quien": "esdras",
+    "texto": "Me subí a una plataforma de madera y leí la Palabra de Dios desde la mañana hasta el mediodía."
+   },
+   {
+    "quien": "nehemias",
+    "texto": "Todos escuchaban con atención, ¡y algunos lloraban de emoción!"
+   },
+   {
+    "texto": "Les dijeron: «La alegría del Señor es su fuerza»."
+   }
+  ]
+ },
+ {
+  "zona": "job",
+  "titulo": "Job, el hombre paciente",
+  "fondo": "assets/mapa/zonas/job.webp",
+  "momentos": [
+   {
+    "quien": "job",
+    "texto": "Yo tenía una gran familia, muchos animales y amaba a Dios."
+   },
+   {
+    "texto": "Un día lo perdió casi todo y se enfermó, pero no dejó de confiar en Dios."
+   },
+   {
+    "quien": "job",
+    "texto": "Dije: «Sé que mi Redentor vive». Aun sin entender, seguí confiando."
+   },
+   {
+    "texto": "Al final, Dios bendijo a Job con el doble de lo que tenía antes."
+   }
+  ]
+ },
+ {
+  "zona": "salmos",
+  "titulo": "David canta salmos",
+  "fondo": "assets/mapa/zonas/salmos.webp",
+  "momentos": [
+   {
+    "quien": "david_nino",
+    "texto": "Mientras cuidaba las ovejas, tocaba el arpa y le cantaba a Dios."
+   },
+   {
+    "quien": "david_nino",
+    "texto": "«El Señor es mi pastor, nada me faltará»."
+   },
+   {
+    "texto": "Los salmos son canciones y oraciones para alabar a Dios en días felices y tristes."
+   },
+   {
+    "texto": "¡Nosotros también podemos cantarle a Dios con alegría!"
+   }
+  ]
+ },
+ {
+  "zona": "iglesia",
+  "titulo": "Bernabé, el que anima",
+  "fondo": "assets/mapa/zonas/iglesia.webp",
+  "momentos": [
+   {
+    "quien": "bernabe",
+    "texto": "Me llamaban Bernabé, que quiere decir «el que anima»."
+   },
+   {
+    "texto": "Vendió un campo y dio el dinero para ayudar a los que necesitaban."
+   },
+   {
+    "quien": "bernabe",
+    "texto": "Cuando nadie confiaba en Saulo, yo lo presenté a los apóstoles."
+   },
+   {
+    "texto": "Animar a los demás es una forma hermosa de mostrar el amor de Dios."
+   }
+  ]
+ },
+ {
+  "zona": "pablo",
+  "titulo": "Lidia abre su casa",
+  "fondo": "assets/mapa/zonas/pablo.webp",
+  "momentos": [
+   {
+    "texto": "Pablo llegó a la ciudad de Filipos y fue a orar junto al río."
+   },
+   {
+    "quien": "lidia",
+    "texto": "Yo vendía telas de púrpura. Escuché a Pablo hablar de Jesús y Dios abrió mi corazón."
+   },
+   {
+    "texto": "Lidia y toda su familia se bautizaron."
+   },
+   {
+    "quien": "lidia",
+    "texto": "Les dije: «Vengan a quedarse en mi casa». ¡Fue la primera iglesia de esa ciudad!"
+   }
+  ]
+ },
+ {
+  "zona": "cartas",
+  "titulo": "Timoteo, joven y valiente",
+  "fondo": "assets/mapa/zonas/cartas.webp",
+  "momentos": [
+   {
+    "quien": "timoteo",
+    "texto": "Desde niño, mi mamá y mi abuela me enseñaron las Escrituras."
+   },
+   {
+    "quien": "pablo",
+    "texto": "Le escribí cartas a Timoteo: «Que nadie te menosprecie por ser joven»."
+   },
+   {
+    "quien": "timoteo",
+    "texto": "Pablo me animaba a ser ejemplo en lo que decía y en cómo vivía."
+   },
+   {
+    "texto": "Los niños y los jóvenes también pueden servir a Dios con valentía."
+   }
+  ]
  }
 ]
