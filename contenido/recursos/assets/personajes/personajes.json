@@ -345,6 +345,180 @@
    "id": "juan_anciano",
    "nombre": "Juan en Patmos",
    "zona": "apocalipsis"
+  },
+  {
+   "id": "cain",
+   "nombre": "Caín",
+   "zona": "caida",
+   "chicos": false
+  },
+  {
+   "id": "abel",
+   "nombre": "Abel",
+   "zona": "caida",
+   "chicos": true
+  },
+  {
+   "id": "constructor_babel",
+   "nombre": "Constructor de Babel",
+   "zona": "babel",
+   "chicos": false
+  },
+  {
+   "id": "rebeca",
+   "nombre": "Rebeca",
+   "zona": "jacob",
+   "chicos": true
+  },
+  {
+   "id": "esau",
+   "nombre": "Esaú",
+   "zona": "jacob",
+   "chicos": false
+  },
+  {
+   "id": "faraon",
+   "nombre": "El faraón",
+   "zona": "jose",
+   "chicos": true
+  },
+  {
+   "id": "miriam",
+   "nombre": "Miriam",
+   "zona": "egipto",
+   "chicos": true
+  },
+  {
+   "id": "caleb",
+   "nombre": "Caleb",
+   "zona": "desierto",
+   "chicos": false
+  },
+  {
+   "id": "bezalel",
+   "nombre": "Bezalel",
+   "zona": "tabernaculo",
+   "chicos": false
+  },
+  {
+   "id": "balaam",
+   "nombre": "Balaam",
+   "zona": "moab",
+   "chicos": true
+  },
+  {
+   "id": "barac",
+   "nombre": "Barac",
+   "zona": "jueces",
+   "chicos": false
+  },
+  {
+   "id": "noemi",
+   "nombre": "Noemí",
+   "zona": "jueces",
+   "chicos": true
+  },
+  {
+   "id": "booz",
+   "nombre": "Booz",
+   "zona": "jueces",
+   "chicos": true
+  },
+  {
+   "id": "ana",
+   "nombre": "Ana",
+   "zona": "samuel",
+   "chicos": false
+  },
+  {
+   "id": "saul",
+   "nombre": "Saúl",
+   "zona": "samuel",
+   "chicos": false
+  },
+  {
+   "id": "reina_saba",
+   "nombre": "La reina de Saba",
+   "zona": "salomon",
+   "chicos": false
+  },
+  {
+   "id": "josias",
+   "nombre": "Josías",
+   "zona": "reino-dividido",
+   "chicos": true
+  },
+  {
+   "id": "ezequias",
+   "nombre": "Ezequías",
+   "zona": "isaias",
+   "chicos": false
+  },
+  {
+   "id": "jeremias",
+   "nombre": "Jeremías",
+   "zona": "jeremias",
+   "chicos": false
+  },
+  {
+   "id": "ezequiel",
+   "nombre": "Ezequiel",
+   "zona": "ezequiel",
+   "chicos": false
+  },
+  {
+   "id": "nabucodonosor",
+   "nombre": "Nabucodonosor",
+   "zona": "profetas",
+   "chicos": false
+  },
+  {
+   "id": "mardoqueo",
+   "nombre": "Mardoqueo",
+   "zona": "profetas",
+   "chicos": false
+  },
+  {
+   "id": "esdras",
+   "nombre": "Esdras",
+   "zona": "regreso",
+   "chicos": false
+  },
+  {
+   "id": "job",
+   "nombre": "Job",
+   "zona": "job",
+   "chicos": true
+  },
+  {
+   "id": "bernabe",
+   "nombre": "Bernabé",
+   "zona": "iglesia",
+   "chicos": false
+  },
+  {
+   "id": "ananias",
+   "nombre": "Ananías",
+   "zona": "pablo",
+   "chicos": false
+  },
+  {
+   "id": "silas",
+   "nombre": "Silas",
+   "zona": "pablo",
+   "chicos": false
+  },
+  {
+   "id": "lidia",
+   "nombre": "Lidia",
+   "zona": "pablo",
+   "chicos": false
+  },
+  {
+   "id": "timoteo",
+   "nombre": "Timoteo",
+   "zona": "cartas",
+   "chicos": false
   }
  ]
 }

@@ -260,6 +260,122 @@
   "juan_anciano": {
    "texto": "Ya anciano, en la isla de Patmos, el apóstol Juan vio a Jesús lleno de luz y escribió el libro del Apocalipsis para animar a las iglesias.",
    "cita": "Apocalipsis 1"
+  },
+  "cain": {
+   "texto": "Hijo de Adán y Eva, agricultor. Se enojó y no escuchó a Dios. Nos enseña a no dejar que el enojo gane en el corazón.",
+   "cita": "Génesis 4"
+  },
+  "abel": {
+   "texto": "Hijo de Adán y Eva, pastor de ovejas. Le dio a Dios lo mejor de su rebaño con un corazón sincero.",
+   "cita": "Génesis 4"
+  },
+  "constructor_babel": {
+   "texto": "Uno de los que construían la torre para llegar al cielo. Dios confundió su idioma para enseñarles a no confiar en su orgullo.",
+   "cita": "Génesis 11"
+  },
+  "rebeca": {
+   "texto": "Le dio agua al siervo de Abraham y a sus camellos. Se casó con Isaac y fue mamá de Esaú y Jacob.",
+   "cita": "Génesis 24"
+  },
+  "esau": {
+   "texto": "Hermano mellizo de Jacob, gran cazador. Años después lo perdonó y lo abrazó.",
+   "cita": "Génesis 33"
+  },
+  "faraon": {
+   "texto": "Rey de Egipto. Soñó con vacas gordas y flacas, y puso a José a cargo de guardar trigo para todos.",
+   "cita": "Génesis 41"
+  },
+  "miriam": {
+   "texto": "Hermana de Moisés. Cuidó a su hermanito en el río y después cantó con su pandereta cuando Dios abrió el mar.",
+   "cita": "Éxodo 2 y 15"
+  },
+  "caleb": {
+   "texto": "Uno de los doce espías. Junto con Josué confió en que, con Dios, podían entrar a la tierra prometida.",
+   "cita": "Números 13"
+  },
+  "bezalel": {
+   "texto": "Artesano lleno del Espíritu de Dios. Hizo con sus manos las cosas hermosas del tabernáculo.",
+   "cita": "Éxodo 31"
+  },
+  "balaam": {
+   "texto": "Profeta que iba en su burrita. Dios hizo hablar a la burrita para que Balaam lo escuchara.",
+   "cita": "Números 22"
+  },
+  "barac": {
+   "texto": "Jefe del ejército que fue a la batalla junto con Débora, confiando en que Dios iba delante.",
+   "cita": "Jueces 4"
+  },
+  "noemi": {
+   "texto": "Suegra de Rut. Volvió a Belén y Dios la cuidó por medio de Rut y Booz.",
+   "cita": "Rut 1"
+  },
+  "booz": {
+   "texto": "Hombre bueno de Belén. Dejó que Rut juntara espigas en su campo y se casó con ella.",
+   "cita": "Rut 2 a 4"
+  },
+  "ana": {
+   "texto": "Mamá de Samuel. Le pidió un hijo a Dios con mucha fe, y Dios la escuchó.",
+   "cita": "1 Samuel 1"
+  },
+  "saul": {
+   "texto": "El primer rey de Israel. Era muy alto y fuerte.",
+   "cita": "1 Samuel 9 y 10"
+  },
+  "reina_saba": {
+   "texto": "Viajó desde muy lejos para escuchar la sabiduría que Dios le dio a Salomón.",
+   "cita": "1 Reyes 10"
+  },
+  "josias": {
+   "texto": "Fue rey de niño, con solo 8 años. Encontró el libro de la Ley y llevó al pueblo de vuelta a Dios.",
+   "cita": "2 Reyes 22"
+  },
+  "ezequias": {
+   "texto": "Rey que oró a Dios cuando estaba muy enfermo, y Dios le dio quince años más de vida.",
+   "cita": "2 Reyes 20"
+  },
+  "jeremias": {
+   "texto": "Profeta llamado desde joven. Dios le dijo: «No tengas miedo, yo estoy contigo».",
+   "cita": "Jeremías 1"
+  },
+  "ezequiel": {
+   "texto": "Profeta que vio cómo Dios daba vida nueva a un valle de huesos secos.",
+   "cita": "Ezequiel 37"
+  },
+  "nabucodonosor": {
+   "texto": "Rey de Babilonia. Al ver a los tres amigos salir del horno sin quemarse, reconoció que su Dios es grande.",
+   "cita": "Daniel 3"
+  },
+  "mardoqueo": {
+   "texto": "Primo de Ester. La animó a ser valiente: «¿Quién sabe si para esto llegaste a ser reina?»",
+   "cita": "Ester 4"
+  },
+  "esdras": {
+   "texto": "Escriba que volvió a Jerusalén y le leyó al pueblo la Palabra de Dios.",
+   "cita": "Nehemías 8"
+  },
+  "job": {
+   "texto": "Hombre paciente que confió en Dios aun en los días difíciles. Dios lo bendijo mucho.",
+   "cita": "Job 1 y 42"
+  },
+  "bernabe": {
+   "texto": "Su nombre quiere decir «el que anima». Ayudaba a todos y acompañó a Pablo en sus viajes.",
+   "cita": "Hechos 4 y 13"
+  },
+  "ananias": {
+   "texto": "Seguidor de Jesús en Damasco. Oró por Saulo, que estaba ciego, y Saulo volvió a ver.",
+   "cita": "Hechos 9"
+  },
+  "silas": {
+   "texto": "Compañero de Pablo. En la cárcel, a medianoche, cantaban a Dios.",
+   "cita": "Hechos 16"
+  },
+  "lidia": {
+   "texto": "Vendedora de telas de púrpura. Escuchó a Pablo, creyó en Jesús y abrió su casa.",
+   "cita": "Hechos 16"
+  },
+  "timoteo": {
+   "texto": "Joven amigo de Pablo. Desde niño conocía las Escrituras.",
+   "cita": "2 Timoteo 3"
   }
  },
  "accesorios": {

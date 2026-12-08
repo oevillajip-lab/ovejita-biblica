@@ -369,10 +369,12 @@
     "texto": "Los dos le llevaron ofrendas a Dios."
    },
    {
-    "texto": "Abel dio lo mejor de su rebaño con un corazón sincero."
+    "quien": "abel",
+    "texto": "Yo le di a Dios lo mejor de mi rebaño, con todo mi corazón."
    },
    {
-    "texto": "Caín se enojó y, en vez de escuchar a Dios, dejó que el enojo lo dominara."
+    "quien": "cain",
+    "texto": "Me enojé mucho y no quise escuchar a Dios cuando me hablaba."
    },
    {
     "quien": "eva",
@@ -392,7 +394,8 @@
     "texto": "Después del diluvio, todas las personas hablaban un mismo idioma."
    },
    {
-    "texto": "Dijeron: «Construyamos una torre que llegue hasta el cielo y seamos famosos»."
+    "quien": "constructor_babel",
+    "texto": "¡Construyamos una torre que llegue hasta el cielo y seamos famosos!"
    },
    {
     "texto": "Apilaban ladrillo sobre ladrillo, muy orgullosos de sí mismos."
@@ -506,7 +509,8 @@
     "texto": "El siervo llegó a un pozo y oró: «Dios, muéstrame quién es»."
    },
    {
-    "texto": "Una joven llamada Rebeca le dio agua a él y también a sus camellos."
+    "quien": "rebeca",
+    "texto": "Le di agua al siervo y también a todos sus camellos."
    },
    {
     "texto": "¡Era la respuesta a su oración! Rebeca aceptó viajar para conocer a Isaac."
@@ -582,7 +586,8 @@
   "fondo": "assets/mapa/zonas/04-egipto.webp",
   "momentos": [
    {
-    "texto": "El faraón de Egipto tuvo sueños raros y nadie sabía qué significaban."
+    "quien": "faraon",
+    "texto": "Tuve sueños muy raros y nadie sabía qué significaban."
    },
    {
     "texto": "Siete vacas gordas eran comidas por siete vacas flacas."
@@ -647,7 +652,8 @@
     "texto": "¡Buaaa! La canastita flotaba entre los juncos."
    },
    {
-    "texto": "Su hermana Miriam miraba desde lejos para ver qué pasaba."
+    "quien": "miriam",
+    "texto": "Yo miraba desde lejos para ver qué pasaba con mi hermanito."
    },
    {
     "texto": "La hija del faraón lo encontró, lo cuidó y lo llamó Moisés."
@@ -777,7 +783,8 @@
     "texto": "Moisés envió doce espías a ver la tierra que Dios les prometía."
    },
    {
-    "texto": "Volvieron con un racimo de uvas tan grande que lo cargaban entre dos."
+    "quien": "caleb",
+    "texto": "¡Miren este racimo de uvas! Era tan grande que lo cargábamos entre dos."
    },
    {
     "texto": "Diez espías dijeron: «Allí hay gigantes, ¡no podremos!»."
@@ -836,7 +843,8 @@
     "texto": "Dios me dio un mensaje para Barac: «Ve a la batalla, yo te ayudaré»."
    },
    {
-    "texto": "Barac le dijo: «Solo iré si tú vienes conmigo»."
+    "quien": "barac",
+    "texto": "Le dije a Débora: «Solo iré si tú vienes conmigo»."
    },
    {
     "quien": "debora",
@@ -856,7 +864,8 @@
   "fondo": "assets/mapa/zonas/07-jerico.webp",
   "momentos": [
    {
-    "texto": "Noemí quedó viuda y decidió volver a su tierra, Belén."
+    "quien": "noemi",
+    "texto": "Me quedé viuda y decidí volver a mi tierra, Belén."
    },
    {
     "quien": "rut",
@@ -870,7 +879,8 @@
     "texto": "En Belén, Rut juntaba espigas en el campo de un hombre bueno llamado Booz."
    },
    {
-    "texto": "Booz cuidó de ellas y se casó con Rut. ¡Fueron muy felices!"
+    "quien": "booz",
+    "texto": "Cuidé de Rut y de Noemí, y me casé con Rut. ¡Fuimos muy felices!"
    },
    {
     "quien": "rut",
@@ -1542,14 +1552,16 @@
   "fondo": "assets/mapa/zonas/08-jueces.webp",
   "momentos": [
    {
-    "texto": "Noemí se quedó sola, y su nuera Rut no quiso dejarla."
+    "quien": "noemi",
+    "texto": "Me quedé sola, pero mi nuera Rut no quiso dejarme."
    },
    {
     "texto": "«A donde tú vayas, iré yo. Tu pueblo será mi pueblo y tu Dios será mi Dios».",
     "quien": "rut"
    },
    {
-    "texto": "Rut juntaba espigas en el campo de Booz, y él la cuidó con bondad."
+    "quien": "booz",
+    "texto": "Rut juntaba espigas en mi campo, y yo la cuidé con bondad."
    },
    {
     "texto": "Rut y Booz se casaron. ¡Su bisnieto fue el rey David!"
@@ -1689,7 +1701,8 @@
   "fondo": "assets/mapa/zonas/11-profetas.webp",
   "momentos": [
    {
-    "texto": "El rey Nabucodonosor hizo una estatua de oro y mandó que todos la adoraran."
+    "quien": "nabucodonosor",
+    "texto": "Hice una estatua de oro y mandé que todos la adoraran."
    },
    {
     "texto": "Sadrac, Mesac y Abed-nego dijeron: «Solo adoramos a Dios».",
@@ -1739,7 +1752,8 @@
     "texto": "Un hombre malo quería hacer daño a su pueblo."
    },
    {
-    "texto": "Mardoqueo le dijo: «¿Quién sabe si para esto llegaste a ser reina?»"
+    "quien": "mardoqueo",
+    "texto": "Le dije a Ester: «¿Quién sabe si para esto llegaste a ser reina?»"
    },
    {
     "texto": "Ester oró, habló con el rey y salvó a su pueblo. ¡Fue muy valiente!",
@@ -1863,7 +1877,8 @@
     "texto": "Camino a Damasco, una luz del cielo lo rodeó y oyó: «¿Por qué me persigues?»"
    },
    {
-    "texto": "Saulo quedó ciego tres días, hasta que Ananías oró por él."
+    "quien": "ananias",
+    "texto": "Fui a orar por Saulo, que estaba ciego, y Dios le devolvió la vista."
    },
    {
     "texto": "Volvió a ver y empezó a contarles a todos de Jesús. ¡Dios cambió su vida!",
@@ -1881,7 +1896,8 @@
     "quien": "pablo"
    },
    {
-    "texto": "A medianoche, en vez de quejarse, cantaban a Dios."
+    "quien": "silas",
+    "texto": "A medianoche, en vez de quejarnos, Pablo y yo cantábamos a Dios."
    },
    {
     "texto": "Hubo un terremoto, se abrieron las puertas y se soltaron las cadenas."
