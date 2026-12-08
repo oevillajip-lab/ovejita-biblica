@@ -3,9 +3,10 @@
 # avisar(...)). Si no hay nada pendiente, no hace nada.
 name: Notificaciones
 
+# Las notificaciones las manda la base sola cada 10 minutos (pg_cron + pg_net,
+# migración 20261204170000). Esta tarea queda solo para lanzarla a mano: con
+# horario fijo gastaba ~4.300 minutos de GitHub por mes y agotaba el plan.
 on:
-  schedule:
-    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
 
 concurrency:

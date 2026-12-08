@@ -9,7 +9,9 @@ name: Alertas de trampa
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    # Una vez por día (antes cada 15 minutos: ~2.900 minutos de GitHub por
+    # mes, más que todo el plan gratis).
+    - cron: "7 13 * * *"
   workflow_dispatch:
 
 concurrency:
