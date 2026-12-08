@@ -2326,7 +2326,7 @@
  {
   "zona": "iglesia",
   "titulo": "Bernabé, el que anima",
-  "fondo": "assets/mapa/zonas/iglesia.webp",
+  "fondo": "assets/mapa/zonas/15-iglesia.webp",
   "momentos": [
    {
     "quien": "bernabe",
@@ -2347,7 +2347,7 @@
  {
   "zona": "pablo",
   "titulo": "Lidia abre su casa",
-  "fondo": "assets/mapa/zonas/pablo.webp",
+  "fondo": "assets/mapa/zonas/16-pablo.webp",
   "momentos": [
    {
     "texto": "Pablo llegó a la ciudad de Filipos y fue a orar junto al río."
