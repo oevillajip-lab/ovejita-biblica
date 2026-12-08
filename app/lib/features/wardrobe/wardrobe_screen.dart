@@ -11,7 +11,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
-import '../../core/ui/economy_icons.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
@@ -21,6 +20,7 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/accessories/estantes.dart';
 import '../mascot/ovejita_escena.dart';
 import '../intercambios/ofrecer.dart';
+import 'carrusel_secciones.dart';
 import 'ficha_accesorio.dart';
 import 'tienda_screen.dart';
 import '../../core/interfaz/boton_servidor.dart';
@@ -158,6 +158,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           : null,
     );
     if (si && intercambiar && mounted) await ofrecerIntercambio(context, a);
+  }
+
+  void _elegirPestana(AccessoryCatalog catalog, String nombre) {
+    final p = catalog.pestanas.where((p) => p.name == nombre).firstOrNull;
+    if (p != null) setState(() => _pestana = p.id);
   }
 
   Future<void> _abrirTienda(BuildContext context) async {
@@ -303,33 +308,26 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Widget _cabecera(BuildContext context, bool playful) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  id: 'wardrobe.wardrobe_screen.tienda',
-                  label: Interfaz.t(
-                    'wardrobe.wardrobe_screen.tienda_2',
-                    'Tienda',
-                  ),
-                  color: PlayfulColors.yellow,
-                  compact: true,
-                  icon: const TalentoIcon(size: 22),
-                  onPressed: () => _abrirTienda(context),
+        // La ovejita más chica, y la Tienda al costado: deja más lugar abajo
+        // para ver lo que hay en el armario.
+        Stack(
+          children: [
+            LayoutBuilder(
+              builder: (context, box) => Center(
+                child: OvejitaEscena(
+                  characterId: _character!,
+                  mood: MascotMood.happy,
+                  accessories: _worn!,
+                  size: box.maxWidth * 0.32,
                 ),
               ),
-            ],
-          ),
-        ),
-        LayoutBuilder(
-          builder: (context, box) => OvejitaEscena(
-            characterId: _character!,
-            mood: MascotMood.happy,
-            accessories: _worn!,
-            size: box.maxWidth * 0.42,
-          ),
+            ),
+            Positioned(
+              right: 14,
+              top: 4,
+              child: _BotonTienda(onTocar: () => _abrirTienda(context)),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         // Ovejita u ovejito.
@@ -417,28 +415,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(margen, 14, margen, 4),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final p in catalog.pestanas)
-                        ChoiceChip(
-                          label: Text(p.name),
-                          selected: actual.id == p.id,
-                          labelStyle: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: actual.id == p.id
-                                ? Colors.white
-                                : AppColors.textPrimary,
-                          ),
-                          selectedColor: playful
-                              ? PlayfulColors.blue
-                              : AppColors.gold,
-                          onSelected: (_) => setState(() => _pestana = p.id),
-                        ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(0, 14, 0, 4),
+                  child: CarruselSecciones(
+                    nombres: [for (final p in catalog.pestanas) p.name],
+                    elegido: actual.name,
+                    onElegir: (n) => _elegirPestana(catalog, n),
                   ),
                 ),
                 if (actual.texto.isNotEmpty)

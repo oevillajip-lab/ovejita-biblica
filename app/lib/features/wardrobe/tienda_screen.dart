@@ -23,6 +23,7 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../desafio/insignia.dart';
 import '../intercambios/intercambios_screen.dart';
+import 'carrusel_secciones.dart';
 import '../../core/interfaz/interfaz.dart';
 
 /// Tienda: accesorios que se compran con talentos (precios en el servidor,
@@ -302,34 +303,18 @@ class _TiendaScreenState extends State<TiendaScreen> {
               grupos.where((g) => g.$1 == _grupo).firstOrNull ?? grupos.first;
           final (_, texto, suyos) = elegido;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
             children: [
               // Un botón por tipo (túnicas, gorros, gafas…): se ve uno a la
               // vez, sin mezclarse.
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final (nombre, _, _) in grupos)
-                    ChoiceChip(
-                      label: Text(nombre),
-                      selected: nombre == elegido.$1,
-                      labelStyle: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: nombre == elegido.$1
-                            ? Colors.white
-                            : AppColors.textPrimary,
-                      ),
-                      selectedColor: PlayfulColors.blue,
-                      backgroundColor: Colors.white,
-                      onSelected: (_) => setState(() => _grupo = nombre),
-                    ),
-                ],
+              CarruselSecciones(
+                nombres: [for (final (nombre, _, _) in grupos) nombre],
+                elegido: elegido.$1,
+                onElegir: (nombre) => setState(() => _grupo = nombre),
               ),
               if (texto.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Text(
                     texto,
                     textAlign: TextAlign.center,
@@ -339,6 +324,7 @@ class _TiendaScreenState extends State<TiendaScreen> {
               const SizedBox(height: 8),
               GridView.count(
                 crossAxisCount: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 8,
