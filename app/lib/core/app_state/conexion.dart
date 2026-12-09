@@ -25,10 +25,9 @@ extension AppStateConexion on AppState {
     try {
       // Con la versión instalada: el panel ve quién tiene cuál.
       final version = await UpdateService.installedVersion();
-      await _client.rpc<dynamic>(
-        'ping_presence',
-        params: {'p_version': version},
-      );
+      await _client
+          .rpc<dynamic>('ping_presence', params: {'p_version': version})
+          .timeout(const Duration(seconds: 5));
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.latir');
       await checkConnection();
@@ -51,7 +50,7 @@ extension AppStateConexion on AppState {
   Future<void> checkConnection() async {
     try {
       // Consulta mínima y pública: la versión publicada.
-      await _client.rpc('get_app_release').timeout(const Duration(seconds: 8));
+      await _client.rpc('get_app_release').timeout(const Duration(seconds: 4));
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.checkConnection');
       _goOffline();
@@ -63,25 +62,32 @@ extension AppStateConexion on AppState {
     _offline = false;
     _ajustarLatido();
     if (_mainCharacter == null) {
-      // Primera vez: recién ahora se pueden bajar los recursos.
-      _setStage(AppStage.loading);
+      if (_stage == AppStage.sinConexion) {
+        _setStage(AppStage.loading);
+      }
       await Recursos.instance.actualizar();
-      // Personajes, escenas y datos de los juegos, que antes no se pudieron
-      // leer, antes de entrar.
       await Future.wait([
-        Personajes.load(),
-        JuegosDatos.load(),
-        Reacciones.load(),
+        Personajes.load().catchError((_) {}),
+        JuegosDatos.load().catchError((_) {}),
+        Reacciones.load().catchError((_) {}),
       ]);
-      await start();
-      return;
+      try {
+        _mainCharacter = await _characters
+            .load(config.mainCharacterId)
+            .timeout(const Duration(seconds: 4));
+      } catch (_) {}
+      if (_stage == AppStage.loading || _stage == AppStage.sinConexion) {
+        await start();
+        return;
+      }
+      _avisar();
     }
     unawaited(Recursos.instance.actualizar());
-    if (wasOffline) await _refresh();
     await syncPending();
     await _enviarMarcasPendientes();
     await _enviarHistoriasPendientes();
     await EstudioBiblia.instancia.enviarPendientes();
+    if (wasOffline) await _refresh();
   }
 
   Future<void> _countPending() async {
@@ -107,13 +113,16 @@ extension AppStateConexion on AppState {
     if (list.isEmpty) return;
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc(
-          'sync_offline',
-          params: {
-            'p_events': [for (final p in list) p.toJson()],
-            'p_wallet': {'espigas': _espigas, 'talentos': _talentos},
-          },
-        ) as Map,
+        await _client
+                .rpc(
+                  'sync_offline',
+                  params: {
+                    'p_events': [for (final p in list) p.toJson()],
+                    'p_wallet': {'espigas': _espigas, 'talentos': _talentos},
+                  },
+                )
+                .timeout(const Duration(seconds: 8))
+            as Map,
       );
       final results = (data['results'] as List? ?? const [])
           .map((r) => Map<String, dynamic>.from(r as Map))
