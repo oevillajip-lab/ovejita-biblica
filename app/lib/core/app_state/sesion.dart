@@ -14,15 +14,8 @@ extension AppStateSesion on AppState {
         _ajustarLatido();
       },
     );
-    try {
-      _mainCharacter = await _characters.load(config.mainCharacterId);
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.start');
-      // Sin conexión y sin los recursos descargados (primera vez).
-      _setStage(AppStage.sinConexion);
-      _goOffline();
-      return;
-    }
+
+    await _authSubscription?.cancel();
     _authSubscription = auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.signedIn ||
           state.event == AuthChangeEvent.signedOut ||
@@ -30,6 +23,17 @@ extension AppStateSesion on AppState {
         _refresh();
       }
     });
+
+    try {
+      _mainCharacter = await _characters
+          .load(config.mainCharacterId)
+          .timeout(const Duration(seconds: 4));
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.start');
+      // Seguimos igual: si hay copia guardada en el teléfono, _refresh() /
+      // _enterOffline() dejarán entrar sin quedar bloqueado.
+    }
+
     await _refresh();
   }
 
@@ -45,8 +49,13 @@ extension AppStateSesion on AppState {
     unawaited(Errores.enviar());
 
     try {
-      _profile = await _profiles.fetch(user.id);
-      _mascot = await _mascots.fetch(user.id);
+      final res = await Future.wait<Object?>([
+        _profiles.fetch(user.id),
+        _mascots.fetch(user.id),
+      ]).timeout(const Duration(seconds: 4));
+
+      _profile = res[0] as PlayerProfile?;
+      _mascot = res[1] as Mascot?;
       _error = null;
       _offline = false;
       unawaited(
