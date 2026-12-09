@@ -5,32 +5,33 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/accessories/accessory_catalog.dart';
 import 'core/app_scope.dart';
 import 'core/app_state.dart';
 import 'core/config/env.dart';
 import 'core/config/remote_config.dart';
+import 'core/content/juegos_datos.dart';
+import 'core/content/personajes.dart';
+import 'core/errores/errores.dart';
+import 'core/interfaz/interfaz.dart';
+import 'core/mascot/reacciones.dart';
 import 'core/profile/age_group.dart';
+import 'core/resources/recursos.dart';
 import 'core/settings/app_preferences.dart';
+import 'core/sound/musica.dart';
+import 'core/sound/sonidos.dart';
+import 'core/sound/vibrar.dart';
+import 'core/sound/voz.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/temas.dart';
+import 'core/update/update_service.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/cover/cover_screen.dart';
-import 'features/home/home_screen.dart';
-import 'features/profile/completar_perfil_screen.dart';
-import 'features/onboarding/onboarding_screen.dart';
-import 'core/interfaz/interfaz.dart';
-import 'core/resources/recursos.dart';
-import 'core/accessories/accessory_catalog.dart';
-import 'core/content/personajes.dart';
-import 'core/content/juegos_datos.dart';
-import 'features/offline/sin_conexion_screen.dart';
-import 'core/mascot/reacciones.dart';
-import 'core/sound/sonidos.dart';
-import 'core/sound/musica.dart';
-import 'core/sound/vibrar.dart';
-import 'core/update/update_service.dart';
-import 'core/theme/temas.dart';
-import 'core/sound/voz.dart';
 import 'features/desafio/liga.dart';
+import 'features/home/home_screen.dart';
+import 'features/offline/sin_conexion_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/profile/completar_perfil_screen.dart';
 
 /// Raíz de la app "Ovi: aventura bíblica".
 ///
@@ -48,10 +49,14 @@ class OviApp extends StatefulWidget {
 
 class _OviAppState extends State<OviApp> {
   AppState? _state;
+  late final VoidCallback _listenerMusica;
+  bool _cargandoInterfaz = false;
 
   @override
   void initState() {
     super.initState();
+    _listenerMusica = () => unawaited(Musica.instance.ajusteCambiado());
+    widget.preferences.addListener(_listenerMusica);
     _boot();
   }
 
@@ -70,9 +75,6 @@ class _OviAppState extends State<OviApp> {
     Vibrar.encendida = () => widget.preferences.vibration;
     unawaited(Sonidos.instance.cargar());
     Musica.instance.encendida = () => widget.preferences.music;
-    widget.preferences.addListener(
-      () => unawaited(Musica.instance.ajusteCambiado()),
-    );
     // La música de fondo suena desde la portada (con la edad del último
     // uso); al entrar, el inicio la confirma con la edad del perfil.
     unawaited(Musica.instance.fondo(ninos: _rememberedAge.isKid));
@@ -85,14 +87,18 @@ class _OviAppState extends State<OviApp> {
       config: config,
       preferences: widget.preferences,
     );
-    await state.start();
-    // Personajes, escenas y dibujos de los juegos (del servidor) antes de
-    // mostrar el juego.
+    try {
+      await state.start();
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app.boot_start');
+    }
+    // Personajes, escenas y dibujos de los juegos (locales o del servidor)
+    // sin frenar si falta alguno en modo sin conexión.
     await Future.wait([
-      Personajes.load(),
-      JuegosDatos.load(),
-      Reacciones.load(),
-      Interfaz.instance.cargar(),
+      Personajes.load().catchError((_) {}),
+      JuegosDatos.load().catchError((_) {}),
+      Reacciones.load().catchError((_) {}),
+      Interfaz.instance.cargar().catchError((_) {}),
     ]);
     // Si el servidor publica otra interfaz (textos, botones), se toma sola.
     Recursos.instance.addListener(_interfazAlDia);
@@ -149,13 +155,20 @@ class _OviAppState extends State<OviApp> {
 
   @override
   void dispose() {
+    widget.preferences.removeListener(_listenerMusica);
     Recursos.instance.removeListener(_interfazAlDia);
     _state?.removeListener(_desbloqueados);
     _idle.dispose();
     super.dispose();
   }
 
-  void _interfazAlDia() => unawaited(Interfaz.instance.cargar());
+  void _interfazAlDia() {
+    if (_cargandoInterfaz) return;
+    _cargandoInterfaz = true;
+    unawaited(
+      Interfaz.instance.cargar().whenComplete(() => _cargandoInterfaz = false),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
