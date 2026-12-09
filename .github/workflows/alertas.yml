@@ -1,17 +1,12 @@
-# Avisa al administrador de posibles trampas (partidas sin conexión
-# rechazadas, saldos tocados): notificación al teléfono de su cuenta y
-# correo con el detalle. Corre cada 15 minutos; si no hay alertas no hace
-# nada.
+# Respaldo manual de alertas de trampa.
+# La ejecución automática ahora corre cada 6 horas en Supabase
+# (pg_cron: alertas-trampas-cada-6h -> Edge Function alertas, push + correo).
 #
 # Secretos: SUPABASE_DB_URL, SMTP_USER, SMTP_PASS (opcionales SMTP_HOST,
 # SMTP_PORT, SMTP_SENDER).
 name: Alertas de trampa
 
 on:
-  schedule:
-    # Una vez por día (antes cada 15 minutos: ~2.900 minutos de GitHub por
-    # mes, más que todo el plan gratis).
-    - cron: "7 13 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -34,10 +29,10 @@ jobs:
       - name: Preparar
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
-      - name: Notificación al teléfono del administrador
+      - name: Notificación al teléfono y correo del administrador
         run: |
           curl -sS --fail-with-body -X POST \
             https://vpsalqovbrxzeubajsid.supabase.co/functions/v1/alertas
 
-      - name: Correo con el detalle
+      - name: Correo con el detalle (respaldo si quedó algo pendiente)
         run: python scripts/avisar_trampas.py
