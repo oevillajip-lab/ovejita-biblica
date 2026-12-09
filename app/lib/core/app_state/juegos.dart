@@ -7,7 +7,9 @@ extension AppStateJuegos on AppState {
   Future<void> loadAlbumStops() async {
     if (offline || auth.currentUser == null) return;
     try {
-      final n = await _client.rpc<dynamic>('album_paradas');
+      final n = await _client
+          .rpc<dynamic>('album_paradas')
+          .timeout(const Duration(seconds: 4));
       if (n is num && n.toInt() != preferences.albumStops) {
         await preferences.setAlbumStops(n.toInt());
         _avisar();
@@ -39,11 +41,12 @@ extension AppStateJuegos on AppState {
   /// Empieza una partida: gasta una Lámpara. Devuelve el número de partida
   /// o un mensaje para mostrar si no se pudo.
   Future<({int? playId, String? error})> startPlay(String kind) async {
+    if (offline) return _startOffline(kind);
     try {
       final data = Map<String, dynamic>.from(
         await _client
                 .rpc('start_play', params: {'p_kind': kind})
-                .timeout(const Duration(seconds: 10))
+                .timeout(const Duration(seconds: 4))
             as Map,
       );
       _applyLamps(data);
@@ -123,16 +126,14 @@ extension AppStateJuegos on AppState {
     return (playId: id, error: null);
   }
 
-  /// Avisa al servidor que se terminó una parada. Devuelve la respuesta (con
-  /// premios y totales) o null si no se pudo.
   /// Guarda una actividad terminada de una parada, para poder salir y volver
   /// después sin perderla.
   Future<void> paradaAvance(int parada, Map<String, Object> prueba) async {
+    if (offline) return;
     try {
-      await _client.rpc(
-        'parada_avance',
-        params: {'p_parada': parada, 'p_prueba': prueba},
-      );
+      await _client
+          .rpc('parada_avance', params: {'p_parada': parada, 'p_prueba': prueba})
+          .timeout(const Duration(seconds: 4));
     } catch (fallo, pila) {
       // Sin conexión se sigue jugando: lo que se pierde es poder retomar.
       Errores.anotar(fallo, pila, 'app_state.paradaAvance');
@@ -141,11 +142,11 @@ extension AppStateJuegos on AppState {
 
   /// Lo que ya llevaba hecho en una parada que dejó por la mitad.
   Future<List<Map<String, Object>>> paradaRetomar(int parada) async {
+    if (offline) return const [];
     try {
-      final data = await _client.rpc(
-        'parada_retomar',
-        params: {'p_parada': parada},
-      );
+      final data = await _client
+          .rpc('parada_retomar', params: {'p_parada': parada})
+          .timeout(const Duration(seconds: 4));
       final hechas = (data as Map?)?['hechas'];
       if (hechas is! List) return const [];
       return [
@@ -167,20 +168,23 @@ extension AppStateJuegos on AppState {
     int stars, {
     List<Map<String, Object>> pruebas = const [],
   }) async {
-    if (playId < 0) {
+    if (playId < 0 || offline) {
       return _completeStopOffline(playId, index, stars, pruebas);
     }
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc(
-          'complete_stop',
-          params: {
-            'play_id': playId,
-            'stop_index': index,
-            'earned_stars': stars,
-            'pruebas': pruebas,
-          },
-        ) as Map,
+        await _client
+                .rpc(
+                  'complete_stop',
+                  params: {
+                    'play_id': playId,
+                    'stop_index': index,
+                    'earned_stars': stars,
+                    'pruebas': pruebas,
+                  },
+                )
+                .timeout(const Duration(seconds: 5))
+            as Map,
       );
       if (data['ok'] != true) return null;
       _applyMap(data);
@@ -220,9 +224,16 @@ extension AppStateJuegos on AppState {
   /// Abre la zona siguiente del mapa pagando Talentos. Devuelve un mensaje
   /// si no se pudo.
   Future<String?> unlockZone() async {
+    if (offline) {
+      return Interfaz.t(
+        'app_state.juegos.no_hay_conexion_intenta_de_nuevo',
+        'No hay conexión. Intenta de nuevo.',
+      );
+    }
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc('unlock_zone') as Map,
+        await _client.rpc('unlock_zone').timeout(const Duration(seconds: 5))
+            as Map,
       );
       if (data['ok'] == true) {
         _zonesUnlocked = (data['zones_unlocked'] as num).toInt();
@@ -255,7 +266,7 @@ extension AppStateJuegos on AppState {
 
   /// Termina un minijuego del inicio (memoria, rompecabezas).
   Future<Map<String, dynamic>?> finishMinigame(int playId, int stars) async {
-    if (playId < 0) {
+    if (playId < 0 || offline) {
       return _pendingResult(playId, 'minijuego', {
         'game': 'clasico',
         'level': 1,
@@ -264,10 +275,13 @@ extension AppStateJuegos on AppState {
     }
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc(
-          'finish_minigame',
-          params: {'play_id': playId, 'earned_stars': stars},
-        ) as Map,
+        await _client
+                .rpc(
+                  'finish_minigame',
+                  params: {'play_id': playId, 'earned_stars': stars},
+                )
+                .timeout(const Duration(seconds: 5))
+            as Map,
       );
       if (data['ok'] != true) return null;
       _playStarted.remove(playId);
@@ -293,10 +307,13 @@ extension AppStateJuegos on AppState {
   }
 
   Future<void> loadMinigames() async {
-    if (auth.currentUser == null) return;
+    if (offline || auth.currentUser == null) return;
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc('get_minigames') as Map,
+        await _client
+                .rpc('get_minigames')
+                .timeout(const Duration(seconds: 4))
+            as Map,
       );
       _applyMinigames(data);
       unawaited(
@@ -315,12 +332,18 @@ extension AppStateJuegos on AppState {
 
   /// Compra el siguiente escalón de una mejora. Devuelve un mensaje si no se pudo.
   Future<String?> buyUpgrade(String game, String kind) async {
+    if (offline) {
+      return Interfaz.t('app_state.juegos.no_hay_conexion', 'No hay conexión.');
+    }
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc(
-          'buy_upgrade',
-          params: {'p_game': game, 'p_kind': kind},
-        ) as Map,
+        await _client
+                .rpc(
+                  'buy_upgrade',
+                  params: {'p_game': game, 'p_kind': kind},
+                )
+                .timeout(const Duration(seconds: 5))
+            as Map,
       );
       if (data['ok'] != true) {
         return switch (data['reason']) {
@@ -355,12 +378,11 @@ extension AppStateJuegos on AppState {
   /// Si no hay conexión no pasa nada: la hazaña simplemente no se cuenta (los
   /// premios de la partida sí se mandan después, por su propia cola).
   Future<void> partidaDatos(int playId, Map<String, int> datos) async {
-    if (playId < 0 || datos.isEmpty) return;
+    if (playId < 0 || offline || datos.isEmpty) return;
     try {
-      await _client.rpc(
-        'partida_datos',
-        params: {'p_play_id': playId, 'p_datos': datos},
-      );
+      await _client
+          .rpc('partida_datos', params: {'p_play_id': playId, 'p_datos': datos})
+          .timeout(const Duration(seconds: 4));
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.partidaDatos');
     }
@@ -385,21 +407,26 @@ extension AppStateJuegos on AppState {
       'talentos': talentos,
       'lamps': lamps,
     };
-    if (playId < 0) return _minigameOffline(playId, game, level, pendiente);
+    if (playId < 0 || offline) {
+      return _minigameOffline(playId, game, level, pendiente);
+    }
     try {
       final data = Map<String, dynamic>.from(
-        await _client.rpc(
-          'finish_minigame2',
-          params: {
-            'play_id': playId,
-            'earned_stars': stars,
-            'p_game': game,
-            'p_level': level,
-            'p_espigas': espigas,
-            'p_talentos': talentos,
-            'p_lamps': lamps,
-          },
-        ) as Map,
+        await _client
+                .rpc(
+                  'finish_minigame2',
+                  params: {
+                    'play_id': playId,
+                    'earned_stars': stars,
+                    'p_game': game,
+                    'p_level': level,
+                    'p_espigas': espigas,
+                    'p_talentos': talentos,
+                    'p_lamps': lamps,
+                  },
+                )
+                .timeout(const Duration(seconds: 5))
+            as Map,
       );
       if (data['ok'] != true) return null;
       _playStarted.remove(playId);
@@ -426,6 +453,14 @@ extension AppStateJuegos on AppState {
         ..._minigames,
         game: {...?(_minigames[game] as Map?), 'level': level},
       };
+      final uid = auth.currentUser?.id;
+      if (uid != null) {
+        unawaited(
+          SesionGuardada.merge(uid, {
+            'minijuegos': {'progress': _minigames, 'shop': _shop},
+          }),
+        );
+      }
     }
     final data = await _pendingResult(playId, 'minijuego', pendiente);
     _avisar();
