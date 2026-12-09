@@ -1,10 +1,14 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../economy/economy_names.dart';
 import '../economy/reglas_economia.dart';
+import '../errores/errores.dart';
 import '../mascot/mascot.dart';
 import '../profile/age_group.dart';
-import '../errores/errores.dart';
 
 /// Estado de un minijuego según el servidor (tabla `games`).
 class RemoteGameEntry {
@@ -223,64 +227,115 @@ class RemoteConfig {
   );
 }
 
-/// Lee la configuración desde Supabase. Si algo falla, devuelve los valores
-/// por defecto para que la app siempre funcione.
+/// Lee la configuración desde Supabase. Si algo falla o hay poca señal,
+/// usa la última copia guardada o los valores por defecto.
 class RemoteConfigService {
   RemoteConfigService(this._client);
 
   final SupabaseClient? _client;
+  static const _cacheKey = 'remote_config_cache_v1';
 
   Future<RemoteConfig> load() async {
     final client = _client;
-    if (client == null) return RemoteConfig.defaults;
+    if (client == null) return await _leerCache() ?? RemoteConfig.defaults;
 
     try {
-      final configRows = await client.from('app_config').select('key, value');
-      final gameRows = await client.from('games').select();
+      final resultados = await Future.wait([
+        client.from('app_config').select('key, value'),
+        client.from('games').select(),
+      ]).timeout(const Duration(seconds: 4));
 
-      final values = {
-        for (final row in configRows) row['key'] as String: row['value'],
-      };
+      final configRows = resultados[0];
+      final gameRows = resultados[1];
 
-      final features =
-          (values['features'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v == true),
-          ) ??
-          RemoteConfig.defaults.features;
+      unawaited(_guardarCache(configRows, gameRows));
 
-      return RemoteConfig(
-        mainCharacterId:
-            values['main_character'] as String? ??
-            RemoteConfig.defaults.mainCharacterId,
-        economy: values['economy'] is Map<String, dynamic>
-            ? EconomyNames.fromJson(values['economy'] as Map<String, dynamic>)
-            : RemoteConfig.defaults.economy,
-        features: features,
-        games: {
-          for (final row in gameRows)
-            row['id'] as String: RemoteGameEntry.fromRow(row),
-        },
-        hunger: values['hambre'] is Map<String, dynamic>
-            ? HungerRules.fromJson(values['hambre'] as Map<String, dynamic>)
-            : HungerRules.defaults,
-        aventura: values['aventura'] is Map<String, dynamic>
-            ? values['aventura'] as Map<String, dynamic>
-            : const {},
-        ligas: values['ligas'] is Map<String, dynamic>
-            ? values['ligas'] as Map<String, dynamic>
-            : const {},
-        intercambios: values['intercambios'] is Map<String, dynamic>
-            ? values['intercambios'] as Map<String, dynamic>
-            : const {},
-        reglas: values['economia'] is Map<String, dynamic>
-            ? ReglasEconomia.fromJson(
-                values['economia'] as Map<String, dynamic>,
-              )
-            : ReglasEconomia.defaults,
-      );
+      return _armarConfig(configRows, gameRows);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'remote_config.load');
-      return RemoteConfig.defaults;
+      return await _leerCache() ?? RemoteConfig.defaults;
+    }
+  }
+
+  RemoteConfig _armarConfig(List<dynamic> configRows, List<dynamic> gameRows) {
+    final values = <String, dynamic>{
+      for (final row in configRows)
+        if (row is Map && row['key'] is String)
+          row['key'] as String: row['value'],
+    };
+
+    final features =
+        (values['features'] as Map?)?.map(
+          (k, v) => MapEntry(k.toString(), v == true),
+        ) ??
+        RemoteConfig.defaults.features;
+
+    final games = <String, RemoteGameEntry>{
+      for (final row in gameRows)
+        if (row is Map && row['id'] is String)
+          row['id'] as String: RemoteGameEntry.fromRow(
+            Map<String, dynamic>.from(row),
+          ),
+    };
+
+    return RemoteConfig(
+      mainCharacterId:
+          values['main_character'] as String? ??
+          RemoteConfig.defaults.mainCharacterId,
+      economy: values['economy'] is Map
+          ? EconomyNames.fromJson(
+              Map<String, dynamic>.from(values['economy'] as Map),
+            )
+          : RemoteConfig.defaults.economy,
+      features: features,
+      games: games.isEmpty ? RemoteConfig.defaults.games : games,
+      hunger: values['hambre'] is Map
+          ? HungerRules.fromJson(
+              Map<String, dynamic>.from(values['hambre'] as Map),
+            )
+          : HungerRules.defaults,
+      aventura: values['aventura'] is Map
+          ? Map<String, dynamic>.from(values['aventura'] as Map)
+          : const {},
+      ligas: values['ligas'] is Map
+          ? Map<String, dynamic>.from(values['ligas'] as Map)
+          : const {},
+      intercambios: values['intercambios'] is Map
+          ? Map<String, dynamic>.from(values['intercambios'] as Map)
+          : const {},
+      reglas: values['economia'] is Map
+          ? ReglasEconomia.fromJson(
+              Map<String, dynamic>.from(values['economia'] as Map),
+            )
+          : ReglasEconomia.defaults,
+    );
+  }
+
+  Future<void> _guardarCache(
+    List<dynamic> configRows,
+    List<dynamic> gameRows,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _cacheKey,
+        jsonEncode({'config': configRows, 'games': gameRows}),
+      );
+    } catch (_) {}
+  }
+
+  Future<RemoteConfig?> _leerCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey);
+      if (raw == null || raw.isEmpty) return null;
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return _armarConfig(
+        map['config'] as List<dynamic>? ?? const [],
+        map['games'] as List<dynamic>? ?? const [],
+      );
+    } catch (_) {
+      return null;
     }
   }
 }
