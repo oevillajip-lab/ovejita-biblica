@@ -8,6 +8,7 @@ import '../../core/content/personajes.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../features/adventure/adventure_map.dart';
@@ -184,6 +185,7 @@ class _EncuentraGameState extends State<EncuentraGame> {
     if ((rel - oviCenter).distance < _oviSize * 0.6) {
       _foundNow = true;
       _found++;
+      Marcador.instancia.sumar('encontrada');
       setState(
         () => _banner = Interfaz.t(
           'encuentra.encuentra_game.la_encontraste',

@@ -8,6 +8,7 @@ import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../../core/sound/sonidos.dart';
 import '../comun/side_sheep.dart';
 import '../../core/resources/recursos.dart';
@@ -200,9 +201,11 @@ class _SaltaGameState extends State<SaltaGame>
         it.got = true;
         if (it.kind == 'datiles') {
           _espigas++;
+          Marcador.instancia.sumar('espiga');
           unawaited(Sonidos.instance.tocar('espiga'));
         } else {
           _talentos++;
+          Marcador.instancia.sumar('talento');
           unawaited(Sonidos.instance.tocar('moneda'));
         }
       }
@@ -233,6 +236,7 @@ class _SaltaGameState extends State<SaltaGame>
   void _end(bool won) {
     if (_over) return;
     _over = true;
+    if (won) Marcador.instancia.sumar('meta');
     _ticker.stop();
     _banner = won
         ? Interfaz.t(

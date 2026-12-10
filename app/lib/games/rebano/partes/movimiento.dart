@@ -256,6 +256,7 @@ extension _RebanoMovimiento on _RebanoGameState {
         }
         o.estado = _Estado.juntada;
         _juntadas++;
+        Marcador.instancia.sumar('oveja');
         if (_desafio) {
           _ultimaMs = ((widget.segundosDesafio - _timeLeft) * 1000).round();
         }
@@ -347,6 +348,7 @@ extension _RebanoMovimiento on _RebanoGameState {
         p.edad = 99;
         if (p.tipo == 'espiga') {
           _espigas++;
+          Marcador.instancia.sumar('espiga');
           unawaited(Sonidos.instance.tocar('espiga'));
         } else {
           _lamps++;

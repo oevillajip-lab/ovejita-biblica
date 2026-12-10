@@ -1,0 +1,23 @@
+part of '../minigame_shell.dart';
+
+/// La tarjeta blanca de la entrada y del resultado.
+class _Card extends StatelessWidget {
+  const _Card({required this.child, required this.playful});
+
+  final Widget child;
+  final bool playful;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(
+        color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+        width: playful ? 3 : 1,
+      ),
+    ),
+    child: child,
+  );
+}

@@ -20,8 +20,10 @@ class _Brick {
   /// Velocidad al caer (null: sigue en la muralla).
   double? cae;
   bool get suelto => titila > 0 || cae != null;
-  final int maxHits;
-  int hits;
+
+  /// Dureza (sube con el nivel) y lo que le queda.
+  final double maxHits;
+  double hits;
 
   /// Esconde un corazón o una lamparita: se ven encima del bloque, con su
   /// forma real (sin estirarse al ancho del ladrillo).

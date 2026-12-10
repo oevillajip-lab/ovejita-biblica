@@ -10,6 +10,7 @@ import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../../core/sound/sonidos.dart';
 import '../comun/side_sheep.dart';
 import '../../core/sound/vibrar.dart';
@@ -259,6 +260,7 @@ class _LaberintoGameState extends State<LaberintoGame>
     final it = _items.remove(here);
     if (it != null) {
       _espigas += it == 'lab-jarra' ? 2 : 1;
+      Marcador.instancia.sumar('espiga', it == 'lab-jarra' ? 2 : 1);
       unawaited(Sonidos.instance.tocar('espiga'));
     }
     if (here == _exit) return _end(true);
@@ -283,6 +285,7 @@ class _LaberintoGameState extends State<LaberintoGame>
     if (_over) return;
     _over = true;
     _ticker.stop();
+    if (won) Marcador.instancia.sumar('salida');
     _banner = won
         ? Interfaz.t(
             'laberinto.laberinto_game.saliste_del_laberinto',

@@ -9,6 +9,7 @@ import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../comun/side_sheep.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
@@ -60,6 +61,12 @@ class _ViajeraGameState extends State<ViajeraGame>
   bool _intro = true, _over = false;
   double _clock = 0;
   int _hearts = 3, _espigas = 0, _talentos = 0;
+
+  /// Nivel del tramo que se está jugando: al llegar a la carpa sigue el
+  /// siguiente (más largo y más rápido) hasta completar los tramos de la
+  /// partida (juegos.json → viajera.tramos) o quedarse sin corazones.
+  late int _nivel = widget.startLevel;
+  int _ganados = 0;
   String? _banner;
   double _bannerT = 0;
 
@@ -96,8 +103,21 @@ class _ViajeraGameState extends State<ViajeraGame>
     const Color(0xFF52B2E4),
   );
 
-  double get _diff => difficulty(widget.ageLevel, widget.startLevel);
-  double get _speed => 0.62 + 0.12 * _diff;
+  double get _diff => difficulty(widget.ageLevel, _nivel);
+
+  /// Cada nivel más rápido y, dentro del camino, acelera a medida que se
+  /// avanza (juegos.json → viajera.velocidad: base, por_dificultad,
+  /// en_el_camino).
+  double get _speed {
+    final base = JuegosDatos.numero('viajera.velocidad.base', 0.62);
+    final porDif = JuegosDatos.numero('viajera.velocidad.por_dificultad', 0.12);
+    final camino = JuegosDatos.numero('viajera.velocidad.en_el_camino', 0.25);
+    final avance = (_px / _goalX).clamp(0.0, 1.0);
+    return (base + porDif * _diff) * (1 + camino * avance);
+  }
+
+  int get _tramos =>
+      JuegosDatos.numero('viajera.tramos', 3).round().clamp(1, 10);
 
   @override
   void initState() {

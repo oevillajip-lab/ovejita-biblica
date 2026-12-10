@@ -75,7 +75,23 @@ class RemoteConfig {
     this.aventura = const {},
     this.conexion = const {},
     this.offline = const {},
+    this.puntaje = const {},
   });
+
+  /// Puntaje de los minijuegos (app_config 'puntaje'): por juego, cuánto
+  /// vale cada cosa. El servidor lo vuelve a calcular con sus topes.
+  final Map<String, dynamic> puntaje;
+
+  /// Cuánto vale cada cosa en [juego] (bloque, espiga, fila...).
+  Map<String, int> pesosDe(String juego) {
+    final p = (puntaje[juego] as Map?)?['puntos'];
+    return p is Map
+        ? {
+            for (final e in p.entries)
+              if (e.value is num) '${e.key}': (e.value as num).toInt(),
+          }
+        : const {};
+  }
 
   /// Jugar sin conexión (app_config 'offline'): juegos (qué se puede jugar
   /// sin conexión) y premios (por juego; el servidor los aplica al cobrar).
@@ -324,6 +340,9 @@ class RemoteConfigService {
           : const {},
       offline: values['offline'] is Map
           ? Map<String, dynamic>.from(values['offline'] as Map)
+          : const {},
+      puntaje: values['puntaje'] is Map
+          ? Map<String, dynamic>.from(values['puntaje'] as Map)
           : const {},
       intercambios: values['intercambios'] is Map
           ? Map<String, dynamic>.from(values['intercambios'] as Map)

@@ -161,8 +161,13 @@ extension AppStateConexion on AppState {
         for (final r in results) r['id'] as String,
       });
       var partidas = 0, steps = 0, espigas = 0, talentos = 0, lamps = 0;
+      // El puntaje que no llegó a anotarse no es una partida ni trae premios.
+      final soloPuntaje = {
+        for (final p in list)
+          if (p.kind == 'puntaje') p.id,
+      };
       for (final r in results) {
-        if (r['ok'] != true) continue;
+        if (r['ok'] != true || soloPuntaje.contains(r['id'])) continue;
         partidas++;
         final res = Map<String, dynamic>.from(r['result'] as Map? ?? {});
         int n(String k) => (res[k] as num?)?.toInt() ?? 0;

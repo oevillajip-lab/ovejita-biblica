@@ -10,6 +10,7 @@ import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_common.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../comun/rig_puppet.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
@@ -119,8 +120,19 @@ class _HondaGameState extends State<HondaGame>
   late int _stage = widget.startLevel;
   int get _lastStage => widget.startLevel + 2;
   bool get _boss => _stage % 5 == 0;
-  int get _damage => 1 + widget.stoneTier ~/ 2;
-  double get _stoneK => 1 + 0.22 * widget.stoneTier;
+
+  /// La piedra nivel N es la pensada para el nivel N del juego: los
+  /// bloques y Goliat se ponen más duros con el nivel y la piedra más
+  /// fuerte con el suyo (juegos.json → honda: dureza_por_nivel,
+  /// fuerza_por_piedra).
+  int get _piedraNivel => widget.stoneTier + 1;
+  double get _damage =>
+      1 +
+      JuegosDatos.numero('honda.fuerza_por_piedra', 0.15) * (_piedraNivel - 1);
+  double get _dureza =>
+      1 + JuegosDatos.numero('honda.dureza_por_nivel', 0.15) * (_stage - 1);
+  // Más grande hasta cierto punto (después solo más fuerte).
+  double get _stoneK => 1 + 0.22 * math.min(widget.stoneTier, 4);
   int _hearts = 3;
   int _wins = 0;
   bool _lamparaPuesta = false;
@@ -158,7 +170,7 @@ class _HondaGameState extends State<HondaGame>
 
   // Goliat.
   double _gx = 0.5, _gDir = 1, _gy = 0, _gVy = 0, _gStep = 0, _gRot = 0;
-  int _gHp = 3;
+  double _gHp = 3;
   _GAction _g = _GAction.walk;
   double _gT = 0, _gNext = 3;
   String _gFace = 'goliat-cara-enojado';

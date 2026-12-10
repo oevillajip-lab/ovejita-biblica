@@ -399,6 +399,11 @@ extension AppStateJuegos on AppState {
             'app_state.juegos.ya_esta_al_maximo',
             'Ya está al máximo.',
           ),
+          'nivel' => Interfaz.f(
+            'app_state.juegos.llega_al_nivel_para_mejorar',
+            'Llega al nivel {1} del juego para mejorarla.',
+            [data['nivel_necesario']],
+          ),
           _ => Interfaz.t(
             'app_state.juegos.no_se_pudo_comprar',
             'No se pudo comprar.',
@@ -440,6 +445,7 @@ extension AppStateJuegos on AppState {
     int espigas = 0,
     int talentos = 0,
     int lamps = 0,
+    Map<String, int> conteo = const {},
   }) async {
     final pendiente = {
       'game': game,
@@ -448,6 +454,8 @@ extension AppStateJuegos on AppState {
       'espigas': espigas,
       'talentos': talentos,
       'lamps': lamps,
+      // La cuenta del puntaje: el servidor la vuelve puntos al recibirla.
+      if (conteo.isNotEmpty) 'conteo': conteo,
     };
     if (playId < 0 || offline) {
       return _minigameOffline(playId, game, level, pendiente);
@@ -467,10 +475,41 @@ extension AppStateJuegos on AppState {
       _playStarted.remove(playId);
       applyTotals(data);
       await loadMinigames();
+      if (conteo.isNotEmpty) {
+        data['puntaje'] = await _anotarPuntaje(playId, conteo);
+      }
       return data;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.finishMinigame2');
       return _minigameOffline(playId, game, level, pendiente);
+    }
+  }
+
+  /// Anota el puntaje de una partida ya cerrada en el servidor. Si se corta
+  /// la señal justo, queda pendiente y se manda al volver (no se pierde).
+  Future<Map<String, dynamic>?> _anotarPuntaje(
+    int playId,
+    Map<String, int> conteo,
+  ) async {
+    try {
+      final r = await _rpc('puntaje_anotar', {
+        'p_play_id': playId,
+        'p_conteo': conteo,
+      });
+      return r is Map ? Map<String, dynamic>.from(r) : null;
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.anotarPuntaje');
+      await _addPending(
+        PartidaPendiente(
+          id: PartidaPendiente.newId(),
+          kind: 'puntaje',
+          startedAt: DateTime.now(),
+          finishedAt: DateTime.now(),
+          data: {'play_id': playId, 'conteo': conteo},
+        ),
+      );
+      _goOffline();
+      return null;
     }
   }
 

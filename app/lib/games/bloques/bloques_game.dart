@@ -5,16 +5,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../comun/game_common.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
+import '../../core/content/juegos_datos.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 
-/// Bloques del templo (tipo Tetris): Nehemías reconstruye el muro de
+part 'widgets/piezas.dart';
+
+/// Bloques del templo (Tetris de verdad): Nehemías reconstruye el muro de
 /// Jerusalén (Nehemías 2–6). Todo táctil: arrastra para mover, desliza hacia
-/// abajo para soltar y toca (o el botón) para girar. Cada fila completa sube
-/// el muro. Niveles sin fin: más rápido y con más filas por completar.
+/// abajo para soltar y toca (o el botón) para girar. Cada fila completa se
+/// borra (como en el Tetris) y suma puntos; se ve la pieza que viene. Empieza
+/// lento y cada tantas filas va más rápido. La partida sigue hasta que las
+/// piedras llegan arriba: cuanto más aguantas, más puntos. La meta de filas
+/// del nivel da las estrellas y sube el nivel. Tamaño del tablero, velocidad
+/// y aceleración salen de juegos.json → bloques (sin compilar).
 class BloquesGame extends StatefulWidget {
   const BloquesGame({
     super.key,
@@ -49,45 +57,40 @@ class BloquesGame extends StatefulWidget {
   State<BloquesGame> createState() => _BloquesGameState();
 }
 
-/// Piedra de cada forma: imagen y tinte.
-const _looks = <(String, Color?)>[
-  ('lab-pared', null),
-  ('plat-piedra', null),
-  ('lab-jeroglifico', null),
-  ('lab-pared', Color(0xFFB0BEC5)),
-  ('lab-piso2', null),
-  ('lab-pared', Color(0xFFFFCC80)),
-  ('plat-piedra', Color(0xFFD7CCC8)),
-];
-
-const _shapes = <List<(int, int)>>[
-  [(0, 0), (1, 0), (2, 0), (3, 0)],
-  [(0, 0), (1, 0), (0, 1), (1, 1)],
-  [(0, 0), (1, 0), (2, 0), (1, 1)],
-  [(0, 0), (0, 1), (1, 1), (2, 1)],
-  [(2, 0), (0, 1), (1, 1), (2, 1)],
-  [(1, 0), (2, 0), (0, 1), (1, 1)],
-  [(0, 0), (1, 0), (1, 1), (2, 1)],
-];
-
 class _BloquesGameState extends State<BloquesGame> {
-  // Más chicas para los mayores (de 12 años en adelante): más lugar y la
-  // partida dura más.
-  late final int cols = const [8, 10, 12, 12][widget.level.clamp(0, 3)];
-  late final int rows = const [13, 16, 22, 22][widget.level.clamp(0, 3)];
+  late final int _edad = widget.level.clamp(0, 3);
+  // Como el Tetris: 10 de ancho (más angosto para los chicos, así las filas
+  // se completan seguido).
+  late final int cols = _ajuste(
+    'columnas',
+    _edad,
+    const [7, 8, 10, 10][_edad].toDouble(),
+  ).round().clamp(5, 14);
+  late final int rows = _ajuste(
+    'filas',
+    _edad,
+    const [13, 16, 20, 20][_edad].toDouble(),
+  ).round().clamp(10, 26);
   late final List<List<int>> _grid = List.generate(
     rows,
     (_) => List.filled(cols, -1),
   );
   late final int _lvl = widget.startLevel;
-  // Partida de 1 minuto: desde el segundo 20 las piezas caen cada vez más
-  // rápido.
-  late final int _goal = math.min(10, 2 + _lvl ~/ 2 + widget.level);
+  // Meta de filas del nivel (estrellas y subir de nivel); la partida sigue
+  // después de cumplirla.
+  late final int _goal = math.min(30, 4 + _lvl + widget.level * 2);
   bool get _desafio => widget.onDesafio != null;
-  int get _seconds => _desafio ? widget.maxSegundos : 60;
+  late final double _seconds = _desafio
+      ? widget.maxSegundos.toDouble()
+      : _ajuste('minutos_max', _edad, 20) * 60;
   late final _rnd = math.Random(widget.semilla);
   List<(int, int)> _piece = const [];
   int _color = 0, _px = 0, _py = 0, _lines = 0;
+
+  /// La que viene (se ve arriba) y la bolsa de piezas: como en el Tetris,
+  /// salen todas las formas antes de repetir (nada de rachas sin palito).
+  int _siguiente = 0;
+  final List<int> _bolsa = [];
 
   /// Piezas que se apoyaron (dato del desafío).
   int _piezas = 0;
@@ -99,10 +102,31 @@ class _BloquesGameState extends State<BloquesGame> {
   double _cell = 20;
   int _flashRows = 0;
 
+  /// Cartel de «¡Meta cumplida!» (segundos que le quedan).
+  double _metaT = 0;
+
+  /// Velocidad: empieza lenta y cada tantas filas borradas va más rápido.
+  int get _velocidad =>
+      1 +
+      _lines ~/ _ajuste('filas_por_velocidad', _edad, 8).round().clamp(1, 50);
+
   double get _step {
-    final base = 0.75 / difficulty(widget.level, _lvl);
-    final rush = math.max(0.0, _elapsed - 20) * 0.014;
-    return math.max(0.08, base - _lines * 0.012 - rush);
+    final inicial =
+        _ajuste('caida_inicial', _edad, const [1.0, 0.9, 0.8, 0.75][_edad]) /
+        math.sqrt(difficulty(widget.level, _lvl));
+    final acelera = _ajuste('aceleracion', _edad, 0.86).clamp(0.5, 1.0);
+    return math.max(
+      _ajuste('caida_minima', _edad, 0.08),
+      inicial * math.pow(acelera, _velocidad - 1),
+    );
+  }
+
+  int _sacarDeLaBolsa() {
+    if (_bolsa.isEmpty) {
+      final n = widget.level == 0 ? 5 : _shapes.length;
+      _bolsa.addAll(List.generate(n, (i) => i)..shuffle(_rnd));
+    }
+    return _bolsa.removeLast();
   }
 
   @override
@@ -113,6 +137,7 @@ class _BloquesGameState extends State<BloquesGame> {
 
   void _begin() {
     _intro = false;
+    _siguiente = _sacarDeLaBolsa();
     _spawn();
     _timer = Timer.periodic(
       const Duration(milliseconds: 40),
@@ -127,10 +152,10 @@ class _BloquesGameState extends State<BloquesGame> {
   }
 
   void _spawn() {
-    final n = widget.level == 0 ? 5 : 7;
-    _color = _rnd.nextInt(n);
+    _color = _siguiente;
+    _siguiente = _sacarDeLaBolsa();
     _piece = _shapes[_color];
-    _px = cols ~/ 2 - 1;
+    _px = (cols - 2) ~/ 2;
     _py = 0;
     if (!_fits(_piece, _px, _py)) _end();
   }
@@ -149,6 +174,7 @@ class _BloquesGameState extends State<BloquesGame> {
     _elapsed += dt;
     _acc += dt;
     if (_flashRows > 0) _flashRows--;
+    if (_metaT > 0) _metaT -= dt;
     if (_elapsed >= _seconds) return _end();
     if (_acc >= _step) {
       _acc = 0;
@@ -166,6 +192,7 @@ class _BloquesGameState extends State<BloquesGame> {
       if (_py + cy >= 0) _grid[_py + cy][_px + cx] = _color;
     }
     _piezas++;
+    Marcador.instancia.sumar('pieza');
     // La pieza se apoya: «tuf» y un toque suave.
     unawaited(Sonidos.instance.tocar('tuf'));
     Vibrar.suave();
@@ -178,9 +205,26 @@ class _BloquesGameState extends State<BloquesGame> {
         r++;
       }
     }
-    if (cleared > 0) _flashRows = 8;
+    if (cleared > 0) {
+      _flashRows = 8;
+      unawaited(Sonidos.instance.tocar('romper'));
+      Marcador.instancia.sumar('fila', cleared);
+      // Varias de una vez valen más (como en el Tetris).
+      if (cleared >= 2) {
+        Marcador.instancia.sumar(switch (cleared) {
+          2 => 'doble',
+          3 => 'triple',
+          _ => 'tetris',
+        });
+      }
+    }
+    final antes = _lines;
     _lines += cleared;
-    if (!_desafio && _lines >= _goal) return _end();
+    if (!_desafio && antes < _goal && _lines >= _goal) {
+      // Meta cumplida: se festeja y se sigue jugando por puntos.
+      _metaT = 1.6;
+      unawaited(Sonidos.instance.tocar('nivel'));
+    }
     _spawn();
   }
 
@@ -259,61 +303,12 @@ class _BloquesGameState extends State<BloquesGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (_intro) {
-      return GameIntro(
-        title: Interfaz.t(
-          'bloques.bloques_game.el_muro_de_nehemias',
-          'El muro de Nehemías',
-        ),
-        reference: Interfaz.t(
-          'bloques.bloques_game.nehemias_2_17_18_6_15',
-          'Nehemías 2:17-18; 6:15',
-        ),
-        story: Interfaz.t(
-          'bloques.bloques_game.los_muros_de_jerusalen_estaban_caidos',
-          'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, terminaron el muro en 52 días. ¡Acomoda las piedras!',
-        ),
-        background: '$mundo/fondo-muro.jpg',
-        level: _lvl,
-        tips: [
-          (
-            Icons.swipe_rounded,
-            Interfaz.t(
-              'bloques.bloques_game.arrastra_el_dedo_a_los_costados',
-              'Arrastra el dedo a los costados para mover la piedra.',
-            ),
-          ),
-          (
-            Icons.touch_app_rounded,
-            Interfaz.t(
-              'bloques.bloques_game.toca_la_pantalla_o_el_boton',
-              'Toca la pantalla o el botón para girarla.',
-            ),
-          ),
-          (
-            Icons.south_rounded,
-            Interfaz.t(
-              'bloques.bloques_game.desliza_rapido_hacia_abajo_para_soltarla',
-              'Desliza rápido hacia abajo para soltarla.',
-            ),
-          ),
-          (
-            Icons.view_week_rounded,
-            Interfaz.t(
-              'bloques.bloques_game.completa_filas_para_levantar_el_muro',
-              'Completa filas para levantar el muro.',
-            ),
-          ),
-        ],
-        onStart: () => setState(_begin),
-      );
-    }
+    if (_intro) return _introduccion(_lvl, () => setState(_begin));
     // Sombra de dónde cae la pieza.
     var ghost = _py;
     while (_fits(_piece, _px, ghost + 1)) {
       ghost++;
     }
-    final left = math.max(0, _seconds - _elapsed.ceil());
     return Stack(
       children: [
         Positioned.fill(
@@ -341,12 +336,19 @@ class _BloquesGameState extends State<BloquesGame> {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  // En un desafío se ve cuánto lleva aguantando.
-                  HudChip(
-                    icon: const Icon(Icons.timer_rounded, size: 20),
-                    text: relojTexto(_desafio ? _elapsed : left.toDouble()),
-                    width: 84,
-                  ),
+                  // En un desafío se ve cuánto lleva aguantando; si no, la
+                  // pieza que viene (el tiempo va en la barra de arriba).
+                  if (_desafio)
+                    HudChip(
+                      icon: const Icon(Icons.timer_rounded, size: 20),
+                      text: relojTexto(_elapsed),
+                      width: 84,
+                    )
+                  else
+                    _Siguiente(
+                      forma: _shapes[_siguiente],
+                      pieza: _block(_siguiente),
+                    ),
                 ],
               ),
             ),
@@ -460,6 +462,13 @@ class _BloquesGameState extends State<BloquesGame> {
             ),
           ],
         ),
+        if (_metaT > 0 && !_over)
+          GameBanner(
+            Interfaz.t(
+              'bloques.bloques_game.meta_cumplida_sigue',
+              '¡Meta cumplida! Sigue sumando puntos',
+            ),
+          ),
         if (_over)
           GameBanner(
             _desafio
@@ -481,55 +490,4 @@ class _BloquesGameState extends State<BloquesGame> {
       ],
     );
   }
-}
-
-/// «Meta: 3/5 filas» con una barrita que se llena.
-class _Meta extends StatelessWidget {
-  const _Meta({required this.hechas, required this.meta});
-
-  final int hechas;
-  final int meta;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 132,
-    padding: const EdgeInsets.fromLTRB(10, 5, 10, 7),
-    decoration: BoxDecoration(
-      color: const Color(0xEEFFFBF0),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF5D4037), width: 2),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            Interfaz.f(
-              'bloques.bloques_game.meta_filas',
-              'Meta: {1}/{2} filas',
-              [math.min(hechas, meta), meta],
-            ),
-            maxLines: 1,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF3E2723),
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: meta == 0 ? 0 : (hechas / meta).clamp(0.0, 1.0),
-            minHeight: 7,
-            backgroundColor: const Color(0xFFE6DCCB),
-            color: const Color(0xFF43A047),
-          ),
-        ),
-      ],
-    ),
-  );
 }

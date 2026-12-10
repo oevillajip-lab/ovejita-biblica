@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_scope.dart';
@@ -66,6 +68,7 @@ class LevelGameModule extends GameModule {
       description: description,
       gameId: id,
       shop: shop ? _StoneShop(game: id) : null,
+      portada: cover,
       runBuilder: (context, run) => build(age, run),
     );
   }
@@ -83,21 +86,61 @@ class _StoneShop extends StatefulWidget {
 class _StoneShopState extends State<_StoneShop> {
   bool _busy = false;
 
+  Future<void> _mejorar() async {
+    final app = AppScope.of(context);
+    setState(() => _busy = true);
+    final err = await app.buyUpgrade(widget.game, 'piedra');
+    if (!mounted) return;
+    setState(() => _busy = false);
+    showGameToast(
+      context,
+      err ??
+          Interfaz.t(
+            'mas_juegos.tu_piedra_es_mas_fuerte',
+            '¡Tu piedra es más fuerte!',
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final tier = app.minigameUpgrades(widget.game)['piedra'] ?? 0;
-    final prices =
-        ((app.minigameShop[widget.game] as Map?)?['piedra'] as List?) ??
-        const [];
-    final maxed = tier >= prices.length;
+    final tienda = (app.minigameShop[widget.game] as Map?) ?? const {};
+    // Por niveles (minigames.shop.honda.piedra_niveles): sin techo fijo,
+    // hasta el nivel al que llegó en el juego. La piedra nivel N es la
+    // pensada para el nivel N.
+    final niveles = tienda['piedra_niveles'];
+    final piedra = tier + 1;
+    final nivelJuego = app.minigameLevel(widget.game);
+    final int? precio;
+    final int? falta;
+    if (niveles is Map) {
+      final sobre = (niveles['sobre_nivel'] as num?)?.toInt() ?? 0;
+      final puede = tier + 2 <= nivelJuego + sobre;
+      precio = puede
+          ? ((niveles['base'] as num?)?.toInt() ?? 15) +
+                ((niveles['suba'] as num?)?.toInt() ?? 10) * tier
+          : null;
+      falta = puede ? null : tier + 2 - sobre;
+    } else {
+      final lista = tienda['piedra'] is List
+          ? tienda['piedra'] as List
+          : const [];
+      precio = tier < lista.length ? (lista[tier] as num).toInt() : null;
+      falta = null;
+    }
+    final floja = piedra < nivelJuego;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xF2FFFBF0),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF5D4037), width: 2),
+        border: Border.all(
+          color: floja ? const Color(0xFFE65100) : const Color(0xFF5D4037),
+          width: floja ? 3 : 2,
+        ),
       ),
       child: Row(
         children: [
@@ -106,60 +149,73 @@ class _StoneShopState extends State<_StoneShop> {
             height: 48,
             child: Center(
               child: SizedBox(
-                width: 22.0 + tier * 6,
-                height: 22.0 + tier * 6,
+                width: 22.0 + math.min(tier, 4) * 6,
+                height: 22.0 + math.min(tier, 4) * 6,
                 child: spr('ovi-piedra', dir: 'assets/juegos/honda'),
               ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              maxed
-                  ? Interfaz.f(
-                      'mas_juegos.piedra_al_maximo_nivel',
-                      'Piedra al máximo (nivel {1})',
-                      [tier],
-                    )
-                  : Interfaz.f(
-                      'mas_juegos.piedra_nivel_nmas_grande_y_rompe',
-                      'Piedra nivel {1} → {2}\nMás grande y rompe más.',
-                      [tier, tier + 1],
-                    ),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF3E2723),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  Interfaz.f('mas_juegos.piedra_nivel', 'Piedra nivel {1}', [
+                    piedra,
+                  ]),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF3E2723),
+                  ),
+                ),
+                Text(
+                  floja
+                      ? Interfaz.f(
+                          'mas_juegos.piedra_floja',
+                          'Floja para el nivel {1}: conviene nivel {1}.',
+                          [nivelJuego],
+                        )
+                      : (falta != null
+                            ? Interfaz.f(
+                                'mas_juegos.piedra_llega_al_nivel',
+                                'Llega al nivel {1} para mejorarla.',
+                                [falta],
+                              )
+                            : Interfaz.t(
+                                'mas_juegos.piedra_lista',
+                                'Lista para tu nivel.',
+                              )),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: floja
+                        ? const Color(0xFFE65100)
+                        : const Color(0xFF6D4C41),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (!maxed)
+          if (precio != null)
             BotonServidor(
               id: 'games.mas_juegos.boton',
               child: FilledButton(
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        setState(() => _busy = true);
-                        final err = await app.buyUpgrade(widget.game, 'piedra');
-                        if (!mounted) return;
-                        setState(() => _busy = false);
-                        showGameToast(
-                          this.context,
-                          err ??
-                              Interfaz.t(
-                                'mas_juegos.tu_piedra_es_mas_fuerte',
-                                '¡Tu piedra es más fuerte!',
-                              ),
-                        );
-                      },
+                onPressed: _busy ? null : _mejorar,
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFF9A825),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const Icon(
+                      Icons.arrow_upward_rounded,
+                      size: 18,
+                      color: Color(0xFF3E2723),
+                    ),
                     Text(
-                      '${prices[tier]}',
+                      '$precio',
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF3E2723),

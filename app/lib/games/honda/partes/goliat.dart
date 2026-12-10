@@ -33,7 +33,11 @@ extension _HondaGoliat on _HondaGameState {
             unawaited(Sonidos.instance.tocar('grrwaah'));
           }
           _gNext =
-              (3.2 - 0.4 * _stage - 0.3 * widget.level).clamp(1.2, 4.0) +
+              // Cada nivel tira más seguido (hasta la pausa mínima).
+              (3.2 - 0.4 * _stage - 0.3 * widget.level).clamp(
+                JuegosDatos.numero('honda.goliat.pausa_minima', 0.8),
+                4.0,
+              ) +
               _rndGoliat.nextDouble() * 1.5;
         }
       case _GAction.throwRock:

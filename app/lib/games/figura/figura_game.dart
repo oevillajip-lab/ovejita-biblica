@@ -7,6 +7,7 @@ import '../../core/app_scope.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/content/personajes.dart';
@@ -178,10 +179,12 @@ class _FiguraGameState extends State<FiguraGame>
     _placed[_part] = f;
     _part++;
     _espigas++;
+    Marcador.instancia.sumar('pieza');
     _flashGood = 0.5;
     if (_part >= _parts) {
       _done++;
       _talentos++;
+      Marcador.instancia.sumar('figura');
       _banner = Interfaz.t(
         'figura.figura_game.figura_completa',
         '¡Figura completa!',

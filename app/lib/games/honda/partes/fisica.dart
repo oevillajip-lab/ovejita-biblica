@@ -104,6 +104,7 @@ extension _HondaFisica on _HondaGameState {
   /// Se rompe el bloque (con un disparo o al caer al piso: ahí suena «tuf»).
   void _breakBrick(_Brick b, {bool alPiso = false}) {
     unawaited(Sonidos.instance.tocar(alPiso ? 'tuf' : 'romper'));
+    Marcador.instancia.sumar('bloque');
     final c = b.rect.center;
     final roto = b.mat == 'bronce'
         ? 'bloque-bronce-agrietado'
@@ -190,6 +191,7 @@ extension _HondaFisica on _HondaGameState {
 
   void _hitGoliat(Offset p) {
     unawaited(Sonidos.instance.tocar('golpe'));
+    Marcador.instancia.sumar('golpe');
     if (_desafio) {
       _puntos += _dato('golpe', 10);
       _pedradas++;
@@ -283,6 +285,7 @@ extension _HondaFisica on _HondaGameState {
           _bannerT = 1.5;
         } else {
           _espigas++;
+          Marcador.instancia.sumar('espiga');
         }
         b.life = 0;
       }

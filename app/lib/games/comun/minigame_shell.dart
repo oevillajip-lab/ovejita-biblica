@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +27,13 @@ import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/premios/premio.dart';
+import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/ui/numeros.dart';
+import '../../features/ranking_juego/ranking_juego_screen.dart';
+import 'marcador.dart';
+
+part 'partes/puntaje.dart';
+part 'partes/tarjeta.dart';
 
 enum _Stage { ready, starting, playing, result }
 
@@ -66,7 +74,11 @@ class MinigameShell extends StatefulWidget {
     this.claveAyuda,
     this.runBuilder,
     this.shop,
+    this.portada,
   });
+
+  /// Dibujo de la tarjeta del juego (en assets/juegos): va en el ranking.
+  final String? portada;
 
   /// Juego con niveles: id en el servidor y su constructor.
   final String? gameId;
@@ -102,6 +114,32 @@ class _MinigameShellState extends State<MinigameShell> {
   Map<String, dynamic>? _reward;
   bool _saving = false;
 
+  /// Puntaje de la última partida y mi récord en este juego.
+  int _puntos = 0;
+  int _record = 0;
+  bool _nuevoRecord = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_leerRecord());
+  }
+
+  @override
+  void dispose() {
+    // Si se sale en medio de la partida, el marcador queda libre.
+    Marcador.instancia.soltar();
+    super.dispose();
+  }
+
+  Future<void> _leerRecord() async {
+    final uid = AppScope.of(context).auth.currentUser?.id;
+    final juego = widget.gameId;
+    if (uid == null || juego == null) return;
+    final r = await RecordLocal.de(uid, juego);
+    if (mounted) setState(() => _record = r);
+  }
+
   Future<void> _start() async {
     setState(() => _stage = _Stage.starting);
     final play = await AppScope.of(context).startPlay('minijuego');
@@ -114,6 +152,15 @@ class _MinigameShellState extends State<MinigameShell> {
     // ¿Aparece una lamparita en esta partida? Lo decide el servidor.
     final lampara = await AppScope.of(context).sortearLampara(play.playId!);
     if (!mounted) return;
+    // Cuenta puntos desde ya (solo los juegos con niveles; lo que vale cada
+    // cosa sale del servidor).
+    final juego = widget.gameId;
+    if (juego != null && widget.runBuilder != null) {
+      Marcador.instancia.empezar(
+        juego,
+        AppScope.of(context).config.pesosDe(juego),
+      );
+    }
     setState(() {
       _playId = play.playId;
       _lampara = lampara;
@@ -131,11 +178,14 @@ class _MinigameShellState extends State<MinigameShell> {
     int lamps = 0,
     Map<String, int> datos = const {},
   }) async {
+    final marca = Marcador.instancia.cerrar();
     setState(() {
       _stars = stars;
       _stage = _Stage.result;
       _saving = true;
       _reward = null;
+      _puntos = marca.puntos;
+      _nuevoRecord = false;
     });
     unawaited(Musica.instance.volverAlFondo());
     unawaited(Sonidos.instance.resultado(stars));
@@ -156,7 +206,10 @@ class _MinigameShellState extends State<MinigameShell> {
       lamps: _juegosConLampara.contains(widget.gameId)
           ? lamps
           : (_lampara ? 1 : 0),
+      conteo: marca.conteo,
     );
+    if (!mounted) return;
+    await _anotarRecord(data?['puntaje'], marca.puntos);
     if (!mounted) return;
     setState(() {
       _reward = data;
@@ -221,14 +274,24 @@ class _MinigameShellState extends State<MinigameShell> {
                     _Stage.playing => KeyedSubtree(
                       key: ValueKey(_round),
                       child: widget.runBuilder != null
-                          ? widget.runBuilder!(
-                              context,
-                              GameRun(
-                                level: app.minigameLevel(widget.gameId!),
-                                upgrades: app.minigameUpgrades(widget.gameId!),
-                                finish: _finishedRun,
-                                lampara: _lampara,
-                              ),
+                          ? Column(
+                              children: [
+                                // Puntos y tiempo de la partida.
+                                const BarraMarcador(),
+                                Expanded(
+                                  child: widget.runBuilder!(
+                                    context,
+                                    GameRun(
+                                      level: app.minigameLevel(widget.gameId!),
+                                      upgrades: app.minigameUpgrades(
+                                        widget.gameId!,
+                                      ),
+                                      finish: _finishedRun,
+                                      lampara: _lampara,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             )
                           : widget.builder!(context, _finished),
                     ),
@@ -294,6 +357,16 @@ class _MinigameShellState extends State<MinigameShell> {
                                 ? null
                                 : _start,
                           ),
+                          if (widget.gameId != null &&
+                              widget.runBuilder != null) ...[
+                            const SizedBox(height: 10),
+                            _BotonRanking(
+                              juego: widget.gameId!,
+                              nombre: widget.title,
+                              portada: widget.portada,
+                              record: _record,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -321,6 +394,12 @@ class _MinigameShellState extends State<MinigameShell> {
                                 ),
                             ],
                           ),
+                          if (widget.runBuilder != null)
+                            _PuntajeResultado(
+                              puntos: _puntos,
+                              record: _record,
+                              nuevo: _nuevoRecord,
+                            ),
                           const SizedBox(height: 8),
                           _Card(
                             playful: playful,
@@ -423,25 +502,4 @@ class _MinigameShellState extends State<MinigameShell> {
       ),
     );
   }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({required this.child, required this.playful});
-
-  final Widget child;
-  final bool playful;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(
-        color: playful ? PlayfulColors.outline : AppColors.goldSoft,
-        width: playful ? 3 : 1,
-      ),
-    ),
-    child: child,
-  );
 }

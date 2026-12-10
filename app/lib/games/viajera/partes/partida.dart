@@ -15,11 +15,11 @@ extension _ViajeraPartida on _ViajeraGameState {
   }
 
   void _build() {
-    final len = 14.0 + widget.startLevel * 2.5;
+    final len = 14.0 + _nivel * 2.5;
     _plats.add(_Plat(-3, _ground, 5, ''));
     var x = 2.0;
     final maxGap =
-        (0.28 + widget.startLevel * 0.02).clamp(0.28, 0.5) *
+        (0.28 + _nivel * 0.02).clamp(0.28, 0.5) *
         (widget.ageLevel == 0 ? 0.8 : 1);
     final breakables = JuegosDatos.lista('viajera.rompibles');
     while (x < len) {
@@ -44,7 +44,7 @@ extension _ViajeraPartida on _ViajeraGameState {
         _things.add(
           _Thing(breakables[_rnd.nextInt(breakables.length)], hx, _ground),
         );
-      } else if (k < 0.75 && widget.startLevel >= 2) {
+      } else if (k < 0.75 && _nivel >= 2) {
         _things.add(_Thing('zorro', hx, _ground));
       } else {
         _plats.add(_Plat(hx - 0.3, _ground - 0.3, 0.6, 'plat-pasto'));
@@ -68,9 +68,7 @@ extension _ViajeraPartida on _ViajeraGameState {
   void _start() {
     _redibujar(() {
       _intro = false;
-      _banner = Interfaz.f('viajera.partida.nivel', 'Nivel {1}', [
-        widget.startLevel,
-      ]);
+      _banner = Interfaz.f('viajera.partida.nivel', 'Nivel {1}', [_nivel]);
       _bannerT = 1.3;
     });
     _ticker.start();
@@ -140,6 +138,7 @@ extension _ViajeraPartida on _ViajeraGameState {
         t.dead = 0;
         if (t == _primeraCaja) _pistaLista = true;
         unawaited(Sonidos.instance.tocar('romper'));
+        Marcador.instancia.sumar('caja');
         if (_rnd.nextDouble() < 0.5) {
           _things.add(
             _Thing(
@@ -174,9 +173,11 @@ extension _ViajeraPartida on _ViajeraGameState {
           t.gone = true;
           if (t.kind == 'datiles') {
             _espigas++;
+            Marcador.instancia.sumar('espiga');
             unawaited(Sonidos.instance.tocar('espiga'));
           } else {
             _talentos++;
+            Marcador.instancia.sumar('talento');
             unawaited(Sonidos.instance.tocar('moneda'));
           }
         }
@@ -195,7 +196,33 @@ extension _ViajeraPartida on _ViajeraGameState {
     }
     _things.removeWhere((t) => t.gone);
 
-    if (_px >= _goalX) return _end(true);
+    if (_px >= _goalX) return _llegar();
+    _redibujar(() {});
+  }
+
+  /// Llegó a la carpa: suma y, si quedan tramos, sigue el próximo nivel
+  /// (mismo paisaje, camino nuevo, más largo y más rápido).
+  void _llegar() {
+    _ganados++;
+    Marcador.instancia.sumar('meta');
+    if (_ganados >= _tramos) return _end(true);
+    unawaited(Sonidos.instance.tocar('nivel'));
+    _nivel++;
+    _plats.clear();
+    _things.clear();
+    _px = 0.4;
+    _safeX = 0.4;
+    _py = _ground;
+    _vy = 0;
+    _onGround = true;
+    _jumps = 0;
+    _build();
+    _banner = Interfaz.f(
+      'viajera.partida.nivel_sigue',
+      '¡Nivel {1}! Más rápido',
+      [_nivel],
+    );
+    _bannerT = 1.6;
     _redibujar(() {});
   }
 
@@ -223,12 +250,14 @@ extension _ViajeraPartida on _ViajeraGameState {
           );
     _bannerT = 3;
     _redibujar(() {});
-    final stars = won ? (_hearts == 3 ? 3 : 2) : 1;
+    // Todos los tramos: 3 estrellas sin golpes; si se cortó a mitad, cuenta
+    // lo que llegó.
+    final stars = won ? (_hearts == 3 ? 3 : 2) : (_ganados > 0 ? 2 : 1);
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         widget.onRun(
           stars,
-          level: won ? widget.startLevel + 1 : widget.startLevel,
+          level: widget.startLevel + _ganados,
           espigas: _espigas,
           talentos: _talentos,
         );

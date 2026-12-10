@@ -11,6 +11,7 @@ import '../../core/resources/recursos.dart';
 import '../../core/sound/sonidos.dart';
 import '../../features/mascot/mascot_avatar.dart';
 import '../comun/game_kit.dart';
+import '../comun/marcador.dart';
 import '../comun/side_sheep.dart';
 import '../../core/interfaz/interfaz.dart';
 

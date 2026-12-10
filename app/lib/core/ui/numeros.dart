@@ -16,6 +16,10 @@ String numeroCorto(int n) {
   return '${_decimal(millones)} M';
 }
 
+/// El número entero con punto de miles («1.250.000»), sin abreviar: para
+/// puntajes y récords, que se leen cifra por cifra.
+String numeroCompleto(int n) => n < 0 ? '-${_conPuntos(-n)}' : _conPuntos(n);
+
 /// «1.250» (punto de miles).
 String _conPuntos(int n) {
   final s = n.toString();

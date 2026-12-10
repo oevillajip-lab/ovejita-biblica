@@ -64,14 +64,14 @@ extension _HondaPartida on _HondaGameState {
         _Brick(
           Rect.fromLTWH(c * bw + 2, top + r * (bh + 3), bw - 4, bh),
           mat,
-          widget.level == 0 ? 1 : hitsFor[mat]!,
+          (widget.level == 0 ? 1 : hitsFor[mat]!) * _dureza,
           heart: corazones.contains(i),
           lampara: i == lamparaEn,
         ),
       );
     }
-    _gHp = math.min(9, 2 + l ~/ 2 + (widget.level >= 2 ? 1 : 0));
-    if (_boss) _gHp = (_gHp * 1.6).round();
+    _gHp = math.min(9, 2 + l ~/ 2 + (widget.level >= 2 ? 1 : 0)) * _dureza;
+    if (_boss) _gHp *= 1.6;
     _gx = 0.5;
     _gy = 0;
     _gVy = 0;
@@ -95,6 +95,15 @@ extension _HondaPartida on _HondaGameState {
             )
           : Interfaz.f('honda.partida.nivel', 'Nivel {1}', [_stage]);
       _bannerT = 1.4;
+      // Piedra floja para este nivel: se avisa (igual se juega).
+      if (!_desafio && _piedraNivel < _stage) {
+        _banner = Interfaz.f(
+          'honda.partida.piedra_floja',
+          '{1}\nTu piedra es nivel {2}: para este nivel conviene nivel {3}',
+          [_banner, _piedraNivel, _stage],
+        );
+        _bannerT = 2.6;
+      }
     });
     _ticker.start();
   }
@@ -120,6 +129,7 @@ extension _HondaPartida on _HondaGameState {
 
   void _levelDone() {
     _wins++;
+    Marcador.instancia.sumar('goliat');
     if (_desafio) {
       _puntos += _dato('nivel', 50);
     } else if (_stage >= _lastStage) {
