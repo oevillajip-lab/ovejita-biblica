@@ -5,5 +5,7 @@ select pg_temp.debe((select (value ->> 'reintento_min')::numeric from public.app
   'reintento_min positivo');
 select pg_temp.debe((select value -> 'solo_en_linea' ? 'liga' from public.app_config where key = 'conexion'),
   'la liga está en lo que necesita conexión');
-select pg_temp.debe((select (value ->> 'limite_ms')::int from public.app_config where key = 'conexion') between 3000 and 60000,
-  'limite_ms dentro del rango que acepta la app');
+select pg_temp.debe((select (value ->> 'limite_ms')::int from public.app_config where key = 'conexion') between 1500 and 3000,
+  'un botón espera como mucho 3 segundos');
+select pg_temp.debe((select (value #>> '{lentas,trivia_lote}')::int from public.app_config where key = 'conexion') > 3000,
+  'el lote de preguntas (de fondo) puede tardar más');
