@@ -1,5 +1,5 @@
 {
- "_ayuda": "Qué dibujos usa cada juego (nombres de archivo sin extensión, en contenido/recursos/assets/juegos/...). Para sumar uno: subir la imagen y agregar el nombre acá. Los tamaños de las imágenes los lee el juego solo. 'escenas_para_armar': por zona, título, fondo y cada personaje con su lugar (x, y de 0 a 1). 'honda': corazones = [mínimo, máximo] por nivel (sale un número al azar entre los dos); goliat: velocidad al caminar (antes 0.18), parpadeo en segundos tras una pedrada, roca_velocidad (antes 0.45) y cuánto más rápido tira en cada nivel (roca_por_nivel: 0.1 = 10 % más por nivel). 'viajera': aviso = qué tan adelante aparece el «¡!» sobre un peligro (en alturas de la pantalla; más grande, avisa antes).",
+ "_ayuda": "Qué dibujos usa cada juego (nombres de archivo sin extensión, en contenido/recursos/assets/juegos/...). Para sumar uno: subir la imagen y agregar el nombre acá. Los tamaños de las imágenes los lee el juego solo. 'escenas_para_armar': por zona, título, fondo y cada personaje con su lugar (x, y de 0 a 1). 'honda': corazones = [mínimo, máximo] por nivel (sale un número al azar entre los dos); goliat: velocidad al caminar (antes 0.18), parpadeo en segundos tras una pedrada, roca_velocidad (antes 0.45) y cuánto más rápido tira en cada nivel (roca_por_nivel: 0.1 = 10 % más por nivel). 'viajera': aviso = qué tan adelante aparece el «¡!» sobre un peligro (en alturas de la pantalla; más grande, avisa antes). 'recolectar': lo que se junta de la economía en los juegos de la parada (carrera, cosas que caen, viborita): peso de cada uno (espiga, talento: cuanto más alto, más seguido sale; talentos, pocos) y 'alias' = dibujos del contenido que en realidad son la espiga o el talento (salen con el dibujo oficial y se cobran; el tope por parada está en el servidor, economia.paradas.recoleccion). 'carrera': suelo = altura del camino (0 arriba, 1 abajo) donde se apoyan la ovejita y los obstáculos; obstaculo = ancho de los obstáculos (parte del ancho de la pantalla). 'atrapar': opacidad_fondo = qué tan visible es el paisaje del mundo de fondo (0 a 1). 'oveja': fondo = imagen de pasto para la viborita (si no está, se dibuja uno).",
  "encuentra": {
   "escondites": [
    "arbusto",
@@ -407,5 +407,21 @@
    "roca_velocidad": 0.5,
    "roca_por_nivel": 0.1
   }
+ },
+ "recolectar": {
+  "espiga": 12,
+  "talento": 1,
+  "alias": {
+   "premios/espigas": "espiga",
+   "premios/moneda": "talento",
+   "premios/monedas": "talento"
+  }
+ },
+ "carrera": {
+  "suelo": 0.9,
+  "obstaculo": 0.26
+ },
+ "atrapar": {
+  "opacidad_fondo": 0.35
  }
 }
