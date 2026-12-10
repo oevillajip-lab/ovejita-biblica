@@ -164,7 +164,14 @@
    "tinaja",
    "canasta"
   ],
-  "aviso": 1.6
+  "aviso": 1.6,
+  "velocidad": {
+   "base": 0.62,
+   "por_dificultad": 0.12,
+   "en_el_camino": 0.25
+  },
+  "tramos": 3,
+  "_ayuda": "velocidad: base = cuánto camina la ovejita al empezar; por_dificultad = cuánto más rápido en cada nivel; en_el_camino = cuánto acelera de la largada a la carpa (0.25 = 25 % más rápido al final). tramos = cuántos niveles seguidos se juegan en una partida (al llegar a la carpa sigue el próximo, más largo y más rápido)."
  },
  "portadas": {
   "_ayuda": "Portada de cada juego en los selectores (a qué juego desafiar, victorias por juego). Debajo sale el nombre. Se cambian sin compilar.",
