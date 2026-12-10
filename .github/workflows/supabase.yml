@@ -8,10 +8,8 @@
 # pasa por la guardia de datos: si borra filas sin declararlo, se deshace.
 name: Supabase
 
+# Solo a mano: las migraciones se aplican directo en Supabase (con la guardia de datos y registradas en ci.migraciones).
 on:
-  push:
-    branches: [main]
-    paths: ["supabase/migrations/**", "supabase/pruebas/**", "supabase/aplicar_migracion.sh"]
   workflow_dispatch:
 
 concurrency:

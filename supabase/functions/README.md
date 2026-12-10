@@ -15,3 +15,20 @@ Aquí van las operaciones que **no puede decidir el teléfono**, porque usan la 
 Cada función va en su propia carpeta: `functions/grant-steps/index.ts`.
 
 Los secretos se cargan con `supabase secrets set NOMBRE=valor`, nunca en el código.
+
+## Tareas programadas (todas en Supabase, ninguna en GitHub)
+
+Las corre pg_cron con `public._llamar_funcion` (migración
+`20261210190000_tareas_en_supabase.sql`). Horas en UTC (Asunción = UTC-3).
+
+| Tarea | Cuándo | Función |
+|---|---|---|
+| difundir-cada-10-min | cada 10 min | difundir (avisos y notificaciones) |
+| hambre-0805 / 1235 / 1935 | 3 veces por día | hambre |
+| alertas-trampas-cada-6h | cada 6 h | alertas |
+| avisar-errores-diario | 20:13 Asunción | avisar-errores (correo) |
+| copia-diaria | 03:41 Asunción | copia (bucket privado «copias», últimas 14) |
+
+Publicar una versión: función `publicar-version` (desde el panel).
+GitHub queda solo para compilar el APK; Contenido, Supabase, Revisar y Correo
+están ahí pero solo se corren a mano.

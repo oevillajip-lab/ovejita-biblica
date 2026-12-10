@@ -3,13 +3,8 @@
 # publican en Cloudflare R2 para que el juego las descargue.
 name: Contenido
 
+# Solo a mano: se corre una vez por tanda de cambios de contenido (no en cada subida).
 on:
-  push:
-    branches: [main]
-    paths: ["contenido/**", "scripts/sync_contenido.py", "scripts/armar_fondos.py"]
-  workflow_run:
-    workflows: ["Supabase"]
-    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +16,6 @@ permissions:
 
 jobs:
   sincronizar:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}

@@ -9,10 +9,8 @@
 # SMTP_SENDER (remitente; por defecto oviaventurabiblica@gmail.com).
 name: Correo de las cuentas
 
+# Solo a mano: las plantillas de correo cambian muy poco.
 on:
-  push:
-    branches: [main]
-    paths: ["supabase/correo/**", ".github/workflows/correo.yml"]
   workflow_dispatch:
 
 jobs:

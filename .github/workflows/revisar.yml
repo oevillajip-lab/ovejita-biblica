@@ -4,12 +4,8 @@
 # Si algo queda en rojo, no se compila ni se sube a main.
 name: Revisar
 
+# Solo a mano: el código se revisa antes de subir (analyze y pruebas), sin gastar minutos.
 on:
-  push:
-    paths:
-      - "app/**"
-      - "supabase/**"
-      - ".github/workflows/revisar.yml"
   workflow_dispatch:
 
 concurrency:
