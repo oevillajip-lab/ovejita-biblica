@@ -19,6 +19,7 @@ import 'adventure_map.dart';
 import 'camino_zona.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../../core/app_state.dart';
+import '../../core/offline/preguntas_guardadas.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
@@ -258,7 +259,24 @@ class _AdventureScreenState extends State<AdventureScreen>
                     builder: (context, box) {
                       _scrollToCurrent(map, done, box.maxWidth);
                       final children = <Widget>[];
+                      // Se ve hasta el mundo que se está jugando y, apagados,
+                      // los que siguen (mundos_adelante, del servidor; los
+                      // mismos que se guardan para jugar sin conexión). Los
+                      // demás aparecen a medida que se avanza.
+                      var actual = map.zones.length - 1;
                       for (var zi = 0; zi < map.zones.length; zi++) {
+                        final fin =
+                            map.firstStopIndex(zi) + map.zones[zi].stops.length;
+                        if (done < fin) {
+                          actual = zi;
+                          break;
+                        }
+                      }
+                      final hasta = math.min(
+                        map.zones.length - 1,
+                        actual + PreguntasGuardadas.instancia.mundosAdelante,
+                      );
+                      for (var zi = 0; zi <= hasta; zi++) {
                         final zone = map.zones[zi];
                         final first = map.firstStopIndex(zi);
                         final reached = done >= first;

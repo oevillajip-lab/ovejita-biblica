@@ -1,16 +1,21 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/content/juegos_datos.dart';
+import '../../core/sound/sonidos.dart';
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
+import '../comun/juntables.dart';
 import '../comun/side_sheep.dart';
 import '../../core/interfaz/interfaz.dart';
 
 /// Niños: la ovejita corre sola; con un toque da un salto largo y suave.
 /// Junta premios y esquiva los obstáculos (chocar hace tropezar y pierde un
-/// premio). Dura un tiempo fijo y va cada vez más rápido.
+/// premio). Dura un tiempo fijo y va cada vez más rápido. Las espigas y los
+/// talentos son los oficiales del juego y se cobran al terminar la parada.
 class CarreraGame extends StatefulWidget {
   const CarreraGame({
     super.key,
@@ -19,7 +24,11 @@ class CarreraGame extends StatefulWidget {
     required this.characterId,
     required this.onFinish,
     this.challenge = false,
+    this.alJuntar,
   });
+
+  /// Se juntó una espiga o un talento (la parada lo cobra al terminar).
+  final AlJuntar? alJuntar;
 
   final Map<String, dynamic> config;
   final bool easy;
@@ -34,10 +43,13 @@ class CarreraGame extends StatefulWidget {
 }
 
 class _Thing {
-  _Thing(this.asset, this.obstacle, this.x, this.y);
+  _Thing(this.asset, this.obstacle, this.x, this.y, {this.juntable});
 
   final String asset;
   final bool obstacle;
+
+  /// Espiga o talento oficial (si no, un premio de adorno de la zona).
+  final Juntable? juntable;
   double x; // en anchos de pantalla
   final double y; // 0 = suelo, 1 = altura de salto
   bool done = false;
@@ -49,8 +61,23 @@ class _CarreraGameState extends State<CarreraGame>
   final _rnd = math.Random();
   late final List<String> _obstacles = (widget.config['obstaculos'] as List)
       .cast<String>();
-  late final List<String> _prizes = (widget.config['premios'] as List)
-      .cast<String>();
+
+  /// Premios de adorno de la zona (estrellas...). Los que son la espiga o el
+  /// talento salen con su dibujo oficial (recolectar.alias).
+  late final List<String> _prizes = [
+    for (final p in (widget.config['premios'] as List? ?? const []))
+      if (Juntables.deDibujo('$p') == null) '$p',
+  ];
+
+  /// Un premio: casi siempre espiga, a veces un adorno de la zona y muy de
+  /// vez en cuando un talento.
+  _Thing _prize(double x, double y) {
+    if (_prizes.isNotEmpty && _rnd.nextDouble() < 0.3) {
+      return _Thing(_prizes[_rnd.nextInt(_prizes.length)], false, x, y);
+    }
+    return _Thing('', false, x, y, juntable: Juntables.sortear(_rnd));
+  }
+
   late final double _duration = widget.challenge
       ? 100
       : (widget.easy ? 60 : 75);
@@ -94,6 +121,7 @@ class _CarreraGameState extends State<CarreraGame>
     if (_finished) return;
     if (_jumpY <= 0.001) {
       _jumpV = _jumpSpeed;
+      unawaited(Sonidos.instance.tocar('salto'));
     } else {
       // Tocó un poco antes de caer: salta apenas toque el suelo.
       _jumpBuffer = 0.25;
@@ -122,6 +150,7 @@ class _CarreraGameState extends State<CarreraGame>
         if (_jumpBuffer > 0) {
           _jumpBuffer = 0;
           _jumpV = _jumpSpeed;
+          unawaited(Sonidos.instance.tocar('salto'));
         }
       }
     }
@@ -132,21 +161,10 @@ class _CarreraGameState extends State<CarreraGame>
         _things.add(
           _Thing(_obstacles[_rnd.nextInt(_obstacles.length)], true, 1.1, 0),
         );
-        if (_rnd.nextBool()) {
-          _things.add(
-            _Thing(_prizes[_rnd.nextInt(_prizes.length)], false, 1.1, 0.9),
-          );
-        }
+        if (_rnd.nextBool()) _things.add(_prize(1.1, 0.9));
       } else {
         for (var i = 0; i < 3; i++) {
-          _things.add(
-            _Thing(
-              _prizes[_rnd.nextInt(_prizes.length)],
-              false,
-              1.1 + i * 0.12,
-              _rnd.nextBool() ? 0 : 0.7,
-            ),
-          );
+          _things.add(_prize(1.1 + i * 0.12, _rnd.nextBool() ? 0 : 0.7));
         }
       }
       // Siempre queda lugar para caer y volver a saltar.
@@ -164,6 +182,7 @@ class _CarreraGameState extends State<CarreraGame>
           t.done = true;
           _stumble = 0.7;
           _hits++;
+          unawaited(Sonidos.instance.tocar('tuf'));
           if (!widget.easy) _collected = math.max(0, _collected - 1);
         }
       } else if (!t.done && !t.obstacle && (t.x - 0.22).abs() < 0.08) {
@@ -171,6 +190,13 @@ class _CarreraGameState extends State<CarreraGame>
         if ((t.y > 0.4) == high) {
           t.done = true;
           _collected++;
+          final j = t.juntable;
+          if (j != null) {
+            Juntables.sonar(j);
+            widget.alJuntar?.call(j);
+          } else {
+            unawaited(Sonidos.instance.tocar('premio'));
+          }
         }
       }
     }
@@ -252,9 +278,12 @@ class _CarreraGameState extends State<CarreraGame>
             builder: (context, box) {
               final w = box.maxWidth - 24;
               final h = box.maxHeight - 12;
-              final ground = h * 0.86;
+              // El suelo y el tamaño de los obstáculos salen del contenido
+              // (juegos.json → carrera): apoyados en el camino, no flotando.
+              final ground = h * JuegosDatos.numero('carrera.suelo', 0.9);
               final sheep = w * 0.28;
-              final obstacle = w * 0.19;
+              final obstacle =
+                  w * JuegosDatos.numero('carrera.obstaculo', 0.26);
               final prize = w * 0.13;
               final jumpPx = h * 0.42;
               final bgW = h * 3; // fondos 3:1
@@ -286,18 +315,25 @@ class _CarreraGameState extends State<CarreraGame>
                           left: t.x * w - (t.obstacle ? obstacle : prize) / 2,
                           top:
                               ground -
-                              (t.obstacle ? obstacle * 0.92 : prize) -
+                              (t.obstacle ? obstacle : prize) -
                               t.y * jumpPx * 0.8,
                           width: t.obstacle ? obstacle : prize,
                           height: t.obstacle ? obstacle : prize,
                           child: Opacity(
                             opacity: t.done ? 0.4 : 1,
-                            child: GameImage(gameAsset(t.asset)),
+                            child: switch (t.juntable) {
+                              final j? => Juntables.icono(j, prize),
+                              null => GameImage(
+                                gameAsset(t.asset),
+                                // Apoyado abajo: sobre el suelo.
+                                alignment: Alignment.bottomCenter,
+                              ),
+                            },
                           ),
                         ),
                       Positioned(
                         left: 0.22 * w - sheep / 2,
-                        top: ground - sheep * 0.72 - _jumpY * jumpPx,
+                        top: ground - sheep * 0.7 - _jumpY * jumpPx,
                         width: sheep,
                         height: sheep * 0.7,
                         child: pose == 'tropezar'

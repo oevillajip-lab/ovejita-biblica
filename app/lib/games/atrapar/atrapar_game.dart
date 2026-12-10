@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/content/juegos_datos.dart';
+import '../../core/sound/sonidos.dart';
 import '../../core/ui/game_image.dart';
 import '../comun/game_common.dart';
+import '../comun/juntables.dart';
 import '../comun/side_sheep.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/interfaz/boton_servidor.dart';
@@ -12,7 +16,9 @@ import '../../core/interfaz/interfaz.dart';
 
 /// Niños: caen cosas del cielo y la ovejita corre de un lado al otro para
 /// atraparlas. Se toca la pantalla y corre hacia ese lado. Lo bueno suma y
-/// lo malo resta. Dura un tiempo fijo y cada vez cae todo más rápido.
+/// lo malo resta. Dura un tiempo fijo y cada vez cae todo más rápido. De
+/// fondo va el paisaje del mundo, suave (config «fondo_imagen»; la
+/// transparencia en juegos.json → atrapar.opacidad_fondo).
 class AtraparGame extends StatefulWidget {
   const AtraparGame({
     super.key,
@@ -21,12 +27,16 @@ class AtraparGame extends StatefulWidget {
     required this.characterId,
     required this.onFinish,
     this.challenge = false,
+    this.alJuntar,
   });
 
   final Map<String, dynamic> config;
   final bool easy;
   final String characterId;
   final GameFinished onFinish;
+
+  /// Se atrapó una espiga o un talento oficial (la parada lo cobra).
+  final AlJuntar? alJuntar;
 
   /// Desafío final de la zona: más largo y más rápido.
   final bool challenge;
@@ -47,6 +57,14 @@ class _Falling {
 }
 
 /// Un "+1" o "-1" que sube y se desvanece donde se atrapó algo.
+/// El dibujo de lo que cae: la espiga y el talento con su dibujo oficial;
+/// lo demás, el del contenido.
+Widget _dibujo(String asset, double size) =>
+    switch (Juntables.deDibujo(asset)) {
+      final j? => Center(child: Juntables.icono(j, size)),
+      null => GameImage(gameAsset(asset)),
+    };
+
 class _Pop {
   _Pop(this.x, this.good);
   final double x;
@@ -122,7 +140,7 @@ class _AtraparGameState extends State<AtraparGame>
                     width: 3,
                   ),
                 ),
-                child: GameImage(gameAsset(a)),
+                child: _dibujo(a, 56),
               ),
               Positioned(
                 right: -8,
@@ -282,7 +300,15 @@ class _AtraparGameState extends State<AtraparGame>
         _pops.add(_Pop(it.x, it.good));
         if (it.good) {
           _score++;
+          final j = Juntables.deDibujo(it.asset);
+          if (j != null) {
+            Juntables.sonar(j);
+            widget.alJuntar?.call(j);
+          } else {
+            unawaited(Sonidos.instance.tocar('premio'));
+          }
         } else {
+          unawaited(Sonidos.instance.tocar('tuf'));
           Vibrar.suave();
           _score = math.max(0, _score - 1);
           _hits++;
@@ -330,11 +356,7 @@ class _AtraparGameState extends State<AtraparGame>
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
-                width: 30,
-                height: 30,
-                child: GameImage(gameAsset(_good.first)),
-              ),
+              SizedBox(width: 30, height: 30, child: _dibujo(_good.first, 28)),
               const SizedBox(width: 4),
               Text(
                 '$_score/$_goal',
@@ -403,6 +425,16 @@ class _AtraparGameState extends State<AtraparGame>
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
                     children: [
+                      if (widget.config['fondo_imagen'] case final String f)
+                        Positioned.fill(
+                          child: Opacity(
+                            opacity: JuegosDatos.numero(
+                              'atrapar.opacidad_fondo',
+                              0.35,
+                            ).clamp(0.0, 1.0),
+                            child: GameImage(f, fit: BoxFit.cover),
+                          ),
+                        ),
                       Positioned(
                         left: 0,
                         right: 0,
@@ -416,7 +448,7 @@ class _AtraparGameState extends State<AtraparGame>
                           top: it.y * h - item / 2,
                           width: item,
                           height: item,
-                          child: GameImage(gameAsset(it.asset)),
+                          child: _dibujo(it.asset, item * 0.8),
                         ),
                       for (final p in _pops)
                         Positioned(
@@ -440,7 +472,8 @@ class _AtraparGameState extends State<AtraparGame>
                         ),
                       Positioned(
                         left: _player * (w - 24) - sheep / 2,
-                        top: h * 0.76 - sheep * 0.4,
+                        // Parada sobre el pasto de abajo, no flotando.
+                        top: (h - 12) - h * 0.08 - sheep * 0.6,
                         width: sheep,
                         height: sheep * 0.7,
                         child: SideSheep(

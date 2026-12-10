@@ -153,11 +153,13 @@ extension _ParadaJuegos on _StopGameScreenState {
     return switch (cfg['tipo']) {
       'atrapar' => AtraparGame(
         key: key,
-        config: cfg,
+        // De fondo, el paisaje del mundo (el de su carrera), suave.
+        config: {'fondo_imagen': _carrera['fondo'], ...cfg},
         easy: easy,
         challenge: challenge,
         characterId: s.characterId,
         onFinish: _testDone,
+        alJuntar: _juntar,
       ),
       'carrera' => CarreraGame(
         key: key,
@@ -166,6 +168,7 @@ extension _ParadaJuegos on _StopGameScreenState {
         challenge: challenge,
         characterId: s.characterId,
         onFinish: _testDone,
+        alJuntar: _juntar,
       ),
       _ => ElegirGame(key: key, config: cfg, easy: easy, onFinish: _testDone),
     };
@@ -218,7 +221,13 @@ extension _ParadaJuegos on _StopGameScreenState {
         final e = escenaParaArmar(widget.zone.id);
         if (e == null) {
           return _level(s) == 0
-              ? OvejaGame(key: key, level: 0, onFinish: _testDone)
+              ? OvejaGame(
+                  key: key,
+                  level: 0,
+                  characterId: s.characterId,
+                  onFinish: _testDone,
+                  alJuntar: _juntar,
+                )
               : BloquesGame(key: key, level: _level(s), onFinish: _testDone);
         }
         return EscenaGame(

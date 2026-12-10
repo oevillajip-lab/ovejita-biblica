@@ -23,7 +23,12 @@ class GameImage extends StatelessWidget {
     this.semanticLabel,
     this.filterQuality = FilterQuality.medium,
     this.sinServidor = false,
+    this.alignment = Alignment.center,
   });
+
+  /// Dónde se apoya el dibujo dentro de su lugar (por ejemplo abajo, para
+  /// que un obstáculo quede sobre el suelo y no flotando).
+  final Alignment alignment;
 
   /// No aplica lo que el servidor cambia de este dibujo (ya lo aplicó
   /// quien lo dibuja).
@@ -51,6 +56,7 @@ class GameImage extends StatelessWidget {
           semanticLabel: semanticLabel,
           filterQuality: filterQuality,
           sinServidor: true,
+          alignment: alignment,
         ),
         conImagen: false,
       );
@@ -61,6 +67,7 @@ class GameImage extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: asset,
         fit: fit,
+        alignment: alignment,
         filterQuality: filterQuality,
         fadeInDuration: Duration.zero,
         placeholder: (_, _) => const _Cargando(),
@@ -68,7 +75,12 @@ class GameImage extends StatelessWidget {
       );
     }
     if (isVector(asset)) {
-      return SvgPicture.asset(asset, fit: fit, semanticsLabel: semanticLabel);
+      return SvgPicture.asset(
+        asset,
+        fit: fit,
+        alignment: alignment,
+        semanticsLabel: semanticLabel,
+      );
     }
     return Image(
       image: Recursos.instance.imagen(asset),
@@ -76,6 +88,7 @@ class GameImage extends StatelessWidget {
       // de sin conexión; la imagen aparece al reintentar con internet.
       errorBuilder: (_, _, _) => const _SinDescargar(),
       fit: fit,
+      alignment: alignment,
       semanticLabel: semanticLabel,
       gaplessPlayback: true,
       filterQuality: filterQuality,

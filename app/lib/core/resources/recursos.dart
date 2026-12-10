@@ -45,6 +45,10 @@ class Recursos extends ChangeNotifier {
   static const _prefsKey = 'recursos_v1';
 
   Map<String, Recurso> _manifiesto = const {};
+
+  /// Lo que trae el APK (assets/fabrica): todo lo básico y los mapas de los
+  /// mundos, para no depender de la señal.
+  Map<String, Recurso> _fabrica = const {};
   final _listos = <String, File>{};
   final _bajando = <String, Future<File?>>{};
   final _grupos = <String>{'base'};
@@ -82,20 +86,22 @@ class Recursos extends ChangeNotifier {
             '${(await getApplicationSupportDirectory()).path}/recursos',
           );
       await _dir!.create(recursive: true);
-      final fabrica = await _leerFabrica();
+      final fabrica = _fabrica = await _leerFabrica();
       final prefs = await SharedPreferences.getInstance();
       final guardado = prefs.getString(_prefsKey);
       if (guardado != null) {
         // Con la lista guardada ya se puede mostrar todo; la nueva llega
         // después y reemplaza lo que haya cambiado.
         _usar(_leer(jsonDecode(guardado) as List));
-        if (!_manifiestoListo.isCompleted) _manifiestoListo.complete();
       } else if (fabrica.isNotEmpty) {
         // Recién instalado (aunque sea sin conexión): lo que trae el APK.
         _usar(fabrica.values.toList());
-        await _desempaquetar(fabrica);
-        if (!_manifiestoListo.isCompleted) _manifiestoListo.complete();
       }
+      if (!_manifiestoListo.isCompleted) _manifiestoListo.complete();
+      // Primero lo del APK, sin esperar al servidor: con señal mala nada
+      // queda esperando una descarga que ya viene en el teléfono. Lo que una
+      // pantalla pida mientras tanto sale del APK en el momento (obtener).
+      await _desempaquetar(fabrica);
       final nuevo = await _traer();
       if (nuevo != null) {
         await prefs.setString(
@@ -255,6 +261,8 @@ class Recursos extends ChangeNotifier {
           onTimeout: () => null,
         );
         if (f != null) return f.readAsBytes();
+        final apk = await _delApk(clave);
+        if (apk != null) return apk;
         final pre = await Precarga.bytes(clave, bundle);
         if (pre != null) return pre;
         final g = await bajando;
@@ -281,6 +289,12 @@ class Recursos extends ChangeNotifier {
     final r = _manifiesto[clave];
     final dir = _dir;
     if (r == null || dir == null) return null;
+    // La misma versión viene en el APK: se saca de ahí, sin internet.
+    if (_fabrica[clave]?.hash == r.hash) {
+      return _bajando[clave] ??= _sacarDelApk(r, dir).whenComplete(() {
+        _bajando.remove(clave);
+      });
+    }
     // Bloque con llaves: si la acción devolviera el Future quitado,
     // whenComplete lo esperaría a sí mismo y nunca terminaría.
     return _bajando[clave] ??= _descargar(r, dir).whenComplete(() {
@@ -353,30 +367,47 @@ class Recursos extends ChangeNotifier {
   /// Pasa al teléfono los archivos del APK cuyo hash es el mismo que el del
   /// servidor (si el servidor lo cambió, se baja el nuevo).
   Future<void> _desempaquetar(Map<String, Recurso> fabrica) async {
-    final dir = _dir;
-    if (dir == null || fabrica.isEmpty) return;
-    var cambio = false;
-    for (final r in _manifiesto.values) {
+    if (_dir == null || fabrica.isEmpty) return;
+    for (final r in _manifiesto.values.toList()) {
       if (_listos.containsKey(r.clave) || fabrica[r.clave]?.hash != r.hash) {
         continue;
       }
-      try {
-        final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
-        final f = File('${dir.path}/${r.nombreLocal}');
-        await f.writeAsBytes(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          flush: true,
-        );
-        _listos[r.clave] = f;
-        cambio = true;
-      } catch (fallo, pila) {
-        // Si no está en el APK, se baja del servidor como siempre.
-        Errores.anotar(fallo, pila, 'recursos.desempaquetar');
-      }
+      // Por obtener: si una pantalla ya lo pidió, es la misma copia.
+      await obtener(r.clave);
     }
-    if (cambio) {
+  }
+
+  /// Copia del APK al teléfono un archivo que viene igual en el APK.
+  Future<File?> _sacarDelApk(Recurso r, Directory dir) async {
+    try {
+      final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
+      final f = File('${dir.path}/${r.nombreLocal}');
+      await f.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+      _listos[r.clave] = f;
       _actualizarProgreso();
       notifyListeners();
+      return f;
+    } catch (fallo, pila) {
+      // Si no está en el APK, se baja del servidor como siempre.
+      Errores.anotar(fallo, pila, 'recursos.desempaquetar');
+      return _descargar(r, dir);
+    }
+  }
+
+  /// La versión que trae el APK de un archivo, aunque el servidor ya tenga
+  /// otra más nueva (mejor la vieja que nada mientras baja la nueva).
+  Future<Uint8List?> _delApk(String clave) async {
+    final r = _fabrica[clave];
+    if (r == null) return null;
+    try {
+      final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'recursos.del_apk');
+      return null;
     }
   }
 

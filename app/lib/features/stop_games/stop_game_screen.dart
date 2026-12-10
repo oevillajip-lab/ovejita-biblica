@@ -39,6 +39,7 @@ import '../../games/mayores/mayores_games.dart';
 import '../../games/memoria/memoria_game.dart';
 import '../../games/rompecabezas/rompecabezas_game.dart';
 import '../../games/comun/game_common.dart';
+import '../../games/comun/juntables.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
@@ -114,6 +115,11 @@ class _StopGameScreenState extends State<StopGameScreen> {
   List<_Kind> _plan = const [];
   final List<int> _testStars = [];
   final List<Map<String, Object>> _pruebas = [];
+
+  /// Espigas y talentos juntados en la prueba que se está jugando (van con
+  /// la prueba; el servidor los paga con tope).
+  int _juntadoEsp = 0;
+  int _juntadoTal = 0;
   int _stars = 0;
   Map<String, dynamic>? _reward;
   bool _saving = false;
@@ -203,12 +209,28 @@ class _StopGameScreenState extends State<StopGameScreen> {
     });
   }
 
+  /// Un juego de la prueba juntó una espiga o un talento.
+  void _juntar(Juntable que) {
+    if (que == Juntable.talento) {
+      _juntadoTal++;
+    } else {
+      _juntadoEsp++;
+    }
+  }
+
   void _testDone(int stars) {
     // Un juego que avisa dos veces no suma dos pruebas ni se sale del plan.
     if (_testStars.length >= _plan.length) return;
     // Cada prueba queda anotada con su tipo: la nota de la parada la saca el
     // servidor con ese detalle (ver «aventura.aprobar» en app_config).
-    final hecha = {'j': _plan[_testStars.length].name, 'e': stars};
+    final hecha = <String, Object>{
+      'j': _plan[_testStars.length].name,
+      'e': stars,
+      if (_juntadoEsp > 0) 'esp': _juntadoEsp,
+      if (_juntadoTal > 0) 'tal': _juntadoTal,
+    };
+    _juntadoEsp = 0;
+    _juntadoTal = 0;
     _pruebas.add(hecha);
     _testStars.add(stars);
     // Y se guarda en el servidor apenas termina, para poder salir y volver.

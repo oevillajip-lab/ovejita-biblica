@@ -29,7 +29,12 @@ class SheepPuppet extends StatefulWidget {
     this.width = 180,
     this.accessories = const {},
     this.deEspaldas = false,
+    this.soloCabeza = false,
   });
+
+  /// Dibuja solo la cabeza (orejas, lana y cara con sus gestos), sin cuerpo
+  /// ni brazos: por ejemplo, las cabecitas de la viborita.
+  final bool soloCabeza;
 
   /// Se dibuja de espaldas (si el personaje tiene piezas de espaldas en su
   /// armado.json; si no, de frente).
@@ -615,7 +620,10 @@ class _SheepPuppetState extends State<SheepPuppet>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ...draw(espaldas ? rig.backDrawOrder : rig.drawOrder, const {}),
+        if (widget.soloCabeza)
+          ?bone('cabeza', const {})
+        else
+          ...draw(espaldas ? rig.backDrawOrder : rig.drawOrder, const {}),
         if (symbolWidget != null && !espaldas)
           Positioned.fill(child: symbolWidget),
       ],
