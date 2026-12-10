@@ -293,6 +293,7 @@
   "comun.minigame_shell.nivel": "Nivel {1}",
   "comun.minigame_shell.usa_1": "Usa 1",
   "comun.minigame_shell.volver_2": "Volver",
+  "conexion.solo_en_linea": "Esto es para jugar con otros: necesita buena conexión. Vuelve a intentarlo cuando mejore la señal.",
   "config.app_info.ovi_aventura_biblica": "Ovi: aventura bíblica",
   "cover.cover_screen.aventura_biblica": "aventura bíblica",
   "cover.cover_screen.ovi": "Ovi",
