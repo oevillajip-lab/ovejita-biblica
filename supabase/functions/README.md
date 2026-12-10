@@ -23,7 +23,7 @@ Las corre pg_cron con `public._llamar_funcion` (migración
 
 | Tarea | Cuándo | Función |
 |---|---|---|
-| difundir-cada-10-min | cada 10 min | difundir (avisos y notificaciones) |
+| difundir-cada-10-min | cada 10 min | difundir: lo programado (eventos, cumpleaños, vencidos). Lo que entra a la cola para ya sale al instante (disparador notificaciones_difundir_ya) |
 | hambre-0805 / 1235 / 1935 | 3 veces por día | hambre |
 | alertas-trampas-cada-6h | cada 6 h | alertas |
 | avisar-errores-diario | 20:13 Asunción | avisar-errores (correo) |
