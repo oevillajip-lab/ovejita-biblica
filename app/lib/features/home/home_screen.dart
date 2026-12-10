@@ -78,6 +78,7 @@ import '../../core/ui/globo_aviso.dart';
 import '../adventure/adventure_screen.dart';
 import '../donaciones/donaciones_screen.dart';
 import '../../core/navegacion/ir_a.dart';
+import '../../core/servidor/solo_en_linea.dart';
 import '../desafio/ranking_screen.dart';
 import '../liga/liga_screen.dart';
 import '../rebano/reto/liga_sabiduria_screen.dart';

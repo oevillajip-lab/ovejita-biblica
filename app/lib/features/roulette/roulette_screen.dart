@@ -33,6 +33,7 @@ import '../../core/app_state.dart';
 import '../../core/servidor/etiqueta_evento.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/offline/preguntas_guardadas.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
 
@@ -88,11 +89,28 @@ class _RouletteScreenState extends State<RouletteScreen>
   }
 
   Future<void> _start() async {
-    final play = await AppScope.of(context).startPlay('girar');
+    final app = AppScope.of(context);
+    // Sin internet y sin preguntas nuevas: modo repaso. Sin premios para lo
+    // repasado (lo decide el servidor), se entra sin Lámpara y se avisa.
+    // Sin repaso, pide internet sin gastar Lámpara.
+    final guardadas = PreguntasGuardadas.instancia;
+    await guardadas.cargar();
     if (!mounted) return;
-    if (play.playId == null) {
-      showPlayError(context, play.error!);
+    if (app.offline && guardadas.sinNada) {
+      showGameToast(context, textoSinPreguntasGuardadas());
       return;
+    }
+    final repaso = app.offline && guardadas.repasoSinPremios;
+    if (repaso) {
+      await avisarModoRepaso(context);
+      if (!mounted) return;
+    } else {
+      final play = await app.startPlay('girar');
+      if (!mounted) return;
+      if (play.playId == null) {
+        showPlayError(context, play.error!);
+        return;
+      }
     }
     setState(() {
       _stage = _Stage.ready;

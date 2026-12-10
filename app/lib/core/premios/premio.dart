@@ -6,6 +6,7 @@ import '../accessories/accessory_catalog.dart';
 import '../app_scope.dart';
 import '../errores/errores.dart';
 import '../interfaz/interfaz.dart';
+import '../servidor/red.dart';
 import '../sound/sonidos.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
@@ -191,9 +192,12 @@ List<(String, Premio)> retosCumplidos(Object? datos) => [
 /// próxima vez).
 Future<void> revisarRetos(BuildContext context) async {
   final app = AppScope.of(context);
-  if (app.auth.currentUser == null) return;
+  // Sin conexión los retos los revisa el servidor al recibir la partida.
+  if (app.auth.currentUser == null || app.offline) return;
   try {
-    final r = await app.client.rpc<dynamic>('retos_revisar');
+    final r = await app.client
+        .rpc<dynamic>('retos_revisar')
+        .timeout(Red.instancia.espera);
     final ganados = retosCumplidos(r);
     if (ganados.isEmpty || !context.mounted) return;
     unawaited(app.loadMapProgress());

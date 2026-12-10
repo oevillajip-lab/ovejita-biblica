@@ -30,7 +30,14 @@ extension AppStateJuegos on AppState {
       preferences.setMapStopsDone(done);
     }
     final zones = (row['zones_unlocked'] as num?)?.toInt();
-    if (zones != null) _zonesUnlocked = zones;
+    if (zones != null) {
+      // Un mundo nuevo: se guardan las preguntas de los que siguen.
+      final mundoNuevo = zones > _zonesUnlocked;
+      _zonesUnlocked = zones;
+      if (mundoNuevo && !offline) {
+        unawaited(renovarPreguntasGuardadas(forzar: true));
+      }
+    }
     final stars = row['stars'];
     if (stars is Map) {
       _mapStars = {
@@ -58,6 +65,7 @@ extension AppStateJuegos on AppState {
         final id = (data['play_id'] as num).toInt();
         _playStarted[id] = DateTime.now();
         _playKind[id] = kind;
+        _empezoPartida(id);
         return (playId: id, error: null);
       }
       lastPlayNoLamps = data['reason'] == 'no_lamps';
@@ -94,11 +102,12 @@ extension AppStateJuegos on AppState {
     }
   }
 
-  /// Sin conexión se puede jugar paradas y minijuegos con las Lámparas que
-  /// ya se tienen (el servidor las vuelve a contar al recibir la partida).
+  /// Sin conexión se puede jugar lo que diga el servidor (de fábrica:
+  /// paradas, minijuegos, Trivia y ¡A girar!) con las Lámparas que ya se
+  /// tienen (el servidor las vuelve a contar al recibir la partida).
   ({int? playId, String? error}) _startOffline(String kind) {
     _goOffline();
-    if (kind != 'parada' && kind != 'minijuego') {
+    if (!config.juegosSinConexion.contains(kind)) {
       return (
         playId: null,
         error: Interfaz.t(
@@ -125,8 +134,64 @@ extension AppStateJuegos on AppState {
     final id = -(++_localPlayIds);
     _playStarted[id] = DateTime.now();
     _playKind[id] = kind;
+    _empezoPartida(id);
     _avisar();
     return (playId: id, error: null);
+  }
+
+  void _empezoPartida(int id) {
+    _ultimaPartida = id;
+    // Lo anotado sin conexión de la partida anterior ya quedó guardado.
+    _tramo = null;
+  }
+
+  /// Una respuesta de Trivia o ¡A girar! corregida en el teléfono (sin
+  /// conexión). Queda guardada como partida pendiente; al volver internet el
+  /// servidor la vuelve a corregir y paga (sync_offline).
+  void anotarRespuestaSinConexion(int pregunta, int opcion) {
+    final id = _ultimaPartida;
+    final kind = id == null ? null : _playKind[id];
+    if (id == null || (kind != 'trivia' && kind != 'girar')) return;
+    final tramo = _tramo ??= _TramoSinConexion(
+      playId: id,
+      kind: kind!,
+      clientId: PartidaPendiente.newId(),
+      // Un tramo nuevo de una partida ya enviada empieza ahora.
+      inicio: _playStarted[id] ?? DateTime.now(),
+    );
+    tramo.respuestas.add({'q': pregunta, 'o': opcion});
+    final user = auth.currentUser;
+    if (user == null) return;
+    unawaited(
+      PartidasPendientes.poner(
+        user.id,
+        tramo.comoPendiente(),
+      ).then((_) => _countPending()),
+    );
+    _goOffline();
+  }
+
+  /// Pide al servidor preguntas nuevas para jugar sin conexión (las jugadas
+  /// se cambian por otras).
+  /// Pide al servidor preguntas nuevas para jugar sin conexión: al azar de
+  /// cada categoría (Trivia y ¡A girar!) y las del mundo actual de la
+  /// Aventura y los siguientes (cuántos, lo dice el servidor), así se puede
+  /// avanzar sin internet.
+  Future<void> renovarPreguntasGuardadas({bool forzar = false}) async {
+    if (auth.currentUser == null || offline) return;
+    final guardadas = PreguntasGuardadas.instancia;
+    final zonas = AdventureMap.cached?.zones ?? const [];
+    final desde = (zonesUnlocked - 1).clamp(0, zonas.length);
+    final hasta = (desde + 1 + guardadas.mundosAdelante).clamp(0, zonas.length);
+    final libros = {
+      for (final z in zonas.sublist(desde, hasta))
+        for (final st in z.stops) st.bookId,
+    };
+    await guardadas.renovar(
+      _client,
+      libros: libros.isEmpty ? null : libros.toList(),
+      forzar: forzar,
+    );
   }
 
   /// Guarda una actividad terminada de una parada, para poder salir y volver

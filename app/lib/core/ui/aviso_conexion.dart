@@ -87,11 +87,8 @@ Future<bool> asegurarRecursos(
   BuildContext context, {
   Iterable<String>? claves,
 }) async {
-  final r = Recursos.instance;
-  if (claves == null) {
-    r.seguir();
-    return true;
-  }
+  final r = Recursos.instance..seguir();
+  if (claves == null) return true;
   final lista = claves.toList();
   bool listo() => r.tiene(lista);
   if (listo()) return true;

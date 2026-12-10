@@ -29,6 +29,7 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/ui/boton_leer.dart';
 import '../../core/sound/voz.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/offline/preguntas_guardadas.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import 'pregunta_larga.dart';
 
@@ -83,7 +84,12 @@ class _TriviaScreenState extends State<TriviaScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_repo == null) {
-      _repo = TriviaRepository(AppScope.of(context).client);
+      final app = AppScope.of(context);
+      _repo = TriviaRepository(
+        app.client,
+        alAnotar: app.anotarRespuestaSinConexion,
+        sinConexion: () => app.offline,
+      );
       unawaited(Musica.instance.entrar('trivia'));
     }
   }
@@ -115,6 +121,26 @@ class _TriviaScreenState extends State<TriviaScreen> {
       _levelNow = _levelAtStart;
     });
     final app = AppScope.of(context);
+    // Sin internet y sin preguntas nuevas: modo repaso. Sin premios para lo
+    // repasado (lo decide el servidor), se entra sin Lámpara y se avisa.
+    final guardadas = PreguntasGuardadas.instancia;
+    await guardadas.cargar();
+    if (!mounted) return;
+    // Sin nuevas y sin repaso: pide internet, sin gastar Lámpara.
+    if (app.offline && guardadas.sinNada) {
+      setState(() {
+        _errorText = textoSinPreguntasGuardadas();
+        _phase = _Phase.error;
+      });
+      return;
+    }
+    if (app.offline && guardadas.repasoSinPremios) {
+      await avisarModoRepaso(context);
+      if (!mounted) return;
+      _playId = null;
+      await _cargarRonda();
+      return;
+    }
     final play = await app.startPlay('trivia');
     if (!mounted) return;
     if (play.playId == null) {
@@ -125,6 +151,10 @@ class _TriviaScreenState extends State<TriviaScreen> {
       return;
     }
     _playId = play.playId;
+    await _cargarRonda();
+  }
+
+  Future<void> _cargarRonda() async {
     try {
       final round = await _repo!.fetchRound(size: widget.roundSize);
       if (!mounted) return;
@@ -144,10 +174,12 @@ class _TriviaScreenState extends State<TriviaScreen> {
       Errores.anotar(fallo, pila, 'trivia_screen.load');
       if (mounted) {
         setState(() {
-          _errorText = Interfaz.t(
-            'trivia.trivia_screen.no_pude_traer_las_preguntas_revisa_2',
-            'No pude traer las preguntas. Revisa tu conexión.',
-          );
+          _errorText = PreguntasGuardadas.instancia.cantidad == 0
+              ? textoSinPreguntasGuardadas()
+              : Interfaz.t(
+                  'trivia.trivia_screen.no_pude_traer_las_preguntas_revisa_2',
+                  'No pude traer las preguntas. Revisa tu conexión.',
+                );
           _phase = _Phase.error;
         });
       }
@@ -198,16 +230,32 @@ class _TriviaScreenState extends State<TriviaScreen> {
         _stepsEarned += result.stepsAwarded;
         _levelNow = app.level.level;
       });
+      if (result.aviso case final aviso?) showGameToast(context, aviso);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'trivia_screen.choose');
       if (!mounted) return;
-      showGameToast(
-        context,
-        Interfaz.t(
-          'trivia.trivia_screen.no_hay_conexion_intenta_de_n',
-          'No hay conexión. Intenta de nuevo.',
-        ),
-      );
+      // Se cortó internet en medio: sigue con preguntas del teléfono.
+      if (fallo is SinConexionTrivia) {
+        final resto = await _repo!.preguntasDelTelefono(
+          _questions.length - _index,
+        );
+        if (!mounted) return;
+        if (resto.isNotEmpty) {
+          _questions = [..._questions.sublist(0, _index), ...resto];
+          showGameToast(context, textoSeguimosSinConexion());
+          _startQuestion();
+          return;
+        }
+        showGameToast(context, textoSinPreguntasGuardadas());
+      } else {
+        showGameToast(
+          context,
+          Interfaz.t(
+            'trivia.trivia_screen.no_hay_conexion_intenta_de_n',
+            'No hay conexión. Intenta de nuevo.',
+          ),
+        );
+      }
       setState(() => _phase = _Phase.asking);
     }
   }

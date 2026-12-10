@@ -105,6 +105,18 @@ class PartidasPendientes {
   static Future<void> add(String userId, PartidaPendiente p) =>
       _cambiar(userId, (list) => list.add(p));
 
+  /// La guarda o, si ya hay una con ese id, la reemplaza (una partida de
+  /// preguntas que sigue sumando respuestas).
+  static Future<void> poner(String userId, PartidaPendiente p) =>
+      _cambiar(userId, (list) {
+        final i = list.indexWhere((x) => x.id == p.id);
+        if (i < 0) {
+          list.add(p);
+        } else {
+          list[i] = p;
+        }
+      });
+
   /// Borra las de esta cuenta del teléfono (al cerrar sesión o borrar la
   /// cuenta).
   static Future<void> borrar(String userId) {

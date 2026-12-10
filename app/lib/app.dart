@@ -8,6 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/accessories/accessory_catalog.dart';
 import 'core/app_scope.dart';
 import 'core/app_state.dart';
+import 'core/servidor/cliente_con_limite.dart';
+import 'core/servidor/red.dart';
+import 'core/servidor/solo_en_linea.dart';
 import 'core/config/env.dart';
 import 'core/config/remote_config.dart';
 import 'core/content/juegos_datos.dart';
@@ -15,6 +18,7 @@ import 'core/content/personajes.dart';
 import 'core/errores/errores.dart';
 import 'core/interfaz/interfaz.dart';
 import 'core/mascot/reacciones.dart';
+import 'core/offline/preguntas_guardadas.dart';
 import 'core/profile/age_group.dart';
 import 'core/resources/recursos.dart';
 import 'core/settings/app_preferences.dart';
@@ -26,6 +30,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/temas.dart';
 import 'core/update/update_service.dart';
 import 'features/auth/welcome_screen.dart';
+import 'features/bible/bible_repository.dart';
 import 'features/cover/cover_screen.dart';
 import 'features/desafio/liga.dart';
 import 'features/home/home_screen.dart';
@@ -64,10 +69,20 @@ class _OviAppState extends State<OviApp> {
     await Supabase.initialize(
       url: Env.supabaseUrl,
       publishableKey: Env.supabasePublishableKey,
+      // Ninguna consulta espera para siempre si se corta la señal.
+      httpClient: ClienteConLimite(),
     );
     // Imágenes y armados del juego: lista del servidor y descarga en segundo
     // plano desde ya.
     unawaited(Recursos.instance.iniciar());
+    // La Biblia elegida (o la por defecto, si no viene en el juego) se baja
+    // en segundo plano: queda lista para leer sin conexión.
+    unawaited(
+      sinFrenar(
+        BibleRepository.elegida(widget.preferences).then((_) {}),
+        'app.biblia',
+      ),
+    );
     // Instaladores de actualizaciones anteriores: ya no hacen falta.
     unawaited(UpdateService.limpiarDescargas());
     // Sonidos: los que trae el juego o los que cambie el servidor.
@@ -79,7 +94,19 @@ class _OviAppState extends State<OviApp> {
     // uso); al entrar, el inicio la confirma con la edad del perfil.
     unawaited(Musica.instance.fondo(ninos: _rememberedAge.isKid));
     final client = Supabase.instance.client;
-    final config = await RemoteConfigService(client).load();
+    // La señal se mide sin hacer esperar: sin red se sabe al instante y con
+    // señal mala se espera como mucho unos segundos (lo dice el servidor;
+    // hasta saberlo, lo de la última vez). Si no es buena, se entra con lo
+    // guardado en el teléfono sin consultar nada y se vuelve a probar en
+    // segundo plano; el jugador no se entera.
+    final guardada = await RemoteConfigService(null).load();
+    Red.instancia.configurar(guardada.conexion);
+    final red = await Red.instancia.medir(client);
+    final config = red == EstadoRed.buena
+        ? await RemoteConfigService(client).load()
+        : guardada;
+    Red.instancia.configurar(config.conexion);
+    SoloEnLinea.configurar(config.conexion);
     // Escala y nombres de las ligas de desafíos (del servidor).
     Liga.configurar(config.ligas);
     final state = AppState(
@@ -87,19 +114,23 @@ class _OviAppState extends State<OviApp> {
       config: config,
       preferences: widget.preferences,
     );
+    // Una consulta que no llegó: se mide la conexión (sin molestar) y, si
+    // hace falta, la app sigue sin ella.
+    Red.instancia.alFallarConsulta = state.senalDudosa;
     try {
-      await state.start();
+      await state.start(sinConexion: red != EstadoRed.buena);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app.boot_start');
     }
-    // Personajes, escenas y dibujos de los juegos (locales o del servidor)
-    // sin frenar si falta alguno en modo sin conexión.
+    // Personajes, escenas y dibujos de los juegos (del teléfono o del
+    // servidor): se espera poco; lo que falte se sigue cargando por detrás
+    // y la pantalla se actualiza sola.
     await Future.wait([
-      Personajes.load().catchError((_) {}),
-      JuegosDatos.load().catchError((_) {}),
-      Reacciones.load().catchError((_) {}),
-      Interfaz.instance.cargar().catchError((_) {}),
-    ]);
+      sinFrenar(Personajes.load(), 'app.personajes'),
+      sinFrenar(JuegosDatos.load(), 'app.juegos_datos'),
+      sinFrenar(Reacciones.load(), 'app.reacciones'),
+      sinFrenar(Interfaz.instance.cargar(), 'app.interfaz'),
+    ]).timeout(Red.instancia.espera, onTimeout: () => const []);
     // Si el servidor publica otra interfaz (textos, botones), se toma sola.
     Recursos.instance.addListener(_interfazAlDia);
     state.addListener(_desbloqueados);
@@ -121,9 +152,11 @@ class _OviAppState extends State<OviApp> {
       _musicaNinos = ninos;
       unawaited(Musica.instance.fondo(ninos: ninos));
     }
-    Recursos.instance.desbloquear([
-      for (var z = 1; z <= state.zonesUnlocked; z++) 'zona-$z',
-    ]);
+    // También los mundos que siguen (mundos_adelante, del servidor): si se
+    // abren y después se pierde la señal, el mapa ya está en el teléfono.
+    final hasta =
+        state.zonesUnlocked + PreguntasGuardadas.instancia.mundosAdelante;
+    Recursos.instance.desbloquear([for (var z = 1; z <= hasta; z++) 'zona-$z']);
     final owned = {
       for (final e in state.ownedAccessories.entries)
         if (e.value > 0) e.key,

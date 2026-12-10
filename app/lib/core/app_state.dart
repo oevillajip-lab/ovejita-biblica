@@ -14,12 +14,14 @@ import 'mascot/mascot.dart';
 import 'mascot/mascot_repository.dart';
 import 'offline/lamparas.dart';
 import 'offline/partidas_pendientes.dart';
+import 'offline/preguntas_guardadas.dart';
 import 'offline/sesion_guardada.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'errores/errores.dart';
+import '../features/adventure/adventure_map.dart';
 import '../features/bible/estudio/estudio_biblia.dart';
 
 import 'profile/age_group.dart';
@@ -31,6 +33,7 @@ import 'resources/recursos.dart';
 import 'settings/app_preferences.dart';
 import 'mascot/reacciones.dart';
 import 'servidor/mensajes_servidor.dart';
+import 'servidor/red.dart';
 import 'interfaz/interfaz.dart';
 import 'update/update_service.dart';
 
@@ -145,6 +148,10 @@ class AppState extends ChangeNotifier {
   final premiosRecibidos = ValueNotifier<PremiosRecibidos?>(null);
 
   Timer? _reconnect;
+  Duration? _cadaReintento;
+
+  /// Ya se está midiendo la conexión por una consulta que falló.
+  bool _midiendo = false;
   AppLifecycleListener? _lifecycle;
 
   // ---------------------------------------------------------------------
@@ -163,6 +170,12 @@ class AppState extends ChangeNotifier {
   final _playStarted = <int, DateTime>{};
   final _playKind = <int, String>{};
   int _localPlayIds = 0;
+
+  /// La última partida que empezó (para anotar respuestas sin conexión).
+  int? _ultimaPartida;
+
+  /// Respuestas sin conexión de la partida de preguntas en curso.
+  _TramoSinConexion? _tramo;
 
   int _steps = 0;
   int _espigas = 0;
@@ -331,5 +344,15 @@ class AppState extends ChangeNotifier {
     _lifecycle?.dispose();
     premiosRecibidos.dispose();
     super.dispose();
+  }
+}
+
+/// Espera [f] para seguir, pero si falla lo anota y sigue igual (lo que
+/// falte se carga después, sin frenar la entrada al juego).
+Future<void> sinFrenar(Future<void> f, String lugar) async {
+  try {
+    await f;
+  } catch (fallo, pila) {
+    Errores.anotar(fallo, pila, lugar);
   }
 }

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/errores/errores.dart';
+import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/ui/aviso_conexion.dart';
 import '../desafio/insignia.dart';
 import 'bible_repository.dart';
 import '../../core/interfaz/interfaz.dart';
@@ -32,18 +34,60 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
 
   bool get _esMio => AppScope.of(context).auth.currentUser?.id == widget.pid;
 
+  /// Lo del servidor; sin conexión, la última copia y (si es el propio
+  /// jugador) los capítulos leídos del teléfono, que incluyen los de sin
+  /// conexión.
   Future<Map<String, dynamic>?> _cargar() async {
-    try {
-      final r = await AppScope.of(context).client
-          .rpc<dynamic>('biblia_progreso', params: {'p_user': widget.pid});
-      return r is Map ? Map<String, dynamic>.from(r) : null;
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'progreso_biblia.cargar');
-      return null;
+    final app = AppScope.of(context);
+    final esMio = _esMio;
+    final copia = await CopiaLocal.traer(
+      app,
+      'biblia_progreso:${widget.pid}',
+      () => app.client.rpc<dynamic>(
+        'biblia_progreso',
+        params: {'p_user': widget.pid},
+      ),
+    );
+    final r = copia?.datos;
+    if (r is Map) {
+      final d = Map<String, dynamic>.from(r);
+      return copia!.guardada && esMio ? _conLoLeido(d, app.capitulosLeidos) : d;
     }
+    // Sin copia todavía: lo propio sale igual de lo leído en el teléfono.
+    return esMio ? _conLoLeido({'ok': true}, app.capitulosLeidos) : null;
+  }
+
+  /// [d] con los capítulos leídos del teléfono ('GEN:12') sumados.
+  static Map<String, dynamic> _conLoLeido(
+    Map<String, dynamic> d,
+    Set<String> leidos,
+  ) {
+    final libros = <String, Set<int>>{
+      for (final e in Map<String, dynamic>.from(
+        d['libros'] as Map? ?? const {},
+      ).entries)
+        e.key: {for (final c in e.value as List) (c as num).toInt()},
+    };
+    for (final ref in leidos) {
+      final partes = ref.split(':');
+      final cap = int.tryParse(partes.last);
+      if (partes.length == 2 && cap != null) {
+        (libros[partes.first] ??= {}).add(cap);
+      }
+    }
+    return {
+      ...d,
+      'libros': {for (final e in libros.entries) e.key: e.value.toList()},
+      'leidos': libros.values.fold<int>(0, (n, c) => n + c.length),
+    };
   }
 
   Future<void> _cambiar(bool publica) async {
+    // Público / privado lo guarda el servidor: sin conexión, se avisa.
+    if (AppScope.of(context).offline) {
+      await mostrarAvisoConexion(context);
+      return;
+    }
     try {
       await AppScope.of(context).client.rpc<dynamic>(
         'biblia_publica_cambiar',

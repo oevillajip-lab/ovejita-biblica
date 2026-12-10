@@ -7,6 +7,12 @@ extension _HomeIrA on _HomeScreenState {
   /// «juego:honda», «enlace:https://…»… Lo que no conoce, no hace nada.
   Future<void> _irA(String destino) async {
     final state = widget.state;
+    // Un aviso o una notificación que lleva a la liga, a un desafío o al
+    // rebaño sin buena conexión: solo avisa.
+    if (state.offline && SoloEnLinea.necesita(destino)) {
+      SoloEnLinea.avisar(context);
+      return;
+    }
     final (clave, valor) = switch (destino.indexOf(':')) {
       -1 => (destino.trim(), ''),
       final i => (destino.substring(0, i).trim(), destino.substring(i + 1)),

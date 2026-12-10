@@ -144,7 +144,8 @@ extension AppStateBilletera on AppState {
       final data = Map<String, dynamic>.from(
         await _client
                 .rpc('sortear_lampara', params: {'p_play_id': playId})
-                .timeout(const Duration(seconds: 6))
+                // Con mala señal no se demora el arranque del juego.
+                .timeout(Red.instancia.espera)
             as Map,
       );
       return data['lampara'] == true;

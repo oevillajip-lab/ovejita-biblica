@@ -73,7 +73,26 @@ class RemoteConfig {
     this.intercambios = const {},
     this.ligas = const {},
     this.aventura = const {},
+    this.conexion = const {},
+    this.offline = const {},
   });
+
+  /// Jugar sin conexión (app_config 'offline'): juegos (qué se puede jugar
+  /// sin conexión) y premios (por juego; el servidor los aplica al cobrar).
+  final Map<String, dynamic> offline;
+
+  /// Juegos que se pueden jugar sin conexión (de fábrica, los cuatro).
+  Set<String> get juegosSinConexion {
+    final j = offline['juegos'];
+    return j is List
+        ? {for (final k in j) '$k'}
+        : const {'parada', 'minijuego', 'trivia', 'girar'};
+  }
+
+  /// Cómo se maneja la señal (app_config 'conexion'): espera_ms (cuánto se
+  /// espera al servidor antes de seguir sin conexión) y reintento_min (cada
+  /// cuánto se vuelve a probar con señal mala). Ver [Red].
+  final Map<String, dynamic> conexion;
 
   /// Reglas de la aventura (app_config 'aventura'): de qué está hecha una
   /// parada y qué hace falta para aprobarla. El servidor es quien manda.
@@ -299,6 +318,12 @@ class RemoteConfigService {
           : const {},
       ligas: values['ligas'] is Map
           ? Map<String, dynamic>.from(values['ligas'] as Map)
+          : const {},
+      conexion: values['conexion'] is Map
+          ? Map<String, dynamic>.from(values['conexion'] as Map)
+          : const {},
+      offline: values['offline'] is Map
+          ? Map<String, dynamic>.from(values['offline'] as Map)
           : const {},
       intercambios: values['intercambios'] is Map
           ? Map<String, dynamic>.from(values['intercambios'] as Map)

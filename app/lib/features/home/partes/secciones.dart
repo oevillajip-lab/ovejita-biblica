@@ -266,13 +266,16 @@ extension _HomeSecciones on _HomeScreenState {
               if (i > 0) const SizedBox(height: 14),
               Pieza(
                 id: 'inicio.boton.$id',
-                child: _SideButton(
-                  icon: d.icono,
-                  imagen: d.imagen,
-                  label: d.titulo,
-                  color: d.color,
-                  globo: d.globo,
-                  onTap: d.accion,
+                child: Apagado(
+                  apagado: d.apagado,
+                  child: _SideButton(
+                    icon: d.icono,
+                    imagen: d.imagen,
+                    label: d.titulo,
+                    color: d.color,
+                    globo: d.globo,
+                    onTap: d.accion,
+                  ),
                 ),
               ),
             ],
@@ -340,10 +343,17 @@ extension _HomeSecciones on _HomeScreenState {
       // (de 3 a 6 años, solo con minijuegos).
       Pieza(
         id: 'inicio.liga',
-        child: _LigaBanner(
-          grupo: GrupoLiga.de(state.ageGroup),
-          // La liga tiene su propio lugar: mi rango, la escalera y el ranking.
-          onTap: () => _open(const LigaScreen(), recursos: false),
+        // Sin buena conexión la liga se ve apagada y solo avisa.
+        child: Apagado(
+          apagado: state.offline,
+          child: _LigaBanner(
+            grupo: GrupoLiga.de(state.ageGroup),
+            // La liga tiene su propio lugar: mi rango, la escalera y el
+            // ranking.
+            onTap: state.offline
+                ? () => SoloEnLinea.avisar(context)
+                : () => _open(const LigaScreen(), recursos: false),
+          ),
         ),
       ),
       const SizedBox(height: 12),

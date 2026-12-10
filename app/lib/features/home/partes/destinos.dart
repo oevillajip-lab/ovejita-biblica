@@ -11,7 +11,12 @@ class _Destino {
     this.icono,
     this.imagen,
     this.globo = 0,
+    this.apagado = false,
   }) : assert(icono != null || imagen != null);
+
+  /// Necesita conexión y ahora no hay (o es mala): se ve en gris y solo
+  /// avisa.
+  final bool apagado;
 
   final String titulo;
   final Color color;
@@ -32,7 +37,19 @@ class _Destino {
           icono: icono,
           imagen: d.imagen ?? imagen,
           globo: globo,
+          apagado: apagado,
         );
+
+  /// El mismo botón, apagado: al tocarlo solo avisa.
+  _Destino sinConexion(VoidCallback avisar) => _Destino(
+    titulo: titulo,
+    color: color,
+    accion: avisar,
+    icono: icono,
+    imagen: imagen,
+    globo: globo,
+    apagado: true,
+  );
 }
 
 extension _HomeDestinos on _HomeScreenState {
@@ -231,7 +248,14 @@ extension _HomeDestinos on _HomeScreenState {
   /// saltean, para que un archivo nuevo no rompa una app vieja).
   List<(String, _Destino)> _destinos(List<String> ids) => [
     for (final id in ids)
-      if (_destino(id) case final d?) (id, d),
+      if (_destino(id) case final d?)
+        (
+          id,
+          // Liga, desafíos, rebaño, amigos: sin buena conexión, apagados.
+          widget.state.offline && SoloEnLinea.necesita(id)
+              ? d.sinConexion(() => SoloEnLinea.avisar(context))
+              : d,
+        ),
   ];
 
   /// «!» si hay una misión secreta activa en la Aventura.
@@ -258,15 +282,18 @@ extension _HomeDestinos on _HomeScreenState {
             soloDibujo:
                 estilo.conNombre && (estilo.imagenes[id] ?? d.imagen) != null,
             alTocar: d.accion,
-            icono: _dibujo(
-              d,
-              imagen: estilo.imagenes[id],
-              tamano: id == 'jugar' ? estilo.altoJugar : estilo.alto,
-              color: ninos
-                  ? Colors.white
-                  : (id == 'jugar'
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary),
+            icono: Apagado(
+              apagado: d.apagado,
+              child: _dibujo(
+                d,
+                imagen: estilo.imagenes[id],
+                tamano: id == 'jugar' ? estilo.altoJugar : estilo.alto,
+                color: ninos
+                    ? Colors.white
+                    : (id == 'jugar'
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary),
+              ),
             ),
           ),
       ],

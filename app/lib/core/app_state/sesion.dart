@@ -2,7 +2,10 @@
 part of '../app_state.dart';
 
 extension AppStateSesion on AppState {
-  Future<void> start() async {
+  /// Entra al juego. Con [sinConexion] (sin red o con señal mala, ver
+  /// [Red]) no consulta nada: entra con lo guardado en el teléfono y vuelve
+  /// a probar en segundo plano.
+  Future<void> start({bool sinConexion = false}) async {
     _lifecycle ??= AppLifecycleListener(
       onResume: () {
         _enPrimerPlano = true;
@@ -17,6 +20,9 @@ extension AppStateSesion on AppState {
 
     await _authSubscription?.cancel();
     _authSubscription = auth.onAuthStateChange.listen((state) {
+      // Sin conexión la sesión guardada no se vuelve a pedir al servidor:
+      // al volver la señal, checkConnection actualiza todo.
+      if (_offline && state.event == AuthChangeEvent.initialSession) return;
       if (state.event == AuthChangeEvent.signedIn ||
           state.event == AuthChangeEvent.signedOut ||
           state.event == AuthChangeEvent.initialSession) {
@@ -27,13 +33,18 @@ extension AppStateSesion on AppState {
     try {
       _mainCharacter = await _characters
           .load(config.mainCharacterId)
-          .timeout(const Duration(seconds: 4));
+          .timeout(Red.instancia.espera);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.start');
       // Seguimos igual: si hay copia guardada en el teléfono, _refresh() /
       // _enterOffline() dejarán entrar sin quedar bloqueado.
     }
 
+    final user = auth.currentUser;
+    if (sinConexion && user != null) {
+      await _enterOffline(user.id);
+      return;
+    }
     await _refresh();
   }
 
@@ -52,7 +63,7 @@ extension AppStateSesion on AppState {
       final res = await Future.wait<Object?>([
         _profiles.fetch(user.id),
         _mascots.fetch(user.id),
-      ]).timeout(const Duration(seconds: 4));
+      ]).timeout(Red.instancia.espera);
 
       _profile = res[0] as PlayerProfile?;
       _mascot = res[1] as Mascot?;
@@ -70,6 +81,13 @@ extension AppStateSesion on AppState {
             : AppStage.onboarding,
       );
       unawaited(loadWallet());
+      // Preguntas para jugar sin conexión (cifradas en el teléfono).
+      PreguntasGuardadas.instancia.edad = _profile?.ageGroup.dbValue;
+      unawaited(
+        PreguntasGuardadas.instancia.cargar().then(
+          (_) => renovarPreguntasGuardadas(),
+        ),
+      );
       unawaited(cargarCapitulosLeidos());
       unawaited(cargarHistoriasVistas());
       unawaited(_countPending().then((_) => syncPending()));
@@ -83,6 +101,7 @@ extension AppStateSesion on AppState {
   /// nada (primera vez), muestra el aviso para conectarse.
   Future<void> _enterOffline(String userId) async {
     _goOffline();
+    unawaited(PreguntasGuardadas.instancia.cargar());
     final saved = await SesionGuardada.load(userId);
     final perfil = saved?['perfil'];
     final ovejita = saved?['ovejita'];
@@ -91,6 +110,7 @@ extension AppStateSesion on AppState {
       return;
     }
     _profile = PlayerProfile.fromRow(Map<String, dynamic>.from(perfil));
+    PreguntasGuardadas.instancia.edad = _profile?.ageGroup.dbValue;
     _mascot = Mascot.fromRow(Map<String, dynamic>.from(ovejita));
     final save = saved?['save'];
     if (save is Map) _applySave(Map<String, dynamic>.from(save));
@@ -162,8 +182,15 @@ extension AppStateSesion on AppState {
   Future<void> reloadProfile() async {
     final user = auth.currentUser;
     if (user == null) return;
+    final edadAntes = PreguntasGuardadas.instancia.edad;
     _profile = await _profiles.fetch(user.id);
     _avisar();
+    // Otra edad: las preguntas guardadas tienen que ser de esa edad.
+    final edad = _profile?.ageGroup.dbValue;
+    PreguntasGuardadas.instancia.edad = edad;
+    if (edad != edadAntes && !offline) {
+      unawaited(PreguntasGuardadas.instancia.renovar(_client, forzar: true));
+    }
     // Niños y mayores tienen cada uno su partida (con su Biblia e historias).
     await loadWallet();
     await cargarCapitulosLeidos();

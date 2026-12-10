@@ -36,7 +36,12 @@ class _QuestionPageState extends State<_QuestionPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_repo == null) {
-      _repo = TriviaRepository(AppScope.of(context).client);
+      final app = AppScope.of(context);
+      _repo = TriviaRepository(
+        app.client,
+        alAnotar: app.anotarRespuestaSinConexion,
+        sinConexion: () => app.offline,
+      );
       _load();
     }
   }
@@ -61,10 +66,12 @@ class _QuestionPageState extends State<_QuestionPage> {
       if (mounted) {
         setState(() {
           _error = true;
-          _errorText = Interfaz.t(
-            'roulette.pregunta.no_pude_traer_la_pregunta_2',
-            'No pude traer la pregunta.',
-          );
+          _errorText = PreguntasGuardadas.instancia.cantidad == 0
+              ? textoSinPreguntasGuardadas()
+              : Interfaz.t(
+                  'roulette.pregunta.no_pude_traer_la_pregunta_2',
+                  'No pude traer la pregunta.',
+                );
         });
       }
     }
@@ -105,11 +112,29 @@ class _QuestionPageState extends State<_QuestionPage> {
         _answer = a;
         _sending = false;
       });
+      if (a.aviso case final aviso?) showGameToast(context, aviso);
       if (newLevel != null) await showLevelUp(context, newLevel);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'roulette_screen.choose');
       if (!mounted) return;
+      // Se cortó internet: otra pregunta de la categoría, del teléfono.
+      final otra = fallo is SinConexionTrivia
+          ? _repo!.preguntaDelTelefono(widget.category.id)
+          : null;
+      if (otra != null) {
+        setState(() {
+          _question = otra;
+          _chosen = null;
+          _sending = false;
+        });
+        showGameToast(context, textoSeguimosSinConexion());
+        return;
+      }
       setState(() => _sending = false);
+      if (fallo is SinConexionTrivia) {
+        showGameToast(context, textoSinPreguntasGuardadas());
+        return;
+      }
       showGameToast(
         context,
         Interfaz.t(

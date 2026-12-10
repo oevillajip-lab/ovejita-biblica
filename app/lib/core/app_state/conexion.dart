@@ -39,25 +39,44 @@ extension AppStateConexion on AppState {
       _offline = true;
       _avisar();
     }
-    _reconnect ??= Timer.periodic(
-      const Duration(seconds: 40),
-      (_) => unawaited(checkConnection()),
-    );
+    _programarReintento();
     _ajustarLatido();
   }
 
+  /// Sin conexión, cada cuánto se vuelve a probar en segundo plano: sin red
+  /// se mira seguido (no sale del teléfono); con señal mala, cada
+  /// [Red.reintento] (5 min de fábrica), sin molestar al jugador.
+  void _programarReintento() {
+    final cada = Red.instancia.estado == EstadoRed.sin
+        ? Red.mirarSiVolvio
+        : Red.instancia.reintento;
+    if (_reconnect != null && _cadaReintento == cada) return;
+    _reconnect?.cancel();
+    _cadaReintento = cada;
+    _reconnect = Timer.periodic(cada, (_) => unawaited(checkConnection()));
+  }
+
+  /// Una consulta al servidor no llegó a tiempo (se cortó la señal en medio
+  /// del juego): se mide la conexión una sola vez por detrás y, si no hay,
+  /// la app pasa a sin conexión. Ya sin conexión no hace nada (el reintento
+  /// de fondo se ocupa).
+  void senalDudosa() {
+    if (_offline || _midiendo) return;
+    _midiendo = true;
+    unawaited(checkConnection().whenComplete(() => _midiendo = false));
+  }
+
   /// Prueba la conexión; si volvió, manda lo pendiente y actualiza todo.
+  /// Sin red no sale del teléfono, y con señal mala espera como mucho
+  /// [Red.espera].
   Future<void> checkConnection() async {
-    try {
-      // Consulta mínima y pública: la versión publicada.
-      await _client.rpc('get_app_release').timeout(const Duration(seconds: 4));
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.checkConnection');
+    if (await Red.instancia.medir(_client) != EstadoRed.buena) {
       _goOffline();
       return;
     }
     _reconnect?.cancel();
     _reconnect = null;
+    _cadaReintento = null;
     final wasOffline = _offline || _stage == AppStage.sinConexion;
     _offline = false;
     _ajustarLatido();
@@ -67,15 +86,17 @@ extension AppStateConexion on AppState {
       }
       await Recursos.instance.actualizar();
       await Future.wait([
-        Personajes.load().catchError((_) {}),
-        JuegosDatos.load().catchError((_) {}),
-        Reacciones.load().catchError((_) {}),
+        sinFrenar(Personajes.load(), 'conexion.personajes'),
+        sinFrenar(JuegosDatos.load(), 'conexion.juegos_datos'),
+        sinFrenar(Reacciones.load(), 'conexion.reacciones'),
       ]);
       try {
         _mainCharacter = await _characters
             .load(config.mainCharacterId)
-            .timeout(const Duration(seconds: 4));
-      } catch (_) {}
+            .timeout(Red.instancia.espera);
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'conexion.personaje');
+      }
       if (_stage == AppStage.loading || _stage == AppStage.sinConexion) {
         await start();
         return;
@@ -84,6 +105,8 @@ extension AppStateConexion on AppState {
     }
     unawaited(Recursos.instance.actualizar());
     await syncPending();
+    // Con cada conexión, las preguntas jugadas se cambian por nuevas.
+    unawaited(renovarPreguntasGuardadas());
     await _enviarMarcasPendientes();
     await _enviarHistoriasPendientes();
     await EstudioBiblia.instancia.enviarPendientes();
@@ -109,6 +132,12 @@ extension AppStateConexion on AppState {
   Future<void> syncPending() async {
     final user = auth.currentUser;
     if (user == null) return;
+    // Lo anotado hasta acá se manda; lo que siga va en un tramo nuevo.
+    final tramo = _tramo;
+    if (tramo != null) {
+      _tramo = null;
+      _playStarted[tramo.playId] = DateTime.now();
+    }
     final list = await PartidasPendientes.load(user.id);
     if (list.isEmpty) return;
     try {

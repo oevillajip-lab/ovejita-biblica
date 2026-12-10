@@ -73,7 +73,12 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_repo == null) {
-      _repo = TriviaRepository(AppScope.of(context).client);
+      final app = AppScope.of(context);
+      _repo = TriviaRepository(
+        app.client,
+        alAnotar: app.anotarRespuestaSinConexion,
+        sinConexion: () => app.offline,
+      );
       _load();
     }
   }
@@ -131,9 +136,32 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
         _sending = false;
         if (a.correct) _right++;
       });
+      if (a.aviso case final aviso?) showGameToast(context, aviso);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'mayores_games.choose');
       if (!mounted) return;
+      // Se cortó internet: sigue con preguntas del teléfono.
+      if (fallo is SinConexionTrivia) {
+        final resto = await _repo!.preguntasDelTelefono(
+          _qs!.length - _i,
+          books: widget.books.isEmpty ? null : widget.books,
+          formats: widget.formats,
+        );
+        if (!mounted) return;
+        if (resto.isNotEmpty) {
+          setState(() {
+            _qs = [
+              ..._qs!.sublist(0, _i),
+              for (final q in resto)
+                _Q(q.id, q.question, q.options, null, q.reference ?? ''),
+            ];
+            _sending = false;
+            _clock++;
+          });
+          showGameToast(context, textoSeguimosSinConexion());
+          return;
+        }
+      }
       setState(() => _sending = false);
       showGameToast(
         context,

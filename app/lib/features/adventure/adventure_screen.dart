@@ -173,8 +173,15 @@ class _AdventureScreenState extends State<AdventureScreen>
       );
       return;
     }
-    // Nada a medias: la parada se abre con todos sus dibujos en el teléfono.
-    if (!await asegurarRecursos(context) || !mounted) return;
+    // Nada a medias: la parada se abre con el mapa de su mundo en el
+    // teléfono; sin conexión y sin descargar, avisa que hace falta internet.
+    if (!await asegurarRecursos(
+          context,
+          claves: [?map.zones[zoneIndex].imagenFondo],
+        ) ||
+        !mounted) {
+      return;
+    }
     await Navigator.of(context).push(
       RutaServidor<void>(
         builder: (_) => StopGameScreen(
@@ -209,7 +216,10 @@ class _AdventureScreenState extends State<AdventureScreen>
       );
       return;
     }
-    if (!await asegurarRecursos(context) || !mounted) return;
+    if (!await asegurarRecursos(context, claves: [?zone.imagenFondo]) ||
+        !mounted) {
+      return;
+    }
     final parada = m.parada.clamp(0, zone.stops.length - 1);
     await Navigator.of(context).push(
       RutaServidor<void>(

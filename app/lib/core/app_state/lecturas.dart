@@ -4,8 +4,13 @@ part of '../app_state.dart';
 extension AppStateLecturas on AppState {
   /// Lecturas que todavía dan Lámpara hoy.
   Future<int> bibleReadsLeft() async {
+    if (offline) return 0;
     try {
-      return ((await _client.rpc('bible_reads_left')) as num).toInt();
+      return ((await _client
+                  .rpc('bible_reads_left')
+                  .timeout(Red.instancia.espera))
+              as num)
+          .toInt();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.bibleReadsLeft');
       return 0;
@@ -17,34 +22,38 @@ extension AppStateLecturas on AppState {
   /// a leer) y la Lámpara llega al reconectarse.
   Future<PremioLectura> readBibleChapter({DateTime? openedAt}) async {
     if (auth.currentUser == null) return PremioLectura.ninguno;
-    try {
-      final data = Map<String, dynamic>.from(
-        await _client.rpc('read_bible_chapter') as Map,
-      );
-      _bibleReadToday = ((data['reads_left'] as num?) ?? 0) <= 0;
-      applyTotals(data);
-      return (data['lamps_awarded'] as num?) == 1
-          ? PremioLectura.lampara
-          : PremioLectura.ninguno;
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.readBibleChapter');
-      var premio = PremioLectura.ninguno;
-      if (!_bibleReadToday) {
-        await _addPending(
-          PartidaPendiente(
-            id: PartidaPendiente.newId(),
-            kind: 'biblia',
-            startedAt:
-                openedAt ?? DateTime.now().subtract(const Duration(minutes: 1)),
-            finishedAt: DateTime.now(),
-          ),
+    // Sin conexión no se espera al servidor: queda anotado enseguida.
+    if (!offline) {
+      try {
+        final data = Map<String, dynamic>.from(
+          await _client.rpc('read_bible_chapter').timeout(Red.instancia.espera)
+              as Map,
         );
-        _bibleReadToday = true;
-        premio = PremioLectura.pendiente;
+        _bibleReadToday = ((data['reads_left'] as num?) ?? 0) <= 0;
+        applyTotals(data);
+        return (data['lamps_awarded'] as num?) == 1
+            ? PremioLectura.lampara
+            : PremioLectura.ninguno;
+      } catch (fallo, pila) {
+        Errores.anotar(fallo, pila, 'app_state.readBibleChapter');
       }
-      _goOffline();
-      return premio;
     }
+    var premio = PremioLectura.ninguno;
+    if (!_bibleReadToday) {
+      await _addPending(
+        PartidaPendiente(
+          id: PartidaPendiente.newId(),
+          kind: 'biblia',
+          startedAt:
+              openedAt ?? DateTime.now().subtract(const Duration(minutes: 1)),
+          finishedAt: DateTime.now(),
+        ),
+      );
+      _bibleReadToday = true;
+      premio = PremioLectura.pendiente;
+    }
+    _goOffline();
+    return premio;
   }
 
   /// Trae del servidor los capítulos leídos de esta partida (sin conexión,
@@ -53,16 +62,21 @@ extension AppStateLecturas on AppState {
     final user = auth.currentUser;
     if (user == null) return;
     final partida = _partida;
+    // Los guardados en el teléfono incluyen los leídos sin conexión.
+    final copia = (await SesionGuardada.load(user.id))?['leidos:$partida'];
+    final guardados = {if (copia is List) ...copia.cast<String>()};
     try {
       final rows = await _client
           .from('bible_chapters_read')
           .select('libro, capitulo')
           .eq('slot', partida)
           .timeout(const Duration(seconds: 10));
-      _capitulosLeidos = {
-        for (final r in rows) '${r['libro']}:${r['capitulo']}',
-        ..._marcasPendientes,
-      };
+      final servidor = {for (final r in rows) '${r['libro']}:${r['capitulo']}'};
+      // Los leídos sin conexión que no llegaron (se cerró el juego antes de
+      // reconectar) se mandan ahora: no se pierden.
+      _marcasPendientes.addAll(guardados.difference(servidor));
+      unawaited(_enviarMarcasPendientes());
+      _capitulosLeidos = {...servidor, ..._marcasPendientes};
       unawaited(
         SesionGuardada.merge(user.id, {
           'leidos:$partida': _capitulosLeidos.toList(),
@@ -70,13 +84,7 @@ extension AppStateLecturas on AppState {
       );
     } on Object catch (error) {
       debugPrint('Biblia: no se pudieron traer los leídos ($error)');
-      final guardados = (await SesionGuardada.load(
-        user.id,
-      ))?['leidos:$partida'];
-      _capitulosLeidos = {
-        if (guardados is List) ...guardados.cast<String>(),
-        ..._marcasPendientes,
-      };
+      _capitulosLeidos = {...guardados, ..._marcasPendientes};
     }
     _avisar();
   }
@@ -104,6 +112,9 @@ extension AppStateLecturas on AppState {
     final viejas = await StoryCatalog.tomarVistasViejas();
     _historiasPendientes.addAll(viejas);
     await _enviarHistoriasPendientes();
+    // Las vistas guardadas en el teléfono incluyen las de sin conexión.
+    final copia = (await SesionGuardada.load(user.id))?['historias:$partida'];
+    final guardadas = {if (copia is List) ...copia.cast<String>()};
     Set<String> vistas;
     try {
       final rows = await _client
@@ -112,15 +123,20 @@ extension AppStateLecturas on AppState {
           .eq('slot', partida)
           .timeout(const Duration(seconds: 10));
       vistas = {for (final r in rows) r['ref'] as String};
+      // Las que se vieron sin conexión (y se cerró el juego antes de
+      // enviarlas) se suben ahora: no se pierden.
+      final faltan = guardadas.difference(vistas);
+      if (faltan.isNotEmpty) {
+        _historiasPendientes.addAll(faltan);
+        await _enviarHistoriasPendientes();
+        vistas = {...vistas, ...faltan};
+      }
       unawaited(
         SesionGuardada.merge(user.id, {'historias:$partida': vistas.toList()}),
       );
     } on Object catch (error) {
       debugPrint('Historias: no se pudieron traer las vistas ($error)');
-      final guardadas = (await SesionGuardada.load(
-        user.id,
-      ))?['historias:$partida'];
-      vistas = {if (guardadas is List) ...guardadas.cast<String>()};
+      vistas = guardadas;
     }
     StoryCatalog.ponerVistas({...vistas, ..._historiasPendientes});
     _avisar();
@@ -170,25 +186,31 @@ extension AppStateLecturas on AppState {
   /// ('historia', 'eden|La creación'). El servidor mide el tiempo.
   Future<LecturaEnCurso> empezarLectura(String tipo, String ref) async {
     final ahora = DateTime.now();
-    try {
-      final data = Map<String, dynamic>.from(
-        await _client
-                .rpc('empezar_lectura', params: {'p_tipo': tipo, 'p_ref': ref})
-                .timeout(const Duration(seconds: 8))
-            as Map,
-      );
-      if (data['ok'] == true) {
-        return LecturaEnCurso(
-          tipo: tipo,
-          ref: ref,
-          id: (data['id'] as num).toInt(),
-          segundos: (data['segundos'] as num?)?.toInt() ?? 25,
-          empezo: ahora,
+    // Sin conexión se mide en el teléfono, sin esperar al servidor.
+    if (!offline) {
+      try {
+        final data = Map<String, dynamic>.from(
+          await _client
+                  .rpc(
+                    'empezar_lectura',
+                    params: {'p_tipo': tipo, 'p_ref': ref},
+                  )
+                  .timeout(Red.instancia.espera)
+              as Map,
         );
+        if (data['ok'] == true) {
+          return LecturaEnCurso(
+            tipo: tipo,
+            ref: ref,
+            id: (data['id'] as num).toInt(),
+            segundos: (data['segundos'] as num?)?.toInt() ?? 25,
+            empezo: ahora,
+          );
+        }
+      } on Object catch (error) {
+        debugPrint('Lectura: sin servidor, se mide en el teléfono ($error)');
+        _goOffline();
       }
-    } on Object catch (error) {
-      debugPrint('Lectura: sin servidor, se mide en el teléfono ($error)');
-      _goOffline();
     }
     return LecturaEnCurso(
       tipo: tipo,
@@ -205,10 +227,13 @@ extension AppStateLecturas on AppState {
     semillasUltimaLectura = 0;
     if (l.tipo == 'capitulo') _marcarLeido(l.ref);
     final id = l.id;
-    if (id != null) {
+    if (id != null && !offline) {
       try {
         final data = Map<String, dynamic>.from(
-          await _client.rpc('terminar_lectura', params: {'p_id': id}) as Map,
+          await _client
+                  .rpc('terminar_lectura', params: {'p_id': id})
+                  .timeout(Red.instancia.espera)
+              as Map,
         );
         if (data['ok'] == true) {
           semillasUltimaLectura = (data['semillas'] as num?)?.toInt() ?? 0;

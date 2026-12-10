@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../errores/errores.dart';
+import '../servidor/red.dart';
 import 'precarga.dart';
 
 part 'partes/piezas.dart';
@@ -153,6 +154,23 @@ class Recursos extends ChangeNotifier {
         (c) => !_manifiesto.containsKey(c) || _listos.containsKey(c),
       );
 
+  /// Los archivos de un grupo (por ejemplo una versión de la Biblia).
+  List<String> clavesDe(String grupo) => [
+    for (final r in _manifiesto.values)
+      if (r.grupo == grupo) r.clave,
+  ];
+
+  /// Cuánto pesa un grupo (en bytes).
+  int bytesDe(String grupo) => _manifiesto.values
+      .where((r) => r.grupo == grupo)
+      .fold(0, (n, r) => n + r.bytes);
+
+  /// Todo el grupo está en el teléfono (se puede usar sin conexión).
+  bool grupoListo(String grupo) {
+    final claves = clavesDe(grupo);
+    return claves.isNotEmpty && tiene(claves);
+  }
+
   /// Suma grupos desbloqueados (por ejemplo 'zona-3') y los descarga.
   void desbloquear(Iterable<String> grupos) {
     final antes = _grupos.length;
@@ -228,10 +246,19 @@ class Recursos extends ChangeNotifier {
     } else {
       await _manifiestoListo.future;
       if (esRemoto(clave)) {
-        final f = await obtener(clave);
+        // Con señal mala no se espera la versión nueva más de unos segundos:
+        // se usa la que trae el APK y la nueva sigue bajando por detrás. Solo
+        // se espera la descarga si no hay ninguna copia.
+        final bajando = obtener(clave);
+        final f = await bajando.timeout(
+          Red.instancia.espera,
+          onTimeout: () => null,
+        );
         if (f != null) return f.readAsBytes();
         final pre = await Precarga.bytes(clave, bundle);
         if (pre != null) return pre;
+        final g = await bajando;
+        if (g != null) return g.readAsBytes();
         throw StateError('Recurso sin descargar: $clave');
       }
       // Sin la lista del servidor todavía (primera vez sin conexión): lo que

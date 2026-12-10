@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/errores/errores.dart';
+import '../../core/resources/recursos.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/ui/aviso_conexion.dart';
 import '../../core/ui/diseno.dart';
 import '../../core/ui/game_dialog.dart';
 import 'bible_repository.dart';
@@ -40,14 +42,12 @@ Future<BibleRepository?> elegirVersion(
     return null;
   }
   final app = AppScope.of(context);
-  final repo = BibleRepository(translation: elegida);
-  try {
-    // Se prueba abrirla: si todavía no se bajó y no hay internet, no se
-    // cambia.
-    await repo.books();
-  } catch (fallo, pila) {
-    Errores.anotar(fallo, pila, 'elegir_version.elegirVersion');
-    if (context.mounted) {
+  final recursos = Recursos.instance;
+  // Una versión que no viene en el juego se descarga entera al elegirla
+  // (con internet) y desde ahí se lee sin conexión. Sin internet y sin
+  // descargar, no se cambia.
+  if (!elegida.bundled && !recursos.grupoListo(elegida.grupo)) {
+    if (app.offline) {
       await showGameDialog(
         context,
         title: Interfaz.t(
@@ -60,8 +60,13 @@ Future<BibleRepository?> elegirVersion(
           [elegida.name],
         ),
       );
+      return null;
     }
-    return null;
+    final claves = recursos.clavesDe(elegida.grupo);
+    if (claves.isEmpty || !await asegurarRecursos(context, claves: claves)) {
+      return null;
+    }
+    if (!context.mounted) return null;
   }
   await app.preferences.setBibleVersion(elegida.id);
   // Así se baja entera para leer sin conexión.
@@ -126,6 +131,21 @@ class _Lista extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Si la versión ya se puede leer sin conexión o cuánto pesa descargarla.
+String _estado(BibleTranslation v) {
+  final r = Recursos.instance;
+  if (v.bundled || r.grupoListo(v.grupo)) {
+    return Interfaz.t(
+      'bible.elegir_version.lista_sin_conexion',
+      'lista sin conexión',
+    );
+  }
+  final mb = (r.bytesDe(v.grupo) / (1024 * 1024)).ceil();
+  return Interfaz.f('bible.elegir_version.descargar_mb', 'descargar ({1} MB)', [
+    mb,
+  ]);
 }
 
 class _Fila extends StatelessWidget {
@@ -200,7 +220,7 @@ class _Fila extends StatelessWidget {
                                 '{1} · la que estás leyendo',
                                 [version.license],
                               )
-                            : version.license,
+                            : '${version.license} · ${_estado(version)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

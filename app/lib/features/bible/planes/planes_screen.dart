@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_scope.dart';
 import '../../../core/app_state.dart';
 import '../../../core/errores/errores.dart';
+import '../../../core/offline/copia_local.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_style.dart';
 import '../../../core/ui/app_background.dart';
 import '../../../core/ui/app_button.dart';
+import '../../../core/ui/aviso_conexion.dart';
 import '../../../core/ui/game_dialog.dart';
 import '../../../core/ui/nav_buttons.dart';
 import '../../desafio/insignia.dart';
@@ -38,19 +40,51 @@ class _PlanesScreenState extends State<PlanesScreen> {
     _planes ??= _cargar();
   }
 
+  /// Los planes del servidor; sin conexión, la última copia con lo leído
+  /// en el teléfono. Con conexión, cobra los que se terminaron sin ella.
   Future<List<Map<String, dynamic>>?> _cargar() async {
     try {
       final libros = await widget.repository.books();
       _libros = {for (final b in libros) b.id: b.name};
       if (!mounted) return null;
-      final r = await AppScope.of(context).client.rpc<dynamic>('planes_lista');
-      return [
-        for (final p in (r as List? ?? const []))
+      final app = AppScope.of(context);
+      final copia = await CopiaLocal.traer(
+        app,
+        'planes',
+        () => app.client.rpc<dynamic>('planes_lista'),
+      );
+      if (copia == null) return null;
+      final leidos = app.capitulosLeidos;
+      final planes = [
+        for (final p in (copia.datos as List? ?? const []))
           Map<String, dynamic>.from(p as Map),
       ];
+      if (copia.guardada) {
+        for (final p in planes) {
+          final caps = [for (final c in p['capitulos'] as List? ?? []) '$c'];
+          p['leidos'] = caps.where(leidos.contains).length;
+        }
+      } else if (mounted) {
+        await _cobrarTerminados(planes);
+      }
+      return planes;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'planes.cargar');
       return null;
+    }
+  }
+
+  /// Planes empezados con todos sus capítulos leídos (sin conexión) que el
+  /// servidor todavía no dio por terminados: se revisan y se festejan.
+  Future<void> _cobrarTerminados(List<Map<String, dynamic>> planes) async {
+    final leidos = AppScope.of(context).capitulosLeidos;
+    for (final p in planes) {
+      final caps = [for (final c in p['capitulos'] as List? ?? []) '$c'];
+      if (p['empezado'] == null || p['terminado'] != null || caps.isEmpty) {
+        continue;
+      }
+      if (!caps.every(leidos.contains) || !mounted) continue;
+      await _revisar(p);
     }
   }
 
@@ -58,12 +92,19 @@ class _PlanesScreenState extends State<PlanesScreen> {
     final app = AppScope.of(context);
     final client = app.client;
     final id = '${plan['id']}';
+    // Empezar un plan lo anota el servidor; uno ya empezado se sigue leyendo
+    // sin conexión.
+    if (plan['empezado'] == null && app.offline) {
+      await mostrarAvisoConexion(context);
+      return;
+    }
     try {
       if (plan['empezado'] == null) {
         await client.rpc<dynamic>('plan_empezar', params: {'p_id': id});
       }
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'planes.empezar');
+      if (mounted) await mostrarAvisoConexion(context);
       return;
     }
     final leidos = app.capitulosLeidos;
@@ -78,8 +119,19 @@ class _PlanesScreenState extends State<PlanesScreen> {
         ),
       );
     }
+    // Sin conexión, el premio se cobra al volver (al abrir los planes).
+    if (!app.offline && mounted) await _revisar(plan);
+    if (mounted) setState(() => _planes = _cargar());
+  }
+
+  /// Pregunta al servidor si el plan quedó terminado y festeja el premio.
+  Future<void> _revisar(Map<String, dynamic> plan) async {
+    final app = AppScope.of(context);
     try {
-      final r = await client.rpc<dynamic>('plan_revisar', params: {'p_id': id});
+      final r = await app.client.rpc<dynamic>(
+        'plan_revisar',
+        params: {'p_id': '${plan['id']}'},
+      );
       if (r is Map && r['terminado'] == true && mounted) {
         app.applyTotals(Map<String, dynamic>.from(r));
         await showGameDialog(
@@ -100,7 +152,6 @@ class _PlanesScreenState extends State<PlanesScreen> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'planes.revisar');
     }
-    if (mounted) setState(() => _planes = _cargar());
   }
 
   @override

@@ -38,6 +38,13 @@ class _Feedback extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (answer.sinConexion) ...[
+            Text(
+              answer.repaso ? textoRepasoSinPremio() : textoPremioPendiente(),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 6),
+          ],
           Row(
             children: [
               Expanded(

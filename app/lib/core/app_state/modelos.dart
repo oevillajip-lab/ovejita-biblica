@@ -43,3 +43,37 @@ class PremiosRecibidos {
   final int talentos;
   final int lamps;
 }
+
+/// Las respuestas sin conexión de una partida de preguntas, hasta que se
+/// mandan al servidor. Si la partida sigue después de mandarlas, lo nuevo va
+/// en otro tramo (otro id), así nunca se reusa un id ya recibido.
+class _TramoSinConexion {
+  _TramoSinConexion({
+    required this.playId,
+    required this.kind,
+    required this.clientId,
+    required this.inicio,
+  });
+
+  final int playId;
+  final String kind;
+  final String clientId;
+  final DateTime inicio;
+  final respuestas = <Map<String, int>>[];
+  DateTime ultima = DateTime.now();
+
+  PartidaPendiente comoPendiente() {
+    ultima = DateTime.now();
+    return PartidaPendiente(
+      id: clientId,
+      kind: kind,
+      startedAt: inicio,
+      finishedAt: ultima,
+      // Si empezó con conexión, el servidor termina esa misma partida.
+      data: {
+        'respuestas': [...respuestas],
+        if (playId > 0) 'play_id': playId,
+      },
+    );
+  }
+}
