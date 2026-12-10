@@ -405,8 +405,12 @@
    "velocidad": 0.26,
    "parpadeo": 0.6,
    "roca_velocidad": 0.5,
-   "roca_por_nivel": 0.1
-  }
+   "roca_por_nivel": 0.1,
+   "pausa_minima": 0.8
+  },
+  "dureza_por_nivel": 0.15,
+  "fuerza_por_piedra": 0.15,
+  "_ayuda": "Honda: dureza_por_nivel = cuánto más duros son los bloques y Goliat en cada nivel (0.15 = 15 % más por nivel); fuerza_por_piedra = cuánto más pega la piedra en cada nivel suyo (con el mismo número, la piedra nivel N es la justa para el nivel N); goliat.pausa_minima = lo más seguido que puede tirar rocas (segundos). El precio de cada mejora de la piedra y hasta dónde se puede mejorar están en el servidor (app_config minigames.shop.honda.piedra_niveles)."
  },
  "recolectar": {
   "espiga": 12,
