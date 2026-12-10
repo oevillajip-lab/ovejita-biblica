@@ -75,3 +75,8 @@ create temp table s1 as select public.sync_offline(jsonb_build_array(jsonb_build
   'started_at', now() - interval '20 minutes', 'finished_at', now() - interval '18 minutes'))) r;
 select pg_temp.debe(((select r from s1) #>> '{results,0,result,puntaje,puntos}')::int = 200,
   'el puntaje de una partida sin conexión se anota al volver');
+
+-- Bloques: varias filas de una vez valen más.
+reset role;
+select pg_temp.debe((select (value #>> '{bloques,puntos,tetris}')::int from public.app_config where key = 'puntaje') > 0,
+  'un tetris (4 filas de una vez) suma extra');

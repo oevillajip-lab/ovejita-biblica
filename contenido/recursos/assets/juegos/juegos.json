@@ -423,5 +423,30 @@
  },
  "atrapar": {
   "opacidad_fondo": 0.35
+ },
+ "bloques": {
+  "_ayuda": "Bloques del templo (Tetris). Cada dato es una lista por edad [3-6, 7-11, jóvenes, adultos] o un solo número para todas: columnas y filas del tablero; caida_inicial = segundos que tarda en bajar un paso al empezar (más alto = más lento); aceleracion = cuánto se acelera cada vez que sube la velocidad (0.86 = 14 % más rápido); filas_por_velocidad = cuántas filas borradas hacen falta para subir la velocidad; caida_minima = lo más rápido posible; minutos_max = tope de una partida.",
+  "columnas": [
+   7,
+   8,
+   10,
+   10
+  ],
+  "filas": [
+   13,
+   16,
+   20,
+   20
+  ],
+  "caida_inicial": [
+   1.0,
+   0.9,
+   0.8,
+   0.75
+  ],
+  "aceleracion": 0.86,
+  "filas_por_velocidad": 8,
+  "caida_minima": 0.08,
+  "minutos_max": 20
  }
 }
