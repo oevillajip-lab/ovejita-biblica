@@ -1,0 +1,60 @@
+# Juegos web (sin compilar)
+
+Un juego web es una página HTML que la app abre dentro de un minijuego. Tiene
+lo mismo que los demás: tarjeta en la lista, niveles, puntaje, ranking,
+premios (validados en el servidor) y se juega sin conexión una vez bajado.
+
+## Sumar un juego
+
+1. **Archivos:** `contenido/recursos/assets/juegos_web/<id>/index.html` (y lo
+   que use: imágenes, sonidos, otros .js). Se publican con el workflow
+   Contenido. No van en el APK: se bajan al abrir el juego la primera vez y
+   después quedan guardados (se actualizan solos si cambian).
+2. **Fila en `games`** (id = `<id>`): `enabled`, `sort_order`, `age_groups` y
+   `config.web`:
+   - `nombre`, `descripcion`, `portada` (dibujo de la tarjeta, en
+     assets/juegos o ruta assets/...).
+   - `horizontal`: true → se juega acostado, a pantalla completa.
+   - `usa`: dibujos de la app que el juego necesita (ej.
+     `assets/juegos/lado/ovejita-cabeza.png`); se copian en `app/<ruta>`.
+   - Lo demás que se ponga en `config.web` le llega al juego en `ajustes`.
+3. **`solo_probadores`** (columna de `games`): true → solo lo ven las cuentas
+   de `app_config.testers`. Para lanzarlo a todos, ponerla en false.
+4. **`config.nuevo_hasta`** (AAAA-MM-DD): la tarjeta lleva «¡Nuevo!» hasta esa
+   fecha.
+5. **Puntos:** `app_config.puntaje.<id>` → `puntos` (cuánto vale cada cosa) y
+   `tope_min` (máximo por minuto). El servidor recalcula con esto.
+6. **Candado:** como todo juego, si no está en `desbloqueos.iniciales` se
+   desbloquea con talentos.
+7. **Aviso:** una notificación con datos `{"ir": "juego:<id>"}` lleva directo
+   al juego.
+
+## Cómo habla el juego con la app
+
+La app llama `window.oviIniciar(datos)` cuando la página cargó (y otra vez si
+el juego manda `listo`). `datos`:
+
+| campo | qué es |
+|---|---|
+| `edad` | 0: 3-6 años · 1: 7-11 · 2: jóvenes · 3: adultos |
+| `nivel` | nivel del jugador en este juego |
+| `personaje` | `ovejita` u `ovejito` |
+| `noche` | true de 19 a 6 h |
+| `puntos` | lo que vale cada cosa (de app_config.puntaje) |
+| `ajustes` | `games.config.web` |
+
+El juego le manda mensajes con `OviApp.postMessage(JSON.stringify({...}))`:
+
+| tipo | campos | qué hace |
+|---|---|---|
+| `listo` | — | pide los datos de nuevo |
+| `sumar` | `que`, `n` | suma al puntaje (`que` es una clave de `puntos`) |
+| `sonido` | `nombre` | toca un sonido de la app (assets/sonidos/sonidos.json) |
+| `vibrar` | `fuerza`: suave, golpe, fuerte | vibra |
+| `fin` | `gano`, `estrellas` (0-3), `espigas`, `talentos`, `datos` | termina la partida: si ganó, sube de nivel |
+| `error` | `mensaje` | queda anotado en los errores de la app |
+
+Si `OviApp` no existe (abierto en un navegador), el juego tiene que arrancar
+solo con valores de prueba: así se prueba desde el navegador antes de subirlo.
+
+Ejemplo completo: `contenido/recursos/assets/juegos_web/pesca_milagrosa/`.

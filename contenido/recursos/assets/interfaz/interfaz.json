@@ -300,6 +300,7 @@
   "comun.game_kit.a_jugar_nivel": "¡A jugar! · Nivel {1}",
   "comun.minigame_shell.ahora_vas_en_el_nivel": "Ahora vas en el nivel {1}",
   "comun.minigame_shell.buen_intento": "¡Buen intento!",
+  "comun.minigame_shell.encendiendo": "Encendiendo…",
   "comun.minigame_shell.jugar": "¡Jugar!",
   "comun.minigame_shell.jugar_otra_vez_2": "Jugar otra vez",
   "comun.minigame_shell.muy_bien": "¡Muy bien!",
@@ -677,6 +678,7 @@
   "home.avisos_servidor.termina_en_min": "Termina en {1} min",
   "home.avisos_servidor.ver": "Ver",
   "home.avisos_servidor.ver_ranking": "Ver ranking",
+  "home.botones.nuevo": "¡Nuevo!",
   "home.botones.nv": "Nv {1}",
   "home.contadores.cada_partida_usa_una_lampara": "Cada partida usa una Lámpara. ",
   "home.contadores.estan_todas_encendidas": "Están todas encendidas.",
@@ -850,6 +852,9 @@
   "interfaz.no_disponible": "Esto no está disponible por ahora.",
   "interfaz.volver": "Volver",
   "interfaz.vuelve_pronto": "Vuelve pronto",
+  "juego_web.preparando": "Preparando el juego…",
+  "juego_web.reintentar": "Reintentar",
+  "juego_web.sin_bajar": "No se pudo bajar el juego. Conéctate a internet y vuelve a ",
   "laberinto.laberinto_game.apurate_el_camino_se_cierra": "¡Apúrate! El camino se cierra.",
   "laberinto.laberinto_game.busca_la_salida_el_camino_se": "¡Busca la salida! El camino se cierra detrás de ti.",
   "laberinto.laberinto_game.casi_sales": "¡Casi sales!",
@@ -1896,6 +1901,7 @@
   "intercambios.intercambios_screen.ver": {},
   "intercambios.ofrecer.pedir_algo_a_cambio": {},
   "intercambios.ofrecer.regalarlo": {},
+  "juego_web.reintentar": {},
   "liga.liga_screen.azar": {},
   "liga.liga_screen.como_subir": {
    "oculto": true

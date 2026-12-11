@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La pesca milagrosa</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d3b66;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    font-family: system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<script>
+// La pesca milagrosa (Lucas 5, Juan 21) — primer juego web de Ovi.
+// Toca para mover la barca; al soltar, la red baja. Junta peces; si la red
+// cae donde brilla la luz («echen la red a la derecha»), sale llena.
+// Habla con la app por OviApp (ver docs/juegos-web.md).
+'use strict';
+const app = {
+  enviar(m) { try { window.OviApp && OviApp.postMessage(JSON.stringify(m)); } catch (e) {} },
+  sumar(que, n) { this.enviar({ tipo: 'sumar', que, n: n || 1 }); },
+  sonido(nombre) { this.enviar({ tipo: 'sonido', nombre }); },
+  vibrar(fuerza) { this.enviar({ tipo: 'vibrar', fuerza }); },
+};
+window.onerror = (msg, src, linea) => app.enviar({ tipo: 'error', mensaje: msg + ' (línea ' + linea + ')' });
+
+// Lo que manda la app al empezar (si se abre suelto, valores de prueba).
+let datos = { edad: 2, nivel: 1, personaje: 'ovejita', noche: false };
+let empezado = false;
+window.oviIniciar = (d) => { datos = Object.assign(datos, d || {}); ponerCabeza(); if (!empezado) empezar(); };
+
+const lienzo = document.getElementById('lienzo');
+const g = lienzo.getContext('2d');
+let W = 0, H = 0;
+function medir() {
+  const r = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  lienzo.width = W * r; lienzo.height = H * r;
+  g.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', medir); medir();
+
+// La cabeza de la mascota del jugador (la app copia el dibujo, ver «usa»).
+const cabeza = new Image();
+function ponerCabeza() {
+  const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
+  cabeza.src = 'app/assets/juegos/lado/' + quien + '-cabeza.png';
+}
+ponerCabeza();
+
+// Estado de la partida.
+let barcaX, destinoX, red, peces, cosas, luz, corazones, juntados, meta, tiempo, fin, aviso, reloj;
+const AGUA = () => H * 0.32;
+
+function empezar() {
+  empezado = true;
+  const n = Math.max(1, datos.nivel | 0);
+  barcaX = destinoX = W * 0.5;
+  red = null; peces = []; cosas = []; luz = null;
+  corazones = 3; juntados = 0; fin = false; reloj = 0;
+  meta = 8 + Math.min(20, n * 2);
+  tiempo = 60;
+  aviso = { texto: '¡Junta ' + meta + ' peces!', t: 2.5 };
+}
+
+function nuevoPez() {
+  const grande = Math.random() < 0.18;
+  const desdeIzq = Math.random() < 0.5;
+  const vel = (40 + Math.random() * 50 + (datos.nivel | 0) * 4) * (desdeIzq ? 1 : -1);
+  peces.push({ x: desdeIzq ? -40 : W + 40, y: AGUA() + 40 + Math.random() * (H - AGUA() - 70),
+    v: vel, r: grande ? 22 : 13, grande, fase: Math.random() * 6,
+    color: ['#ff9f43', '#4db6ea', '#f2645a', '#ffc93c', '#a87bf0'][Math.random() * 5 | 0] });
+}
+function nuevaCosa() {
+  const tipo = Math.random() < 0.55 ? 'piedra' : (Math.random() < 0.6 ? 'espiga' : 'bota');
+  cosas.push({ tipo, x: 40 + Math.random() * (W - 80), y: AGUA() + 60 + Math.random() * (H - AGUA() - 90), t: 0 });
+}
+
+// Tocar mueve la barca; soltar tira la red.
+lienzo.addEventListener('pointerdown', (e) => { destinoX = e.clientX; });
+lienzo.addEventListener('pointermove', (e) => { if (e.buttons) destinoX = e.clientX; });
+lienzo.addEventListener('pointerup', () => {
+  if (fin || red) return;
+  red = { x: barcaX, y: AGUA(), baja: true, r: 34, llevo: [] };
+  app.sonido('lanzar');
+});
+
+function terminar(gano) {
+  if (fin) return;
+  fin = true;
+  aviso = { texto: gano ? '¡Red llena!' : (corazones <= 0 ? 'Se rompió la red' : '¡Se acabó el tiempo!'), t: 99 };
+  app.sonido(gano ? 'ganar' : 'perder');
+  const estrellas = gano ? Math.max(1, corazones) : 0;
+  setTimeout(() => app.enviar({ tipo: 'fin', gano, estrellas, datos: { peces: juntados } }), 1500);
+}
+
+function paso(dt) {
+  reloj += dt;
+  if (aviso) { aviso.t -= dt; if (aviso.t <= 0) aviso = null; }
+  if (fin) return;
+  tiempo -= dt;
+  if (tiempo <= 0) { tiempo = 0; terminar(juntados >= meta); return; }
+  barcaX += (destinoX - barcaX) * Math.min(1, dt * 4);
+  if (Math.random() < dt * (1.4 + (datos.nivel | 0) * 0.05)) nuevoPez();
+  if (Math.random() < dt * 0.35) nuevaCosa();
+  if (!luz && Math.random() < dt * 0.08) luz = { x: 60 + Math.random() * (W - 120), t: 6 };
+  if (luz) { luz.t -= dt; if (luz.t <= 0) luz = null; }
+  for (const p of peces) { p.x += p.v * dt; p.fase += dt * 8; }
+  peces = peces.filter((p) => p.x > -60 && p.x < W + 60 && !p.preso);
+  for (const c of cosas) c.t += dt;
+  cosas = cosas.filter((c) => c.t < 7 && !c.tomada);
+
+  if (red) {
+    red.y += (red.baja ? 260 : -320) * dt;
+    if (red.baja && red.y > H - 30) red.baja = false;
+    if (red.baja) {
+      // La luz: «echen la red a la derecha de la barca».
+      if (luz && Math.abs(red.x - luz.x) < 50 && red.y > AGUA() + 30 && !red.milagro) {
+        red.milagro = true; luz = null;
+        juntados += 8; app.sumar('red_llena'); app.sonido('perfecto'); app.vibrar('fuerte');
+        aviso = { texto: '¡Echaron la red a la derecha!', t: 2 };
+      }
+      for (const p of peces) {
+        if (Math.hypot(p.x - red.x, p.y - red.y) < red.r + p.r) {
+          p.preso = true; juntados += p.grande ? 2 : 1;
+          app.sumar(p.grande ? 'pez_grande' : 'pez'); app.sonido('acierto');
+        }
+      }
+      for (const c of cosas) {
+        if (Math.hypot(c.x - red.x, c.y - red.y) < red.r + 16) {
+          c.tomada = true;
+          if (c.tipo === 'espiga') { app.sumar('espiga'); app.sonido('espiga'); }
+          else if (c.tipo === 'piedra') {
+            corazones--; app.sonido('romper'); app.vibrar('golpe'); red.baja = false;
+            aviso = { texto: '¡Cuidado con las piedras!', t: 1.5 };
+            if (corazones <= 0) { terminar(false); return; }
+          } else { app.sonido('oh'); red.baja = false; }
+        }
+      }
+    } else if (red.y <= AGUA()) red = null;
+  }
+  if (juntados >= meta) terminar(true);
+}
+
+// ---- Dibujo ---------------------------------------------------------------
+function dibujar() {
+  const noche = !!datos.noche, a = AGUA();
+  let cielo = g.createLinearGradient(0, 0, 0, a);
+  cielo.addColorStop(0, noche ? '#1b2a55' : '#7fcbef'); cielo.addColorStop(1, noche ? '#3c4f86' : '#cdeffc');
+  g.fillStyle = cielo; g.fillRect(0, 0, W, a);
+  // Sol o luna.
+  g.fillStyle = noche ? '#fff3b0' : '#ffc93c';
+  g.beginPath(); g.arc(W - 70, 50, 28, 0, 7); g.fill();
+  // Montes de Galilea.
+  g.fillStyle = noche ? '#2e4a3a' : '#7cc95a';
+  g.beginPath(); g.moveTo(0, a);
+  for (let x = 0; x <= W; x += 20) g.lineTo(x, a - 30 - 22 * Math.sin(x * 0.012) - 10 * Math.sin(x * 0.031));
+  g.lineTo(W, a); g.fill();
+  // Agua.
+  let agua = g.createLinearGradient(0, a, 0, H);
+  agua.addColorStop(0, noche ? '#1f5f8b' : '#4db6ea'); agua.addColorStop(1, noche ? '#0b2742' : '#16609a');
+  g.fillStyle = agua; g.fillRect(0, a, W, H - a);
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2;
+  for (let fila = 0; fila < 5; fila++) {
+    g.beginPath();
+    for (let x = 0; x <= W; x += 12) g.lineTo(x, a + 25 + fila * (H - a) / 5 + 3 * Math.sin(x * 0.05 + reloj * 2 + fila));
+    g.stroke();
+  }
+  // La luz sobre el agua.
+  if (luz) {
+    const brillo = g.createRadialGradient(luz.x, a + 40, 5, luz.x, a + 40, 90);
+    brillo.addColorStop(0, 'rgba(255,240,150,0.85)'); brillo.addColorStop(1, 'rgba(255,240,150,0)');
+    g.fillStyle = brillo; g.fillRect(luz.x - 90, a - 50, 180, 180);
+  }
+  for (const c of cosas) dibujarCosa(c);
+  for (const p of peces) dibujarPez(p);
+  // Cuerda y red.
+  if (red) {
+    g.strokeStyle = '#5d4037'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(barcaX, a - 6); g.lineTo(red.x, red.y); g.stroke();
+    g.strokeStyle = '#efe6d2'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(red.x, red.y, red.r, 0, 7); g.stroke();
+    for (let i = -2; i <= 2; i++) {
+      g.beginPath(); g.moveTo(red.x + i * 13, red.y - red.r + 4); g.lineTo(red.x + i * 13, red.y + red.r - 4); g.stroke();
+      g.beginPath(); g.moveTo(red.x - red.r + 4, red.y + i * 13); g.lineTo(red.x + red.r - 4, red.y + i * 13); g.stroke();
+    }
+  }
+  dibujarBarca();
+  dibujarTablero();
+}
+
+function dibujarPez(p) {
+  g.save(); g.translate(p.x, p.y); if (p.v < 0) g.scale(-1, 1);
+  const cola = Math.sin(p.fase) * 0.35;
+  g.fillStyle = p.color; g.strokeStyle = '#2e2a28'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-p.r * 0.9, 0);
+  g.lineTo(-p.r * 1.7, -p.r * (0.6 + cola)); g.lineTo(-p.r * 1.7, p.r * (0.6 - cola)); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = '#2e2a28'; g.beginPath(); g.arc(p.r * 0.45, -p.r * 0.15, p.r * 0.12, 0, 7); g.fill();
+  g.restore();
+}
+
+function dibujarCosa(c) {
+  g.save(); g.translate(c.x, c.y + Math.sin(c.t * 2) * 3);
+  g.strokeStyle = '#2e2a28'; g.lineWidth = 2;
+  if (c.tipo === 'piedra') {
+    g.fillStyle = '#8d8d8d'; g.beginPath(); g.ellipse(0, 0, 18, 13, 0.3, 0, 7); g.fill(); g.stroke();
+  } else if (c.tipo === 'bota') {
+    g.fillStyle = '#6d4c41'; g.beginPath();
+    g.moveTo(-8, -16); g.lineTo(6, -16); g.lineTo(6, 4); g.lineTo(16, 6); g.lineTo(16, 14); g.lineTo(-8, 14); g.closePath(); g.fill(); g.stroke();
+  } else {
+    g.fillStyle = '#ffc93c';
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-5 + (i % 2) * 10, -12 + i * 6, 5, 7, (i % 2 ? 0.5 : -0.5), 0, 7); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 16); g.stroke();
+  }
+  g.restore();
+}
+
+function dibujarBarca() {
+  const a = AGUA(), y = a + 4 + Math.sin(reloj * 2) * 2;
+  g.save(); g.translate(barcaX, y);
+  g.fillStyle = '#8b5a2b'; g.strokeStyle = '#2e2a28'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-60, -14); g.lineTo(60, -14); g.lineTo(42, 10); g.lineTo(-42, 10); g.closePath(); g.fill(); g.stroke();
+  // La ovejita en la barca.
+  if (cabeza.complete && cabeza.naturalWidth) g.drawImage(cabeza, -26, -62, 52, 52);
+  else { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -34, 22, 0, 7); g.fill(); g.stroke(); }
+  g.restore();
+}
+
+function dibujarTablero() {
+  g.font = '900 20px system-ui, sans-serif'; g.textBaseline = 'top';
+  const texto = '🐟 ' + juntados + ' / ' + meta + '    ⏱ ' + Math.ceil(tiempo) + '    ' + '❤'.repeat(Math.max(0, corazones));
+  g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.strokeText(texto, 14, 12);
+  g.fillStyle = '#fff'; g.fillText(texto, 14, 12);
+  if (aviso) {
+    g.font = '900 26px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ancho = g.measureText(aviso.texto).width + 40;
+    g.fillStyle = 'rgba(255,251,240,0.95)'; g.strokeStyle = '#5d4037'; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(W / 2 - ancho / 2, H * 0.5 - 26, ancho, 52, 18); g.fill(); g.stroke();
+    g.fillStyle = '#3e2723'; g.fillText(aviso.texto, W / 2, H * 0.5);
+    g.textAlign = 'start';
+  }
+}
+
+let antes = performance.now();
+function cuadro(ahora) {
+  const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
+  if (empezado) { paso(dt); dibujar(); }
+  requestAnimationFrame(cuadro);
+}
+requestAnimationFrame(cuadro);
+// Avisa a la app que ya puede mandar los datos; si no hay app (navegador),
+// arranca solo después de un momento.
+app.enviar({ tipo: 'listo' });
+setTimeout(() => { if (!empezado) empezar(); }, window.OviApp ? 2500 : 100);
+</script>
+</body>
+</html>

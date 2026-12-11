@@ -1,0 +1,34 @@
+-- Un juego «solo probadores» lo ve la cuenta de prueba y nadie más (con
+-- el rol del teléfono, así rige la regla de lectura).
+reset role;
+-- En Supabase el teléfono ya puede leer la tabla (permiso de fábrica); acá
+-- se da igual, y la regla de lectura decide qué filas ve.
+grant select on public.games to authenticated;
+update public.app_config set value = '["ana@x"]'::jsonb where key = 'testers';
+insert into public.app_config (key, value, description)
+select 'testers', '["ana@x"]'::jsonb, 'Correos que prueban el juego.'
+ where not exists (select 1 from public.app_config where key = 'testers');
+
+select pg_temp.como(:'ana');
+set role authenticated;
+select pg_temp.debe(exists (select 1 from public.games where id = 'pesca_milagrosa'),
+  'la cuenta de prueba ve el juego en prueba');
+select pg_temp.debe((select config -> 'web' ->> 'nombre' from public.games where id = 'pesca_milagrosa')
+                    = 'La pesca milagrosa', 'con sus datos de juego web');
+
+select pg_temp.como(:'caro');
+set role authenticated;
+select pg_temp.debe(not exists (select 1 from public.games where id = 'pesca_milagrosa'),
+  'otra cuenta no lo ve');
+select pg_temp.debe(exists (select 1 from public.games where id = 'memoria'),
+  'los demás juegos se siguen viendo');
+
+reset role;
+update public.games set solo_probadores = false where id = 'pesca_milagrosa';
+select pg_temp.como(:'caro');
+set role authenticated;
+select pg_temp.debe(exists (select 1 from public.games where id = 'pesca_milagrosa'),
+  'al sacarle la marca, lo ven todos');
+reset role;
+select pg_temp.debe((select value -> 'pesca_milagrosa' -> 'puntos' ->> 'pez' from public.app_config
+                     where key = 'puntaje') = '10', 'sus puntos están en el servidor');
