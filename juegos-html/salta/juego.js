@@ -1,0 +1,252 @@
+'use strict';
+// =====================================================================
+// ¡Salta! Moisés sube al monte Sinaí (Éxodo 19:20) — juego Phaser sobre la
+// base Ovi. Igual que el de la app: la ovejita rebota sola en nubes y
+// piedras; con ◀ ▶ se mueve a los costados. Las nubes grises se deshacen,
+// los resortes lanzan muy alto y, desde el nivel 3, algunas nubes se mueven.
+// Desde el nivel 2 caen piedras del monte. Si se cae por debajo de la
+// pantalla pierde un corazón y vuelve a una nube. Datiles (espigas) y
+// talentos en el camino; llegar a la cima gana.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const M = 'assets/juegos/mundo/';
+  Ovi.pesos({ meta: 200, espiga: 10, talento: 50 });
+
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
+
+  function presentacion() {
+    return {
+      titulo: 'Subir al monte',
+      referencia: 'Éxodo 19:20',
+      historia: 'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió para escucharlo. ¡Ayuda a tu ovejita a subir de nube en nube hasta lo más alto del monte!',
+      consejos: [
+        ['◀▶', 'Mantén ◀ ▶ para moverte.'],
+        ['☁️', 'Rebota sola en las nubes y las piedras.'],
+        ['🌫', 'Las nubes grises se deshacen al pisarlas; los resortes te lanzan alto.'],
+        ['🪨', 'Desde el nivel 2 caen piedras: ¡esquívalas!'],
+      ],
+      fondo: M + 'fondo-monte.jpg',
+      dibujo: M + 'nube.png',
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+  const azar = (a, b) => a + Math.random() * (b - a);
+
+  class Salta extends Phaser.Scene {
+    constructor() { super('salta'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      this.jugando = false;
+      this.mover = 0;
+      this.fondo = this.add.image(0, 0, M + 'fondo-monte.jpg').setOrigin(0, 0).setDepth(0);
+      this.capa = this.add.container(0, 0).setDepth(1);
+      this.medidas();
+      this.scale.on('resize', () => this.medidas());
+      Ovi.controles({
+        izq: (si) => { this.mover = si ? -1 : (this.mover === -1 ? 0 : this.mover); },
+        der: (si) => { this.mover = si ? 1 : (this.mover === 1 ? 0 : this.mover); },
+      });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    medidas() {
+      this.W = Ovi.ancho(); this.H = Ovi.alto();
+      // h = la zona de juego (sin los botones de abajo).
+      this.h = this.H - Math.min(140, this.H * 0.16);
+      const s = this.textures.get(M + 'fondo-monte.jpg').getSourceImage();
+      this.fondoAlto = this.W * s.height / s.width;
+      this.fondo.setDisplaySize(this.W, this.fondoAlto);
+    }
+
+    // ---- Partida --------------------------------------------------------
+    empezar() {
+      const n = nivel();
+      this.capa.removeAll(true);
+      this.meta = 5 + n;
+      this.plats = [{ x: 0.5, y: 0, tipo: 'piedra', mueve: 0, dir: 1, rota: false, rotaT: 0 }];
+      this.cosas = [];
+      let y = 0;
+      const hueco = Math.min(0.26, Math.max(0.16, 0.16 + n * 0.008));
+      const gris = Math.min(0.3, Math.max(0.06, 0.06 + n * 0.02));
+      while (y < this.meta) {
+        y += 0.1 + Math.random() * hueco;
+        const r = Math.random();
+        const tipo = r < gris ? 'gris' : (r < gris + 0.06 ? 'resorte' : (r < 0.6 ? 'nube' : 'piedra'));
+        const x = 0.12 + Math.random() * 0.76;
+        const mueve = n >= 3 && tipo === 'nube' && Math.random() < 0.35 ? 0.12 + Math.random() * 0.1 : 0;
+        this.plats.push({ x, y, tipo, mueve, dir: 1, rota: false, rotaT: 0 });
+        if (tipo !== 'gris' && Math.random() < 0.35) this.cosas.push({ tipo: Math.random() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
+      }
+      for (const p of this.plats) {
+        if (p.tipo === 'resorte') {
+          p.im = this.add.image(0, 0, M + 'nube.png'); p.res = this.add.image(0, 0, M + 'resorte.png');
+          this.capa.add([p.im, p.res]);
+        } else {
+          p.im = this.add.image(0, 0, M + (p.tipo === 'gris' ? 'nube-gris' : (p.tipo === 'piedra' ? 'plat-piedra' : 'nube')) + '.png');
+          this.capa.add(p.im);
+        }
+      }
+      for (const c of this.cosas) { c.im = this.add.image(0, 0, M + c.tipo + '.png'); this.capa.add(c.im); }
+      this.altar = this.add.image(0, 0, M + 'plat-piedra.png'); this.bandera = this.add.image(0, 0, M + 'bandera.png');
+      this.capa.add([this.altar, this.bandera]);
+      this.rocas = [];
+      if (this.oveja) this.oveja.c.destroy();
+      this.oveja = Ovi.ovejaLado(this, this.W * 0.18, 3);
+      this.x = 0.5; this.y = 0.05; this.vy = 0; this.cara = 1; this.cam = 0; this.herida = 0;
+      this.rocaEn = 3; this.reloj = 0;
+      this.corazones = 3; this.espigas = 0; this.talentos = 0; this.fin = false;
+      this.jugando = true;
+      Ovi.aviso('¡Sube a la cima! Nivel ' + n, 1.5);
+      this.tablero();
+    }
+
+    sy(y) { return this.h - (y - this.cam) * this.h - this.h * 0.08; }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      const dt = Math.min(0.033, dms / 1000), dif = dificultad(nivel());
+      this.reloj += dt;
+      this.herida = Math.max(0, this.herida - dt);
+      // ◀ ▶ mantenidos: se mueve parejo y se frena al soltar.
+      const obj = this.mover ? Math.min(0.94, Math.max(0.06, this.x + this.mover * 0.1)) : this.x;
+      const dx = (obj - this.x) * Math.min(1, dt * 8);
+      if (Math.abs(dx) > 0.0005) this.cara = dx > 0 ? 1 : -1;
+      this.x += dx;
+      const antes = this.y;
+      this.vy -= 2.6 * dif * dt;
+      this.y += this.vy * dt;
+      if (this.vy < 0) {
+        for (const p of this.plats) {
+          if (p.rota) continue;
+          const w = p.tipo === 'piedra' ? 0.13 : 0.16;
+          if (Math.abs(p.x - this.x) < w && antes >= p.y && this.y <= p.y) {
+            this.y = p.y;
+            this.vy = (p.tipo === 'resorte' ? 2.2 : 1.3) * Math.sqrt(dif);
+            Ovi.sonar('salto');
+            if (p.tipo === 'gris') p.rota = true;
+            break;
+          }
+        }
+      }
+      for (const p of this.plats) {
+        if (p.rota) p.rotaT += dt;
+        if (p.mueve > 0) { p.x += p.dir * p.mueve * dt; if (p.x < 0.15 || p.x > 0.85) p.dir = -p.dir; }
+      }
+      // Piedras que caen del monte (desde el nivel 2).
+      if (nivel() >= 2) {
+        this.rocaEn -= dt;
+        if (this.rocaEn <= 0) {
+          const im = this.add.image(0, 0, M + 'roca2.png').setDisplaySize(this.W * 0.12, this.W * 0.12);
+          this.capa.add(im);
+          this.rocas.push({ x: azar(0.1, 0.9), y: this.cam + 1.15, giro: 0, im });
+          this.rocaEn = Math.min(5, Math.max(1.6, 4.5 / dif));
+        }
+      }
+      for (const r of this.rocas) {
+        r.y -= 0.55 * dt; r.giro += dt * 4;
+        if (this.herida <= 0 && Math.abs(r.x - this.x) < 0.07 && Math.abs(r.y - this.y - 0.06) < 0.07) {
+          r.y = -99; this.golpe();
+          if (this.fin) return;
+        }
+      }
+      this.rocas = this.rocas.filter((r) => { if (r.y < this.cam - 0.3) { r.im.destroy(); return false; } return true; });
+      for (const c of this.cosas) {
+        if (!c.ya && Math.abs(c.x - this.x) < 0.08 && Math.abs(c.y - this.y - 0.05) < 0.07) {
+          c.ya = true; c.im.setVisible(false);
+          if (c.tipo === 'datiles') { this.espigas++; Ovi.sumar('espiga'); Ovi.sonar('espiga'); }
+          else { this.talentos++; Ovi.sumar('talento'); Ovi.sonar('moneda'); }
+          this.tablero();
+        }
+      }
+      // La cámara solo sube.
+      this.cam = Math.max(this.cam, this.y - 0.4);
+      if (this.y < this.cam - 0.1) {
+        this.golpe();
+        if (this.fin) return;
+        // Vuelve a la nube más cercana arriba del borde de abajo.
+        let p = null;
+        for (const q of this.plats) if (!q.rota && q.y >= this.cam && (!p || q.y < p.y)) p = q;
+        if (p) { this.x = p.x; this.y = p.y + 0.05; this.vy = 1.3; }
+      }
+      if (this.y >= this.meta) { this.terminar(true); return; }
+      this.dibujar();
+    }
+
+    golpe() {
+      Ovi.vibrar('golpe'); Ovi.sonar('herida');
+      this.corazones--; this.herida = 1.2;
+      this.tablero();
+      if (this.corazones <= 0) this.terminar(false);
+    }
+
+    dibujar() {
+      const W = this.W;
+      const prog = Math.min(1, Math.max(0, this.cam / this.meta));
+      this.fondo.y = -(this.fondoAlto - this.H) * (1 - prog);
+      for (const p of this.plats) {
+        const y = this.sy(p.y), ve = y > -80 && y < this.H + 80;
+        const ancho = (p.tipo === 'piedra' ? 0.24 : 0.32) * W, alto = W * (p.tipo === 'piedra' ? 0.1 : 0.11);
+        p.im.setVisible(ve);
+        if (p.res) p.res.setVisible(ve);
+        if (!ve) continue;
+        const cae = p.rotaT * 200, alfa = Math.max(0, 1 - p.rotaT * 2);
+        p.im.setDisplaySize(ancho, alto).setPosition(p.x * W, y - 6 + cae + alto / 2).setAlpha(alfa);
+        if (p.res) { p.res.setDisplaySize(W * 0.1, W * 0.1).setPosition(p.x * W, y - W * 0.04); }
+      }
+      for (const c of this.cosas) {
+        if (c.ya) continue;
+        const y = this.sy(c.y);
+        c.im.setVisible(y > -40 && y < this.H + 40).setDisplaySize(W * 0.1, W * 0.1)
+          .setPosition(c.x * W, y - W * 0.05 + Math.sin(this.reloj * 5 + c.x * 9) * 4);
+      }
+      for (const r of this.rocas) r.im.setPosition(r.x * W, this.sy(r.y) - W * 0.06).setRotation(r.giro);
+      // Altar de la cima con su bandera.
+      const ym = this.sy(this.meta);
+      this.altar.setDisplaySize(W * 0.5, W * 0.12).setPosition(W / 2, ym - W * 0.04);
+      this.bandera.setDisplaySize(W * 0.12, W * 0.16).setPosition(W / 2, ym - W * 0.16);
+      const pose = this.vy > 0.2 ? 'salta' : 'corre';
+      this.oveja.poner(this.reloj, pose, this.cara >= 0);
+      this.oveja.c.setPosition(this.x * W, this.sy(this.y) + W * 0.01);
+      this.oveja.c.setAlpha(this.herida > 0 && Math.floor(this.herida * 10) % 2 === 0 ? 0.35 : 1);
+    }
+
+    tablero() {
+      Ovi.tablero(`<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span><span>🌴 ${this.espigas}</span><span>🪙 ${this.talentos}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar(gano) {
+      if (this.fin) return;
+      this.fin = true;
+      if (gano) Ovi.sumar('meta');
+      const estrellas = gano ? (this.corazones === 3 ? 3 : 2) : (this.y > this.meta / 2 ? 1 : 0);
+      const texto = gano ? '¡Llegaste a la cima del monte!' : Ovi.textoFin(estrellas, ['Te caíste muy abajo. ¡Inténtalo otra vez!', '¡Casi llegas! Pasaste la mitad del monte', '', '']);
+      Ovi.sonar(gano ? 'ganar' : 'perder');
+      Ovi.aviso(texto, 2.6);
+      this.time.delayedCall(1500, () => {
+        this.jugando = false;
+        Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: {} });
+      });
+    }
+  }
+
+  Ovi.phaser({ backgroundColor: '#9CC9E8', scene: [Salta] });
+  window.oviPrueba = { escena: () => escena };
+})();

@@ -1,0 +1,211 @@
+'use strict';
+// =====================================================================
+// Memoria — juego Phaser sobre la base Ovi. Igual que el de la app: se dan
+// vuelta dos cartas; si son iguales quedan a la vista. Reloj: si se acaba,
+// cuentan las parejas encontradas. Cartas y tiempo según la edad (3 a 6
+// años: 3 parejas en 75 s; 7 a 11: 6 en 90 s; jóvenes: 10; adultos: 12) y,
+// ahora con niveles, una pareja más cada dos niveles (hasta 15). Dibujos:
+// animales, comida, objetos y el mar.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  Ovi.pesos({ pareja: 20, completa: 100 });
+
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  const parejas = () => Math.min(15, [3, 6, 10, 12][edad()] + Math.floor((nivel() - 1) / 2));
+  const segundos = () => [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
+  const DIBUJOS = Object.keys(R.img);
+
+  function presentacion() {
+    return {
+      titulo: 'Memoria',
+      referencia: 'Nivel ' + nivel(),
+      historia: 'Da vuelta las cartas y encuentra las parejas de dibujos iguales: ' + parejas() + ' parejas en ' + segundos() + ' segundos.',
+      consejos: [
+        ['👆', 'Toca una carta para darla vuelta, y después otra.'],
+        ['🟰', 'Si son iguales quedan a la vista.'],
+        ['⏱', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
+        ['⭐', 'Con pocos intentos de más, ¡3 estrellas!'],
+      ],
+      dibujo: DIBUJOS.find((k) => k.endsWith('/oveja.png')) || DIBUJOS[0],
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Memoria extends Phaser.Scene {
+    constructor() { super('memoria'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      this.jugando = false;
+      this.cielo = this.add.graphics().setDepth(0);
+      this.barra = this.add.graphics().setDepth(5);
+      this.cartas = [];
+      this.pintarFondo();
+      this.scale.on('resize', () => { this.pintarFondo(); if (this.cartas.length) this.ubicar(); });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    pintarFondo() {
+      const W = Ovi.ancho(), H = Ovi.alto();
+      this.W = W; this.H = H;
+      this.cielo.clear();
+      Ovi.degrade(this.cielo, 0, 0, W, H, 0x8FD3F4, 0xE8F7FF);
+    }
+
+    empezar() {
+      for (const c of this.cartas) c.cont.destroy();
+      this.cartas = [];
+      const n = parejas();
+      const elegidos = DIBUJOS.slice().sort(() => Math.random() - 0.5).slice(0, n);
+      const mazo = [...elegidos, ...elegidos].sort(() => Math.random() - 0.5);
+      mazo.forEach((k, i) => this.cartas.push(this.carta(k, i)));
+      this.abiertas = []; this.encontradas = 0; this.intentos = 0;
+      this.ocupado = false; this.fin = false;
+      this.tiempo = segundos(); this.total = this.tiempo;
+      this.ubicar();
+      this.jugando = true;
+      this.tablero();
+    }
+
+    carta(k, i) {
+      const cont = this.add.container(0, 0).setDepth(2);
+      const fondo = this.add.graphics();
+      const dibujo = this.add.image(0, 0, k).setVisible(false);
+      const brillo = this.add.text(0, 0, '✦', Ovi.letra({ fontFamily: 'system-ui', fontSize: '34px', color: '#FFFFFFCC' })).setOrigin(0.5);
+      cont.add([fondo, dibujo, brillo]);
+      const c = { k, i, cont, fondo, dibujo, brillo, arriba: false, lista: false };
+      cont.setSize(10, 10).setInteractive({ useHandCursor: true });
+      cont.on('pointerdown', () => this.tocar(c));
+      return c;
+    }
+
+    // Grilla como la de la app: 2, 3, 4 o 5 columnas según cuántas cartas.
+    ubicar() {
+      const n = this.cartas.length, W = this.W, H = this.H;
+      const cols = n <= 6 ? 2 : (n <= 12 ? 3 : (n <= 20 ? 4 : 5));
+      const filas = Math.ceil(n / cols), gap = 10, arriba = 74, abajo = 20;
+      const lado = Math.floor(Math.min((W - 24 - gap * (cols - 1)) / cols, (H - arriba - abajo - gap * (filas - 1)) / filas));
+      const x0 = (W - (cols * lado + (cols - 1) * gap)) / 2, y0 = arriba + (H - arriba - abajo - (filas * lado + (filas - 1) * gap)) / 2;
+      this.cartas.forEach((c, i) => {
+        const col = i % cols, fila = Math.floor(i / cols);
+        // La última fila, centrada.
+        const enFila = Math.min(cols, n - fila * cols);
+        const dx = (cols - enFila) * (lado + gap) / 2;
+        c.lado = lado;
+        c.cont.setPosition(x0 + dx + col * (lado + gap) + lado / 2, y0 + fila * (lado + gap) + lado / 2);
+        c.cont.setSize(lado, lado);
+        c.cont.input.hitArea.setTo(0, 0, lado, lado);
+        const t = this.textures.get(c.k).getSourceImage(), m = lado * 0.78, s = Math.min(m / t.width, m / t.height);
+        c.dibujo.setDisplaySize(t.width * s, t.height * s);
+        c.brillo.setFontSize(Math.round(lado * 0.4));
+        this.pintarCarta(c);
+      });
+    }
+
+    pintarCarta(c) {
+      const g = c.fondo, l = c.lado, r = Math.min(16, l * 0.16);
+      g.clear();
+      const cara = c.arriba || c.lista;
+      g.fillStyle(cara ? (c.lista ? 0xDFF5D8 : 0xFFFFFF) : 0xA87BF0, 1);
+      g.fillRoundedRect(-l / 2, -l / 2, l, l, r);
+      g.lineStyle(3, c.lista ? 0x2E7D32 : 0x2E2A28, 1);
+      g.strokeRoundedRect(-l / 2, -l / 2, l, l, r);
+      c.dibujo.setVisible(cara);
+      c.brillo.setVisible(!cara);
+    }
+
+    // Vuelta de la carta: se achica de costado, cambia de cara y vuelve.
+    voltear(c, arriba) {
+      this.tweens.add({
+        targets: c.cont, scaleX: 0, duration: 120, ease: 'Sine.In',
+        onComplete: () => { c.arriba = arriba; this.pintarCarta(c); this.tweens.add({ targets: c.cont, scaleX: 1, duration: 140, ease: 'Sine.Out' }); },
+      });
+    }
+
+    tocar(c) {
+      if (!this.jugando || this.fin || this.ocupado || c.lista || this.abiertas.includes(c)) return;
+      this.abiertas.push(c);
+      this.voltear(c, true);
+      Ovi.sonar('salto');
+      if (this.abiertas.length < 2) return;
+      this.intentos++;
+      const [a, b] = this.abiertas;
+      if (a.k === b.k) {
+        this.time.delayedCall(300, () => {
+          a.lista = b.lista = true;
+          this.pintarCarta(a); this.pintarCarta(b);
+          for (const x of [a, b]) this.tweens.add({ targets: x.cont, scale: 1.08, duration: 120, yoyo: true });
+          this.encontradas++;
+          Ovi.sumar('pareja'); Ovi.sonar('espiga'); Ovi.vibrar('suave');
+          this.tablero();
+          if (this.encontradas === this.cartas.length / 2) this.terminar(true);
+        });
+        this.abiertas = [];
+      } else {
+        this.ocupado = true;
+        this.time.delayedCall(800, () => {
+          this.voltear(a, false); this.voltear(b, false);
+          this.abiertas = []; this.ocupado = false;
+        });
+      }
+    }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      this.tiempo -= dms / 1000;
+      const g = this.barra; g.clear();
+      const W = this.W, k = Math.max(0, this.tiempo / this.total);
+      g.fillStyle(0xFFFFFF, 0.85); g.fillRoundedRect(16, 50, W - 32, 12, 6);
+      g.fillStyle(k > 0.25 ? 0x43A047 : 0xE53935, 1); g.fillRoundedRect(16, 50, (W - 32) * k, 12, 6);
+      g.lineStyle(2, 0x2E2A28, 1); g.strokeRoundedRect(16, 50, W - 32, 12, 6);
+      if (this.tiempo <= 0) this.terminar(false);
+    }
+
+    tablero() {
+      Ovi.tablero(`<span>🃏 ${this.encontradas} / ${this.cartas.length / 2}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar(todas) {
+      if (this.fin) return;
+      this.fin = true;
+      const n = this.cartas.length / 2;
+      let estrellas;
+      if (todas) {
+        // Intentos «perfectos» = parejas; se permite un margen.
+        const extra = this.intentos - n;
+        estrellas = extra <= Math.floor(n / 2) + 1 ? 3 : (extra <= n ? 2 : 1);
+        Ovi.sumar('completa');
+      } else {
+        const r = this.encontradas / n;
+        estrellas = r >= 0.7 ? 2 : (r >= 0.3 ? 1 : 0);
+      }
+      const texto = todas ? Ovi.textoFin(estrellas, ['', '¡Las encontraste todas!', '¡Muy bien! Las encontraste todas', '¡Memoria perfecta!'])
+        : Ovi.textoFin(estrellas, ['Se acabó el tiempo: ' + this.encontradas + ' de ' + n + ' parejas', '¡Casi! ' + this.encontradas + ' de ' + n + ' parejas', '¡Casi! ' + this.encontradas + ' de ' + n + ' parejas', '']);
+      Ovi.sonar(todas ? 'ganar' : 'perder');
+      Ovi.aviso(texto, 2.2);
+      this.time.delayedCall(1300, () => {
+        this.jugando = false;
+        Ovi.fin({ gano: todas, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { parejas: this.encontradas, intentos: this.intentos } });
+      });
+    }
+  }
+
+  Ovi.phaser({ backgroundColor: '#8FD3F4', scene: [Memoria] });
+  window.oviPrueba = { escena: () => escena };
+})();

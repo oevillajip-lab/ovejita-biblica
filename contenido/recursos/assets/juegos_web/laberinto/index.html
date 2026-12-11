@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52B2E4">
+<title>El laberinto — Ovi</title>
+<style>
+/* ===== Base Ovi para juegos (Phaser) ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; color: #3E2723;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#juego { position: fixed; inset: 0; }
+#juego canvas { display: block; }
+.ovi-capa { position: fixed; inset: 0; display: none; }
+.ovi-capa.ver { display: flex; }
+/* Carga: el ícono y la barra, apenas se abre. */
+#ovi-carga { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; z-index: 20;
+  background: linear-gradient(#52B2E4, #CDEEFF); }
+#ovi-carga img { width: min(30vh, 30vw); animation: ovi-latir 1.2s ease-in-out infinite; }
+#ovi-carga .nombre { font-size: min(7vh, 7vw); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #2E2A28; text-align: center; }
+#ovi-carga .marco { width: min(60vw, 420px); height: 22px; border: 3px solid #2E2A28; border-radius: 99px; background: #fff; overflow: hidden; }
+#ovi-carga-barra { height: 100%; width: 0; background: #43A047; transition: width 0.15s; }
+@keyframes ovi-latir { 50% { transform: scale(1.06); } }
+/* Presentación: entra siempre entera (acostado en dos columnas). */
+#ovi-intro { background-size: cover; background-position: center; padding: 3vh 3vw; gap: 3vw; z-index: 10; }
+#ovi-intro::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); }
+#ovi-intro .col { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2vh; min-height: 0; justify-content: center; }
+.ovi-tarjeta { background: rgba(255,251,240,0.95); border: 3px solid #5D4037; border-radius: 22px; padding: 2.2vh 2vw; text-align: center; }
+.ovi-tarjeta h1 { margin: 0; font-size: min(6.2vh, 4.4vw); font-weight: 900; }
+.ovi-tarjeta .ref { font-size: min(3.6vh, 2.6vw); font-weight: 700; color: #8D6E63; }
+.ovi-tarjeta p { margin: 1vh 0 0; font-size: min(4.2vh, 3vw); line-height: 1.3; }
+#ovi-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#ovi-dibujo img { max-height: 100%; max-width: 80%; object-fit: contain; animation: ovi-latir 1.6s ease-in-out infinite; }
+.ovi-consejos { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.6vh 1.6vw; }
+.ovi-consejos div { display: flex; align-items: center; gap: 1.2vw; font-size: min(3.9vh, 2.7vw); font-weight: 600; padding: 0.6vh 0; }
+.ovi-consejos b { font-size: 1.3em; width: 1.6em; text-align: center; flex: none; }
+.ovi-boton { border: 3px solid #2E2A28; border-radius: 999px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  padding: 1.6vh 2vw; font-size: min(5.2vh, 3.6vw); box-shadow: 0 5px 0 rgba(0,0,0,0.25); }
+.ovi-boton:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.ovi-verde { background: #43A047; } .ovi-azul { background: #4DB6EA; }
+#ovi-elegir { display: flex; align-items: center; justify-content: center; gap: 2vw; font-weight: 900; font-size: min(4vh, 2.8vw); }
+#ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0; font-size: min(4.5vh, 3.2vw); }
+/* Tablero: corazones, contadores, puntos y tiempo. */
+#ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
+  text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+#ovi-tablero.ver { display: flex; }
+#ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
+#ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
+  justify-content: center; z-index: 6; }
+#ovi-salir.ver { display: flex; }
+/* Aviso en el medio. */
+#ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
+  border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
+  z-index: 7; width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
+#ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
+@keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
+/* Resultado (suelto, sin la app). */
+#ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
+#ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
+#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
+#ovi-final .fila { display: flex; gap: 2vw; }
+/* Teléfono parado en un juego acostado: pedir que lo gire. */
+#ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
+  z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
+#ovi-girar .tel { width: 18vw; height: 30vw; border: 1.6vw solid #2E2A28; border-radius: 3vw; animation: ovi-girar 1.8s ease-in-out infinite; }
+@keyframes ovi-girar { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.acostado #ovi-girar { display: flex; } }
+/* Juego parado: la presentación en una columna (entra entera igual). */
+@media (orientation: portrait) {
+  body:not(.acostado) #ovi-intro { flex-direction: column; padding: 3vh 4vw; gap: 2vh; }
+  body:not(.acostado) .ovi-tarjeta h1 { font-size: min(4.2vh, 7.5vw); }
+  body:not(.acostado) .ovi-tarjeta .ref { font-size: min(2.4vh, 4.2vw); }
+  body:not(.acostado) .ovi-tarjeta p { font-size: min(2.6vh, 4.6vw); }
+  body:not(.acostado) .ovi-consejos div { font-size: min(2.4vh, 4.3vw); gap: 3vw; }
+  body:not(.acostado) .ovi-boton { font-size: min(3.4vh, 6vw); padding: 1.4vh 5vw; }
+  body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
+  body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
+  body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
+  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
+}
+</style>
+</head>
+<body class="">
+<div id="ovi-carga" class="ovi-capa ver"><img src="app/assets/juegos/mundo/lab-salida.png" alt=""><div class="nombre">El laberinto</div><div class="marco"><div id="ovi-carga-barra"></div></div></div>
+<div id="juego"></div>
+<div id="ovi-intro" class="ovi-capa">
+  <div class="col">
+    <div class="ovi-tarjeta"><h1 id="ovi-titulo"></h1><div class="ref" id="ovi-ref"></div><p id="ovi-historia"></p></div>
+    <div id="ovi-dibujo"></div>
+  </div>
+  <div class="col">
+    <div class="ovi-consejos" id="ovi-consejos"></div>
+    <div id="ovi-elegir"><button class="ovi-boton ovi-azul" id="ovi-menos">◀</button><span id="ovi-nivel-n"></span><button class="ovi-boton ovi-azul" id="ovi-mas">▶</button></div>
+    <button class="ovi-boton ovi-verde" id="ovi-jugar"></button>
+  </div>
+</div>
+<div id="ovi-tablero"></div>
+<div id="ovi-salir">✕</div>
+<div id="ovi-aviso"></div>
+<div id="ovi-final" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
+    <div class="estrellas" id="ovi-final-estrellas"></div>
+    <div class="puntos" id="ovi-final-puntos"></div>
+    <div class="fila"><button class="ovi-boton ovi-verde" id="ovi-seguir"></button><button class="ovi-boton ovi-azul" id="ovi-menu">Menú</button></div>
+  </div>
+</div>
+<div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/mundo/lab-pared.png": "app/assets/juegos/mundo/lab-pared.png", "assets/juegos/mundo/lab-jeroglifico.png": "app/assets/juegos/mundo/lab-jeroglifico.png", "assets/juegos/mundo/lab-piso.png": "app/assets/juegos/mundo/lab-piso.png", "assets/juegos/mundo/lab-piso2.png": "app/assets/juegos/mundo/lab-piso2.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/mundo/lab-espiga.png": "app/assets/juegos/mundo/lab-espiga.png", "assets/juegos/mundo/lab-jarra.png": "app/assets/juegos/mundo/lab-jarra.png", "assets/juegos/lado/ovejita-cuerpo.png": "app/assets/juegos/lado/ovejita-cuerpo.png", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cola.png": "app/assets/juegos/lado/ovejita-cola.png", "assets/juegos/lado/carnerito-cuerpo.png": "app/assets/juegos/lado/carnerito-cuerpo.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cola.png": "app/assets/juegos/lado/carnerito-cola.png", "assets/juegos/lado/pata.png": "app/assets/juegos/lado/pata.png", "assets/juegos/lado/pata-lejos.png": "app/assets/juegos/lado/pata-lejos.png"}, "snd": {}, "rig": {"ovejita": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "ovejita-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "ovejita-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "ovejita-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}, "carnerito": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "carnerito-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "carnerito-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "carnerito-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}}}</script>
+<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
+<script>// =====================================================================
+// Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
+// (no tapan el juego): ← y → a la izquierda, B y A a la derecha. Cada botón
+// se maneja por su lado (moverse y saltar a la vez). Cada juego dice qué
+// hace cada botón:
+//   Cruceta.armar({ izq, der, arriba, abajo, a, b, aTexto, bTexto }) // fn(apretado)
+// Con ▲ ▼ las cuatro flechas van en rombo, abajo al centro.
+//   Cruceta.ver(true/false)
+// Un botón sin función no se muestra.
+// Teclado: flechas ← →, X o espacio = A, Z = B.
+// =====================================================================
+const Cruceta = (() => {
+  const css = `
+#cruceta { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 20;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#cruceta.ver { display: block; }
+#cruceta .bot { pointer-events: auto; position: absolute; touch-action: none; --b: min(78px, 18vmin); width: var(--b); height: var(--b); border-radius: 50%;
+  border: 4px solid rgba(46,42,40,0.85); display: flex; align-items: center; justify-content: center; opacity: 0.6;
+  font: 900 calc(var(--b) * 0.46) 'Fredoka', system-ui, sans-serif; color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.3); box-shadow: 0 6px 0 #2E2A28, inset 0 -7px 0 rgba(0,0,0,0.22);
+  transition: transform 0.05s; }
+#cruceta .bot::before { content: ''; position: absolute; left: 20%; top: 12%; width: 34%; height: 22%;
+  border-radius: 50%; background: rgba(255,255,255,0.55); transform: rotate(-20deg); }
+#cruceta .bot.apretado { opacity: 0.9; transform: translateY(5px); box-shadow: 0 1px 0 #2E2A28, inset 0 -3px 0 rgba(0,0,0,0.22); }
+#cruceta .bot span { position: absolute; bottom: calc(var(--b) * -0.42); font-size: calc(var(--b) * 0.2);
+  color: #fff; text-shadow: 0 2px 0 #2E2A28, 0 0 4px #2E2A28; white-space: nowrap; }
+#cruceta .bot-izq, #cruceta .bot-der { background: #4F6D8F; font-size: calc(var(--b) * 0.5);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.2); }
+#cruceta .bot-izq { left: max(16px, env(safe-area-inset-left)); }
+#cruceta .bot-der { left: calc(max(16px, env(safe-area-inset-left)) + var(--b) * 1.25); }
+/* Con ▲ ▼ (juegos de cuatro direcciones): las cuatro flechas en rombo, abajo al centro. */
+#cruceta .bot-arriba, #cruceta .bot-abajo { background: #4F6D8F; font-size: calc(var(--b) * 0.5); }
+#cruceta.rombo .bot-izq, #cruceta.rombo .bot-der, #cruceta.rombo .bot-arriba, #cruceta.rombo .bot-abajo {
+  left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.95); }
+#cruceta.rombo .bot-izq { margin-left: calc(var(--b) * -1.62); }
+#cruceta.rombo .bot-der { margin-left: calc(var(--b) * 0.62); }
+#cruceta.rombo .bot-arriba { margin-left: calc(var(--b) * -0.5); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.95); }
+#cruceta.rombo .bot-abajo { margin-left: calc(var(--b) * -0.5); bottom: max(12px, env(safe-area-inset-bottom)); }
+#cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
+#cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.45); }
+#cruceta .oculto { display: none; }
+`;
+
+  const BOTONES = ['izq', 'der', 'arriba', 'abajo', 'b', 'a'];
+  const ROTULO = { izq: '◀', der: '▶', arriba: '▲', abajo: '▼', b: 'B', a: 'A' };
+  const fn = {};
+  let raiz = null;
+  const llamar = (k, si) => { if (fn[k]) fn[k](si); };
+
+  function crear() {
+    const est = document.createElement('style');
+    est.textContent = css;
+    document.head.appendChild(est);
+    raiz = document.createElement('div');
+    raiz.id = 'cruceta';
+    raiz.innerHTML = BOTONES.map((k) => `<div class="bot bot-${k}">${ROTULO[k]}<span></span></div>`).join('');
+    document.body.appendChild(raiz);
+    for (const k of BOTONES) armarBoton(raiz.querySelector('.bot-' + k), k);
+    armarTeclado();
+  }
+
+  function armarBoton(el, k) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); llamar(k, true);
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => {
+      e.preventDefault();
+      if (!el.classList.contains('apretado')) return;
+      el.classList.remove('apretado'); llamar(k, false);
+    };
+    el.addEventListener('pointerup', fin);
+    el.addEventListener('pointercancel', fin);
+  }
+
+  function armarTeclado() {
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
+    addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
+  }
+
+  function armar(o) {
+    if (!raiz) crear();
+    for (const k of BOTONES) {
+      fn[k] = typeof o[k] === 'function' ? o[k] : null;
+      raiz.querySelector('.bot-' + k).classList.toggle('oculto', !fn[k]);
+    }
+    for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
+    raiz.classList.toggle('rombo', !!(fn.arriba || fn.abajo));
+  }
+  function ver(si) {
+    if (!raiz) crear();
+    raiz.classList.toggle('ver', !!si);
+    if (!si) {
+      for (const k of BOTONES) {
+        const el = raiz.querySelector('.bot-' + k);
+        if (el.classList.contains('apretado')) { el.classList.remove('apretado'); llamar(k, false); }
+      }
+    }
+  }
+  return { armar, ver };
+})();
+
+'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
+
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
+    }
+  }
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
+  }
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
+  }
+
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = icono;
+      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  // Controles: botones cartoon (cruceta.js). o: { izq, der, arriba, abajo, a, b },
+  // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
+  let hayControles = false;
+  function controles(o) {
+    // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
+    hayControles = ['izq', 'der', 'arriba', 'abajo', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
+    Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
+  }
+  function mostrarJuego(si) {
+    Cruceta.ver(si && hayControles);
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  function fin(o) {
+    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} };
+    // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
+    if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
+    if (o.lamparas) m.lamparas = 1;
+    enviar(m);
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  // Juego Phaser nítido: Canvas (WebGL rechaza los dibujos file:// del
+  // teléfono) a la resolución real de la pantalla. Las escenas trabajan en
+  // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  let juego = null;
+  function suavizar() {
+    const c = juego && juego.context;
+    if (c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
+  }
+  function phaser(conf) {
+    juego = new Phaser.Game(Object.assign({
+      type: Phaser.CANVAS,
+      parent: 'juego',
+      scale: { mode: Phaser.Scale.NONE, width: innerWidth * dpr, height: innerHeight * dpr, zoom: 1 / dpr },
+      render: { antialias: true },
+      // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+      loader: { imageLoadType: 'HTMLImageElement' },
+    }, conf));
+    juego.events.once('ready', suavizar);
+    addEventListener('resize', () => {
+      juego.scale.resize(innerWidth * dpr, innerHeight * dpr);
+      juego.scale.setZoom(1 / dpr);
+      suavizar();
+    });
+    return juego;
+  }
+  // En create() de cada escena: la cámara muestra puntos de pantalla.
+  function camara(escena) {
+    escena.cameras.main.setOrigin(0, 0).setZoom(dpr);
+    escena.scale.on('resize', () => escena.cameras.main.setOrigin(0, 0).setZoom(dpr));
+  }
+  const ancho = () => (juego ? juego.scale.width : innerWidth * dpr) / dpr;
+  const alto = () => (juego ? juego.scale.height : innerHeight * dpr) / dpr;
+  // Degradé vertical en franjas (en Canvas, fillGradientStyle pinta un solo color).
+  function degrade(g, x, y, w, h, arriba, abajo) {
+    const C = Phaser.Display.Color, de = C.ValueToColor(arriba), a = C.ValueToColor(abajo), n = 32;
+    for (let i = 0; i < n; i++) {
+      const c = C.Interpolate.ColorWithColor(de, a, n - 1, i);
+      g.fillStyle(C.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1);
+    }
+    return g;
+  }
+  // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
+  // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
+  // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en
+  // assets/juegos/lado/. Devuelve { c (container), poner(t, pose, derecha) }.
+  function ovejaLado(escena, alto, profundidad) {
+    const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
+    const rig = R.rig && (R.rig[quien] || R.rig.ovejita);
+    const c = escena.add.container(0, 0).setDepth(profundidad || 5);
+    const s = alto / rig.size[1], partes = {};
+    for (const p of rig.parts) {
+      const img = p.img.replace('ovejita', quien);
+      const im = escena.add.image(0, 0, 'assets/juegos/lado/' + img + '.png').setOrigin(p.px ?? 0.5, p.py ?? 0.5);
+      im.setDisplaySize(p.w * s, p.h * s);
+      c.add(im);
+      partes[p.id] = { p, im };
+    }
+    const ancho = rig.size[0] * s;
+    // Ubica las piezas (el centro de abajo del muñeco queda en 0, 0).
+    function poner(t, pose, derecha) {
+      const corre = pose === 'corre', salta = pose === 'salta';
+      const paso = Math.sin(t * 2.4 * Math.PI * 2);
+      const rebote = corre ? -Math.abs(paso) * 22 : (salta ? 0 : Math.sin(t * 2.6) * 4);
+      for (const id in partes) {
+        const { p, im } = partes[id];
+        let rot = 0, dy = rebote;
+        if (id.startsWith('pata')) {
+          dy = id.includes('tras') ? rebote * 0.3 : rebote * 0.3;
+          const fase = (id === 'pata-del' || id === 'pata-tras-lejos') ? 1 : -1;
+          rot = corre ? paso * 0.55 * fase : (salta ? (id.includes('del') ? -0.6 : 0.6) : 0);
+        } else if (id === 'cola') rot = Math.sin(t * 9) * 0.25;
+        else if (id === 'cabeza') rot = corre ? Math.sin(t * 2.4 * Math.PI * 2 - 0.6) * 0.05 : Math.sin(t * 1.3) * 0.04;
+        im.setPosition((p.x + (p.px ?? 0.5) * p.w) * s - ancho / 2, (p.y + (p.py ?? 0.5) * p.h + dy) * s - alto);
+        im.setRotation(rot);
+      }
+      c.setScale(derecha === false ? -1 : 1, 1);
+    }
+    poner(0, 'quieta', true);
+    return { c, poner, ancho, alto };
+  }
+  // El mensaje del final sale de las estrellas (regla de todos los juegos:
+  // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
+  const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
+  // Estilo de texto Phaser con la resolución de la pantalla.
+  const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
+
+  return {
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();
+</script>
+<script>'use strict';
+// =====================================================================
+// El laberinto: la salida de Egipto (Éxodo 13–14) — juego Phaser sobre la
+// base Ovi. Igual que el de la app: un laberinto al azar (con algunos
+// atajos), la ovejita camina mientras se mantiene una flecha (▲ ▼ ◀ ▶) o,
+// tocando hacia un lado, corre en esa dirección hasta que el camino se
+// termina. El camino se va cerrando desde la entrada: si te alcanza, pierdes
+// un corazón. Junta jarras (2) y espigas (1) y llega a la salida.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const M = 'assets/juegos/mundo/';
+  Ovi.pesos({ espiga: 10, salida: 200 });
+
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+
+  function presentacion() {
+    return {
+      titulo: 'La salida de Egipto',
+      referencia: 'Éxodo 13:17-22; 14',
+      historia: 'Dios sacó a su pueblo de Egipto y lo guiaba de día con una nube y de noche con fuego. ¡Guía a tu ovejita por el laberinto hasta la salida!',
+      consejos: [
+        ['▲', 'Mantén una flecha para caminar; suéltala para parar.'],
+        ['👆', 'O toca hacia un lado: corre hasta que el camino termina.'],
+        ['🚪', 'Llega a la salida antes de que el camino se cierre detrás de ti.'],
+        ['🏺', 'Junta jarras y espigas en el camino.'],
+      ],
+      dibujo: M + 'lab-salida.png',
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+  const clave = (x, y) => x + ',' + y;
+
+  class Laberinto extends Phaser.Scene {
+    constructor() { super('laberinto'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      this.jugando = false;
+      this.cielo = this.add.graphics().setDepth(0);
+      this.capa = this.add.container(0, 0).setDepth(1);
+      this.cierre = this.add.graphics().setDepth(2);
+      this.cosasC = this.add.container(0, 0).setDepth(3);
+      this.medidas();
+      this.scale.on('resize', () => { this.medidas(); if (this.muro) this.pintar(); });
+      const tener = (d) => (si) => this.sostener(si ? d : null, d);
+      Ovi.controles({ izq: tener([-1, 0]), der: tener([1, 0]), arriba: tener([0, -1]), abajo: tener([0, 1]) });
+      // Tocar hacia un lado de la ovejita: corre en esa dirección.
+      this.input.on('pointerdown', (p) => this.tocar(p.worldX, p.worldY));
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    medidas() {
+      const W = Ovi.ancho(), H = Ovi.alto();
+      this.W = W; this.H = H;
+      this.cielo.clear();
+      Ovi.degrade(this.cielo, 0, 0, W, H, 0xF6D9A8, 0xE8B97A);
+      if (this.gw) {
+        const arriba = 50, abajo = Math.min(230, H * 0.27);
+        this.tile = Math.floor(Math.min((W - 8) / this.gw, (H - arriba - abajo) / this.gh));
+        this.x0 = Math.round((W - this.tile * this.gw) / 2);
+        this.y0 = arriba;
+      }
+    }
+
+    // ---- Partida --------------------------------------------------------
+    empezar() {
+      const n = nivel();
+      this.mw = Math.min(9, 4 + Math.floor(n / 2) + (edad() >= 2 ? 1 : 0));
+      this.mh = Math.min(13, Math.round(this.mw * 1.45));
+      this.gw = this.mw * 2 + 1; this.gh = this.mh * 2 + 1;
+      this.tallar();
+      this.salida = [this.gw - 2, this.gh - 2];
+      this.dist = this.distancias();
+      this.cerrado = -4;
+      this.velCierre = (0.9 + n * 0.08) * (edad() === 0 ? 0.7 : 1);
+      this.ovi = { x: 1, y: 1 }; this.dir = [0, 0]; this.sig = null; this.cara = 1;
+      this.sostenida = null; this.auto = false; this.herida = 0;
+      this.corazones = 3; this.espigas = 0; this.reloj = 0; this.fin = false;
+      this.medidas();
+      this.pintar();
+      if (!this.oveja) this.oveja = Ovi.ovejaLado(this, 10, 4);
+      this.oveja.c.destroy();
+      this.oveja = Ovi.ovejaLado(this, this.tile * 1.5, 4);
+      this.jugando = true;
+      Ovi.aviso('¡Busca la salida! El camino se cierra detrás de ti.', 1.6);
+      this.tablero();
+    }
+
+    tallar() {
+      const { mw, mh, gw, gh } = this;
+      this.muro = Array.from({ length: gh }, () => Array(gw).fill(true));
+      this.piso = Array.from({ length: gh }, () => Array.from({ length: gw }, () => (Math.random() < 0.15 ? 1 : 0)));
+      const visto = new Set([clave(0, 0)]), pila = [[0, 0]];
+      this.muro[1][1] = false;
+      while (pila.length) {
+        const [cx, cy] = pila[pila.length - 1];
+        const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy])
+          .filter(([x, y]) => x >= 0 && x < mw && y >= 0 && y < mh && !visto.has(clave(x, y)));
+        if (!op.length) { pila.pop(); continue; }
+        const [nx, ny] = op[Math.floor(Math.random() * op.length)];
+        this.muro[cy * 2 + 1 + (ny - cy)][cx * 2 + 1 + (nx - cx)] = false;
+        this.muro[ny * 2 + 1][nx * 2 + 1] = false;
+        visto.add(clave(nx, ny)); pila.push([nx, ny]);
+      }
+      // Algunos atajos para que no sea un solo camino largo.
+      for (let i = 0; i < mw; i++) {
+        const x = 1 + Math.floor(Math.random() * (gw - 2)), y = 1 + Math.floor(Math.random() * (gh - 2));
+        if ((x + y) % 2 === 1) this.muro[y][x] = false;
+      }
+      const libres = [];
+      for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+        if (!this.muro[y][x] && !(x === 1 && y === 1) && !(x === gw - 2 && y === gh - 2)) libres.push([x, y]);
+      }
+      libres.sort(() => Math.random() - 0.5);
+      this.cosas = new Map();
+      for (let i = 0; i < Math.min(libres.length, 4 + Math.floor(mw / 2)); i++) {
+        this.cosas.set(clave(...libres[i]), i % 3 === 0 ? 'lab-jarra' : 'lab-espiga');
+      }
+    }
+
+    distancias() {
+      const d = new Map([[clave(1, 1), 0]]), q = [[1, 1]];
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy, k = clave(nx, ny);
+          if (nx < 0 || ny < 0 || nx >= this.gw || ny >= this.gh || this.muro[ny][nx] || d.has(k)) continue;
+          d.set(k, d.get(clave(x, y)) + 1); q.push([nx, ny]);
+        }
+      }
+      return d;
+    }
+
+    cerradaCelda(x, y) { return (this.dist.get(clave(x, y)) ?? 999) < this.cerrado; }
+    libre(x, y) { return x >= 0 && y >= 0 && x < this.gw && y < this.gh && !this.muro[y][x] && !this.cerradaCelda(x, y); }
+    celda() { return [Math.round(this.ovi.x), Math.round(this.ovi.y)]; }
+
+    sostener(d, quien) {
+      if (!this.jugando || this.fin) return;
+      if (d == null && this.sostenida && (this.sostenida[0] !== quien[0] || this.sostenida[1] !== quien[1])) return;
+      this.sostenida = d; this.auto = false;
+      if (d) this.ponerDir(d, false);
+    }
+
+    tocar(px, py) {
+      if (!this.jugando || this.fin || !this.tile) return;
+      const dx = (px - this.x0) / this.tile - 0.5 - this.ovi.x, dy = (py - this.y0) / this.tile - 0.5 - this.ovi.y;
+      if (Math.hypot(dx, dy) < 0.4 || py > this.y0 + this.gh * this.tile) return;
+      this.ponerDir(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)], true);
+    }
+
+    ponerDir(d, auto) {
+      this.auto = auto; this.dir = d;
+      if (d[0]) this.cara = d[0];
+      if (!this.sig) {
+        const [x, y] = this.celda();
+        if (this.libre(x + d[0], y + d[1])) this.sig = [x + d[0], y + d[1]];
+      }
+    }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      const dt = Math.min(0.033, dms / 1000);
+      this.reloj += dt;
+      this.herida = Math.max(0, this.herida - dt);
+      // Avanza celda por celda en la dirección elegida.
+      let queda = 4.5 * dt;
+      while (queda > 0 && this.sig) {
+        const mx = this.sig[0] - this.ovi.x, my = this.sig[1] - this.ovi.y, d = Math.hypot(mx, my);
+        if (d <= queda) {
+          this.ovi.x = this.sig[0]; this.ovi.y = this.sig[1]; queda -= d;
+          if (!this.auto) {
+            if (!this.sostenida) { this.sig = null; break; }
+            this.dir = this.sostenida; if (this.dir[0]) this.cara = this.dir[0];
+          }
+          const nx = this.sig[0] + this.dir[0], ny = this.sig[1] + this.dir[1];
+          this.sig = this.libre(nx, ny) ? [nx, ny] : null;
+          if (this.sig && Math.floor(this.reloj * 4) % 2 === 0) Ovi.sonar('pasos');
+        } else { this.ovi.x += mx / d * queda; this.ovi.y += my / d * queda; queda = 0; }
+      }
+      if (!this.sig && this.sostenida) this.ponerDir(this.sostenida, false);
+      const [cx, cy] = this.celda(), k = clave(cx, cy);
+      const cosa = this.cosas.get(k);
+      if (cosa) {
+        this.cosas.delete(k);
+        const n = cosa === 'lab-jarra' ? 2 : 1;
+        this.espigas += n; Ovi.sumar('espiga', n); Ovi.sonar('espiga');
+        this.pintarCosas(); this.tablero();
+      }
+      if (cx === this.salida[0] && cy === this.salida[1]) { this.terminar(true); return; }
+      this.cerrado += this.velCierre * dt;
+      if (this.cerradaCelda(cx, cy) && this.herida <= 0) {
+        Ovi.vibrar('golpe'); Ovi.sonar('herida');
+        this.corazones--; this.herida = 1.5;
+        this.cerrado = (this.dist.get(k) ?? 0) - 5;
+        Ovi.aviso('¡Apúrate! El camino se cierra.', 1.2);
+        this.tablero();
+        if (this.corazones <= 0) { this.terminar(false); return; }
+      }
+      this.dibujar();
+    }
+
+    // ---- Dibujo ------------------------------------------------------------
+    pintar() {
+      this.capa.removeAll(true);
+      const t = this.tile;
+      for (let y = 0; y < this.gh; y++) for (let x = 0; x < this.gw; x++) {
+        const img = this.muro[y][x] ? (this.piso[y][x] ? 'lab-jeroglifico' : 'lab-pared')
+          : (x === this.gw - 2 && y === this.gh - 2 ? 'lab-salida' : (this.piso[y][x] ? 'lab-piso2' : 'lab-piso'));
+        this.capa.add(this.add.image(this.x0 + x * t, this.y0 + y * t, M + img + '.png').setOrigin(0, 0).setDisplaySize(t + 0.5, t + 0.5));
+      }
+      this.pintarCosas();
+    }
+
+    pintarCosas() {
+      this.cosasC.removeAll(true);
+      const t = this.tile;
+      for (const [k, img] of this.cosas) {
+        const [x, y] = k.split(',').map(Number);
+        const im = this.add.image(this.x0 + (x + 0.5) * t, this.y0 + (y + 0.5) * t, M + img + '.png');
+        const s = this.textures.get(M + img + '.png').getSourceImage(), m = t * 0.7;
+        im.setDisplaySize(m * Math.min(1, s.width / s.height), m * Math.min(1, s.height / s.width));
+        im.fase = x;
+        this.cosasC.add(im);
+      }
+    }
+
+    dibujar() {
+      const t = this.tile;
+      // Las celdas que ya se cerraron se oscurecen.
+      const g = this.cierre; g.clear();
+      g.fillStyle(0x2E2A28, 0.55);
+      for (const [k, d] of this.dist) if (d < this.cerrado) { const [x, y] = k.split(',').map(Number); g.fillRect(this.x0 + x * t, this.y0 + y * t, t, t); }
+      for (const im of this.cosasC.list) im.y = this.y0 + (Math.round((im.y - this.y0) / t - 0.5) + 0.5) * t + Math.sin(this.reloj * 4 + im.fase) * 2;
+      const anda = !!this.sig;
+      this.oveja.poner(this.reloj, anda ? 'corre' : 'quieta', this.cara >= 0);
+      this.oveja.c.setPosition(this.x0 + (this.ovi.x + 0.5) * t, this.y0 + (this.ovi.y + 0.85) * t);
+      this.oveja.c.setAlpha(this.herida > 0 && Math.floor(this.herida * 10) % 2 === 0 ? 0.35 : 1);
+    }
+
+    tablero() {
+      Ovi.tablero(`<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span><span>🌾 ${this.espigas}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar(gano) {
+      if (this.fin) return;
+      this.fin = true;
+      if (gano) Ovi.sumar('salida');
+      const estrellas = gano ? (this.corazones === 3 ? 3 : 2) : 0;
+      const texto = gano ? '¡Saliste del laberinto!' : 'El camino se cerró. ¡Inténtalo otra vez!';
+      Ovi.sonar(gano ? 'ganar' : 'perder');
+      Ovi.aviso(texto, 2.4);
+      this.time.delayedCall(1400, () => {
+        this.jugando = false;
+        Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: gano ? 1 : 0, titulo: texto, datos: { espigas: this.espigas } });
+      });
+    }
+  }
+
+  Ovi.phaser({ backgroundColor: '#F6D9A8', scene: [Laberinto] });
+  window.oviPrueba = { escena: () => escena };
+})();
+</script>
+</body>
+</html>

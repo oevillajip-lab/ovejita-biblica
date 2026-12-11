@@ -1,0 +1,31 @@
+{
+ "titulo": "El laberinto",
+ "icono": "assets/juegos/mundo/lab-salida.png",
+ "acostado": false,
+ "tope": 300,
+ "rig": "assets/juegos/lado/rig.json",
+ "dibujos": [
+  "assets/juegos/mundo/lab-pared.png",
+  "assets/juegos/mundo/lab-jeroglifico.png",
+  "assets/juegos/mundo/lab-piso.png",
+  "assets/juegos/mundo/lab-piso2.png",
+  "assets/juegos/mundo/lab-salida.png",
+  "assets/juegos/mundo/lab-espiga.png",
+  "assets/juegos/mundo/lab-jarra.png",
+  "assets/juegos/lado/ovejita-cuerpo.png",
+  "assets/juegos/lado/ovejita-cabeza.png",
+  "assets/juegos/lado/ovejita-cola.png",
+  "assets/juegos/lado/carnerito-cuerpo.png",
+  "assets/juegos/lado/carnerito-cabeza.png",
+  "assets/juegos/lado/carnerito-cola.png",
+  "assets/juegos/lado/pata.png",
+  "assets/juegos/lado/pata-lejos.png"
+ ],
+ "sonidos": [
+  "espiga",
+  "pasos",
+  "herida",
+  "ganar",
+  "perder"
+ ]
+}

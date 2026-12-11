@@ -3,7 +3,8 @@
 // (no tapan el juego): ← y → a la izquierda, B y A a la derecha. Cada botón
 // se maneja por su lado (moverse y saltar a la vez). Cada juego dice qué
 // hace cada botón:
-//   Cruceta.armar({ izq, der, a, b, aTexto, bTexto }) // fn(apretado)
+//   Cruceta.armar({ izq, der, arriba, abajo, a, b, aTexto, bTexto }) // fn(apretado)
+// Con ▲ ▼ las cuatro flechas van en rombo, abajo al centro.
 //   Cruceta.ver(true/false)
 // Un botón sin función no se muestra.
 // Teclado: flechas ← →, X o espacio = A, Z = B.
@@ -27,6 +28,14 @@ const Cruceta = (() => {
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.2); }
 #cruceta .bot-izq { left: max(16px, env(safe-area-inset-left)); }
 #cruceta .bot-der { left: calc(max(16px, env(safe-area-inset-left)) + var(--b) * 1.25); }
+/* Con ▲ ▼ (juegos de cuatro direcciones): las cuatro flechas en rombo, abajo al centro. */
+#cruceta .bot-arriba, #cruceta .bot-abajo { background: #4F6D8F; font-size: calc(var(--b) * 0.5); }
+#cruceta.rombo .bot-izq, #cruceta.rombo .bot-der, #cruceta.rombo .bot-arriba, #cruceta.rombo .bot-abajo {
+  left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.95); }
+#cruceta.rombo .bot-izq { margin-left: calc(var(--b) * -1.62); }
+#cruceta.rombo .bot-der { margin-left: calc(var(--b) * 0.62); }
+#cruceta.rombo .bot-arriba { margin-left: calc(var(--b) * -0.5); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.95); }
+#cruceta.rombo .bot-abajo { margin-left: calc(var(--b) * -0.5); bottom: max(12px, env(safe-area-inset-bottom)); }
 #cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
 #cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
@@ -34,8 +43,8 @@ const Cruceta = (() => {
 #cruceta .oculto { display: none; }
 `;
 
-  const BOTONES = ['izq', 'der', 'b', 'a'];
-  const ROTULO = { izq: '◀', der: '▶', b: 'B', a: 'A' };
+  const BOTONES = ['izq', 'der', 'arriba', 'abajo', 'b', 'a'];
+  const ROTULO = { izq: '◀', der: '▶', arriba: '▲', abajo: '▼', b: 'B', a: 'A' };
   const fn = {};
   let raiz = null;
   const llamar = (k, si) => { if (fn[k]) fn[k](si); };
@@ -68,7 +77,7 @@ const Cruceta = (() => {
   }
 
   function armarTeclado() {
-    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
     addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
     addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
   }
@@ -80,6 +89,7 @@ const Cruceta = (() => {
       raiz.querySelector('.bot-' + k).classList.toggle('oculto', !fn[k]);
     }
     for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
+    raiz.classList.toggle('rombo', !!(fn.arriba || fn.abajo));
   }
   function ver(si) {
     if (!raiz) crear();

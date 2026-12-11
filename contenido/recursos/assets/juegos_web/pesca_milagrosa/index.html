@@ -119,7 +119,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 // (no tapan el juego): ← y → a la izquierda, B y A a la derecha. Cada botón
 // se maneja por su lado (moverse y saltar a la vez). Cada juego dice qué
 // hace cada botón:
-//   Cruceta.armar({ izq, der, a, b, aTexto, bTexto }) // fn(apretado)
+//   Cruceta.armar({ izq, der, arriba, abajo, a, b, aTexto, bTexto }) // fn(apretado)
+// Con ▲ ▼ las cuatro flechas van en rombo, abajo al centro.
 //   Cruceta.ver(true/false)
 // Un botón sin función no se muestra.
 // Teclado: flechas ← →, X o espacio = A, Z = B.
@@ -143,6 +144,14 @@ const Cruceta = (() => {
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.2); }
 #cruceta .bot-izq { left: max(16px, env(safe-area-inset-left)); }
 #cruceta .bot-der { left: calc(max(16px, env(safe-area-inset-left)) + var(--b) * 1.25); }
+/* Con ▲ ▼ (juegos de cuatro direcciones): las cuatro flechas en rombo, abajo al centro. */
+#cruceta .bot-arriba, #cruceta .bot-abajo { background: #4F6D8F; font-size: calc(var(--b) * 0.5); }
+#cruceta.rombo .bot-izq, #cruceta.rombo .bot-der, #cruceta.rombo .bot-arriba, #cruceta.rombo .bot-abajo {
+  left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.95); }
+#cruceta.rombo .bot-izq { margin-left: calc(var(--b) * -1.62); }
+#cruceta.rombo .bot-der { margin-left: calc(var(--b) * 0.62); }
+#cruceta.rombo .bot-arriba { margin-left: calc(var(--b) * -0.5); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.95); }
+#cruceta.rombo .bot-abajo { margin-left: calc(var(--b) * -0.5); bottom: max(12px, env(safe-area-inset-bottom)); }
 #cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
 #cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
@@ -150,8 +159,8 @@ const Cruceta = (() => {
 #cruceta .oculto { display: none; }
 `;
 
-  const BOTONES = ['izq', 'der', 'b', 'a'];
-  const ROTULO = { izq: '◀', der: '▶', b: 'B', a: 'A' };
+  const BOTONES = ['izq', 'der', 'arriba', 'abajo', 'b', 'a'];
+  const ROTULO = { izq: '◀', der: '▶', arriba: '▲', abajo: '▼', b: 'B', a: 'A' };
   const fn = {};
   let raiz = null;
   const llamar = (k, si) => { if (fn[k]) fn[k](si); };
@@ -184,7 +193,7 @@ const Cruceta = (() => {
   }
 
   function armarTeclado() {
-    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
     addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
     addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
   }
@@ -196,6 +205,7 @@ const Cruceta = (() => {
       raiz.querySelector('.bot-' + k).classList.toggle('oculto', !fn[k]);
     }
     for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
+    raiz.classList.toggle('rombo', !!(fn.arriba || fn.abajo));
   }
   function ver(si) {
     if (!raiz) crear();
@@ -324,12 +334,12 @@ const Ovi = (() => {
   };
 
   // ---- Botones, tablero, salir, aviso ----
-  // Controles: botones cartoon (cruceta.js). o: { izq, der, a, b },
+  // Controles: botones cartoon (cruceta.js). o: { izq, der, arriba, abajo, a, b },
   // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
   let hayControles = false;
   function controles(o) {
     // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
-    hayControles = ['izq', 'der', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
+    hayControles = ['izq', 'der', 'arriba', 'abajo', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
     Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
   }
   function mostrarJuego(si) {
@@ -413,6 +423,45 @@ const Ovi = (() => {
     }
     return g;
   }
+  // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
+  // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
+  // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en
+  // assets/juegos/lado/. Devuelve { c (container), poner(t, pose, derecha) }.
+  function ovejaLado(escena, alto, profundidad) {
+    const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
+    const rig = R.rig && (R.rig[quien] || R.rig.ovejita);
+    const c = escena.add.container(0, 0).setDepth(profundidad || 5);
+    const s = alto / rig.size[1], partes = {};
+    for (const p of rig.parts) {
+      const img = p.img.replace('ovejita', quien);
+      const im = escena.add.image(0, 0, 'assets/juegos/lado/' + img + '.png').setOrigin(p.px ?? 0.5, p.py ?? 0.5);
+      im.setDisplaySize(p.w * s, p.h * s);
+      c.add(im);
+      partes[p.id] = { p, im };
+    }
+    const ancho = rig.size[0] * s;
+    // Ubica las piezas (el centro de abajo del muñeco queda en 0, 0).
+    function poner(t, pose, derecha) {
+      const corre = pose === 'corre', salta = pose === 'salta';
+      const paso = Math.sin(t * 2.4 * Math.PI * 2);
+      const rebote = corre ? -Math.abs(paso) * 22 : (salta ? 0 : Math.sin(t * 2.6) * 4);
+      for (const id in partes) {
+        const { p, im } = partes[id];
+        let rot = 0, dy = rebote;
+        if (id.startsWith('pata')) {
+          dy = id.includes('tras') ? rebote * 0.3 : rebote * 0.3;
+          const fase = (id === 'pata-del' || id === 'pata-tras-lejos') ? 1 : -1;
+          rot = corre ? paso * 0.55 * fase : (salta ? (id.includes('del') ? -0.6 : 0.6) : 0);
+        } else if (id === 'cola') rot = Math.sin(t * 9) * 0.25;
+        else if (id === 'cabeza') rot = corre ? Math.sin(t * 2.4 * Math.PI * 2 - 0.6) * 0.05 : Math.sin(t * 1.3) * 0.04;
+        im.setPosition((p.x + (p.px ?? 0.5) * p.w) * s - ancho / 2, (p.y + (p.py ?? 0.5) * p.h + dy) * s - alto);
+        im.setRotation(rot);
+      }
+      c.setScale(derecha === false ? -1 : 1, 1);
+    }
+    poner(0, 'quieta', true);
+    return { c, poner, ancho, alto };
+  }
   // El mensaje del final sale de las estrellas (regla de todos los juegos:
   // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
   const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
@@ -420,7 +469,7 @@ const Ovi = (() => {
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

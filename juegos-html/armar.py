@@ -22,7 +22,7 @@ for k in conf['dibujos']:
         caja = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
         if caja:
             im = im.crop(caja)
-    tope = 900 if fondo else conf.get('tope', 360)
+    tope = conf.get('tope_fondo', 900) if fondo else conf.get('tope', 360)
     if max(im.size) > tope:
         s = tope / max(im.size)
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
@@ -43,6 +43,8 @@ extra = {}
 if conf.get('datos'):
     jj = json.load(open(R + 'assets/juegos/juegos.json'))
     extra['datos'] = {k: jj.get(k) for k in conf['datos']}
+if conf.get('extra'):
+    extra.update(conf['extra'])
 if conf.get('rig'):
     extra['rig'] = json.load(open(R + conf['rig']))
 out.update(extra)

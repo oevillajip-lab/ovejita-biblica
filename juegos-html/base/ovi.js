@@ -112,12 +112,12 @@ const Ovi = (() => {
   };
 
   // ---- Botones, tablero, salir, aviso ----
-  // Controles: botones cartoon (cruceta.js). o: { izq, der, a, b },
+  // Controles: botones cartoon (cruceta.js). o: { izq, der, arriba, abajo, a, b },
   // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
   let hayControles = false;
   function controles(o) {
     // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
-    hayControles = ['izq', 'der', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
+    hayControles = ['izq', 'der', 'arriba', 'abajo', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
     Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
   }
   function mostrarJuego(si) {
@@ -201,6 +201,45 @@ const Ovi = (() => {
     }
     return g;
   }
+  // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
+  // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
+  // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en
+  // assets/juegos/lado/. Devuelve { c (container), poner(t, pose, derecha) }.
+  function ovejaLado(escena, alto, profundidad) {
+    const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
+    const rig = R.rig && (R.rig[quien] || R.rig.ovejita);
+    const c = escena.add.container(0, 0).setDepth(profundidad || 5);
+    const s = alto / rig.size[1], partes = {};
+    for (const p of rig.parts) {
+      const img = p.img.replace('ovejita', quien);
+      const im = escena.add.image(0, 0, 'assets/juegos/lado/' + img + '.png').setOrigin(p.px ?? 0.5, p.py ?? 0.5);
+      im.setDisplaySize(p.w * s, p.h * s);
+      c.add(im);
+      partes[p.id] = { p, im };
+    }
+    const ancho = rig.size[0] * s;
+    // Ubica las piezas (el centro de abajo del muñeco queda en 0, 0).
+    function poner(t, pose, derecha) {
+      const corre = pose === 'corre', salta = pose === 'salta';
+      const paso = Math.sin(t * 2.4 * Math.PI * 2);
+      const rebote = corre ? -Math.abs(paso) * 22 : (salta ? 0 : Math.sin(t * 2.6) * 4);
+      for (const id in partes) {
+        const { p, im } = partes[id];
+        let rot = 0, dy = rebote;
+        if (id.startsWith('pata')) {
+          dy = id.includes('tras') ? rebote * 0.3 : rebote * 0.3;
+          const fase = (id === 'pata-del' || id === 'pata-tras-lejos') ? 1 : -1;
+          rot = corre ? paso * 0.55 * fase : (salta ? (id.includes('del') ? -0.6 : 0.6) : 0);
+        } else if (id === 'cola') rot = Math.sin(t * 9) * 0.25;
+        else if (id === 'cabeza') rot = corre ? Math.sin(t * 2.4 * Math.PI * 2 - 0.6) * 0.05 : Math.sin(t * 1.3) * 0.04;
+        im.setPosition((p.x + (p.px ?? 0.5) * p.w) * s - ancho / 2, (p.y + (p.py ?? 0.5) * p.h + dy) * s - alto);
+        im.setRotation(rot);
+      }
+      c.setScale(derecha === false ? -1 : 1, 1);
+    }
+    poner(0, 'quieta', true);
+    return { c, poner, ancho, alto };
+  }
   // El mensaje del final sale de las estrellas (regla de todos los juegos:
   // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
   const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
@@ -208,7 +247,7 @@ const Ovi = (() => {
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

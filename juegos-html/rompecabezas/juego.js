@@ -1,0 +1,187 @@
+'use strict';
+// =====================================================================
+// Rompecabezas — juego Phaser sobre la base Ovi. Igual que el de la app:
+// una ilustración del mapa (o una escena) cortada en piezas mezcladas; se
+// toca una pieza y después otra para cambiarlas de lugar. Las que quedan en
+// su lugar se marcan en verde. Reloj. Mantener B muestra la imagen entera.
+// Piezas por lado según la edad (2, 3, 4, 5) y, con los niveles, una más
+// cada tres niveles (hasta 6); más tiempo con más piezas.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const TITULOS = R.titulos || {};
+  const IMAGENES = Object.keys(R.img);
+  Ovi.pesos({ pieza: 10, completo: 100 });
+
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  const lado = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
+  const segundos = () => [90, 120, 150, 210][edad()] + 45 * (lado() - [2, 3, 4, 5][edad()]);
+
+  function presentacion() {
+    return {
+      titulo: 'Rompecabezas',
+      referencia: 'Nivel ' + nivel() + ' · ' + lado() + ' × ' + lado() + ' piezas',
+      historia: 'Toca una pieza y después otra para cambiarlas de lugar. Arma la imagen antes de que se acabe el tiempo.',
+      consejos: [
+        ['👆', 'Toca una pieza y después otra para cambiarlas.'],
+        ['✅', 'Las que quedan en su lugar se marcan en verde.'],
+        ['B', 'Mantén B para ver la imagen entera.'],
+        ['⏱', 'Tienes ' + segundos() + ' segundos.'],
+      ],
+      dibujo: 'assets/juegos/rompecabezas/escena-arca_noe.jpg',
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Rompecabezas extends Phaser.Scene {
+    constructor() { super('rompecabezas'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      this.jugando = false;
+      this.cielo = this.add.graphics().setDepth(0);
+      this.marco = this.add.graphics().setDepth(1);
+      this.capa = this.add.container(0, 0).setDepth(2);
+      this.barra = this.add.graphics().setDepth(5);
+      this.titulo = this.add.text(0, 0, '', Ovi.letra({ fontFamily: 'Fredoka, system-ui', fontSize: '20px', fontStyle: '900', color: '#3E2723', align: 'center' })).setOrigin(0.5).setDepth(5);
+      this.entera = this.add.image(0, 0, IMAGENES[0]).setDepth(4).setVisible(false);
+      this.medidas();
+      this.scale.on('resize', () => { this.medidas(); if (this.orden) this.pintar(); });
+      Ovi.controles({ b: (si) => this.espiar(si), bTexto: 'ver' });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    medidas() {
+      const W = Ovi.ancho(), H = Ovi.alto();
+      this.W = W; this.H = H;
+      this.cielo.clear();
+      Ovi.degrade(this.cielo, 0, 0, W, H, 0x8FD3F4, 0xE8F7FF);
+      const arriba = 110, abajo = Math.min(150, H * 0.17);
+      this.tam = Math.floor(Math.min(W - 32, H - arriba - abajo));
+      this.x0 = Math.round((W - this.tam) / 2);
+      this.y0 = Math.round(arriba + (H - arriba - abajo - this.tam) / 2);
+      const g = this.marco; g.clear();
+      g.fillStyle(0xFFFFFF, 1); g.fillRoundedRect(this.x0 - 4, this.y0 - 4, this.tam + 8, this.tam + 8, 16);
+      g.lineStyle(3, 0x2E2A28, 1); g.strokeRoundedRect(this.x0 - 4, this.y0 - 4, this.tam + 8, this.tam + 8, 16);
+      this.titulo.setPosition(W / 2, 82).setWordWrapWidth(W - 40);
+    }
+
+    empezar() {
+      this.medidas();
+      this.k = IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
+      this.n = lado();
+      const total = this.n * this.n;
+      // Las piezas: cuadros de la imagen (cuadrada).
+      const tex = this.textures.get(this.k), src = tex.getSourceImage();
+      const l = Math.min(src.width, src.height), ox = (src.width - l) / 2, oy = (src.height - l) / 2, p = l / this.n;
+      for (let i = 0; i < total; i++) {
+        const f = 'p' + this.n + '-' + i;
+        if (!tex.has(f)) tex.add(f, 0, ox + (i % this.n) * p, oy + Math.floor(i / this.n) * p, p, p);
+      }
+      this.orden = Array.from({ length: total }, (_, i) => i);
+      do { this.orden.sort(() => Math.random() - 0.5); } while (this.bien() > Math.floor(total / 3));
+      this.contadas = new Set(this.orden.map((pz, i) => (pz === i ? i : -1)).filter((i) => i >= 0));
+      this.elegida = null; this.cambios = 0; this.fin = false;
+      this.tiempo = segundos(); this.total = this.tiempo;
+      this.titulo.setText(TITULOS[this.k] || '');
+      this.entera.setTexture(this.k, '__BASE').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
+      this.jugando = true;
+      this.pintar();
+      this.tablero();
+    }
+
+    bien() { let c = 0; this.orden.forEach((pz, i) => { if (pz === i) c++; }); return c; }
+
+    pintar() {
+      this.capa.removeAll(true);
+      const c = this.tam / this.n;
+      this.orden.forEach((pz, lugar) => {
+        const x = this.x0 + (lugar % this.n) * c, y = this.y0 + Math.floor(lugar / this.n) * c;
+        const sel = this.elegida === lugar, ok = pz === lugar, m = sel ? 4 : 1;
+        const im = this.add.image(x + m, y + m, this.k, 'p' + this.n + '-' + pz).setOrigin(0, 0).setDisplaySize(c - 2 * m, c - 2 * m);
+        im.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tocar(lugar));
+        const g = this.add.graphics();
+        g.lineStyle(sel ? 4 : 2, sel ? 0xFFB300 : (ok ? 0x43A047 : 0xFFFFFF), 1);
+        g.strokeRoundedRect(x + m, y + m, c - 2 * m, c - 2 * m, 6);
+        this.capa.add([im, g]);
+      });
+    }
+
+    tocar(lugar) {
+      if (!this.jugando || this.fin) return;
+      if (this.orden[lugar] === lugar) return; // ya está en su lugar
+      if (this.elegida == null) { this.elegida = lugar; Ovi.sonar('salto'); this.pintar(); return; }
+      if (this.elegida === lugar) { this.elegida = null; this.pintar(); return; }
+      const s = this.elegida;
+      [this.orden[s], this.orden[lugar]] = [this.orden[lugar], this.orden[s]];
+      this.elegida = null; this.cambios++;
+      // Cada pieza suma la primera vez que llega a su lugar.
+      for (const i of [s, lugar]) {
+        if (this.orden[i] === i && !this.contadas.has(i)) { this.contadas.add(i); Ovi.sumar('pieza'); Ovi.sonar('espiga'); }
+      }
+      Ovi.sonar('tuf');
+      this.pintar();
+      this.tablero();
+      if (this.bien() === this.orden.length) this.terminar(true);
+    }
+
+    espiar(si) { if (this.jugando && !this.fin) this.entera.setVisible(si); else this.entera.setVisible(false); }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      this.tiempo -= dms / 1000;
+      const g = this.barra; g.clear();
+      const W = this.W, k = Math.max(0, this.tiempo / this.total);
+      g.fillStyle(0xFFFFFF, 0.85); g.fillRoundedRect(16, 50, W - 32, 12, 6);
+      g.fillStyle(k > 0.25 ? 0x43A047 : 0xE53935, 1); g.fillRoundedRect(16, 50, (W - 32) * k, 12, 6);
+      g.lineStyle(2, 0x2E2A28, 1); g.strokeRoundedRect(16, 50, W - 32, 12, 6);
+      if (this.tiempo <= 0) this.terminar(false);
+    }
+
+    tablero() {
+      Ovi.tablero(`<span>🧩 ${this.bien()} / ${this.orden.length}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar(armado) {
+      if (this.fin) return;
+      this.fin = true;
+      this.entera.setVisible(armado);
+      const total = this.orden.length;
+      let estrellas;
+      if (armado) {
+        // Lo mínimo es una pieza menos que el total.
+        estrellas = this.cambios - (total - 1) <= Math.floor(total / 3) ? 3 : 2;
+        Ovi.sumar('completo');
+      } else {
+        const r = this.bien() / total;
+        estrellas = r >= 0.75 ? 2 : (r >= 0.4 ? 1 : 0);
+      }
+      const texto = armado ? Ovi.textoFin(estrellas, ['', '', '¡Armaste la imagen!', '¡Rompecabezas perfecto!'])
+        : Ovi.textoFin(estrellas, ['Se acabó el tiempo: ' + this.bien() + ' de ' + total + ' piezas', '¡Casi! ' + this.bien() + ' de ' + total + ' piezas', '¡Casi! ' + this.bien() + ' de ' + total + ' piezas', '']);
+      Ovi.sonar(armado ? 'ganar' : 'perder');
+      Ovi.aviso(texto, 2.2);
+      this.time.delayedCall(1400, () => {
+        this.jugando = false;
+        Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios } });
+      });
+    }
+  }
+
+  Ovi.phaser({ backgroundColor: '#8FD3F4', scene: [Rompecabezas] });
+  window.oviPrueba = { escena: () => escena };
+})();
