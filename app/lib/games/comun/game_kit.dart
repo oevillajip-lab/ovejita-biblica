@@ -355,7 +355,8 @@ class _HoldButtonState extends State<HoldButton> {
   bool _down = false;
 
   void _set(bool v) {
-    if (_down == v) return;
+    // Un dedo que se suelta después de cerrar el juego: ya no hay botón.
+    if (!mounted || _down == v) return;
     setState(() => _down = v);
     v ? widget.onDown() : widget.onUp?.call();
   }

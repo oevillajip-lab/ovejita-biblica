@@ -374,9 +374,7 @@ class _MiniGameTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final apagado = this.apagado;
-    final ruta = cover == null
-        ? null
-        : (cover!.startsWith('assets/') ? cover! : 'assets/juegos/$cover');
+    final ruta = cover == null ? null : rutaDeJuego(cover!);
     final tarjeta = _tarjeta(ruta);
     return BotonServidor(
       id: 'home.botones.toque_toque_4',

@@ -9,6 +9,11 @@ import '../interfaz/interfaz.dart';
 import '../resources/recursos.dart';
 import 'aviso_conexion.dart';
 
+/// Ruta del dibujo de un juego (portada): relativa a assets/juegos/, o
+/// entera si ya empieza con assets/.
+String rutaDeJuego(String dibujo) =>
+    dibujo.startsWith('assets/') ? dibujo : 'assets/juegos/$dibujo';
+
 /// Imagen del juego que acepta raster (PNG, JPG, WEBP) o vector (SVG).
 ///
 /// Todas las ilustraciones pasan por aquí, así que para cambiar una imagen

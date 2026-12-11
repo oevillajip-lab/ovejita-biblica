@@ -67,3 +67,7 @@ select pg_temp.debe((select bool_and(config -> 'web' -> 'usa' ? 'assets/juegos/o
                                      and config -> 'web' -> 'usa' ? 'assets/juegos/honda/premio-corazon.png')
                      from public.games where config ? 'web'),
   'los juegos HTML usan los íconos de la app');
+
+-- Las portadas van relativas a assets/juegos/ (como todas).
+select pg_temp.debe(not exists (select 1 from public.games where config -> 'web' ->> 'portada' like 'assets/%'),
+  'ninguna portada web repite assets/juegos/');

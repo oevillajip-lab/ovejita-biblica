@@ -35,7 +35,7 @@ class _Cabecera extends StatelessWidget {
               height: 84,
               child: portada == null
                   ? const ColoredBox(color: Color(0xFFBFE6F7))
-                  : GameImage('assets/juegos/$portada', fit: BoxFit.cover),
+                  : GameImage(rutaDeJuego(portada!), fit: BoxFit.cover),
             ),
           ),
           const SizedBox(width: 12),
