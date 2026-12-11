@@ -46,3 +46,11 @@ select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/honda/goli
   'la honda web lista los dibujos que usa');
 select pg_temp.debe((select config ? 'web' from public.games where id = 'bloques'),
   'Bloques es juego web');
+
+-- Memoria, Rompecabezas, El laberinto y ¡Salta! ya son juegos web.
+select pg_temp.debe((select count(*) from public.games where id in ('memoria', 'rompecabezas', 'laberinto', 'salta') and config ? 'web') = 4,
+  'los cuatro juegos son web');
+select pg_temp.debe((select value -> 'memoria' -> 'puntos' ->> 'pareja' from public.app_config where key = 'puntaje') = '20',
+  'Memoria tiene sus puntos en el servidor');
+select pg_temp.debe((select value -> 'rompecabezas' -> 'tope_min' ->> 'completo' from public.app_config where key = 'puntaje') = '6',
+  'Rompecabezas tiene tope por minuto');
