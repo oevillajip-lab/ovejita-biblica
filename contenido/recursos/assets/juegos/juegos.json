@@ -462,7 +462,7 @@
  },
  "aventura": {
   "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking).",
-  "activa": true,
+  "activa": false,
   "fisica": {
    "gravedad": 4.4,
    "salto": 1.7,
