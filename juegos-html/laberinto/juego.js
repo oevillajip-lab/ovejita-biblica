@@ -21,10 +21,10 @@
       referencia: 'Éxodo 13:17-22; 14',
       historia: 'Dios sacó a su pueblo de Egipto y lo guiaba de día con una nube y de noche con fuego. ¡Guía a tu ovejita por el laberinto hasta la salida!',
       consejos: [
-        ['▲', 'Mantén una flecha para caminar; suéltala para parar.'],
-        ['👆', 'O toca hacia un lado: corre hasta que el camino termina.'],
-        ['🚪', 'Llega a la salida antes de que el camino se cierre detrás de ti.'],
-        ['🏺', 'Junta jarras y espigas en el camino.'],
+        ['cruz', 'Mantén una flecha para caminar; suéltala para parar.'],
+        ['toque', 'O toca hacia un lado: corre hasta que el camino termina.'],
+        [M + 'lab-salida.png', 'Llega a la salida antes de que el camino se cierre detrás de ti.'],
+        [M + 'lab-jarra.png', 'Junta jarras y espigas en el camino.'],
       ],
       dibujo: M + 'lab-salida.png',
       alJugar: () => escena && escena.empezar(),
@@ -255,7 +255,7 @@
     }
 
     tablero() {
-      Ovi.tablero(`<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span><span>🌾 ${this.espigas}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(M + 'lab-espiga.png', this.espigas) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {

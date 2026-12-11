@@ -39,10 +39,10 @@
       referencia: 'Génesis 6-7',
       historia: 'Dios le pidió a Noé que construyera un arca y subiera a los animales «de dos en dos, macho y hembra». ¡Junta ' + d.parejas + ' parejas y ayuda a terminar el arca antes de la lluvia!',
       consejos: [
-        ['👆', 'Desliza un animal para cambiarlo con el de al lado.'],
-        ['💞', 'Cuando la pareja queda junta, sube al arca.'],
-        ['✨', 'Si al caer se juntan otras parejas, ¡es un combo!'],
-        ['👣', 'Tienes ' + d.movimientos + ' movimientos.'],
+        ['toque', 'Desliza un animal para cambiarlo con el de al lado.'],
+        ['pareja', 'Cuando la pareja queda junta, sube al arca.'],
+        ['estrella', 'Si al caer se juntan otras parejas, ¡es un combo!'],
+        ['huella', 'Tienes ' + d.movimientos + ' movimientos.'],
       ],
       dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),
@@ -445,7 +445,7 @@
     }
 
     pintarTablero() {
-      Ovi.tablero(`<span>💞 ${this.parejas} / ${this.d.parejas}</span><span>👣 ${this.movs}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.dato('pareja', this.parejas + ' / ' + this.d.parejas) + Ovi.dato('huella', this.movs) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {

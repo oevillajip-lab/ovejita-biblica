@@ -35,7 +35,8 @@ let cargados = 0;
 const totalImg = Object.keys(R.img).length;
 for (const [k, src] of Object.entries(R.img)) {
   const im = new Image();
-  im.onload = im.onerror = () => { cargados++; avanceCarga(); };
+  im.onload = () => { IMG[k] = aligerar(k, im); cargados++; avanceCarga(); };
+  im.onerror = () => { cargados++; avanceCarga(); };
   im.src = src;
   IMG[k] = im;
 }
@@ -48,7 +49,27 @@ function avanceCarga() {
   }
 }
 const aspecto = (k) => { const t = R.tam[k]; return t ? t[0] / t[1] : 1; };
-const listo = (im) => im && im.complete && im.naturalWidth > 0;
+const listo = (im) => im && (im.aligerado || (im.complete && im.naturalWidth > 0));
+// Los dibujos grandes se achican una sola vez al cargar, al tamaño que se
+// usan (dibujar imágenes enormes achicadas en cada cuadro pone pesado el
+// juego en el teléfono). Los fondos quedan más grandes.
+function aligerar(k, im) {
+  const tope = (/fondo|franja|\/fondos\//.test(k) ? 2600 : 512) * Math.min(2, window.devicePixelRatio || 1) / 2;
+  const m = Math.max(im.naturalWidth, im.naturalHeight);
+  if (!m || m <= tope) return im;
+  let src = im, w = im.naturalWidth, h = im.naturalHeight;
+  const fw = Math.round(w * tope / m), fh = Math.round(h * tope / m);
+  while (w / 2 > fw) {
+    w = Math.round(w / 2); h = Math.round(h / 2);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(src, 0, 0, w, h); src = cv;
+  }
+  const cv = document.createElement('canvas'); cv.width = fw; cv.height = fh;
+  const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(src, 0, 0, fw, fh);
+  // Lo que el dibujo usa de una imagen: su tamaño natural y que está lista.
+  cv.naturalWidth = fw; cv.naturalHeight = fh; cv.complete = true; cv.aligerado = true;
+  return cv;
+}
 let audio = null;
 const SND = {};
 function prenderAudio() {
@@ -514,7 +535,8 @@ const lienzo = document.getElementById('lienzo');
 const g = lienzo.getContext('2d');
 let W = 0, H = 0;
 function medir() {
-  const r = window.devicePixelRatio || 1;
+  // Hasta 2 puntos por punto de pantalla: nítido y liviano.
+  const r = Math.min(2, window.devicePixelRatio || 1);
   W = window.innerWidth; H = window.innerHeight;
   lienzo.width = Math.round(W * r); lienzo.height = Math.round(H * r);
   g.setTransform(r, 0, 0, r, 0, 0);

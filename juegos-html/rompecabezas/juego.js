@@ -24,10 +24,10 @@
       referencia: 'Nivel ' + nivel() + ' · ' + lado() + ' × ' + lado() + ' piezas',
       historia: 'Toca una pieza y después otra para cambiarlas de lugar. Arma la imagen antes de que se acabe el tiempo.',
       consejos: [
-        ['👆', 'Toca una pieza y después otra para cambiarlas.'],
-        ['✅', 'Las que quedan en su lugar se marcan en verde.'],
+        ['toque', 'Toca una pieza y después otra para cambiarlas.'],
+        ['pieza', 'Las que quedan en su lugar se marcan en verde.'],
         ['B', 'Mantén B para ver la imagen entera.'],
-        ['⏱', 'Tienes ' + segundos() + ' segundos.'],
+        ['reloj', 'Tienes ' + segundos() + ' segundos.'],
       ],
       dibujo: 'assets/juegos/rompecabezas/escena-arca_noe.jpg',
       alJugar: () => escena && escena.empezar(),
@@ -154,7 +154,7 @@
     }
 
     tablero() {
-      Ovi.tablero(`<span>🧩 ${this.bien()} / ${this.orden.length}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(armado) {

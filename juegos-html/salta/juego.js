@@ -23,10 +23,10 @@
       referencia: 'Éxodo 19:20',
       historia: 'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió para escucharlo. ¡Ayuda a tu ovejita a subir de nube en nube hasta lo más alto del monte!',
       consejos: [
-        ['◀▶', 'Mantén ◀ ▶ para moverte.'],
-        ['☁️', 'Rebota sola en las nubes y las piedras.'],
-        ['🌫', 'Las nubes grises se deshacen al pisarlas; los resortes te lanzan alto.'],
-        ['🪨', 'Desde el nivel 2 caen piedras: ¡esquívalas!'],
+        ['flechas', 'Mantén ◀ ▶ para moverte.'],
+        [M + 'nube.png', 'Rebota sola en las nubes y las piedras.'],
+        [M + 'nube-gris.png', 'Las nubes grises se deshacen al pisarlas; los resortes te lanzan alto.'],
+        [M + 'roca2.png', 'Desde el nivel 2 caen piedras: ¡esquívalas!'],
       ],
       fondo: M + 'fondo-monte.jpg',
       dibujo: M + 'nube.png',
@@ -229,7 +229,7 @@
     }
 
     tablero() {
-      Ovi.tablero(`<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span><span>🌴 ${this.espigas}</span><span>🪙 ${this.talentos}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(M + 'datiles.png', this.espigas) + Ovi.dato(M + 'talento.png', this.talentos) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {

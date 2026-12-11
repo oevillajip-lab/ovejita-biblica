@@ -35,10 +35,10 @@
       referencia: '1 Samuel 17',
       historia: 'Goliat, un gigante filisteo, se burlaba del pueblo de Dios y nadie se animaba a enfrentarlo. David, un pastorcito, confió en Dios: con su honda y una piedra lo venció. ¡Ahora te toca a ti!',
       consejos: [
-        ['◀▶', 'Muévete con los botones ◀ ▶.'],
+        ['flechas', 'Muévete con los botones ◀ ▶.'],
         ['A', 'Alinéate y toca A para tirar la piedra.'],
-        ['🧱', 'Rompe toda la muralla y después apúntale a Goliat.'],
-        ['⚠️', 'Esquiva las rocas que tira Goliat.'],
+        [I('bloque-piedra-entero'), 'Rompe toda la muralla y después apúntale a Goliat.'],
+        [I('goliat-roca'), 'Esquiva las rocas que tira Goliat.'],
       ],
       fondo: I('fondo-valle-ela').replace('.png', '.jpg'),
       dibujo: I('goliat-ref'),
@@ -618,9 +618,9 @@
     }
 
     tablero() {
-      Ovi.tablero(
-        `<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span>` +
-        `<span>🌾 ${this.espigas}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      // Los corazones del juego de la app: el dibujo, apagado si se perdió.
+      const cor = [0, 1, 2].map((i) => Ovi.ico(I('premio-corazon')).replace('<img ', i < this.corazones ? '<img ' : '<img style="opacity:.25" ')).join('');
+      Ovi.tablero('<span class="ovi-cor">' + cor + '</span>' + Ovi.dato(I('premio-espiga'), this.espigas) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
   }
 

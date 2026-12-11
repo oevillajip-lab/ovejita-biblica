@@ -47,6 +47,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
   text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
 #ovi-tablero.ver { display: flex; }
+#ovi-tablero span { display: inline-flex; align-items: center; gap: 4px; }
+#ovi-tablero .ovi-ico { width: 26px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45)); }
+#ovi-tablero .ovi-cor { gap: 1px; }
+#ovi-tablero .ovi-cor .ovi-ico { width: 24px; height: 24px; }
+.ovi-consejos b .ovi-ico { width: 1.25em; height: 1.25em; vertical-align: middle; }
 #ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
 #ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
   border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;

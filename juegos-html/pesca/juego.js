@@ -36,10 +36,10 @@
       referencia: 'Lucas 5:1-11',
       historia: 'Pedro pescó toda la noche y no sacó nada. Jesús le dijo: «Echen la red otra vez», ¡y se llenó de peces! Ayuda a la ovejita a pescar ' + meta() + ' peces con su caña.',
       consejos: [
-        ['◀▶', 'Mueve la barca con los botones ◀ ▶.'],
+        ['flechas', 'Mueve la barca con los botones ◀ ▶.'],
         ['A', 'Mantén A para bajar el anzuelo; suéltalo para subirlo. Un pez por vez: ¡si aflojas, se escapa!'],
-        ['✨', 'Donde brilla la luz nada el pez dorado: ¡vale más!'],
-        ['⚠️', 'Cuidado con las piedras, los cangrejos, las anguilas, las medusas y los peces malos.'],
+        ['luz', 'Donde brilla la luz nada el pez dorado: ¡vale más!'],
+        [F('pirana'), 'Cuidado con las piedras, los cangrejos, las anguilas, las medusas y los peces malos.'],
       ],
       fondo: A('juegos/fondos/carrera-galilea.webp'),
       dibujo: F('payaso'),
@@ -685,10 +685,8 @@
 
     pintarTablero() {
       const s = Math.ceil(this.tiempo);
-      Ovi.tablero(
-        `<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span>` +
-        `<span>🐟 ${this.juntados} / ${meta()}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>` +
-        `<span>⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>`);
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(F('payaso'), this.juntados + ' / ' + meta()) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')) +
+        Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')));
     }
 
     terminar(gano) {

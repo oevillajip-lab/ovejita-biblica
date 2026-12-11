@@ -47,10 +47,10 @@
       referencia: 'Nehemías 2:17-18; 6:15',
       historia: 'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, terminaron el muro en 52 días. ¡Acomoda las piedras!',
       consejos: [
-        ['↔', 'Arrastra el dedo o usa ◀ ▶ para mover la piedra.'],
+        ['flechas', 'Arrastra el dedo o usa ◀ ▶ para mover la piedra.'],
         ['A', 'Toca el muro o A para girarla.'],
         ['B', 'Desliza hacia abajo o toca B para soltarla.'],
-        ['🧱', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
+        [M + 'lab-pared.png', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
       ],
       fondo: M + 'fondo-muro.jpg',
       dibujo: M + 'lab-jeroglifico.png',
@@ -308,7 +308,7 @@
 
     tablero() {
       const m = meta(), h = Math.min(this.lineas, m);
-      Ovi.tablero(`<span>🧱 ${h} / ${m}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.dato(M + 'lab-pared.png', h + ' / ' + m) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar() {

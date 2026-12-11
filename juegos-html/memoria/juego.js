@@ -23,10 +23,10 @@
       referencia: 'Nivel ' + nivel(),
       historia: 'Da vuelta las cartas y encuentra las parejas de dibujos iguales: ' + parejas() + ' parejas en ' + segundos() + ' segundos.',
       consejos: [
-        ['👆', 'Toca una carta para darla vuelta, y después otra.'],
-        ['🟰', 'Si son iguales quedan a la vista.'],
-        ['⏱', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
-        ['⭐', 'Con pocos intentos de más, ¡3 estrellas!'],
+        ['toque', 'Toca una carta para darla vuelta, y después otra.'],
+        ['carta', 'Si son iguales quedan a la vista.'],
+        ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
+        ['estrella', 'Con pocos intentos de más, ¡3 estrellas!'],
       ],
       dibujo: DIBUJOS.find((k) => k.endsWith('/oveja.png')) || DIBUJOS[0],
       alJugar: () => escena && escena.empezar(),
@@ -178,7 +178,7 @@
     }
 
     tablero() {
-      Ovi.tablero(`<span>🃏 ${this.encontradas} / ${this.cartas.length / 2}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+      Ovi.tablero(Ovi.dato('carta', this.encontradas + ' / ' + this.cartas.length / 2) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(todas) {
