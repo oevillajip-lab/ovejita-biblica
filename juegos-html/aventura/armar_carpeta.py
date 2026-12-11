@@ -3,7 +3,7 @@
 import json, os
 r = json.load(open('recursos.json'))
 claves = sorted(r['img'].keys())
-icono = 'assets/juegos/lado/ovejita-cabeza.png'
+icono = 'assets/juegos/carrera/ovejita/saltar.png'
 carpeta = {'img': {k: 'app/' + k for k in claves}, 'snd': {}, 'tam': r['tam'], 'rig': r['rig'], 'aventura': r['aventura']}
 html = (open('plantilla.html').read()
         .replace('/*ICONO*/', 'app/' + icono)

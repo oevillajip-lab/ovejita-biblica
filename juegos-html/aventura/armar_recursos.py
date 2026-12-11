@@ -23,7 +23,7 @@ for k in ('corazon', 'espiga', 'puntos', 'reloj'):
     imgs.add(json.load(open('/home/claude/phaser_ovi/base/iconos.json'))[k])
 out = {'img': {}, 'snd': {}, 'tam': {}}
 # Ícono de la pantalla de carga (va aparte, liviano, para mostrarse enseguida).
-ic = Image.open(R + 'assets/juegos/lado/ovejita-cabeza.png').convert('RGBA')
+ic = Image.open(R + 'assets/juegos/carrera/ovejita/saltar.png').convert('RGBA')
 ic.thumbnail((160, 160))
 bi = io.BytesIO(); ic.save(bi, 'WEBP', quality=85)
 open('icono.txt', 'w').write('data:image/webp;base64,' + base64.b64encode(bi.getvalue()).decode())

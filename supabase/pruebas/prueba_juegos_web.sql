@@ -71,3 +71,7 @@ select pg_temp.debe((select bool_and(config -> 'web' -> 'usa' ? 'assets/juegos/o
 -- Las portadas van relativas a assets/juegos/ (como todas).
 select pg_temp.debe(not exists (select 1 from public.games where config -> 'web' ->> 'portada' like 'assets/%'),
   'ninguna portada web repite assets/juegos/');
+
+-- La carga de la Aventura muestra la ovejita entera.
+select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/carrera/ovejita/saltar.png'
+                     from public.games where id = 'viajera'), 'la Aventura carga con la ovejita entera');
