@@ -1,12 +1,8 @@
 {
  "titulo": "El arca de Noé",
- "icono": "assets/juegos/arca/completa.png",
+ "icono": "assets/juegos/arca/etapas/arca-7.png",
  "acostado": false,
  "dibujos": [
-  "assets/juegos/arca/casco.png",
-  "assets/juegos/arca/casa.png",
-  "assets/juegos/arca/techo.png",
-  "assets/juegos/arca/completa.png",
   "assets/juegos/animales/leon.png",
   "assets/juegos/animales/leona.png",
   "assets/juegos/animales/oveja.png",
@@ -40,7 +36,14 @@
   "assets/juegos/animales/mariposa.png",
   "assets/juegos/animales/abeja.png",
   "assets/juegos/animales/codorniz.png",
-  "assets/juegos/animales/gorrion.png"
+  "assets/juegos/animales/gorrion.png",
+  "assets/juegos/arca/etapas/arca-1.png",
+  "assets/juegos/arca/etapas/arca-2.png",
+  "assets/juegos/arca/etapas/arca-3.png",
+  "assets/juegos/arca/etapas/arca-4.png",
+  "assets/juegos/arca/etapas/arca-5.png",
+  "assets/juegos/arca/etapas/arca-6.png",
+  "assets/juegos/arca/etapas/arca-7.png"
  ],
  "sonidos": [
   "salto",

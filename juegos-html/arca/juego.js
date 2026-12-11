@@ -44,7 +44,7 @@
         ['✨', 'Si al caer se juntan otras parejas, ¡es un combo!'],
         ['👣', 'Tienes ' + d.movimientos + ' movimientos.'],
       ],
-      dibujo: A('juegos/arca/completa.png'),
+      dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),
       rehacer: presentacion,
     };
@@ -94,7 +94,7 @@
     prepararEtapas() {
       const propias = [];
       for (let i = 1; i <= 12; i++) { const k = A('juegos/arca/etapas/arca-' + i + '.png'); if (this.textures.exists(k)) propias.push(k); }
-      if (propias.length >= 2) return propias.map((k) => [{ k, x: 0.5, y: 1, w: 1 }]);
+      if (propias.length >= 2) return propias.map((k) => [{ k, x: 0.5, y: 1, w: 1.1 }]);
       // Provisorias con las piezas (posiciones relativas al arca completa).
       const casco = { k: A('juegos/arca/casco.png'), x: 0.5, y: 1, w: 0.98 };
       const casa = { k: A('juegos/arca/casa.png'), x: 0.5, y: 0.62, w: 0.6 };
