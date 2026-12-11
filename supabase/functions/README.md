@@ -27,6 +27,7 @@ Las corre pg_cron con `public._llamar_funcion` (migración
 | hambre-0805 / 1235 / 1935 | 3 veces por día | hambre |
 | alertas-trampas-cada-6h | cada 6 h | alertas |
 | avisar-errores-diario | 20:13 Asunción | avisar-errores (correo) |
+| avisar-rendimiento | cada hora (minuto 27) | avisar-rendimiento (correo: juegos lentos en un teléfono) |
 | copia-diaria | 03:41 Asunción | copia (bucket privado «copias», últimas 14) |
 
 Publicar una versión: función `publicar-version` (desde el panel).

@@ -32,6 +32,7 @@ import 'progress/player_level.dart';
 import 'resources/recursos.dart';
 import 'settings/app_preferences.dart';
 import 'mascot/reacciones.dart';
+import 'servidor/equipo.dart';
 import 'servidor/mensajes_servidor.dart';
 import 'servidor/red.dart';
 import 'interfaz/interfaz.dart';

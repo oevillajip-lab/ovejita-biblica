@@ -81,6 +81,8 @@ extension AppStateSesion on AppState {
             : AppStage.onboarding,
       );
       unawaited(loadWallet());
+      // El teléfono, para el informe de rendimiento de los juegos.
+      unawaited(Equipo.anotar(_client));
       // Preguntas para jugar sin conexión (cifradas en el teléfono).
       PreguntasGuardadas.instancia.edad = _profile?.ageGroup.dbValue;
       unawaited(
