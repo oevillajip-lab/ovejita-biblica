@@ -38,6 +38,15 @@ for e in conf['sonidos']:
     out['snd'][e] = {'vol': v.get('volumen', 1), 'vel': v.get('velocidad', 1),
                      'src': 'data:audio/ogg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()}
 
+# Datos del juego (juegos.json) y muñecos armados por partes (rig.json).
+extra = {}
+if conf.get('datos'):
+    jj = json.load(open(R + 'assets/juegos/juegos.json'))
+    extra['datos'] = {k: jj.get(k) for k in conf['datos']}
+if conf.get('rig'):
+    extra['rig'] = json.load(open(R + conf['rig']))
+out.update(extra)
+
 ic = Image.open(R + conf['icono']).convert('RGBA')
 ic.thumbnail((200, 200))
 bi = io.BytesIO()
@@ -45,7 +54,7 @@ ic.save(bi, 'WEBP', quality=86)
 icono = 'data:image/webp;base64,' + base64.b64encode(bi.getvalue()).decode()
 
 if CARPETA:
-    out = {'img': {k: 'app/' + k for k in conf['dibujos']}, 'snd': {}}
+    out = {'img': {k: 'app/' + k for k in conf['dibujos']}, 'snd': {}, **extra}
     icono = 'app/' + conf['icono']
 html = open(os.path.join(AQUI, 'base', 'plantilla.html')).read()
 if CARPETA:

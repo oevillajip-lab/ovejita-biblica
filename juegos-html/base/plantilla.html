@@ -55,7 +55,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Aviso en el medio. */
 #ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
   border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
-  z-index: 7; white-space: nowrap; pointer-events: none; }
+  z-index: 7; width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
 #ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
 @keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
 /* Resultado (suelto, sin la app). */

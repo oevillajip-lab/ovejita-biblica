@@ -139,7 +139,11 @@ const Ovi = (() => {
 
   // ---- Fin de la partida ----
   function fin(o) {
-    enviar({ tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} });
+    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} };
+    // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
+    if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
+    if (o.lamparas) m.lamparas = 1;
+    enviar(m);
     mostrarJuego(false);
     if (hayApp()) return;
     $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
