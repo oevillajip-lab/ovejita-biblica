@@ -112,45 +112,19 @@ const Ovi = (() => {
   };
 
   // ---- Botones, tablero, salir, aviso ----
-  const ctl = { izq: null, der: null, accion: null };
-  function boton(el, abajo, arriba) {
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); el.classList.add('apretado'); prenderAudio(); if (abajo) abajo();
-      // Que el dedo siga «apretando» aunque se corra un poco del botón.
-      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
-    });
-    const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); if (arriba) arriba(); };
-    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
-  }
-  boton($('ovi-izq'), () => ctl.izq && ctl.izq(true), () => ctl.izq && ctl.izq(false));
-  boton($('ovi-der'), () => ctl.der && ctl.der(true), () => ctl.der && ctl.der(false));
-  boton($('ovi-accion'), () => ctl.accion && ctl.accion(true), () => ctl.accion && ctl.accion(false));
-  // izq/der/accion: funciones (apretado) => …; accionIcono: el dibujo del botón.
+  // Controles: la cruceta NES (cruceta.js). o: { izq, der, arriba, abajo, a, b },
+  // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
+  let hayControles = false;
   function controles(o) {
-    ctl.izq = o.izq || null; ctl.der = o.der || null; ctl.accion = o.accion || null;
-    if (o.accionIcono) $('ovi-accion').textContent = o.accionIcono;
+    hayControles = true;
+    Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
   }
   function mostrarJuego(si) {
-    for (const id of ['ovi-izq', 'ovi-der', 'ovi-accion']) {
-      const k = id.slice(4);
-      $(id).classList.toggle('ver', si && !!ctl[k]);
-    }
+    Cruceta.ver(si && hayControles);
     // Dentro de la app, para salir está la de la app.
     $('ovi-salir').classList.toggle('ver', si && !hayApp());
     $('ovi-tablero').classList.toggle('ver', si);
   }
-  // Teclado (para probar en la computadora).
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(true);
-    if (e.key === 'ArrowRight' && ctl.der) ctl.der(true);
-    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(true);
-  });
-  window.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(false);
-    if (e.key === 'ArrowRight' && ctl.der) ctl.der(false);
-    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(false);
-  });
   let alSalir = null;
   $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
   function tablero(html) { $('ovi-tablero').innerHTML = html; }

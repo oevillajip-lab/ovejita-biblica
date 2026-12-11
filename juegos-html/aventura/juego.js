@@ -323,6 +323,7 @@ function empezar() {
   Object.assign(S, {
     px: 0.4, py: 0.8, vy: 0, mira: 1, seguro: 0.4, mover: 0, enPiso: true, sobre: null,
     coyote: 0, pideSalto: 0, herida: 0, estrella: 0,
+    corre: false, abajo: false, agacha: false, pideAire: false, saltosAire: 0,
     maxCorazones: Math.max(1, Math.min(9, Math.round(f('corazones', 3)))),
     espigas: 0, talentos: 0, pasoBandera: false, puntos: 0, fin: false, reloj: 0, tiempo: 0,
     aviso: N.titulo, avisoT: 2, ultimoPaso: 0,
@@ -331,7 +332,12 @@ function empezar() {
   jugando = true;
 }
 
-function saltar() { if (jugando && !S.fin) S.pideSalto = 0.12; }
+function saltar() {
+  if (!jugando || S.fin) return;
+  S.pideSalto = 0.12;
+  // Ya en el aire: el segundo toque es el doble salto.
+  if (!S.enPiso && S.coyote <= 0) S.pideAire = true;
+}
 function soltarSalto() { if (S.vy < -0.6) S.vy *= 0.55; }
 function avisar(t, seg) { S.aviso = t; S.avisoT = seg || 1.6; }
 
@@ -359,9 +365,12 @@ function paso(dt) {
     if (c.o.frena > 0 && S.enPiso && Math.abs(S.px - c.x) < c.o.ancho / 2) freno = c.o.frena;
   }
 
-  // Horizontal (con paredes: los escalones se saltan).
+  // Agachada: solo con abajo apretado y en el piso; así no camina.
+  S.agacha = S.abajo && S.enPiso;
+  // Horizontal (con paredes: los escalones se saltan). B corre.
   if (S.mover) S.mira = S.mover;
-  const dx = (S.mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
+  const mover = S.agacha ? 0 : S.mover * (S.corre ? f('correr', 1.6) : 1);
+  const dx = (mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
   if (dx) {
     const nx = Math.max(-1.5, S.px + dx);
     const pf = piso(nx + MEDIO * Math.sign(dx));
@@ -371,9 +380,13 @@ function paso(dt) {
 
   // Saltar (con un instante de gracia al borde y antes de tocar el piso).
   if (S.pideSalto > 0 && (S.enPiso || S.coyote > 0)) {
-    S.vy = -f('salto', 1.7); S.pideSalto = 0; S.coyote = 0; S.enPiso = false;
+    S.vy = -f('salto', 1.7); S.pideSalto = 0; S.coyote = 0; S.enPiso = false; S.pideAire = false;
     sonar('salto');
+  } else if (S.pideAire && S.saltosAire < f('saltos_en_el_aire', 1)) {
+    S.vy = -f('salto', 1.7) * f('doble_salto', 0.85); S.saltosAire++; S.pideSalto = 0;
+    sonar('salto'); vibrar('suave', 10);
   }
+  S.pideAire = false;
 
   // Vertical: piso, plataformas y animales (que impulsan).
   const antes = S.py;
@@ -383,7 +396,7 @@ function paso(dt) {
   S.enPiso = false;
   const p0 = piso(S.px);
   if (p0 != null && S.vy >= 0 && S.py >= p0 && antes <= p0 + 0.05) {
-    S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px;
+    S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px; S.saltosAire = 0;
   } else if (p0 != null && estabaEnPiso && S.vy >= 0 && S.py < p0 && p0 - S.py < 0.05) {
     // Bajando una pendiente: sigue pegada al suelo (no «salta» a cada paso).
     S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px;
@@ -391,21 +404,21 @@ function paso(dt) {
   S.sobre = null;
   for (const p of plats) {
     if (S.px + MEDIO > p.x && S.px - MEDIO < p.x + p.w && S.vy >= 0 && antes <= p.y + 0.002 && S.py >= p.y) {
-      S.py = p.y; S.vy = 0; S.enPiso = true; S.sobre = p;
+      S.py = p.y; S.vy = 0; S.enPiso = true; S.sobre = p; S.saltosAire = 0;
     }
   }
   for (const c of cosas) {
     if (c.fuera || !c.o.animal) continue;
     const arriba = c.y - c.o.alto * 0.85;
     if (Math.abs(c.x - S.px) < c.o.ancho / 2 && S.vy > 0 && antes <= arriba + 0.01 && S.py >= arriba) {
-      S.py = arriba; S.vy = -c.o.impulso; c.fase = 0;
+      S.py = arriba; S.vy = -c.o.impulso; c.fase = 0; S.saltosAire = 0;
       sonar('rebote'); vibrar('suave', 15);
     }
   }
 
   // Patitas al correr.
-  if (S.enPiso && S.mover) {
-    const t = Math.floor(S.reloj * 2.4);
+  if (S.enPiso && S.mover && !S.agacha) {
+    const t = Math.floor(S.reloj * (S.corre ? 3.6 : 2.4));
     if (t !== S.ultimoPaso) { S.ultimoPaso = t; sonar('pasos'); }
   }
 
@@ -453,7 +466,8 @@ function tocarCosas() {
   for (const c of cosas) {
     if (c.fuera) continue;
     const o = c.o;
-    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - ALTO < c.y;
+    const alto = S.agacha ? f('agachada_alto', 0.06) : ALTO;
+    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - alto < c.y;
     if (!cerca) continue;
     if (o.premio) { c.fuera = true; juntar(o.premio); }
     else if (c.id === 'bandera' && !S.pasoBandera) {
@@ -824,8 +838,13 @@ function dibujarMundo() {
       brillo.addColorStop(0, 'rgba(255,224,130,0.75)'); brillo.addColorStop(1, 'rgba(255,224,130,0)');
       g.fillStyle = brillo; g.fillRect(sx(S.px) - h * 0.12, S.py * h - h * 0.18, h * 0.24, h * 0.24);
     }
-    const pose = !S.enPiso ? 'jump' : (S.mover ? 'run' : 'idle');
-    oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
+    const pose = !S.enPiso ? 'jump' : (S.mover && !S.agacha ? 'run' : 'idle');
+    const base = S.py * h + h * 0.012;
+    if (S.agacha) { // agachada: aplastada contra el piso
+      g.save(); g.translate(sx(S.px), base); g.scale(1.15, 0.6); g.translate(-sx(S.px), -base);
+    }
+    oveja(g, sx(S.px), base, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
+    if (S.agacha) g.restore();
   } else {
     g.globalAlpha = 0.35;
     oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, 'jump', S.mira > 0, false);
@@ -894,7 +913,7 @@ function dibujarTablero(w, h) {
 
 // ---- Pantallas --------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
-const intro = $('intro'), final = $('final'), controles = $('controles'), salir = $('salir');
+const intro = $('intro'), final = $('final'), salir = $('salir');
 let ovejaIntro = 0;
 
 function mostrarIntro() {
@@ -911,7 +930,7 @@ function mostrarIntro() {
   $('mundo-n').textContent = 'Mundo ' + (indice + 1) + ' de ' + NIVELES.length;
   $('elegir').style.display = app.hay() ? 'none' : 'flex';
   intro.classList.add('ver'); final.classList.remove('ver');
-  controles.classList.remove('ver'); salir.classList.remove('ver');
+  Cruceta.ver(false); salir.classList.remove('ver');
 }
 function mostrarFinal(gano, estrellas) {
   $('final-titulo').textContent = gano ? '¡Llegaste! · ' + (N.titulo || '') : '¡Casi!';
@@ -919,7 +938,7 @@ function mostrarFinal(gano, estrellas) {
   $('final-puntos').textContent = S.puntos.toLocaleString('es') + ' puntos';
   $('seguir').textContent = gano ? 'Siguiente mundo' : 'Otra vez';
   $('seguir').onclick = () => { if (gano) nivelJugador++; mostrarIntro(); };
-  final.classList.add('ver'); controles.classList.remove('ver'); salir.classList.remove('ver');
+  final.classList.add('ver'); Cruceta.ver(false); salir.classList.remove('ver');
 }
 $('menos').onclick = () => { nivelJugador = Math.max(1, nivelJugador - 1); mostrarIntro(); };
 $('mas').onclick = () => { nivelJugador += 1; mostrarIntro(); };
@@ -934,33 +953,21 @@ $('jugar').onclick = () => {
     }).catch((e) => console.warn('pantalla completa:', e));
   }
   intro.classList.remove('ver');
-  controles.classList.add('ver');
+  Cruceta.ver(true);
   if (!app.hay()) salir.classList.add('ver'); // dentro de la app sale con la de la app
   empezar();
 };
 salir.onclick = () => { jugando = false; S.fin = true; mostrarIntro(); };
 
-// Botones: cada dedo por su lado (se puede correr y saltar a la vez).
-function boton(el, abajo, arriba) {
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('apretado'); prenderAudio(); abajo(); });
-  const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); arriba(); };
-  el.addEventListener('pointerup', fin);
-  el.addEventListener('pointercancel', fin);
-}
-boton($('izq'), () => { S.mover = -1; }, () => { if (S.mover === -1) S.mover = 0; });
-boton($('der'), () => { S.mover = 1; }, () => { if (S.mover === 1) S.mover = 0; });
-boton($('salto'), saltar, soltarSalto);
-// Teclado (para probar en la computadora).
-window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  if (e.key === 'ArrowLeft') S.mover = -1;
-  if (e.key === 'ArrowRight') S.mover = 1;
-  if (e.key === 'ArrowUp' || e.key === ' ') saltar();
-});
-window.addEventListener('keyup', (e) => {
-  if (e.key === 'ArrowLeft' && S.mover === -1) S.mover = 0;
-  if (e.key === 'ArrowRight' && S.mover === 1) S.mover = 0;
-  if (e.key === 'ArrowUp' || e.key === ' ') soltarSalto();
+// Controles: la cruceta NES (cruceta.js). A salta (otra vez en el aire: doble
+// salto), B corre, abajo agacha.
+Cruceta.armar({
+  izq: (si) => { if (si) S.mover = -1; else if (S.mover === -1) S.mover = 0; },
+  der: (si) => { if (si) S.mover = 1; else if (S.mover === 1) S.mover = 0; },
+  abajo: (si) => { S.abajo = si; },
+  a: (si) => { prenderAudio(); if (si) saltar(); else soltarSalto(); },
+  b: (si) => { S.corre = si; },
+  aTexto: 'saltar', bTexto: 'correr',
 });
 
 // La ovejita de la presentación, quieta y respirando.

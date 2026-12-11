@@ -48,15 +48,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
 #ovi-tablero.ver { display: flex; }
 #ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
-/* Botones del juego, medio transparentes, encima. */
-.ovi-ctl { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%; border: 3px solid #fff;
-  background: rgba(66,103,140,0.75); display: none; align-items: center; justify-content: center; color: #fff;
-  font-size: 34px; font-weight: 900; opacity: 0.85; touch-action: none; z-index: 5; }
-.ovi-ctl.ver { display: flex; }
-.ovi-ctl.apretado { transform: scale(0.92); opacity: 1; }
-#ovi-izq { left: max(16px, env(safe-area-inset-left)); width: 66px; height: 66px; }
-#ovi-der { left: calc(max(16px, env(safe-area-inset-left)) + 80px); width: 66px; height: 66px; }
-#ovi-accion { right: max(18px, env(safe-area-inset-right)); width: 84px; height: 84px; background: rgba(67,160,71,0.88); font-size: 38px; }
 #ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
   border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
   justify-content: center; z-index: 6; }
@@ -110,9 +101,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   </div>
 </div>
 <div id="ovi-tablero"></div>
-<div class="ovi-ctl" id="ovi-izq">←</div>
-<div class="ovi-ctl" id="ovi-der">→</div>
-<div class="ovi-ctl" id="ovi-accion">↑</div>
 <div id="ovi-salir">✕</div>
 <div id="ovi-aviso"></div>
 <div id="ovi-final" class="ovi-capa">

@@ -36,16 +36,6 @@
     font-weight: 900; font-size: min(4vh, 2.8vw); }
   #elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0;
     font-size: min(4.5vh, 3.2vw); }
-  /* Controles del juego, medio transparentes, encima del mundo. */
-  #controles { position: fixed; left: 0; right: 0; bottom: 0; height: 0; display: none; }
-  #controles.ver { display: block; }
-  .ctl { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%;
-    border: 3px solid #fff; background: rgba(66, 103, 140, 0.75); display: flex; align-items: center;
-    justify-content: center; color: #fff; font-size: 34px; font-weight: 900; opacity: 0.8; touch-action: none; }
-  .ctl.apretado { transform: scale(0.92); opacity: 1; }
-  #izq { left: max(16px, env(safe-area-inset-left)); width: 66px; height: 66px; }
-  #der { left: calc(max(16px, env(safe-area-inset-left)) + 80px); width: 66px; height: 66px; }
-  #salto { right: max(18px, env(safe-area-inset-right)); width: 84px; height: 84px; background: rgba(67,160,71,0.85); font-size: 40px; }
   #salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px;
     border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px;
     display: none; align-items: center; justify-content: center; }
@@ -85,21 +75,16 @@
   </div>
   <div class="col">
     <div class="consejos">
-      <div><b>↔</b>Muévete con las flechas ← →.</div>
-      <div><b>↑</b>Salta con el botón verde: mantenlo para saltar más alto.</div>
-      <div><b>🐾</b>Los animales son tus amigos: salta encima y te impulsan.</div>
-      <div><b>🔥</b>Esquiva el fuego, las espinas y los pozos. ¡Llega a la meta!</div>
+      <div><b>✚</b>Muévete con la cruceta. Abajo te agachas: ¡las tinieblas pasan por arriba!</div>
+      <div><b>A</b>Salta (mantenlo para más alto). En el aire, A otra vez: ¡doble salto!</div>
+      <div><b>B</b>Mantén B para correr.</div>
+      <div><b>🐾</b>Salta sobre los animales: te impulsan. Esquiva fuego, espinas y pozos.</div>
     </div>
     <div id="elegir"><button class="boton azul" id="menos">◀</button><span id="mundo-n"></span><button class="boton azul" id="mas">▶</button></div>
     <button class="boton verde" id="jugar">▶ ¡A jugar!</button>
   </div>
 </div>
 
-<div id="controles">
-  <div class="ctl" id="izq">←</div>
-  <div class="ctl" id="der">→</div>
-  <div class="ctl" id="salto">↑</div>
-</div>
 <div id="salir">✕</div>
 
 <div id="final" class="capa">
@@ -116,6 +101,9 @@
 
 <div id="girar" class="capa"><div class="tel"></div>Gira el teléfono para jugar</div>
 
+<script>
+/*CRUCETA*/
+</script>
 <script id="recursos" type="application/json">/*RECURSOS*/</script>
 <script>
 /*JUEGO*/

@@ -36,16 +36,6 @@
     font-weight: 900; font-size: min(4vh, 2.8vw); }
   #elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0;
     font-size: min(4.5vh, 3.2vw); }
-  /* Controles del juego, medio transparentes, encima del mundo. */
-  #controles { position: fixed; left: 0; right: 0; bottom: 0; height: 0; display: none; }
-  #controles.ver { display: block; }
-  .ctl { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%;
-    border: 3px solid #fff; background: rgba(66, 103, 140, 0.75); display: flex; align-items: center;
-    justify-content: center; color: #fff; font-size: 34px; font-weight: 900; opacity: 0.8; touch-action: none; }
-  .ctl.apretado { transform: scale(0.92); opacity: 1; }
-  #izq { left: max(16px, env(safe-area-inset-left)); width: 66px; height: 66px; }
-  #der { left: calc(max(16px, env(safe-area-inset-left)) + 80px); width: 66px; height: 66px; }
-  #salto { right: max(18px, env(safe-area-inset-right)); width: 84px; height: 84px; background: rgba(67,160,71,0.85); font-size: 40px; }
   #salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px;
     border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px;
     display: none; align-items: center; justify-content: center; }
@@ -85,21 +75,16 @@
   </div>
   <div class="col">
     <div class="consejos">
-      <div><b>↔</b>Muévete con las flechas ← →.</div>
-      <div><b>↑</b>Salta con el botón verde: mantenlo para saltar más alto.</div>
-      <div><b>🐾</b>Los animales son tus amigos: salta encima y te impulsan.</div>
-      <div><b>🔥</b>Esquiva el fuego, las espinas y los pozos. ¡Llega a la meta!</div>
+      <div><b>✚</b>Muévete con la cruceta. Abajo te agachas: ¡las tinieblas pasan por arriba!</div>
+      <div><b>A</b>Salta (mantenlo para más alto). En el aire, A otra vez: ¡doble salto!</div>
+      <div><b>B</b>Mantén B para correr.</div>
+      <div><b>🐾</b>Salta sobre los animales: te impulsan. Esquiva fuego, espinas y pozos.</div>
     </div>
     <div id="elegir"><button class="boton azul" id="menos">◀</button><span id="mundo-n"></span><button class="boton azul" id="mas">▶</button></div>
     <button class="boton verde" id="jugar">▶ ¡A jugar!</button>
   </div>
 </div>
 
-<div id="controles">
-  <div class="ctl" id="izq">←</div>
-  <div class="ctl" id="der">→</div>
-  <div class="ctl" id="salto">↑</div>
-</div>
 <div id="salir">✕</div>
 
 <div id="final" class="capa">
@@ -116,7 +101,162 @@
 
 <div id="girar" class="capa"><div class="tel"></div>Gira el teléfono para jugar</div>
 
-<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/burro.png": "app/assets/juegos/animales/burro.png", "assets/juegos/animales/caballo.png": "app/assets/juegos/animales/caballo.png", "assets/juegos/animales/camello.png": "app/assets/juegos/animales/camello.png", "assets/juegos/animales/ciervo.png": "app/assets/juegos/animales/ciervo.png", "assets/juegos/animales/conejo.png": "app/assets/juegos/animales/conejo.png", "assets/juegos/animales/elefante.png": "app/assets/juegos/animales/elefante.png", "assets/juegos/animales/jirafa.png": "app/assets/juegos/animales/jirafa.png", "assets/juegos/animales/leon.png": "app/assets/juegos/animales/leon.png", "assets/juegos/animales/mariposa.png": "app/assets/juegos/animales/mariposa.png", "assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/animales/paloma-volando.png": "app/assets/juegos/animales/paloma-volando.png", "assets/juegos/animales/tortuga.png": "app/assets/juegos/animales/tortuga.png", "assets/juegos/animales/vaca.png": "app/assets/juegos/animales/vaca.png", "assets/juegos/comida/mana.png": "app/assets/juegos/comida/mana.png", "assets/juegos/fondos/carrera-desierto.webp": "app/assets/juegos/fondos/carrera-desierto.webp", "assets/juegos/fondos/carrera-diluvio.webp": "app/assets/juegos/fondos/carrera-diluvio.webp", "assets/juegos/fondos/carrera-eden.webp": "app/assets/juegos/fondos/carrera-eden.webp", "assets/juegos/fondos/carrera-egipto.webp": "app/assets/juegos/fondos/carrera-egipto.webp", "assets/juegos/fondos/carrera-galilea.webp": "app/assets/juegos/fondos/carrera-galilea.webp", "assets/juegos/lado/carnerito-cabeza-feliz.png": "app/assets/juegos/lado/carnerito-cabeza-feliz.png", "assets/juegos/lado/carnerito-cabeza-guino.png": "app/assets/juegos/lado/carnerito-cabeza-guino.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cola.png": "app/assets/juegos/lado/carnerito-cola.png", "assets/juegos/lado/carnerito-cuerpo.png": "app/assets/juegos/lado/carnerito-cuerpo.png", "assets/juegos/lado/ovejita-cabeza-feliz.png": "app/assets/juegos/lado/ovejita-cabeza-feliz.png", "assets/juegos/lado/ovejita-cabeza-guino.png": "app/assets/juegos/lado/ovejita-cabeza-guino.png", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cola.png": "app/assets/juegos/lado/ovejita-cola.png", "assets/juegos/lado/ovejita-cuerpo.png": "app/assets/juegos/lado/ovejita-cuerpo.png", "assets/juegos/lado/pata-lejos.png": "app/assets/juegos/lado/pata-lejos.png", "assets/juegos/lado/pata.png": "app/assets/juegos/lado/pata.png", "assets/juegos/mundo/bandera.png": "app/assets/juegos/mundo/bandera.png", "assets/juegos/mundo/carpa-llegada.png": "app/assets/juegos/mundo/carpa-llegada.png", "assets/juegos/mundo/carreta.png": "app/assets/juegos/mundo/carreta.png", "assets/juegos/mundo/fondo-viajera.jpg": "app/assets/juegos/mundo/fondo-viajera.jpg", "assets/juegos/mundo/roca-grande.png": "app/assets/juegos/mundo/roca-grande.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/objetos/pesebre.png": "app/assets/juegos/objetos/pesebre.png", "assets/juegos/objetos/pozo.png": "app/assets/juegos/objetos/pozo.png", "assets/juegos/objetos/tablas.png": "app/assets/juegos/objetos/tablas.png", "assets/juegos/obstaculos/arbusto-espinas.png": "app/assets/juegos/obstaculos/arbusto-espinas.png", "assets/juegos/obstaculos/cactus.png": "app/assets/juegos/obstaculos/cactus.png", "assets/juegos/obstaculos/cantaro-roto.png": "app/assets/juegos/obstaculos/cantaro-roto.png", "assets/juegos/obstaculos/cerca.png": "app/assets/juegos/obstaculos/cerca.png", "assets/juegos/obstaculos/charco.png": "app/assets/juegos/obstaculos/charco.png", "assets/juegos/obstaculos/ladrillos.png": "app/assets/juegos/obstaculos/ladrillos.png", "assets/juegos/obstaculos/ola.png": "app/assets/juegos/obstaculos/ola.png", "assets/juegos/obstaculos/piedra.png": "app/assets/juegos/obstaculos/piedra.png", "assets/juegos/obstaculos/roca.png": "app/assets/juegos/obstaculos/roca.png", "assets/juegos/obstaculos/tronco.png": "app/assets/juegos/obstaculos/tronco.png", "assets/juegos/viaje/fondo-aldea.png": "app/assets/juegos/viaje/fondo-aldea.png", "assets/juegos/viaje/fondo-desierto.png": "app/assets/juegos/viaje/fondo-desierto.png", "assets/juegos/viaje/fondo-rio.png": "app/assets/juegos/viaje/fondo-rio.png", "assets/juegos/viaje/fondo-selva.png": "app/assets/juegos/viaje/fondo-selva.png"}, "snd": {}, "tam": {"assets/juegos/animales/burro.png": [374, 343], "assets/juegos/animales/caballo.png": [328, 384], "assets/juegos/animales/camello.png": [332, 367], "assets/juegos/animales/ciervo.png": [269, 417], "assets/juegos/animales/conejo.png": [271, 358], "assets/juegos/animales/elefante.png": [355, 351], "assets/juegos/animales/jirafa.png": [277, 410], "assets/juegos/animales/leon.png": [362, 383], "assets/juegos/animales/mariposa.png": [308, 259], "assets/juegos/animales/oveja.png": [283, 328], "assets/juegos/animales/paloma-volando.png": [411, 280], "assets/juegos/animales/tortuga.png": [381, 240], "assets/juegos/animales/vaca.png": [332, 371], "assets/juegos/comida/mana.png": [376, 226], "assets/juegos/fondos/carrera-desierto.webp": [1792, 592], "assets/juegos/fondos/carrera-diluvio.webp": [3000, 1000], "assets/juegos/fondos/carrera-eden.webp": [1792, 592], "assets/juegos/fondos/carrera-egipto.webp": [3000, 1000], "assets/juegos/fondos/carrera-galilea.webp": [1792, 592], "assets/juegos/lado/carnerito-cabeza-feliz.png": [339, 361], "assets/juegos/lado/carnerito-cabeza-guino.png": [339, 361], "assets/juegos/lado/carnerito-cabeza.png": [328, 357], "assets/juegos/lado/carnerito-cola.png": [91, 108], "assets/juegos/lado/carnerito-cuerpo.png": [451, 336], "assets/juegos/lado/ovejita-cabeza-feliz.png": [514, 520], "assets/juegos/lado/ovejita-cabeza-guino.png": [520, 515], "assets/juegos/lado/ovejita-cabeza.png": [507, 520], "assets/juegos/lado/ovejita-cola.png": [254, 250], "assets/juegos/lado/ovejita-cuerpo.png": [520, 410], "assets/juegos/lado/pata-lejos.png": [182, 300], "assets/juegos/lado/pata.png": [182, 300], "assets/juegos/mundo/bandera.png": [233, 410], "assets/juegos/mundo/carpa-llegada.png": [420, 292], "assets/juegos/mundo/carreta.png": [420, 271], "assets/juegos/mundo/fondo-viajera.jpg": [2121, 900], "assets/juegos/mundo/roca-grande.png": [420, 295], "assets/juegos/objetos/arca.png": [395, 265], "assets/juegos/objetos/estrella-belen.png": [330, 313], "assets/juegos/objetos/pesebre.png": [391, 271], "assets/juegos/objetos/pozo.png": [338, 293], "assets/juegos/objetos/tablas.png": [321, 252], "assets/juegos/obstaculos/arbusto-espinas.png": [441, 221], "assets/juegos/obstaculos/cactus.png": [333, 284], "assets/juegos/obstaculos/cantaro-roto.png": [316, 256], "assets/juegos/obstaculos/cerca.png": [486, 224], "assets/juegos/obstaculos/charco.png": [530, 180], "assets/juegos/obstaculos/ladrillos.png": [432, 201], "assets/juegos/obstaculos/ola.png": [485, 211], "assets/juegos/obstaculos/piedra.png": [207, 142], "assets/juegos/obstaculos/roca.png": [394, 269], "assets/juegos/obstaculos/tronco.png": [500, 223], "assets/juegos/viaje/fondo-aldea.png": [1306, 149], "assets/juegos/viaje/fondo-desierto.png": [746, 155], "assets/juegos/viaje/fondo-rio.png": [682, 162], "assets/juegos/viaje/fondo-selva.png": [656, 245]}, "rig": {"ovejita": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "ovejita-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "ovejita-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "ovejita-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}, "carnerito": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "carnerito-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "carnerito-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "carnerito-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}}, "aventura": {"_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking). Piezas del camino: llano, subida, bajada, escalones, zanja, agua, plataformas, moviles (pozo con plataformas que se mueven: de lado o subiendo y bajando; fisica.moviles_velocidad = vueltas por segundo), obstaculo, animal, premios: el número es cuánto sale cada una.", "activa": true, "fisica": {"gravedad": 4.4, "salto": 1.7, "velocidad": 0.72, "velocidad_por_nivel": 0.015, "en_el_camino": 0.15, "corazones": 3, "invencible": 1.3, "estrella_segundos": 6, "moviles_velocidad": 0.25}, "objetos": {"fuego": {"dibujo": "codigo:fuego", "ancho": 0.1, "alto": 0.13, "anim": "gelatina", "dano": true}, "tiniebla": {"dibujo": "codigo:tiniebla", "ancho": 0.15, "alto": 0.12, "anim": "flota", "dano": true, "vuela": 0.17}, "viento": {"dibujo": "codigo:viento", "ancho": 0.7, "alto": 0.4, "anim": "ninguna", "empuja": 0.45}, "espinas": {"dibujo": "obstaculos/arbusto-espinas", "ancho": 0.15, "alto": 0.11, "anim": "gelatina", "dano": true}, "cactus": {"dibujo": "obstaculos/cactus", "ancho": 0.11, "alto": 0.15, "anim": "gelatina", "dano": true}, "roca": {"dibujo": "obstaculos/roca", "ancho": 0.14, "alto": 0.11, "anim": "ninguna", "dano": true}, "piedra_que_rueda": {"dibujo": "obstaculos/piedra", "ancho": 0.1, "alto": 0.1, "anim": "gira", "dano": true, "rueda": 0.4}, "tronco": {"dibujo": "obstaculos/tronco", "ancho": 0.2, "alto": 0.09, "anim": "ninguna", "dano": true}, "cantaro_roto": {"dibujo": "obstaculos/cantaro-roto", "ancho": 0.1, "alto": 0.1, "anim": "gelatina", "dano": true}, "ladrillos": {"dibujo": "obstaculos/ladrillos", "ancho": 0.14, "alto": 0.11, "anim": "ninguna", "dano": true}, "cerca": {"dibujo": "obstaculos/cerca", "ancho": 0.16, "alto": 0.11, "anim": "ninguna", "dano": true}, "ola": {"dibujo": "obstaculos/ola", "ancho": 0.16, "alto": 0.13, "anim": "gelatina", "dano": true}, "roca_que_cae": {"dibujo": "mundo/roca-grande", "ancho": 0.13, "alto": 0.13, "anim": "tiembla", "dano": true, "cae": true}, "carreta": {"dibujo": "mundo/carreta", "ancho": 0.24, "alto": 0.15, "anim": "ninguna", "dano": true, "rueda": 0.3}, "charco": {"dibujo": "obstaculos/charco", "ancho": 0.18, "alto": 0.04, "anim": "gelatina", "frena": 0.45}, "conejo": {"dibujo": "animales/conejo", "ancho": 0.11, "alto": 0.1, "anim": "late", "animal": true, "impulso": 1.9, "camina": 0.05}, "tortuga": {"dibujo": "animales/tortuga", "ancho": 0.13, "alto": 0.08, "anim": "late", "animal": true, "impulso": 1.8, "camina": 0.02}, "ciervo": {"dibujo": "animales/ciervo", "ancho": 0.17, "alto": 0.18, "anim": "late", "animal": true, "impulso": 2.1, "camina": 0.06}, "elefante": {"dibujo": "animales/elefante", "ancho": 0.26, "alto": 0.22, "anim": "late", "animal": true, "impulso": 2.4, "camina": 0.03}, "jirafa": {"dibujo": "animales/jirafa", "ancho": 0.18, "alto": 0.3, "anim": "late", "animal": true, "impulso": 2.5, "camina": 0.03}, "caballo": {"dibujo": "animales/caballo", "ancho": 0.2, "alto": 0.18, "anim": "late", "animal": true, "impulso": 2.1, "camina": 0.07}, "camello": {"dibujo": "animales/camello", "ancho": 0.22, "alto": 0.2, "anim": "late", "animal": true, "impulso": 2.2, "camina": 0.04}, "burro": {"dibujo": "animales/burro", "ancho": 0.17, "alto": 0.15, "anim": "late", "animal": true, "impulso": 2.0, "camina": 0.04}, "vaca": {"dibujo": "animales/vaca", "ancho": 0.2, "alto": 0.15, "anim": "late", "animal": true, "impulso": 2.0, "camina": 0.03}, "oveja": {"dibujo": "animales/oveja", "ancho": 0.13, "alto": 0.11, "anim": "late", "animal": true, "impulso": 1.9, "camina": 0.04}, "leon": {"dibujo": "animales/leon", "ancho": 0.2, "alto": 0.16, "anim": "late", "animal": true, "impulso": 2.2, "camina": 0.03}, "paloma": {"dibujo": "animales/paloma-volando", "ancho": 0.12, "alto": 0.09, "anim": "flota", "animal": true, "impulso": 2.0, "vuela": 0.3}, "mariposa": {"dibujo": "animales/mariposa", "ancho": 0.07, "alto": 0.06, "anim": "flota", "animal": true, "impulso": 1.7, "vuela": 0.25}, "espiga": {"dibujo": "icono:espiga", "ancho": 0.07, "alto": 0.07, "anim": "late", "premio": "espiga"}, "talento": {"dibujo": "icono:talento", "ancho": 0.07, "alto": 0.07, "anim": "late", "premio": "talento"}, "mana": {"dibujo": "comida/mana", "ancho": 0.08, "alto": 0.08, "anim": "late", "premio": "mana"}, "estrella": {"dibujo": "objetos/estrella-belen", "ancho": 0.09, "alto": 0.09, "anim": "gira", "premio": "estrella"}, "bandera": {"dibujo": "mundo/bandera", "ancho": 0.1, "alto": 0.16, "anim": "flota"}, "carpa": {"dibujo": "mundo/carpa-llegada", "ancho": 0.34, "alto": 0.26, "anim": "ninguna"}, "arca": {"dibujo": "objetos/arca", "ancho": 0.4, "alto": 0.28, "anim": "flota"}, "pesebre": {"dibujo": "objetos/pesebre", "ancho": 0.26, "alto": 0.2, "anim": "ninguna"}, "pozo": {"dibujo": "objetos/pozo", "ancho": 0.22, "alto": 0.22, "anim": "ninguna"}, "tablas": {"dibujo": "objetos/tablas", "ancho": 0.16, "alto": 0.2, "anim": "late"}}, "suelos": {"pasto": {"arriba": "#7CC24A", "tierra": "#9A6A45", "borde": "#3E6B24", "detalle": "#86592F", "dibujo": "puntos"}, "arena": {"arriba": "#F2D38A", "tierra": "#E0B565", "borde": "#B07D35", "detalle": "#C99A4E", "dibujo": "puntos"}, "roca": {"arriba": "#A9A9A0", "tierra": "#8A8478", "borde": "#55504A", "detalle": "#6F6A62", "dibujo": "grietas"}, "piedra": {"arriba": "#C9B89A", "tierra": "#B7A27E", "borde": "#6E5B40", "detalle": "#8E7A58", "dibujo": "ladrillos"}, "barro": {"arriba": "#7A5A3A", "tierra": "#6B4A2E", "borde": "#3E2A18", "detalle": "#553820", "dibujo": "puntos"}, "nieve": {"arriba": "#F4F8FF", "tierra": "#9EA9B8", "borde": "#6C7686", "detalle": "#C9D3E2", "dibujo": "puntos"}, "brasas": {"arriba": "#E2582C", "tierra": "#5A2A22", "borde": "#2A1210", "detalle": "#FF9F43", "dibujo": "grietas"}}, "cielos": {"amanecer": {"arriba": "#FF9E6B", "abajo": "#FFE3B3", "astro": "sol"}, "dia": {"arriba": "#52B2E4", "abajo": "#CDEEFF", "astro": "sol"}, "nublado": {"arriba": "#8FA6B8", "abajo": "#DCE6EE", "astro": "ninguno"}, "atardecer": {"arriba": "#E06C5A", "abajo": "#FFD08A", "astro": "sol"}, "noche": {"arriba": "#1B2547", "abajo": "#46578C", "astro": "luna", "estrellas": true}, "fuego": {"arriba": "#3A0A0A", "abajo": "#C8401E", "astro": "ninguno"}}, "niveles": [{"id": "creacion", "titulo": "La creación", "referencia": "Génesis 1", "historia": "En el principio Dios creó los cielos y la tierra. Separó la luz de las tinieblas y llenó el mundo de vida. ¡Recorre la creación!", "fondo": "assets/juegos/fondos/carrera-eden.webp", "suelo": "pasto", "cielo": "amanecer", "largo": 26, "dificultad": 0.05, "obstaculos": ["tiniebla", "fuego", "viento"], "animales": ["conejo", "tortuga", "ciervo", "elefante", "mariposa"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 4, "subida": 2, "bajada": 2, "zanja": 1, "agua": 1, "plataformas": 2, "obstaculo": 3, "animal": 3, "premios": 3, "escalones": 1}}, {"id": "eden", "titulo": "El jardín del Edén", "referencia": "Génesis 2–3", "historia": "Dios plantó un jardín hermoso en el Edén. ¡Cuidado con las espinas y sigue el camino!", "fondo": "assets/juegos/fondos/carrera-eden.webp", "suelo": "pasto", "cielo": "dia", "largo": 30, "dificultad": 0.12, "obstaculos": ["espinas", "tronco", "piedra_que_rueda"], "animales": ["jirafa", "caballo", "oveja", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "diluvio", "titulo": "El diluvio", "referencia": "Génesis 6–9", "historia": "Noé construyó el arca y Dios cuidó a su familia y a los animales. ¡Llega al arca antes de que suba el agua!", "fondo": "assets/juegos/fondos/carrera-diluvio.webp", "suelo": "barro", "cielo": "nublado", "largo": 32, "dificultad": 0.18, "obstaculos": ["ola", "tronco", "roca"], "animales": ["elefante", "jirafa", "tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "arca", "piezas": {"llano": 3, "subida": 2, "bajada": 2, "zanja": 1, "agua": 3, "plataformas": 3, "obstaculo": 3, "animal": 3, "premios": 3, "escalones": 1, "moviles": 1}}, {"id": "abraham", "titulo": "Abraham de viaje", "referencia": "Génesis 12", "historia": "Abraham confió en Dios y salió de viaje. ¡Cruza el desierto hasta la tierra prometida!", "fondo": "assets/juegos/fondos/carrera-desierto.webp", "suelo": "arena", "cielo": "dia", "largo": 34, "dificultad": 0.22, "obstaculos": ["cactus", "piedra_que_rueda", "viento"], "animales": ["camello", "burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "jose", "titulo": "José en Egipto", "referencia": "Génesis 37–50", "historia": "José fue vendido, pero Dios estaba con él. ¡Atraviesa Egipto!", "fondo": "assets/juegos/fondos/carrera-egipto.webp", "suelo": "arena", "cielo": "atardecer", "largo": 36, "dificultad": 0.27, "obstaculos": ["carreta", "cantaro_roto", "ladrillos"], "animales": ["camello", "vaca", "burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "mar_rojo", "titulo": "El Mar Rojo", "referencia": "Éxodo 14", "historia": "Dios abrió el mar y su pueblo pasó en seco. ¡Corre entre las olas!", "fondo": "assets/juegos/fondos/carrera-egipto.webp", "suelo": "arena", "cielo": "dia", "largo": 38, "dificultad": 0.32, "obstaculos": ["ola", "carreta", "fuego"], "animales": ["tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 3, "subida": 1, "bajada": 1, "zanja": 2, "agua": 3, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "escalones": 1, "moviles": 1}}, {"id": "mana", "titulo": "El maná del desierto", "referencia": "Éxodo 16", "historia": "En el desierto, Dios dio maná cada mañana. ¡Junta tu porción!", "fondo": "assets/juegos/fondos/carrera-desierto.webp", "suelo": "arena", "cielo": "amanecer", "largo": 38, "dificultad": 0.35, "obstaculos": ["cactus", "viento", "piedra_que_rueda"], "animales": ["camello", "oveja"], "premios": {"espiga": 10, "talento": 1, "mana": 4, "estrella": 1}, "meta": "carpa"}, {"id": "sinai", "titulo": "El monte Sinaí", "referencia": "Éxodo 19–20", "historia": "Moisés subió al monte y Dios le dio las tablas de la ley. ¡Sube el monte!", "fondo": "", "suelo": "roca", "cielo": "nublado", "largo": 40, "dificultad": 0.4, "obstaculos": ["roca_que_cae", "piedra_que_rueda", "viento"], "animales": ["burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "tablas", "piezas": {"llano": 2, "subida": 4, "bajada": 1, "escalones": 4, "zanja": 2, "agua": 0, "plataformas": 3, "obstaculo": 3, "animal": 2, "premios": 3, "moviles": 1}, "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}, {"id": "jerico", "titulo": "Los muros de Jericó", "referencia": "Josué 6", "historia": "El pueblo dio vueltas y los muros cayeron. ¡Pasa entre los ladrillos!", "fondo": "", "suelo": "piedra", "cielo": "dia", "largo": 42, "dificultad": 0.44, "obstaculos": ["ladrillos", "cerca", "roca_que_cae"], "animales": ["burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "gedeon", "titulo": "Gedeón y los 300", "referencia": "Jueces 7", "historia": "Con antorchas y trompetas, Dios dio la victoria. ¡Cruza el campamento de noche!", "fondo": "", "suelo": "pasto", "cielo": "noche", "largo": 44, "dificultad": 0.48, "obstaculos": ["fuego", "cerca", "tronco"], "animales": ["caballo", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-selva.png", "alto_franja": 0.5}, {"id": "rut", "titulo": "Rut en el campo", "referencia": "Rut 2", "historia": "Rut juntaba espigas en el campo de Booz. ¡Junta todas las que puedas!", "fondo": "assets/juegos/mundo/fondo-viajera.jpg", "suelo": "pasto", "cielo": "atardecer", "largo": 44, "dificultad": 0.5, "obstaculos": ["espinas", "carreta", "roca"], "animales": ["burro", "vaca", "oveja"], "premios": {"espiga": 22, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "david", "titulo": "David y Goliat", "referencia": "1 Samuel 17", "historia": "David confió en Dios y venció al gigante. ¡Cruza el valle de Ela!", "fondo": "", "suelo": "roca", "cielo": "dia", "largo": 46, "dificultad": 0.54, "obstaculos": ["roca", "piedra_que_rueda", "roca_que_cae"], "animales": ["oveja", "leon"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-rio.png", "alto_franja": 0.4}, {"id": "elias", "titulo": "Elías y el fuego", "referencia": "1 Reyes 18", "historia": "Dios respondió con fuego en el monte Carmelo. ¡Sube entre las llamas!", "fondo": "", "suelo": "roca", "cielo": "atardecer", "largo": 48, "dificultad": 0.58, "obstaculos": ["fuego", "roca_que_cae", "viento"], "animales": ["burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 2, "subida": 3, "bajada": 2, "escalones": 4, "zanja": 2, "agua": 0, "plataformas": 3, "obstaculo": 4, "animal": 1, "premios": 3, "moviles": 2}, "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}, {"id": "daniel", "titulo": "Daniel y sus amigos", "referencia": "Daniel 3 y 6", "historia": "Dios cuidó a sus amigos en el horno y a Daniel con los leones. ¡No tengas miedo!", "fondo": "", "suelo": "piedra", "cielo": "noche", "largo": 50, "dificultad": 0.62, "obstaculos": ["fuego", "ladrillos", "cantaro_roto"], "animales": ["leon"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "jonas", "titulo": "Jonás", "referencia": "Jonás 1–2", "historia": "Jonás huyó en un barco, pero Dios lo cuidó en el mar. ¡Salta entre las olas!", "fondo": "assets/juegos/fondos/carrera-diluvio.webp", "suelo": "barro", "cielo": "nublado", "largo": 50, "dificultad": 0.65, "obstaculos": ["ola", "tronco", "fuego"], "animales": ["tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 2, "subida": 1, "bajada": 1, "zanja": 2, "agua": 4, "plataformas": 4, "obstaculo": 3, "animal": 2, "premios": 3, "escalones": 1, "moviles": 2}}, {"id": "belen", "titulo": "Belén", "referencia": "Lucas 2", "historia": "Una estrella guió a los sabios hasta el niño Jesús. ¡Sigue la estrella!", "fondo": "", "suelo": "arena", "cielo": "noche", "largo": 52, "dificultad": 0.68, "obstaculos": ["cactus", "viento", "piedra_que_rueda"], "animales": ["camello", "burro", "oveja", "vaca"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 3}, "meta": "pesebre", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "galilea", "titulo": "El mar de Galilea", "referencia": "Mateo 4 y 14", "historia": "Jesús llamó a los pescadores y caminó sobre el agua. ¡Cruza la orilla!", "fondo": "assets/juegos/fondos/carrera-galilea.webp", "suelo": "pasto", "cielo": "dia", "largo": 54, "dificultad": 0.72, "obstaculos": ["ola", "roca", "tronco"], "animales": ["oveja", "paloma", "burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 3, "subida": 2, "bajada": 2, "zanja": 2, "agua": 3, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "escalones": 1, "moviles": 2}}, {"id": "jerusalen", "titulo": "Jerusalén y la Pascua", "referencia": "Mateo 21 y 28", "historia": "Jesús entró en Jerusalén y resucitó al tercer día. ¡Llega a la ciudad!", "fondo": "", "suelo": "piedra", "cielo": "atardecer", "largo": 56, "dificultad": 0.78, "obstaculos": ["ladrillos", "carreta", "roca_que_cae"], "animales": ["burro", "oveja", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "pablo", "titulo": "Los viajes de Pablo", "referencia": "Hechos 13–28", "historia": "Pablo llevó las buenas noticias por muchos caminos y mares. ¡Viaja con él!", "fondo": "assets/juegos/fondos/carrera-galilea.webp", "suelo": "roca", "cielo": "nublado", "largo": 58, "dificultad": 0.84, "obstaculos": ["ola", "piedra_que_rueda", "viento", "carreta"], "animales": ["burro", "caballo"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "apocalipsis", "titulo": "Apocalipsis", "referencia": "Apocalipsis 21–22", "historia": "Al final, Dios hace nuevas todas las cosas. Cruza el fuego hasta la ciudad de luz.", "fondo": "", "suelo": "brasas", "cielo": "fuego", "largo": 62, "dificultad": 0.92, "obstaculos": ["fuego", "roca_que_cae", "tiniebla", "piedra_que_rueda"], "animales": ["paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "estrella", "piezas": {"llano": 2, "subida": 2, "bajada": 2, "escalones": 3, "zanja": 3, "agua": 0, "plataformas": 4, "obstaculo": 6, "animal": 1, "premios": 3, "moviles": 2}, "tinte": "#66FF6A3D", "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}], "piezas_comunes": {"llano": 3, "subida": 2, "bajada": 2, "escalones": 2, "zanja": 2, "agua": 1, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "moviles": 1}}}</script>
+<script>
+// =====================================================================
+// Cruceta Ovi: control estilo NES con dibujo cartoon, para los juegos HTML.
+// Cruz (arriba, abajo, izquierda, derecha) a la izquierda y botones B y A
+// a la derecha. La cruz lee hacia dónde apunta el dedo: se puede deslizar
+// de una dirección a otra sin levantarlo. Cada botón se maneja por su lado
+// (correr y saltar a la vez). Se arma una vez y cada juego dice qué hace
+// cada botón:
+//   Cruceta.armar({ izq, der, arriba, abajo, a, b }) // fn(apretado)
+//   Cruceta.ver(true/false)
+// Un botón sin función no se muestra (la cruz se ve siempre entera).
+// Teclado: flechas, X o espacio = A, Z = B.
+// =====================================================================
+const Cruceta = (() => {
+  const css = `
+#cruceta { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 20;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#cruceta.ver { display: block; }
+#cruceta .cruz, #cruceta .bot { pointer-events: auto; position: absolute; touch-action: none; }
+#cruceta .cruz { --t: min(150px, 34vmin); width: var(--t); height: var(--t);
+  left: max(14px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+#cruceta .brazo { position: absolute; background: #3A3F4A; border: 4px solid #2E2A28;
+  box-shadow: inset 0 4px 0 rgba(255,255,255,0.18), inset 0 -5px 0 rgba(0,0,0,0.28); }
+#cruceta .vert { left: 33%; width: 34%; top: 0; height: 100%; border-radius: 16px; }
+#cruceta .hori { top: 33%; height: 34%; left: 0; width: 100%; border-radius: 16px; }
+#cruceta .tapa { position: absolute; left: 35%; top: 35%; width: 30%; height: 30%; background: #3A3F4A; }
+#cruceta .tapa::after { content: ''; position: absolute; inset: 26%; border-radius: 50%;
+  background: #2B2F37; box-shadow: inset 0 3px 3px rgba(0,0,0,0.45); }
+#cruceta .flecha { position: absolute; width: 0; height: 0; border: calc(var(--t) * 0.06) solid transparent; opacity: 0.85; }
+#cruceta .f-arriba { left: 50%; top: 7%; transform: translateX(-50%); border-bottom-color: #DDE3EE; border-top-width: 0; }
+#cruceta .f-abajo { left: 50%; bottom: 7%; transform: translateX(-50%); border-top-color: #DDE3EE; border-bottom-width: 0; }
+#cruceta .f-izq { top: 50%; left: 7%; transform: translateY(-50%); border-right-color: #DDE3EE; border-left-width: 0; }
+#cruceta .f-der { top: 50%; right: 7%; transform: translateY(-50%); border-left-color: #DDE3EE; border-right-width: 0; }
+#cruceta .flecha.on { border-bottom-color: #FFD54F; }
+#cruceta .f-abajo.on { border-top-color: #FFD54F; }
+#cruceta .f-izq.on { border-right-color: #FFD54F; border-bottom-color: transparent; }
+#cruceta .f-der.on { border-left-color: #FFD54F; border-bottom-color: transparent; }
+#cruceta .cruz.d-arriba { transform: perspective(300px) rotateX(9deg); }
+#cruceta .cruz.d-abajo { transform: perspective(300px) rotateX(-9deg); }
+#cruceta .cruz.d-izq { transform: perspective(300px) rotateY(-9deg); }
+#cruceta .cruz.d-der { transform: perspective(300px) rotateY(9deg); }
+#cruceta .bot { --b: min(78px, 18vmin); width: var(--b); height: var(--b); border-radius: 50%;
+  border: 4px solid #2E2A28; display: flex; align-items: center; justify-content: center;
+  font: 900 calc(var(--b) * 0.46) 'Fredoka', system-ui, sans-serif; color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.3); box-shadow: 0 6px 0 #2E2A28, inset 0 -7px 0 rgba(0,0,0,0.22);
+  transition: transform 0.05s; }
+#cruceta .bot::before { content: ''; position: absolute; left: 20%; top: 12%; width: 34%; height: 22%;
+  border-radius: 50%; background: rgba(255,255,255,0.55); transform: rotate(-20deg); }
+#cruceta .bot.apretado { transform: translateY(5px); box-shadow: 0 1px 0 #2E2A28, inset 0 -3px 0 rgba(0,0,0,0.22); }
+#cruceta .bot span { position: absolute; bottom: calc(var(--b) * -0.42); font-size: calc(var(--b) * 0.2);
+  color: #fff; text-shadow: 0 2px 0 #2E2A28, 0 0 4px #2E2A28; white-space: nowrap; }
+#cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
+#cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.45); }
+#cruceta .oculto { display: none; }
+`;
+  const fn = {};
+  let raiz = null, cruz = null, dir = null;
+  const llamar = (k, si) => { if (fn[k]) fn[k](si); };
+
+  function crear() {
+    const est = document.createElement('style');
+    est.textContent = css;
+    document.head.appendChild(est);
+    raiz = document.createElement('div');
+    raiz.id = 'cruceta';
+    raiz.innerHTML = `
+      <div class="cruz"><div class="brazo vert"></div><div class="brazo hori"></div><div class="tapa"></div>
+        <div class="flecha f-arriba"></div><div class="flecha f-abajo"></div>
+        <div class="flecha f-izq"></div><div class="flecha f-der"></div></div>
+      <div class="bot bot-b">B<span></span></div>
+      <div class="bot bot-a">A<span></span></div>`;
+    document.body.appendChild(raiz);
+    cruz = raiz.querySelector('.cruz');
+    armarCruz();
+    armarBoton(raiz.querySelector('.bot-a'), 'a');
+    armarBoton(raiz.querySelector('.bot-b'), 'b');
+    armarTeclado();
+  }
+
+  function cambiar(nueva) {
+    if (nueva === dir) return;
+    if (dir) llamar(dir, false);
+    if (cruz) {
+      cruz.classList.remove('d-' + dir);
+      const f = dir && cruz.querySelector('.f-' + dir);
+      if (f) f.classList.remove('on');
+    }
+    dir = nueva;
+    if (dir) {
+      cruz.classList.add('d-' + dir);
+      cruz.querySelector('.f-' + dir).classList.add('on');
+      llamar(dir, true);
+    }
+  }
+
+  function armarCruz() {
+    let dedo = null;
+    const leer = (e) => {
+      const r = cruz.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.12) return null; // el centro no apunta a nada
+      if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'izq' : 'der';
+      return dy < 0 ? 'arriba' : 'abajo';
+    };
+    cruz.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); dedo = e.pointerId; cambiar(leer(e));
+      try { cruz.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    cruz.addEventListener('pointermove', (e) => { if (e.pointerId === dedo) cambiar(leer(e)); });
+    const fin = (e) => { if (e.pointerId !== dedo) return; e.preventDefault(); dedo = null; cambiar(null); };
+    cruz.addEventListener('pointerup', fin);
+    cruz.addEventListener('pointercancel', fin);
+  }
+
+  function armarBoton(el, k) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); llamar(k, true);
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => { e.preventDefault(); if (!el.classList.contains('apretado')) return; el.classList.remove('apretado'); llamar(k, false); };
+    el.addEventListener('pointerup', fin);
+    el.addEventListener('pointercancel', fin);
+  }
+
+  function armarTeclado() {
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
+    addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
+  }
+
+  // o: { izq, der, arriba, abajo, a, b } (fn(apretado)); aTexto/bTexto: rótulo chico debajo.
+  function armar(o) {
+    if (!raiz) crear();
+    for (const k of ['izq', 'der', 'arriba', 'abajo', 'a', 'b']) fn[k] = o[k] || null;
+    for (const k of ['a', 'b']) {
+      const el = raiz.querySelector('.bot-' + k);
+      el.classList.toggle('oculto', !fn[k]);
+      el.querySelector('span').textContent = o[k + 'Texto'] || '';
+    }
+  }
+  function ver(si) {
+    if (!raiz) crear();
+    raiz.classList.toggle('ver', !!si);
+    if (!si) {
+      cambiar(null);
+      for (const el of raiz.querySelectorAll('.bot.apretado')) { el.classList.remove('apretado'); }
+      for (const k of ['a', 'b']) llamar(k, false);
+    }
+  }
+  return { armar, ver };
+})();
+
+</script>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/burro.png": "app/assets/juegos/animales/burro.png", "assets/juegos/animales/caballo.png": "app/assets/juegos/animales/caballo.png", "assets/juegos/animales/camello.png": "app/assets/juegos/animales/camello.png", "assets/juegos/animales/ciervo.png": "app/assets/juegos/animales/ciervo.png", "assets/juegos/animales/conejo.png": "app/assets/juegos/animales/conejo.png", "assets/juegos/animales/elefante.png": "app/assets/juegos/animales/elefante.png", "assets/juegos/animales/jirafa.png": "app/assets/juegos/animales/jirafa.png", "assets/juegos/animales/leon.png": "app/assets/juegos/animales/leon.png", "assets/juegos/animales/mariposa.png": "app/assets/juegos/animales/mariposa.png", "assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/animales/paloma-volando.png": "app/assets/juegos/animales/paloma-volando.png", "assets/juegos/animales/tortuga.png": "app/assets/juegos/animales/tortuga.png", "assets/juegos/animales/vaca.png": "app/assets/juegos/animales/vaca.png", "assets/juegos/comida/mana.png": "app/assets/juegos/comida/mana.png", "assets/juegos/fondos/carrera-desierto.webp": "app/assets/juegos/fondos/carrera-desierto.webp", "assets/juegos/fondos/carrera-diluvio.webp": "app/assets/juegos/fondos/carrera-diluvio.webp", "assets/juegos/fondos/carrera-eden.webp": "app/assets/juegos/fondos/carrera-eden.webp", "assets/juegos/fondos/carrera-egipto.webp": "app/assets/juegos/fondos/carrera-egipto.webp", "assets/juegos/fondos/carrera-galilea.webp": "app/assets/juegos/fondos/carrera-galilea.webp", "assets/juegos/lado/carnerito-cabeza-feliz.png": "app/assets/juegos/lado/carnerito-cabeza-feliz.png", "assets/juegos/lado/carnerito-cabeza-guino.png": "app/assets/juegos/lado/carnerito-cabeza-guino.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cola.png": "app/assets/juegos/lado/carnerito-cola.png", "assets/juegos/lado/carnerito-cuerpo.png": "app/assets/juegos/lado/carnerito-cuerpo.png", "assets/juegos/lado/ovejita-cabeza-feliz.png": "app/assets/juegos/lado/ovejita-cabeza-feliz.png", "assets/juegos/lado/ovejita-cabeza-guino.png": "app/assets/juegos/lado/ovejita-cabeza-guino.png", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cola.png": "app/assets/juegos/lado/ovejita-cola.png", "assets/juegos/lado/ovejita-cuerpo.png": "app/assets/juegos/lado/ovejita-cuerpo.png", "assets/juegos/lado/pata-lejos.png": "app/assets/juegos/lado/pata-lejos.png", "assets/juegos/lado/pata.png": "app/assets/juegos/lado/pata.png", "assets/juegos/mundo/bandera.png": "app/assets/juegos/mundo/bandera.png", "assets/juegos/mundo/carpa-llegada.png": "app/assets/juegos/mundo/carpa-llegada.png", "assets/juegos/mundo/carreta.png": "app/assets/juegos/mundo/carreta.png", "assets/juegos/mundo/fondo-viajera.jpg": "app/assets/juegos/mundo/fondo-viajera.jpg", "assets/juegos/mundo/roca-grande.png": "app/assets/juegos/mundo/roca-grande.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/objetos/pesebre.png": "app/assets/juegos/objetos/pesebre.png", "assets/juegos/objetos/pozo.png": "app/assets/juegos/objetos/pozo.png", "assets/juegos/objetos/tablas.png": "app/assets/juegos/objetos/tablas.png", "assets/juegos/obstaculos/arbusto-espinas.png": "app/assets/juegos/obstaculos/arbusto-espinas.png", "assets/juegos/obstaculos/cactus.png": "app/assets/juegos/obstaculos/cactus.png", "assets/juegos/obstaculos/cantaro-roto.png": "app/assets/juegos/obstaculos/cantaro-roto.png", "assets/juegos/obstaculos/cerca.png": "app/assets/juegos/obstaculos/cerca.png", "assets/juegos/obstaculos/charco.png": "app/assets/juegos/obstaculos/charco.png", "assets/juegos/obstaculos/ladrillos.png": "app/assets/juegos/obstaculos/ladrillos.png", "assets/juegos/obstaculos/ola.png": "app/assets/juegos/obstaculos/ola.png", "assets/juegos/obstaculos/piedra.png": "app/assets/juegos/obstaculos/piedra.png", "assets/juegos/obstaculos/roca.png": "app/assets/juegos/obstaculos/roca.png", "assets/juegos/obstaculos/tronco.png": "app/assets/juegos/obstaculos/tronco.png", "assets/juegos/viaje/fondo-aldea.png": "app/assets/juegos/viaje/fondo-aldea.png", "assets/juegos/viaje/fondo-desierto.png": "app/assets/juegos/viaje/fondo-desierto.png", "assets/juegos/viaje/fondo-rio.png": "app/assets/juegos/viaje/fondo-rio.png", "assets/juegos/viaje/fondo-selva.png": "app/assets/juegos/viaje/fondo-selva.png"}, "snd": {}, "tam": {"assets/juegos/animales/burro.png": [374, 343], "assets/juegos/animales/caballo.png": [328, 384], "assets/juegos/animales/camello.png": [332, 367], "assets/juegos/animales/ciervo.png": [269, 417], "assets/juegos/animales/conejo.png": [271, 358], "assets/juegos/animales/elefante.png": [355, 351], "assets/juegos/animales/jirafa.png": [277, 410], "assets/juegos/animales/leon.png": [362, 383], "assets/juegos/animales/mariposa.png": [308, 259], "assets/juegos/animales/oveja.png": [283, 328], "assets/juegos/animales/paloma-volando.png": [411, 280], "assets/juegos/animales/tortuga.png": [381, 240], "assets/juegos/animales/vaca.png": [332, 371], "assets/juegos/comida/mana.png": [376, 226], "assets/juegos/fondos/carrera-desierto.webp": [1792, 592], "assets/juegos/fondos/carrera-diluvio.webp": [3000, 1000], "assets/juegos/fondos/carrera-eden.webp": [1792, 592], "assets/juegos/fondos/carrera-egipto.webp": [3000, 1000], "assets/juegos/fondos/carrera-galilea.webp": [1792, 592], "assets/juegos/lado/carnerito-cabeza-feliz.png": [339, 361], "assets/juegos/lado/carnerito-cabeza-guino.png": [339, 361], "assets/juegos/lado/carnerito-cabeza.png": [328, 357], "assets/juegos/lado/carnerito-cola.png": [91, 108], "assets/juegos/lado/carnerito-cuerpo.png": [451, 336], "assets/juegos/lado/ovejita-cabeza-feliz.png": [514, 520], "assets/juegos/lado/ovejita-cabeza-guino.png": [520, 515], "assets/juegos/lado/ovejita-cabeza.png": [507, 520], "assets/juegos/lado/ovejita-cola.png": [254, 250], "assets/juegos/lado/ovejita-cuerpo.png": [520, 410], "assets/juegos/lado/pata-lejos.png": [182, 300], "assets/juegos/lado/pata.png": [182, 300], "assets/juegos/mundo/bandera.png": [233, 410], "assets/juegos/mundo/carpa-llegada.png": [420, 292], "assets/juegos/mundo/carreta.png": [420, 271], "assets/juegos/mundo/fondo-viajera.jpg": [2121, 900], "assets/juegos/mundo/roca-grande.png": [420, 295], "assets/juegos/objetos/arca.png": [395, 265], "assets/juegos/objetos/estrella-belen.png": [330, 313], "assets/juegos/objetos/pesebre.png": [391, 271], "assets/juegos/objetos/pozo.png": [338, 293], "assets/juegos/objetos/tablas.png": [321, 252], "assets/juegos/obstaculos/arbusto-espinas.png": [441, 221], "assets/juegos/obstaculos/cactus.png": [333, 284], "assets/juegos/obstaculos/cantaro-roto.png": [316, 256], "assets/juegos/obstaculos/cerca.png": [486, 224], "assets/juegos/obstaculos/charco.png": [530, 180], "assets/juegos/obstaculos/ladrillos.png": [432, 201], "assets/juegos/obstaculos/ola.png": [485, 211], "assets/juegos/obstaculos/piedra.png": [207, 142], "assets/juegos/obstaculos/roca.png": [394, 269], "assets/juegos/obstaculos/tronco.png": [500, 223], "assets/juegos/viaje/fondo-aldea.png": [1306, 149], "assets/juegos/viaje/fondo-desierto.png": [746, 155], "assets/juegos/viaje/fondo-rio.png": [682, 162], "assets/juegos/viaje/fondo-selva.png": [656, 245]}, "rig": {"ovejita": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "ovejita-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "ovejita-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "ovejita-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}, "carnerito": {"size": [1000, 700], "parts": [{"id": "pata-tras-lejos", "img": "pata-lejos", "x": 250, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "pata-del-lejos", "img": "pata-lejos", "x": 560, "y": 470, "w": 110, "h": 200, "px": 0.5, "py": 0.08}, {"id": "cabeza", "img": "carnerito-cabeza", "x": 545, "y": 40, "w": 400, "h": 410, "px": 0.35, "py": 0.85}, {"id": "cuerpo", "img": "carnerito-cuerpo", "x": 150, "y": 160, "w": 560, "h": 420, "px": 0.5, "py": 0.5}, {"id": "cola", "img": "carnerito-cola", "x": 95, "y": 270, "w": 130, "h": 130, "px": 0.8, "py": 0.5}, {"id": "pata-tras", "img": "pata", "x": 310, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}, {"id": "pata-del", "img": "pata", "x": 620, "y": 480, "w": 115, "h": 205, "px": 0.5, "py": 0.08}]}}, "aventura": {"_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino); controles de cruceta: correr (cuánto más rápido va con B apretado), saltos_en_el_aire (cuántos saltos extra con A en el aire; 0 = sin doble salto) y doble_salto (su fuerza, parte del salto), agachada_alto (alto de la ovejita agachada con abajo: lo que vuela más arriba pasa sin tocarla). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking). Piezas del camino: llano, subida, bajada, escalones, zanja, agua, plataformas, moviles (pozo con plataformas que se mueven: de lado o subiendo y bajando; fisica.moviles_velocidad = vueltas por segundo), obstaculo, animal, premios: el número es cuánto sale cada una.", "activa": true, "fisica": {"gravedad": 4.4, "salto": 1.7, "velocidad": 0.72, "velocidad_por_nivel": 0.015, "en_el_camino": 0.15, "corazones": 3, "invencible": 1.3, "estrella_segundos": 6, "moviles_velocidad": 0.25, "correr": 1.6, "doble_salto": 0.85, "saltos_en_el_aire": 1, "agachada_alto": 0.06}, "objetos": {"fuego": {"dibujo": "codigo:fuego", "ancho": 0.1, "alto": 0.13, "anim": "gelatina", "dano": true}, "tiniebla": {"dibujo": "codigo:tiniebla", "ancho": 0.15, "alto": 0.12, "anim": "flota", "dano": true, "vuela": 0.075}, "viento": {"dibujo": "codigo:viento", "ancho": 0.7, "alto": 0.4, "anim": "ninguna", "empuja": 0.45}, "espinas": {"dibujo": "obstaculos/arbusto-espinas", "ancho": 0.15, "alto": 0.11, "anim": "gelatina", "dano": true}, "cactus": {"dibujo": "obstaculos/cactus", "ancho": 0.11, "alto": 0.15, "anim": "gelatina", "dano": true}, "roca": {"dibujo": "obstaculos/roca", "ancho": 0.14, "alto": 0.11, "anim": "ninguna", "dano": true}, "piedra_que_rueda": {"dibujo": "obstaculos/piedra", "ancho": 0.1, "alto": 0.1, "anim": "gira", "dano": true, "rueda": 0.4}, "tronco": {"dibujo": "obstaculos/tronco", "ancho": 0.2, "alto": 0.09, "anim": "ninguna", "dano": true}, "cantaro_roto": {"dibujo": "obstaculos/cantaro-roto", "ancho": 0.1, "alto": 0.1, "anim": "gelatina", "dano": true}, "ladrillos": {"dibujo": "obstaculos/ladrillos", "ancho": 0.14, "alto": 0.11, "anim": "ninguna", "dano": true}, "cerca": {"dibujo": "obstaculos/cerca", "ancho": 0.16, "alto": 0.11, "anim": "ninguna", "dano": true}, "ola": {"dibujo": "obstaculos/ola", "ancho": 0.16, "alto": 0.13, "anim": "gelatina", "dano": true}, "roca_que_cae": {"dibujo": "mundo/roca-grande", "ancho": 0.13, "alto": 0.13, "anim": "tiembla", "dano": true, "cae": true}, "carreta": {"dibujo": "mundo/carreta", "ancho": 0.24, "alto": 0.15, "anim": "ninguna", "dano": true, "rueda": 0.3}, "charco": {"dibujo": "obstaculos/charco", "ancho": 0.18, "alto": 0.04, "anim": "gelatina", "frena": 0.45}, "conejo": {"dibujo": "animales/conejo", "ancho": 0.11, "alto": 0.1, "anim": "late", "animal": true, "impulso": 1.9, "camina": 0.05}, "tortuga": {"dibujo": "animales/tortuga", "ancho": 0.13, "alto": 0.08, "anim": "late", "animal": true, "impulso": 1.8, "camina": 0.02}, "ciervo": {"dibujo": "animales/ciervo", "ancho": 0.17, "alto": 0.18, "anim": "late", "animal": true, "impulso": 2.1, "camina": 0.06}, "elefante": {"dibujo": "animales/elefante", "ancho": 0.26, "alto": 0.22, "anim": "late", "animal": true, "impulso": 2.4, "camina": 0.03}, "jirafa": {"dibujo": "animales/jirafa", "ancho": 0.18, "alto": 0.3, "anim": "late", "animal": true, "impulso": 2.5, "camina": 0.03}, "caballo": {"dibujo": "animales/caballo", "ancho": 0.2, "alto": 0.18, "anim": "late", "animal": true, "impulso": 2.1, "camina": 0.07}, "camello": {"dibujo": "animales/camello", "ancho": 0.22, "alto": 0.2, "anim": "late", "animal": true, "impulso": 2.2, "camina": 0.04}, "burro": {"dibujo": "animales/burro", "ancho": 0.17, "alto": 0.15, "anim": "late", "animal": true, "impulso": 2.0, "camina": 0.04}, "vaca": {"dibujo": "animales/vaca", "ancho": 0.2, "alto": 0.15, "anim": "late", "animal": true, "impulso": 2.0, "camina": 0.03}, "oveja": {"dibujo": "animales/oveja", "ancho": 0.13, "alto": 0.11, "anim": "late", "animal": true, "impulso": 1.9, "camina": 0.04}, "leon": {"dibujo": "animales/leon", "ancho": 0.2, "alto": 0.16, "anim": "late", "animal": true, "impulso": 2.2, "camina": 0.03}, "paloma": {"dibujo": "animales/paloma-volando", "ancho": 0.12, "alto": 0.09, "anim": "flota", "animal": true, "impulso": 2.0, "vuela": 0.3}, "mariposa": {"dibujo": "animales/mariposa", "ancho": 0.07, "alto": 0.06, "anim": "flota", "animal": true, "impulso": 1.7, "vuela": 0.25}, "espiga": {"dibujo": "icono:espiga", "ancho": 0.07, "alto": 0.07, "anim": "late", "premio": "espiga"}, "talento": {"dibujo": "icono:talento", "ancho": 0.07, "alto": 0.07, "anim": "late", "premio": "talento"}, "mana": {"dibujo": "comida/mana", "ancho": 0.08, "alto": 0.08, "anim": "late", "premio": "mana"}, "estrella": {"dibujo": "objetos/estrella-belen", "ancho": 0.09, "alto": 0.09, "anim": "gira", "premio": "estrella"}, "bandera": {"dibujo": "mundo/bandera", "ancho": 0.1, "alto": 0.16, "anim": "flota"}, "carpa": {"dibujo": "mundo/carpa-llegada", "ancho": 0.34, "alto": 0.26, "anim": "ninguna"}, "arca": {"dibujo": "objetos/arca", "ancho": 0.4, "alto": 0.28, "anim": "flota"}, "pesebre": {"dibujo": "objetos/pesebre", "ancho": 0.26, "alto": 0.2, "anim": "ninguna"}, "pozo": {"dibujo": "objetos/pozo", "ancho": 0.22, "alto": 0.22, "anim": "ninguna"}, "tablas": {"dibujo": "objetos/tablas", "ancho": 0.16, "alto": 0.2, "anim": "late"}}, "suelos": {"pasto": {"arriba": "#7CC24A", "tierra": "#9A6A45", "borde": "#3E6B24", "detalle": "#86592F", "dibujo": "puntos"}, "arena": {"arriba": "#F2D38A", "tierra": "#E0B565", "borde": "#B07D35", "detalle": "#C99A4E", "dibujo": "puntos"}, "roca": {"arriba": "#A9A9A0", "tierra": "#8A8478", "borde": "#55504A", "detalle": "#6F6A62", "dibujo": "grietas"}, "piedra": {"arriba": "#C9B89A", "tierra": "#B7A27E", "borde": "#6E5B40", "detalle": "#8E7A58", "dibujo": "ladrillos"}, "barro": {"arriba": "#7A5A3A", "tierra": "#6B4A2E", "borde": "#3E2A18", "detalle": "#553820", "dibujo": "puntos"}, "nieve": {"arriba": "#F4F8FF", "tierra": "#9EA9B8", "borde": "#6C7686", "detalle": "#C9D3E2", "dibujo": "puntos"}, "brasas": {"arriba": "#E2582C", "tierra": "#5A2A22", "borde": "#2A1210", "detalle": "#FF9F43", "dibujo": "grietas"}}, "cielos": {"amanecer": {"arriba": "#FF9E6B", "abajo": "#FFE3B3", "astro": "sol"}, "dia": {"arriba": "#52B2E4", "abajo": "#CDEEFF", "astro": "sol"}, "nublado": {"arriba": "#8FA6B8", "abajo": "#DCE6EE", "astro": "ninguno"}, "atardecer": {"arriba": "#E06C5A", "abajo": "#FFD08A", "astro": "sol"}, "noche": {"arriba": "#1B2547", "abajo": "#46578C", "astro": "luna", "estrellas": true}, "fuego": {"arriba": "#3A0A0A", "abajo": "#C8401E", "astro": "ninguno"}}, "niveles": [{"id": "creacion", "titulo": "La creación", "referencia": "Génesis 1", "historia": "En el principio Dios creó los cielos y la tierra. Separó la luz de las tinieblas y llenó el mundo de vida. ¡Recorre la creación!", "fondo": "assets/juegos/fondos/carrera-eden.webp", "suelo": "pasto", "cielo": "amanecer", "largo": 26, "dificultad": 0.05, "obstaculos": ["tiniebla", "fuego", "viento"], "animales": ["conejo", "tortuga", "ciervo", "elefante", "mariposa"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 4, "subida": 2, "bajada": 2, "zanja": 1, "agua": 1, "plataformas": 2, "obstaculo": 3, "animal": 3, "premios": 3, "escalones": 1}}, {"id": "eden", "titulo": "El jardín del Edén", "referencia": "Génesis 2–3", "historia": "Dios plantó un jardín hermoso en el Edén. ¡Cuidado con las espinas y sigue el camino!", "fondo": "assets/juegos/fondos/carrera-eden.webp", "suelo": "pasto", "cielo": "dia", "largo": 30, "dificultad": 0.12, "obstaculos": ["espinas", "tronco", "piedra_que_rueda"], "animales": ["jirafa", "caballo", "oveja", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "diluvio", "titulo": "El diluvio", "referencia": "Génesis 6–9", "historia": "Noé construyó el arca y Dios cuidó a su familia y a los animales. ¡Llega al arca antes de que suba el agua!", "fondo": "assets/juegos/fondos/carrera-diluvio.webp", "suelo": "barro", "cielo": "nublado", "largo": 32, "dificultad": 0.18, "obstaculos": ["ola", "tronco", "roca"], "animales": ["elefante", "jirafa", "tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "arca", "piezas": {"llano": 3, "subida": 2, "bajada": 2, "zanja": 1, "agua": 3, "plataformas": 3, "obstaculo": 3, "animal": 3, "premios": 3, "escalones": 1, "moviles": 1}}, {"id": "abraham", "titulo": "Abraham de viaje", "referencia": "Génesis 12", "historia": "Abraham confió en Dios y salió de viaje. ¡Cruza el desierto hasta la tierra prometida!", "fondo": "assets/juegos/fondos/carrera-desierto.webp", "suelo": "arena", "cielo": "dia", "largo": 34, "dificultad": 0.22, "obstaculos": ["cactus", "piedra_que_rueda", "viento"], "animales": ["camello", "burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "jose", "titulo": "José en Egipto", "referencia": "Génesis 37–50", "historia": "José fue vendido, pero Dios estaba con él. ¡Atraviesa Egipto!", "fondo": "assets/juegos/fondos/carrera-egipto.webp", "suelo": "arena", "cielo": "atardecer", "largo": 36, "dificultad": 0.27, "obstaculos": ["carreta", "cantaro_roto", "ladrillos"], "animales": ["camello", "vaca", "burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "mar_rojo", "titulo": "El Mar Rojo", "referencia": "Éxodo 14", "historia": "Dios abrió el mar y su pueblo pasó en seco. ¡Corre entre las olas!", "fondo": "assets/juegos/fondos/carrera-egipto.webp", "suelo": "arena", "cielo": "dia", "largo": 38, "dificultad": 0.32, "obstaculos": ["ola", "carreta", "fuego"], "animales": ["tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 3, "subida": 1, "bajada": 1, "zanja": 2, "agua": 3, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "escalones": 1, "moviles": 1}}, {"id": "mana", "titulo": "El maná del desierto", "referencia": "Éxodo 16", "historia": "En el desierto, Dios dio maná cada mañana. ¡Junta tu porción!", "fondo": "assets/juegos/fondos/carrera-desierto.webp", "suelo": "arena", "cielo": "amanecer", "largo": 38, "dificultad": 0.35, "obstaculos": ["cactus", "viento", "piedra_que_rueda"], "animales": ["camello", "oveja"], "premios": {"espiga": 10, "talento": 1, "mana": 4, "estrella": 1}, "meta": "carpa"}, {"id": "sinai", "titulo": "El monte Sinaí", "referencia": "Éxodo 19–20", "historia": "Moisés subió al monte y Dios le dio las tablas de la ley. ¡Sube el monte!", "fondo": "", "suelo": "roca", "cielo": "nublado", "largo": 40, "dificultad": 0.4, "obstaculos": ["roca_que_cae", "piedra_que_rueda", "viento"], "animales": ["burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "tablas", "piezas": {"llano": 2, "subida": 4, "bajada": 1, "escalones": 4, "zanja": 2, "agua": 0, "plataformas": 3, "obstaculo": 3, "animal": 2, "premios": 3, "moviles": 1}, "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}, {"id": "jerico", "titulo": "Los muros de Jericó", "referencia": "Josué 6", "historia": "El pueblo dio vueltas y los muros cayeron. ¡Pasa entre los ladrillos!", "fondo": "", "suelo": "piedra", "cielo": "dia", "largo": 42, "dificultad": 0.44, "obstaculos": ["ladrillos", "cerca", "roca_que_cae"], "animales": ["burro", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "gedeon", "titulo": "Gedeón y los 300", "referencia": "Jueces 7", "historia": "Con antorchas y trompetas, Dios dio la victoria. ¡Cruza el campamento de noche!", "fondo": "", "suelo": "pasto", "cielo": "noche", "largo": 44, "dificultad": 0.48, "obstaculos": ["fuego", "cerca", "tronco"], "animales": ["caballo", "oveja"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-selva.png", "alto_franja": 0.5}, {"id": "rut", "titulo": "Rut en el campo", "referencia": "Rut 2", "historia": "Rut juntaba espigas en el campo de Booz. ¡Junta todas las que puedas!", "fondo": "assets/juegos/mundo/fondo-viajera.jpg", "suelo": "pasto", "cielo": "atardecer", "largo": 44, "dificultad": 0.5, "obstaculos": ["espinas", "carreta", "roca"], "animales": ["burro", "vaca", "oveja"], "premios": {"espiga": 22, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "david", "titulo": "David y Goliat", "referencia": "1 Samuel 17", "historia": "David confió en Dios y venció al gigante. ¡Cruza el valle de Ela!", "fondo": "", "suelo": "roca", "cielo": "dia", "largo": 46, "dificultad": 0.54, "obstaculos": ["roca", "piedra_que_rueda", "roca_que_cae"], "animales": ["oveja", "leon"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-rio.png", "alto_franja": 0.4}, {"id": "elias", "titulo": "Elías y el fuego", "referencia": "1 Reyes 18", "historia": "Dios respondió con fuego en el monte Carmelo. ¡Sube entre las llamas!", "fondo": "", "suelo": "roca", "cielo": "atardecer", "largo": 48, "dificultad": 0.58, "obstaculos": ["fuego", "roca_que_cae", "viento"], "animales": ["burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 2, "subida": 3, "bajada": 2, "escalones": 4, "zanja": 2, "agua": 0, "plataformas": 3, "obstaculo": 4, "animal": 1, "premios": 3, "moviles": 2}, "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}, {"id": "daniel", "titulo": "Daniel y sus amigos", "referencia": "Daniel 3 y 6", "historia": "Dios cuidó a sus amigos en el horno y a Daniel con los leones. ¡No tengas miedo!", "fondo": "", "suelo": "piedra", "cielo": "noche", "largo": 50, "dificultad": 0.62, "obstaculos": ["fuego", "ladrillos", "cantaro_roto"], "animales": ["leon"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "jonas", "titulo": "Jonás", "referencia": "Jonás 1–2", "historia": "Jonás huyó en un barco, pero Dios lo cuidó en el mar. ¡Salta entre las olas!", "fondo": "assets/juegos/fondos/carrera-diluvio.webp", "suelo": "barro", "cielo": "nublado", "largo": 50, "dificultad": 0.65, "obstaculos": ["ola", "tronco", "fuego"], "animales": ["tortuga", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 2, "subida": 1, "bajada": 1, "zanja": 2, "agua": 4, "plataformas": 4, "obstaculo": 3, "animal": 2, "premios": 3, "escalones": 1, "moviles": 2}}, {"id": "belen", "titulo": "Belén", "referencia": "Lucas 2", "historia": "Una estrella guió a los sabios hasta el niño Jesús. ¡Sigue la estrella!", "fondo": "", "suelo": "arena", "cielo": "noche", "largo": 52, "dificultad": 0.68, "obstaculos": ["cactus", "viento", "piedra_que_rueda"], "animales": ["camello", "burro", "oveja", "vaca"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 3}, "meta": "pesebre", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "galilea", "titulo": "El mar de Galilea", "referencia": "Mateo 4 y 14", "historia": "Jesús llamó a los pescadores y caminó sobre el agua. ¡Cruza la orilla!", "fondo": "assets/juegos/fondos/carrera-galilea.webp", "suelo": "pasto", "cielo": "dia", "largo": 54, "dificultad": 0.72, "obstaculos": ["ola", "roca", "tronco"], "animales": ["oveja", "paloma", "burro"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "piezas": {"llano": 3, "subida": 2, "bajada": 2, "zanja": 2, "agua": 3, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "escalones": 1, "moviles": 2}}, {"id": "jerusalen", "titulo": "Jerusalén y la Pascua", "referencia": "Mateo 21 y 28", "historia": "Jesús entró en Jerusalén y resucitó al tercer día. ¡Llega a la ciudad!", "fondo": "", "suelo": "piedra", "cielo": "atardecer", "largo": 56, "dificultad": 0.78, "obstaculos": ["ladrillos", "carreta", "roca_que_cae"], "animales": ["burro", "oveja", "paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa", "franja": "assets/juegos/viaje/fondo-aldea.png", "alto_franja": 0.4}, {"id": "pablo", "titulo": "Los viajes de Pablo", "referencia": "Hechos 13–28", "historia": "Pablo llevó las buenas noticias por muchos caminos y mares. ¡Viaja con él!", "fondo": "assets/juegos/fondos/carrera-galilea.webp", "suelo": "roca", "cielo": "nublado", "largo": 58, "dificultad": 0.84, "obstaculos": ["ola", "piedra_que_rueda", "viento", "carreta"], "animales": ["burro", "caballo"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "carpa"}, {"id": "apocalipsis", "titulo": "Apocalipsis", "referencia": "Apocalipsis 21–22", "historia": "Al final, Dios hace nuevas todas las cosas. Cruza el fuego hasta la ciudad de luz.", "fondo": "", "suelo": "brasas", "cielo": "fuego", "largo": 62, "dificultad": 0.92, "obstaculos": ["fuego", "roca_que_cae", "tiniebla", "piedra_que_rueda"], "animales": ["paloma"], "premios": {"espiga": 12, "talento": 1, "mana": 1, "estrella": 1}, "meta": "estrella", "piezas": {"llano": 2, "subida": 2, "bajada": 2, "escalones": 3, "zanja": 3, "agua": 0, "plataformas": 4, "obstaculo": 6, "animal": 1, "premios": 3, "moviles": 2}, "tinte": "#66FF6A3D", "franja": "assets/juegos/viaje/fondo-desierto.png", "alto_franja": 0.42}], "piezas_comunes": {"llano": 3, "subida": 2, "bajada": 2, "escalones": 2, "zanja": 2, "agua": 1, "plataformas": 3, "obstaculo": 4, "animal": 2, "premios": 3, "moviles": 1}}}</script>
 <script>
 'use strict';
 // (todo adentro de main: se arranca después de mostrar la pantalla de carga)
@@ -443,6 +583,7 @@ function empezar() {
   Object.assign(S, {
     px: 0.4, py: 0.8, vy: 0, mira: 1, seguro: 0.4, mover: 0, enPiso: true, sobre: null,
     coyote: 0, pideSalto: 0, herida: 0, estrella: 0,
+    corre: false, abajo: false, agacha: false, pideAire: false, saltosAire: 0,
     maxCorazones: Math.max(1, Math.min(9, Math.round(f('corazones', 3)))),
     espigas: 0, talentos: 0, pasoBandera: false, puntos: 0, fin: false, reloj: 0, tiempo: 0,
     aviso: N.titulo, avisoT: 2, ultimoPaso: 0,
@@ -451,7 +592,12 @@ function empezar() {
   jugando = true;
 }
 
-function saltar() { if (jugando && !S.fin) S.pideSalto = 0.12; }
+function saltar() {
+  if (!jugando || S.fin) return;
+  S.pideSalto = 0.12;
+  // Ya en el aire: el segundo toque es el doble salto.
+  if (!S.enPiso && S.coyote <= 0) S.pideAire = true;
+}
 function soltarSalto() { if (S.vy < -0.6) S.vy *= 0.55; }
 function avisar(t, seg) { S.aviso = t; S.avisoT = seg || 1.6; }
 
@@ -479,9 +625,12 @@ function paso(dt) {
     if (c.o.frena > 0 && S.enPiso && Math.abs(S.px - c.x) < c.o.ancho / 2) freno = c.o.frena;
   }
 
-  // Horizontal (con paredes: los escalones se saltan).
+  // Agachada: solo con abajo apretado y en el piso; así no camina.
+  S.agacha = S.abajo && S.enPiso;
+  // Horizontal (con paredes: los escalones se saltan). B corre.
   if (S.mover) S.mira = S.mover;
-  const dx = (S.mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
+  const mover = S.agacha ? 0 : S.mover * (S.corre ? f('correr', 1.6) : 1);
+  const dx = (mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
   if (dx) {
     const nx = Math.max(-1.5, S.px + dx);
     const pf = piso(nx + MEDIO * Math.sign(dx));
@@ -491,9 +640,13 @@ function paso(dt) {
 
   // Saltar (con un instante de gracia al borde y antes de tocar el piso).
   if (S.pideSalto > 0 && (S.enPiso || S.coyote > 0)) {
-    S.vy = -f('salto', 1.7); S.pideSalto = 0; S.coyote = 0; S.enPiso = false;
+    S.vy = -f('salto', 1.7); S.pideSalto = 0; S.coyote = 0; S.enPiso = false; S.pideAire = false;
     sonar('salto');
+  } else if (S.pideAire && S.saltosAire < f('saltos_en_el_aire', 1)) {
+    S.vy = -f('salto', 1.7) * f('doble_salto', 0.85); S.saltosAire++; S.pideSalto = 0;
+    sonar('salto'); vibrar('suave', 10);
   }
+  S.pideAire = false;
 
   // Vertical: piso, plataformas y animales (que impulsan).
   const antes = S.py;
@@ -503,7 +656,7 @@ function paso(dt) {
   S.enPiso = false;
   const p0 = piso(S.px);
   if (p0 != null && S.vy >= 0 && S.py >= p0 && antes <= p0 + 0.05) {
-    S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px;
+    S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px; S.saltosAire = 0;
   } else if (p0 != null && estabaEnPiso && S.vy >= 0 && S.py < p0 && p0 - S.py < 0.05) {
     // Bajando una pendiente: sigue pegada al suelo (no «salta» a cada paso).
     S.py = p0; S.vy = 0; S.enPiso = true; S.seguro = S.px;
@@ -511,21 +664,21 @@ function paso(dt) {
   S.sobre = null;
   for (const p of plats) {
     if (S.px + MEDIO > p.x && S.px - MEDIO < p.x + p.w && S.vy >= 0 && antes <= p.y + 0.002 && S.py >= p.y) {
-      S.py = p.y; S.vy = 0; S.enPiso = true; S.sobre = p;
+      S.py = p.y; S.vy = 0; S.enPiso = true; S.sobre = p; S.saltosAire = 0;
     }
   }
   for (const c of cosas) {
     if (c.fuera || !c.o.animal) continue;
     const arriba = c.y - c.o.alto * 0.85;
     if (Math.abs(c.x - S.px) < c.o.ancho / 2 && S.vy > 0 && antes <= arriba + 0.01 && S.py >= arriba) {
-      S.py = arriba; S.vy = -c.o.impulso; c.fase = 0;
+      S.py = arriba; S.vy = -c.o.impulso; c.fase = 0; S.saltosAire = 0;
       sonar('rebote'); vibrar('suave', 15);
     }
   }
 
   // Patitas al correr.
-  if (S.enPiso && S.mover) {
-    const t = Math.floor(S.reloj * 2.4);
+  if (S.enPiso && S.mover && !S.agacha) {
+    const t = Math.floor(S.reloj * (S.corre ? 3.6 : 2.4));
     if (t !== S.ultimoPaso) { S.ultimoPaso = t; sonar('pasos'); }
   }
 
@@ -573,7 +726,8 @@ function tocarCosas() {
   for (const c of cosas) {
     if (c.fuera) continue;
     const o = c.o;
-    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - ALTO < c.y;
+    const alto = S.agacha ? f('agachada_alto', 0.06) : ALTO;
+    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - alto < c.y;
     if (!cerca) continue;
     if (o.premio) { c.fuera = true; juntar(o.premio); }
     else if (c.id === 'bandera' && !S.pasoBandera) {
@@ -944,8 +1098,13 @@ function dibujarMundo() {
       brillo.addColorStop(0, 'rgba(255,224,130,0.75)'); brillo.addColorStop(1, 'rgba(255,224,130,0)');
       g.fillStyle = brillo; g.fillRect(sx(S.px) - h * 0.12, S.py * h - h * 0.18, h * 0.24, h * 0.24);
     }
-    const pose = !S.enPiso ? 'jump' : (S.mover ? 'run' : 'idle');
-    oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
+    const pose = !S.enPiso ? 'jump' : (S.mover && !S.agacha ? 'run' : 'idle');
+    const base = S.py * h + h * 0.012;
+    if (S.agacha) { // agachada: aplastada contra el piso
+      g.save(); g.translate(sx(S.px), base); g.scale(1.15, 0.6); g.translate(-sx(S.px), -base);
+    }
+    oveja(g, sx(S.px), base, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
+    if (S.agacha) g.restore();
   } else {
     g.globalAlpha = 0.35;
     oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, 'jump', S.mira > 0, false);
@@ -1014,7 +1173,7 @@ function dibujarTablero(w, h) {
 
 // ---- Pantallas --------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
-const intro = $('intro'), final = $('final'), controles = $('controles'), salir = $('salir');
+const intro = $('intro'), final = $('final'), salir = $('salir');
 let ovejaIntro = 0;
 
 function mostrarIntro() {
@@ -1031,7 +1190,7 @@ function mostrarIntro() {
   $('mundo-n').textContent = 'Mundo ' + (indice + 1) + ' de ' + NIVELES.length;
   $('elegir').style.display = app.hay() ? 'none' : 'flex';
   intro.classList.add('ver'); final.classList.remove('ver');
-  controles.classList.remove('ver'); salir.classList.remove('ver');
+  Cruceta.ver(false); salir.classList.remove('ver');
 }
 function mostrarFinal(gano, estrellas) {
   $('final-titulo').textContent = gano ? '¡Llegaste! · ' + (N.titulo || '') : '¡Casi!';
@@ -1039,7 +1198,7 @@ function mostrarFinal(gano, estrellas) {
   $('final-puntos').textContent = S.puntos.toLocaleString('es') + ' puntos';
   $('seguir').textContent = gano ? 'Siguiente mundo' : 'Otra vez';
   $('seguir').onclick = () => { if (gano) nivelJugador++; mostrarIntro(); };
-  final.classList.add('ver'); controles.classList.remove('ver'); salir.classList.remove('ver');
+  final.classList.add('ver'); Cruceta.ver(false); salir.classList.remove('ver');
 }
 $('menos').onclick = () => { nivelJugador = Math.max(1, nivelJugador - 1); mostrarIntro(); };
 $('mas').onclick = () => { nivelJugador += 1; mostrarIntro(); };
@@ -1054,33 +1213,21 @@ $('jugar').onclick = () => {
     }).catch((e) => console.warn('pantalla completa:', e));
   }
   intro.classList.remove('ver');
-  controles.classList.add('ver');
+  Cruceta.ver(true);
   if (!app.hay()) salir.classList.add('ver'); // dentro de la app sale con la de la app
   empezar();
 };
 salir.onclick = () => { jugando = false; S.fin = true; mostrarIntro(); };
 
-// Botones: cada dedo por su lado (se puede correr y saltar a la vez).
-function boton(el, abajo, arriba) {
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('apretado'); prenderAudio(); abajo(); });
-  const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); arriba(); };
-  el.addEventListener('pointerup', fin);
-  el.addEventListener('pointercancel', fin);
-}
-boton($('izq'), () => { S.mover = -1; }, () => { if (S.mover === -1) S.mover = 0; });
-boton($('der'), () => { S.mover = 1; }, () => { if (S.mover === 1) S.mover = 0; });
-boton($('salto'), saltar, soltarSalto);
-// Teclado (para probar en la computadora).
-window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  if (e.key === 'ArrowLeft') S.mover = -1;
-  if (e.key === 'ArrowRight') S.mover = 1;
-  if (e.key === 'ArrowUp' || e.key === ' ') saltar();
-});
-window.addEventListener('keyup', (e) => {
-  if (e.key === 'ArrowLeft' && S.mover === -1) S.mover = 0;
-  if (e.key === 'ArrowRight' && S.mover === 1) S.mover = 0;
-  if (e.key === 'ArrowUp' || e.key === ' ') soltarSalto();
+// Controles: la cruceta NES (cruceta.js). A salta (otra vez en el aire: doble
+// salto), B corre, abajo agacha.
+Cruceta.armar({
+  izq: (si) => { if (si) S.mover = -1; else if (S.mover === -1) S.mover = 0; },
+  der: (si) => { if (si) S.mover = 1; else if (S.mover === 1) S.mover = 0; },
+  abajo: (si) => { S.abajo = si; },
+  a: (si) => { prenderAudio(); if (si) saltar(); else soltarSalto(); },
+  b: (si) => { S.corre = si; },
+  aTexto: 'saltar', bTexto: 'correr',
 });
 
 // La ovejita de la presentación, quieta y respirando.

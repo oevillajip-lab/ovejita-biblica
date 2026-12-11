@@ -4,7 +4,12 @@ Lo que se publica está en `contenido/recursos/assets/juegos_web/<id>/index.html
 (ver `docs/juegos-web.md`). Acá están las fuentes para armarlo:
 
 - `base/`: la base Ovi para juegos Phaser (`plantilla.html`, `ovi.js`): carga,
-  presentación, botones, tablero, sonidos y conexión con la app.
+  presentación, tablero, sonidos, conexión con la app y `Ovi.phaser()` (Canvas
+  nítido a la resolución del teléfono: WebGL rechaza los dibujos `file://`).
+- `base/cruceta.js`: el control estilo NES (cruz + botones B y A, cartoon) que
+  usan todos los juegos: `Cruceta.armar({ izq, der, arriba, abajo, a, b,
+  aTexto, bTexto })`, cada uno `fn(apretado)`; un botón sin función no se ve.
+  En la base Phaser se usa con `Ovi.controles(...)`.
 - `pesca/`, `arca/`: juegos Phaser (`juego.js` y la lista de dibujos y sonidos).
   `python3 armar.py arca` arma un HTML suelto para probar en el teléfono;
   `python3 armar.py arca --carpeta arca_noe` arma el `index.html` para publicar.
