@@ -18,6 +18,7 @@ import 'mascot_avatar.dart';
 import 'puppet/puppet_rig.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/app_background.dart';
 
 /// La ovejita con sus cosas: al lado, el estante como un íconito que se
 /// toca para ver los tesoros, y lo que tiene en el suelo. Si su personaje tiene piezas de
@@ -363,6 +364,7 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
                         '$cuantos',
                         style: const TextStyle(
                           color: Colors.white,
+                          shadows: Halo.sin,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                         ),

@@ -66,13 +66,16 @@ class PantallaServidor extends StatelessWidget {
         ),
       );
     }
-    if (p.escalaTexto == 1) return child;
+    final conHalo = p.halo == null
+        ? child
+        : Halo(forzado: p.halo, child: child);
+    if (p.escalaTexto == 1) return conHalo;
     final mq = MediaQuery.of(context);
     return MediaQuery(
       data: mq.copyWith(
         textScaler: TextScaler.linear(mq.textScaler.scale(1) * p.escalaTexto),
       ),
-      child: child,
+      child: conHalo,
     );
   }
 }

@@ -21,3 +21,8 @@ class _Card extends StatelessWidget {
     child: child,
   );
 }
+
+/// Tamaño de la mascota de la entrada y del resultado: una parte del ancho,
+/// sin pasar de la mitad del alto (acostado, si no, no entra el botón).
+double _medidaMascota(BoxConstraints box, double parte) =>
+    math.min(box.maxWidth * parte, box.maxHeight * 0.4);

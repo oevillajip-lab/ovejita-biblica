@@ -175,6 +175,7 @@ class _Nuevo extends StatelessWidget {
         fontSize: 11,
         fontWeight: FontWeight.w800,
         color: Colors.white,
+        shadows: Halo.sin,
       ),
     ),
   );
@@ -236,6 +237,7 @@ class _Cuantos extends StatelessWidget {
         fontSize: 12,
         fontWeight: FontWeight.w800,
         color: Colors.white,
+        shadows: Halo.sin,
       ),
     ),
   );

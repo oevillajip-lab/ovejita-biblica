@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_style.dart';
+import 'astros.dart';
 import '../theme/temas.dart';
 
 /// Momento del día para la escena.
@@ -67,6 +68,7 @@ class _AppBackgroundState extends State<AppBackground>
       return ColoredBox(color: AppColors.background, child: widget.child);
     }
     final phase = widget.phase ?? DayPhase.now();
+    final halo = Halo.sombras(context, oscuro: phase == DayPhase.night);
     return FondoEscena(
       oscuro: phase == DayPhase.night,
       child: Stack(
@@ -85,11 +87,68 @@ class _AppBackgroundState extends State<AppBackground>
               ),
             ),
           ),
-          widget.child,
+          if (halo == null)
+            widget.child
+          else
+            DefaultTextStyle.merge(
+              style: TextStyle(shadows: halo),
+              child: widget.child,
+            ),
         ],
       ),
     );
   }
+}
+
+/// El borde de la letra que va sobre el cielo. Se pone una sola vez en el
+/// fondo y lo toman todos los textos de adentro que no traen sombra propia:
+/// una letra oscura sobre el cielo de noche igual se lee, y dentro de una
+/// tarjeta blanca el borde claro no se nota. Los botones y las tarjetas de
+/// Material arman su propia letra y no lo llevan. Colores y grosor en
+/// temas.json; cada pantalla puede forzarlo o sacarlo (interfaz.json →
+/// pantallas → "halo": true / false).
+class Halo extends InheritedWidget {
+  const Halo({super.key, required this.forzado, required super.child});
+
+  /// Para la letra clara (blanca sobre un color): no lleva el borde, que
+  /// solo la engordaría. Va en su estilo: `shadows: Halo.sin`.
+  static const sin = <Shadow>[];
+
+  /// true: siempre; false: nunca; null: lo de temas.json.
+  final bool? forzado;
+
+  static List<Shadow>? sombras(BuildContext context, {required bool oscuro}) {
+    final forzado = context.dependOnInheritedWidgetOfExactType<Halo>()?.forzado;
+    if (forzado == false) return null;
+    final temas = Temas.instancia;
+    final color =
+        (oscuro ? temas.nocheHalo : temas.diaHalo) ??
+        (forzado == true
+            ? (oscuro ? const Color(0xF2FFFFFF) : const Color(0xCC000000))
+            : null);
+    if (color == null) return null;
+    final g = oscuro ? temas.nocheHaloGrosor : temas.diaHaloGrosor;
+    return [
+      for (final (dx, dy) in const [
+        (1.0, 0.0),
+        (-1.0, 0.0),
+        (0.0, 1.0),
+        (0.0, -1.0),
+        (0.7, 0.7),
+        (-0.7, 0.7),
+        (0.7, -0.7),
+        (-0.7, -0.7),
+      ])
+        Shadow(
+          color: color,
+          offset: Offset(dx * g, dy * g),
+          blurRadius: g * 0.3,
+        ),
+    ];
+  }
+
+  @override
+  bool updateShouldNotify(Halo oldWidget) => oldWidget.forzado != forzado;
 }
 
 /// Dice a los textos de adentro si la escena de atrás es oscura (niños, de
@@ -168,9 +227,9 @@ class _ScenePainter extends CustomPainter {
 
     if (night) {
       _stars(canvas, w, h, t);
-      _moon(canvas, Offset(w * 0.8, h * 0.15), w * 0.075);
+      pintarLuna(canvas, Offset(w * 0.8, h * 0.15), w * 0.075);
     } else {
-      _sun(canvas, Offset(w * 0.82, h * 0.15), w * 0.075, t);
+      pintarSol(canvas, Offset(w * 0.82, h * 0.15), w * 0.075, t);
     }
 
     // Nubes que pasan a distintas velocidades.
@@ -232,70 +291,6 @@ class _ScenePainter extends CustomPainter {
     ]) {
       canvas.drawCircle(c + Offset(p[0] * s, p[1] * s), p[2] * s, paint);
     }
-  }
-
-  void _sun(Canvas canvas, Offset c, double r, double t) {
-    final rays = Paint()
-      ..color = const Color(0xFFFFD54A)
-      ..strokeWidth = r * 0.16
-      ..strokeCap = StrokeCap.round;
-    final turn = t * 0.15;
-    final pulse = 1 + 0.06 * math.sin(t * 2);
-    for (var i = 0; i < 12; i++) {
-      final a = turn + i * math.pi / 6;
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + dir * r * 1.3, c + dir * r * 1.75 * pulse, rays);
-    }
-    canvas.drawCircle(c, r, Paint()..color = const Color(0xFFFFC93C));
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.12
-        ..color = _outline,
-    );
-    // Cara simpática.
-    final eye = Paint()..color = _outline;
-    canvas.drawCircle(c + Offset(-r * 0.32, -r * 0.1), r * 0.1, eye);
-    canvas.drawCircle(c + Offset(r * 0.32, -r * 0.1), r * 0.1, eye);
-    final smile = Path()
-      ..moveTo(c.dx - r * 0.35, c.dy + r * 0.2)
-      ..quadraticBezierTo(
-        c.dx,
-        c.dy + r * 0.55,
-        c.dx + r * 0.35,
-        c.dy + r * 0.2,
-      );
-    canvas.drawPath(
-      smile,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.1
-        ..strokeCap = StrokeCap.round
-        ..color = _outline,
-    );
-  }
-
-  void _moon(Canvas canvas, Offset c, double r) {
-    canvas.drawCircle(c, r * 1.6, Paint()..color = const Color(0x22FFF6C8));
-    final moon = Path()..addOval(Rect.fromCircle(center: c, radius: r));
-    final bite = Path()
-      ..addOval(
-        Rect.fromCircle(
-          center: c + Offset(r * 0.5, -r * 0.25),
-          radius: r * 0.85,
-        ),
-      );
-    final crescent = Path.combine(PathOperation.difference, moon, bite);
-    canvas.drawPath(crescent, Paint()..color = const Color(0xFFFFF1B0));
-    canvas.drawPath(
-      crescent,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.1
-        ..color = _outline,
-    );
   }
 
   void _stars(Canvas canvas, double w, double h, double t) {

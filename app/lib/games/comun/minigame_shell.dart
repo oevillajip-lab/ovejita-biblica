@@ -32,6 +32,7 @@ import '../../core/ui/numeros.dart';
 import '../../features/ranking_juego/ranking_juego_screen.dart';
 import 'marcador.dart';
 
+part 'partes/entrada.dart';
 part 'partes/puntaje.dart';
 part 'partes/tarjeta.dart';
 
@@ -75,7 +76,12 @@ class MinigameShell extends StatefulWidget {
     this.runBuilder,
     this.shop,
     this.portada,
+    this.pantallaCompleta = false,
   });
+
+  /// Mientras se juega, el juego ocupa toda la pantalla (sin la barra de
+  /// arriba ni el marcador: los muestra el juego).
+  final bool pantallaCompleta;
 
   /// Dibujo de la tarjeta del juego (en assets/juegos): va en el ranking.
   final String? portada;
@@ -263,12 +269,13 @@ class _MinigameShellState extends State<MinigameShell> {
           child: SafeArea(
             child: Column(
               children: [
-                GameTopBar(
-                  title: widget.title,
-                  trailing: widget.gameId == null
-                      ? null
-                      : EtiquetaEvento(juego: widget.gameId!, tamano: 36),
-                ),
+                if (!(widget.pantallaCompleta && _stage == _Stage.playing))
+                  GameTopBar(
+                    title: widget.title,
+                    trailing: widget.gameId == null
+                        ? null
+                        : EtiquetaEvento(juego: widget.gameId!, tamano: 36),
+                  ),
                 Expanded(
                   child: switch (_stage) {
                     _Stage.playing => KeyedSubtree(
@@ -277,7 +284,8 @@ class _MinigameShellState extends State<MinigameShell> {
                           ? Column(
                               children: [
                                 // Puntos y tiempo de la partida.
-                                const BarraMarcador(),
+                                if (!widget.pantallaCompleta)
+                                  const BarraMarcador(),
                                 Expanded(
                                   child: widget.runBuilder!(
                                     context,
@@ -295,81 +303,8 @@ class _MinigameShellState extends State<MinigameShell> {
                             )
                           : widget.builder!(context, _finished),
                     ),
-                    _Stage.ready || _Stage.starting => LayoutBuilder(
-                      builder: (context, box) => ListView(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                        children: [
-                          _Card(
-                            playful: playful,
-                            child: Text(
-                              widget.description,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 19,
-                                height: 1.35,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          Center(
-                            child: MascotAvatar(
-                              characterId: characterId,
-                              mood: MascotMood.playing,
-                              size: box.maxWidth * 0.45,
-                            ),
-                          ),
-                          if (widget.gameId != null)
-                            Center(
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: GamePill(
-                                  text: Interfaz.f(
-                                    'comun.minigame_shell.nivel',
-                                    'Nivel {1}',
-                                    [app.minigameLevel(widget.gameId!)],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (widget.shop != null) widget.shop!,
-                          Center(
-                            child: GamePill(
-                              text: Interfaz.t(
-                                'comun.minigame_shell.usa_1',
-                                'Usa 1',
-                              ),
-                              trailing: LamparaIcon(size: 22),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          AppButton(
-                            id: 'comun.minigame_shell.boton',
-                            label: _stage == _Stage.starting
-                                ? 'Encendiendo…'
-                                : Interfaz.t(
-                                    'comun.minigame_shell.jugar',
-                                    '¡Jugar!',
-                                  ),
-                            color: PlayfulColors.green,
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            onPressed: _stage == _Stage.starting
-                                ? null
-                                : _start,
-                          ),
-                          if (widget.gameId != null &&
-                              widget.runBuilder != null) ...[
-                            const SizedBox(height: 10),
-                            _BotonRanking(
-                              juego: widget.gameId!,
-                              nombre: widget.title,
-                              portada: widget.portada,
-                              record: _record,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    _Stage.ready ||
+                    _Stage.starting => _entrada(characterId, playful),
                     _Stage.result => LayoutBuilder(
                       builder: (context, box) => ListView(
                         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -378,7 +313,7 @@ class _MinigameShellState extends State<MinigameShell> {
                             child: MascotAvatar(
                               characterId: characterId,
                               mood: Reacciones.porEstrellas(_stars),
-                              size: box.maxWidth * 0.42,
+                              size: _medidaMascota(box, 0.42),
                             ),
                           ),
                           Row(

@@ -16,6 +16,9 @@ import 'laberinto/laberinto_game.dart';
 import 'rebano/rebano_game.dart';
 import 'salta/salta_game.dart';
 import 'viajera/viajera_game.dart';
+import 'aventura/aventura_game.dart';
+import 'comun/pantalla_horizontal.dart';
+import '../core/content/juegos_datos.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
 import '../core/interfaz/boton_servidor.dart';
@@ -38,6 +41,7 @@ class LevelGameModule extends GameModule {
     required this.build,
     this.cover,
     this.shop = false,
+    this.horizontal = false,
   });
 
   @override
@@ -49,6 +53,9 @@ class LevelGameModule extends GameModule {
   /// Dibujo de la tarjeta (en assets/juegos).
   final String? cover;
   final bool shop;
+
+  /// Se juega solo acostado: la pantalla gira sola al entrar.
+  final bool horizontal;
   final Widget Function(int ageLevel, GameRun run) build;
 
   @override
@@ -63,14 +70,16 @@ class LevelGameModule extends GameModule {
     Map<String, dynamic> config = const {},
   }) {
     final age = gameLevel(AppScope.of(context).ageGroup);
-    return MinigameShell(
+    final pantalla = MinigameShell(
       title: displayName,
       description: description,
       gameId: id,
       shop: shop ? _StoneShop(game: id) : null,
       portada: cover,
       runBuilder: (context, run) => build(age, run),
+      pantallaCompleta: horizontal,
     );
+    return horizontal ? PantallaHorizontal(child: pantalla) : pantalla;
   }
 }
 
@@ -295,8 +304,13 @@ List<GameModule> get masJuegos => <GameModule>[
       'mas_juegos.salta_pozos_tunas_y_zorritos_hasta',
       'Salta pozos, tunas y zorritos hasta la carpa del pastor.',
     ),
-    build: (a, run) =>
-        ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
+    // La gran aventura (plataformas, de Génesis a Apocalipsis) reemplaza a
+    // la viajera de antes; con juegos.json → aventura.activa = false vuelve
+    // la de antes sin compilar.
+    horizontal: JuegosDatos.mapa('aventura')['activa'] != false,
+    build: (a, run) => JuegosDatos.mapa('aventura')['activa'] == false
+        ? ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish)
+        : AventuraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'salta',

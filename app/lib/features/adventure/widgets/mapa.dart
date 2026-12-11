@@ -271,6 +271,7 @@ class _ZonePin extends StatelessWidget {
               '$number',
               style: const TextStyle(
                 color: Colors.white,
+                shadows: Halo.sin,
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_style.dart';
+import 'app_background.dart';
 
 /// Marca roja de algo pendiente: un número (mensajes, pedidos) o, con
 /// [GloboAviso.alerta], un «!» (algo por hacer: el reto del día, un examen).
@@ -64,6 +65,7 @@ class _GloboAvisoState extends State<GloboAviso>
             fontSize: widget.alto * 0.58,
             fontWeight: FontWeight.w900,
             color: Colors.white,
+            shadows: Halo.sin,
           ),
         ),
       ),

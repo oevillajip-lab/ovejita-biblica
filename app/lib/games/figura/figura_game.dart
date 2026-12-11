@@ -13,6 +13,7 @@ import '../../core/content/juegos_datos.dart';
 import '../../core/content/personajes.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/app_background.dart';
 
 /// Arma la figura: un rompecabezas en movimiento. Las piezas pasan por una
 /// cinta y hay que tocar justo cuando la correcta queda sobre el molde.
@@ -555,6 +556,7 @@ class _FiguraGameState extends State<FiguraGame>
                     fontSize: 30,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
+                    shadows: Halo.sin,
                   ),
                 ),
               ),

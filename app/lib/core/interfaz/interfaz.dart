@@ -218,7 +218,12 @@ class PantallaServidorDatos {
     this.orden = const [],
     this.ocultas = const {},
     this.columnas,
+    this.halo,
   });
+
+  /// Borde de la letra sobre el cielo en esta pantalla: true siempre, false
+  /// nunca, null lo de temas.json.
+  final bool? halo;
 
   /// Botones de la pantalla de a 1, 2 o 3 por fila (null: lo de fábrica).
   final int? columnas;
@@ -241,6 +246,7 @@ class PantallaServidorDatos {
     Map<String, dynamic> j,
   ) => PantallaServidorDatos(
     apagada: j['apagada'] == true,
+    halo: j['halo'] is bool ? j['halo'] as bool : null,
     mensaje: j['mensaje'] is String ? j['mensaje'] as String : null,
     escalaTexto: ((j['escala_texto'] as num?)?.toDouble() ?? 1).clamp(0.7, 1.5),
     orden: [
