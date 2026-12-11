@@ -29,9 +29,35 @@ class _Tramo {
 
 /// Plataforma en el aire: se pisa desde arriba.
 class _Plat {
-  _Plat(this.x, this.y, this.w);
+  _Plat(
+    this.x,
+    this.y,
+    this.w, {
+    this.dx = 0,
+    this.dy = 0,
+    this.vel = 0,
+    this.fase = 0,
+  }) : x0 = x,
+       y0 = y;
 
-  final double x, y, w;
+  double x, y;
+  final double w;
+
+  /// Plataforma que se mueve: va y viene [dx] (de lado) o [dy] (arriba y
+  /// abajo) alrededor de donde empezó, a [vel] vueltas por segundo.
+  final double x0, y0, dx, dy, vel, fase;
+
+  /// La mueve al instante [t]; devuelve cuánto se corrió (para llevar a la
+  /// ovejita si está parada encima).
+  (double, double) mover(double t) {
+    if (vel == 0) return (0, 0);
+    final s = math.sin(t * vel * 2 * math.pi + fase);
+    final nx = x0 + dx * s, ny = y0 + dy * s;
+    final corrio = (nx - x, ny - y);
+    x = nx;
+    y = ny;
+    return corrio;
+  }
 }
 
 /// Algo del camino: peligro, animal, premio, bandera o meta.
@@ -195,6 +221,43 @@ extension _AventuraArmado on _AventuraGameState {
             final py = y - 0.1 - (i.isOdd ? 0.08 : 0);
             _plats.add(_Plat(px, py, 0.32));
             poner(premioAlAzar(), px + 0.16, py - 0.04);
+          }
+          x += 0.4;
+          pts.add(Offset(x, y));
+        case 'moviles':
+          // Pozo con plataformas que se mueven: hay que esperar el momento.
+          x += 0.4;
+          pts.add(Offset(x, y));
+          final ancho = 1.3 + rnd.nextDouble() * (0.3 + 0.4 * dif);
+          final antes = x;
+          cortar(ancho, agua: rnd.nextDouble() < 0.5);
+          final vel = _datos.f('moviles_velocidad', 0.25) * (1 + 0.6 * dif);
+          if (rnd.nextBool()) {
+            // Una que va y viene de lado a lado del pozo.
+            _plats.add(
+              _Plat(
+                antes + ancho / 2 - 0.15,
+                y - 0.06,
+                0.3,
+                dx: ancho / 2 - 0.25,
+                vel: vel,
+              ),
+            );
+            poner(premioAlAzar(), antes + ancho / 2, y - 0.1);
+          } else {
+            // Dos que suben y bajan, a destiempo.
+            for (var i = 0; i < 2; i++) {
+              _plats.add(
+                _Plat(
+                  antes + ancho * (i == 0 ? 0.3 : 0.7) - 0.14,
+                  y - 0.08,
+                  0.28,
+                  dy: 0.1,
+                  vel: vel,
+                  fase: i * math.pi,
+                ),
+              );
+            }
           }
           x += 0.4;
           pts.add(Offset(x, y));

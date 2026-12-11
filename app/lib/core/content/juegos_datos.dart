@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-
+import '../errores/errores.dart';
 import '../resources/recursos.dart';
 
 /// Qué dibujos usa cada juego. Vive en el servidor
@@ -12,17 +12,46 @@ class JuegosDatos {
 
   static Map<String, dynamic> _datos = const {};
   static Future<void>? _cargando;
+  static const _archivo = 'assets/juegos/juegos.json';
 
-  /// Lee el archivo (una vez; si falla, se reintenta en la próxima llamada).
-  static Future<void> load() => _cargando ??= _leer();
+  /// Versión (hash del servidor) que se leyó; null si se leyó una copia
+  /// vieja mientras bajaba la nueva.
+  static String? _huella;
+
+  /// Lee el archivo. Si el servidor ya tiene otra versión que la leída, la
+  /// vuelve a leer: los cambios de contenido llegan sin cerrar la app.
+  static Future<void> load() {
+    final ahora = Recursos.instance.huella(_archivo);
+    if (_cargando != null &&
+        _huella != null &&
+        ahora != null &&
+        ahora != _huella) {
+      _cargando = null;
+    }
+    return _cargando ??= _leer();
+  }
 
   static Future<void> _leer() async {
+    final recursos = Recursos.instance;
+    final huella = recursos.huella(_archivo);
     try {
-      _datos = jsonDecode(
-        await Recursos.instance.texto('assets/juegos/juegos.json'),
-      ) as Map<String, dynamic>;
-    } catch (error) {
-      debugPrint('JuegosDatos: no se pudo leer ($error)');
+      _datos =
+          jsonDecode(await recursos.texto(_archivo)) as Map<String, dynamic>;
+      if (recursos.tiene([_archivo])) {
+        _huella = huella;
+      } else {
+        // Se leyó la copia del APK porque la nueva todavía baja: apenas
+        // termine, se vuelve a leer (si no, quedaba la vieja toda la sesión).
+        _huella = null;
+        unawaited(
+          recursos.obtener(_archivo).then((_) {
+            _cargando = null;
+            return load();
+          }),
+        );
+      }
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'juegos_datos.leer');
       _cargando = null;
     }
   }

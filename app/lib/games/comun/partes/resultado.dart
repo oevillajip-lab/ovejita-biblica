@@ -128,23 +128,38 @@ extension _Resultado on _MinigameShellState {
           child: Row(
             children: [
               Expanded(
-                child: Center(
-                  child: ListView(shrinkWrap: true, children: arriba),
+                child: Encoger(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: arriba,
+                  ),
                 ),
               ),
               const SizedBox(width: 24),
               Expanded(
-                child: Center(
-                  child: ListView(shrinkWrap: true, children: abajo),
+                child: Encoger(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: abajo,
+                  ),
                 ),
               ),
             ],
           ),
         );
       }
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        children: [...arriba, ...abajo],
+      // Parado: todo junto, achicado si no entra.
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+        child: Encoger(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [...arriba, ...abajo],
+          ),
+        ),
       );
     },
   );

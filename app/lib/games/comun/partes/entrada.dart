@@ -84,27 +84,45 @@ extension _Entrada on _MinigameShellState {
                 ),
                 const SizedBox(width: 24),
                 Expanded(
-                  child: Center(
-                    child: ListView(shrinkWrap: true, children: botones),
+                  child: Encoger(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: botones,
+                    ),
                   ),
                 ),
               ],
             ),
           );
         }
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          children: [
-            descripcion,
-            Center(
-              child: MascotAvatar(
-                characterId: characterId,
-                mood: MascotMood.playing,
-                size: _medidaMascota(box, 0.45),
+        // Parado: entra entero; la mascota toma lo que sobra.
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: Column(
+            children: [
+              Flexible(child: Encoger(child: descripcion)),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: MascotAvatar(
+                    characterId: characterId,
+                    mood: MascotMood.playing,
+                    size: _medidaMascota(box, 0.45),
+                  ),
+                ),
               ),
-            ),
-            ...botones,
-          ],
+              Flexible(
+                child: Encoger(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: botones,
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

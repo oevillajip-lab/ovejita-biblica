@@ -42,6 +42,17 @@ class RemoteGameEntry {
 
   bool get disponible => estado == 'disponible';
 
+  /// Se ve solo entre `config.visible_desde` y `config.visible_hasta`
+  /// (AAAA-MM-DD, del servidor; sin fechas, siempre). Para juegos de una
+  /// fecha: Navidad, Semana Santa…
+  bool get enFecha {
+    final ahora = DateTime.now();
+    final desde = DateTime.tryParse('${config['visible_desde'] ?? ''}');
+    final hasta = DateTime.tryParse('${config['visible_hasta'] ?? ''}');
+    return (desde == null || !ahora.isBefore(desde)) &&
+        (hasta == null || ahora.isBefore(hasta.add(const Duration(days: 1))));
+  }
+
   /// Lleva la etiqueta «¡Nuevo!» hasta la fecha `config.nuevo_hasta`
   /// (AAAA-MM-DD, del servidor).
   bool get nuevo {

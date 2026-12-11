@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ovejita_biblica/core/config/remote_config.dart';
 import 'package:ovejita_biblica/core/economy/economy_names.dart';
+import 'package:ovejita_biblica/core/modules/game_registry.dart';
 import 'package:ovejita_biblica/games/mas_juegos.dart';
 import 'package:ovejita_biblica/games/web/juego_web.dart';
 
@@ -55,4 +56,36 @@ void main() {
     expect(mensajeDeJuegoWeb('{"sin":"tipo"}'), isNull);
     expect(mensajeDeJuegoWeb('[1,2]'), isNull);
   });
+
+  test('la versión web reemplaza a la de la app con el mismo id', () {
+    final config = RemoteConfig(
+      mainCharacterId: 'ovejita',
+      economy: EconomyNames.defaults,
+      features: const {},
+      games: {
+        'honda': fila('honda', {
+          'web': {'nombre': 'Honda web', 'descripcion': 'en HTML'},
+        }),
+      },
+    );
+    final hondas = GameRegistry.todos(config).where((g) => g.id == 'honda');
+    expect(hondas, hasLength(1));
+    expect((hondas.single as LevelGameModule).description, 'en HTML');
+  });
+
+  test(
+    'juegos de una fecha: se ven solo entre visible_desde y visible_hasta',
+    () {
+      expect(fila('a', const {}).enFecha, isTrue);
+      expect(
+        fila('a', {
+          'visible_desde': '2000-01-01',
+          'visible_hasta': '2999-01-01',
+        }).enFecha,
+        isTrue,
+      );
+      expect(fila('a', {'visible_hasta': '2000-01-01'}).enFecha, isFalse);
+      expect(fila('a', {'visible_desde': '2999-01-01'}).enFecha, isFalse);
+    },
+  );
 }

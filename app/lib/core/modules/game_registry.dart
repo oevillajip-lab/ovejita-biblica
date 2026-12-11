@@ -22,16 +22,24 @@ class GameRegistry {
     ...masJuegos,
   ];
 
+  /// Los de la app y los juegos web del servidor. Un juego web con el mismo
+  /// id que uno de la app lo reemplaza (mismo nivel, récord y ranking): así
+  /// se pasa un juego a HTML sin compilar.
+  static List<GameModule> todos(RemoteConfig config) {
+    final web = juegosWeb(config);
+    final ids = {for (final w in web) w.id};
+    return [...all.where((g) => !ids.contains(g.id)), ...web];
+  }
+
   /// Juegos que el jugador puede ver: registrados en el código, activos en el
   /// servidor y pensados para su rango de edad. Ordenados según el servidor.
   static List<GameModule> available({
     required RemoteConfig config,
     required AgeGroup ageGroup,
   }) {
-    // Los de la app y los juegos web que manda el servidor.
-    final visible = [...all, ...juegosWeb(config)].where((game) {
+    final visible = todos(config).where((game) {
       final remote = config.games[game.id];
-      if (remote == null || !remote.enabled) return false;
+      if (remote == null || !remote.enabled || !remote.enFecha) return false;
       final ages = remote.ageGroups.isNotEmpty
           ? remote.ageGroups
           : game.supportedAgeGroups;
@@ -52,9 +60,7 @@ class GameRegistry {
     required RemoteConfig config,
     required AgeGroup ageGroup,
   }) {
-    final registrados = {
-      for (final g in [...all, ...juegosWeb(config)]) g.id,
-    };
+    final registrados = {for (final g in todos(config)) g.id};
     return [
       for (final r in config.games.values)
         if (r.enabled &&

@@ -84,6 +84,9 @@ class _AventuraGameState extends State<AventuraGame>
   double _px = 0.4, _py = 0.8, _vy = 0, _mira = 1, _seguro = 0.4;
   int _mover = 0;
   bool _enPiso = true;
+
+  /// La plataforma donde está parada (si se mueve, la lleva).
+  _Plat? _sobre;
   double _coyote = 0, _pideSalto = 0, _herida = 0, _estrella = 0;
   late final int _maxCorazones = _datos.f('corazones', 3).round().clamp(1, 9);
   late int _corazones = _maxCorazones;

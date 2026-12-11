@@ -40,6 +40,15 @@ extension _AventuraFisica on _AventuraGameState {
     _pideSalto = math.max(0, _pideSalto - dt);
     _coyote = _enPiso ? 0.1 : math.max(0, _coyote - dt);
 
+    // Las plataformas que se mueven llevan a la ovejita si está encima.
+    for (final p in _plats) {
+      final (ddx, ddy) = p.mover(_reloj);
+      if (identical(p, _sobre)) {
+        _px += ddx;
+        _py += ddy;
+      }
+    }
+
     // Lo que hay alrededor: viento que empuja y charco que frena.
     var empuje = 0.0, freno = 0.0;
     for (final c in _cosas) {
@@ -84,6 +93,7 @@ extension _AventuraFisica on _AventuraGameState {
       _enPiso = true;
       _seguro = _px;
     }
+    _sobre = null;
     for (final p in _plats) {
       if (_px + _medio > p.x &&
           _px - _medio < p.x + p.w &&
@@ -93,6 +103,7 @@ extension _AventuraFisica on _AventuraGameState {
         _py = p.y;
         _vy = 0;
         _enPiso = true;
+        _sobre = p;
       }
     }
     for (final c in _cosas) {
@@ -106,7 +117,7 @@ extension _AventuraFisica on _AventuraGameState {
         _py = arriba;
         _vy = -o.impulso;
         c.fase = 0;
-        unawaited(Sonidos.instance.tocar('pisoton'));
+        unawaited(Sonidos.instance.tocar('rebote'));
         Vibrar.suave();
       }
     }
@@ -226,7 +237,8 @@ extension _AventuraFisica on _AventuraGameState {
       return;
     }
     Vibrar.golpe();
-    unawaited(Sonidos.instance.tocar('oh'));
+    // Su propio sonido (sonidos.json → herida), no el de Goliat.
+    unawaited(Sonidos.instance.tocar('herida'));
     _corazones--;
     _herida = _datos.f('invencible', 1.3);
     // Un saltito hacia atrás.

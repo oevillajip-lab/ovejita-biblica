@@ -7,6 +7,8 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/lamp_toast.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/ui/encoger.dart';
+import '../../core/content/juegos_datos.dart';
 import '../../core/mascot/mascot_mood.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -149,7 +151,11 @@ class _MinigameShellState extends State<MinigameShell> {
 
   Future<void> _start() async {
     setState(() => _stage = _Stage.starting);
-    final play = await AppScope.of(context).startPlay('minijuego');
+    final app = AppScope.of(context);
+    // Los datos del juego, en su última versión si ya llegó (no espera la
+    // red más que lo de siempre).
+    await JuegosDatos.load();
+    final play = await app.startPlay('minijuego');
     if (!mounted) return;
     if (play.playId == null) {
       setState(() => _stage = _Stage.ready);
