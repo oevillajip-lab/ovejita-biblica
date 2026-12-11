@@ -1,0 +1,190 @@
+'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
+
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
+    }
+  }
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
+  }
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
+  }
+
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = icono;
+      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  const ctl = { izq: null, der: null, accion: null };
+  function boton(el, abajo, arriba) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); prenderAudio(); if (abajo) abajo();
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); if (arriba) arriba(); };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  }
+  boton($('ovi-izq'), () => ctl.izq && ctl.izq(true), () => ctl.izq && ctl.izq(false));
+  boton($('ovi-der'), () => ctl.der && ctl.der(true), () => ctl.der && ctl.der(false));
+  boton($('ovi-accion'), () => ctl.accion && ctl.accion(true), () => ctl.accion && ctl.accion(false));
+  // izq/der/accion: funciones (apretado) => …; accionIcono: el dibujo del botón.
+  function controles(o) {
+    ctl.izq = o.izq || null; ctl.der = o.der || null; ctl.accion = o.accion || null;
+    if (o.accionIcono) $('ovi-accion').textContent = o.accionIcono;
+  }
+  function mostrarJuego(si) {
+    for (const id of ['ovi-izq', 'ovi-der', 'ovi-accion']) {
+      const k = id.slice(4);
+      $(id).classList.toggle('ver', si && !!ctl[k]);
+    }
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  // Teclado (para probar en la computadora).
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(true);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(true);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(true);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(false);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(false);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(false);
+  });
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  function fin(o) {
+    enviar({ tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} });
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  return {
+    R, datos, hayApp, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();

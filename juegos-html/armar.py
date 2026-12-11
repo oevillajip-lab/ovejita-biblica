@@ -1,0 +1,68 @@
+# Arma un juego Phaser de Ovi en un solo HTML para probar suelto:
+#   python3 armar.py pesca
+# Junta la plantilla de la base, Phaser, ovi.js, el juego y sus recursos
+# (dibujos recortados en WebP y sonidos de Ovi), todo adentro del archivo.
+import base64, io, json, os, sys
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+R = '/home/claude/ovejita-biblica/contenido/recursos/'
+APP = '/home/claude/ovejita-biblica/app/'
+juego = sys.argv[1]
+# --carpeta ID: arma el index.html para contenido/recursos/assets/juegos_web/ID/
+# (Phaser compartido y dibujos de la app en app/<ruta>; los sonidos los toca la app).
+CARPETA = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == '--carpeta' else None
+conf = json.load(open(os.path.join(AQUI, juego, 'recursos.json')))
+
+out = {'img': {}, 'snd': {}}
+for k in conf['dibujos']:
+    im = Image.open(R + k).convert('RGBA')
+    fondo = '/fondos/' in k
+    if not fondo:  # sin margen transparente: se apoyan bien
+        caja = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+        if caja:
+            im = im.crop(caja)
+    tope = 900 if fondo else conf.get('tope', 360)
+    if max(im.size) > tope:
+        s = tope / max(im.size)
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    b = io.BytesIO()
+    im.save(b, 'WEBP', quality=80 if fondo else 86, method=4)
+    out['img'][k] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+
+eventos = json.load(open(R + 'assets/sonidos/sonidos.json'))['eventos']
+for e in conf['sonidos']:
+    v = eventos[e]
+    a = v['archivo']
+    p = next(x for x in (R + 'assets/sonidos/' + a, APP + 'assets/sonidos/' + a) if os.path.exists(x))
+    out['snd'][e] = {'vol': v.get('volumen', 1), 'vel': v.get('velocidad', 1),
+                     'src': 'data:audio/ogg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()}
+
+ic = Image.open(R + conf['icono']).convert('RGBA')
+ic.thumbnail((200, 200))
+bi = io.BytesIO()
+ic.save(bi, 'WEBP', quality=86)
+icono = 'data:image/webp;base64,' + base64.b64encode(bi.getvalue()).decode()
+
+if CARPETA:
+    out = {'img': {k: 'app/' + k for k in conf['dibujos']}, 'snd': {}}
+    icono = 'app/' + conf['icono']
+html = open(os.path.join(AQUI, 'base', 'plantilla.html')).read()
+if CARPETA:
+    html = html.replace('<script>/*PHASER*/</script>', '<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>')
+html = (html.replace('/*TITULO*/', conf['titulo'])
+            .replace('/*ORIENTACION*/', 'acostado' if conf.get('acostado', True) else '')
+            .replace('/*ICONO*/', icono)
+            .replace('/*PHASER*/', open(os.path.join(AQUI, 'package', 'dist', 'phaser-arcade-physics.min.js')).read().replace('</script', '<\\/script'))
+            .replace('/*BASE*/', open(os.path.join(AQUI, 'base', 'ovi.js')).read())
+            .replace('/*JUEGO*/', open(os.path.join(AQUI, juego, 'juego.js')).read())
+            .replace('/*RECURSOS*/', json.dumps(out, ensure_ascii=False).replace('</', '<\\/')))
+dest = os.path.join(AQUI, juego, juego + '.html')
+if CARPETA:
+    d = R + 'assets/juegos_web/' + CARPETA
+    os.makedirs(d, exist_ok=True)
+    dest = d + '/index.html'
+    usa = ['assets/juegos_web/_comun/phaser.min.js'] + sorted(set(conf['dibujos'] + [conf['icono']]))
+    json.dump(usa, open(os.path.join(AQUI, juego, 'usa.json'), 'w'), ensure_ascii=False)
+open(dest, 'w').write(html)
+print(dest, os.path.getsize(dest) // 1024, 'KB')

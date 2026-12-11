@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52B2E4">
+<title>El arca de Noé — Ovi</title>
+<style>
+/* ===== Base Ovi para juegos (Phaser) ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; color: #3E2723;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#juego { position: fixed; inset: 0; }
+#juego canvas { display: block; }
+.ovi-capa { position: fixed; inset: 0; display: none; }
+.ovi-capa.ver { display: flex; }
+/* Carga: el ícono y la barra, apenas se abre. */
+#ovi-carga { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; z-index: 20;
+  background: linear-gradient(#52B2E4, #CDEEFF); }
+#ovi-carga img { width: min(30vh, 30vw); animation: ovi-latir 1.2s ease-in-out infinite; }
+#ovi-carga .nombre { font-size: min(7vh, 7vw); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #2E2A28; text-align: center; }
+#ovi-carga .marco { width: min(60vw, 420px); height: 22px; border: 3px solid #2E2A28; border-radius: 99px; background: #fff; overflow: hidden; }
+#ovi-carga-barra { height: 100%; width: 0; background: #43A047; transition: width 0.15s; }
+@keyframes ovi-latir { 50% { transform: scale(1.06); } }
+/* Presentación: entra siempre entera (acostado en dos columnas). */
+#ovi-intro { background-size: cover; background-position: center; padding: 3vh 3vw; gap: 3vw; z-index: 10; }
+#ovi-intro::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); }
+#ovi-intro .col { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2vh; min-height: 0; justify-content: center; }
+.ovi-tarjeta { background: rgba(255,251,240,0.95); border: 3px solid #5D4037; border-radius: 22px; padding: 2.2vh 2vw; text-align: center; }
+.ovi-tarjeta h1 { margin: 0; font-size: min(6.2vh, 4.4vw); font-weight: 900; }
+.ovi-tarjeta .ref { font-size: min(3.6vh, 2.6vw); font-weight: 700; color: #8D6E63; }
+.ovi-tarjeta p { margin: 1vh 0 0; font-size: min(4.2vh, 3vw); line-height: 1.3; }
+#ovi-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#ovi-dibujo img { max-height: 100%; max-width: 80%; object-fit: contain; animation: ovi-latir 1.6s ease-in-out infinite; }
+.ovi-consejos { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.6vh 1.6vw; }
+.ovi-consejos div { display: flex; align-items: center; gap: 1.2vw; font-size: min(3.9vh, 2.7vw); font-weight: 600; padding: 0.6vh 0; }
+.ovi-consejos b { font-size: 1.3em; width: 1.6em; text-align: center; flex: none; }
+.ovi-boton { border: 3px solid #2E2A28; border-radius: 999px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  padding: 1.6vh 2vw; font-size: min(5.2vh, 3.6vw); box-shadow: 0 5px 0 rgba(0,0,0,0.25); }
+.ovi-boton:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.ovi-verde { background: #43A047; } .ovi-azul { background: #4DB6EA; }
+#ovi-elegir { display: flex; align-items: center; justify-content: center; gap: 2vw; font-weight: 900; font-size: min(4vh, 2.8vw); }
+#ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0; font-size: min(4.5vh, 3.2vw); }
+/* Tablero: corazones, contadores, puntos y tiempo. */
+#ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
+  text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+#ovi-tablero.ver { display: flex; }
+#ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
+/* Botones del juego, medio transparentes, encima. */
+.ovi-ctl { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%; border: 3px solid #fff;
+  background: rgba(66,103,140,0.75); display: none; align-items: center; justify-content: center; color: #fff;
+  font-size: 34px; font-weight: 900; opacity: 0.85; touch-action: none; z-index: 5; }
+.ovi-ctl.ver { display: flex; }
+.ovi-ctl.apretado { transform: scale(0.92); opacity: 1; }
+#ovi-izq { left: max(16px, env(safe-area-inset-left)); width: 66px; height: 66px; }
+#ovi-der { left: calc(max(16px, env(safe-area-inset-left)) + 80px); width: 66px; height: 66px; }
+#ovi-accion { right: max(18px, env(safe-area-inset-right)); width: 84px; height: 84px; background: rgba(67,160,71,0.88); font-size: 38px; }
+#ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
+  justify-content: center; z-index: 6; }
+#ovi-salir.ver { display: flex; }
+/* Aviso en el medio. */
+#ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
+  border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
+  z-index: 7; white-space: nowrap; pointer-events: none; }
+#ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
+@keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
+/* Resultado (suelto, sin la app). */
+#ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
+#ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
+#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
+#ovi-final .fila { display: flex; gap: 2vw; }
+/* Teléfono parado en un juego acostado: pedir que lo gire. */
+#ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
+  z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
+#ovi-girar .tel { width: 18vw; height: 30vw; border: 1.6vw solid #2E2A28; border-radius: 3vw; animation: ovi-girar 1.8s ease-in-out infinite; }
+@keyframes ovi-girar { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.acostado #ovi-girar { display: flex; } }
+/* Juego parado: la presentación en una columna (entra entera igual). */
+@media (orientation: portrait) {
+  body:not(.acostado) #ovi-intro { flex-direction: column; padding: 3vh 4vw; gap: 2vh; }
+  body:not(.acostado) .ovi-tarjeta h1 { font-size: min(4.2vh, 7.5vw); }
+  body:not(.acostado) .ovi-tarjeta .ref { font-size: min(2.4vh, 4.2vw); }
+  body:not(.acostado) .ovi-tarjeta p { font-size: min(2.6vh, 4.6vw); }
+  body:not(.acostado) .ovi-consejos div { font-size: min(2.4vh, 4.3vw); gap: 3vw; }
+  body:not(.acostado) .ovi-boton { font-size: min(3.4vh, 6vw); padding: 1.4vh 5vw; }
+  body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
+  body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
+  body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
+  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
+}
+</style>
+</head>
+<body class="">
+<div id="ovi-carga" class="ovi-capa ver"><img src="app/assets/juegos/arca/completa.png" alt=""><div class="nombre">El arca de Noé</div><div class="marco"><div id="ovi-carga-barra"></div></div></div>
+<div id="juego"></div>
+<div id="ovi-intro" class="ovi-capa">
+  <div class="col">
+    <div class="ovi-tarjeta"><h1 id="ovi-titulo"></h1><div class="ref" id="ovi-ref"></div><p id="ovi-historia"></p></div>
+    <div id="ovi-dibujo"></div>
+  </div>
+  <div class="col">
+    <div class="ovi-consejos" id="ovi-consejos"></div>
+    <div id="ovi-elegir"><button class="ovi-boton ovi-azul" id="ovi-menos">◀</button><span id="ovi-nivel-n"></span><button class="ovi-boton ovi-azul" id="ovi-mas">▶</button></div>
+    <button class="ovi-boton ovi-verde" id="ovi-jugar"></button>
+  </div>
+</div>
+<div id="ovi-tablero"></div>
+<div class="ovi-ctl" id="ovi-izq">←</div>
+<div class="ovi-ctl" id="ovi-der">→</div>
+<div class="ovi-ctl" id="ovi-accion">↑</div>
+<div id="ovi-salir">✕</div>
+<div id="ovi-aviso"></div>
+<div id="ovi-final" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
+    <div class="estrellas" id="ovi-final-estrellas"></div>
+    <div class="puntos" id="ovi-final-puntos"></div>
+    <div class="fila"><button class="ovi-boton ovi-verde" id="ovi-seguir"></button><button class="ovi-boton ovi-azul" id="ovi-menu">Menú</button></div>
+  </div>
+</div>
+<div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/arca/casco.png": "app/assets/juegos/arca/casco.png", "assets/juegos/arca/casa.png": "app/assets/juegos/arca/casa.png", "assets/juegos/arca/techo.png": "app/assets/juegos/arca/techo.png", "assets/juegos/arca/completa.png": "app/assets/juegos/arca/completa.png", "assets/juegos/animales/leon.png": "app/assets/juegos/animales/leon.png", "assets/juegos/animales/leona.png": "app/assets/juegos/animales/leona.png", "assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/animales/carnero.png": "app/assets/juegos/animales/carnero.png", "assets/juegos/animales/conejo.png": "app/assets/juegos/animales/conejo.png", "assets/juegos/animales/coneja.png": "app/assets/juegos/animales/coneja.png", "assets/juegos/animales/toro.png": "app/assets/juegos/animales/toro.png", "assets/juegos/animales/vaca.png": "app/assets/juegos/animales/vaca.png", "assets/juegos/animales/gallo.png": "app/assets/juegos/animales/gallo.png", "assets/juegos/animales/gallina.png": "app/assets/juegos/animales/gallina.png", "assets/juegos/animales/elefante.png": "app/assets/juegos/animales/elefante.png", "assets/juegos/animales/elefanta.png": "app/assets/juegos/animales/elefanta.png", "assets/juegos/animales/caballo.png": "app/assets/juegos/animales/caballo.png", "assets/juegos/animales/yegua.png": "app/assets/juegos/animales/yegua.png", "assets/juegos/animales/ciervo.png": "app/assets/juegos/animales/ciervo.png", "assets/juegos/animales/cierva.png": "app/assets/juegos/animales/cierva.png", "assets/juegos/animales/camello.png": "app/assets/juegos/animales/camello.png", "assets/juegos/animales/camella.png": "app/assets/juegos/animales/camella.png", "assets/juegos/animales/jirafa.png": "app/assets/juegos/animales/jirafa.png", "assets/juegos/animales/jirafa-hembra.png": "app/assets/juegos/animales/jirafa-hembra.png", "assets/juegos/animales/oso.png": "app/assets/juegos/animales/oso.png", "assets/juegos/animales/osa.png": "app/assets/juegos/animales/osa.png", "assets/juegos/animales/pavo-real.png": "app/assets/juegos/animales/pavo-real.png", "assets/juegos/animales/pava-real.png": "app/assets/juegos/animales/pava-real.png", "assets/juegos/animales/tortuga.png": "app/assets/juegos/animales/tortuga.png", "assets/juegos/animales/burro.png": "app/assets/juegos/animales/burro.png", "assets/juegos/animales/paloma.png": "app/assets/juegos/animales/paloma.png", "assets/juegos/animales/zorro.png": "app/assets/juegos/animales/zorro.png", "assets/juegos/animales/ardilla.png": "app/assets/juegos/animales/ardilla.png", "assets/juegos/animales/cuervo.png": "app/assets/juegos/animales/cuervo.png", "assets/juegos/animales/mariposa.png": "app/assets/juegos/animales/mariposa.png", "assets/juegos/animales/abeja.png": "app/assets/juegos/animales/abeja.png", "assets/juegos/animales/codorniz.png": "app/assets/juegos/animales/codorniz.png", "assets/juegos/animales/gorrion.png": "app/assets/juegos/animales/gorrion.png"}, "snd": {}}</script>
+<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
+<script>'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
+
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
+    }
+  }
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
+  }
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
+  }
+
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = icono;
+      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  const ctl = { izq: null, der: null, accion: null };
+  function boton(el, abajo, arriba) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); prenderAudio(); if (abajo) abajo();
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); if (arriba) arriba(); };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  }
+  boton($('ovi-izq'), () => ctl.izq && ctl.izq(true), () => ctl.izq && ctl.izq(false));
+  boton($('ovi-der'), () => ctl.der && ctl.der(true), () => ctl.der && ctl.der(false));
+  boton($('ovi-accion'), () => ctl.accion && ctl.accion(true), () => ctl.accion && ctl.accion(false));
+  // izq/der/accion: funciones (apretado) => …; accionIcono: el dibujo del botón.
+  function controles(o) {
+    ctl.izq = o.izq || null; ctl.der = o.der || null; ctl.accion = o.accion || null;
+    if (o.accionIcono) $('ovi-accion').textContent = o.accionIcono;
+  }
+  function mostrarJuego(si) {
+    for (const id of ['ovi-izq', 'ovi-der', 'ovi-accion']) {
+      const k = id.slice(4);
+      $(id).classList.toggle('ver', si && !!ctl[k]);
+    }
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  // Teclado (para probar en la computadora).
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(true);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(true);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(true);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(false);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(false);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(false);
+  });
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  function fin(o) {
+    enviar({ tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} });
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  return {
+    R, datos, hayApp, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();
+</script>
+<script>'use strict';
+// =====================================================================
+// El arca de Noé (Génesis 6-7) — juego de parejas sobre la base Ovi.
+// Abajo, una cuadrícula con los animales: de cada especie hay una pareja
+// (macho y hembra). Deslizando, se cambia un animal con el de al lado; si
+// la pareja queda junta, sube al arca con estrellitas. Caen los de arriba,
+// entran parejas nuevas y el arca de arriba se va construyendo.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const A = (k) => 'assets/' + k;
+  const ANI = (n) => A('juegos/animales/' + n + '.png');
+  // Parejas: macho y hembra con dibujo propio; las demás, el mismo dibujo.
+  const ESPECIES = [
+    ['leon', 'leona'], ['carnero', 'oveja'], ['conejo', 'coneja'], ['toro', 'vaca'], ['gallo', 'gallina'],
+    ['elefante', 'elefanta'], ['caballo', 'yegua'], ['ciervo', 'cierva'], ['camello', 'camella'],
+    ['jirafa', 'jirafa-hembra'], ['oso', 'osa'], ['pavo-real', 'pava-real'],
+    ['tortuga'], ['burro'], ['paloma'], ['zorro'], ['ardilla'], ['cuervo'], ['mariposa'], ['abeja'], ['codorniz'], ['gorrion'],
+  ];
+  Ovi.horizontal(false);
+  Ovi.pesos({ pareja: 10, combo: 5, movimiento: 5 });
+
+  // Cómo es cada nivel: más especies, cuadrícula más grande, menos margen.
+  function nivelDatos(n) {
+    // Siempre una cantidad par de casillas (cada especie es una pareja).
+    const tam = [[4, 4], [4, 5], [4, 6], [5, 6], [6, 6], [6, 7]][Math.min(5, Math.floor((n - 1) / 2))];
+    const [cols, filas] = tam;
+    const especies = Math.min(ESPECIES.length, (cols * filas) / 2 + Math.min(6, Math.floor(n / 2)));
+    const parejas = Math.min(60, 6 + 3 * n);
+    const movimientos = Math.max(parejas, Math.ceil(parejas * (1.9 - Math.min(0.7, n * 0.05))) + 3);
+    return { cols, filas, especies, parejas, movimientos };
+  }
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+
+  function presentacion() {
+    const d = nivelDatos(nivel());
+    return {
+      titulo: 'El arca de Noé',
+      referencia: 'Génesis 6-7',
+      historia: 'Dios le pidió a Noé que construyera un arca y subiera a los animales «de dos en dos, macho y hembra». ¡Junta ' + d.parejas + ' parejas y ayuda a terminar el arca antes de la lluvia!',
+      consejos: [
+        ['👆', 'Desliza un animal para cambiarlo con el de al lado.'],
+        ['💞', 'Cuando la pareja queda junta, sube al arca.'],
+        ['✨', 'Si al caer se juntan otras parejas, ¡es un combo!'],
+        ['👣', 'Tienes ' + d.movimientos + ' movimientos.'],
+      ],
+      dibujo: A('juegos/arca/completa.png'),
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Arca extends Phaser.Scene {
+    constructor() { super('arca'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      escena = this;
+      this.etapas = this.prepararEtapas();
+      this.textura('estrellita', (c, s) => {
+        c.fillStyle = '#FFE066'; c.strokeStyle = '#E8A317'; c.lineWidth = 2; c.beginPath();
+        for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.22 : s * 0.48, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r); }
+        c.closePath(); c.fill(); c.stroke();
+      }, 32);
+      this.textura('gota', (c, s) => { c.fillStyle = 'rgba(160,210,255,0.9)'; c.beginPath(); c.ellipse(s / 2, s / 2, s * 0.12, s * 0.45, 0, 0, Math.PI * 2); c.fill(); }, 16);
+      this.jugando = false;
+      this.armarEscenario();
+      this.scale.on('resize', () => { this.armarEscenario(); if (this.tablero) this.ubicarTodo(false); });
+      this.input.on('pointerdown', (p) => this.tocar(p));
+      this.input.on('pointermove', (p) => this.arrastrar(p));
+      this.input.on('pointerup', () => { this.agarrado = null; });
+      Ovi.controles({});
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    textura(clave, dibujar, s) {
+      const t = this.textures.createCanvas(clave, s, s);
+      dibujar(t.getContext(), s);
+      t.refresh();
+    }
+
+    // Las etapas del arca: si están los dibujos por etapa (arca-1 … arca-8)
+    // se usan esos; si no, se arma con las piezas que hay.
+    prepararEtapas() {
+      const propias = [];
+      for (let i = 1; i <= 12; i++) { const k = A('juegos/arca/etapas/arca-' + i + '.png'); if (this.textures.exists(k)) propias.push(k); }
+      if (propias.length >= 2) return propias.map((k) => [{ k, x: 0.5, y: 1, w: 1 }]);
+      // Provisorias con las piezas (posiciones relativas al arca completa).
+      const casco = { k: A('juegos/arca/casco.png'), x: 0.5, y: 1, w: 0.98 };
+      const casa = { k: A('juegos/arca/casa.png'), x: 0.5, y: 0.62, w: 0.6 };
+      const techo = { k: A('juegos/arca/techo.png'), x: 0.5, y: 0.36, w: 0.66 };
+      return [[casco], [casa, casco], [techo, casa, casco], [{ k: A('juegos/arca/completa.png'), x: 0.5, y: 1, w: 1 }]];
+    }
+
+    armarEscenario() {
+      const W = this.scale.width, H = this.scale.height;
+      this.W = W; this.H = H;
+      this.arribaH = Math.max(150, H * 0.3); // zona del arca
+      if (this.fijo) this.fijo.destroy(true);
+      const f = this.add.container(0, 0).setDepth(0);
+      this.fijo = f;
+      const noche = !!Ovi.datos.noche;
+      const cielo = this.add.graphics();
+      cielo.fillGradientStyle(noche ? 0x1B2A55 : 0x52B2E4, noche ? 0x1B2A55 : 0x52B2E4, noche ? 0x3C4F86 : 0xCDEEFF, noche ? 0x3C4F86 : 0xCDEEFF, 1);
+      cielo.fillRect(0, 0, W, H);
+      f.add(cielo);
+      const loma = this.add.graphics();
+      loma.fillStyle(noche ? 0x2E4A3A : 0x7CC95A, 1);
+      loma.beginPath(); loma.moveTo(0, this.arribaH);
+      for (let x = 0; x <= W; x += 16) loma.lineTo(x, this.arribaH - 18 - 10 * Math.sin(x * 0.02));
+      loma.lineTo(W, H); loma.lineTo(0, H); loma.closePath(); loma.fillPath();
+      f.add(loma);
+      // Tablero de madera clara para la cuadrícula.
+      this.marco = this.add.graphics().setDepth(1);
+      this.arcaCapa = this.arcaCapa || this.add.container(0, 0).setDepth(2);
+      this.pintarArca(this.etapa || 0, false);
+    }
+
+    pintarArca(i, animar) {
+      this.etapa = i;
+      const c = this.arcaCapa; c.removeAll(true);
+      const ancho = Math.min(this.W * 0.62, this.arribaH * 1.35);
+      const base = this.arribaH - 10, cx = this.W / 2;
+      for (const pz of this.etapas[Math.min(i, this.etapas.length - 1)]) {
+        if (!this.textures.exists(pz.k)) continue;
+        const src = this.textures.get(pz.k).getSourceImage();
+        const w = ancho * pz.w, h = w * src.height / src.width;
+        const alto = ancho * 0.64; // alto del arca completa en esta medida
+        c.add(this.add.image(cx + (pz.x - 0.5) * ancho, base - alto * (1 - pz.y), pz.k).setOrigin(0.5, 1).setDisplaySize(w, h));
+      }
+      if (animar) {
+        c.setScale(1.08); this.tweens.add({ targets: c, scale: 1, duration: 300, ease: 'Back.Out' });
+        c.x = 0; c.y = 0;
+        this.chispas(cx, base - ancho * 0.3, 14);
+      }
+    }
+
+    empezar() {
+      const n = nivel();
+      this.d = nivelDatos(n);
+      this.parejas = 0; this.movs = this.d.movimientos; this.combo = 0; this.ocupado = false;
+      this.espigas = 0;
+      this.pintarArca(0, false);
+      // Especies de este nivel (las primeras salen en la cuadrícula).
+      this.pool = Phaser.Utils.Array.Shuffle(ESPECIES.slice(0, this.d.especies).map((e, i) => i));
+      if (this.tablero) for (const fila of this.tablero) for (const t of fila) if (t) t.s.destroy();
+      this.llenarInicial();
+      this.jugando = true;
+      this.pintarTablero();
+      Ovi.aviso('¡Junta ' + this.d.parejas + ' parejas!', 2);
+    }
+
+    // Una ficha: especie e (índice), sexo 0/1 (o -1 si es el mismo dibujo).
+    ficha(e, sexo) {
+      const nombre = ESPECIES[e][sexo === 1 && ESPECIES[e].length > 1 ? 1 : 0];
+      const s = this.add.container(0, 0).setDepth(5);
+      const fondo = this.add.graphics();
+      const img = this.add.image(0, 0, ANI(nombre));
+      s.add([fondo, img]);
+      if (ESPECIES[e].length > 1) {
+        const marca = this.add.text(0, 0, sexo === 1 ? '♀' : '♂', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: '900', color: sexo === 1 ? '#E85A9A' : '#2F7FD1', stroke: '#fff', strokeThickness: 4 }).setOrigin(0.5);
+        s.add(marca);
+      }
+      return { e, sexo: ESPECIES[e].length > 1 ? sexo : -1, s, fondo, img };
+    }
+
+    medida() {
+      const { cols, filas } = this.d;
+      const libreH = this.H - this.arribaH - 24;
+      const celda = Math.floor(Math.min((this.W - 24) / cols, libreH / filas));
+      const x0 = (this.W - celda * cols) / 2, y0 = this.arribaH + 12 + (libreH - celda * filas) / 2;
+      return { celda, x0, y0 };
+    }
+    posicion(c, f) { const m = this.medida(); return [m.x0 + m.celda * (c + 0.5), m.y0 + m.celda * (f + 0.5)]; }
+
+    dibujarFicha(t) {
+      const m = this.medida(), s = m.celda * 0.92;
+      t.fondo.clear();
+      t.fondo.fillStyle(0xFFFBF0, 1).fillRoundedRect(-s / 2, -s / 2, s, s, s * 0.18);
+      t.fondo.lineStyle(2.5, t.sexo === 1 ? 0xF4A6C8 : t.sexo === 0 ? 0x9CC9F2 : 0xD8C6A8, 1).strokeRoundedRect(-s / 2, -s / 2, s, s, s * 0.18);
+      const src = t.img.texture.getSourceImage(), k = Math.min((s * 0.82) / src.width, (s * 0.82) / src.height);
+      t.img.setScale(k);
+      const marca = t.s.list[2];
+      if (marca) marca.setPosition(s * 0.34, -s * 0.34).setFontSize(Math.max(12, s * 0.2));
+    }
+
+    llenarInicial() {
+      const { cols, filas } = this.d;
+      for (let intento = 0; intento < 50; intento++) {
+        const fichas = [];
+        const usar = this.pool.slice(0, (cols * filas) / 2);
+        for (const e of usar) { fichas.push([e, 0], [e, 1]); }
+        Phaser.Utils.Array.Shuffle(fichas);
+        const tab = [];
+        for (let f = 0; f < filas; f++) { tab.push([]); for (let c = 0; c < cols; c++) tab[f].push(fichas[f * cols + c]); }
+        // Que no empiece con parejas ya juntas, y que haya jugada.
+        let junta = false;
+        for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+          if (c + 1 < cols && this.pareja(tab[f][c], tab[f][c + 1])) junta = true;
+          if (f + 1 < filas && this.pareja(tab[f][c], tab[f + 1][c])) junta = true;
+        }
+        if (junta && intento < 49) continue;
+        this.pool = this.pool.slice(usar.length).concat(usar); // las que esperan, primero
+        this.tablero = tab.map((fila) => fila.map(([e, s]) => this.ficha(e, s)));
+        break;
+      }
+      this.ubicarTodo(true);
+    }
+
+    pareja(a, b) {
+      if (!a || !b) return false;
+      const ea = Array.isArray(a) ? a[0] : a.e, eb = Array.isArray(b) ? b[0] : b.e;
+      const sa = Array.isArray(a) ? a[1] : a.sexo, sb = Array.isArray(b) ? b[1] : b.sexo;
+      if (ea !== eb) return false;
+      return ESPECIES[ea].length === 1 || sa !== sb;
+    }
+
+    ubicarTodo(entrar) {
+      const { cols, filas } = this.d;
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        const t = this.tablero[f][c];
+        if (!t) continue;
+        this.dibujarFicha(t);
+        const [x, y] = this.posicion(c, f);
+        if (entrar) {
+          t.s.setPosition(x, y - this.H * 0.6);
+          this.tweens.add({ targets: t.s, y, duration: 450 + f * 40 + c * 25, ease: 'Bounce.Out' });
+          t.s.x = x;
+        } else t.s.setPosition(x, y);
+      }
+      const m = this.medida();
+      this.marco.clear();
+      this.marco.fillStyle(0xC98A4B, 0.92).fillRoundedRect(m.x0 - 8, m.y0 - 8, m.celda * cols + 16, m.celda * filas + 16, 16);
+      this.marco.lineStyle(3, 0x5D4037, 1).strokeRoundedRect(m.x0 - 8, m.y0 - 8, m.celda * cols + 16, m.celda * filas + 16, 16);
+    }
+
+    celdaDe(px, py) {
+      const m = this.medida();
+      const c = Math.floor((px - m.x0) / m.celda), f = Math.floor((py - m.y0) / m.celda);
+      if (c < 0 || f < 0 || c >= this.d.cols || f >= this.d.filas) return null;
+      return [c, f];
+    }
+
+    tocar(p) {
+      if (!this.jugando || this.ocupado) return;
+      const cf = this.celdaDe(p.x, p.y);
+      this.agarrado = cf ? { cf, x: p.x, y: p.y } : null;
+      if (cf) { const t = this.tablero[cf[1]][cf[0]]; this.tweens.add({ targets: t.s, scale: 1.08, duration: 80, yoyo: true }); }
+    }
+
+    arrastrar(p) {
+      const a = this.agarrado;
+      if (!a || !p.isDown || this.ocupado) return;
+      const dx = p.x - a.x, dy = p.y - a.y, umbral = this.medida().celda * 0.3;
+      if (Math.abs(dx) < umbral && Math.abs(dy) < umbral) return;
+      const [c, f] = a.cf;
+      const [c2, f2] = Math.abs(dx) > Math.abs(dy) ? [c + Math.sign(dx), f] : [c, f + Math.sign(dy)];
+      this.agarrado = null;
+      if (c2 < 0 || f2 < 0 || c2 >= this.d.cols || f2 >= this.d.filas) return;
+      this.cambiar(c, f, c2, f2);
+    }
+
+    cambiar(c, f, c2, f2) {
+      this.ocupado = true;
+      const T = this.tablero, a = T[f][c], b = T[f2][c2];
+      T[f][c] = b; T[f2][c2] = a;
+      Ovi.sonar('salto');
+      const [ax, ay] = this.posicion(c2, f2), [bx, by] = this.posicion(c, f);
+      this.tweens.add({ targets: a.s, x: ax, y: ay, duration: 160 });
+      this.tweens.add({
+        targets: b.s, x: bx, y: by, duration: 160, onComplete: () => {
+          const juntas = this.buscarParejas();
+          if (!juntas.length) { // no sirve: vuelven a su lugar, sin gastar movimiento
+            T[f][c] = a; T[f2][c2] = b;
+            Ovi.sonar('tuf');
+            this.tweens.add({ targets: a.s, x: bx, y: by, duration: 160 });
+            this.tweens.add({ targets: b.s, x: ax, y: ay, duration: 160, onComplete: () => { this.ocupado = false; } });
+            return;
+          }
+          this.movs--;
+          this.combo = 0;
+          this.resolver(juntas);
+        },
+      });
+    }
+
+    buscarParejas() {
+      const { cols, filas } = this.d, T = this.tablero, usadas = new Set(), res = [];
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        const k = f * cols + c;
+        if (usadas.has(k) || !T[f][c]) continue;
+        for (const [c2, f2] of [[c + 1, f], [c, f + 1]]) {
+          const k2 = f2 * cols + c2;
+          if (c2 < cols && f2 < filas && !usadas.has(k2) && this.pareja(T[f][c], T[f2][c2])) {
+            usadas.add(k); usadas.add(k2); res.push([[c, f], [c2, f2]]); break;
+          }
+        }
+      }
+      return res;
+    }
+
+    resolver(juntas) {
+      this.combo++;
+      for (const [[c, f], [c2, f2]] of juntas) {
+        const a = this.tablero[f][c], b = this.tablero[f2][c2];
+        this.tablero[f][c] = null; this.tablero[f2][c2] = null;
+        this.parejas++;
+        Ovi.sumar('pareja');
+        if (this.combo > 1) Ovi.sumar('combo', this.combo - 1);
+        Ovi.sonar(this.combo > 1 ? 'perfecto' : 'espiga');
+        this.alArca(a); this.alArca(b);
+        const [x1, y1] = this.posicion(c, f), [x2, y2] = this.posicion(c2, f2);
+        this.chispas((x1 + x2) / 2, (y1 + y2) / 2, 10);
+        this.pool.push(a.e); // la especie vuelve a la fila de espera
+      }
+      if (this.combo > 1) Ovi.aviso('¡Combo x' + this.combo + '!', 1);
+      // El arca crece según las parejas juntadas.
+      const etapa = Math.min(this.etapas.length - 1, Math.floor(this.parejas / this.d.parejas * (this.etapas.length - 1)));
+      if (etapa !== this.etapa) this.pintarArca(etapa, true);
+      this.pintarTablero();
+      this.time.delayedCall(260, () => this.caer());
+    }
+
+    alArca(t) {
+      const m = this.medida();
+      const destino = { x: this.W / 2 + Phaser.Math.Between(-30, 30), y: this.arribaH * 0.62 };
+      t.s.setDepth(8);
+      this.tweens.add({ targets: t.s, scale: 1.25, duration: 120, yoyo: true });
+      this.tweens.add({
+        targets: t.s, x: destino.x, y: destino.y, scale: 0.35, delay: 120, duration: 520, ease: 'Sine.In',
+        onUpdate: (tw) => { t.s.y -= Math.sin(tw.progress * Math.PI) * m.celda * 0.25; },
+        onComplete: () => { t.s.destroy(); },
+      });
+    }
+
+    caer() {
+      const { cols, filas } = this.d, T = this.tablero;
+      // 1) Los de arriba bajan a los huecos (en los datos).
+      for (let c = 0; c < cols; c++) {
+        let hueco = filas - 1;
+        for (let f = filas - 1; f >= 0; f--) if (T[f][c]) { if (f !== hueco) { T[hueco][c] = T[f][c]; T[f][c] = null; } hueco--; }
+      }
+      // 2) Entran parejas nuevas por arriba: especies que no están en la cuadrícula.
+      const vacias = [];
+      for (let c = 0; c < cols; c++) for (let f = 0; f < filas; f++) if (!T[f][c]) vacias.push([c, f]);
+      Phaser.Utils.Array.Shuffle(vacias);
+      const enTablero = new Set();
+      for (const fila of T) for (const t of fila) if (t) enTablero.add(t.e);
+      const nuevas = new Set();
+      for (let i = 0; i + 1 < vacias.length; i += 2) {
+        let k = this.pool.findIndex((x) => !enTablero.has(x));
+        const e = k < 0 ? this.pool.shift() : this.pool.splice(k, 1)[0];
+        enTablero.add(e);
+        for (const [j, sexo] of [[i, 0], [i + 1, 1]]) {
+          const [c, f] = vacias[j];
+          const t = this.ficha(e, sexo);
+          this.dibujarFicha(t);
+          T[f][c] = t; nuevas.add(t);
+        }
+      }
+      // 3) Que ninguna pareja nueva caiga ya junta: se cambia de lugar con otra
+      //    ficha cualquiera hasta que no quede ninguna junta.
+      //    (Si al caer se juntan dos que ya estaban, eso sí es combo.)
+      for (let intento = 0; intento < 300; intento++) {
+        const juntas = this.buscarParejas().filter(([[c, f], [c2, f2]]) => nuevas.has(T[f][c]) || nuevas.has(T[f2][c2]));
+        if (!juntas.length) break;
+        const [[c, f], [c2, f2]] = juntas[0];
+        const [cn, fn] = nuevas.has(T[f][c]) ? [c, f] : [c2, f2];
+        const cx = Phaser.Math.Between(0, cols - 1), fx = Phaser.Math.Between(0, filas - 1);
+        if (nuevas.has(T[fx][cx])) continue;
+        [T[fn][cn], T[fx][cx]] = [T[fx][cx], T[fn][cn]];
+      }
+      // 4) Todos van a su lugar; los nuevos entran desde arriba.
+      let maxDur = 0;
+      const celda = this.medida().celda;
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        const t = T[f][c]; if (!t) continue;
+        const [x, y] = this.posicion(c, f);
+        if (nuevas.has(t)) t.s.setPosition(x, y - celda * (filas + 1));
+        if (t.s.x === x && t.s.y === y) continue;
+        this.tweens.killTweensOf(t.s);
+        const dur = 260 + Math.min(500, Math.abs(y - t.s.y) * 0.9);
+        maxDur = Math.max(maxDur, dur);
+        this.tweens.add({ targets: t.s, x, y, duration: dur, ease: 'Bounce.Out' });
+      }
+      this.time.delayedCall(maxDur + 60, () => {
+        if (this.parejas < this.d.parejas) {
+          const otras = this.buscarParejas();
+          if (otras.length) return this.resolver(otras); // combo
+        }
+        this.ocupado = false;
+        if (this.parejas >= this.d.parejas) return this.terminar(true);
+        if (this.movs <= 0) return this.terminar(false);
+        if (!this.hayJugada()) this.mezclar();
+      });
+    }
+
+    hayJugada() {
+      const { cols, filas } = this.d, T = this.tablero;
+      const prueba = (c, f, c2, f2) => {
+        [T[f][c], T[f2][c2]] = [T[f2][c2], T[f][c]];
+        const ok = this.buscarParejas().length > 0;
+        [T[f][c], T[f2][c2]] = [T[f2][c2], T[f][c]];
+        return ok;
+      };
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        if (c + 1 < cols && prueba(c, f, c + 1, f)) return true;
+        if (f + 1 < filas && prueba(c, f, c, f + 1)) return true;
+      }
+      return false;
+    }
+
+    mezclar() {
+      Ovi.aviso('¡Mezclando!', 1.2);
+      const todas = this.tablero.flat();
+      do { Phaser.Utils.Array.Shuffle(todas); this.tablero = this.d && [...Array(this.d.filas)].map((_, f) => todas.slice(f * this.d.cols, (f + 1) * this.d.cols)); }
+      while (this.buscarParejas().length || !this.hayJugada());
+      this.ubicarTodo(false);
+    }
+
+    chispas(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        const e = this.add.image(x, y, 'estrellita').setDepth(9).setScale(0.5 + Math.random() * 0.6);
+        const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
+        this.tweens.add({ targets: e, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, angle: 180, alpha: 0, scale: 0.2, duration: 600 + Math.random() * 300, onComplete: () => e.destroy() });
+      }
+    }
+
+    lluvia() { // al terminar el arca: empieza la lluvia
+      for (let i = 0; i < 70; i++) {
+        const g = this.add.image(Math.random() * this.W, -20 - Math.random() * this.H, 'gota').setDepth(10);
+        this.tweens.add({ targets: g, y: this.H + 30, duration: 700 + Math.random() * 500, delay: Math.random() * 900, onComplete: () => g.destroy() });
+      }
+    }
+
+    pintarTablero() {
+      Ovi.tablero(`<span>💞 ${this.parejas} / ${this.d.parejas}</span><span>👣 ${this.movs}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar(gano) {
+      if (!this.jugando) return;
+      this.jugando = false;
+      if (gano) {
+        if (this.movs > 0) Ovi.sumar('movimiento', this.movs);
+        this.pintarArca(this.etapas.length - 1, true);
+        Ovi.sonar('ganar');
+        Ovi.aviso('¡Todos al arca!', 2.4);
+        this.lluvia();
+      } else { Ovi.sonar('perder'); Ovi.aviso('¡Se acabaron los movimientos!', 2.4); }
+      const sobra = this.movs / this.d.movimientos;
+      const estrellas = gano ? (sobra > 0.3 ? 3 : sobra > 0.12 ? 2 : 1) : 0;
+      this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Casi!', datos: { parejas: this.parejas } }));
+    }
+  }
+
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'juego',
+    backgroundColor: '#52B2E4',
+    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+    render: { antialias: true },
+    // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+    loader: { imageLoadType: 'HTMLImageElement' },
+    scene: [Arca],
+  });
+  window.oviPrueba = { escena: () => escena };
+})();
+</script>
+</body>
+</html>

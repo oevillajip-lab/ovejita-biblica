@@ -2,260 +2,694 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>La pesca milagrosa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52B2E4">
+<title>La pesca milagrosa — Ovi</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d3b66;
-    touch-action: none; user-select: none; -webkit-user-select: none;
-    font-family: system-ui, sans-serif; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+/* ===== Base Ovi para juegos (Phaser) ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; color: #3E2723;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#juego { position: fixed; inset: 0; }
+#juego canvas { display: block; }
+.ovi-capa { position: fixed; inset: 0; display: none; }
+.ovi-capa.ver { display: flex; }
+/* Carga: el ícono y la barra, apenas se abre. */
+#ovi-carga { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; z-index: 20;
+  background: linear-gradient(#52B2E4, #CDEEFF); }
+#ovi-carga img { width: min(30vh, 30vw); animation: ovi-latir 1.2s ease-in-out infinite; }
+#ovi-carga .nombre { font-size: min(7vh, 7vw); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #2E2A28; text-align: center; }
+#ovi-carga .marco { width: min(60vw, 420px); height: 22px; border: 3px solid #2E2A28; border-radius: 99px; background: #fff; overflow: hidden; }
+#ovi-carga-barra { height: 100%; width: 0; background: #43A047; transition: width 0.15s; }
+@keyframes ovi-latir { 50% { transform: scale(1.06); } }
+/* Presentación: entra siempre entera (acostado en dos columnas). */
+#ovi-intro { background-size: cover; background-position: center; padding: 3vh 3vw; gap: 3vw; z-index: 10; }
+#ovi-intro::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); }
+#ovi-intro .col { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2vh; min-height: 0; justify-content: center; }
+.ovi-tarjeta { background: rgba(255,251,240,0.95); border: 3px solid #5D4037; border-radius: 22px; padding: 2.2vh 2vw; text-align: center; }
+.ovi-tarjeta h1 { margin: 0; font-size: min(6.2vh, 4.4vw); font-weight: 900; }
+.ovi-tarjeta .ref { font-size: min(3.6vh, 2.6vw); font-weight: 700; color: #8D6E63; }
+.ovi-tarjeta p { margin: 1vh 0 0; font-size: min(4.2vh, 3vw); line-height: 1.3; }
+#ovi-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#ovi-dibujo img { max-height: 100%; max-width: 80%; object-fit: contain; animation: ovi-latir 1.6s ease-in-out infinite; }
+.ovi-consejos { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.6vh 1.6vw; }
+.ovi-consejos div { display: flex; align-items: center; gap: 1.2vw; font-size: min(3.9vh, 2.7vw); font-weight: 600; padding: 0.6vh 0; }
+.ovi-consejos b { font-size: 1.3em; width: 1.6em; text-align: center; flex: none; }
+.ovi-boton { border: 3px solid #2E2A28; border-radius: 999px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  padding: 1.6vh 2vw; font-size: min(5.2vh, 3.6vw); box-shadow: 0 5px 0 rgba(0,0,0,0.25); }
+.ovi-boton:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.ovi-verde { background: #43A047; } .ovi-azul { background: #4DB6EA; }
+#ovi-elegir { display: flex; align-items: center; justify-content: center; gap: 2vw; font-weight: 900; font-size: min(4vh, 2.8vw); }
+#ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0; font-size: min(4.5vh, 3.2vw); }
+/* Tablero: corazones, contadores, puntos y tiempo. */
+#ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
+  text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+#ovi-tablero.ver { display: flex; }
+#ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
+/* Botones del juego, medio transparentes, encima. */
+.ovi-ctl { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 50%; border: 3px solid #fff;
+  background: rgba(66,103,140,0.75); display: none; align-items: center; justify-content: center; color: #fff;
+  font-size: 34px; font-weight: 900; opacity: 0.85; touch-action: none; z-index: 5; }
+.ovi-ctl.ver { display: flex; }
+.ovi-ctl.apretado { transform: scale(0.92); opacity: 1; }
+#ovi-izq { left: max(16px, env(safe-area-inset-left)); width: 66px; height: 66px; }
+#ovi-der { left: calc(max(16px, env(safe-area-inset-left)) + 80px); width: 66px; height: 66px; }
+#ovi-accion { right: max(18px, env(safe-area-inset-right)); width: 84px; height: 84px; background: rgba(67,160,71,0.88); font-size: 38px; }
+#ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
+  justify-content: center; z-index: 6; }
+#ovi-salir.ver { display: flex; }
+/* Aviso en el medio. */
+#ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
+  border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
+  z-index: 7; white-space: nowrap; pointer-events: none; }
+#ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
+@keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
+/* Resultado (suelto, sin la app). */
+#ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
+#ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
+#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
+#ovi-final .fila { display: flex; gap: 2vw; }
+/* Teléfono parado en un juego acostado: pedir que lo gire. */
+#ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
+  z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
+#ovi-girar .tel { width: 18vw; height: 30vw; border: 1.6vw solid #2E2A28; border-radius: 3vw; animation: ovi-girar 1.8s ease-in-out infinite; }
+@keyframes ovi-girar { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.acostado #ovi-girar { display: flex; } }
+/* Juego parado: la presentación en una columna (entra entera igual). */
+@media (orientation: portrait) {
+  body:not(.acostado) #ovi-intro { flex-direction: column; padding: 3vh 4vw; gap: 2vh; }
+  body:not(.acostado) .ovi-tarjeta h1 { font-size: min(4.2vh, 7.5vw); }
+  body:not(.acostado) .ovi-tarjeta .ref { font-size: min(2.4vh, 4.2vw); }
+  body:not(.acostado) .ovi-tarjeta p { font-size: min(2.6vh, 4.6vw); }
+  body:not(.acostado) .ovi-consejos div { font-size: min(2.4vh, 4.3vw); gap: 3vw; }
+  body:not(.acostado) .ovi-boton { font-size: min(3.4vh, 6vw); padding: 1.4vh 5vw; }
+  body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
+  body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
+  body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
+  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
+}
 </style>
 </head>
-<body>
-<canvas id="lienzo"></canvas>
-<script>
-// La pesca milagrosa (Lucas 5, Juan 21) — primer juego web de Ovi.
-// Toca para mover la barca; al soltar, la red baja. Junta peces; si la red
-// cae donde brilla la luz («echen la red a la derecha»), sale llena.
-// Habla con la app por OviApp (ver docs/juegos-web.md).
-'use strict';
-const app = {
-  enviar(m) { try { window.OviApp && OviApp.postMessage(JSON.stringify(m)); } catch (e) {} },
-  sumar(que, n) { this.enviar({ tipo: 'sumar', que, n: n || 1 }); },
-  sonido(nombre) { this.enviar({ tipo: 'sonido', nombre }); },
-  vibrar(fuerza) { this.enviar({ tipo: 'vibrar', fuerza }); },
-};
-window.onerror = (msg, src, linea) => app.enviar({ tipo: 'error', mensaje: msg + ' (línea ' + linea + ')' });
+<body class="acostado">
+<div id="ovi-carga" class="ovi-capa ver"><img src="app/assets/mapa/iconos/barca_galilea.webp" alt=""><div class="nombre">La pesca milagrosa</div><div class="marco"><div id="ovi-carga-barra"></div></div></div>
+<div id="juego"></div>
+<div id="ovi-intro" class="ovi-capa">
+  <div class="col">
+    <div class="ovi-tarjeta"><h1 id="ovi-titulo"></h1><div class="ref" id="ovi-ref"></div><p id="ovi-historia"></p></div>
+    <div id="ovi-dibujo"></div>
+  </div>
+  <div class="col">
+    <div class="ovi-consejos" id="ovi-consejos"></div>
+    <div id="ovi-elegir"><button class="ovi-boton ovi-azul" id="ovi-menos">◀</button><span id="ovi-nivel-n"></span><button class="ovi-boton ovi-azul" id="ovi-mas">▶</button></div>
+    <button class="ovi-boton ovi-verde" id="ovi-jugar"></button>
+  </div>
+</div>
+<div id="ovi-tablero"></div>
+<div class="ovi-ctl" id="ovi-izq">←</div>
+<div class="ovi-ctl" id="ovi-der">→</div>
+<div class="ovi-ctl" id="ovi-accion">↑</div>
+<div id="ovi-salir">✕</div>
+<div id="ovi-aviso"></div>
+<div id="ovi-final" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
+    <div class="estrellas" id="ovi-final-estrellas"></div>
+    <div class="puntos" id="ovi-final-puntos"></div>
+    <div class="fila"><button class="ovi-boton ovi-verde" id="ovi-seguir"></button><button class="ovi-boton ovi-azul" id="ovi-menu">Menú</button></div>
+  </div>
+</div>
+<div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/fondos/carrera-galilea.webp": "app/assets/juegos/fondos/carrera-galilea.webp", "assets/mapa/iconos/barca_galilea.webp": "app/assets/mapa/iconos/barca_galilea.webp", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/mar/pez-amarillo.png": "app/assets/juegos/mar/pez-amarillo.png", "assets/juegos/mar/pez-azul.png": "app/assets/juegos/mar/pez-azul.png", "assets/juegos/mar/pez-naranja.png": "app/assets/juegos/mar/pez-naranja.png", "assets/juegos/mar/pez-plateado.png": "app/assets/juegos/mar/pez-plateado.png", "assets/juegos/mar/pez-rosado.png": "app/assets/juegos/mar/pez-rosado.png", "assets/juegos/mar/pez-verde.png": "app/assets/juegos/mar/pez-verde.png", "assets/juegos/mar/gran-pez.png": "app/assets/juegos/mar/gran-pez.png", "assets/juegos/mar/cangrejo.png": "app/assets/juegos/mar/cangrejo.png", "assets/juegos/mar/concha.png": "app/assets/juegos/mar/concha.png", "assets/juegos/mar/estrella-de-mar.png": "app/assets/juegos/mar/estrella-de-mar.png", "assets/juegos/mar/red-vacia.png": "app/assets/juegos/mar/red-vacia.png", "assets/juegos/mar/red-llena.png": "app/assets/juegos/mar/red-llena.png", "assets/juegos/obstaculos/piedra.png": "app/assets/juegos/obstaculos/piedra.png"}, "snd": {}}</script>
+<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
+<script>'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
 
-// Lo que manda la app al empezar (si se abre suelto, valores de prueba).
-let datos = { edad: 2, nivel: 1, personaje: 'ovejita', noche: false };
-let empezado = false;
-window.oviIniciar = (d) => { datos = Object.assign(datos, d || {}); ponerCabeza(); if (!empezado) empezar(); };
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
 
-const lienzo = document.getElementById('lienzo');
-const g = lienzo.getContext('2d');
-let W = 0, H = 0;
-function medir() {
-  const r = window.devicePixelRatio || 1;
-  W = innerWidth; H = innerHeight;
-  lienzo.width = W * r; lienzo.height = H * r;
-  g.setTransform(r, 0, 0, r, 0, 0);
-}
-addEventListener('resize', medir); medir();
-
-// La cabeza de la mascota del jugador (la app copia el dibujo, ver «usa»).
-const cabeza = new Image();
-function ponerCabeza() {
-  const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
-  cabeza.src = 'app/assets/juegos/lado/' + quien + '-cabeza.png';
-}
-ponerCabeza();
-
-// Estado de la partida.
-let barcaX, destinoX, red, peces, cosas, luz, corazones, juntados, meta, tiempo, fin, aviso, reloj;
-const AGUA = () => H * 0.32;
-
-function empezar() {
-  empezado = true;
-  const n = Math.max(1, datos.nivel | 0);
-  barcaX = destinoX = W * 0.5;
-  red = null; peces = []; cosas = []; luz = null;
-  corazones = 3; juntados = 0; fin = false; reloj = 0;
-  meta = 8 + Math.min(20, n * 2);
-  tiempo = 60;
-  aviso = { texto: '¡Junta ' + meta + ' peces!', t: 2.5 };
-}
-
-function nuevoPez() {
-  const grande = Math.random() < 0.18;
-  const desdeIzq = Math.random() < 0.5;
-  const vel = (40 + Math.random() * 50 + (datos.nivel | 0) * 4) * (desdeIzq ? 1 : -1);
-  peces.push({ x: desdeIzq ? -40 : W + 40, y: AGUA() + 40 + Math.random() * (H - AGUA() - 70),
-    v: vel, r: grande ? 22 : 13, grande, fase: Math.random() * 6,
-    color: ['#ff9f43', '#4db6ea', '#f2645a', '#ffc93c', '#a87bf0'][Math.random() * 5 | 0] });
-}
-function nuevaCosa() {
-  const tipo = Math.random() < 0.55 ? 'piedra' : (Math.random() < 0.6 ? 'espiga' : 'bota');
-  cosas.push({ tipo, x: 40 + Math.random() * (W - 80), y: AGUA() + 60 + Math.random() * (H - AGUA() - 90), t: 0 });
-}
-
-// Tocar mueve la barca; soltar tira la red.
-lienzo.addEventListener('pointerdown', (e) => { destinoX = e.clientX; });
-lienzo.addEventListener('pointermove', (e) => { if (e.buttons) destinoX = e.clientX; });
-lienzo.addEventListener('pointerup', () => {
-  if (fin || red) return;
-  red = { x: barcaX, y: AGUA(), baja: true, r: 34, llevo: [] };
-  app.sonido('lanzar');
-});
-
-function terminar(gano) {
-  if (fin) return;
-  fin = true;
-  aviso = { texto: gano ? '¡Red llena!' : (corazones <= 0 ? 'Se rompió la red' : '¡Se acabó el tiempo!'), t: 99 };
-  app.sonido(gano ? 'ganar' : 'perder');
-  const estrellas = gano ? Math.max(1, corazones) : 0;
-  setTimeout(() => app.enviar({ tipo: 'fin', gano, estrellas, datos: { peces: juntados } }), 1500);
-}
-
-function paso(dt) {
-  reloj += dt;
-  if (aviso) { aviso.t -= dt; if (aviso.t <= 0) aviso = null; }
-  if (fin) return;
-  tiempo -= dt;
-  if (tiempo <= 0) { tiempo = 0; terminar(juntados >= meta); return; }
-  barcaX += (destinoX - barcaX) * Math.min(1, dt * 4);
-  if (Math.random() < dt * (1.4 + (datos.nivel | 0) * 0.05)) nuevoPez();
-  if (Math.random() < dt * 0.35) nuevaCosa();
-  if (!luz && Math.random() < dt * 0.08) luz = { x: 60 + Math.random() * (W - 120), t: 6 };
-  if (luz) { luz.t -= dt; if (luz.t <= 0) luz = null; }
-  for (const p of peces) { p.x += p.v * dt; p.fase += dt * 8; }
-  peces = peces.filter((p) => p.x > -60 && p.x < W + 60 && !p.preso);
-  for (const c of cosas) c.t += dt;
-  cosas = cosas.filter((c) => c.t < 7 && !c.tomada);
-
-  if (red) {
-    red.y += (red.baja ? 260 : -320) * dt;
-    if (red.baja && red.y > H - 30) red.baja = false;
-    if (red.baja) {
-      // La luz: «echen la red a la derecha de la barca».
-      if (luz && Math.abs(red.x - luz.x) < 50 && red.y > AGUA() + 30 && !red.milagro) {
-        red.milagro = true; luz = null;
-        juntados += 8; app.sumar('red_llena'); app.sonido('perfecto'); app.vibrar('fuerte');
-        aviso = { texto: '¡Echaron la red a la derecha!', t: 2 };
-      }
-      for (const p of peces) {
-        if (Math.hypot(p.x - red.x, p.y - red.y) < red.r + p.r) {
-          p.preso = true; juntados += p.grande ? 2 : 1;
-          app.sumar(p.grande ? 'pez_grande' : 'pez'); app.sonido('acierto');
-        }
-      }
-      for (const c of cosas) {
-        if (Math.hypot(c.x - red.x, c.y - red.y) < red.r + 16) {
-          c.tomada = true;
-          if (c.tipo === 'espiga') { app.sumar('espiga'); app.sonido('espiga'); }
-          else if (c.tipo === 'piedra') {
-            corazones--; app.sonido('romper'); app.vibrar('golpe'); red.baja = false;
-            aviso = { texto: '¡Cuidado con las piedras!', t: 1.5 };
-            if (corazones <= 0) { terminar(false); return; }
-          } else { app.sonido('oh'); red.baja = false; }
-        }
-      }
-    } else if (red.y <= AGUA()) red = null;
-  }
-  if (juntados >= meta) terminar(true);
-}
-
-// ---- Dibujo ---------------------------------------------------------------
-function dibujar() {
-  const noche = !!datos.noche, a = AGUA();
-  let cielo = g.createLinearGradient(0, 0, 0, a);
-  cielo.addColorStop(0, noche ? '#1b2a55' : '#7fcbef'); cielo.addColorStop(1, noche ? '#3c4f86' : '#cdeffc');
-  g.fillStyle = cielo; g.fillRect(0, 0, W, a);
-  // Sol o luna.
-  g.fillStyle = noche ? '#fff3b0' : '#ffc93c';
-  g.beginPath(); g.arc(W - 70, 50, 28, 0, 7); g.fill();
-  // Montes de Galilea.
-  g.fillStyle = noche ? '#2e4a3a' : '#7cc95a';
-  g.beginPath(); g.moveTo(0, a);
-  for (let x = 0; x <= W; x += 20) g.lineTo(x, a - 30 - 22 * Math.sin(x * 0.012) - 10 * Math.sin(x * 0.031));
-  g.lineTo(W, a); g.fill();
-  // Agua.
-  let agua = g.createLinearGradient(0, a, 0, H);
-  agua.addColorStop(0, noche ? '#1f5f8b' : '#4db6ea'); agua.addColorStop(1, noche ? '#0b2742' : '#16609a');
-  g.fillStyle = agua; g.fillRect(0, a, W, H - a);
-  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2;
-  for (let fila = 0; fila < 5; fila++) {
-    g.beginPath();
-    for (let x = 0; x <= W; x += 12) g.lineTo(x, a + 25 + fila * (H - a) / 5 + 3 * Math.sin(x * 0.05 + reloj * 2 + fila));
-    g.stroke();
-  }
-  // La luz sobre el agua.
-  if (luz) {
-    const brillo = g.createRadialGradient(luz.x, a + 40, 5, luz.x, a + 40, 90);
-    brillo.addColorStop(0, 'rgba(255,240,150,0.85)'); brillo.addColorStop(1, 'rgba(255,240,150,0)');
-    g.fillStyle = brillo; g.fillRect(luz.x - 90, a - 50, 180, 180);
-  }
-  for (const c of cosas) dibujarCosa(c);
-  for (const p of peces) dibujarPez(p);
-  // Cuerda y red.
-  if (red) {
-    g.strokeStyle = '#5d4037'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(barcaX, a - 6); g.lineTo(red.x, red.y); g.stroke();
-    g.strokeStyle = '#efe6d2'; g.lineWidth = 1.5;
-    g.beginPath(); g.arc(red.x, red.y, red.r, 0, 7); g.stroke();
-    for (let i = -2; i <= 2; i++) {
-      g.beginPath(); g.moveTo(red.x + i * 13, red.y - red.r + 4); g.lineTo(red.x + i * 13, red.y + red.r - 4); g.stroke();
-      g.beginPath(); g.moveTo(red.x - red.r + 4, red.y + i * 13); g.lineTo(red.x + red.r - 4, red.y + i * 13); g.stroke();
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
     }
   }
-  dibujarBarca();
-  dibujarTablero();
-}
-
-function dibujarPez(p) {
-  g.save(); g.translate(p.x, p.y); if (p.v < 0) g.scale(-1, 1);
-  const cola = Math.sin(p.fase) * 0.35;
-  g.fillStyle = p.color; g.strokeStyle = '#2e2a28'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(-p.r * 0.9, 0);
-  g.lineTo(-p.r * 1.7, -p.r * (0.6 + cola)); g.lineTo(-p.r * 1.7, p.r * (0.6 - cola)); g.closePath(); g.fill(); g.stroke();
-  g.beginPath(); g.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = '#2e2a28'; g.beginPath(); g.arc(p.r * 0.45, -p.r * 0.15, p.r * 0.12, 0, 7); g.fill();
-  g.restore();
-}
-
-function dibujarCosa(c) {
-  g.save(); g.translate(c.x, c.y + Math.sin(c.t * 2) * 3);
-  g.strokeStyle = '#2e2a28'; g.lineWidth = 2;
-  if (c.tipo === 'piedra') {
-    g.fillStyle = '#8d8d8d'; g.beginPath(); g.ellipse(0, 0, 18, 13, 0.3, 0, 7); g.fill(); g.stroke();
-  } else if (c.tipo === 'bota') {
-    g.fillStyle = '#6d4c41'; g.beginPath();
-    g.moveTo(-8, -16); g.lineTo(6, -16); g.lineTo(6, 4); g.lineTo(16, 6); g.lineTo(16, 14); g.lineTo(-8, 14); g.closePath(); g.fill(); g.stroke();
-  } else {
-    g.fillStyle = '#ffc93c';
-    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-5 + (i % 2) * 10, -12 + i * 6, 5, 7, (i % 2 ? 0.5 : -0.5), 0, 7); g.fill(); g.stroke(); }
-    g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 16); g.stroke();
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
   }
-  g.restore();
-}
-
-function dibujarBarca() {
-  const a = AGUA(), y = a + 4 + Math.sin(reloj * 2) * 2;
-  g.save(); g.translate(barcaX, y);
-  g.fillStyle = '#8b5a2b'; g.strokeStyle = '#2e2a28'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(-60, -14); g.lineTo(60, -14); g.lineTo(42, 10); g.lineTo(-42, 10); g.closePath(); g.fill(); g.stroke();
-  // La ovejita en la barca.
-  if (cabeza.complete && cabeza.naturalWidth) g.drawImage(cabeza, -26, -62, 52, 52);
-  else { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -34, 22, 0, 7); g.fill(); g.stroke(); }
-  g.restore();
-}
-
-function dibujarTablero() {
-  g.font = '900 20px system-ui, sans-serif'; g.textBaseline = 'top';
-  const texto = '🐟 ' + juntados + ' / ' + meta + '    ⏱ ' + Math.ceil(tiempo) + '    ' + '❤'.repeat(Math.max(0, corazones));
-  g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.strokeText(texto, 14, 12);
-  g.fillStyle = '#fff'; g.fillText(texto, 14, 12);
-  if (aviso) {
-    g.font = '900 26px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const ancho = g.measureText(aviso.texto).width + 40;
-    g.fillStyle = 'rgba(255,251,240,0.95)'; g.strokeStyle = '#5d4037'; g.lineWidth = 3;
-    g.beginPath(); g.roundRect(W / 2 - ancho / 2, H * 0.5 - 26, ancho, 52, 18); g.fill(); g.stroke();
-    g.fillStyle = '#3e2723'; g.fillText(aviso.texto, W / 2, H * 0.5);
-    g.textAlign = 'start';
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
   }
-}
 
-let antes = performance.now();
-function cuadro(ahora) {
-  const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-  if (empezado) { paso(dt); dibujar(); }
-  requestAnimationFrame(cuadro);
-}
-requestAnimationFrame(cuadro);
-// Avisa a la app que ya puede mandar los datos; si no hay app (navegador),
-// arranca solo después de un momento.
-app.enviar({ tipo: 'listo' });
-setTimeout(() => { if (!empezado) empezar(); }, window.OviApp ? 2500 : 100);
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = icono;
+      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  const ctl = { izq: null, der: null, accion: null };
+  function boton(el, abajo, arriba) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); prenderAudio(); if (abajo) abajo();
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => { e.preventDefault(); el.classList.remove('apretado'); if (arriba) arriba(); };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  }
+  boton($('ovi-izq'), () => ctl.izq && ctl.izq(true), () => ctl.izq && ctl.izq(false));
+  boton($('ovi-der'), () => ctl.der && ctl.der(true), () => ctl.der && ctl.der(false));
+  boton($('ovi-accion'), () => ctl.accion && ctl.accion(true), () => ctl.accion && ctl.accion(false));
+  // izq/der/accion: funciones (apretado) => …; accionIcono: el dibujo del botón.
+  function controles(o) {
+    ctl.izq = o.izq || null; ctl.der = o.der || null; ctl.accion = o.accion || null;
+    if (o.accionIcono) $('ovi-accion').textContent = o.accionIcono;
+  }
+  function mostrarJuego(si) {
+    for (const id of ['ovi-izq', 'ovi-der', 'ovi-accion']) {
+      const k = id.slice(4);
+      $(id).classList.toggle('ver', si && !!ctl[k]);
+    }
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  // Teclado (para probar en la computadora).
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(true);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(true);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(true);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' && ctl.izq) ctl.izq(false);
+    if (e.key === 'ArrowRight' && ctl.der) ctl.der(false);
+    if ((e.key === ' ' || e.key === 'ArrowUp') && ctl.accion) ctl.accion(false);
+  });
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  function fin(o) {
+    enviar({ tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} });
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  return {
+    R, datos, hayApp, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();
+</script>
+<script>'use strict';
+// =====================================================================
+// La pesca milagrosa (Lucas 5:1-11) — juego Phaser sobre la base Ovi.
+// La ovejita mueve la barca; mantener el botón baja la red y soltarlo la
+// sube: junta lo que toca. Las piedras del fondo la rompen. Donde brilla
+// la luz («echen la red a la derecha») la red sale llena.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const A = (k) => 'assets/' + k;
+  const PECES = ['pez-amarillo', 'pez-azul', 'pez-naranja', 'pez-plateado', 'pez-rosado', 'pez-verde'];
+  Ovi.pesos({ pez: 10, pez_grande: 30, red_llena: 100, cangrejo: 20, espiga: 10, talento: 50 });
+
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  const meta = () => Math.min(40, 8 + 2 * (nivel() - 1));
+
+  function presentacion() {
+    return {
+      titulo: 'La pesca milagrosa',
+      referencia: 'Lucas 5:1-11',
+      historia: 'Pedro pescó toda la noche y no sacó nada. Jesús le dijo: «Echen la red otra vez». ¡Se llenó tanto que casi se rompe! Ayuda a la ovejita a juntar ' + meta() + ' peces.',
+      consejos: [
+        ['↔', 'Mueve la barca con las flechas ← →.'],
+        ['⤓', 'Mantén el botón verde para bajar la red; suéltalo para subirla.'],
+        ['✨', 'Donde brilla la luz, ¡la red sale llena!'],
+        ['🪨', 'Cuidado con las piedras del fondo: rompen la red.'],
+      ],
+      fondo: A('juegos/fondos/carrera-galilea.webp'),
+      dibujo: A('juegos/mar/red-llena.png'),
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Pesca extends Phaser.Scene {
+    constructor() { super('pesca'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      escena = this;
+      this.texturaEspiga();
+      this.jugando = false;
+      this.cameras.main.setBackgroundColor('#52B2E4');
+      this.armar();
+      this.scale.on('resize', () => this.armar());
+      Ovi.controles({
+        izq: (si) => { this.mover = si ? -1 : (this.mover === -1 ? 0 : this.mover); },
+        der: (si) => { this.mover = si ? 1 : (this.mover === 1 ? 0 : this.mover); },
+        accion: (si) => { this.bajando = si; if (si) this.tirarRed(); },
+        accionIcono: '⤓',
+      });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    // La espiga oficial de Ovi, dibujada una vez como textura.
+    texturaEspiga() {
+      const s = 64, t = this.textures.createCanvas('espiga', s, s), c = t.getContext();
+      c.strokeStyle = '#2E2A28'; c.lineWidth = s * 0.07; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(s * 0.5, s * 0.95); c.lineTo(s * 0.5, s * 0.3); c.stroke();
+      const grano = (x, y, a) => {
+        c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, s * 0.1, s * 0.16, 0, 0, Math.PI * 2);
+        c.fillStyle = '#F2B84B'; c.fill(); c.stroke(); c.restore();
+      };
+      for (let i = 0; i < 3; i++) { const y = s * (0.72 - i * 0.18); grano(s * 0.38, y, -0.6); grano(s * 0.62, y, 0.6); }
+      grano(s * 0.5, s * 0.17, 0);
+      t.refresh();
+    }
+
+    // El escenario (se rehace si cambia el tamaño de la pantalla).
+    armar() {
+      const W = this.scale.width, H = this.scale.height;
+      this.W = W; this.H = H;
+      this.aguaY = H * 0.36;
+      this.fondoY = H - 28;
+      if (this.capaFija) this.capaFija.destroy(true);
+      const capa = this.add.container(0, 0).setDepth(0);
+      this.capaFija = capa;
+      // Cielo y la Galilea a lo lejos.
+      const cielo = this.add.graphics();
+      cielo.fillGradientStyle(0x52B2E4, 0x52B2E4, 0xCDEEFF, 0xCDEEFF, 1);
+      cielo.fillRect(0, 0, W, this.aguaY);
+      capa.add(cielo);
+      const fk = A('juegos/fondos/carrera-galilea.webp');
+      if (this.textures.exists(fk)) {
+        const src = this.textures.get(fk).getSourceImage();
+        const alto = this.aguaY * 1.55, ancho = alto * src.width / src.height;
+        for (let x = 0; x < W; x += ancho) capa.add(this.add.image(x, this.aguaY * 1.12, fk).setOrigin(0, 1).setDisplaySize(ancho + 1, alto));
+      }
+      // Agua.
+      const agua = this.add.graphics();
+      agua.fillGradientStyle(0x4DB6EA, 0x4DB6EA, 0x0E4C80, 0x0E4C80, 1);
+      agua.fillRect(0, this.aguaY, W, H - this.aguaY);
+      capa.add(agua);
+      // Fondo de arena con conchas y estrellas de mar.
+      const arena = this.add.graphics();
+      arena.fillStyle(0xE8C98F, 1);
+      arena.beginPath(); arena.moveTo(0, H);
+      for (let x = 0; x <= W; x += 20) arena.lineTo(x, this.fondoY + 6 * Math.sin(x * 0.03));
+      arena.lineTo(W, H); arena.closePath(); arena.fillPath();
+      capa.add(arena);
+      for (let i = 0; i < Math.ceil(W / 160); i++) {
+        const k = A(i % 2 ? 'juegos/mar/concha.png' : 'juegos/mar/estrella-de-mar.png');
+        if (this.textures.exists(k)) capa.add(this.add.image(60 + i * 160 + (i % 3) * 23, this.fondoY + 10, k).setDisplaySize(26, 22).setAlpha(0.9));
+      }
+      this.olas = this.olas || this.add.graphics().setDepth(4);
+      this.rayos = this.rayos || this.add.graphics().setDepth(1);
+      if (!this.barca) {
+        this.barca = this.add.image(W / 2, 0, A('mapa/iconos/barca_galilea.webp')).setDepth(6);
+        this.cabeza = this.add.image(0, 0, A('juegos/lado/ovejita-cabeza.png')).setDepth(7);
+        this.cuerda = this.add.graphics().setDepth(5);
+        this.red = this.add.image(0, 0, A('juegos/mar/red-vacia.png')).setDepth(5).setAngle(90).setVisible(false);
+        this.luzG = this.add.graphics().setDepth(2);
+      }
+      const bw = Math.min(W * 0.24, H * 0.5);
+      this.barca.setDisplaySize(bw, bw * 162 / 320);
+      this.cabeza.setDisplaySize(bw * 0.3, bw * 0.3);
+      this.red.setDisplaySize(H * 0.27, H * 0.18);
+      this.barcaX = this.barcaX == null ? W / 2 : Math.min(W - bw / 2, this.barcaX);
+    }
+
+    empezar() {
+      const n = nivel();
+      for (const g of this.cosas || []) g.s.destroy();
+      this.cosas = [];
+      this.mover = 0; this.bajando = false;
+      this.redY = null; this.redLlena = false; this.redSube = false; this.carga = [];
+      this.corazones = 3; this.juntados = 0; this.tiempo = 60; this.reloj = 0;
+      this.espigas = 0; this.talentos = 0;
+      this.luz = null; this.proxLuz = 6; this.vioLuz = false;
+      this.velPez = 70 + 9 * n;
+      this.cabeza.setTexture(A('juegos/lado/' + (Ovi.datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita') + '-cabeza.png'));
+      // Piedras en el fondo (más en cada nivel).
+      const piedras = Math.min(7, 2 + Math.floor(n / 2));
+      for (let i = 0; i < piedras; i++) {
+        const x = this.W * (0.12 + 0.76 * (i + 0.5) / piedras) + Phaser.Math.Between(-30, 30);
+        const s = this.add.image(x, this.fondoY + 4, A('juegos/obstaculos/piedra.png')).setOrigin(0.5, 1).setDepth(3);
+        s.setDisplaySize(this.H * 0.12, this.H * 0.1);
+        this.cosas.push({ tipo: 'piedra', s, r: this.H * 0.05 });
+      }
+      this.jugando = true;
+      this.pintarTablero();
+      Ovi.aviso('¡Junta ' + meta() + ' peces!', 2.2);
+    }
+
+    tirarRed() {
+      if (!this.jugando || this.redY != null) return;
+      this.redY = this.aguaY - 10; this.redSube = false; this.redLlena = false; this.carga = [];
+      this.redX = this.barcaX + this.barca.displayWidth * 0.18;
+      this.red.setTexture(A('juegos/mar/red-vacia.png')).setVisible(true);
+      Ovi.sonar('salto');
+    }
+
+    nuevoPez() {
+      const grande = Math.random() < 0.12;
+      const izq = Math.random() < 0.5;
+      const k = A(grande ? 'juegos/mar/gran-pez.png' : 'juegos/mar/' + Phaser.Utils.Array.GetRandom(PECES) + '.png');
+      const alto = this.H * (grande ? 0.15 : 0.085);
+      const y = Phaser.Math.Between(this.aguaY + alto, this.fondoY - alto - 20);
+      const s = this.add.image(izq ? -60 : this.W + 60, y, k).setDepth(3);
+      s.setDisplaySize(alto * 1.4, alto);
+      s.setFlipX(izq ? false : true); // los dibujos miran a la derecha
+      const v = (this.velPez + Math.random() * 40) * (grande ? 0.6 : 1) * (izq ? 1 : -1);
+      this.cosas.push({ tipo: grande ? 'pez_grande' : 'pez', s, v, fase: Math.random() * 6, r: alto * 0.55, y0: y });
+    }
+
+    nuevaCosa() {
+      const r = Math.random();
+      if (r < 0.35) { // cangrejo que camina por el fondo
+        const izq = Math.random() < 0.5;
+        const s = this.add.image(izq ? -30 : this.W + 30, this.fondoY, A('juegos/mar/cangrejo.png')).setOrigin(0.5, 1).setDepth(3);
+        s.setDisplaySize(this.H * 0.1, this.H * 0.08);
+        this.cosas.push({ tipo: 'cangrejo', s, v: (izq ? 1 : -1) * 45, r: this.H * 0.05, fase: 0 });
+      } else { // espiga (o un talento, muy de vez en cuando) que flota
+        const talento = Math.random() < 0.12;
+        const y = Phaser.Math.Between(this.aguaY + 40, this.fondoY - 60);
+        const s = talento
+          ? this.add.circle(-20, y, this.H * 0.03, 0xFFC93C).setStrokeStyle(3, 0x2E2A28).setDepth(3)
+          : this.add.image(-20, y, 'espiga').setDisplaySize(this.H * 0.07, this.H * 0.07).setDepth(3);
+        this.cosas.push({ tipo: talento ? 'talento' : 'espiga', s, v: 55, r: this.H * 0.04, fase: Math.random() * 6, y0: y });
+      }
+    }
+
+    update(t, dms) {
+      const dt = Math.min(0.05, dms / 1000);
+      this.reloj = (this.reloj || 0) + dt;
+      this.dibujarAgua();
+      this.moverBarca(dt);
+      if (!this.jugando) return;
+      this.tiempo -= dt;
+      if (this.tiempo <= 0) { this.tiempo = 0; return this.terminar(this.juntados >= meta()); }
+      if (Math.random() < dt * (1.3 + nivel() * 0.06)) this.nuevoPez();
+      if (Math.random() < dt * 0.3) this.nuevaCosa();
+      this.luzMilagro(dt);
+      this.moverCosas(dt);
+      this.moverRed(dt);
+      this.pintarTablero();
+    }
+
+    dibujarAgua() {
+      const o = this.olas, W = this.W, y0 = this.aguaY, t = this.reloj || 0;
+      o.clear();
+      o.lineStyle(3, 0xffffff, 0.5);
+      o.beginPath();
+      for (let x = 0; x <= W; x += 10) { const y = y0 + 4 * Math.sin(x * 0.04 + t * 2.2); if (x) o.lineTo(x, y); else o.moveTo(x, y); }
+      o.strokePath();
+      o.lineStyle(2, 0xffffff, 0.18);
+      for (let f = 1; f < 5; f++) {
+        o.beginPath();
+        const yy = y0 + f * (this.fondoY - y0) / 5;
+        for (let x = 0; x <= W; x += 14) { const y = yy + 3 * Math.sin(x * 0.05 + t * 1.6 + f); if (x) o.lineTo(x, y); else o.moveTo(x, y); }
+        o.strokePath();
+      }
+      // Rayos de sol que entran al agua.
+      const r = this.rayos; r.clear();
+      for (let i = 0; i < 4; i++) {
+        const x = (W * (0.15 + i * 0.25) + Math.sin(t * 0.4 + i) * 30);
+        r.fillStyle(0xffffff, 0.06);
+        r.fillTriangle(x - 20, y0, x + 20, y0, x + 70, this.fondoY);
+      }
+    }
+
+    moverBarca(dt) {
+      const bw = this.barca.displayWidth;
+      if (this.jugando && this.redY == null) this.barcaX = Phaser.Math.Clamp(this.barcaX + (this.mover || 0) * this.W * 0.42 * dt, bw / 2, this.W - bw / 2);
+      const y = this.aguaY - this.barca.displayHeight * 0.32 + Math.sin((this.reloj || 0) * 2) * 3;
+      this.barca.setPosition(this.barcaX, y).setRotation(Math.sin((this.reloj || 0) * 1.6) * 0.03);
+      this.cabeza.setPosition(this.barcaX - bw * 0.05, y - this.barca.displayHeight * 0.42);
+    }
+
+    luzMilagro(dt) {
+      const g = this.luzG; g.clear();
+      if (!this.luz) {
+        this.proxLuz -= dt;
+        if (this.proxLuz <= 0) {
+          this.luz = { x: Phaser.Math.Between(this.W * 0.15, this.W * 0.85), t: 6 };
+          if (!this.vioLuz) { this.vioLuz = true; Ovi.aviso('¡Echen la red donde brilla!', 2.2); }
+        }
+        return;
+      }
+      this.luz.t -= dt;
+      if (this.luz.t <= 0) { this.luz = null; this.proxLuz = Phaser.Math.Between(8, 13); return; }
+      const a = 0.25 + 0.15 * Math.sin(this.reloj * 6);
+      g.fillStyle(0xFFF3A0, a);
+      g.fillRect(this.luz.x - 45, this.aguaY, 90, this.fondoY - this.aguaY);
+      g.fillStyle(0xFFF3A0, a + 0.2);
+      g.fillEllipse(this.luz.x, this.aguaY + 4, 120, 18);
+    }
+
+    moverCosas(dt) {
+      for (const c of this.cosas) {
+        if (c.fuera || c.tipo === 'piedra') continue;
+        c.fase = (c.fase || 0) + dt;
+        c.s.x += c.v * dt;
+        if (c.tipo === 'pez' || c.tipo === 'pez_grande') {
+          c.s.y = c.y0 + Math.sin(c.fase * 2.5) * 8;
+          c.s.setRotation(Math.sin(c.fase * 2.5) * 0.08 * Math.sign(c.v));
+        } else if (c.tipo === 'espiga' || c.tipo === 'talento') {
+          c.s.y = c.y0 + Math.sin(c.fase * 2) * 6;
+        } else if (c.tipo === 'cangrejo') {
+          c.s.setScale(c.s.scaleX, c.s.scaleY).setRotation(Math.sin(c.fase * 10) * 0.06);
+        }
+        if (c.s.x < -90 || c.s.x > this.W + 90) { c.fuera = true; c.s.destroy(); }
+      }
+      this.cosas = this.cosas.filter((c) => !c.fuera);
+    }
+
+    moverRed(dt) {
+      if (this.redY == null) { this.red.setVisible(false); this.cuerda.clear(); return; }
+      const fondo = this.fondoY - this.red.displayHeight * 0.5;
+      if (!this.redSube && this.bajando && this.redY < fondo) this.redY += this.H * 0.75 * dt;
+      else this.redSube = true;
+      if (this.redSube) this.redY -= this.H * 0.95 * dt;
+      // La luz: la red sale llena.
+      if (this.luz && !this.redLlena && Math.abs(this.redX - this.luz.x) < 55 && this.redY > this.aguaY + 30) {
+        this.redLlena = true; this.luz = null; this.proxLuz = Phaser.Math.Between(9, 14);
+        this.juntados += 8; Ovi.sumar('red_llena'); Ovi.sonar('perfecto'); Ovi.vibrar('fuerte');
+        Ovi.aviso('¡La red se llenó!', 1.8);
+        this.red.setTexture(A('juegos/mar/red-llena.png'));
+        this.burbujas(this.redX, this.redY, 0xFFF3A0);
+      }
+      // Lo que toca la red.
+      const rr = this.red.displayWidth * 0.32;
+      for (const c of this.cosas) {
+        if (c.fuera) continue;
+        const d = Phaser.Math.Distance.Between(this.redX, this.redY, c.s.x, c.s.y - (c.tipo === 'cangrejo' || c.tipo === 'piedra' ? c.r : 0));
+        if (d > rr + c.r) continue;
+        if (c.tipo === 'piedra') {
+          if (this.redSube) continue;
+          this.corazones--; this.redSube = true; this.carga.forEach((k) => k.s.destroy()); this.carga = [];
+          Ovi.sonar('herida'); Ovi.vibrar('golpe'); Ovi.aviso('¡Se rompió la red!', 1.4);
+          this.cameras.main.shake(200, 0.006);
+          if (this.corazones <= 0) return this.terminar(false);
+          continue;
+        }
+        c.fuera = true;
+        this.carga.push(c);
+        if (c.tipo === 'pez' || c.tipo === 'pez_grande') {
+          this.juntados += c.tipo === 'pez_grande' ? 3 : 1;
+          Ovi.sumar(c.tipo); Ovi.sonar(c.tipo === 'pez_grande' ? 'moneda' : 'espiga');
+          this.red.setTexture(A('juegos/mar/red-llena.png'));
+        } else if (c.tipo === 'cangrejo') { this.juntados += 1; Ovi.sumar('cangrejo'); Ovi.sonar('moneda'); }
+        else if (c.tipo === 'espiga') { this.espigas++; Ovi.sumar('espiga'); Ovi.sonar('espiga'); }
+        else if (c.tipo === 'talento') { this.talentos++; Ovi.sumar('talento'); Ovi.sonar('moneda'); }
+        this.puntito(c.s.x, c.s.y, c.tipo);
+      }
+      // Lo atrapado viaja con la red.
+      for (const c of this.carga) c.s.setPosition(this.redX + (c.dx = c.dx ?? Phaser.Math.Between(-12, 12)), this.redY + 6).setRotation(0);
+      this.red.setPosition(this.redX, this.redY).setVisible(true);
+      const cg = this.cuerda; cg.clear(); cg.lineStyle(2, 0x5D4037, 1);
+      cg.lineBetween(this.barcaX + this.barca.displayWidth * 0.18, this.aguaY - 8, this.redX, this.redY - this.red.displayHeight * 0.45);
+      if (this.redSube && this.redY <= this.aguaY - 6) {
+        for (const c of this.carga) c.s.destroy();
+        this.carga = []; this.redY = null; this.red.setVisible(false); cg.clear();
+        if (this.juntados >= meta()) this.terminar(true);
+      }
+    }
+
+    puntito(x, y, tipo) {
+      const p = (Ovi.datos.puntos || {})[tipo] ?? ({ pez: 10, pez_grande: 30, cangrejo: 20, espiga: 10, talento: 50 })[tipo];
+      if (!p) return;
+      const t = this.add.text(x, y, '+' + p, { fontFamily: 'Fredoka, system-ui', fontSize: '22px', fontStyle: '900', color: '#fff', stroke: '#2E2A28', strokeThickness: 5 }).setOrigin(0.5).setDepth(9);
+      this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 800, onComplete: () => t.destroy() });
+      this.burbujas(x, y, 0xffffff);
+    }
+
+    burbujas(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        const b = this.add.circle(x, y, Phaser.Math.Between(3, 7), color, 0.8).setDepth(8);
+        this.tweens.add({ targets: b, x: x + Phaser.Math.Between(-40, 40), y: y - Phaser.Math.Between(20, 70), alpha: 0, duration: 700, onComplete: () => b.destroy() });
+      }
+    }
+
+    pintarTablero() {
+      const s = Math.ceil(this.tiempo);
+      Ovi.tablero(
+        `<span class="cor">${'❤'.repeat(Math.max(0, this.corazones))}${'♡'.repeat(Math.max(0, 3 - this.corazones))}</span>` +
+        `<span>🐟 ${this.juntados} / ${meta()}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>` +
+        `<span>⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>`);
+    }
+
+    terminar(gano) {
+      if (!this.jugando) return;
+      this.jugando = false; this.mover = 0; this.bajando = false;
+      Ovi.sonar(gano ? 'ganar' : 'perder');
+      Ovi.aviso(gano ? '¡La barca está llena!' : (this.corazones <= 0 ? '¡Se rompieron las redes!' : '¡Se acabó el tiempo!'), 2.5);
+      const estrellas = gano ? Math.max(1, this.corazones) : (this.juntados >= meta() * 0.6 ? 1 : 0);
+      this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: gano ? '¡La barca está llena!' : '¡Casi!', datos: { peces: this.juntados } }));
+    }
+  }
+
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'juego',
+    backgroundColor: '#52B2E4',
+    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+    render: { antialias: true },
+    // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+    loader: { imageLoadType: 'HTMLImageElement' },
+    scene: [Pesca],
+  });
+  // Para probar desde afuera.
+  window.oviPrueba = { escena: () => escena };
+})();
 </script>
 </body>
 </html>

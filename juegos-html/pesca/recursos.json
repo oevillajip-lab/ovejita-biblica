@@ -1,0 +1,16 @@
+{
+ "titulo": "La pesca milagrosa",
+ "icono": "assets/mapa/iconos/barca_galilea.webp",
+ "dibujos": [
+  "assets/juegos/fondos/carrera-galilea.webp",
+  "assets/mapa/iconos/barca_galilea.webp",
+  "assets/juegos/lado/ovejita-cabeza.png",
+  "assets/juegos/lado/carnerito-cabeza.png",
+  "assets/juegos/mar/pez-amarillo.png", "assets/juegos/mar/pez-azul.png", "assets/juegos/mar/pez-naranja.png",
+  "assets/juegos/mar/pez-plateado.png", "assets/juegos/mar/pez-rosado.png", "assets/juegos/mar/pez-verde.png",
+  "assets/juegos/mar/gran-pez.png", "assets/juegos/mar/cangrejo.png", "assets/juegos/mar/concha.png",
+  "assets/juegos/mar/estrella-de-mar.png", "assets/juegos/mar/red-vacia.png", "assets/juegos/mar/red-llena.png",
+  "assets/juegos/obstaculos/piedra.png"
+ ],
+ "sonidos": ["salto", "espiga", "moneda", "herida", "ganar", "perder", "perfecto"]
+}
