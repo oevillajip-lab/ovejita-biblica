@@ -32,3 +32,9 @@ select pg_temp.debe(exists (select 1 from public.games where id = 'pesca_milagro
 reset role;
 select pg_temp.debe((select value -> 'pesca_milagrosa' -> 'puntos' ->> 'pez' from public.app_config
                      where key = 'puntaje') = '10', 'sus puntos están en el servidor');
+select pg_temp.debe((select value -> 'pesca_milagrosa' -> 'puntos' ->> 'pez_dorado' from public.app_config
+                     where key = 'puntaje') = '60', 'el pez dorado vale lo del servidor');
+select pg_temp.debe((select value -> 'pesca_milagrosa' -> 'tope_min' ->> 'pez_dorado' from public.app_config
+                     where key = 'puntaje') = '8', 'el pez dorado tiene tope por minuto');
+select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/mar/pesca/barca.png' from public.games
+                     where id = 'pesca_milagrosa'), 'la pesca usa la barca de costado');

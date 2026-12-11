@@ -54,7 +54,7 @@ medio transparentes, ◀ ▶ a la izquierda y B y A a la derecha; cada juego dic
 qué hace cada uno y el que no usa no se ve. La gran aventura: A salta (otra
 vez en el aire, doble salto) y B corre; sus valores están en `juegos.json` →
 `aventura.fisica` (`correr`, `saltos_en_el_aire`, `doble_salto`). La pesca: ◀ ▶
-mueven la barca y A baja el anzuelo. El arca se juega tocando la pantalla.
+mueven la barca y A baja el anzuelo (al soltarlo sube; un pez por vez). El arca se juega tocando la pantalla.
 
 ## Cómo habla el juego con la app
 

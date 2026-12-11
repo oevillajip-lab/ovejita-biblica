@@ -1,16 +1,1 @@
-{
- "titulo": "La pesca milagrosa",
- "icono": "assets/mapa/iconos/barca_galilea.webp",
- "dibujos": [
-  "assets/juegos/fondos/carrera-galilea.webp",
-  "assets/mapa/iconos/barca_galilea.webp",
-  "assets/juegos/lado/ovejita-cabeza.png",
-  "assets/juegos/lado/carnerito-cabeza.png",
-  "assets/juegos/mar/pez-amarillo.png", "assets/juegos/mar/pez-azul.png", "assets/juegos/mar/pez-naranja.png",
-  "assets/juegos/mar/pez-plateado.png", "assets/juegos/mar/pez-rosado.png", "assets/juegos/mar/pez-verde.png",
-  "assets/juegos/mar/gran-pez.png", "assets/juegos/mar/cangrejo.png", "assets/juegos/mar/concha.png",
-  "assets/juegos/mar/estrella-de-mar.png", "assets/juegos/mar/red-vacia.png", "assets/juegos/mar/red-llena.png",
-  "assets/juegos/obstaculos/piedra.png"
- ],
- "sonidos": ["salto", "espiga", "moneda", "herida", "ganar", "perder", "perfecto"]
-}
+{"titulo": "La pesca milagrosa", "icono": "assets/juegos/mar/fauna/payaso.png", "dibujos": ["assets/juegos/fondos/carrera-galilea.webp", "assets/juegos/mar/pesca/barca.png", "assets/juegos/mar/pesca/remo.png", "assets/juegos/mar/pesca/cana.png", "assets/juegos/mar/pesca/anzuelo.png", "assets/juegos/mar/pesca/boya.png", "assets/juegos/lado/ovejita-cuerpo.png", "assets/juegos/lado/ovejita-cola.png", "assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cabeza-feliz.png", "assets/juegos/lado/carnerito-cuerpo.png", "assets/juegos/lado/carnerito-cola.png", "assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cabeza-feliz.png", "assets/juegos/mar/fauna/payaso.png", "assets/juegos/mar/fauna/cirujano.png", "assets/juegos/mar/fauna/rosado.png", "assets/juegos/mar/fauna/volador.png", "assets/juegos/mar/fauna/ballesta.png", "assets/juegos/mar/fauna/escorpion.png", "assets/juegos/mar/fauna/angel.png", "assets/juegos/mar/fauna/bagre.png", "assets/juegos/mar/fauna/espada.png", "assets/juegos/mar/fauna/pirana.png", "assets/juegos/mar/fauna/barracuda.png", "assets/juegos/mar/fauna/tiburon.png", "assets/juegos/mar/fauna/colmillo.png", "assets/juegos/mar/fauna/globo.png", "assets/juegos/mar/fauna/medusa.png", "assets/juegos/mar/fauna/anguila.png", "assets/juegos/mar/fauna/morena.png", "assets/juegos/mar/fauna/cangrejo.png", "assets/juegos/mar/fauna/ermitano.png", "assets/juegos/mar/fauna/tortuga.png", "assets/juegos/mar/fauna/raya.png", "assets/juegos/mar/fauna/ballena.png", "assets/juegos/mar/fauna/estrella.png", "assets/juegos/mar/fauna/caracol.png", "assets/juegos/mar/fauna/nautilo.png", "assets/juegos/mar/fauna/pulpo.png", "assets/juegos/mar/fauna/caballito.png", "assets/juegos/obstaculos/piedra.png"], "sonidos": ["salto", "espiga", "moneda", "herida", "ganar", "perder", "perfecto"], "tope": 480}
