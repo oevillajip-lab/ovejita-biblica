@@ -4,6 +4,8 @@ reset role;
 -- En Supabase el teléfono ya puede leer la tabla (permiso de fábrica); acá
 -- se da igual, y la regla de lectura decide qué filas ve.
 grant select on public.games to authenticated;
+-- La prueba arma su caso: la pesca, marcada «solo probadores».
+update public.games set solo_probadores = true where id = 'pesca_milagrosa';
 update public.app_config set value = '["ana@x"]'::jsonb where key = 'testers';
 insert into public.app_config (key, value, description)
 select 'testers', '["ana@x"]'::jsonb, 'Correos que prueban el juego.'
@@ -54,3 +56,7 @@ select pg_temp.debe((select value -> 'memoria' -> 'puntos' ->> 'pareja' from pub
   'Memoria tiene sus puntos en el servidor');
 select pg_temp.debe((select value -> 'rompecabezas' -> 'tope_min' ->> 'completo' from public.app_config where key = 'puntaje') = '6',
   'Rompecabezas tiene tope por minuto');
+
+-- La pesca y el arca ya son para todos.
+select pg_temp.debe((select count(*) from public.games where id in ('pesca_milagrosa', 'arca_noe') and not solo_probadores) = 2,
+  'la pesca y el arca los ven todos');
