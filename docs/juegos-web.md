@@ -47,14 +47,14 @@ premios (validados en el servidor) y se juega sin conexión una vez bajado.
   abre el navegador ni deja ir a páginas de afuera. Los acostados ocupan toda
   la pantalla y llevan una X arriba a la derecha para salir.
 
-## Controles: la cruceta NES
+## Controles
 
-Los juegos con botones usan `juegos-html/base/cruceta.js`: cruz (arriba, abajo,
-izquierda, derecha) y botones B y A con dibujo cartoon. Cada juego dice qué hace
-cada botón. La gran aventura: A salta (otra vez en el aire, doble salto), B
-corre, abajo agacha; sus valores están en `juegos.json` → `aventura.fisica`
-(`correr`, `saltos_en_el_aire`, `doble_salto`, `agachada_alto`). La pesca: la
-cruz mueve la barca y A tira la red.
+Los juegos con botones usan `juegos-html/base/cruceta.js`: botones cartoon y
+medio transparentes, ◀ ▶ a la izquierda y B y A a la derecha; cada juego dice
+qué hace cada uno y el que no usa no se ve. La gran aventura: A salta (otra
+vez en el aire, doble salto) y B corre; sus valores están en `juegos.json` →
+`aventura.fisica` (`correr`, `saltos_en_el_aire`, `doble_salto`). La pesca: ◀ ▶
+mueven la barca y A baja el anzuelo. El arca se juega tocando la pantalla.
 
 ## Cómo habla el juego con la app
 

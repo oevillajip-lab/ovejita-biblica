@@ -461,7 +461,7 @@
   "minutos_max": 20
  },
  "aventura": {
-  "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino); controles de cruceta: correr (cuánto más rápido va con B apretado), saltos_en_el_aire (cuántos saltos extra con A en el aire; 0 = sin doble salto) y doble_salto (su fuerza, parte del salto), agachada_alto (alto de la ovejita agachada con abajo: lo que vuela más arriba pasa sin tocarla). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking). Piezas del camino: llano, subida, bajada, escalones, zanja, agua, plataformas, moviles (pozo con plataformas que se mueven: de lado o subiendo y bajando; fisica.moviles_velocidad = vueltas por segundo), obstaculo, animal, premios: el número es cuánto sale cada una.",
+  "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino); controles: correr (cuánto más rápido va con B apretado), saltos_en_el_aire (cuántos saltos extra con A en el aire; 0 = sin doble salto) y doble_salto (su fuerza, parte del salto). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking). Piezas del camino: llano, subida, bajada, escalones, zanja, agua, plataformas, moviles (pozo con plataformas que se mueven: de lado o subiendo y bajando; fisica.moviles_velocidad = vueltas por segundo), obstaculo, animal, premios: el número es cuánto sale cada una.",
   "activa": true,
   "fisica": {
    "gravedad": 4.4,
@@ -475,8 +475,7 @@
    "moviles_velocidad": 0.25,
    "correr": 1.6,
    "doble_salto": 0.85,
-   "saltos_en_el_aire": 1,
-   "agachada_alto": 0.06
+   "saltos_en_el_aire": 1
   },
   "objetos": {
    "fuego": {
@@ -492,7 +491,7 @@
     "alto": 0.12,
     "anim": "flota",
     "dano": true,
-    "vuela": 0.075
+    "vuela": 0.17
    },
    "viento": {
     "dibujo": "codigo:viento",

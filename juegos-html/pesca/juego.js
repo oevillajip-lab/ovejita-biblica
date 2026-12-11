@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================
 // La pesca milagrosa (Lucas 5:1-11) — juego Phaser sobre la base Ovi.
-// La ovejita mueve la barca con la cruceta; mantener A baja la red y soltarlo la
+// La ovejita mueve la barca con ◀ ▶; mantener A baja la red y soltarlo la
 // sube: junta lo que toca. Las piedras del fondo la rompen. Donde brilla
 // la luz («echen la red a la derecha») la red sale llena.
 // =====================================================================
@@ -20,7 +20,7 @@
       referencia: 'Lucas 5:1-11',
       historia: 'Pedro pescó toda la noche y no sacó nada. Jesús le dijo: «Echen la red otra vez». ¡Se llenó tanto que casi se rompe! Ayuda a la ovejita a juntar ' + meta() + ' peces.',
       consejos: [
-        ['↔', 'Mueve la barca con la cruceta: ← →.'],
+        ['↔', 'Mueve la barca con los botones ◀ ▶.'],
         ['🅰️', 'Mantén el botón A para bajar la red; suéltalo para subirla.'],
         ['✨', 'Donde brilla la luz, ¡la red sale llena!'],
         ['🪨', 'Cuidado con las piedras del fondo: rompen la red.'],

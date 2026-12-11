@@ -323,7 +323,7 @@ function empezar() {
   Object.assign(S, {
     px: 0.4, py: 0.8, vy: 0, mira: 1, seguro: 0.4, mover: 0, enPiso: true, sobre: null,
     coyote: 0, pideSalto: 0, herida: 0, estrella: 0,
-    corre: false, abajo: false, agacha: false, pideAire: false, saltosAire: 0,
+    corre: false, pideAire: false, saltosAire: 0,
     maxCorazones: Math.max(1, Math.min(9, Math.round(f('corazones', 3)))),
     espigas: 0, talentos: 0, pasoBandera: false, puntos: 0, fin: false, reloj: 0, tiempo: 0,
     aviso: N.titulo, avisoT: 2, ultimoPaso: 0,
@@ -365,11 +365,9 @@ function paso(dt) {
     if (c.o.frena > 0 && S.enPiso && Math.abs(S.px - c.x) < c.o.ancho / 2) freno = c.o.frena;
   }
 
-  // Agachada: solo con abajo apretado y en el piso; así no camina.
-  S.agacha = S.abajo && S.enPiso;
   // Horizontal (con paredes: los escalones se saltan). B corre.
   if (S.mover) S.mira = S.mover;
-  const mover = S.agacha ? 0 : S.mover * (S.corre ? f('correr', 1.6) : 1);
+  const mover = S.mover * (S.corre ? f('correr', 1.6) : 1);
   const dx = (mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
   if (dx) {
     const nx = Math.max(-1.5, S.px + dx);
@@ -417,7 +415,7 @@ function paso(dt) {
   }
 
   // Patitas al correr.
-  if (S.enPiso && S.mover && !S.agacha) {
+  if (S.enPiso && S.mover) {
     const t = Math.floor(S.reloj * (S.corre ? 3.6 : 2.4));
     if (t !== S.ultimoPaso) { S.ultimoPaso = t; sonar('pasos'); }
   }
@@ -466,8 +464,7 @@ function tocarCosas() {
   for (const c of cosas) {
     if (c.fuera) continue;
     const o = c.o;
-    const alto = S.agacha ? f('agachada_alto', 0.06) : ALTO;
-    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - alto < c.y;
+    const cerca = Math.abs(c.x - S.px) < (o.ancho / 2 + MEDIO) * 0.8 && S.py > c.y - o.alto && S.py - ALTO < c.y;
     if (!cerca) continue;
     if (o.premio) { c.fuera = true; juntar(o.premio); }
     else if (c.id === 'bandera' && !S.pasoBandera) {
@@ -838,13 +835,8 @@ function dibujarMundo() {
       brillo.addColorStop(0, 'rgba(255,224,130,0.75)'); brillo.addColorStop(1, 'rgba(255,224,130,0)');
       g.fillStyle = brillo; g.fillRect(sx(S.px) - h * 0.12, S.py * h - h * 0.18, h * 0.24, h * 0.24);
     }
-    const pose = !S.enPiso ? 'jump' : (S.mover && !S.agacha ? 'run' : 'idle');
-    const base = S.py * h + h * 0.012;
-    if (S.agacha) { // agachada: aplastada contra el piso
-      g.save(); g.translate(sx(S.px), base); g.scale(1.15, 0.6); g.translate(-sx(S.px), -base);
-    }
-    oveja(g, sx(S.px), base, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
-    if (S.agacha) g.restore();
+    const pose = !S.enPiso ? 'jump' : (S.mover ? 'run' : 'idle');
+    oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, pose, S.mira > 0, S.estrella > 0);
   } else {
     g.globalAlpha = 0.35;
     oveja(g, sx(S.px), S.py * h + h * 0.012, h * TAM_OVEJA, t, 'jump', S.mira > 0, false);
@@ -959,12 +951,11 @@ $('jugar').onclick = () => {
 };
 salir.onclick = () => { jugando = false; S.fin = true; mostrarIntro(); };
 
-// Controles: la cruceta NES (cruceta.js). A salta (otra vez en el aire: doble
-// salto), B corre, abajo agacha.
+// Controles (cruceta.js): ← →, A salta (otra vez en el aire: doble salto),
+// B corre.
 Cruceta.armar({
   izq: (si) => { if (si) S.mover = -1; else if (S.mover === -1) S.mover = 0; },
   der: (si) => { if (si) S.mover = 1; else if (S.mover === 1) S.mover = 0; },
-  abajo: (si) => { S.abajo = si; },
   a: (si) => { prenderAudio(); if (si) saltar(); else soltarSalto(); },
   b: (si) => { S.corre = si; },
   aTexto: 'saltar', bTexto: 'correr',
