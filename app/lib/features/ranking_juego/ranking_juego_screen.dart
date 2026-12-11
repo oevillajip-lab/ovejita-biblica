@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
@@ -42,6 +43,30 @@ class RankingJuegoScreen extends StatefulWidget {
   /// Dibujo de la tarjeta del juego (en assets/juegos).
   final String? portada;
 
+  /// Jugadores por página (la primera queda guardada en el teléfono).
+  static const porPagina = 50;
+
+  /// Dónde se guarda la primera página del ranking de [juego] ([tipo]:
+  /// 'record' o 'total').
+  static String claveCopia(String juego, String tipo) =>
+      'ranking_juego:$juego:$tipo';
+
+  /// Pide al servidor una página del ranking.
+  static Future<Object?> pedir(
+    SupabaseClient client,
+    String juego,
+    String tipo, {
+    int desde = 0,
+  }) => client.rpc<dynamic>(
+    'ranking_juego',
+    params: {
+      'p_juego': juego,
+      'p_tipo': tipo,
+      'p_desde': desde,
+      'p_cuantos': porPagina,
+    },
+  );
+
   @override
   State<RankingJuegoScreen> createState() => _RankingJuegoScreenState();
 }
@@ -58,8 +83,6 @@ class _Pagina {
 }
 
 class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
-  static const _porPagina = 50;
-
   /// 'record' o 'total'.
   String _tipo = 'record';
   final _datos = <String, _Pagina>{};
@@ -83,21 +106,18 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
     // Si la app se cree sin conexión, primero se prueba de verdad.
     await app.enLinea();
     if (!mounted) return;
-    Future<Object?> pedir() => app.client.rpc<dynamic>(
-      'ranking_juego',
-      params: {
-        'p_juego': widget.juego,
-        'p_tipo': tipo,
-        'p_desde': antes?.filas.length ?? 0,
-        'p_cuantos': _porPagina,
-      },
+    Future<Object?> pedir() => RankingJuegoScreen.pedir(
+      app.client,
+      widget.juego,
+      tipo,
+      desde: antes?.filas.length ?? 0,
     );
     // La primera página queda guardada en el teléfono: sin conexión se ve
     // el ranking de la última vez (los puntos nuevos se suman al volver).
     final copia = antes == null
         ? await CopiaLocal.traer(
             app,
-            'ranking_juego:${widget.juego}:$tipo',
+            RankingJuegoScreen.claveCopia(widget.juego, tipo),
             pedir,
           )
         : await _siguientePagina(pedir);

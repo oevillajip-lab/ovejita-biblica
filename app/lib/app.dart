@@ -35,6 +35,7 @@ import 'features/cover/cover_screen.dart';
 import 'features/desafio/liga.dart';
 import 'features/home/home_screen.dart';
 import 'games/web/juego_web.dart';
+import 'features/offline/precargar_pantallas.dart';
 import 'features/offline/sin_conexion_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/completar_perfil_screen.dart';
@@ -58,6 +59,10 @@ class _OviAppState extends State<OviApp> {
 
   /// Los juegos HTML ya se mandaron a bajar en esta apertura.
   bool _juegosWebListos = false;
+
+  /// La cuenta cuyas pantallas para mirar sin conexión ya se mandaron a
+  /// bajar en esta apertura.
+  String? _pantallasDe;
   late final VoidCallback _listenerMusica;
   bool _cargandoInterfaz = false;
 
@@ -152,6 +157,16 @@ class _OviAppState extends State<OviApp> {
     if (!state.offline && !_juegosWebListos) {
       _juegosWebListos = true;
       unawaited(prepararJuegosWeb(state.config));
+    }
+    // Y todo lo que se puede mirar (rebaño, liga, rankings, misiones…):
+    // cada pantalla abre al instante y sin internet muestra lo último.
+    final cuenta = state.auth.currentUser?.id;
+    if (state.stage == AppStage.ready &&
+        !state.offline &&
+        cuenta != null &&
+        cuenta != _pantallasDe) {
+      _pantallasDe = cuenta;
+      unawaited(precargarPantallas(state));
     }
     // Música de fondo de niños (hasta 11 años) o de jóvenes y adultos:
     // cambia apenas se cambia el rango de edad.

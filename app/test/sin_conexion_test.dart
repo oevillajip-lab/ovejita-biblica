@@ -46,6 +46,16 @@ void main() {
     });
   });
 
+  test('se pueden sacar partes de la copia de la sesión', () async {
+    await SesionGuardada.merge('u1', {
+      'perfil': 1,
+      'pantalla:rebano': {'viejo': true},
+    });
+    await SesionGuardada.quitar('u1', (k) => k.startsWith('pantalla:'));
+    final s = await SesionGuardada.load('u1');
+    expect(s, {'perfil': 1});
+  });
+
   test('guardados al mismo tiempo no se pisan', () async {
     await Future.wait([
       SesionGuardada.merge('u1', {'save': 1}),

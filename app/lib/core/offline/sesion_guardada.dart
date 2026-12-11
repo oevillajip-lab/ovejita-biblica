@@ -34,6 +34,23 @@ class SesionGuardada {
     return paso;
   }
 
+  /// Saca de la copia las partes cuyo nombre cumple [que] (lo que ya no se
+  /// guarda acá).
+  static Future<void> quitar(String userId, bool Function(String) que) {
+    final paso = _fila.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final current = await load(userId);
+      if (current == null) return;
+      final antes = current.length;
+      current.removeWhere((k, _) => que(k));
+      if (current.length != antes) {
+        await prefs.setString(_key(userId), jsonEncode(current));
+      }
+    });
+    _fila = paso.then((_) {}, onError: (Object _) {});
+    return paso;
+  }
+
   /// Borra la copia de esta cuenta del teléfono (al cerrar sesión o borrar
   /// la cuenta).
   static Future<void> borrar(String userId) {

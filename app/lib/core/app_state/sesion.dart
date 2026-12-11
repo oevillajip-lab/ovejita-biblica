@@ -354,6 +354,7 @@ extension AppStateSesion on AppState {
     if (userId != null) {
       await PartidasPendientes.borrar(userId);
       await SesionGuardada.borrar(userId);
+      await CopiaLocal.borrar(userId);
       await EstudioBiblia.borrar(userId);
     }
     await preferences.reiniciar();
