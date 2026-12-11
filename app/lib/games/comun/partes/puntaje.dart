@@ -34,47 +34,38 @@ class _BotonRanking extends StatelessWidget {
     required this.juego,
     required this.nombre,
     required this.portada,
-    required this.record,
+    required this.vertical,
   });
 
   final String juego;
   final String nombre;
   final String? portada;
-  final int record;
+
+  /// El juego se juega acostado: el ranking se ve parado y, al volver, el
+  /// juego sigue acostado.
+  final bool vertical;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      if (record > 0)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Center(
-            child: GamePill(
-              text: Interfaz.f(
-                'comun.minigame_shell.tu_record',
-                'Tu récord: {1}',
-                [numeroCompleto(record)],
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => AppButton(
+    id: 'comun.minigame_shell.ver_ranking',
+    label: Interfaz.t('comun.minigame_shell.ver_ranking', 'Ver ranking'),
+    color: PlayfulColors.yellow,
+    icon: const Icon(Icons.emoji_events_rounded),
+    compact: true,
+    onPressed: () {
+      final ranking = RankingJuegoScreen(
+        juego: juego,
+        nombre: nombre,
+        portada: portada,
+      );
+      Navigator.of(context).push(
+        RutaServidor<void>(
+          builder: (_) => vertical
+              ? PantallaVertical(volverAcostado: true, child: ranking)
+              : ranking,
         ),
-      AppButton(
-        id: 'comun.minigame_shell.ver_ranking',
-        label: Interfaz.t('comun.minigame_shell.ver_ranking', 'Ver ranking'),
-        color: PlayfulColors.yellow,
-        icon: const Icon(Icons.emoji_events_rounded),
-        compact: true,
-        onPressed: () => Navigator.of(context).push(
-          RutaServidor<void>(
-            builder: (_) => RankingJuegoScreen(
-              juego: juego,
-              nombre: nombre,
-              portada: portada,
-            ),
-          ),
-        ),
-      ),
-    ],
+      );
+    },
   );
 }
 

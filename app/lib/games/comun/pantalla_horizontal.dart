@@ -106,3 +106,46 @@ class _TelefonoGirandoState extends State<_TelefonoGirando>
     ),
   );
 }
+
+/// Pantalla que se ve parada (como el ranking abierto desde un juego
+/// horizontal): al entrar gira a vertical con las barras del teléfono; al
+/// salir, si [volverAcostado], el juego de atrás vuelve a horizontal.
+class PantallaVertical extends StatefulWidget {
+  const PantallaVertical({
+    super.key,
+    required this.child,
+    this.volverAcostado = false,
+  });
+
+  final Widget child;
+  final bool volverAcostado;
+
+  @override
+  State<PantallaVertical> createState() => _PantallaVerticalState();
+}
+
+class _PantallaVerticalState extends State<PantallaVertical> {
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
+
+  @override
+  void dispose() {
+    if (widget.volverAcostado) {
+      SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    } else {
+      SystemChrome.setPreferredOrientations(const []);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

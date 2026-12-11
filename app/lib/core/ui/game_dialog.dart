@@ -285,16 +285,27 @@ class _GameToastState extends State<_GameToast>
 
 /// Etiqueta "usa 1 Lámpara" (o similar) en forma de píldora.
 class GamePill extends StatelessWidget {
-  const GamePill({super.key, required this.text, this.trailing});
+  const GamePill({
+    super.key,
+    required this.text,
+    this.trailing,
+    this.letra = 15,
+  });
 
   final String text;
   final Widget? trailing;
+
+  /// Tamaño de la letra (el relleno se achica con ella).
+  final double letra;
 
   @override
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: letra * 0.9,
+        vertical: letra * 0.4,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
@@ -309,12 +320,12 @@ class GamePill extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: letra,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+          if (trailing != null) ...[SizedBox(width: letra * 0.4), trailing!],
         ],
       ),
     );

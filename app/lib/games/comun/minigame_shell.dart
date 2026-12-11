@@ -33,6 +33,7 @@ import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/ui/numeros.dart';
 import '../../features/ranking_juego/ranking_juego_screen.dart';
 import 'marcador.dart';
+import 'pantalla_horizontal.dart';
 
 part 'partes/entrada.dart';
 part 'partes/puntaje.dart';

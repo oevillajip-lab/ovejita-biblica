@@ -19,25 +19,9 @@ extension _Entrada on _MinigameShellState {
       ),
     );
     final botones = <Widget>[
-      if (widget.gameId != null)
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: GamePill(
-              text: Interfaz.f('comun.minigame_shell.nivel', 'Nivel {1}', [
-                app.minigameLevel(widget.gameId!),
-              ]),
-            ),
-          ),
-        ),
+      _fichas(app),
       if (widget.shop != null) widget.shop!,
-      Center(
-        child: GamePill(
-          text: Interfaz.t('comun.minigame_shell.usa_1', 'Usa 1'),
-          trailing: LamparaIcon(size: 22),
-        ),
-      ),
-      const SizedBox(height: 8),
+      SizedBox(height: app.config.entrada.espacio),
       AppButton(
         id: 'comun.minigame_shell.boton',
         label: _stage == _Stage.starting
@@ -53,7 +37,9 @@ extension _Entrada on _MinigameShellState {
           juego: widget.gameId!,
           nombre: widget.title,
           portada: widget.portada,
-          record: _record,
+          // Solo los juegos que se juegan acostados lo abren parado.
+          vertical:
+              app.config.entrada.rankingVertical && widget.pantallaCompleta,
         ),
       ],
     ];
@@ -125,6 +111,55 @@ extension _Entrada on _MinigameShellState {
           ),
         );
       },
+    );
+  }
+
+  /// Las fichas de la entrada (nivel, lámpara, récord), como diga el
+  /// servidor: cuáles, en qué orden, de qué tamaño y si van en una fila.
+  Widget _fichas(AppState app) {
+    final e = app.config.entrada;
+    final fichas = <Widget>[
+      for (final k in e.fichas)
+        if (k == 'nivel' && widget.gameId != null)
+          GamePill(
+            letra: e.letra,
+            text: Interfaz.f('comun.minigame_shell.nivel', 'Nivel {1}', [
+              app.minigameLevel(widget.gameId!),
+            ]),
+          )
+        else if (k == 'lampara')
+          GamePill(
+            letra: e.letra,
+            text: Interfaz.t('comun.minigame_shell.usa_1', 'Usa 1'),
+            trailing: LamparaIcon(size: e.letra * 1.4),
+          )
+        else if (k == 'record' && _record > 0 && widget.runBuilder != null)
+          GamePill(
+            letra: e.letra,
+            text: Interfaz.f(
+              'comun.minigame_shell.tu_record',
+              'Tu récord: {1}',
+              [numeroCompleto(_record)],
+            ),
+          ),
+    ];
+    if (fichas.isEmpty) return const SizedBox.shrink();
+    if (e.enFila) {
+      return Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        children: fichas,
+      );
+    }
+    return Column(
+      children: [
+        for (final f in fichas)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Center(child: f),
+          ),
+      ],
     );
   }
 }

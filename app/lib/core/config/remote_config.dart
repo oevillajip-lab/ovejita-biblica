@@ -9,6 +9,9 @@ import '../economy/reglas_economia.dart';
 import '../errores/errores.dart';
 import '../mascot/mascot.dart';
 import '../profile/age_group.dart';
+import 'entrada_juego.dart';
+
+export 'entrada_juego.dart';
 
 /// Estado de un minijuego según el servidor (tabla `games`).
 class RemoteGameEntry {
@@ -96,7 +99,11 @@ class RemoteConfig {
     this.conexion = const {},
     this.offline = const {},
     this.puntaje = const {},
+    this.entrada = EntradaJuego.defaults,
   });
+
+  /// Cómo se arma la entrada de los juegos (app_config 'entrada_juego').
+  final EntradaJuego entrada;
 
   /// Puntaje de los minijuegos (app_config 'puntaje'): por juego, cuánto
   /// vale cada cosa. El servidor lo vuelve a calcular con sus topes.
@@ -364,6 +371,11 @@ class RemoteConfigService {
       puntaje: values['puntaje'] is Map
           ? Map<String, dynamic>.from(values['puntaje'] as Map)
           : const {},
+      entrada: values['entrada_juego'] is Map
+          ? EntradaJuego.fromJson(
+              Map<String, dynamic>.from(values['entrada_juego'] as Map),
+            )
+          : EntradaJuego.defaults,
       intercambios: values['intercambios'] is Map
           ? Map<String, dynamic>.from(values['intercambios'] as Map)
           : const {},
