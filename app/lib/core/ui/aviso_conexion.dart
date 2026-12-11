@@ -82,19 +82,29 @@ Future<bool> conConexionParaDesafiar(BuildContext context) async {
 ///
 /// Solo con [claves] (los dibujos de una historia o de un juego, que no se
 /// pueden mostrar a medias) espera a que lleguen esos pocos archivos, con un
-/// botón para salir. Devuelve true si se puede abrir.
+/// botón para salir. Devuelve true si se puede abrir. Si ya hay una copia
+/// en el teléfono (aunque el servidor tenga una versión más nueva), abre al
+/// instante y la nueva baja por detrás. [mensaje]: el aviso si falta
+/// internet.
 Future<bool> asegurarRecursos(
   BuildContext context, {
   Iterable<String>? claves,
+  String? mensaje,
 }) async {
   final r = Recursos.instance..seguir();
   if (claves == null) return true;
   final lista = claves.toList();
-  bool listo() => r.tiene(lista);
-  if (listo()) return true;
+  bool listo() => r.hayCopia(lista);
+  if (listo()) {
+    // Lo que no está al día baja por detrás (se verá la próxima vez).
+    for (final c in lista) {
+      if (!r.tiene([c])) unawaited(r.obtener(c));
+    }
+    return true;
+  }
   // Sin conexión no hay cómo bajar lo que falta: aviso directo.
   if (AppScope.maybeOf(context)?.offline ?? false) {
-    await mostrarAvisoConexion(context);
+    await mostrarAvisoConexion(context, mensaje: mensaje);
     return false;
   }
   for (final c in lista) {
@@ -139,7 +149,7 @@ class _DescargandoState extends State<_Descargando> {
   int _reintentos = 0;
 
   int get _hechos =>
-      widget.claves.where((c) => Recursos.instance.tiene([c])).length;
+      widget.claves.where((c) => Recursos.instance.hayCopia([c])).length;
 
   @override
   void initState() {

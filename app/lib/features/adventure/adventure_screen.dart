@@ -179,6 +179,7 @@ class _AdventureScreenState extends State<AdventureScreen>
     if (!await asegurarRecursos(
           context,
           claves: [?map.zones[zoneIndex].imagenFondo],
+          mensaje: _faltaMundo(),
         ) ||
         !mounted) {
       return;
@@ -217,7 +218,11 @@ class _AdventureScreenState extends State<AdventureScreen>
       );
       return;
     }
-    if (!await asegurarRecursos(context, claves: [?zone.imagenFondo]) ||
+    if (!await asegurarRecursos(
+          context,
+          claves: [?zone.imagenFondo],
+          mensaje: _faltaMundo(),
+        ) ||
         !mounted) {
       return;
     }
@@ -234,6 +239,12 @@ class _AdventureScreenState extends State<AdventureScreen>
       ),
     );
   }
+
+  /// Llegó a un mundo que todavía no se bajó y no hay internet.
+  String _faltaMundo() => Interfaz.t(
+    'adventure.adventure_screen.falta_mundo',
+    'Para seguir avanzando tienes que conectarte a internet: así se descarga el próximo mundo.',
+  );
 
   @override
   Widget build(BuildContext context) {

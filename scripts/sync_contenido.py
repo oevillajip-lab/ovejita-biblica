@@ -41,7 +41,23 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONT = os.path.join(RAIZ, 'contenido')
 # Cuántas zonas tiene el mapa (la última es la de «terminar el mapa»).
 with open(os.path.join(CONT, 'recursos', 'assets', 'mapa', 'mapa.json'), encoding='utf-8') as _f:
-    ZONAS_DEL_MAPA = len(json.load(_f)['zonas'])
+    _ZONAS = json.load(_f)['zonas']
+ZONAS_DEL_MAPA = len(_ZONAS)
+# Cada mundo de la Aventura es un paquete (grupo 'zona-N', N = su lugar en
+# mapa.json): su mapa y sus personajes. Los 2 primeros vienen siempre (van en
+# 'base' y en el APK); los demás se bajan de a uno, siempre el que se juega y
+# el siguiente (app_config trivia_offline.mundos_adelante).
+MUNDOS_QUE_VIENEN = 2
+_NUMERO_DE_ZONA = {z['id']: i + 1 for i, z in enumerate(_ZONAS)}
+_MUNDO_DE = {}
+for _i, _z in enumerate(_ZONAS):
+    for _k in ('imagen', 'fondo'):
+        if _z.get(_k):
+            _MUNDO_DE[_z[_k]] = _i + 1
+with open(os.path.join(CONT, 'recursos', 'assets', 'personajes', 'personajes.json'), encoding='utf-8') as _f:
+    for _p in json.load(_f)['personajes']:
+        if _p.get('zona') in _NUMERO_DE_ZONA:
+            _MUNDO_DE[f"assets/personajes/{_p['id']}.png"] = _NUMERO_DE_ZONA[_p['zona']]
 # Carpeta donde se preparan los archivos para Cloudflare R2 (vacía en cada
 # corrida): <dir>/accesorios/... y <dir>/recursos/... La tarea Contenido la
 # sube al bucket y borra del bucket lo que ya no está.
@@ -288,18 +304,19 @@ if os.path.exists(fichas_json):
 
 # ---- Recursos
 def grupo_de(clave):
-    """Los mapas de cada zona se bajan al desbloquearla (la 1 ya viene).
-    Cada versión de la Biblia, solo si el jugador la elige. Cada juego web,
-    al abrirlo la primera vez."""
+    """Cada mundo de la Aventura (su mapa y sus personajes) se baja en su
+    paquete 'zona-N'; los 2 primeros van en 'base'. Cada versión de la
+    Biblia, solo si el jugador la elige. Cada juego web en su paquete (y en
+    el APK)."""
     b = re.match(r'assets/biblia/([a-z0-9_]+)/', clave)
     if b:
         return f'biblia-{b.group(1)}'
     j = re.match(r'assets/juegos_web/([a-z0-9_]+)/', clave)
     if j:
         return f'juego-{j.group(1)}'
-    m = re.match(r'assets/mapa/zonas/(\d+)-', clave)
-    if m and int(m.group(1)) > 1:
-        return f'zona-{int(m.group(1))}'
+    mundo = _MUNDO_DE.get(clave)
+    if mundo and mundo > MUNDOS_QUE_VIENEN:
+        return f'zona-{mundo}'
     return 'base'
 
 

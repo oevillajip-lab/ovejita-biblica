@@ -12,6 +12,17 @@ extension RecursosCopias on Recursos {
     return f != null && f.existsSync() ? f : null;
   }
 
+  /// Hay en el teléfono alguna copia de todas estas rutas (la versión de
+  /// ahora, la anterior o la del APK): se pueden mostrar ya, sin internet.
+  bool hayCopia(Iterable<String> claves) =>
+      _carpeta != null ||
+      claves.every(
+        (c) =>
+            !_manifiesto.containsKey(c) ||
+            _copia(c) != null ||
+            _fabrica.containsKey(c),
+      );
+
   /// Lee qué copia hay de cada archivo (guardado de la vez anterior).
   void _leerCopias(SharedPreferences prefs) {
     final dir = _dir;

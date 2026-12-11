@@ -31,6 +31,7 @@
   "adventure.adventure_screen.atras": "Atrás",
   "adventure.adventure_screen.completa_la_parada_anterior": "Completa la parada anterior para abrir esta.",
   "adventure.adventure_screen.entendido": "Entendido",
+  "adventure.adventure_screen.falta_mundo": "Para seguir avanzando tienes que conectarte a internet: así se descarga el próximo mundo.",
   "adventure.adventure_screen.mision_secreta_llega_hasta_para_jugarla": "¡Misión secreta! Llega hasta {1} para jugarla.",
   "adventure.adventure_screen.para_seguir_el_viaje_necesitas_5": "Para seguir el viaje necesitas 5 {1} y tienes {2}. Gánalos completando paradas y misiones.",
   "adventure.adventure_screen.para_seguir_el_viaje_se_usan": "Para seguir el viaje se usan 5 {1}. Tienes {2}.",

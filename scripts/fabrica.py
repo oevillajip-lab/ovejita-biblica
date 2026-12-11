@@ -1,13 +1,14 @@
 """Arma la carpeta app/assets/fabrica/ con todo lo básico del contenido
-(grupo 'base' de la tabla recursos) y los mapas de todos los mundos (grupos
-'zona-N') y los juegos HTML (grupos 'juego-…') tal como están publicados ahora: los mismos bytes y el mismo hash
+(grupo 'base' de la tabla recursos: con los 2 primeros mundos de la Aventura,
+su mapa y sus personajes) y los juegos HTML (grupos 'juego-…') tal como están
+publicados ahora: los mismos bytes y el mismo hash
 que bajaría el teléfono. Se corre al compilar el APK.
 
 Así el juego instalado ya trae todo lo básico: no lo descarga. Si después el
 servidor cambia un archivo, su hash deja de coincidir y el teléfono baja solo
 ese. Las versiones de la Biblia y los accesorios no vienen: se bajan al
-elegirlos o ganarlos. Los mapas y los juegos HTML sí, para que la Aventura y
-los juegos nunca queden cargando con señal mala ni sin internet.
+elegirlos o ganarlos, y los mundos siguientes (grupos 'zona-N') se bajan de a
+uno: siempre el que se juega y el próximo.
 
 Uso: DB_URL=... python3 scripts/fabrica.py
 Si mientras tanto la tarea Contenido está subiendo (los archivos nuevos ya
@@ -39,7 +40,7 @@ def leer_lista():
         ['psql', db, '-qtAX', '-c',
          "select coalesce(json_agg(json_build_object('clave', clave, 'url', url, "
          "'hash', hash, 'bytes', bytes, 'grupo', grupo, 'orden', orden) "
-         "order by clave), '[]') from public.recursos where grupo = 'base' or grupo like 'zona-%' or grupo like 'juego-%'"],
+         "order by clave), '[]') from public.recursos where grupo = 'base' or grupo like 'juego-%'"],
         check=True, capture_output=True, text=True).stdout)
 
 
