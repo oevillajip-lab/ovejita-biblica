@@ -9,3 +9,8 @@ select pg_temp.debe((select (value ->> 'limite_ms')::int from public.app_config 
   'un botón espera como mucho 3 segundos');
 select pg_temp.debe((select (value #>> '{lentas,trivia_lote}')::int from public.app_config where key = 'conexion') > 3000,
   'el lote de preguntas (de fondo) puede tardar más');
+select pg_temp.debe((select (value ->> 'espera_ms')::int from public.app_config where key = 'conexion')
+                    > (select (value ->> 'limite_ms')::int from public.app_config where key = 'conexion'),
+  'antes de pasar a sin conexión se espera más que lo que espera un botón (cortes cortos de señal)');
+select pg_temp.debe((select (value ->> 'reintento_min')::numeric from public.app_config where key = 'conexion') <= 2,
+  'sin conexión, se vuelve a probar seguido');
