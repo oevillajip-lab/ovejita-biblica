@@ -80,3 +80,7 @@ select pg_temp.debe(((select r from s1) #>> '{results,0,result,puntaje,puntos}')
 reset role;
 select pg_temp.debe((select (value #>> '{bloques,puntos,tetris}')::int from public.app_config where key = 'puntaje') > 0,
   'un tetris (4 filas de una vez) suma extra');
+
+-- La aventura: la bandera, el maná y la estrella también suman.
+select pg_temp.debe((select (value #>> '{viajera,puntos,bandera}')::int from public.app_config where key = 'puntaje') > 0,
+  'pasar la bandera de la aventura suma');

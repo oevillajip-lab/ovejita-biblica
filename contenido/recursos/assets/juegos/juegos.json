@@ -459,5 +459,1072 @@
   "filas_por_velocidad": 8,
   "caida_minima": 0.08,
   "minutos_max": 20
+ },
+ "aventura": {
+  "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking).",
+  "activa": true,
+  "fisica": {
+   "gravedad": 4.4,
+   "salto": 1.7,
+   "velocidad": 0.72,
+   "velocidad_por_nivel": 0.015,
+   "en_el_camino": 0.15,
+   "corazones": 3,
+   "invencible": 1.3,
+   "estrella_segundos": 6
+  },
+  "objetos": {
+   "fuego": {
+    "dibujo": "codigo:fuego",
+    "ancho": 0.1,
+    "alto": 0.13,
+    "anim": "gelatina",
+    "dano": true
+   },
+   "tiniebla": {
+    "dibujo": "codigo:tiniebla",
+    "ancho": 0.15,
+    "alto": 0.12,
+    "anim": "flota",
+    "dano": true,
+    "vuela": 0.17
+   },
+   "viento": {
+    "dibujo": "codigo:viento",
+    "ancho": 0.7,
+    "alto": 0.4,
+    "anim": "ninguna",
+    "empuja": 0.45
+   },
+   "espinas": {
+    "dibujo": "obstaculos/arbusto-espinas",
+    "ancho": 0.15,
+    "alto": 0.11,
+    "anim": "gelatina",
+    "dano": true
+   },
+   "cactus": {
+    "dibujo": "obstaculos/cactus",
+    "ancho": 0.11,
+    "alto": 0.15,
+    "anim": "gelatina",
+    "dano": true
+   },
+   "roca": {
+    "dibujo": "obstaculos/roca",
+    "ancho": 0.14,
+    "alto": 0.11,
+    "anim": "ninguna",
+    "dano": true
+   },
+   "piedra_que_rueda": {
+    "dibujo": "obstaculos/piedra",
+    "ancho": 0.1,
+    "alto": 0.1,
+    "anim": "gira",
+    "dano": true,
+    "rueda": 0.4
+   },
+   "tronco": {
+    "dibujo": "obstaculos/tronco",
+    "ancho": 0.2,
+    "alto": 0.09,
+    "anim": "ninguna",
+    "dano": true
+   },
+   "cantaro_roto": {
+    "dibujo": "obstaculos/cantaro-roto",
+    "ancho": 0.1,
+    "alto": 0.1,
+    "anim": "gelatina",
+    "dano": true
+   },
+   "ladrillos": {
+    "dibujo": "obstaculos/ladrillos",
+    "ancho": 0.14,
+    "alto": 0.11,
+    "anim": "ninguna",
+    "dano": true
+   },
+   "cerca": {
+    "dibujo": "obstaculos/cerca",
+    "ancho": 0.16,
+    "alto": 0.11,
+    "anim": "ninguna",
+    "dano": true
+   },
+   "ola": {
+    "dibujo": "obstaculos/ola",
+    "ancho": 0.16,
+    "alto": 0.13,
+    "anim": "gelatina",
+    "dano": true
+   },
+   "roca_que_cae": {
+    "dibujo": "mundo/roca-grande",
+    "ancho": 0.13,
+    "alto": 0.13,
+    "anim": "tiembla",
+    "dano": true,
+    "cae": true
+   },
+   "carreta": {
+    "dibujo": "mundo/carreta",
+    "ancho": 0.24,
+    "alto": 0.15,
+    "anim": "ninguna",
+    "dano": true,
+    "rueda": 0.3
+   },
+   "charco": {
+    "dibujo": "obstaculos/charco",
+    "ancho": 0.18,
+    "alto": 0.04,
+    "anim": "gelatina",
+    "frena": 0.45
+   },
+   "conejo": {
+    "dibujo": "animales/conejo",
+    "ancho": 0.11,
+    "alto": 0.1,
+    "anim": "late",
+    "animal": true,
+    "impulso": 1.9,
+    "camina": 0.05
+   },
+   "tortuga": {
+    "dibujo": "animales/tortuga",
+    "ancho": 0.13,
+    "alto": 0.08,
+    "anim": "late",
+    "animal": true,
+    "impulso": 1.8,
+    "camina": 0.02
+   },
+   "ciervo": {
+    "dibujo": "animales/ciervo",
+    "ancho": 0.17,
+    "alto": 0.18,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.1,
+    "camina": 0.06
+   },
+   "elefante": {
+    "dibujo": "animales/elefante",
+    "ancho": 0.26,
+    "alto": 0.22,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.4,
+    "camina": 0.03
+   },
+   "jirafa": {
+    "dibujo": "animales/jirafa",
+    "ancho": 0.18,
+    "alto": 0.3,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.5,
+    "camina": 0.03
+   },
+   "caballo": {
+    "dibujo": "animales/caballo",
+    "ancho": 0.2,
+    "alto": 0.18,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.1,
+    "camina": 0.07
+   },
+   "camello": {
+    "dibujo": "animales/camello",
+    "ancho": 0.22,
+    "alto": 0.2,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.2,
+    "camina": 0.04
+   },
+   "burro": {
+    "dibujo": "animales/burro",
+    "ancho": 0.17,
+    "alto": 0.15,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.0,
+    "camina": 0.04
+   },
+   "vaca": {
+    "dibujo": "animales/vaca",
+    "ancho": 0.2,
+    "alto": 0.15,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.0,
+    "camina": 0.03
+   },
+   "oveja": {
+    "dibujo": "animales/oveja",
+    "ancho": 0.13,
+    "alto": 0.11,
+    "anim": "late",
+    "animal": true,
+    "impulso": 1.9,
+    "camina": 0.04
+   },
+   "leon": {
+    "dibujo": "animales/leon",
+    "ancho": 0.2,
+    "alto": 0.16,
+    "anim": "late",
+    "animal": true,
+    "impulso": 2.2,
+    "camina": 0.03
+   },
+   "paloma": {
+    "dibujo": "animales/paloma-volando",
+    "ancho": 0.12,
+    "alto": 0.09,
+    "anim": "flota",
+    "animal": true,
+    "impulso": 2.0,
+    "vuela": 0.3
+   },
+   "mariposa": {
+    "dibujo": "animales/mariposa",
+    "ancho": 0.07,
+    "alto": 0.06,
+    "anim": "flota",
+    "animal": true,
+    "impulso": 1.7,
+    "vuela": 0.25
+   },
+   "espiga": {
+    "dibujo": "icono:espiga",
+    "ancho": 0.07,
+    "alto": 0.07,
+    "anim": "late",
+    "premio": "espiga"
+   },
+   "talento": {
+    "dibujo": "icono:talento",
+    "ancho": 0.07,
+    "alto": 0.07,
+    "anim": "late",
+    "premio": "talento"
+   },
+   "mana": {
+    "dibujo": "comida/mana",
+    "ancho": 0.08,
+    "alto": 0.08,
+    "anim": "late",
+    "premio": "mana"
+   },
+   "estrella": {
+    "dibujo": "objetos/estrella-belen",
+    "ancho": 0.09,
+    "alto": 0.09,
+    "anim": "gira",
+    "premio": "estrella"
+   },
+   "bandera": {
+    "dibujo": "mundo/bandera",
+    "ancho": 0.1,
+    "alto": 0.16,
+    "anim": "flota"
+   },
+   "carpa": {
+    "dibujo": "mundo/carpa-llegada",
+    "ancho": 0.34,
+    "alto": 0.26,
+    "anim": "ninguna"
+   },
+   "arca": {
+    "dibujo": "objetos/arca",
+    "ancho": 0.4,
+    "alto": 0.28,
+    "anim": "flota"
+   },
+   "pesebre": {
+    "dibujo": "objetos/pesebre",
+    "ancho": 0.26,
+    "alto": 0.2,
+    "anim": "ninguna"
+   },
+   "pozo": {
+    "dibujo": "objetos/pozo",
+    "ancho": 0.22,
+    "alto": 0.22,
+    "anim": "ninguna"
+   },
+   "tablas": {
+    "dibujo": "objetos/tablas",
+    "ancho": 0.16,
+    "alto": 0.2,
+    "anim": "late"
+   }
+  },
+  "suelos": {
+   "pasto": {
+    "arriba": "#7CC24A",
+    "tierra": "#9A6A45",
+    "borde": "#3E6B24",
+    "detalle": "#86592F",
+    "dibujo": "puntos"
+   },
+   "arena": {
+    "arriba": "#F2D38A",
+    "tierra": "#E0B565",
+    "borde": "#B07D35",
+    "detalle": "#C99A4E",
+    "dibujo": "puntos"
+   },
+   "roca": {
+    "arriba": "#A9A9A0",
+    "tierra": "#8A8478",
+    "borde": "#55504A",
+    "detalle": "#6F6A62",
+    "dibujo": "grietas"
+   },
+   "piedra": {
+    "arriba": "#C9B89A",
+    "tierra": "#B7A27E",
+    "borde": "#6E5B40",
+    "detalle": "#8E7A58",
+    "dibujo": "ladrillos"
+   },
+   "barro": {
+    "arriba": "#7A5A3A",
+    "tierra": "#6B4A2E",
+    "borde": "#3E2A18",
+    "detalle": "#553820",
+    "dibujo": "puntos"
+   },
+   "nieve": {
+    "arriba": "#F4F8FF",
+    "tierra": "#9EA9B8",
+    "borde": "#6C7686",
+    "detalle": "#C9D3E2",
+    "dibujo": "puntos"
+   },
+   "brasas": {
+    "arriba": "#E2582C",
+    "tierra": "#5A2A22",
+    "borde": "#2A1210",
+    "detalle": "#FF9F43",
+    "dibujo": "grietas"
+   }
+  },
+  "cielos": {
+   "amanecer": {
+    "arriba": "#FF9E6B",
+    "abajo": "#FFE3B3",
+    "astro": "sol"
+   },
+   "dia": {
+    "arriba": "#52B2E4",
+    "abajo": "#CDEEFF",
+    "astro": "sol"
+   },
+   "nublado": {
+    "arriba": "#8FA6B8",
+    "abajo": "#DCE6EE",
+    "astro": "ninguno"
+   },
+   "atardecer": {
+    "arriba": "#E06C5A",
+    "abajo": "#FFD08A",
+    "astro": "sol"
+   },
+   "noche": {
+    "arriba": "#1B2547",
+    "abajo": "#46578C",
+    "astro": "luna",
+    "estrellas": true
+   },
+   "fuego": {
+    "arriba": "#3A0A0A",
+    "abajo": "#C8401E",
+    "astro": "ninguno"
+   }
+  },
+  "niveles": [
+   {
+    "id": "creacion",
+    "titulo": "La creación",
+    "referencia": "Génesis 1",
+    "historia": "En el principio Dios creó los cielos y la tierra. Separó la luz de las tinieblas y llenó el mundo de vida. ¡Recorre la creación!",
+    "fondo": "assets/juegos/fondos/carrera-eden.webp",
+    "suelo": "pasto",
+    "cielo": "amanecer",
+    "largo": 26,
+    "dificultad": 0.05,
+    "obstaculos": [
+     "tiniebla",
+     "fuego",
+     "viento"
+    ],
+    "animales": [
+     "conejo",
+     "tortuga",
+     "ciervo",
+     "elefante",
+     "mariposa"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "piezas": {
+     "llano": 4,
+     "subida": 2,
+     "bajada": 2,
+     "zanja": 1,
+     "agua": 1,
+     "plataformas": 1,
+     "obstaculo": 3,
+     "animal": 3,
+     "premios": 3
+    }
+   },
+   {
+    "id": "eden",
+    "titulo": "El jardín del Edén",
+    "referencia": "Génesis 2–3",
+    "historia": "Dios plantó un jardín hermoso en el Edén. ¡Cuidado con las espinas y sigue el camino!",
+    "fondo": "assets/juegos/fondos/carrera-eden.webp",
+    "suelo": "pasto",
+    "cielo": "dia",
+    "largo": 30,
+    "dificultad": 0.12,
+    "obstaculos": [
+     "espinas",
+     "tronco",
+     "piedra_que_rueda"
+    ],
+    "animales": [
+     "jirafa",
+     "caballo",
+     "oveja",
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "diluvio",
+    "titulo": "El diluvio",
+    "referencia": "Génesis 6–9",
+    "historia": "Noé construyó el arca y Dios cuidó a su familia y a los animales. ¡Llega al arca antes de que suba el agua!",
+    "fondo": "assets/juegos/fondos/carrera-diluvio.webp",
+    "suelo": "barro",
+    "cielo": "nublado",
+    "largo": 32,
+    "dificultad": 0.18,
+    "obstaculos": [
+     "ola",
+     "tronco",
+     "charco"
+    ],
+    "animales": [
+     "elefante",
+     "jirafa",
+     "tortuga",
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "arca",
+    "piezas": {
+     "llano": 3,
+     "subida": 2,
+     "bajada": 2,
+     "zanja": 1,
+     "agua": 3,
+     "plataformas": 2,
+     "obstaculo": 3,
+     "animal": 3,
+     "premios": 3
+    }
+   },
+   {
+    "id": "abraham",
+    "titulo": "Abraham de viaje",
+    "referencia": "Génesis 12",
+    "historia": "Abraham confió en Dios y salió de viaje. ¡Cruza el desierto hasta la tierra prometida!",
+    "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+    "suelo": "arena",
+    "cielo": "dia",
+    "largo": 34,
+    "dificultad": 0.22,
+    "obstaculos": [
+     "cactus",
+     "piedra_que_rueda",
+     "viento"
+    ],
+    "animales": [
+     "camello",
+     "burro",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "jose",
+    "titulo": "José en Egipto",
+    "referencia": "Génesis 37–50",
+    "historia": "José fue vendido, pero Dios estaba con él. ¡Atraviesa Egipto!",
+    "fondo": "assets/juegos/fondos/carrera-egipto.webp",
+    "suelo": "arena",
+    "cielo": "atardecer",
+    "largo": 36,
+    "dificultad": 0.27,
+    "obstaculos": [
+     "carreta",
+     "cantaro_roto",
+     "ladrillos"
+    ],
+    "animales": [
+     "camello",
+     "vaca",
+     "burro"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "mar_rojo",
+    "titulo": "El Mar Rojo",
+    "referencia": "Éxodo 14",
+    "historia": "Dios abrió el mar y su pueblo pasó en seco. ¡Corre entre las olas!",
+    "fondo": "assets/juegos/fondos/carrera-egipto.webp",
+    "suelo": "arena",
+    "cielo": "dia",
+    "largo": 38,
+    "dificultad": 0.32,
+    "obstaculos": [
+     "ola",
+     "carreta",
+     "charco"
+    ],
+    "animales": [
+     "tortuga",
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "piezas": {
+     "llano": 3,
+     "subida": 1,
+     "bajada": 1,
+     "zanja": 2,
+     "agua": 3,
+     "plataformas": 2,
+     "obstaculo": 4,
+     "animal": 2,
+     "premios": 3
+    }
+   },
+   {
+    "id": "mana",
+    "titulo": "El maná del desierto",
+    "referencia": "Éxodo 16",
+    "historia": "En el desierto, Dios dio maná cada mañana. ¡Junta tu porción!",
+    "fondo": "assets/juegos/fondos/carrera-desierto.webp",
+    "suelo": "arena",
+    "cielo": "amanecer",
+    "largo": 38,
+    "dificultad": 0.35,
+    "obstaculos": [
+     "cactus",
+     "viento",
+     "piedra_que_rueda"
+    ],
+    "animales": [
+     "camello",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 10,
+     "talento": 1,
+     "mana": 4,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "sinai",
+    "titulo": "El monte Sinaí",
+    "referencia": "Éxodo 19–20",
+    "historia": "Moisés subió al monte y Dios le dio las tablas de la ley. ¡Sube el monte!",
+    "fondo": "",
+    "suelo": "roca",
+    "cielo": "nublado",
+    "largo": 40,
+    "dificultad": 0.4,
+    "obstaculos": [
+     "roca_que_cae",
+     "piedra_que_rueda",
+     "viento"
+    ],
+    "animales": [
+     "burro",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "tablas",
+    "piezas": {
+     "llano": 2,
+     "subida": 4,
+     "bajada": 1,
+     "escalones": 3,
+     "zanja": 2,
+     "agua": 0,
+     "plataformas": 2,
+     "obstaculo": 3,
+     "animal": 2,
+     "premios": 3
+    },
+    "franja": "assets/juegos/viaje/fondo-desierto.png",
+    "alto_franja": 0.42
+   },
+   {
+    "id": "jerico",
+    "titulo": "Los muros de Jericó",
+    "referencia": "Josué 6",
+    "historia": "El pueblo dio vueltas y los muros cayeron. ¡Pasa entre los ladrillos!",
+    "fondo": "",
+    "suelo": "piedra",
+    "cielo": "dia",
+    "largo": 42,
+    "dificultad": 0.44,
+    "obstaculos": [
+     "ladrillos",
+     "cerca",
+     "roca_que_cae"
+    ],
+    "animales": [
+     "burro",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "franja": "assets/juegos/viaje/fondo-aldea.png",
+    "alto_franja": 0.4
+   },
+   {
+    "id": "gedeon",
+    "titulo": "Gedeón y los 300",
+    "referencia": "Jueces 7",
+    "historia": "Con antorchas y trompetas, Dios dio la victoria. ¡Cruza el campamento de noche!",
+    "fondo": "",
+    "suelo": "pasto",
+    "cielo": "noche",
+    "largo": 44,
+    "dificultad": 0.48,
+    "obstaculos": [
+     "fuego",
+     "cerca",
+     "tronco"
+    ],
+    "animales": [
+     "caballo",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "franja": "assets/juegos/viaje/fondo-selva.png",
+    "alto_franja": 0.5
+   },
+   {
+    "id": "rut",
+    "titulo": "Rut en el campo",
+    "referencia": "Rut 2",
+    "historia": "Rut juntaba espigas en el campo de Booz. ¡Junta todas las que puedas!",
+    "fondo": "assets/juegos/mundo/fondo-viajera.jpg",
+    "suelo": "pasto",
+    "cielo": "atardecer",
+    "largo": 44,
+    "dificultad": 0.5,
+    "obstaculos": [
+     "espinas",
+     "carreta",
+     "charco"
+    ],
+    "animales": [
+     "burro",
+     "vaca",
+     "oveja"
+    ],
+    "premios": {
+     "espiga": 22,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "david",
+    "titulo": "David y Goliat",
+    "referencia": "1 Samuel 17",
+    "historia": "David confió en Dios y venció al gigante. ¡Cruza el valle de Ela!",
+    "fondo": "",
+    "suelo": "roca",
+    "cielo": "dia",
+    "largo": 46,
+    "dificultad": 0.54,
+    "obstaculos": [
+     "roca",
+     "piedra_que_rueda",
+     "roca_que_cae"
+    ],
+    "animales": [
+     "oveja",
+     "leon"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "franja": "assets/juegos/viaje/fondo-rio.png",
+    "alto_franja": 0.4
+   },
+   {
+    "id": "elias",
+    "titulo": "Elías y el fuego",
+    "referencia": "1 Reyes 18",
+    "historia": "Dios respondió con fuego en el monte Carmelo. ¡Sube entre las llamas!",
+    "fondo": "",
+    "suelo": "roca",
+    "cielo": "atardecer",
+    "largo": 48,
+    "dificultad": 0.58,
+    "obstaculos": [
+     "fuego",
+     "roca_que_cae",
+     "viento"
+    ],
+    "animales": [
+     "burro"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "piezas": {
+     "llano": 2,
+     "subida": 3,
+     "bajada": 2,
+     "escalones": 3,
+     "zanja": 2,
+     "agua": 0,
+     "plataformas": 2,
+     "obstaculo": 4,
+     "animal": 1,
+     "premios": 3
+    },
+    "franja": "assets/juegos/viaje/fondo-desierto.png",
+    "alto_franja": 0.42
+   },
+   {
+    "id": "daniel",
+    "titulo": "Daniel y sus amigos",
+    "referencia": "Daniel 3 y 6",
+    "historia": "Dios cuidó a sus amigos en el horno y a Daniel con los leones. ¡No tengas miedo!",
+    "fondo": "",
+    "suelo": "piedra",
+    "cielo": "noche",
+    "largo": 50,
+    "dificultad": 0.62,
+    "obstaculos": [
+     "fuego",
+     "ladrillos",
+     "cantaro_roto"
+    ],
+    "animales": [
+     "leon"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "franja": "assets/juegos/viaje/fondo-aldea.png",
+    "alto_franja": 0.4
+   },
+   {
+    "id": "jonas",
+    "titulo": "Jonás",
+    "referencia": "Jonás 1–2",
+    "historia": "Jonás huyó en un barco, pero Dios lo cuidó en el mar. ¡Salta entre las olas!",
+    "fondo": "assets/juegos/fondos/carrera-diluvio.webp",
+    "suelo": "barro",
+    "cielo": "nublado",
+    "largo": 50,
+    "dificultad": 0.65,
+    "obstaculos": [
+     "ola",
+     "tronco",
+     "charco"
+    ],
+    "animales": [
+     "tortuga",
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "piezas": {
+     "llano": 2,
+     "subida": 1,
+     "bajada": 1,
+     "zanja": 2,
+     "agua": 4,
+     "plataformas": 3,
+     "obstaculo": 3,
+     "animal": 2,
+     "premios": 3
+    }
+   },
+   {
+    "id": "belen",
+    "titulo": "Belén",
+    "referencia": "Lucas 2",
+    "historia": "Una estrella guió a los sabios hasta el niño Jesús. ¡Sigue la estrella!",
+    "fondo": "",
+    "suelo": "arena",
+    "cielo": "noche",
+    "largo": 52,
+    "dificultad": 0.68,
+    "obstaculos": [
+     "cactus",
+     "viento",
+     "piedra_que_rueda"
+    ],
+    "animales": [
+     "camello",
+     "burro",
+     "oveja",
+     "vaca"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 3
+    },
+    "meta": "pesebre",
+    "franja": "assets/juegos/viaje/fondo-aldea.png",
+    "alto_franja": 0.4
+   },
+   {
+    "id": "galilea",
+    "titulo": "El mar de Galilea",
+    "referencia": "Mateo 4 y 14",
+    "historia": "Jesús llamó a los pescadores y caminó sobre el agua. ¡Cruza la orilla!",
+    "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+    "suelo": "pasto",
+    "cielo": "dia",
+    "largo": 54,
+    "dificultad": 0.72,
+    "obstaculos": [
+     "ola",
+     "roca",
+     "tronco"
+    ],
+    "animales": [
+     "oveja",
+     "paloma",
+     "burro"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "piezas": {
+     "llano": 3,
+     "subida": 2,
+     "bajada": 2,
+     "zanja": 2,
+     "agua": 3,
+     "plataformas": 2,
+     "obstaculo": 4,
+     "animal": 2,
+     "premios": 3
+    }
+   },
+   {
+    "id": "jerusalen",
+    "titulo": "Jerusalén y la Pascua",
+    "referencia": "Mateo 21 y 28",
+    "historia": "Jesús entró en Jerusalén y resucitó al tercer día. ¡Llega a la ciudad!",
+    "fondo": "",
+    "suelo": "piedra",
+    "cielo": "atardecer",
+    "largo": 56,
+    "dificultad": 0.78,
+    "obstaculos": [
+     "ladrillos",
+     "carreta",
+     "roca_que_cae"
+    ],
+    "animales": [
+     "burro",
+     "oveja",
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa",
+    "franja": "assets/juegos/viaje/fondo-aldea.png",
+    "alto_franja": 0.4
+   },
+   {
+    "id": "pablo",
+    "titulo": "Los viajes de Pablo",
+    "referencia": "Hechos 13–28",
+    "historia": "Pablo llevó las buenas noticias por muchos caminos y mares. ¡Viaja con él!",
+    "fondo": "assets/juegos/fondos/carrera-galilea.webp",
+    "suelo": "roca",
+    "cielo": "nublado",
+    "largo": 58,
+    "dificultad": 0.84,
+    "obstaculos": [
+     "ola",
+     "piedra_que_rueda",
+     "viento",
+     "carreta"
+    ],
+    "animales": [
+     "burro",
+     "caballo"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "carpa"
+   },
+   {
+    "id": "apocalipsis",
+    "titulo": "Apocalipsis",
+    "referencia": "Apocalipsis 21–22",
+    "historia": "Al final, Dios hace nuevas todas las cosas. Cruza el fuego hasta la ciudad de luz.",
+    "fondo": "",
+    "suelo": "brasas",
+    "cielo": "fuego",
+    "largo": 62,
+    "dificultad": 0.92,
+    "obstaculos": [
+     "fuego",
+     "roca_que_cae",
+     "tiniebla",
+     "piedra_que_rueda"
+    ],
+    "animales": [
+     "paloma"
+    ],
+    "premios": {
+     "espiga": 12,
+     "talento": 1,
+     "mana": 1,
+     "estrella": 1
+    },
+    "meta": "estrella",
+    "piezas": {
+     "llano": 2,
+     "subida": 2,
+     "bajada": 2,
+     "escalones": 2,
+     "zanja": 3,
+     "agua": 0,
+     "plataformas": 3,
+     "obstaculo": 6,
+     "animal": 1,
+     "premios": 3
+    },
+    "tinte": "#66FF6A3D",
+    "franja": "assets/juegos/viaje/fondo-desierto.png",
+    "alto_franja": 0.42
+   }
+  ],
+  "piezas_comunes": {
+   "llano": 3,
+   "subida": 2,
+   "bajada": 2,
+   "escalones": 1,
+   "zanja": 2,
+   "agua": 1,
+   "plataformas": 2,
+   "obstaculo": 4,
+   "animal": 2,
+   "premios": 3
+  }
  }
 }
