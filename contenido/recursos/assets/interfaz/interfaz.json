@@ -1083,6 +1083,7 @@
   "push.aviso_notificaciones.notificaciones_apagadas": "Notificaciones apagadas",
   "ranking_juego.explica_record": "Lo más alto en una sola partida",
   "ranking_juego.explica_total": "Todo lo sumado jugando",
+  "ranking_juego.guardado": "Sin conexión: es el ranking de la última vez.",
   "ranking_juego.mi_puesto": "Puesto {1}",
   "ranking_juego.mi_record": "Tu récord: {1}",
   "ranking_juego.record": "Récord",

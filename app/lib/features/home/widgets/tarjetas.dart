@@ -312,40 +312,44 @@ class _SinConexionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Una línea chica: se juega igual, solo informa.
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 8),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: const Color(0xFFEAF4FF),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFB9D7F5), width: 2),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFB9D7F5), width: 1.5),
         ),
         child: Row(
           children: [
-            const SinConexionDibujo(size: 34),
-            const SizedBox(width: 10),
+            const SinConexionDibujo(size: 22),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                pending == 0
-                    ? Interfaz.t(
-                        'home.tarjetas.estas_jugando_sin_conexion',
-                        'Estás jugando sin conexión.',
-                      )
-                    : pending == 1
-                    ? Interfaz.t(
-                        'home.tarjetas.sin_conexion_1_premio_te_espera',
-                        'Sin conexión: 1 premio te espera al conectarte.',
-                      )
-                    : Interfaz.f(
-                        'home.tarjetas.sin_conexion_premios_te_esperan_al',
-                        'Sin conexión: {1} premios te esperan al conectarte.',
-                        [pending],
-                      ),
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextoUnaLinea(
+                  pending == 0
+                      ? Interfaz.t(
+                          'home.tarjetas.estas_jugando_sin_conexion',
+                          'Estás jugando sin conexión.',
+                        )
+                      : pending == 1
+                      ? Interfaz.t(
+                          'home.tarjetas.sin_conexion_1_premio_te_espera',
+                          'Sin conexión: 1 premio te espera al conectarte.',
+                        )
+                      : Interfaz.f(
+                          'home.tarjetas.sin_conexion_premios_te_esperan_al',
+                          'Sin conexión: {1} premios te esperan al conectarte.',
+                          [pending],
+                        ),
+                  estilo: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),

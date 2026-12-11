@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
+import '../../core/offline/copia_local.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
@@ -46,11 +47,14 @@ class RankingJuegoScreen extends StatefulWidget {
 }
 
 class _Pagina {
-  _Pagina(this.cuantos, this.filas, this.yo);
+  _Pagina(this.cuantos, this.filas, this.yo, {this.guardada = false});
 
   final int cuantos;
   final List<Map<String, dynamic>> filas;
   final Map<String, dynamic>? yo;
+
+  /// Es la copia de la última vez (sin conexión).
+  final bool guardada;
 }
 
 class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
@@ -70,44 +74,59 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
 
   Future<void> _cargar({bool mas = false}) async {
     final app = AppScope.of(context);
-    // Si la app se cree sin conexión, primero se prueba de verdad.
-    final hay = await app.enLinea();
-    if (!mounted) return;
-    if (!hay) {
-      setState(() => _sinConexion = true);
-      return;
-    }
     final tipo = _tipo;
     final antes = mas ? _datos[tipo] : null;
     setState(() {
       _cargando = true;
       _sinConexion = false;
     });
-    try {
-      final r = await app.client.rpc<dynamic>(
-        'ranking_juego',
-        params: {
-          'p_juego': widget.juego,
-          'p_tipo': tipo,
-          'p_desde': antes?.filas.length ?? 0,
-          'p_cuantos': _porPagina,
-        },
-      );
-      final m = Map<String, dynamic>.from(r as Map);
+    // Si la app se cree sin conexión, primero se prueba de verdad.
+    await app.enLinea();
+    if (!mounted) return;
+    Future<Object?> pedir() => app.client.rpc<dynamic>(
+      'ranking_juego',
+      params: {
+        'p_juego': widget.juego,
+        'p_tipo': tipo,
+        'p_desde': antes?.filas.length ?? 0,
+        'p_cuantos': _porPagina,
+      },
+    );
+    // La primera página queda guardada en el teléfono: sin conexión se ve
+    // el ranking de la última vez (los puntos nuevos se suman al volver).
+    final copia = antes == null
+        ? await CopiaLocal.traer(
+            app,
+            'ranking_juego:${widget.juego}:$tipo',
+            pedir,
+          )
+        : await _siguientePagina(pedir);
+    if (!mounted) return;
+    if (copia?.datos case final Map<dynamic, dynamic> m) {
       final filas = [
         for (final f in m['lista'] as List? ?? const [])
           Map<String, dynamic>.from(f as Map),
       ];
-      _datos[tipo] = _Pagina((m['cuantos'] as num?)?.toInt() ?? 0, [
-        ...?antes?.filas,
-        ...filas,
-      ], m['yo'] is Map ? Map<String, dynamic>.from(m['yo'] as Map) : null);
-    } catch (fallo, pila) {
-      // Sin señal (o señal mala): se avisa, nunca queda cargando.
-      Errores.anotar(fallo, pila, 'ranking_juego.cargar');
+      _datos[tipo] = _Pagina(
+        (m['cuantos'] as num?)?.toInt() ?? 0,
+        [...?antes?.filas, ...filas],
+        m['yo'] is Map ? Map<String, dynamic>.from(m['yo'] as Map) : null,
+        guardada: copia!.guardada,
+      );
+    } else {
       _sinConexion = true;
     }
-    if (mounted) setState(() => _cargando = false);
+    setState(() => _cargando = false);
+  }
+
+  /// «Ver más» solo con conexión (lo guardado es la primera página).
+  Future<Copia?> _siguientePagina(Future<Object?> Function() pedir) async {
+    try {
+      return Copia(await pedir(), guardada: false);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'ranking_juego.ver_mas');
+      return null;
+    }
   }
 
   void _cambiar(String tipo) {
@@ -208,6 +227,22 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
       children: [
+        if (p.guardada)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              Interfaz.t(
+                'ranking_juego.guardado',
+                'Sin conexión: es el ranking de la última vez.',
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
@@ -230,7 +265,7 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
         ),
         for (final f in p.filas)
           _Fila(fila: f, onPerfil: () => _perfil(p.filas, f)),
-        if (p.filas.length < p.cuantos)
+        if (p.filas.length < p.cuantos && !p.guardada)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: AppButton(
