@@ -38,3 +38,11 @@ select pg_temp.debe((select value -> 'pesca_milagrosa' -> 'tope_min' ->> 'pez_do
                      where key = 'puntaje') = '8', 'el pez dorado tiene tope por minuto');
 select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/mar/pesca/barca.png' from public.games
                      where id = 'pesca_milagrosa'), 'la pesca usa la barca de costado');
+
+-- La honda y Bloques ya son juegos web (reemplazan a los de la app).
+select pg_temp.debe((select config -> 'web' ->> 'tienda' from public.games where id = 'honda') = 'piedra',
+  'la honda web tiene la tienda de la piedra');
+select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/honda/goliat-ref.png' from public.games where id = 'honda'),
+  'la honda web lista los dibujos que usa');
+select pg_temp.debe((select config ? 'web' from public.games where id = 'bloques'),
+  'Bloques es juego web');
