@@ -69,6 +69,8 @@ el juego manda `listo`). `datos`:
 | `noche` | true de 19 a 6 h |
 | `puntos` | lo que vale cada cosa (de app_config.puntaje) |
 | `ajustes` | `games.config.web` |
+| `mejoras` | mejoras compradas en la tienda (`{"piedra": 2}`) |
+| `lampara` | true si el servidor escondió una lamparita en esta partida |
 
 El juego le manda mensajes con `OviApp.postMessage(JSON.stringify({...}))`:
 
@@ -78,8 +80,10 @@ El juego le manda mensajes con `OviApp.postMessage(JSON.stringify({...}))`:
 | `sumar` | `que`, `n` | suma al puntaje (`que` es una clave de `puntos`) |
 | `sonido` | `nombre` | toca un sonido de la app (assets/sonidos/sonidos.json) |
 | `vibrar` | `fuerza`: suave, golpe, fuerte | vibra |
-| `fin` | `gano`, `estrellas` (0-3), `espigas`, `talentos`, `datos` | termina la partida: si ganó, sube de nivel |
+| `fin` | `gano`, `estrellas` (0-3), `espigas`, `talentos`, `datos`, `nivel`, `lamparas` | termina la partida: `nivel` = hasta qué nivel llegó (si no viene, uno más si ganó); `lamparas` = 1 si atrapó la lamparita escondida |
 | `error` | `mensaje` | queda anotado en los errores de la app |
+
+Con `config.web.tienda: "piedra"` la entrada muestra la tienda de la piedra (como la honda); el juego recibe lo comprado en `mejoras`.
 
 Si `OviApp` no existe (abierto en un navegador), el juego tiene que arrancar
 solo con valores de prueba: así se prueba desde el navegador antes de subirlo.

@@ -35,12 +35,16 @@ List<GameModule> juegosWeb(RemoteConfig config) => [
         description: _texto(web['descripcion']) ?? '',
         cover: _texto(web['portada']) ?? e.portada,
         horizontal: web['horizontal'] == true,
+        // Tienda de mejoras en la entrada (por ahora, la piedra de la honda).
+        shop: web['tienda'] == 'piedra',
         build: (edad, run) => JuegoWeb(
           id: e.id,
           pantallaCompleta: web['horizontal'] == true,
           ajustes: web,
           ageLevel: edad,
           startLevel: run.level,
+          mejoras: run.upgrades,
+          lampara: run.lampara,
           onRun: run.finish,
         ),
       ),
@@ -58,6 +62,8 @@ class JuegoWeb extends StatefulWidget {
     required this.ageLevel,
     required this.startLevel,
     required this.onRun,
+    this.mejoras = const {},
+    this.lampara = false,
     this.pantallaCompleta = false,
   });
 
@@ -72,6 +78,12 @@ class JuegoWeb extends StatefulWidget {
   final int ageLevel;
   final int startLevel;
   final RunFinished onRun;
+
+  /// Mejoras compradas en la tienda (mejora → escalón).
+  final Map<String, int> mejoras;
+
+  /// El servidor escondió una lamparita en esta partida.
+  final bool lampara;
 
   @override
   State<JuegoWeb> createState() => _JuegoWebState();

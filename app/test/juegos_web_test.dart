@@ -40,6 +40,27 @@ void main() {
     expect(pesca.horizontal, isTrue);
   });
 
+  test('la tienda de la piedra aparece si el servidor la pide', () {
+    final config = RemoteConfig(
+      mainCharacterId: 'ovejita',
+      economy: EconomyNames.defaults,
+      features: const {},
+      games: {
+        'honda': fila('honda', {
+          'web': {'nombre': 'La honda', 'tienda': 'piedra'},
+        }),
+        'pesca': fila('pesca', {
+          'web': {'nombre': 'La pesca'},
+        }),
+      },
+    );
+    final juegos = {
+      for (final j in juegosWeb(config)) j.id: j as LevelGameModule,
+    };
+    expect(juegos['honda']!.shop, isTrue);
+    expect(juegos['pesca']!.shop, isFalse);
+  });
+
   test('«¡Nuevo!» hasta la fecha del servidor', () {
     expect(fila('a', {'nuevo_hasta': '2999-01-01'}).nuevo, isTrue);
     expect(fila('a', {'nuevo_hasta': '2000-01-01'}).nuevo, isFalse);

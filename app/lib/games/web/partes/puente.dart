@@ -29,6 +29,8 @@ extension _Puente on _JuegoWebState {
       'noche': DayPhase.now() == DayPhase.night,
       'puntos': app.config.pesosDe(widget.id),
       'ajustes': widget.ajustes,
+      'mejoras': widget.mejoras,
+      'lampara': widget.lampara,
     };
     unawaited(
       web
@@ -81,11 +83,21 @@ extension _Puente on _JuegoWebState {
             for (final e in d.entries)
               if (e.value is num) e.key: (e.value as num).toInt(),
         };
+        final inicio = widget.startLevel;
         widget.onRun(
           _entero(m['estrellas'], 0, max: 3),
-          level: m['gano'] == true ? widget.startLevel + 1 : widget.startLevel,
+          // Hasta qué nivel llegó (juegos de varias etapas por partida); si
+          // no lo dice, uno más si ganó. El servidor pone los topes.
+          level: _entero(
+            m['nivel'],
+            m['gano'] == true ? inicio + 1 : inicio,
+            min: inicio,
+            max: inicio + 20,
+          ),
           espigas: _entero(m['espigas'], 0, max: 99),
           talentos: _entero(m['talentos'], 0, max: 9),
+          // La lamparita escondida, si la atrapó (solo si había una).
+          lamps: widget.lampara ? _entero(m['lamparas'], 0, max: 1) : 0,
           datos: datos,
         );
     }
