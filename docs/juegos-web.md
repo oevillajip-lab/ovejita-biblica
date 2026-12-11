@@ -33,6 +33,13 @@ premios (validados en el servidor) y se juega sin conexión una vez bajado.
 
 - **Ocultar** (cualquier juego, de la app o web): `games.enabled = false`.
 - **Ordenar:** `games.sort_order` (menor primero).
+- **Pasar un juego de la app a HTML:** poner `config.web` en su misma fila
+  (mismo id, ej. `honda`) y subir sus archivos a `juegos_web/honda/`. La
+  versión web reemplaza a la de la app y el jugador sigue con su nivel,
+  récord y ranking. (Desde la 208.)
+- **Juegos de una fecha:** `config.visible_desde` y `config.visible_hasta`
+  (AAAA-MM-DD) en la fila: se ve solo esos días (Navidad, Semana Santa…).
+  Sirve para cualquier juego. (Desde la 208.)
 - **Quitar un juego web del todo:** borrar su carpeta de `contenido/` y
   publicar Contenido. Cada teléfono borra sus archivos (y la copia armada
   para abrirlo) la próxima vez que se conecta: no queda ocupando lugar.

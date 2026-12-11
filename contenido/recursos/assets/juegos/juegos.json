@@ -461,7 +461,7 @@
   "minutos_max": 20
  },
  "aventura": {
-  "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking).",
+  "_ayuda": "La aventura (plataformas en 2D, reemplaza a la viajera). activa: false vuelve a la viajera de antes. fisica: gravedad, salto, velocidad (y cuánto sube por nivel y dentro del camino). objetos: cada cosa que aparece: dibujo (ruta en assets/juegos, 'icono:espiga'/'icono:talento' o 'codigo:fuego'/'codigo:tiniebla'/'codigo:viento'), ancho y alto (en alturas de pantalla), anim (gelatina, gira, late, flota, tiembla, ninguna), dano (lastima), animal + impulso (los animales no lastiman: saltar encima impulsa), camina/rueda (se mueven), vuela (altura), cae (cae al acercarse), empuja (viento), frena (charco), premio. suelos y cielos: colores. niveles: en orden de Génesis a Apocalipsis; fondo (paisaje entero, con su cielo) o franja (paisaje sin cielo que va abajo, sobre el cielo del juego con su sol o luna; alto_franja = qué parte de la pantalla ocupa), tinte, suelo, cielo, largo, dificultad (0 a 1), obstaculos y animales que aparecen, premios (pesos), piezas (pesos de llano, subida, bajada, escalones, zanja, agua, plataformas, obstaculo, animal, premios) y meta. Cada nivel sale siempre igual (para el ranking). Piezas del camino: llano, subida, bajada, escalones, zanja, agua, plataformas, moviles (pozo con plataformas que se mueven: de lado o subiendo y bajando; fisica.moviles_velocidad = vueltas por segundo), obstaculo, animal, premios: el número es cuánto sale cada una.",
   "activa": true,
   "fisica": {
    "gravedad": 4.4,
@@ -471,7 +471,8 @@
    "en_el_camino": 0.15,
    "corazones": 3,
    "invencible": 1.3,
-   "estrella_segundos": 6
+   "estrella_segundos": 6,
+   "moviles_velocidad": 0.25
   },
   "objetos": {
    "fuego": {
@@ -959,7 +960,8 @@
      "obstaculo": 3,
      "animal": 3,
      "premios": 3,
-     "escalones": 1
+     "escalones": 1,
+     "moviles": 1
     }
    },
    {
@@ -1054,7 +1056,8 @@
      "obstaculo": 4,
      "animal": 2,
      "premios": 3,
-     "escalones": 1
+     "escalones": 1,
+     "moviles": 1
     }
    },
    {
@@ -1120,7 +1123,8 @@
      "plataformas": 3,
      "obstaculo": 3,
      "animal": 2,
-     "premios": 3
+     "premios": 3,
+     "moviles": 1
     },
     "franja": "assets/juegos/viaje/fondo-desierto.png",
     "alto_franja": 0.42
@@ -1275,7 +1279,8 @@
      "plataformas": 3,
      "obstaculo": 4,
      "animal": 1,
-     "premios": 3
+     "premios": 3,
+     "moviles": 2
     },
     "franja": "assets/juegos/viaje/fondo-desierto.png",
     "alto_franja": 0.42
@@ -1344,7 +1349,8 @@
      "obstaculo": 3,
      "animal": 2,
      "premios": 3,
-     "escalones": 1
+     "escalones": 1,
+     "moviles": 2
     }
    },
    {
@@ -1415,7 +1421,8 @@
      "obstaculo": 4,
      "animal": 2,
      "premios": 3,
-     "escalones": 1
+     "escalones": 1,
+     "moviles": 2
     }
    },
    {
@@ -1512,7 +1519,8 @@
      "plataformas": 4,
      "obstaculo": 6,
      "animal": 1,
-     "premios": 3
+     "premios": 3,
+     "moviles": 2
     },
     "tinte": "#66FF6A3D",
     "franja": "assets/juegos/viaje/fondo-desierto.png",
@@ -1529,7 +1537,8 @@
    "plataformas": 3,
    "obstaculo": 4,
    "animal": 2,
-   "premios": 3
+   "premios": 3,
+   "moviles": 1
   }
  }
 }
