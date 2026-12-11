@@ -350,6 +350,7 @@ class _MiniGameTile extends StatelessWidget {
     this.cover,
     this.level,
     this.apagado,
+    this.nuevo = false,
   });
 
   /// Id del juego (para la etiqueta de evento «×3» o «Maratón»).
@@ -366,6 +367,9 @@ class _MiniGameTile extends StatelessWidget {
 
   /// Si el servidor lo apagó: «Próximamente» o su aviso.
   final String? apagado;
+
+  /// Juego recién llegado: lleva la etiqueta «¡Nuevo!».
+  final bool nuevo;
 
   @override
   Widget build(BuildContext context) {
@@ -477,6 +481,33 @@ class _MiniGameTile extends StatelessWidget {
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
                           color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (nuevo)
+                  Positioned(
+                    left: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PlayfulColors.yellow,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: PlayfulColors.outline,
+                          width: 2,
+                        ),
+                      ),
+                      child: Text(
+                        Interfaz.t('home.botones.nuevo', '¡Nuevo!'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: PlayfulColors.outline,
                         ),
                       ),
                     ),

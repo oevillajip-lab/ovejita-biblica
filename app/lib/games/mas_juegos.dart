@@ -18,7 +18,6 @@ import 'salta/salta_game.dart';
 import 'viajera/viajera_game.dart';
 import 'aventura/aventura_game.dart';
 import 'comun/pantalla_horizontal.dart';
-import '../core/content/juegos_datos.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
 import '../core/interfaz/boton_servidor.dart';
@@ -307,10 +306,10 @@ List<GameModule> get masJuegos => <GameModule>[
     // La gran aventura (plataformas, de Génesis a Apocalipsis) reemplaza a
     // la viajera de antes; con juegos.json → aventura.activa = false vuelve
     // la de antes sin compilar.
-    horizontal: JuegosDatos.mapa('aventura')['activa'] != false,
-    build: (a, run) => JuegosDatos.mapa('aventura')['activa'] == false
-        ? ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish)
-        : AventuraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
+    horizontal: AventuraGame.disponible,
+    build: (a, run) => AventuraGame.disponible
+        ? AventuraGame(ageLevel: a, startLevel: run.level, onRun: run.finish)
+        : ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'salta',

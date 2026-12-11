@@ -34,6 +34,7 @@ import 'marcador.dart';
 
 part 'partes/entrada.dart';
 part 'partes/puntaje.dart';
+part 'partes/resultado.dart';
 part 'partes/tarjeta.dart';
 
 enum _Stage { ready, starting, playing, result }
@@ -305,129 +306,7 @@ class _MinigameShellState extends State<MinigameShell> {
                     ),
                     _Stage.ready ||
                     _Stage.starting => _entrada(characterId, playful),
-                    _Stage.result => LayoutBuilder(
-                      builder: (context, box) => ListView(
-                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                        children: [
-                          Center(
-                            child: MascotAvatar(
-                              characterId: characterId,
-                              mood: Reacciones.porEstrellas(_stars),
-                              size: _medidaMascota(box, 0.42),
-                            ),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              for (var i = 0; i < 3; i++)
-                                Icon(
-                                  i < _stars
-                                      ? Icons.star_rounded
-                                      : Icons.star_outline_rounded,
-                                  size: 56,
-                                  color: const Color(0xFFFFC93C),
-                                ),
-                            ],
-                          ),
-                          if (widget.runBuilder != null)
-                            _PuntajeResultado(
-                              puntos: _puntos,
-                              record: _record,
-                              nuevo: _nuevoRecord,
-                            ),
-                          const SizedBox(height: 8),
-                          _Card(
-                            playful: playful,
-                            child: _saving
-                                ? const Center(
-                                    child: CircularProgressIndicator(),
-                                  )
-                                : Column(
-                                    children: [
-                                      Text(
-                                        _stars >= 2
-                                            ? Interfaz.t(
-                                                'comun.minigame_shell.muy_bien',
-                                                '¡Muy bien!',
-                                              )
-                                            : Interfaz.t(
-                                                'comun.minigame_shell.buen_intento',
-                                                '¡Buen intento!',
-                                              ),
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      if (_reward?['level'] != null)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 6,
-                                          ),
-                                          child: GamePill(
-                                            text: Interfaz.f(
-                                              'comun.minigame_shell.ahora_vas_en_el_nivel',
-                                              'Ahora vas en el nivel {1}',
-                                              [_reward!['level']],
-                                            ),
-                                          ),
-                                        ),
-                                      if (_reward?['pending'] == true)
-                                        const PremioPendienteAviso()
-                                      else
-                                        RewardRow(
-                                          steps:
-                                              (_reward?['steps_awarded']
-                                                      as num?)
-                                                  ?.toInt() ??
-                                              0,
-                                          espigas:
-                                              (_reward?['espigas_awarded']
-                                                      as num?)
-                                                  ?.toInt() ??
-                                              0,
-                                          talentos:
-                                              (_reward?['talentos_awarded']
-                                                      as num?)
-                                                  ?.toInt() ??
-                                              0,
-                                          lamps:
-                                              (_reward?['lamps_awarded']
-                                                      as num?)
-                                                  ?.toInt() ??
-                                              0,
-                                          alignment: MainAxisAlignment.center,
-                                          size: 22,
-                                        ),
-                                    ],
-                                  ),
-                          ),
-                          const SizedBox(height: 18),
-                          AppButton(
-                            id: 'comun.minigame_shell.jugar_otra_vez',
-                            label: Interfaz.t(
-                              'comun.minigame_shell.jugar_otra_vez_2',
-                              'Jugar otra vez',
-                            ),
-                            color: PlayfulColors.green,
-                            onPressed: _saving ? null : _start,
-                          ),
-                          const SizedBox(height: 10),
-                          AppButton(
-                            id: 'comun.minigame_shell.volver',
-                            label: Interfaz.t(
-                              'comun.minigame_shell.volver_2',
-                              'Volver',
-                            ),
-                            compact: true,
-                            color: PlayfulColors.blue,
-                            onPressed: () => Navigator.of(context).maybePop(),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _Stage.result => _resultado(characterId, playful),
                   },
                 ),
               ],

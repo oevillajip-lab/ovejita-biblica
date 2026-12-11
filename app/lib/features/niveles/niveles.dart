@@ -13,7 +13,6 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
-import '../../core/ui/app_background.dart';
 
 /// El sello (moneda) de un nivel; si el servidor no tiene sello para ese
 /// nivel, el número en un círculo como antes. [numero] agrega el número
@@ -100,7 +99,6 @@ class SelloNivel extends StatelessWidget {
                 '$nivel',
                 style: TextStyle(
                   color: Colors.white,
-                  shadows: Halo.sin,
                   fontSize: (size * 0.26).clamp(9.0, 14.0),
                   fontWeight: FontWeight.w800,
                 ),

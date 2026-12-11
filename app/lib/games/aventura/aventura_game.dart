@@ -52,6 +52,14 @@ class AventuraGame extends StatefulWidget {
   final RunFinished onRun;
   final bool showIntro;
 
+  /// Está encendida en el servidor y trae sus mundos. Si no, se juega la
+  /// viajera de antes (nunca una pantalla rota).
+  static bool get disponible {
+    final m = JuegosDatos.mapa('aventura');
+    final niveles = m['niveles'];
+    return m['activa'] != false && niveles is List && niveles.isNotEmpty;
+  }
+
   @override
   State<AventuraGame> createState() => _AventuraGameState();
 }

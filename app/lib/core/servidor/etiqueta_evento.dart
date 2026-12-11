@@ -4,7 +4,6 @@ import '../theme/app_style.dart';
 import '../ui/game_image.dart';
 import 'eventos.dart';
 import '../interfaz/interfaz.dart';
-import '../ui/app_background.dart';
 
 /// Dibujo de premio que gira detrás del «×3» si el evento no trae uno.
 const imagenPremioEvento = 'assets/juegos/premios/estrella.png';
@@ -45,7 +44,6 @@ class EtiquetaEvento extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w900,
               color: Colors.white,
-              shadows: Halo.sin,
             ),
           ),
         );

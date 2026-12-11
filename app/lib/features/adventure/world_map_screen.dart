@@ -20,7 +20,6 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
-import '../../core/ui/app_background.dart';
 
 part 'widgets/mapa.dart';
 part 'widgets/ruta.dart';

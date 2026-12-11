@@ -1,0 +1,93 @@
+// Juegos web: lo que el juego le dice a la app y lo que la app le cuenta al
+// juego. Ver docs/juegos-web.md.
+part of '../juego_web.dart';
+
+/// Un mensaje del juego (JSON con «tipo»); null si no se entiende.
+Map<String, dynamic>? mensajeDeJuegoWeb(String texto) {
+  try {
+    final m = jsonDecode(texto);
+    return m is Map<String, dynamic> && m['tipo'] is String ? m : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+int _entero(Object? v, int si, {int min = 0, int max = 1 << 30}) =>
+    v is num ? v.toInt().clamp(min, max) : si;
+
+extension _Puente on _JuegoWebState {
+  /// Le pasa al juego con qué empezar (una sola vez).
+  void _iniciar() {
+    final web = _web;
+    if (web == null || _iniciado || !mounted) return;
+    _iniciado = true;
+    final app = AppScope.of(context);
+    final datos = {
+      'edad': widget.ageLevel,
+      'nivel': widget.startLevel,
+      'personaje': app.mascot?.characterId ?? 'ovejita',
+      'noche': DayPhase.now() == DayPhase.night,
+      'puntos': app.config.pesosDe(widget.id),
+      'ajustes': widget.ajustes,
+    };
+    unawaited(
+      web
+          .runJavaScript(
+            'window.oviIniciar && window.oviIniciar(${jsonEncode(datos)});',
+          )
+          .catchError(
+            (Object fallo, StackTrace pila) =>
+                Errores.anotar(fallo, pila, 'juego_web.iniciar'),
+          ),
+    );
+  }
+
+  void _recibir(String texto) {
+    final m = mensajeDeJuegoWeb(texto);
+    if (m == null || !mounted) return;
+    switch (m['tipo']) {
+      // El juego ya puede recibir los datos (si cargó antes de avisar).
+      case 'listo':
+        _iniciado = false;
+        _iniciar();
+      case 'sumar':
+        if (m['que'] case final String que) {
+          Marcador.instancia.sumar(que, _entero(m['n'], 1, min: 1, max: 50));
+        }
+      case 'sonido':
+        if (m['nombre'] case final String nombre) {
+          unawaited(Sonidos.instance.tocar(nombre));
+        }
+      case 'vibrar':
+        switch (m['fuerza']) {
+          case 'fuerte':
+            Vibrar.fuerte();
+          case 'golpe':
+            Vibrar.golpe();
+          default:
+            Vibrar.suave();
+        }
+      case 'error':
+        Errores.anotar(
+          'juego web ${widget.id}: ${m['mensaje']}',
+          StackTrace.current,
+          'juego_web.js',
+        );
+      case 'fin':
+        if (_termino) return;
+        _termino = true;
+        final datos = <String, int>{
+          if (m['datos'] case final Map<String, dynamic> d)
+            for (final e in d.entries)
+              if (e.value is num) e.key: (e.value as num).toInt(),
+        };
+        widget.onRun(
+          _entero(m['estrellas'], 0, max: 3),
+          level: m['gano'] == true ? widget.startLevel + 1 : widget.startLevel,
+          espigas: _entero(m['espigas'], 0, max: 99),
+          talentos: _entero(m['talentos'], 0, max: 9),
+          datos: datos,
+        );
+    }
+  }
+}

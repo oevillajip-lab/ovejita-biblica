@@ -188,7 +188,6 @@ class _Fila extends StatelessWidget {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
                                   color: Colors.white,
-                                  shadows: Halo.sin,
                                 ),
                               ),
                             ),

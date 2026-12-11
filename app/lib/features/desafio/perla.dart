@@ -15,7 +15,6 @@ import '../../core/ui/game_image.dart';
 import '../../core/ui/numeros.dart';
 import '../../core/ui/scene_text.dart';
 import '../../core/interfaz/interfaz.dart';
-import '../../core/ui/app_background.dart';
 
 /// Dibujos de la perla y la concha (en contenido/recursos/assets/perlas/:
 /// se cambian sin compilar).
@@ -240,7 +239,6 @@ class _PerlaGanadaState extends State<_PerlaGanada>
                               height: 1.3,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
-                              shadows: Halo.sin,
                             ),
                           ),
                           const SizedBox(height: 20),

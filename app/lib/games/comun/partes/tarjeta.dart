@@ -26,3 +26,6 @@ class _Card extends StatelessWidget {
 /// sin pasar de la mitad del alto (acostado, si no, no entra el botón).
 double _medidaMascota(BoxConstraints box, double parte) =>
     math.min(box.maxWidth * parte, box.maxHeight * 0.4);
+
+/// La pantalla está acostada (más ancha que alta).
+bool _acostado(BoxConstraints box) => box.maxWidth > box.maxHeight * 1.2;

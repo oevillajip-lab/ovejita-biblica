@@ -83,7 +83,6 @@ class _TestDots extends StatelessWidget {
             estilo: const TextStyle(
               fontWeight: FontWeight.w800,
               color: Colors.white,
-              shadows: Halo.sin,
             ),
           ),
         ],

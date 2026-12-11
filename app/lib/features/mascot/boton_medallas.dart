@@ -9,7 +9,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_image.dart';
 import 'medallas_ventana.dart';
-import '../../core/ui/app_background.dart';
 
 /// El íconito de las medallas, al lado de la ovejita. Late para que se note
 /// que hay algo ahí. No se pone ni se elige: se toca y se ven. Aparece solo
@@ -120,7 +119,6 @@ class _BotonMedallasState extends State<BotonMedallas>
                       '$cuantas',
                       style: const TextStyle(
                         color: Colors.white,
-                        shadows: Halo.sin,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),

@@ -1,0 +1,58 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ovejita_biblica/core/config/remote_config.dart';
+import 'package:ovejita_biblica/core/economy/economy_names.dart';
+import 'package:ovejita_biblica/games/mas_juegos.dart';
+import 'package:ovejita_biblica/games/web/juego_web.dart';
+
+/// Los juegos web salen de la tabla games del servidor (config.web) y hablan
+/// con la app por mensajes JSON.
+void main() {
+  RemoteGameEntry fila(String id, Map<String, dynamic> config) =>
+      RemoteGameEntry.fromRow({
+        'id': id,
+        'enabled': true,
+        'sort_order': 30,
+        'config': config,
+      });
+
+  test('cada fila con config.web es un minijuego más', () {
+    final config = RemoteConfig(
+      mainCharacterId: 'ovejita',
+      economy: EconomyNames.defaults,
+      features: const {},
+      games: {
+        'pesca': fila('pesca', {
+          'web': {
+            'nombre': 'La pesca',
+            'descripcion': 'Tira la red',
+            'horizontal': true,
+          },
+        }),
+        'honda': fila('honda', const {}),
+      },
+    );
+    final juegos = juegosWeb(config);
+    expect(juegos.map((j) => j.id), ['pesca']);
+    final pesca = juegos.single as LevelGameModule;
+    expect(pesca.displayName, 'La pesca');
+    expect(pesca.description, 'Tira la red');
+    expect(pesca.horizontal, isTrue);
+  });
+
+  test('«¡Nuevo!» hasta la fecha del servidor', () {
+    expect(fila('a', {'nuevo_hasta': '2999-01-01'}).nuevo, isTrue);
+    expect(fila('a', {'nuevo_hasta': '2000-01-01'}).nuevo, isFalse);
+    expect(fila('a', const {}).nuevo, isFalse);
+  });
+
+  test('los mensajes del juego se leen y los rotos se ignoran', () {
+    expect(mensajeDeJuegoWeb('{"tipo":"sumar","que":"pez","n":2}'), {
+      'tipo': 'sumar',
+      'que': 'pez',
+      'n': 2,
+    });
+    expect(mensajeDeJuegoWeb('no es json'), isNull);
+    expect(mensajeDeJuegoWeb('{"sin":"tipo"}'), isNull);
+    expect(mensajeDeJuegoWeb('[1,2]'), isNull);
+  });
+}

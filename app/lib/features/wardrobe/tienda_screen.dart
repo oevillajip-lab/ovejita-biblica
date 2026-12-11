@@ -485,7 +485,6 @@ class _Globito extends StatelessWidget {
       texto,
       style: const TextStyle(
         color: Colors.white,
-        shadows: Halo.sin,
         fontSize: 10,
         fontWeight: FontWeight.w800,
       ),

@@ -15,6 +15,7 @@ import '../errores/errores.dart';
 import '../servidor/red.dart';
 import 'precarga.dart';
 
+part 'partes/carpetas.dart';
 part 'partes/piezas.dart';
 
 /// Imágenes y archivos de armado del juego, servidos desde el servidor.
@@ -134,6 +135,7 @@ class Recursos extends ChangeNotifier {
       );
       _usar(nuevo);
       await _limpiar();
+      await _limpiarCarpetas();
     }
     _fallidos.clear();
     _reintentos = 0;

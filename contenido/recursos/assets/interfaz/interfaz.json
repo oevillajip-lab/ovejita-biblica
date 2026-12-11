@@ -1902,6 +1902,7 @@
   "intercambios.ofrecer.pedir_algo_a_cambio": {},
   "intercambios.ofrecer.regalarlo": {},
   "juego_web.reintentar": {},
+  "juego_web.salir": {},
   "liga.liga_screen.azar": {},
   "liga.liga_screen.como_subir": {
    "oculto": true

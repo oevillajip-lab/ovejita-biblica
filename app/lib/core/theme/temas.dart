@@ -71,11 +71,9 @@ class Tema {
   static Color? _color(Object? v) {
     if (v is! String) return null;
     final hex = v.startsWith('#') ? v.substring(1) : v;
-    // #RRGGBB, o #AARRGGBB con transparencia.
-    if (hex.length != 6 && hex.length != 8) return null;
+    if (hex.length != 6) return null;
     final n = int.tryParse(hex, radix: 16);
-    if (n == null) return null;
-    return Color(hex.length == 6 ? 0xFF000000 | n : n);
+    return n == null ? null : Color(0xFF000000 | n);
   }
 }
 
@@ -167,14 +165,6 @@ class Temas extends ChangeNotifier {
   Color nocheTexto = const Color(0xFFFFFFFF);
   Color nocheTextoSuave = const Color(0xFFDCE6F5);
 
-  /// Borde de la letra que va sobre el cielo (temas.json, "noche" y "dia":
-  /// "halo" y "halo_grosor"). De noche viene claro, así cualquier letra se
-  /// lee aunque sea oscura; de día viene apagado (null).
-  Color? nocheHalo = const Color(0xF2FFFFFF);
-  double nocheHaloGrosor = 1.1;
-  Color? diaHalo;
-  double diaHaloGrosor = 1.1;
-
   /// El tema puesto (si el guardado ya no existe, el de niños).
   Tema get actual =>
       lista.where((t) => t.id == _id).firstOrNull ??
@@ -203,13 +193,6 @@ class Temas extends ChangeNotifier {
       if (noche is Map) {
         nocheTexto = Tema.color(noche['texto']) ?? nocheTexto;
         nocheTextoSuave = Tema.color(noche['texto_suave']) ?? nocheTextoSuave;
-        if (noche.containsKey('halo')) nocheHalo = Tema.color(noche['halo']);
-        nocheHaloGrosor = _grosor(noche['halo_grosor'], nocheHaloGrosor);
-      }
-      final dia = j is Map ? j['dia'] : null;
-      if (dia is Map) {
-        if (dia.containsKey('halo')) diaHalo = Tema.color(dia['halo']);
-        diaHaloGrosor = _grosor(dia['halo_grosor'], diaHaloGrosor);
       }
       final temas = j is Map ? j['temas'] : null;
       if (temas is! List) return;
@@ -225,9 +208,6 @@ class Temas extends ChangeNotifier {
       Errores.anotar(fallo, pila, 'temas.cargar');
     }
   }
-
-  static double _grosor(Object? v, double antes) =>
-      v is num ? v.toDouble().clamp(0.5, 4) : antes;
 
   /// Elige un tema y lo guarda en el teléfono.
   Future<void> elegir(String id) async {

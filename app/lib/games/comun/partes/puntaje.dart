@@ -116,11 +116,12 @@ class _PuntajeResultado extends StatelessWidget {
           ),
         Text(
           numeroCompleto(puntos),
-          style: const TextStyle(
+          // Va directo sobre el cielo: clara de noche, oscura de día.
+          style: TextStyle(
             fontSize: 40,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF3E2723),
-            fontFeatures: [FontFeature.tabularFigures()],
+            color: TextoFondo.fuerte(context),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         Text(
@@ -132,7 +133,7 @@ class _PuntajeResultado extends StatelessWidget {
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppColors.textSecondary,
+            color: TextoFondo.suave(context),
           ),
         ),
       ],

@@ -41,6 +41,15 @@ class RemoteGameEntry {
   final String? portada;
 
   bool get disponible => estado == 'disponible';
+
+  /// Lleva la etiqueta «¡Nuevo!» hasta la fecha `config.nuevo_hasta`
+  /// (AAAA-MM-DD, del servidor).
+  bool get nuevo {
+    final hasta = DateTime.tryParse('${config['nuevo_hasta'] ?? ''}');
+    return hasta != null &&
+        DateTime.now().isBefore(hasta.add(const Duration(days: 1)));
+  }
+
   bool get proximamente => estado == 'proximamente';
 
   factory RemoteGameEntry.fromRow(Map<String, dynamic> row) {

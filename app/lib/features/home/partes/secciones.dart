@@ -413,6 +413,7 @@ extension _HomeSecciones on _HomeScreenState {
           color: PlayfulColors.cycle[i % PlayfulColors.cycle.length],
           cover: game is LevelGameModule ? game.cover : null,
           level: game is LevelGameModule ? state.minigameLevel(game.id) : null,
+          nuevo: config.games[game.id]?.nuevo ?? false,
           apagado:
               _etiquetaApagado(config.games[game.id]) ??
               (JuegosDesbloqueo.instancia.abierto(game.id)

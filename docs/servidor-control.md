@@ -240,18 +240,6 @@ todos.
 `texto` y `texto_suave`: color de la letra que va directo sobre el fondo de
 noche en el tema de niños. Los textos sobre el fondo usan `TextoFondo`.
 
-`halo` y `halo_grosor` (bloques `noche` y `dia`): borde de toda letra que va
-sobre el cielo. Se pone una sola vez en el fondo (`AppBackground`) y lo toman
-todos los textos de adentro, aunque tengan un color oscuro puesto a mano: de
-noche, una letra oscura igual se lee. Dentro de una tarjeta blanca no se nota,
-y los botones y las tarjetas de Material arman su propia letra y no lo llevan.
-De noche viene blanco; de día, en `null` (sin borde). La letra clara sobre un
-color lleva `shadows: Halo.sin` para no engordarse.
-
-Si una pantalla se ve mal, se cambia solo esa en `interfaz.json` →
-`pantallas` → nombre de la pantalla (ej. `RankingJuegoScreen`) →
-`"halo": true` (siempre) o `false` (nunca).
-
 ## Donaciones y pagos (assets/donaciones/donaciones.json)
 
 Con `"activo": true` aparece en Ajustes el botón (`boton`) que abre la

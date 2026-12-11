@@ -108,7 +108,6 @@ class _ItemTile extends StatelessWidget {
                               'x$count',
                               style: const TextStyle(
                                 color: Colors.white,
-                                shadows: Halo.sin,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                               ),

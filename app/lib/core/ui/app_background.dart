@@ -68,7 +68,6 @@ class _AppBackgroundState extends State<AppBackground>
       return ColoredBox(color: AppColors.background, child: widget.child);
     }
     final phase = widget.phase ?? DayPhase.now();
-    final halo = Halo.sombras(context, oscuro: phase == DayPhase.night);
     return FondoEscena(
       oscuro: phase == DayPhase.night,
       child: Stack(
@@ -87,68 +86,11 @@ class _AppBackgroundState extends State<AppBackground>
               ),
             ),
           ),
-          if (halo == null)
-            widget.child
-          else
-            DefaultTextStyle.merge(
-              style: TextStyle(shadows: halo),
-              child: widget.child,
-            ),
+          widget.child,
         ],
       ),
     );
   }
-}
-
-/// El borde de la letra que va sobre el cielo. Se pone una sola vez en el
-/// fondo y lo toman todos los textos de adentro que no traen sombra propia:
-/// una letra oscura sobre el cielo de noche igual se lee, y dentro de una
-/// tarjeta blanca el borde claro no se nota. Los botones y las tarjetas de
-/// Material arman su propia letra y no lo llevan. Colores y grosor en
-/// temas.json; cada pantalla puede forzarlo o sacarlo (interfaz.json →
-/// pantallas → "halo": true / false).
-class Halo extends InheritedWidget {
-  const Halo({super.key, required this.forzado, required super.child});
-
-  /// Para la letra clara (blanca sobre un color): no lleva el borde, que
-  /// solo la engordaría. Va en su estilo: `shadows: Halo.sin`.
-  static const sin = <Shadow>[];
-
-  /// true: siempre; false: nunca; null: lo de temas.json.
-  final bool? forzado;
-
-  static List<Shadow>? sombras(BuildContext context, {required bool oscuro}) {
-    final forzado = context.dependOnInheritedWidgetOfExactType<Halo>()?.forzado;
-    if (forzado == false) return null;
-    final temas = Temas.instancia;
-    final color =
-        (oscuro ? temas.nocheHalo : temas.diaHalo) ??
-        (forzado == true
-            ? (oscuro ? const Color(0xF2FFFFFF) : const Color(0xCC000000))
-            : null);
-    if (color == null) return null;
-    final g = oscuro ? temas.nocheHaloGrosor : temas.diaHaloGrosor;
-    return [
-      for (final (dx, dy) in const [
-        (1.0, 0.0),
-        (-1.0, 0.0),
-        (0.0, 1.0),
-        (0.0, -1.0),
-        (0.7, 0.7),
-        (-0.7, 0.7),
-        (0.7, -0.7),
-        (-0.7, -0.7),
-      ])
-        Shadow(
-          color: color,
-          offset: Offset(dx * g, dy * g),
-          blurRadius: g * 0.3,
-        ),
-    ];
-  }
-
-  @override
-  bool updateShouldNotify(Halo oldWidget) => oldWidget.forzado != forzado;
 }
 
 /// Dice a los textos de adentro si la escena de atrás es oscura (niños, de

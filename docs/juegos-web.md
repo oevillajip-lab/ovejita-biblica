@@ -29,6 +29,17 @@ premios (validados en el servidor) y se juega sin conexión una vez bajado.
 7. **Aviso:** una notificación con datos `{"ir": "juego:<id>"}` lleva directo
    al juego.
 
+## Apagar, ordenar o quitar
+
+- **Ocultar** (cualquier juego, de la app o web): `games.enabled = false`.
+- **Ordenar:** `games.sort_order` (menor primero).
+- **Quitar un juego web del todo:** borrar su carpeta de `contenido/` y
+  publicar Contenido. Cada teléfono borra sus archivos (y la copia armada
+  para abrirlo) la próxima vez que se conecta: no queda ocupando lugar.
+- El juego se abre adentro de la app, desde los archivos del teléfono: no
+  abre el navegador ni deja ir a páginas de afuera. Los acostados ocupan toda
+  la pantalla y llevan una X arriba a la derecha para salir.
+
 ## Cómo habla el juego con la app
 
 La app llama `window.oviIniciar(datos)` cuando la página cargó (y otra vez si

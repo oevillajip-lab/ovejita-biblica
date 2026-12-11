@@ -6,6 +6,7 @@ import '../../games/mas_juegos.dart';
 import '../../games/memoria/memoria_module.dart';
 import '../../games/rompecabezas/rompecabezas_module.dart';
 import '../../games/trivia/trivia_module.dart';
+import '../../games/web/juego_web.dart';
 
 /// Lista de minijuegos incluidos en la app.
 ///
@@ -27,7 +28,8 @@ class GameRegistry {
     required RemoteConfig config,
     required AgeGroup ageGroup,
   }) {
-    final visible = all.where((game) {
+    // Los de la app y los juegos web que manda el servidor.
+    final visible = [...all, ...juegosWeb(config)].where((game) {
       final remote = config.games[game.id];
       if (remote == null || !remote.enabled) return false;
       final ages = remote.ageGroups.isNotEmpty
@@ -50,7 +52,9 @@ class GameRegistry {
     required RemoteConfig config,
     required AgeGroup ageGroup,
   }) {
-    final registrados = {for (final g in all) g.id};
+    final registrados = {
+      for (final g in [...all, ...juegosWeb(config)]) g.id,
+    };
     return [
       for (final r in config.games.values)
         if (r.enabled &&
