@@ -179,8 +179,54 @@ const Ovi = (() => {
   }
   $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
 
+  // Juego Phaser nítido: Canvas (WebGL rechaza los dibujos file:// del
+  // teléfono) a la resolución real de la pantalla. Las escenas trabajan en
+  // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  let juego = null;
+  function suavizar() {
+    const c = juego && juego.context;
+    if (c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
+  }
+  function phaser(conf) {
+    juego = new Phaser.Game(Object.assign({
+      type: Phaser.CANVAS,
+      parent: 'juego',
+      scale: { mode: Phaser.Scale.NONE, width: innerWidth * dpr, height: innerHeight * dpr, zoom: 1 / dpr },
+      render: { antialias: true },
+      // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+      loader: { imageLoadType: 'HTMLImageElement' },
+    }, conf));
+    juego.events.once('ready', suavizar);
+    addEventListener('resize', () => {
+      juego.scale.resize(innerWidth * dpr, innerHeight * dpr);
+      juego.scale.setZoom(1 / dpr);
+      suavizar();
+    });
+    return juego;
+  }
+  // En create() de cada escena: la cámara muestra puntos de pantalla.
+  function camara(escena) {
+    escena.cameras.main.setOrigin(0, 0).setZoom(dpr);
+    escena.scale.on('resize', () => escena.cameras.main.setOrigin(0, 0).setZoom(dpr));
+  }
+  const ancho = () => (juego ? juego.scale.width : innerWidth * dpr) / dpr;
+  const alto = () => (juego ? juego.scale.height : innerHeight * dpr) / dpr;
+  // Degradé vertical en franjas (en Canvas, fillGradientStyle pinta un solo color).
+  function degrade(g, x, y, w, h, arriba, abajo) {
+    const C = Phaser.Display.Color, de = C.ValueToColor(arriba), a = C.ValueToColor(abajo), n = 32;
+    for (let i = 0; i < n; i++) {
+      const c = C.Interpolate.ColorWithColor(de, a, n - 1, i);
+      g.fillStyle(C.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1);
+    }
+    return g;
+  }
+  // Estilo de texto Phaser con la resolución de la pantalla.
+  const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
+
   return {
-    R, datos, hayApp, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

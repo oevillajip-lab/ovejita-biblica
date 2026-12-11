@@ -62,6 +62,7 @@
     }
 
     create() {
+      Ovi.camara(this);
       escena = this;
       this.etapas = this.prepararEtapas();
       this.textura('estrellita', (c, s) => {
@@ -103,7 +104,7 @@
     }
 
     armarEscenario() {
-      const W = this.scale.width, H = this.scale.height;
+      const W = Ovi.ancho(), H = Ovi.alto();
       this.W = W; this.H = H;
       this.arribaH = Math.max(150, H * 0.3); // zona del arca
       if (this.fijo) this.fijo.destroy(true);
@@ -111,14 +112,14 @@
       this.fijo = f;
       const noche = !!Ovi.datos.noche;
       const cielo = this.add.graphics();
-      cielo.fillGradientStyle(noche ? 0x1B2A55 : 0x52B2E4, noche ? 0x1B2A55 : 0x52B2E4, noche ? 0x3C4F86 : 0xCDEEFF, noche ? 0x3C4F86 : 0xCDEEFF, 1);
-      cielo.fillRect(0, 0, W, H);
+      Ovi.degrade(cielo, 0, 0, W, H, noche ? 0x1B2A55 : 0x52B2E4, noche ? 0x3C4F86 : 0xCDEEFF);
       f.add(cielo);
       const loma = this.add.graphics();
       loma.fillStyle(noche ? 0x2E4A3A : 0x7CC95A, 1);
       loma.beginPath(); loma.moveTo(0, this.arribaH);
-      for (let x = 0; x <= W; x += 16) loma.lineTo(x, this.arribaH - 18 - 10 * Math.sin(x * 0.02));
-      loma.lineTo(W, H); loma.lineTo(0, H); loma.closePath(); loma.fillPath();
+      const borde = (x) => this.arribaH - 18 - 10 * Math.sin(x * 0.02);
+      for (let x = 0; x < W; x += 16) loma.lineTo(x, borde(x));
+      loma.lineTo(W, borde(W)); loma.lineTo(W, H); loma.lineTo(0, H); loma.closePath(); loma.fillPath();
       f.add(loma);
       // Tablero de madera clara para la cuadrícula.
       this.marco = this.add.graphics().setDepth(1);
@@ -168,7 +169,7 @@
       const img = this.add.image(0, 0, ANI(nombre));
       s.add([fondo, img]);
       if (ESPECIES[e].length > 1) {
-        const marca = this.add.text(0, 0, sexo === 1 ? '♀' : '♂', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: '900', color: sexo === 1 ? '#E85A9A' : '#2F7FD1', stroke: '#fff', strokeThickness: 4 }).setOrigin(0.5);
+        const marca = this.add.text(0, 0, sexo === 1 ? '♀' : '♂', Ovi.letra({ fontFamily: 'system-ui', fontSize: '14px', fontStyle: '900', color: sexo === 1 ? '#E85A9A' : '#2F7FD1', stroke: '#fff', strokeThickness: 4 })).setOrigin(0.5);
         s.add(marca);
       }
       return { e, sexo: ESPECIES[e].length > 1 ? sexo : -1, s, fondo, img };
@@ -253,15 +254,15 @@
 
     tocar(p) {
       if (!this.jugando || this.ocupado) return;
-      const cf = this.celdaDe(p.x, p.y);
-      this.agarrado = cf ? { cf, x: p.x, y: p.y } : null;
+      const cf = this.celdaDe(p.worldX, p.worldY);
+      this.agarrado = cf ? { cf, x: p.worldX, y: p.worldY } : null;
       if (cf) { const t = this.tablero[cf[1]][cf[0]]; this.tweens.add({ targets: t.s, scale: 1.08, duration: 80, yoyo: true }); }
     }
 
     arrastrar(p) {
       const a = this.agarrado;
       if (!a || !p.isDown || this.ocupado) return;
-      const dx = p.x - a.x, dy = p.y - a.y, umbral = this.medida().celda * 0.3;
+      const dx = p.worldX - a.x, dy = p.worldY - a.y, umbral = this.medida().celda * 0.3;
       if (Math.abs(dx) < umbral && Math.abs(dy) < umbral) return;
       const [c, f] = a.cf;
       const [c2, f2] = Math.abs(dx) > Math.abs(dy) ? [c + Math.sign(dx), f] : [c, f + Math.sign(dy)];
@@ -463,15 +464,6 @@
     }
   }
 
-  new Phaser.Game({
-    type: Phaser.CANVAS,
-    parent: 'juego',
-    backgroundColor: '#52B2E4',
-    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
-    render: { antialias: true },
-    // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
-    loader: { imageLoadType: 'HTMLImageElement' },
-    scene: [Arca],
-  });
+  Ovi.phaser({ backgroundColor: '#52B2E4', scene: [Arca] });
   window.oviPrueba = { escena: () => escena };
 })();

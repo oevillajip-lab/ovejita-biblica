@@ -44,6 +44,7 @@
     }
 
     create() {
+      Ovi.camara(this);
       escena = this;
       this.texturaEspiga();
       this.jugando = false;
@@ -78,7 +79,7 @@
 
     // El escenario (se rehace si cambia el tamaño de la pantalla).
     armar() {
-      const W = this.scale.width, H = this.scale.height;
+      const W = Ovi.ancho(), H = Ovi.alto();
       this.W = W; this.H = H;
       this.aguaY = H * 0.36;
       this.fondoY = H - 28;
@@ -87,8 +88,7 @@
       this.capaFija = capa;
       // Cielo y la Galilea a lo lejos.
       const cielo = this.add.graphics();
-      cielo.fillGradientStyle(0x52B2E4, 0x52B2E4, 0xCDEEFF, 0xCDEEFF, 1);
-      cielo.fillRect(0, 0, W, this.aguaY);
+      Ovi.degrade(cielo, 0, 0, W, this.aguaY, 0x52B2E4, 0xCDEEFF);
       capa.add(cielo);
       const fk = A('juegos/fondos/carrera-galilea.webp');
       if (this.textures.exists(fk)) {
@@ -98,8 +98,7 @@
       }
       // Agua.
       const agua = this.add.graphics();
-      agua.fillGradientStyle(0x4DB6EA, 0x4DB6EA, 0x0E4C80, 0x0E4C80, 1);
-      agua.fillRect(0, this.aguaY, W, H - this.aguaY);
+      Ovi.degrade(agua, 0, this.aguaY, W, H - this.aguaY, 0x4DB6EA, 0x0E4C80);
       capa.add(agua);
       // Fondo de arena con conchas y estrellas de mar.
       const arena = this.add.graphics();
@@ -328,7 +327,7 @@
     puntito(x, y, tipo) {
       const p = (Ovi.datos.puntos || {})[tipo] ?? ({ pez: 10, pez_grande: 30, cangrejo: 20, espiga: 10, talento: 50 })[tipo];
       if (!p) return;
-      const t = this.add.text(x, y, '+' + p, { fontFamily: 'Fredoka, system-ui', fontSize: '22px', fontStyle: '900', color: '#fff', stroke: '#2E2A28', strokeThickness: 5 }).setOrigin(0.5).setDepth(9);
+      const t = this.add.text(x, y, '+' + p, Ovi.letra({ fontFamily: 'Fredoka, system-ui', fontSize: '22px', fontStyle: '900', color: '#fff', stroke: '#2E2A28', strokeThickness: 5 })).setOrigin(0.5).setDepth(9);
       this.tweens.add({ targets: t, y: y - 50, alpha: 0, duration: 800, onComplete: () => t.destroy() });
       this.burbujas(x, y, 0xffffff);
     }
@@ -358,16 +357,7 @@
     }
   }
 
-  new Phaser.Game({
-    type: Phaser.CANVAS,
-    parent: 'juego',
-    backgroundColor: '#52B2E4',
-    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
-    render: { antialias: true },
-    // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
-    loader: { imageLoadType: 'HTMLImageElement' },
-    scene: [Pesca],
-  });
+  Ovi.phaser({ backgroundColor: '#52B2E4', scene: [Pesca] });
   // Para probar desde afuera.
   window.oviPrueba = { escena: () => escena };
 })();
