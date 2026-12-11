@@ -17,7 +17,7 @@ conf = json.load(open(os.path.join(AQUI, juego, 'recursos.json')))
 out = {'img': {}, 'snd': {}}
 for k in conf['dibujos']:
     im = Image.open(R + k).convert('RGBA')
-    fondo = '/fondos/' in k
+    fondo = '/fondos/' in k or '/fondo-' in k
     if not fondo:  # sin margen transparente: se apoyan bien
         caja = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
         if caja:

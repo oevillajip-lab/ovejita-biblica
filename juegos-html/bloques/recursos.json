@@ -1,0 +1,23 @@
+{
+ "titulo": "Bloques del templo",
+ "icono": "assets/juegos/mundo/lab-pared.png",
+ "acostado": false,
+ "tope": 200,
+ "datos": [
+  "bloques"
+ ],
+ "dibujos": [
+  "assets/juegos/mundo/fondo-muro.jpg",
+  "assets/juegos/mundo/lab-pared.png",
+  "assets/juegos/mundo/plat-piedra.png",
+  "assets/juegos/mundo/lab-jeroglifico.png",
+  "assets/juegos/mundo/lab-piso2.png"
+ ],
+ "sonidos": [
+  "tuf",
+  "romper",
+  "nivel",
+  "ganar",
+  "perder"
+ ]
+}

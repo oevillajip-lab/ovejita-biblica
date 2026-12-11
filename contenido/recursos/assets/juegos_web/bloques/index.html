@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52B2E4">
+<title>Bloques del templo — Ovi</title>
+<style>
+/* ===== Base Ovi para juegos (Phaser) ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; color: #3E2723;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#juego { position: fixed; inset: 0; }
+#juego canvas { display: block; }
+.ovi-capa { position: fixed; inset: 0; display: none; }
+.ovi-capa.ver { display: flex; }
+/* Carga: el ícono y la barra, apenas se abre. */
+#ovi-carga { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; z-index: 20;
+  background: linear-gradient(#52B2E4, #CDEEFF); }
+#ovi-carga img { width: min(30vh, 30vw); animation: ovi-latir 1.2s ease-in-out infinite; }
+#ovi-carga .nombre { font-size: min(7vh, 7vw); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #2E2A28; text-align: center; }
+#ovi-carga .marco { width: min(60vw, 420px); height: 22px; border: 3px solid #2E2A28; border-radius: 99px; background: #fff; overflow: hidden; }
+#ovi-carga-barra { height: 100%; width: 0; background: #43A047; transition: width 0.15s; }
+@keyframes ovi-latir { 50% { transform: scale(1.06); } }
+/* Presentación: entra siempre entera (acostado en dos columnas). */
+#ovi-intro { background-size: cover; background-position: center; padding: 3vh 3vw; gap: 3vw; z-index: 10; }
+#ovi-intro::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); }
+#ovi-intro .col { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2vh; min-height: 0; justify-content: center; }
+.ovi-tarjeta { background: rgba(255,251,240,0.95); border: 3px solid #5D4037; border-radius: 22px; padding: 2.2vh 2vw; text-align: center; }
+.ovi-tarjeta h1 { margin: 0; font-size: min(6.2vh, 4.4vw); font-weight: 900; }
+.ovi-tarjeta .ref { font-size: min(3.6vh, 2.6vw); font-weight: 700; color: #8D6E63; }
+.ovi-tarjeta p { margin: 1vh 0 0; font-size: min(4.2vh, 3vw); line-height: 1.3; }
+#ovi-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#ovi-dibujo img { max-height: 100%; max-width: 80%; object-fit: contain; animation: ovi-latir 1.6s ease-in-out infinite; }
+.ovi-consejos { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.6vh 1.6vw; }
+.ovi-consejos div { display: flex; align-items: center; gap: 1.2vw; font-size: min(3.9vh, 2.7vw); font-weight: 600; padding: 0.6vh 0; }
+.ovi-consejos b { font-size: 1.3em; width: 1.6em; text-align: center; flex: none; }
+.ovi-boton { border: 3px solid #2E2A28; border-radius: 999px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  padding: 1.6vh 2vw; font-size: min(5.2vh, 3.6vw); box-shadow: 0 5px 0 rgba(0,0,0,0.25); }
+.ovi-boton:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.ovi-verde { background: #43A047; } .ovi-azul { background: #4DB6EA; }
+#ovi-elegir { display: flex; align-items: center; justify-content: center; gap: 2vw; font-weight: 900; font-size: min(4vh, 2.8vw); }
+#ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0; font-size: min(4.5vh, 3.2vw); }
+/* Tablero: corazones, contadores, puntos y tiempo. */
+#ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
+  text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+#ovi-tablero.ver { display: flex; }
+#ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
+#ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
+  justify-content: center; z-index: 6; }
+#ovi-salir.ver { display: flex; }
+/* Aviso en el medio. */
+#ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
+  border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
+  z-index: 7; width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
+#ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
+@keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
+/* Resultado (suelto, sin la app). */
+#ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
+#ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
+#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
+#ovi-final .fila { display: flex; gap: 2vw; }
+/* Teléfono parado en un juego acostado: pedir que lo gire. */
+#ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
+  z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
+#ovi-girar .tel { width: 18vw; height: 30vw; border: 1.6vw solid #2E2A28; border-radius: 3vw; animation: ovi-girar 1.8s ease-in-out infinite; }
+@keyframes ovi-girar { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.acostado #ovi-girar { display: flex; } }
+/* Juego parado: la presentación en una columna (entra entera igual). */
+@media (orientation: portrait) {
+  body:not(.acostado) #ovi-intro { flex-direction: column; padding: 3vh 4vw; gap: 2vh; }
+  body:not(.acostado) .ovi-tarjeta h1 { font-size: min(4.2vh, 7.5vw); }
+  body:not(.acostado) .ovi-tarjeta .ref { font-size: min(2.4vh, 4.2vw); }
+  body:not(.acostado) .ovi-tarjeta p { font-size: min(2.6vh, 4.6vw); }
+  body:not(.acostado) .ovi-consejos div { font-size: min(2.4vh, 4.3vw); gap: 3vw; }
+  body:not(.acostado) .ovi-boton { font-size: min(3.4vh, 6vw); padding: 1.4vh 5vw; }
+  body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
+  body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
+  body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
+  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
+}
+</style>
+</head>
+<body class="">
+<div id="ovi-carga" class="ovi-capa ver"><img src="app/assets/juegos/mundo/lab-pared.png" alt=""><div class="nombre">Bloques del templo</div><div class="marco"><div id="ovi-carga-barra"></div></div></div>
+<div id="juego"></div>
+<div id="ovi-intro" class="ovi-capa">
+  <div class="col">
+    <div class="ovi-tarjeta"><h1 id="ovi-titulo"></h1><div class="ref" id="ovi-ref"></div><p id="ovi-historia"></p></div>
+    <div id="ovi-dibujo"></div>
+  </div>
+  <div class="col">
+    <div class="ovi-consejos" id="ovi-consejos"></div>
+    <div id="ovi-elegir"><button class="ovi-boton ovi-azul" id="ovi-menos">◀</button><span id="ovi-nivel-n"></span><button class="ovi-boton ovi-azul" id="ovi-mas">▶</button></div>
+    <button class="ovi-boton ovi-verde" id="ovi-jugar"></button>
+  </div>
+</div>
+<div id="ovi-tablero"></div>
+<div id="ovi-salir">✕</div>
+<div id="ovi-aviso"></div>
+<div id="ovi-final" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
+    <div class="estrellas" id="ovi-final-estrellas"></div>
+    <div class="puntos" id="ovi-final-puntos"></div>
+    <div class="fila"><button class="ovi-boton ovi-verde" id="ovi-seguir"></button><button class="ovi-boton ovi-azul" id="ovi-menu">Menú</button></div>
+  </div>
+</div>
+<div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/mundo/fondo-muro.jpg": "app/assets/juegos/mundo/fondo-muro.jpg", "assets/juegos/mundo/lab-pared.png": "app/assets/juegos/mundo/lab-pared.png", "assets/juegos/mundo/plat-piedra.png": "app/assets/juegos/mundo/plat-piedra.png", "assets/juegos/mundo/lab-jeroglifico.png": "app/assets/juegos/mundo/lab-jeroglifico.png", "assets/juegos/mundo/lab-piso2.png": "app/assets/juegos/mundo/lab-piso2.png"}, "snd": {}, "datos": {"bloques": {"_ayuda": "Bloques del templo (Tetris). Cada dato es una lista por edad [3-6, 7-11, jóvenes, adultos] o un solo número para todas: columnas y filas del tablero; caida_inicial = segundos que tarda en bajar un paso al empezar (más alto = más lento); aceleracion = cuánto se acelera cada vez que sube la velocidad (0.86 = 14 % más rápido); filas_por_velocidad = cuántas filas borradas hacen falta para subir la velocidad; caida_minima = lo más rápido posible; minutos_max = tope de una partida.", "columnas": [7, 8, 10, 10], "filas": [13, 16, 20, 20], "caida_inicial": [1.0, 0.9, 0.8, 0.75], "aceleracion": 0.86, "filas_por_velocidad": 8, "caida_minima": 0.08, "minutos_max": 20}}}</script>
+<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
+<script>// =====================================================================
+// Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
+// (no tapan el juego): ← y → a la izquierda, B y A a la derecha. Cada botón
+// se maneja por su lado (moverse y saltar a la vez). Cada juego dice qué
+// hace cada botón:
+//   Cruceta.armar({ izq, der, a, b, aTexto, bTexto }) // fn(apretado)
+//   Cruceta.ver(true/false)
+// Un botón sin función no se muestra.
+// Teclado: flechas ← →, X o espacio = A, Z = B.
+// =====================================================================
+const Cruceta = (() => {
+  const css = `
+#cruceta { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 20;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#cruceta.ver { display: block; }
+#cruceta .bot { pointer-events: auto; position: absolute; touch-action: none; --b: min(78px, 18vmin); width: var(--b); height: var(--b); border-radius: 50%;
+  border: 4px solid rgba(46,42,40,0.85); display: flex; align-items: center; justify-content: center; opacity: 0.6;
+  font: 900 calc(var(--b) * 0.46) 'Fredoka', system-ui, sans-serif; color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.3); box-shadow: 0 6px 0 #2E2A28, inset 0 -7px 0 rgba(0,0,0,0.22);
+  transition: transform 0.05s; }
+#cruceta .bot::before { content: ''; position: absolute; left: 20%; top: 12%; width: 34%; height: 22%;
+  border-radius: 50%; background: rgba(255,255,255,0.55); transform: rotate(-20deg); }
+#cruceta .bot.apretado { opacity: 0.9; transform: translateY(5px); box-shadow: 0 1px 0 #2E2A28, inset 0 -3px 0 rgba(0,0,0,0.22); }
+#cruceta .bot span { position: absolute; bottom: calc(var(--b) * -0.42); font-size: calc(var(--b) * 0.2);
+  color: #fff; text-shadow: 0 2px 0 #2E2A28, 0 0 4px #2E2A28; white-space: nowrap; }
+#cruceta .bot-izq, #cruceta .bot-der { background: #4F6D8F; font-size: calc(var(--b) * 0.5);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.2); }
+#cruceta .bot-izq { left: max(16px, env(safe-area-inset-left)); }
+#cruceta .bot-der { left: calc(max(16px, env(safe-area-inset-left)) + var(--b) * 1.25); }
+#cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
+#cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.45); }
+#cruceta .oculto { display: none; }
+`;
+
+  const BOTONES = ['izq', 'der', 'b', 'a'];
+  const ROTULO = { izq: '◀', der: '▶', b: 'B', a: 'A' };
+  const fn = {};
+  let raiz = null;
+  const llamar = (k, si) => { if (fn[k]) fn[k](si); };
+
+  function crear() {
+    const est = document.createElement('style');
+    est.textContent = css;
+    document.head.appendChild(est);
+    raiz = document.createElement('div');
+    raiz.id = 'cruceta';
+    raiz.innerHTML = BOTONES.map((k) => `<div class="bot bot-${k}">${ROTULO[k]}<span></span></div>`).join('');
+    document.body.appendChild(raiz);
+    for (const k of BOTONES) armarBoton(raiz.querySelector('.bot-' + k), k);
+    armarTeclado();
+  }
+
+  function armarBoton(el, k) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); llamar(k, true);
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => {
+      e.preventDefault();
+      if (!el.classList.contains('apretado')) return;
+      el.classList.remove('apretado'); llamar(k, false);
+    };
+    el.addEventListener('pointerup', fin);
+    el.addEventListener('pointercancel', fin);
+  }
+
+  function armarTeclado() {
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
+    addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
+  }
+
+  function armar(o) {
+    if (!raiz) crear();
+    for (const k of BOTONES) {
+      fn[k] = typeof o[k] === 'function' ? o[k] : null;
+      raiz.querySelector('.bot-' + k).classList.toggle('oculto', !fn[k]);
+    }
+    for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
+  }
+  function ver(si) {
+    if (!raiz) crear();
+    raiz.classList.toggle('ver', !!si);
+    if (!si) {
+      for (const k of BOTONES) {
+        const el = raiz.querySelector('.bot-' + k);
+        if (el.classList.contains('apretado')) { el.classList.remove('apretado'); llamar(k, false); }
+      }
+    }
+  }
+  return { armar, ver };
+})();
+
+'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
+
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
+    }
+  }
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
+  }
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
+  }
+
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = icono;
+      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  // Controles: botones cartoon (cruceta.js). o: { izq, der, a, b },
+  // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
+  let hayControles = false;
+  function controles(o) {
+    // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
+    hayControles = ['izq', 'der', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
+    Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
+  }
+  function mostrarJuego(si) {
+    Cruceta.ver(si && hayControles);
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  function fin(o) {
+    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} };
+    // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
+    if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
+    if (o.lamparas) m.lamparas = 1;
+    enviar(m);
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  // Juego Phaser nítido: Canvas (WebGL rechaza los dibujos file:// del
+  // teléfono) a la resolución real de la pantalla. Las escenas trabajan en
+  // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  let juego = null;
+  function suavizar() {
+    const c = juego && juego.context;
+    if (c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
+  }
+  function phaser(conf) {
+    juego = new Phaser.Game(Object.assign({
+      type: Phaser.CANVAS,
+      parent: 'juego',
+      scale: { mode: Phaser.Scale.NONE, width: innerWidth * dpr, height: innerHeight * dpr, zoom: 1 / dpr },
+      render: { antialias: true },
+      // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+      loader: { imageLoadType: 'HTMLImageElement' },
+    }, conf));
+    juego.events.once('ready', suavizar);
+    addEventListener('resize', () => {
+      juego.scale.resize(innerWidth * dpr, innerHeight * dpr);
+      juego.scale.setZoom(1 / dpr);
+      suavizar();
+    });
+    return juego;
+  }
+  // En create() de cada escena: la cámara muestra puntos de pantalla.
+  function camara(escena) {
+    escena.cameras.main.setOrigin(0, 0).setZoom(dpr);
+    escena.scale.on('resize', () => escena.cameras.main.setOrigin(0, 0).setZoom(dpr));
+  }
+  const ancho = () => (juego ? juego.scale.width : innerWidth * dpr) / dpr;
+  const alto = () => (juego ? juego.scale.height : innerHeight * dpr) / dpr;
+  // Degradé vertical en franjas (en Canvas, fillGradientStyle pinta un solo color).
+  function degrade(g, x, y, w, h, arriba, abajo) {
+    const C = Phaser.Display.Color, de = C.ValueToColor(arriba), a = C.ValueToColor(abajo), n = 32;
+    for (let i = 0; i < n; i++) {
+      const c = C.Interpolate.ColorWithColor(de, a, n - 1, i);
+      g.fillStyle(C.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1);
+    }
+    return g;
+  }
+  // Estilo de texto Phaser con la resolución de la pantalla.
+  const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
+
+  return {
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();
+</script>
+<script>'use strict';
+// =====================================================================
+// Bloques del templo (Nehemías 2–6) — Tetris, juego Phaser sobre la base
+// Ovi. Igual que el de la app: 7 formas sacadas de una «bolsa» (todas antes
+// de repetir), fila completa se borra y suma, se ve la que sigue, empieza
+// lento y cada tantas filas va más rápido. La partida sigue hasta que las
+// piedras llegan arriba; la meta de filas del nivel da las estrellas y sube
+// el nivel. Tocar el tablero gira, arrastrar mueve, deslizar hacia abajo
+// suelta; también ◀ ▶, A (girar) y B (soltar). Tablero y velocidades:
+// juegos.json → bloques (R.datos.bloques), una lista por edad.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const M = 'assets/juegos/mundo/';
+  const CONF = (R.datos && R.datos.bloques) || {};
+  Ovi.pesos({ pieza: 10, fila: 100, doble: 100, triple: 300, tetris: 800 });
+
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  // Un número por edad de juegos.json → bloques (o el de fábrica).
+  const ajuste = (k, d) => {
+    const v = CONF[k];
+    if (Array.isArray(v) && v.length) { const x = v[Math.min(edad(), v.length - 1)]; if (typeof x === 'number') return x; }
+    return typeof v === 'number' ? v : d;
+  };
+  const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
+  const meta = () => Math.min(30, 4 + nivel() + edad() * 2);
+
+  // Piedra de cada forma: dibujo y tinte (como en la app).
+  const LOOKS = [
+    ['lab-pared', null], ['plat-piedra', null], ['lab-jeroglifico', null], ['lab-pared', '#B0BEC5'],
+    ['lab-piso2', null], ['lab-pared', '#FFCC80'], ['plat-piedra', '#D7CCC8'],
+  ];
+  const FORMAS = [
+    [[0, 0], [1, 0], [2, 0], [3, 0]],
+    [[0, 0], [1, 0], [0, 1], [1, 1]],
+    [[0, 0], [1, 0], [2, 0], [1, 1]],
+    [[0, 0], [0, 1], [1, 1], [2, 1]],
+    [[2, 0], [0, 1], [1, 1], [2, 1]],
+    [[1, 0], [2, 0], [0, 1], [1, 1]],
+    [[0, 0], [1, 0], [1, 1], [2, 1]],
+  ];
+
+  function presentacion() {
+    return {
+      titulo: 'El muro de Nehemías',
+      referencia: 'Nehemías 2:17-18; 6:15',
+      historia: 'Los muros de Jerusalén estaban caídos. Nehemías oró y animó a todos: «¡Levantémonos y edifiquemos!». Trabajando juntos, terminaron el muro en 52 días. ¡Acomoda las piedras!',
+      consejos: [
+        ['↔', 'Arrastra el dedo o usa ◀ ▶ para mover la piedra.'],
+        ['A', 'Toca el muro o A para girarla.'],
+        ['B', 'Desliza hacia abajo o toca B para soltarla.'],
+        ['🧱', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
+      ],
+      fondo: M + 'fondo-muro.jpg',
+      dibujo: M + 'lab-jeroglifico.png',
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Bloques extends Phaser.Scene {
+    constructor() { super('bloques'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      this.jugando = false;
+      this.texturasPiedras();
+      this.fondo = this.add.image(0, 0, M + 'fondo-muro.jpg').setDepth(0);
+      this.marco = this.add.graphics().setDepth(1);
+      this.capa = this.add.container(0, 0).setDepth(2);
+      this.flashG = this.add.graphics().setDepth(4);
+      this.sigue = this.add.container(0, 0).setDepth(5);
+      this.medidas();
+      this.scale.on('resize', () => { this.medidas(); if (this.jugando) this.pintar(); });
+      this.armarToques();
+      Ovi.controles({
+        izq: (si) => { if (si) this.mover(-1); },
+        der: (si) => { if (si) this.mover(1); },
+        a: (si) => { if (si) this.girar(); },
+        b: (si) => { if (si) this.soltar(); },
+        aTexto: 'girar', bTexto: 'soltar',
+      });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    // Las piedras con tinte, hechas una vez (en Canvas no hay tinte en vivo).
+    texturasPiedras() {
+      LOOKS.forEach(([img, tinte], i) => {
+        const src = this.textures.get(M + img + '.png').getSourceImage();
+        const t = this.textures.createCanvas('piedra-' + i, src.width, src.height), c = t.getContext();
+        c.drawImage(src, 0, 0);
+        if (tinte) {
+          c.globalCompositeOperation = 'multiply';
+          c.fillStyle = tinte; c.fillRect(0, 0, src.width, src.height);
+          c.globalCompositeOperation = 'destination-in';
+          c.drawImage(src, 0, 0);
+        }
+        t.refresh();
+      });
+    }
+
+    medidas() {
+      const W = Ovi.ancho(), H = Ovi.alto();
+      this.W = W; this.H = H;
+      const src = this.textures.get(M + 'fondo-muro.jpg').getSourceImage();
+      const k = Math.max(W / src.width, H / src.height);
+      this.fondo.setPosition(W / 2, H / 2).setDisplaySize(src.width * k, src.height * k);
+      this.cols = Math.max(5, Math.min(14, Math.round(ajuste('columnas', [7, 8, 10, 10][edad()]))));
+      this.filas = Math.max(10, Math.min(26, Math.round(ajuste('filas', [13, 16, 20, 20][edad()]))));
+      // Arriba el tablero de datos, abajo los botones.
+      const arriba = 56, abajo = Math.min(175, H * 0.2);
+      this.celda = Math.floor(Math.min((W - 16) / this.cols, (H - arriba - abajo - 10) / this.filas));
+      this.bx = Math.round((W - this.celda * this.cols) / 2);
+      this.by = Math.round(arriba + (H - arriba - abajo - this.celda * this.filas) / 2);
+      const g = this.marco; g.clear();
+      g.fillStyle(0xFFF3E0, 0.33);
+      g.fillRoundedRect(this.bx - 3, this.by - 3, this.celda * this.cols + 6, this.celda * this.filas + 6, 8);
+      g.lineStyle(3, 0x5D4037, 1);
+      g.strokeRoundedRect(this.bx - 3, this.by - 3, this.celda * this.cols + 6, this.celda * this.filas + 6, 8);
+    }
+
+    // Toques en el tablero: tocar gira, arrastrar mueve, deslizar hacia abajo suelta.
+    armarToques() {
+      let ini = null, acc = 0;
+      this.input.on('pointerdown', (p) => { ini = { x: p.worldX, y: p.worldY, t: this.time.now, movio: false }; acc = 0; });
+      this.input.on('pointermove', (p) => {
+        if (!ini || !p.isDown) return;
+        const dx = p.worldX - (ini.ux ?? ini.x);
+        acc = dx;
+        const paso = this.celda * 0.8;
+        while (acc > paso) { this.mover(1); ini.ux = (ini.ux ?? ini.x) + paso; acc -= paso; ini.movio = true; }
+        while (acc < -paso) { this.mover(-1); ini.ux = (ini.ux ?? ini.x) - paso; acc += paso; ini.movio = true; }
+      });
+      this.input.on('pointerup', (p) => {
+        if (!ini) return;
+        const dy = p.worldY - ini.y, dt = Math.max(1, this.time.now - ini.t);
+        if (dy > this.celda * 2 && dy / dt > 0.6) this.soltar();
+        else if (!ini.movio && Math.abs(dy) < this.celda * 0.6) this.girar();
+        ini = null;
+      });
+    }
+
+    // ---- Partida --------------------------------------------------------
+    empezar() {
+      this.medidas();
+      this.grilla = Array.from({ length: this.filas }, () => Array(this.cols).fill(-1));
+      this.lineas = 0; this.piezas = 0; this.reloj = 0; this.acc = 0; this.flash = 0; this.fin = false;
+      this.metaHecha = false;
+      this.segundos = ajuste('minutos_max', 20) * 60;
+      this.bolsa = [];
+      this.siguiente = this.deLaBolsa();
+      this.jugando = true;
+      this.nueva();
+      this.pintar();
+    }
+
+    deLaBolsa() {
+      if (!this.bolsa.length) {
+        const n = edad() === 0 ? 5 : FORMAS.length;
+        this.bolsa = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+      }
+      return this.bolsa.pop();
+    }
+
+    // Velocidad: empieza lenta y cada tantas filas borradas va más rápido.
+    get paso() {
+      const vel = 1 + Math.floor(this.lineas / Math.max(1, Math.min(50, Math.round(ajuste('filas_por_velocidad', 8)))));
+      const inicial = ajuste('caida_inicial', [1.0, 0.9, 0.8, 0.75][edad()]) / Math.sqrt(dificultad(nivel()));
+      const acelera = Math.max(0.5, Math.min(1, ajuste('aceleracion', 0.86)));
+      return Math.max(ajuste('caida_minima', 0.08), inicial * Math.pow(acelera, vel - 1));
+    }
+
+    nueva() {
+      this.color = this.siguiente;
+      this.siguiente = this.deLaBolsa();
+      this.pieza = FORMAS[this.color].map((c) => c.slice());
+      this.px = Math.floor((this.cols - 2) / 2);
+      this.py = 0;
+      this.pintarSigue();
+      if (!this.entra(this.pieza, this.px, this.py)) this.terminar();
+    }
+
+    entra(p, x, y) {
+      for (const [cx, cy] of p) {
+        const gx = x + cx, gy = y + cy;
+        if (gx < 0 || gx >= this.cols || gy >= this.filas) return false;
+        if (gy >= 0 && this.grilla[gy][gx] >= 0) return false;
+      }
+      return true;
+    }
+
+    mover(dx) {
+      if (!this.jugando || this.fin) return;
+      if (this.entra(this.pieza, this.px + dx, this.py)) { this.px += dx; this.pintar(); }
+    }
+
+    girar() {
+      if (!this.jugando || this.fin || this.color === 1) return;
+      const rot = this.pieza.map(([x, y]) => [-y, x]);
+      const mx = Math.min(...rot.map((c) => c[0])), my = Math.min(...rot.map((c) => c[1]));
+      const norm = rot.map(([x, y]) => [x - mx, y - my]);
+      for (const k of [0, -1, 1, -2, 2]) {
+        if (this.entra(norm, this.px + k, this.py)) { this.pieza = norm; this.px += k; this.pintar(); return; }
+      }
+    }
+
+    soltar() {
+      if (!this.jugando || this.fin) return;
+      while (this.entra(this.pieza, this.px, this.py + 1)) this.py++;
+      this.bajar();
+      this.pintar();
+    }
+
+    bajar() {
+      if (this.entra(this.pieza, this.px, this.py + 1)) { this.py++; return; }
+      for (const [cx, cy] of this.pieza) if (this.py + cy >= 0) this.grilla[this.py + cy][this.px + cx] = this.color;
+      this.piezas++;
+      Ovi.sumar('pieza');
+      // La pieza se apoya: «tuf» y un toque suave.
+      Ovi.sonar('tuf'); Ovi.vibrar('suave');
+      let borradas = 0;
+      for (let r = this.filas - 1; r >= 0; r--) {
+        if (this.grilla[r].every((c) => c >= 0)) {
+          this.grilla.splice(r, 1);
+          this.grilla.unshift(Array(this.cols).fill(-1));
+          borradas++; r++;
+        }
+      }
+      if (borradas) {
+        this.flash = 0.32;
+        Ovi.sonar('romper');
+        Ovi.sumar('fila', borradas);
+        // Varias de una vez valen más (como en el Tetris).
+        if (borradas >= 2) Ovi.sumar(borradas === 2 ? 'doble' : (borradas === 3 ? 'triple' : 'tetris'));
+      }
+      const antes = this.lineas;
+      this.lineas += borradas;
+      if (antes < meta() && this.lineas >= meta()) {
+        // Meta cumplida: se festeja y se sigue jugando por puntos.
+        Ovi.sonar('nivel');
+        Ovi.aviso('¡Meta cumplida! Sigue sumando puntos', 1.6);
+      }
+      this.nueva();
+    }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      const dt = Math.min(0.05, dms / 1000);
+      this.reloj += dt; this.acc += dt;
+      this.flash = Math.max(0, this.flash - dt);
+      if (this.reloj >= this.segundos) { this.terminar(); return; }
+      if (this.acc >= this.paso) { this.acc = 0; this.bajar(); this.pintar(); }
+      else if (this.flash > 0) this.pintar();
+      this.tabT = (this.tabT || 0) - dt;
+      if (this.tabT <= 0) { this.tabT = 0.25; this.tablero(); }
+    }
+
+    // ---- Dibujo ------------------------------------------------------------
+    piedra(i, x, y, alfa = 1) {
+      const im = this.add.image(this.bx + x * this.celda, this.by + y * this.celda, 'piedra-' + (i % LOOKS.length)).setOrigin(0, 0);
+      im.setDisplaySize(this.celda, this.celda).setAlpha(alfa);
+      this.capa.add(im);
+    }
+
+    pintar() {
+      this.capa.removeAll(true);
+      for (let y = 0; y < this.filas; y++) for (let x = 0; x < this.cols; x++) if (this.grilla[y][x] >= 0) this.piedra(this.grilla[y][x], x, y);
+      if (!this.fin) {
+        // Sombra de dónde cae la pieza.
+        let sombra = this.py;
+        while (this.entra(this.pieza, this.px, sombra + 1)) sombra++;
+        for (const [cx, cy] of this.pieza) if (sombra + cy >= 0) this.piedra(this.color, this.px + cx, sombra + cy, 0.25);
+        for (const [cx, cy] of this.pieza) if (this.py + cy >= 0) this.piedra(this.color, this.px + cx, this.py + cy);
+      }
+      const f = this.flashG; f.clear();
+      if (this.flash > 0) { f.fillStyle(0xffffff, this.flash * 1.5); f.fillRect(this.bx, this.by, this.celda * this.cols, this.celda * this.filas); }
+    }
+
+    // La que sigue, chiquita, arriba a la derecha.
+    pintarSigue() {
+      const s = this.sigue; s.removeAll(true);
+      const lado = 13, forma = FORMAS[this.siguiente];
+      const an = Math.max(...forma.map((c) => c[0])) + 1, al = Math.max(...forma.map((c) => c[1])) + 1;
+      const x0 = this.W - 92, y0 = 6;
+      const g = this.add.graphics();
+      g.fillStyle(0xFFFBF0, 0.93); g.fillRoundedRect(x0, y0, 84, 48, 14);
+      g.lineStyle(2, 0x5D4037, 1); g.strokeRoundedRect(x0, y0, 84, 48, 14);
+      s.add(g);
+      s.add(this.add.text(x0 + 42, y0 + 9, 'Sigue', Ovi.letra({ fontFamily: 'Fredoka, system-ui', fontSize: '11px', fontStyle: '900', color: '#3E2723' })).setOrigin(0.5));
+      for (const [x, y] of forma) {
+        s.add(this.add.image(x0 + 42 - an * lado / 2 + x * lado, y0 + 18 + (28 - al * lado) / 2 + y * lado, 'piedra-' + this.siguiente).setOrigin(0, 0).setDisplaySize(lado, lado));
+      }
+    }
+
+    tablero() {
+      const m = meta(), h = Math.min(this.lineas, m);
+      Ovi.tablero(`<span>🧱 ${h} / ${m}</span><span>🏆 ${Ovi.puntos.toLocaleString('es')}</span>`);
+    }
+
+    terminar() {
+      if (this.fin) return;
+      this.fin = true;
+      this.pintar();
+      const r = this.lineas / meta();
+      const estrellas = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
+      const gano = r >= 1;
+      Ovi.sonar(gano ? 'ganar' : 'perder');
+      Ovi.aviso(gano ? '¡El muro está más alto!' : '¡Buen trabajo, constructor!', 2);
+      this.time.delayedCall(900, () => {
+        this.jugando = false;
+        Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: gano ? '¡El muro está más alto!' : '¡Buen trabajo!', datos: { piezas: this.piezas } });
+      });
+    }
+  }
+
+  Ovi.phaser({ backgroundColor: '#C8A27A', scene: [Bloques] });
+  window.oviPrueba = { escena: () => escena };
+})();
+</script>
+</body>
+</html>
