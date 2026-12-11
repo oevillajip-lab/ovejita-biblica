@@ -66,7 +66,14 @@ for intento in range(1, INTENTOS + 1):
     total = 0
     distinto = None
     for f in filas:
-        datos = bajar(f['url'])
+        # Mientras Contenido publica, un archivo puede cambiar a medio bajar o
+        # el servidor tardar en responder: las dos cosas se esperan y se
+        # vuelve a empezar (con la lista nueva), hasta INTENTOS veces.
+        try:
+            datos = bajar(f['url'])
+        except (TimeoutError, OSError) as fallo:
+            distinto = f"{f['clave']} (no respondió: {fallo})"
+            break
         if hashlib.sha1(datos).hexdigest() != f['hash']:
             distinto = f['clave']
             break
@@ -75,7 +82,7 @@ for intento in range(1, INTENTOS + 1):
     if distinto is None:
         break
     if intento == INTENTOS:
-        sys.exit(f'El archivo publicado no coincide con su hash: {distinto}')
+        sys.exit(f'No se pudo bajar bien el contenido publicado: {distinto}')
     print(f'{distinto}: el contenido se está subiendo; reintento en {ESPERA} s ({intento}/{INTENTOS})')
     time.sleep(ESPERA)
 
