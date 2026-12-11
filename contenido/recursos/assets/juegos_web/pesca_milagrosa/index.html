@@ -385,7 +385,8 @@ const Ovi = (() => {
   // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
   let hayControles = false;
   function controles(o) {
-    hayControles = true;
+    // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
+    hayControles = ['izq', 'der', 'arriba', 'abajo', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
     Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
   }
   function mostrarJuego(si) {
