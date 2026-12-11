@@ -208,6 +208,7 @@ class _MinigameShellState extends State<MinigameShell> {
     // Las cuentas de la partida van antes del cierre: así el servidor ya las
     // tiene cuando revisa los logros de hazaña. Las estrellas van siempre:
     // un reto puede pedir «con 3 estrellas».
+    await app.revisarAntesDeCerrar(_playId!);
     await app.partidaDatos(_playId!, {...datos, 'estrellas': stars});
     final data = await app.finishMinigame2(
       _playId!,

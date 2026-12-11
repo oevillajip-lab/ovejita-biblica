@@ -425,6 +425,13 @@ extension AppStateJuegos on AppState {
   ///
   /// Si no hay conexión no pasa nada: la hazaña simplemente no se cuenta (los
   /// premios de la partida sí se mandan después, por su propia cola).
+  /// Antes de cerrar una partida que empezó con conexión: si en medio la
+  /// app se creyó sin ella, se prueba una vez más (así no queda el premio
+  /// «pendiente» con internet funcionando).
+  Future<void> revisarAntesDeCerrar(int playId) async {
+    if (playId > 0 && offline) await checkConnection();
+  }
+
   Future<void> partidaDatos(int playId, Map<String, int> datos) async {
     if (playId < 0 || offline || datos.isEmpty) return;
     try {

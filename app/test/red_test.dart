@@ -16,4 +16,10 @@ void main() {
     expect(red.espera, const Duration(seconds: 1));
     red.configurar({'espera_ms': 3000, 'reintento_min': 5});
   });
+
+  test('«sin conexión» solo si el servidor no contestó', () {
+    // Con red y sin respuesta: señal mala (no se mira cada 30 s).
+    expect(Red.sinRespuesta(hayRed: true), EstadoRed.mala);
+    expect(Red.sinRespuesta(hayRed: false), EstadoRed.sin);
+  });
 }

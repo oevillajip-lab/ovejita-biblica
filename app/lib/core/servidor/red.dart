@@ -106,19 +106,27 @@ class Red {
     }
   }
 
-  /// Mide la señal: sin red al instante; con red, una consulta mínima al
-  /// servidor que espera como mucho [espera].
+  /// Mide la señal: siempre se prueba de verdad con una consulta mínima al
+  /// servidor (espera como mucho [espera]). Sin red esa consulta falla al
+  /// instante, así que no se hace esperar a nadie. Que el teléfono tarde en
+  /// encontrar la dirección del servidor no alcanza para decir «sin red»:
+  /// pasaba con internet funcionando y la app se ponía sin conexión sola.
   Future<EstadoRed> medir(SupabaseClient client) async {
-    if (!await hayRed()) return estado = EstadoRed.sin;
+    final red = hayRed();
     try {
       await client.rpc<dynamic>('get_app_release').timeout(espera);
       return estado = EstadoRed.buena;
     } on TimeoutException {
-      return estado = EstadoRed.mala;
+      return estado = sinRespuesta(hayRed: await red);
     } catch (fallo, pila) {
-      // Contestó con un error o se cortó: para el jugador es señal mala.
+      // Contestó con un error o se cortó: para el jugador, sin conexión.
       Errores.anotar(fallo, pila, 'red.medir');
-      return estado = EstadoRed.mala;
+      return estado = sinRespuesta(hayRed: await red);
     }
   }
+
+  /// El servidor no contestó: con red es señal mala (se reintenta cada
+  /// [reintento]); sin red, se mira seguido si volvió ([mirarSiVolvio]).
+  static EstadoRed sinRespuesta({required bool hayRed}) =>
+      hayRed ? EstadoRed.mala : EstadoRed.sin;
 }
