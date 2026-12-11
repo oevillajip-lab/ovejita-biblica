@@ -170,6 +170,61 @@ void main() {
     await server.close(force: true);
     await dir.delete(recursive: true);
   });
+
+  test(
+    'sin poder bajar la versión nueva, se usa la anterior al instante',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final viejo = 'mapa viejo'.codeUnits;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((req) {
+        // La versión nueva no se puede bajar (sin conexión o señal mala).
+        if (req.uri.path == '/v1.json') {
+          req.response.add(viejo);
+        } else {
+          req.response.statusCode = 404;
+        }
+        req.response.close();
+      });
+      final base = 'http://127.0.0.1:${server.port}';
+      final dir = await Directory.systemTemp.createTemp('recursos');
+      Recurso version(String url, String hash) => Recurso(
+        clave: 'assets/mapa.json',
+        url: '$base/$url',
+        hash: hash,
+        bytes: 10,
+        grupo: 'base',
+        orden: 0,
+      );
+      var lista = [version('v1.json', sha1.convert(viejo).toString())];
+      final r = HttpOverrides.runWithHttpOverrides(
+        () => Recursos.prueba(traer: () async => lista, dir: dir),
+        _HttpReal(),
+      );
+      await HttpOverrides.runWithHttpOverrides(r.iniciar, _HttpReal());
+      expect(
+        await HttpOverrides.runWithHttpOverrides(
+          () => r.texto('assets/mapa.json'),
+          _HttpReal(),
+        ),
+        'mapa viejo',
+      );
+      // El servidor publica otra versión: la anterior no se borra.
+      lista = [version('v2.json', 'otra-version')];
+      await HttpOverrides.runWithHttpOverrides(r.actualizar, _HttpReal());
+      final reloj = Stopwatch()..start();
+      expect(
+        await HttpOverrides.runWithHttpOverrides(
+          () => r.texto('assets/mapa.json'),
+          _HttpReal(),
+        ),
+        'mapa viejo',
+      );
+      expect(reloj.elapsed, lessThan(const Duration(seconds: 1)));
+      await server.close(force: true);
+      await dir.delete(recursive: true);
+    },
+  );
 }
 
 /// Cliente HTTP de verdad (sin el bloqueo de las pruebas).

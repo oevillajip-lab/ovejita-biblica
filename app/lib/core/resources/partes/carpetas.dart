@@ -19,6 +19,7 @@ extension RecursosCarpetas on Recursos {
     required String base,
     List<String> extras = const [],
     void Function(double avance)? alAvanzar,
+    bool esperar = false,
   }) async {
     final raiz = _raizCarpetas;
     final propias = clavesDe(grupo);
@@ -34,7 +35,14 @@ extension RecursosCarpetas on Recursos {
             ? clave.substring(base.length)
             : 'app/$clave';
         final destino = File('$carpeta/$relativa');
-        final origen = await obtener(clave);
+        // Para abrir el juego ya: la copia que haya en el teléfono, y la
+        // versión nueva baja por detrás (se verá la próxima vez). Con
+        // [esperar] (preparar por detrás) se espera la nueva.
+        final ya = esperar ? _listos[clave] : _copia(clave);
+        if (ya != null && !_listos.containsKey(clave)) {
+          unawaited(obtener(clave));
+        }
+        final origen = ya ?? await obtener(clave) ?? _copia(clave);
         if (origen == null) {
           // Sin conexión (o se cortó) y la versión nueva no está bajada: se
           // juega con la que ya estaba en la carpeta. Sin la página del
@@ -46,7 +54,13 @@ extension RecursosCarpetas on Recursos {
         if (!destino.existsSync() ||
             destino.lengthSync() != origen.lengthSync()) {
           await destino.parent.create(recursive: true);
-          await origen.copy(destino.path);
+          // Copia aparte y después se cambia de nombre: si el juego se
+          // abre mientras se prepara por detrás, nunca ve un archivo a medias.
+          final aparte = File(
+            '${destino.path}.${DateTime.now().microsecondsSinceEpoch}',
+          );
+          await origen.copy(aparte.path);
+          await aparte.rename(destino.path);
         }
         alAvanzar?.call(++hechos / claves.length);
       }

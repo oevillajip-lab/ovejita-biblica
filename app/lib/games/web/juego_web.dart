@@ -51,31 +51,29 @@ List<GameModule> juegosWeb(RemoteConfig config) => [
       ),
 ];
 
-/// Juegos que se están armando ahora (uno solo por juego a la vez).
-final _armando = <String, Future<String?>>{};
-
 /// Baja y arma la carpeta del juego web [id] (la página y los dibujos de la
-/// app que usa). null si el juego nunca se pudo bajar.
+/// app que usa). null si el juego nunca se pudo bajar. Con [esperar] espera
+/// las versiones nuevas (preparar por detrás); si no, abre con lo que haya.
 Future<String?> _armarJuego(
   String id,
   Map<String, dynamic> web, {
   void Function(double avance)? alAvanzar,
-}) {
+  bool esperar = false,
+}) async {
   final base = 'assets/juegos_web/$id/';
   if (!Recursos.instance.clavesDe('juego-$id').contains('${base}index.html')) {
-    return Future.value();
+    return null;
   }
-  return _armando[id] ??= Recursos.instance
-      .armarCarpeta(
-        'juego-$id',
-        base: base,
-        extras: [
-          for (final c in (web['usa'] as List? ?? const []))
-            if (c is String) c,
-        ],
-        alAvanzar: alAvanzar,
-      )
-      .whenComplete(() => _armando.remove(id));
+  return Recursos.instance.armarCarpeta(
+    'juego-$id',
+    base: base,
+    extras: [
+      for (final c in (web['usa'] as List? ?? const []))
+        if (c is String) c,
+    ],
+    alAvanzar: alAvanzar,
+    esperar: esperar,
+  );
 }
 
 /// Deja bajados todos los juegos web, de a uno y por detrás, apenas hay
@@ -83,7 +81,7 @@ Future<String?> _armarJuego(
 Future<void> prepararJuegosWeb(RemoteConfig config) async {
   for (final e in config.games.values) {
     if (e.config['web'] case final Map<String, dynamic> web) {
-      await _armarJuego(e.id, web);
+      await _armarJuego(e.id, web, esperar: true);
     }
   }
 }

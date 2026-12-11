@@ -12,10 +12,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../errores/errores.dart';
-import '../servidor/red.dart';
 import 'precarga.dart';
 
 part 'partes/carpetas.dart';
+part 'partes/copias.dart';
+part 'partes/fabrica.dart';
 part 'partes/piezas.dart';
 
 /// Imágenes y archivos de armado del juego, servidos desde el servidor.
@@ -25,8 +26,9 @@ part 'partes/piezas.dart';
 /// descarga en ese momento); si no, se lee del APK (íconos, monedas, logo).
 ///
 /// Al abrir el juego se descarga en segundo plano todo el grupo 'base' y los
-/// grupos desbloqueados, de a uno y en orden. Lo que el servidor ya no tiene,
-/// o tiene en otra versión, se borra del teléfono: no queda basura.
+/// grupos desbloqueados, de a uno y en orden. Lo que el servidor ya no tiene
+/// se borra del teléfono; de lo que cambió se guarda la última copia hasta
+/// tener la nueva (sin internet o con señal mala se usa esa, ver copias).
 class Recursos extends ChangeNotifier {
   Recursos._() : _traerPrueba = null, _dirPrueba = null;
 
@@ -51,6 +53,11 @@ class Recursos extends ChangeNotifier {
   /// mundos, para no depender de la señal.
   Map<String, Recurso> _fabrica = const {};
   final _listos = <String, File>{};
+
+  /// La última copia que hay en el teléfono de cada archivo, aunque el
+  /// servidor ya tenga otra versión (ver partes/copias.dart).
+  final _copias = <String, File>{};
+  Timer? _guardarCopias;
   final _bajando = <String, Future<File?>>{};
   final _grupos = <String>{'base'};
   final _manifiestoListo = Completer<void>();
@@ -89,6 +96,7 @@ class Recursos extends ChangeNotifier {
       await _dir!.create(recursive: true);
       final fabrica = _fabrica = await _leerFabrica();
       final prefs = await SharedPreferences.getInstance();
+      _leerCopias(prefs);
       final guardado = prefs.getString(_prefsKey);
       if (guardado != null) {
         // Con la lista guardada ya se puede mostrar todo; la nueva llega
@@ -242,6 +250,13 @@ class Recursos extends ChangeNotifier {
     }
     final listo = _listos[clave];
     if (listo != null) return FileImage(listo);
+    // La versión anterior ya está en el teléfono: se muestra ya y la nueva
+    // baja por detrás (se verá la próxima vez).
+    final vieja = _copia(clave);
+    if (vieja != null) {
+      unawaited(obtener(clave));
+      return FileImage(vieja);
+    }
     return RecursoImagen(clave, _manifiesto[clave]?.hash);
   }
 
@@ -254,21 +269,23 @@ class Recursos extends ChangeNotifier {
     } else {
       await _manifiestoListo.future;
       if (esRemoto(clave)) {
-        // Con señal mala no se espera la versión nueva más de unos segundos:
-        // se usa la que trae el APK y la nueva sigue bajando por detrás. Solo
-        // se espera la descarga si no hay ninguna copia.
-        final bajando = obtener(clave);
-        final f = await bajando.timeout(
-          Red.instancia.espera,
-          onTimeout: () => null,
-        );
+        final listo = _listos[clave];
+        if (listo != null) return listo.readAsBytes();
+        // Si el teléfono ya tiene alguna copia (la versión anterior, la del
+        // APK o la precargada), se usa al instante y la nueva baja por
+        // detrás: sin internet o con señal mala nada queda pensando. Solo se
+        // espera la descarga si no hay ninguna copia.
+        final vieja = _copia(clave);
+        final copia =
+            await vieja?.readAsBytes() ??
+            await _delApk(clave) ??
+            await Precarga.bytes(clave, bundle);
+        if (copia != null) {
+          unawaited(obtener(clave));
+          return copia;
+        }
+        final f = await obtener(clave);
         if (f != null) return f.readAsBytes();
-        final apk = await _delApk(clave);
-        if (apk != null) return apk;
-        final pre = await Precarga.bytes(clave, bundle);
-        if (pre != null) return pre;
-        final g = await bajando;
-        if (g != null) return g.readAsBytes();
         throw StateError('Recurso sin descargar: $clave');
       }
       // Sin la lista del servidor todavía (primera vez sin conexión): lo que
@@ -342,83 +359,27 @@ class Recursos extends ChangeNotifier {
     if (dir != null) {
       for (final r in lista) {
         final f = File('${dir.path}/${r.nombreLocal}');
-        if (f.existsSync()) _listos[r.clave] = f;
+        if (f.existsSync()) {
+          _listos[r.clave] = f;
+          _anotarCopia(r.clave, f);
+        }
       }
     }
     _actualizarProgreso();
     notifyListeners();
   }
 
-  /// Lo básico que trae el APK (assets/fabrica/, lo arma scripts/fabrica.py
-  /// al compilar con los mismos archivos y hashes publicados).
-  Future<Map<String, Recurso>> _leerFabrica() async {
-    if (_traerPrueba != null) return const {};
-    try {
-      final lista = _leer(
-        jsonDecode(
-          await rootBundle.loadString('assets/fabrica/manifiesto.json'),
-        ) as List,
-      );
-      return {for (final r in lista) r.clave: r};
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'recursos.fabrica');
-      return const {};
-    }
-  }
-
-  /// Pasa al teléfono los archivos del APK cuyo hash es el mismo que el del
-  /// servidor (si el servidor lo cambió, se baja el nuevo).
-  Future<void> _desempaquetar(Map<String, Recurso> fabrica) async {
-    if (_dir == null || fabrica.isEmpty) return;
-    for (final r in _manifiesto.values.toList()) {
-      if (_listos.containsKey(r.clave) || fabrica[r.clave]?.hash != r.hash) {
-        continue;
-      }
-      // Por obtener: si una pantalla ya lo pidió, es la misma copia.
-      await obtener(r.clave);
-    }
-  }
-
-  /// Copia del APK al teléfono un archivo que viene igual en el APK.
-  Future<File?> _sacarDelApk(Recurso r, Directory dir) async {
-    try {
-      final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
-      final f = File('${dir.path}/${r.nombreLocal}');
-      await f.writeAsBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: true,
-      );
-      _listos[r.clave] = f;
-      _actualizarProgreso();
-      notifyListeners();
-      return f;
-    } catch (fallo, pila) {
-      // Si no está en el APK, se baja del servidor como siempre.
-      Errores.anotar(fallo, pila, 'recursos.desempaquetar');
-      return _descargar(r, dir);
-    }
-  }
-
-  /// La versión que trae el APK de un archivo, aunque el servidor ya tenga
-  /// otra más nueva (mejor la vieja que nada mientras baja la nueva).
-  Future<Uint8List?> _delApk(String clave) async {
-    final r = _fabrica[clave];
-    if (r == null) return null;
-    try {
-      final data = await rootBundle.load('assets/fabrica/${r.nombreLocal}');
-      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'recursos.del_apk');
-      return null;
-    }
-  }
-
-  /// Borra del teléfono lo que el servidor ya no tiene (o tiene en otra
-  /// versión) y las descargas que quedaron a medias.
+  /// Borra del teléfono lo que el servidor ya no tiene y las descargas que
+  /// quedaron a medias. De lo que cambió de versión queda la última copia
+  /// hasta que baja la nueva.
   Future<void> _limpiar() async {
     final dir = _dir;
     if (dir == null) return;
-    final vigentes = {for (final r in _manifiesto.values) r.nombreLocal};
+    _soltarCopiasSobrantes();
+    final vigentes = {
+      for (final r in _manifiesto.values) r.nombreLocal,
+      for (final f in _copias.values) f.uri.pathSegments.last,
+    };
     await for (final e in dir.list()) {
       final nombre = e.uri.pathSegments.last;
       if (e is File && !vigentes.contains(nombre)) {
@@ -429,6 +390,15 @@ class Recursos extends ChangeNotifier {
         }
       }
     }
+  }
+
+  /// [f] ya está en el teléfono con la versión del servidor.
+  File _quedoListo(String clave, File f) {
+    _listos[clave] = f;
+    _anotarCopia(clave, f);
+    _actualizarProgreso();
+    notifyListeners();
+    return f;
   }
 
   Iterable<Recurso> get _deseados =>
@@ -518,10 +488,7 @@ class Recursos extends ChangeNotifier {
       }
       await parcial.writeAsBytes(datos, flush: true);
       await parcial.rename(destino.path);
-      _listos[r.clave] = destino;
-      _actualizarProgreso();
-      notifyListeners();
-      return destino;
+      return _quedoListo(r.clave, destino);
     } catch (e) {
       debugPrint('Recursos: falló ${r.clave} ($e)');
       if (parcial.existsSync()) {
