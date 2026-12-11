@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los juegos web se sirven desde el mismo teléfono (http://127.0.0.1, ver
+     lib/games/web/servidor_local.dart). Solo esa dirección interna puede ir
+     sin cifrar; todo lo de internet sigue por https. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

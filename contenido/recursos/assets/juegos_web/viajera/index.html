@@ -554,6 +554,7 @@ function velocidad() {
 
 function empezar() {
   armar();
+  muestras.length = 0;
   Object.assign(S, {
     px: 0.4, py: 0.8, vy: 0, mira: 1, seguro: 0.4, mover: 0, enPiso: true, sobre: null,
     coyote: 0, pideSalto: 0, herida: 0, estrella: 0,
@@ -738,7 +739,7 @@ function terminar(gano) {
   avisar(gano ? '¡Llegaste!' : (estrellas ? '¡Casi! Llegaste a la bandera' : 'No llegaste esta vez. ¡Inténtalo otra vez!'), 3);
   setTimeout(() => {
     jugando = false;
-    app.enviar({ tipo: 'fin', gano, estrellas, espigas: S.espigas, talentos: S.talentos, datos: { segundos: Math.round(S.tiempo) } });
+    app.enviar({ tipo: 'fin', gano, estrellas, espigas: S.espigas, talentos: S.talentos, datos: Object.assign({ segundos: Math.round(S.tiempo) }, medida()) });
     if (!app.hay()) mostrarFinal(gano, estrellas);
   }, 1500);
 }
@@ -1211,9 +1212,24 @@ function dibujarIntro(t) {
 
 // ---- Ciclo -------------------------------------------------------------------
 let antes = performance.now();
+// Velocidad real en el teléfono (cuadros por segundo mientras se juega), con
+// los datos de la partida: así se ve en qué teléfonos sufre.
+const muestras = [];
+let cuadros = 0, segundo = 0;
+function medida() {
+  const v = muestras.slice(2).sort((a, b) => a - b);
+  const prom = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+  return {
+    fps: Math.round(prom), fps_bajo: Math.round(v.length ? v[Math.floor(v.length * 0.1)] : 0),
+    memoria_gb: Math.round(navigator.deviceMemory || 0), nucleos: navigator.hardwareConcurrency || 0,
+    resolucion: Math.round(Math.min(2, window.devicePixelRatio || 1) * 10), webgl: 0,
+  };
+}
 function cuadro(ahora) {
   const dt = Math.min(0.033, (ahora - antes) / 1000);
+  segundo += (ahora - antes) / 1000; cuadros++;
   antes = ahora;
+  if (segundo >= 1) { if (jugando && !S.fin) { muestras.push(cuadros / segundo); if (muestras.length > 600) muestras.shift(); } cuadros = 0; segundo = 0; }
   if (jugando) {
     if (!S.fin) paso(dt); else { S.reloj += dt; S.avisoT = Math.max(0, S.avisoT - dt); }
     dibujarMundo();

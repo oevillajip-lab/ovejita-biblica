@@ -350,6 +350,9 @@ const Ovi = (() => {
     Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
   }
   function mostrarJuego(si) {
+    // Se mide la velocidad solo mientras se juega (de cero en cada partida).
+    if (si && !midiendo) muestras.length = 0;
+    midiendo = si;
     Cruceta.ver(si && hayControles);
     // Dentro de la app, para salir está la de la app.
     $('ovi-salir').classList.toggle('ver', si && !hayApp());
@@ -368,7 +371,7 @@ const Ovi = (() => {
 
   // ---- Fin de la partida ----
   function fin(o) {
-    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: o.datos || {} };
+    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: Object.assign({}, o.datos || {}, medida()) };
     // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
     if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
     if (o.lamparas) m.lamparas = 1;
@@ -387,8 +390,8 @@ const Ovi = (() => {
   }
   $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
 
-  // Juego Phaser nítido: Canvas (WebGL rechaza los dibujos file:// del
-  // teléfono) a la resolución real de la pantalla. Las escenas trabajan en
+  // Juego Phaser nítido, a la resolución de la pantalla (hasta 2×): con la
+  // placa de video si se puede, si no con Canvas. Las escenas trabajan en
   // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
   // Hasta 2 puntos por punto de pantalla: nítido y liviano (a 3 el teléfono
   // dibuja más del doble y el juego se pone pesado).
@@ -398,9 +401,31 @@ const Ovi = (() => {
     const c = juego && juego.context;
     if (c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; }
   }
+  // Velocidad real en el teléfono: cuadros por segundo mientras se juega
+  // (promedio y el peor 10 %), memoria y núcleos. Va con los datos de la
+  // partida al servidor: así se ve qué juego sufre y en qué teléfonos.
+  const muestras = [];
+  let midiendo = false;
+  setInterval(() => {
+    if (!midiendo || !juego || !juego.loop) return;
+    muestras.push(juego.loop.actualFps);
+    if (muestras.length > 600) muestras.shift();
+  }, 1000);
+  function medida() {
+    const v = muestras.slice(2).sort((a, b) => a - b); // sin los primeros segundos (carga)
+    const prom = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    return {
+      fps: Math.round(prom), fps_bajo: Math.round(v.length ? v[Math.floor(v.length * 0.1)] : 0),
+      memoria_gb: Math.round(navigator.deviceMemory || 0), nucleos: navigator.hardwareConcurrency || 0,
+      resolucion: Math.round(dpr * 10), webgl: juego && juego.renderer && juego.renderer.type === Phaser.WEBGL ? 1 : 0,
+    };
+  }
   function phaser(conf) {
     juego = new Phaser.Game(Object.assign({
-      type: Phaser.CANVAS,
+      // Servido por la app desde el teléfono (http://127.0.0.1): placa de
+      // video (WebGL). Abierto como archivo: Canvas (con file:// el visor no
+      // deja que la placa de video use los dibujos).
+      type: location.protocol === 'file:' ? Phaser.CANVAS : Phaser.AUTO,
       parent: 'juego',
       scale: { mode: Phaser.Scale.NONE, width: innerWidth * dpr, height: innerHeight * dpr, zoom: 1 / dpr },
       render: { antialias: true },

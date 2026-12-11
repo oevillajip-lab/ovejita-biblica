@@ -19,6 +19,7 @@ import '../../core/ui/app_button.dart';
 import '../comun/game_kit.dart';
 import '../comun/marcador.dart';
 import '../mas_juegos.dart';
+import 'servidor_local.dart';
 
 part 'partes/puente.dart';
 
@@ -143,7 +144,9 @@ class _JuegoWebState extends State<JuegoWeb> {
         // Todo corre adentro, desde los archivos del teléfono: ningún enlace
         // abre una página de afuera.
         onNavigationRequest: (pedido) =>
-            pedido.url.startsWith('file:') || pedido.url.startsWith('about:')
+            pedido.url.startsWith('file:') ||
+                pedido.url.startsWith('about:') ||
+                ServidorJuegos.instancia.esPropia(pedido.url)
             ? NavigationDecision.navigate
             : NavigationDecision.prevent,
         onPageFinished: (_) => _iniciar(),
@@ -154,7 +157,14 @@ class _JuegoWebState extends State<JuegoWeb> {
         ),
       ),
     );
-    await web.loadFile('$carpeta/index.html');
+    // Servido desde el mismo teléfono (así dibuja con la placa de video); si
+    // el servidor no abrió, como archivo.
+    final url = await ServidorJuegos.instancia.direccion(widget.id, carpeta);
+    if (url != null) {
+      await web.loadRequest(url);
+    } else {
+      await web.loadFile('$carpeta/index.html');
+    }
     if (!mounted) return;
     setState(() {
       _web = web;
