@@ -122,9 +122,12 @@ extension AppStateConexion on AppState {
 
   Future<void> _countPending() async {
     final user = auth.currentUser;
+    // Lo que da premio al mandarse (una comida sin conexión no es premio).
     _pending = user == null
         ? 0
-        : (await PartidasPendientes.load(user.id)).length;
+        : (await PartidasPendientes.load(user.id))
+              .where((p) => p.kind != 'comida')
+              .length;
     _avisar();
   }
 
@@ -168,13 +171,14 @@ extension AppStateConexion on AppState {
         for (final r in results) r['id'] as String,
       });
       var partidas = 0, steps = 0, espigas = 0, talentos = 0, lamps = 0;
-      // El puntaje que no llegó a anotarse no es una partida ni trae premios.
-      final soloPuntaje = {
+      // El puntaje que no llegó a anotarse y las comidas no son partidas ni
+      // traen premios.
+      final sinPremio = {
         for (final p in list)
-          if (p.kind == 'puntaje') p.id,
+          if (p.kind == 'puntaje' || p.kind == 'comida') p.id,
       };
       for (final r in results) {
-        if (r['ok'] != true || soloPuntaje.contains(r['id'])) continue;
+        if (r['ok'] != true || sinPremio.contains(r['id'])) continue;
         partidas++;
         final res = Map<String, dynamic>.from(r['result'] as Map? ?? {});
         int n(String k) => (res[k] as num?)?.toInt() ?? 0;

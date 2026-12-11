@@ -7,6 +7,8 @@ class HungerRules {
     this.hungryFrom = 60,
     this.sadFrom = 80,
     this.mealCost = 3,
+    this.bienAlimentada = 40,
+    this.premioPct = 20,
   });
 
   factory HungerRules.fromJson(Map<String, dynamic> j) => HungerRules(
@@ -14,12 +16,19 @@ class HungerRules {
     hungryFrom: (j['con_hambre'] as num?)?.toInt() ?? 60,
     sadFrom: (j['triste'] as num?)?.toInt() ?? 80,
     mealCost: (j['comida_espigas'] as num?)?.toInt() ?? 3,
+    bienAlimentada: (j['bien_alimentada'] as num?)?.toInt() ?? 40,
+    premioPct: (j['premio_pct'] as num?)?.toInt() ?? 20,
   );
 
   final double perHour;
   final int hungryFrom;
   final int sadFrom;
   final int mealCost;
+
+  /// Con el hambre hasta acá está bien alimentada: cada premio de avance
+  /// suma [premioPct] por ciento más (lo aplica el servidor).
+  final int bienAlimentada;
+  final int premioPct;
 
   static const defaults = HungerRules();
 }

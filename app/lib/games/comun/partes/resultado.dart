@@ -3,6 +3,9 @@ part of '../minigame_shell.dart';
 /// El final de la partida: la mascota, las estrellas, el puntaje, lo ganado
 /// y los botones. Acostado, en dos columnas para que entre sin bajar.
 extension _Resultado on _MinigameShellState {
+  /// Lo extra por tener a la ovejita bien alimentada (app_config 'hambre').
+  int get _extraOvejita => (_reward?['pasos_ovejita'] as num?)?.toInt() ?? 0;
+
   Widget _resultado(String characterId, bool playful) => LayoutBuilder(
     builder: (context, box) {
       final acostado = _acostado(box);
@@ -68,12 +71,30 @@ extension _Resultado on _MinigameShellState {
                           ),
                         ),
                       ),
+                    if (_extraOvejita > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: GamePill(
+                          text: Interfaz.f(
+                            'comun.minigame_shell.ovejita_bien_alimentada',
+                            '{1} está bien alimentada: +{2} {3}',
+                            [
+                              AppScope.of(context).mascot?.name ?? '',
+                              _extraOvejita,
+                              AppScope.of(context).config.economy.steps,
+                            ],
+                          ),
+                        ),
+                      ),
                     if (_reward?['pending'] == true)
                       const PremioPendienteAviso()
                     else
                       RewardRow(
+                        // Con lo extra de la ovejita bien alimentada.
                         steps:
-                            (_reward?['steps_awarded'] as num?)?.toInt() ?? 0,
+                            ((_reward?['steps_awarded'] as num?)?.toInt() ??
+                                0) +
+                            _extraOvejita,
                         espigas:
                             (_reward?['espigas_awarded'] as num?)?.toInt() ?? 0,
                         talentos:

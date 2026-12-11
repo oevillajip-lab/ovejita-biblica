@@ -98,6 +98,9 @@ extension AppStateBilletera on AppState {
   Future<String?> feedMascot() async {
     final current = _mascot;
     if (current == null) return null;
+    // Sin conexión come igual: decide el teléfono con su hora y lo que ya
+    // tiene guardado, y el servidor lo anota al volver internet.
+    if (offline) return _comerSinConexion(current);
     try {
       final data = Map<String, dynamic>.from(
         await _client.rpc('feed_mascot') as Map,
@@ -111,11 +114,24 @@ extension AppStateBilletera on AppState {
         _avisar();
         return null;
       }
-      return switch (data['reason']) {
+      return _mensajeComida(
+        '${data['reason']}',
+        current,
+        (data['cost'] as num?)?.toInt() ?? config.hunger.mealCost,
+      );
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.feedMascot');
+      senalDudosa();
+      return _comerSinConexion(current);
+    }
+  }
+
+  String _mensajeComida(String motivo, Mascot current, int costo) =>
+      switch (motivo) {
         'no_food' => Interfaz.f(
           'app_state.billetera.una_comida_cuesta_ganalas_jugando_y',
           'Una comida cuesta {1} {2}. Gánalas jugando y con las misiones.',
-          [data['cost'] ?? config.hunger.mealCost, config.economy.food],
+          [costo, config.economy.food],
         ),
         'full' => Interfaz.f(
           'app_state.billetera.la_panza_de_ya_esta_llena',
@@ -127,13 +143,39 @@ extension AppStateBilletera on AppState {
           'No se pudo dar de comer. Intenta de nuevo.',
         ),
       };
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.feedMascot');
-      return Interfaz.t(
-        'app_state.billetera.no_hay_conexion_intenta_de_nuevo',
-        'No hay conexión. Intenta de nuevo.',
+
+  /// Comida sin conexión: la misma regla que el servidor (cuesta lo que
+  /// dice app_config 'hambre' y deja la panza llena), con la hora del
+  /// teléfono. Queda guardada para mandarse al volver internet (el servidor
+  /// la vuelve a revisar y descuenta las espigas).
+  Future<String?> _comerSinConexion(Mascot current) async {
+    final rules = config.hunger;
+    final ahora = DateTime.now();
+    if (current.hungerAt(ahora, rules) <= 0) {
+      return _mensajeComida('full', current, rules.mealCost);
+    }
+    if (_espigas < rules.mealCost) {
+      return _mensajeComida('no_food', current, rules.mealCost);
+    }
+    _espigas -= rules.mealCost;
+    _mascot = current.copyWith(hunger: 0, lastFedAt: ahora);
+    final user = auth.currentUser;
+    if (user != null) {
+      unawaited(
+        SesionGuardada.merge(user.id, {'ovejita': _mascot!.toCacheRow()}),
       );
     }
+    await _addPending(
+      PartidaPendiente(
+        id: PartidaPendiente.newId(),
+        kind: 'comida',
+        startedAt: ahora,
+        finishedAt: ahora,
+        data: const {},
+      ),
+    );
+    _avisar();
+    return null;
   }
 
   /// Al empezar una partida: ¿aparece una lamparita? Lo decide el servidor

@@ -36,6 +36,12 @@ class _BellyCard extends StatelessWidget {
           )
         : hunger >= rules.hungryFrom
         ? Interfaz.t('home.tarjetas.tiene_hambre', '¡Tiene hambre!')
+        : hunger <= rules.bienAlimentada
+        ? Interfaz.f(
+            'home.tarjetas.bien_alimentada_premio',
+            '¡Bien alimentada! +{1}% de {2} al jugar',
+            [rules.premioPct, AppScope.of(context).config.economy.steps],
+          )
         : full >= 90
         ? Interfaz.t('home.tarjetas.panza_llena', '¡Panza llena!')
         : full >= 60
