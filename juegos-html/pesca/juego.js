@@ -685,7 +685,7 @@
 
     pintarTablero() {
       const s = Math.ceil(this.tiempo);
-      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(F('payaso'), this.juntados + ' / ' + meta()) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')) +
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(F('payaso'), this.juntados + ' / ' + meta()) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')) +
         Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')));
     }
 

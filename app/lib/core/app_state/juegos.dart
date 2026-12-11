@@ -429,7 +429,7 @@ extension AppStateJuegos on AppState {
   /// app se creyó sin ella, se prueba una vez más (así no queda el premio
   /// «pendiente» con internet funcionando).
   Future<void> revisarAntesDeCerrar(int playId) async {
-    if (playId > 0 && offline) await checkConnection();
+    if (playId > 0) await enLinea();
   }
 
   Future<void> partidaDatos(int playId, Map<String, int> datos) async {

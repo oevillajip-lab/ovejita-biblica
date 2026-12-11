@@ -351,7 +351,11 @@ extension _HomeSecciones on _HomeScreenState {
             // La liga tiene su propio lugar: mi rango, la escalera y el
             // ranking.
             onTap: state.offline
-                ? () => SoloEnLinea.avisar(context)
+                ? () => unawaited(
+                    _probarYAbrir(
+                      () => _open(const LigaScreen(), recursos: false),
+                    ),
+                  )
                 : () => _open(const LigaScreen(), recursos: false),
           ),
         ),

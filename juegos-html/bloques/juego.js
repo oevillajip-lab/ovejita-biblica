@@ -308,7 +308,7 @@
 
     tablero() {
       const m = meta(), h = Math.min(this.lineas, m);
-      Ovi.tablero(Ovi.dato(M + 'lab-pared.png', h + ' / ' + m) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato(M + 'lab-pared.png', h + ' / ' + m) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar() {

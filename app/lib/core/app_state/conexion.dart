@@ -66,6 +66,13 @@ extension AppStateConexion on AppState {
     unawaited(checkConnection().whenComplete(() => _midiendo = false));
   }
 
+  /// ¿Hay conexión? Si la app se cree sin ella, prueba una vez de verdad
+  /// antes de decir que no (nunca «sin conexión» con internet funcionando).
+  Future<bool> enLinea() async {
+    if (_offline) await checkConnection();
+    return !_offline;
+  }
+
   /// Prueba la conexión; si volvió, manda lo pendiente y actualiza todo.
   /// Sin red no sale del teléfono, y con señal mala espera como mucho
   /// [Red.espera].

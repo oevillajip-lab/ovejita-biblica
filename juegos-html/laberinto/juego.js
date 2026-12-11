@@ -255,7 +255,7 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(M + 'lab-espiga.png', this.espigas) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(M + 'lab-espiga.png', this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {

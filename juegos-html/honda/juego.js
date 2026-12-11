@@ -620,7 +620,7 @@
     tablero() {
       // Los corazones del juego de la app: el dibujo, apagado si se perdió.
       const cor = [0, 1, 2].map((i) => Ovi.ico(I('premio-corazon')).replace('<img ', i < this.corazones ? '<img ' : '<img style="opacity:.25" ')).join('');
-      Ovi.tablero('<span class="ovi-cor">' + cor + '</span>' + Ovi.dato(I('premio-espiga'), this.espigas) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero('<span class="ovi-cor">' + cor + '</span>' + Ovi.dato(I('premio-espiga'), this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
   }
 

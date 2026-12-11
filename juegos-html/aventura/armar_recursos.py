@@ -18,6 +18,9 @@ lado = 'assets/juegos/lado/'
 for f in os.listdir(R + lado):
     if f.endswith('.png'):
         imgs.add(lado + f)
+# Íconos del tablero: los mismos dibujos de la app que usan todos los juegos.
+for k in ('corazon', 'espiga', 'puntos', 'reloj'):
+    imgs.add(json.load(open('/home/claude/phaser_ovi/base/iconos.json'))[k])
 out = {'img': {}, 'snd': {}, 'tam': {}}
 # Ícono de la pantalla de carga (va aparte, liviano, para mostrarse enseguida).
 ic = Image.open(R + 'assets/juegos/lado/ovejita-cabeza.png').convert('RGBA')

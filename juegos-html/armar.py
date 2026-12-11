@@ -14,6 +14,11 @@ juego = sys.argv[1]
 CARPETA = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == '--carpeta' else None
 conf = json.load(open(os.path.join(AQUI, juego, 'recursos.json')))
 
+# Íconos del tablero y los consejos: dibujos de la app (base/iconos.json),
+# los mismos en todos los juegos.
+ICONOS = json.load(open(os.path.join(AQUI, 'base', 'iconos.json')))
+conf['dibujos'] = list(dict.fromkeys(conf['dibujos'] + list(ICONOS.values())))
+
 out = {'img': {}, 'snd': {}}
 for k in conf['dibujos']:
     im = Image.open(R + k).convert('RGBA')
@@ -39,7 +44,7 @@ for e in conf['sonidos']:
                      'src': 'data:audio/ogg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()}
 
 # Datos del juego (juegos.json) y muñecos armados por partes (rig.json).
-extra = {}
+extra = {'iconos': ICONOS}
 if conf.get('datos'):
     jj = json.load(open(R + 'assets/juegos/juegos.json'))
     extra['datos'] = {k: jj.get(k) for k in conf['datos']}

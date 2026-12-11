@@ -1,0 +1,17 @@
+{
+ "corazon": "assets/juegos/honda/premio-corazon.png",
+ "espiga": "assets/juegos/honda/premio-espiga.png",
+ "talento": "assets/juegos/mundo/talento.png",
+ "reloj": "assets/iconos/reloj.png",
+ "carta": "assets/iconos/carta.png",
+ "luz": "assets/juegos/objetos/lampara.png",
+ "estrella": "assets/juegos/objetos/estrella-belen.png",
+ "puntos": "assets/juegos/objetos/estrella-belen.png",
+ "piedra": "assets/juegos/honda/ovi-piedra.png",
+ "muro": "assets/juegos/honda/bloque-piedra-entero.png",
+ "pez": "assets/juegos/mar/fauna/payaso.png",
+ "nube": "assets/juegos/mundo/nube.png",
+ "puerta": "assets/juegos/mundo/lab-salida.png",
+ "pareja": "assets/juegos/objetos/arca.png",
+ "pieza": "assets/juegos/portadas/rompecabezas.png"
+}

@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'red.dart';
 
 /// El cliente HTTP de todas las consultas al servidor (Supabase): ninguna
-/// espera más de [Red.limite] (3 s de fábrica; con señal mala, [Red.espera]).
+/// espera más de [Red.limite] (6 s de fábrica; con señal mala, [Red.espera]).
 /// Las de fondo que pueden tardar más van en [Red.lentas]. Si se corta la señal en medio del juego, la
 /// consulta falla a tiempo (quien la hizo ya maneja el error) en vez de
 /// dejar una pantalla o un botón pensando para siempre, y se avisa a la app
@@ -24,12 +24,16 @@ class ClienteConLimite extends http.BaseClient {
     final red = Red.instancia;
     final partes = request.url.pathSegments;
     // Nombre de la función (rpc/<nombre> o functions/v1/<nombre>).
-    final funcion =
-        partes.length > 1 &&
-            (partes[partes.length - 2] == 'rpc' || partes.contains('functions'))
+    final funcion = partes.isNotEmpty && partes.first == 'auth'
+        ? 'auth'
+        : partes.length > 1 &&
+              (partes[partes.length - 2] == 'rpc' ||
+                  partes.contains('functions'))
         ? partes.last
         : null;
-    final limite = red.estado == EstadoRed.buena
+    // La sesión siempre con su margen; lo demás, con señal dudosa, espera
+    // lo que espera la medición.
+    final limite = red.estado == EstadoRed.buena || funcion == 'auth'
         ? red.limiteDe(funcion)
         : red.espera;
     final http.StreamedResponse r;

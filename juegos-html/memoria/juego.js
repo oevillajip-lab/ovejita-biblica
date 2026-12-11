@@ -178,7 +178,7 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.dato('carta', this.encontradas + ' / ' + this.cartas.length / 2) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato('carta', this.encontradas + ' / ' + this.cartas.length / 2) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(todas) {

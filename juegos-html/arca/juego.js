@@ -42,7 +42,7 @@
         ['toque', 'Desliza un animal para cambiarlo con el de al lado.'],
         ['pareja', 'Cuando la pareja queda junta, sube al arca.'],
         ['estrella', 'Si al caer se juntan otras parejas, ¡es un combo!'],
-        ['huella', 'Tienes ' + d.movimientos + ' movimientos.'],
+        ['toque', 'Tienes ' + d.movimientos + ' movimientos.'],
       ],
       dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),
@@ -445,7 +445,7 @@
     }
 
     pintarTablero() {
-      Ovi.tablero(Ovi.dato('pareja', this.parejas + ' / ' + this.d.parejas) + Ovi.dato('huella', this.movs) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato('pareja', this.parejas + ' / ' + this.d.parejas) + Ovi.dato('toque', this.movs) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {

@@ -154,7 +154,7 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('trofeo', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(armado) {

@@ -869,14 +869,32 @@ function dibujarMundo() {
   dibujarTablero(w, h);
 }
 
+// Íconos del tablero: los dibujos de la app (los mismos que los otros juegos).
+const ICO = {
+  corazon: 'assets/juegos/honda/premio-corazon.png',
+  espiga: 'assets/juegos/honda/premio-espiga.png',
+  puntos: 'assets/juegos/objetos/estrella-belen.png',
+  reloj: 'assets/iconos/reloj.png',
+};
+
+// Un ícono centrado en la altura y, dentro de un cuadro de lado s.
+function icono(k, x, y, s, alfa = 1) {
+  const im = IMG[ICO[k]];
+  const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+  if (!iw || !ih) return;
+  const e = s / Math.max(iw, ih);
+  g.globalAlpha = alfa;
+  g.drawImage(im, x + (s - iw * e) / 2, y - ih * e / 2, iw * e, ih * e);
+  g.globalAlpha = 1;
+}
+
 function dibujarTablero(w, h) {
   // Corazones, espigas, puntos y tiempo.
   g.save();
   g.font = '900 18px Fredoka, system-ui, sans-serif'; g.textBaseline = 'middle';
   let x = 12; const y = 22;
   for (let i = 0; i < S.maxCorazones; i++) {
-    g.font = '22px system-ui'; g.fillStyle = '#E53935';
-    g.fillText(i < S.corazones ? '❤' : '♡', x, y); x += 24;
+    icono('corazon', x, y, 22, i < S.corazones ? 1 : 0.25); x += 25;
   }
   x += 8;
   const texto = (s) => {
@@ -884,9 +902,9 @@ function dibujarTablero(w, h) {
     g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.strokeText(s, x, y);
     g.fillStyle = '#fff'; g.fillText(s, x, y); x += g.measureText(s).width + 14;
   };
-  espiga(g, x, y - 11, 22); x += 24; texto('' + S.espigas);
-  g.font = '20px system-ui'; g.fillText('🏆', x, y); x += 24; texto(S.puntos.toLocaleString('es'));
-  g.font = '18px system-ui'; g.fillText('⏱', x, y); x += 22;
+  icono('espiga', x, y, 24); x += 27; texto('' + S.espigas);
+  icono('puntos', x, y, 24); x += 27; texto(S.puntos.toLocaleString('es'));
+  icono('reloj', x, y, 22); x += 25;
   const seg = Math.floor(S.tiempo);
   texto(Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'));
   g.restore();

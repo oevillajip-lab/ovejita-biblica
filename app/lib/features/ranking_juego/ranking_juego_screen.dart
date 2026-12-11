@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
@@ -69,7 +70,10 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
 
   Future<void> _cargar({bool mas = false}) async {
     final app = AppScope.of(context);
-    if (app.offline) {
+    // Si la app se cree sin conexión, primero se prueba de verdad.
+    final hay = await app.enLinea();
+    if (!mounted) return;
+    if (!hay) {
       setState(() => _sinConexion = true);
       return;
     }

@@ -256,41 +256,28 @@ const Ovi = (() => {
     return g;
   }
 
-  // Íconos de la app (los mismos dibujos: espiga, talento, lámpara, corazón,
-  // trofeo, reloj…) para el tablero y los consejos, en lugar de emojis. Un
-  // nombre de la lista o la clave de un dibujo del juego (R.img).
+  // Íconos del tablero y los consejos: los dibujos de la app (espiga,
+  // talento, corazón, reloj de arena, estrella de Belén para los puntos…),
+  // los mismos en todos los juegos (base/iconos.json → R.iconos). Dibujados
+  // acá solo los de los controles (los botones A y B, flechas, toques).
+  // Un nombre de la lista o la clave de un dibujo del juego (R.img).
   const O = '#2E2A28';
   const SVG = (d) => `<svg viewBox="0 0 24 24" class="ovi-ico" aria-hidden="true">${d}</svg>`;
-  const granos = () => { let g = ''; for (let i = 0; i < 3; i++) { const y = 24 * (0.72 - i * 0.18); g += `<ellipse cx="9.1" cy="${y}" rx="2.4" ry="3.8" transform="rotate(-34 9.1 ${y})" fill="#F2B84B" stroke="${O}" stroke-width="1.6"/><ellipse cx="14.9" cy="${y}" rx="2.4" ry="3.8" transform="rotate(34 14.9 ${y})" fill="#F2B84B" stroke="${O}" stroke-width="1.6"/>`; } return g; };
-  const ICONOS = {
-    espiga: () => SVG(`<line x1="12" y1="23" x2="12" y2="7" stroke="${O}" stroke-width="1.7" stroke-linecap="round"/>${granos()}<ellipse cx="12" cy="4.1" rx="2.4" ry="3.8" fill="#F2B84B" stroke="${O}" stroke-width="1.6"/>`),
-    talento: () => SVG(`<circle cx="12" cy="12" r="10.5" fill="#FFC93C" stroke="${O}" stroke-width="1.7"/><circle cx="12" cy="12" r="7.6" fill="#F2A92B"/><path d="M8.4 8.6h7.2M12 8.6v7.8" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`),
-    corazon: () => SVG(`<path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.6 5.8 4.5 8.4 4.5c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.9 2.1 4.9 5.3C20.5 15.7 12 21 12 21z" fill="#E53935" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="8" cy="8.6" rx="1.6" ry="1" fill="#fff" opacity=".7"/>`),
-    vacio: () => SVG(`<path d="M12 21s-8.5-5.3-8.5-11.2C3.5 6.6 5.8 4.5 8.4 4.5c1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.6 0 4.9 2.1 4.9 5.3C20.5 15.7 12 21 12 21z" fill="#FFFFFF" fill-opacity=".55" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`),
-    trofeo: () => SVG(`<path d="M7 3.5h10v5.2a5 5 0 0 1-10 0z" fill="#FFC93C" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5.2H4.2a3.3 3.3 0 0 0 3.6 4.4M17 5.2h2.8a3.3 3.3 0 0 1-3.6 4.4" fill="none" stroke="${O}" stroke-width="1.6"/><path d="M10.6 13.4h2.8l.6 3.6h-4z" fill="#F2A92B" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><rect x="7.4" y="17" width="9.2" height="3.6" rx="1.2" fill="#8D5A3B" stroke="${O}" stroke-width="1.5"/>`),
-    reloj: () => SVG(`<circle cx="12" cy="13" r="8.8" fill="#4FC3F7" stroke="${O}" stroke-width="1.7"/><circle cx="12" cy="13" r="6.4" fill="#fff"/><path d="M12 9v4.3l2.8 1.8" stroke="${O}" stroke-width="1.8" stroke-linecap="round" fill="none"/><rect x="10" y="1.6" width="4" height="2.6" rx="1" fill="${O}"/>`),
-    estrella: () => SVG(`<path d="M12 2.5l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3 1.2-6.4-4.7-4.4 6.4-.8z" fill="#FFC93C" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`),
+  const CONTROLES = {
     alerta: () => SVG(`<path d="M12 3l9.6 17H2.4z" fill="#FFB300" stroke="${O}" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="${O}"/>`),
     toque: () => SVG(`<circle cx="12" cy="9" r="6.5" fill="none" stroke="#4FC3F7" stroke-width="1.6" opacity=".8"/><path d="M10.2 21.5l-3-4.3c-.5-.8.4-1.7 1.2-1.1l1.4 1.1V8.6c0-.9 1.4-.9 1.4 0v5.2l5 .9c1 .2 1.6 1 1.5 2l-.5 4.8z" fill="#FFE0C2" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`),
     flechas: () => SVG(`<circle cx="6.5" cy="12" r="5.6" fill="#4F6D8F" stroke="${O}" stroke-width="1.5"/><path d="M8 9.4L5 12l3 2.6z" fill="#fff"/><circle cx="17.5" cy="12" r="5.6" fill="#4F6D8F" stroke="${O}" stroke-width="1.5"/><path d="M16 9.4l3 2.6-3 2.6z" fill="#fff"/>`),
     cruz: () => SVG(`<circle cx="12" cy="4.6" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="12" cy="19.4" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="4.6" cy="12" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="19.4" cy="12" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/>`),
     A: () => SVG(`<circle cx="12" cy="12" r="10.4" fill="#E53935" stroke="${O}" stroke-width="1.7"/><text x="12" y="16.6" text-anchor="middle" font-size="13" font-weight="900" font-family="system-ui" fill="#fff">A</text>`),
     B: () => SVG(`<circle cx="12" cy="12" r="10.4" fill="#FFB300" stroke="${O}" stroke-width="1.7"/><text x="12" y="16.6" text-anchor="middle" font-size="13" font-weight="900" font-family="system-ui" fill="#fff">B</text>`),
-    carta: () => SVG(`<rect x="4.5" y="2.5" width="15" height="19" rx="3" fill="#A87BF0" stroke="${O}" stroke-width="1.6"/><path d="M12 7.5l1.2 3.3 3.3 1.2-3.3 1.2L12 16.5l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fff"/>`),
-    pieza: () => SVG(`<path d="M4 7h4.2a2.4 2.4 0 1 1 4.6 0H17v4.2a2.4 2.4 0 1 1 0 4.6V20H4z" fill="#8BC34A" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`),
-    muro: () => SVG(`<rect x="2.5" y="4" width="19" height="16" rx="1.5" fill="#E0A46A" stroke="${O}" stroke-width="1.6"/><path d="M2.5 9.3h19M2.5 14.7h19M9 4v5.3M15.5 9.3v5.4M9 14.7V20" stroke="${O}" stroke-width="1.3"/>`),
-    pez: () => SVG(`<path d="M3 12c3-5 9.5-6.2 14-1.6l4-3v9.2l-4-3C12.5 18.2 6 17 3 12z" fill="#4FC3F7" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.3" fill="${O}"/>`),
-    puerta: () => SVG(`<path d="M5 21V7a7 7 0 0 1 14 0v14z" fill="#8D5A3B" stroke="${O}" stroke-width="1.6"/><path d="M8.4 21V8.8a3.6 3.6 0 0 1 7.2 0V21z" fill="#FFE082"/>`),
-    pareja: () => SVG(`<path d="M8.5 17s-6-3.7-6-7.9c0-2.2 1.6-3.7 3.4-3.7 1.1 0 2 .6 2.6 1.5.5-.9 1.4-1.5 2.6-1.5 1.8 0 3.4 1.5 3.4 3.7 0 4.2-6 7.9-6 7.9z" fill="#F06292" stroke="${O}" stroke-width="1.4"/><path d="M15.5 21s-6-3.7-6-7.9c0-2.2 1.6-3.7 3.4-3.7 1.1 0 2 .6 2.6 1.5.5-.9 1.4-1.5 2.6-1.5 1.8 0 3.4 1.5 3.4 3.7 0 4.2-6 7.9-6 7.9z" fill="#E53935" stroke="${O}" stroke-width="1.4"/>`),
-    huella: () => SVG(`<ellipse cx="12" cy="15.5" rx="4.6" ry="4" fill="#8E6BD8" stroke="${O}" stroke-width="1.3"/><circle cx="6" cy="9.5" r="2" fill="#8E6BD8" stroke="${O}" stroke-width="1.2"/><circle cx="9.6" cy="5.8" r="2" fill="#8E6BD8" stroke="${O}" stroke-width="1.2"/><circle cx="14.4" cy="5.8" r="2" fill="#8E6BD8" stroke="${O}" stroke-width="1.2"/><circle cx="18" cy="9.5" r="2" fill="#8E6BD8" stroke="${O}" stroke-width="1.2"/>`),
-    nube: () => SVG(`<path d="M6.5 18.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.6 4.8 4.8 0 1 1 .6 9.6z" fill="#fff" stroke="${O}" stroke-width="1.6"/>`),
-    piedra: () => SVG(`<path d="M4 17l2.2-7.5L11 5.5l6.5 1.8 3 6.7-2.2 5.5H7z" fill="#9E9E9E" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`),
-    luz: () => SVG(`<circle cx="12" cy="12" r="4.6" fill="#FFE082" stroke="${O}" stroke-width="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#FFB300" stroke-width="2" stroke-linecap="round"/>`),
   };
+  const img = (k, estilo) => R.img && R.img[k] ? `<img class="ovi-ico" src="${R.img[k]}" alt=""${estilo ? ` style="${estilo}"` : ''}>` : '';
   function ico(nombre) {
-    if (ICONOS[nombre]) return ICONOS[nombre]();
-    if (R.img && R.img[nombre]) return `<img class="ovi-ico" src="${R.img[nombre]}" alt="">`;
-    return '';
+    if (CONTROLES[nombre]) return CONTROLES[nombre]();
+    const dib = R.iconos || {};
+    // El corazón perdido: el mismo dibujo, apagado.
+    if (nombre === 'vacio') return img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
+    return img(dib[nombre] || nombre);
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
   const corazones = (n, max = 3) => '<span class="ovi-cor">' + ico('corazon').repeat(Math.max(0, n)) + ico('vacio').repeat(Math.max(0, max - n)) + '</span>';

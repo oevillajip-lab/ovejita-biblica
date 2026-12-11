@@ -30,7 +30,7 @@ class Red {
   static final instancia = Red._();
 
   /// Cuánto se espera al servidor antes de seguir sin conexión.
-  Duration espera = const Duration(seconds: 3);
+  Duration espera = const Duration(seconds: 8);
 
   /// Con señal mala, cada cuánto se vuelve a probar (en segundo plano).
   Duration reintento = const Duration(minutes: 5);
@@ -44,7 +44,7 @@ class Red {
   /// Lo máximo que espera cualquier consulta al servidor (de cualquier
   /// pantalla o botón) antes de darse por fallida: nada queda cargando para
   /// siempre si se corta la señal. Ver [ClienteConLimite].
-  Duration limite = const Duration(seconds: 3);
+  Duration limite = const Duration(seconds: 6);
 
   /// Consultas que corren por detrás y pueden tardar más sin hacer esperar
   /// a nadie (por ejemplo, la descarga del lote de preguntas): nombre de la
@@ -55,8 +55,14 @@ class Red {
     'delete-account': Duration(seconds: 20),
   };
 
-  /// El límite de una consulta a la función [nombre] (o de cualquier otra).
-  Duration limiteDe(String? nombre) => lentas[nombre] ?? limite;
+  /// Renovar la sesión (auth) puede tardar más en el teléfono: cortarla a
+  /// los pocos segundos dejaba a la app «sin conexión» con internet.
+  static const _sesion = Duration(seconds: 15);
+
+  /// El límite de una consulta a la función [nombre] (o de cualquier otra;
+  /// 'auth' es la sesión).
+  Duration limiteDe(String? nombre) =>
+      lentas[nombre] ?? (nombre == 'auth' ? _sesion : limite);
 
   /// Lo avisa [ClienteConLimite] cuando una consulta no llegó (sin señal o
   /// señal mala): la app mide la conexión y, si hace falta, sigue sin ella.

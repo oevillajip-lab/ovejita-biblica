@@ -7,7 +7,7 @@ icono = 'assets/juegos/lado/ovejita-cabeza.png'
 carpeta = {'img': {k: 'app/' + k for k in claves}, 'snd': {}, 'tam': r['tam'], 'rig': r['rig'], 'aventura': r['aventura']}
 html = (open('plantilla.html').read()
         .replace('/*ICONO*/', 'app/' + icono)
-        .replace('/*CRUCETA*/', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'base', 'cruceta.js')).read()).replace('/*JUEGO*/', open('juego.js').read())
+        .replace('/*CRUCETA*/', open('/home/claude/phaser_ovi/base/cruceta.js').read()).replace('/*JUEGO*/', open('juego.js').read())
         .replace('/*RECURSOS*/', json.dumps(carpeta, ensure_ascii=False).replace('</', '<\\/')))
 d = '/home/claude/ovejita-biblica/contenido/recursos/assets/juegos_web/viajera'
 os.makedirs(d, exist_ok=True)

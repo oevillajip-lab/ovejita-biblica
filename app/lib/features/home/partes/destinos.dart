@@ -53,6 +53,14 @@ class _Destino {
 }
 
 extension _HomeDestinos on _HomeScreenState {
+  /// Botón apagado por falta de conexión: antes de avisar se prueba la
+  /// conexión de verdad; si estaba, se abre como siempre.
+  Future<void> _probarYAbrir(VoidCallback abrir) async {
+    final hay = await widget.state.enLinea();
+    if (!mounted) return;
+    hay ? abrir() : SoloEnLinea.avisar(context);
+  }
+
   /// El destino [id] (null si la app no lo conoce: se saltea).
   _Destino? _destino(String id) {
     final state = widget.state;
@@ -253,7 +261,7 @@ extension _HomeDestinos on _HomeScreenState {
           id,
           // Liga, desafíos, rebaño, amigos: sin buena conexión, apagados.
           widget.state.offline && SoloEnLinea.necesita(id)
-              ? d.sinConexion(() => SoloEnLinea.avisar(context))
+              ? d.sinConexion(() => unawaited(_probarYAbrir(d.accion)))
               : d,
         ),
   ];

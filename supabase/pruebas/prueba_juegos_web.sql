@@ -60,3 +60,10 @@ select pg_temp.debe((select value -> 'rompecabezas' -> 'tope_min' ->> 'completo'
 -- La pesca y el arca ya son para todos.
 select pg_temp.debe((select count(*) from public.games where id in ('pesca_milagrosa', 'arca_noe') and not solo_probadores) = 2,
   'la pesca y el arca los ven todos');
+
+-- Arriba, los dibujos de la app (no íconos dibujados aparte): todos los
+-- juegos HTML llevan la estrella de Belén de los puntos y el corazón.
+select pg_temp.debe((select bool_and(config -> 'web' -> 'usa' ? 'assets/juegos/objetos/estrella-belen.png'
+                                     and config -> 'web' -> 'usa' ? 'assets/juegos/honda/premio-corazon.png')
+                     from public.games where config ? 'web'),
+  'los juegos HTML usan los íconos de la app');
