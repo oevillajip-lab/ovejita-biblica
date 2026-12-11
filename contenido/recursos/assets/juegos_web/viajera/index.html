@@ -702,8 +702,9 @@ function terminar(gano) {
   if (S.fin) return;
   S.fin = true; S.mover = 0;
   if (gano) { sumar('meta'); sonar('ganar'); } else sonar('perder');
-  avisar(gano ? '¡Llegaste!' : '¡Casi! Inténtalo otra vez', 3);
   const estrellas = gano ? (S.corazones === S.maxCorazones ? 3 : 2) : (S.pasoBandera ? 1 : 0);
+  // Sin estrellas no hay «casi»: el mensaje sale de las estrellas.
+  avisar(gano ? '¡Llegaste!' : (estrellas ? '¡Casi! Llegaste a la bandera' : 'No llegaste esta vez. ¡Inténtalo otra vez!'), 3);
   setTimeout(() => {
     jugando = false;
     app.enviar({ tipo: 'fin', gano, estrellas, espigas: S.espigas, talentos: S.talentos, datos: { segundos: Math.round(S.tiempo) } });
@@ -1128,7 +1129,7 @@ function mostrarIntro() {
   Cruceta.ver(false); salir.classList.remove('ver');
 }
 function mostrarFinal(gano, estrellas) {
-  $('final-titulo').textContent = gano ? '¡Llegaste! · ' + (N.titulo || '') : '¡Casi!';
+  $('final-titulo').textContent = gano ? '¡Llegaste! · ' + (N.titulo || '') : (estrellas ? '¡Casi!' : '¡Inténtalo otra vez!');
   $('final-estrellas').textContent = '★'.repeat(estrellas) + '☆'.repeat(3 - estrellas);
   $('final-puntos').textContent = S.puntos.toLocaleString('es') + ' puntos';
   $('seguir').textContent = gano ? 'Siguiente mundo' : 'Otra vez';

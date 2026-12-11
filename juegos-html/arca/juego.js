@@ -460,7 +460,7 @@
       } else { Ovi.sonar('perder'); Ovi.aviso('¡Se acabaron los movimientos!', 2.4); }
       const sobra = this.movs / this.d.movimientos;
       const estrellas = gano ? (sobra > 0.3 ? 3 : sobra > 0.12 ? 2 : 1) : 0;
-      this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Casi!', datos: { parejas: this.parejas } }));
+      this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Se acabaron los movimientos!', datos: { parejas: this.parejas } }));
     }
   }
 

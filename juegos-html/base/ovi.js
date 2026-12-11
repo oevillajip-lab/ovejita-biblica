@@ -201,11 +201,14 @@ const Ovi = (() => {
     }
     return g;
   }
+  // El mensaje del final sale de las estrellas (regla de todos los juegos:
+  // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
+  const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
   // Estilo de texto Phaser con la resolución de la pantalla.
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

@@ -550,13 +550,19 @@
       const gano = this.corazones > 0;
       const estrellas = gano ? 3 : Math.min(2, this.victorias);
       Ovi.sonar(gano ? 'ganar' : 'perder');
-      Ovi.aviso(gano ? '¡Venciste a Goliat como David!' : '¡Casi! Venciste a Goliat ' + this.victorias + (this.victorias === 1 ? ' vez' : ' veces'), 3);
+      const texto = gano ? '¡Venciste a Goliat como David!' : Ovi.textoFin(estrellas, [
+        'Goliat ganó esta vez. ¡Prueba de nuevo!',
+        '¡Casi! Venciste a Goliat 1 vez',
+        '¡Casi! Venciste a Goliat 2 veces',
+        '',
+      ]);
+      Ovi.aviso(texto, 3);
       const llego = gano ? this.etapa + 1 : this.etapa;
       this.time.delayedCall(1600, () => {
         this.jugando = false;
         Ovi.fin({
           gano, estrellas, espigas: this.espigas, talentos: this.victorias, nivel: llego,
-          lamparas: this.lamparaAtrapada, titulo: gano ? '¡Venciste a Goliat!' : '¡Casi!',
+          lamparas: this.lamparaAtrapada, titulo: texto,
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
         });

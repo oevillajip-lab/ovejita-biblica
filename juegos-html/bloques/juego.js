@@ -319,10 +319,17 @@
       const estrellas = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
       const gano = r >= 1;
       Ovi.sonar(gano ? 'ganar' : 'perder');
-      Ovi.aviso(gano ? '¡El muro está más alto!' : '¡Buen trabajo, constructor!', 2);
-      this.time.delayedCall(900, () => {
+      const faltan = Math.max(0, meta() - this.lineas), f = faltan === 1 ? ' fila' : ' filas';
+      const texto = Ovi.textoFin(estrellas, [
+        '¡Se llenó el muro! Te faltaron ' + faltan + f,
+        'Te faltaron ' + faltan + f + ', ¡a seguir!',
+        '¡Bien! Te faltaron ' + faltan + f,
+        '¡El muro está más alto!',
+      ]);
+      Ovi.aviso(texto, 2.4);
+      this.time.delayedCall(1400, () => {
         this.jugando = false;
-        Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: gano ? '¡El muro está más alto!' : '¡Buen trabajo!', datos: { piezas: this.piezas } });
+        Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: texto, datos: { piezas: this.piezas } });
       });
     }
   }

@@ -696,9 +696,12 @@
       this.jugando = false; this.mover = 0; this.bajando = false;
       this.soltar();
       Ovi.sonar(gano ? 'ganar' : 'perder');
-      Ovi.aviso(gano ? '¡La barca está llena!' : (this.corazones <= 0 ? '¡Se acabó la pesca!' : '¡Se acabó el tiempo!'), 2.5);
       const estrellas = gano ? Math.max(1, this.corazones) : (this.juntados >= meta() * 0.6 ? 1 : 0);
-      this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: gano ? '¡La barca está llena!' : '¡Casi!', datos: { peces: this.juntados } }));
+      const cuenta = Math.min(this.juntados, meta()) + ' de ' + meta() + ' peces';
+      const texto = gano ? '¡La barca está llena!'
+        : (estrellas ? '¡Casi! ' + cuenta : (this.corazones <= 0 ? 'Se acabó la pesca: ' : 'Se acabó el tiempo: ') + cuenta);
+      Ovi.aviso(texto, 2.5);
+      this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: { peces: this.juntados } }));
     }
   }
 
