@@ -99,6 +99,77 @@ void main() {
       await dir.delete(recursive: true);
     },
   );
+
+  test('un juego ya bajado se arma aunque falte bajar algo nuevo', () async {
+    SharedPreferences.setMockInitialValues({});
+    final pagina = '<html>juego</html>'.codeUnits;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((req) {
+      // Solo la página: el dibujo nuevo «no se puede bajar» (sin conexión).
+      if (req.uri.path == '/index.html') {
+        req.response.add(pagina);
+      } else {
+        req.response.statusCode = 404;
+      }
+      req.response.close();
+    });
+    final base = 'http://127.0.0.1:${server.port}';
+    final dir = await Directory.systemTemp.createTemp('recursos');
+    final grupo = 'juego-prueba-${DateTime.now().microsecondsSinceEpoch}';
+    final lista = [
+      Recurso(
+        clave: 'assets/juegos_web/prueba/index.html',
+        url: '$base/index.html',
+        hash: sha1.convert(pagina).toString(),
+        bytes: pagina.length,
+        grupo: grupo,
+        orden: 0,
+      ),
+      Recurso(
+        clave: 'assets/iconos/nuevo.png',
+        url: '$base/nuevo.png',
+        hash: 'nueva-version',
+        bytes: 10,
+        grupo: 'otro',
+        orden: 0,
+      ),
+      Recurso(
+        clave: 'assets/juegos_web/nunca/index.html',
+        url: '$base/nunca.html',
+        hash: 'no-esta',
+        bytes: 10,
+        grupo: '$grupo-nunca',
+        orden: 0,
+      ),
+    ];
+    final r = HttpOverrides.runWithHttpOverrides(
+      () => Recursos.prueba(traer: () async => lista, dir: dir),
+      _HttpReal(),
+    );
+    await r.iniciar();
+    final carpeta = await HttpOverrides.runWithHttpOverrides(
+      () => r.armarCarpeta(
+        grupo,
+        base: 'assets/juegos_web/prueba/',
+        extras: ['assets/iconos/nuevo.png'],
+      ),
+      _HttpReal(),
+    );
+    expect(carpeta, isNotNull);
+    expect(
+      File('$carpeta/index.html').readAsStringSync(),
+      '<html>juego</html>',
+    );
+    // Sin la página del juego, no hay juego.
+    final nunca = await HttpOverrides.runWithHttpOverrides(
+      () => r.armarCarpeta('$grupo-nunca', base: 'assets/juegos_web/nunca/'),
+      _HttpReal(),
+    );
+    expect(nunca, isNull);
+    await Directory(carpeta!).delete(recursive: true);
+    await server.close(force: true);
+    await dir.delete(recursive: true);
+  });
 }
 
 /// Cliente HTTP de verdad (sin el bloqueo de las pruebas).

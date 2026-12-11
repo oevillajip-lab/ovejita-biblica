@@ -11,8 +11,9 @@ extension RecursosCarpetas on Recursos {
   /// Deja en una carpeta del teléfono los archivos del grupo [grupo] (cada
   /// uno sin el prefijo [base]) y los [extras] de la app (en `app/<ruta>`), y
   /// devuelve la ruta de la carpeta. Lo que falta se baja (la primera vez);
-  /// después todo queda guardado y se juega sin conexión. Si el grupo se
-  /// quita del servidor, la carpeta se borra sola. null si no se pudo.
+  /// después todo queda guardado y se juega sin conexión (si hay una versión
+  /// nueva que no se pudo bajar, sigue la de antes). Si el grupo se quita del
+  /// servidor, la carpeta se borra sola. null si el juego nunca se bajó.
   Future<String?> armarCarpeta(
     String grupo, {
     required String base,
@@ -29,12 +30,19 @@ extension RecursosCarpetas on Recursos {
     try {
       var hechos = 0;
       for (final clave in claves) {
-        final origen = await obtener(clave);
-        if (origen == null) return null;
         final relativa = clave.startsWith(base)
             ? clave.substring(base.length)
             : 'app/$clave';
         final destino = File('$carpeta/$relativa');
+        final origen = await obtener(clave);
+        if (origen == null) {
+          // Sin conexión (o se cortó) y la versión nueva no está bajada: se
+          // juega con la que ya estaba en la carpeta. Sin la página del
+          // juego no se puede; un dibujo que nunca se bajó solo no se ve.
+          if (relativa == 'index.html' && !destino.existsSync()) return null;
+          alAvanzar?.call(++hechos / claves.length);
+          continue;
+        }
         if (!destino.existsSync() ||
             destino.lengthSync() != origen.lengthSync()) {
           await destino.parent.create(recursive: true);

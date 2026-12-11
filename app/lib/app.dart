@@ -34,6 +34,7 @@ import 'features/bible/bible_repository.dart';
 import 'features/cover/cover_screen.dart';
 import 'features/desafio/liga.dart';
 import 'features/home/home_screen.dart';
+import 'games/web/juego_web.dart';
 import 'features/offline/sin_conexion_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/completar_perfil_screen.dart';
@@ -54,6 +55,9 @@ class OviApp extends StatefulWidget {
 
 class _OviAppState extends State<OviApp> {
   AppState? _state;
+
+  /// Los juegos HTML ya se mandaron a bajar en esta apertura.
+  bool _juegosWebListos = false;
   late final VoidCallback _listenerMusica;
   bool _cargandoInterfaz = false;
 
@@ -143,6 +147,12 @@ class _OviAppState extends State<OviApp> {
   void _desbloqueados() {
     final state = _state;
     if (state == null) return;
+    // Con conexión, los juegos HTML se bajan todos por detrás (una vez por
+    // apertura): así después se juegan sin internet.
+    if (!state.offline && !_juegosWebListos) {
+      _juegosWebListos = true;
+      unawaited(prepararJuegosWeb(state.config));
+    }
     // Música de fondo de niños (hasta 11 años) o de jóvenes y adultos:
     // cambia apenas se cambia el rango de edad.
     // La voz de la ovejita según la mascota elegida (voz.json → por_personaje).

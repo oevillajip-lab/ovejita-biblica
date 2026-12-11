@@ -51,6 +51,43 @@ List<GameModule> juegosWeb(RemoteConfig config) => [
       ),
 ];
 
+/// Juegos que se están armando ahora (uno solo por juego a la vez).
+final _armando = <String, Future<String?>>{};
+
+/// Baja y arma la carpeta del juego web [id] (la página y los dibujos de la
+/// app que usa). null si el juego nunca se pudo bajar.
+Future<String?> _armarJuego(
+  String id,
+  Map<String, dynamic> web, {
+  void Function(double avance)? alAvanzar,
+}) {
+  final base = 'assets/juegos_web/$id/';
+  if (!Recursos.instance.clavesDe('juego-$id').contains('${base}index.html')) {
+    return Future.value();
+  }
+  return _armando[id] ??= Recursos.instance
+      .armarCarpeta(
+        'juego-$id',
+        base: base,
+        extras: [
+          for (final c in (web['usa'] as List? ?? const []))
+            if (c is String) c,
+        ],
+        alAvanzar: alAvanzar,
+      )
+      .whenComplete(() => _armando.remove(id));
+}
+
+/// Deja bajados todos los juegos web, de a uno y por detrás, apenas hay
+/// conexión: después se juegan sin internet.
+Future<void> prepararJuegosWeb(RemoteConfig config) async {
+  for (final e in config.games.values) {
+    if (e.config['web'] case final Map<String, dynamic> web) {
+      await _armarJuego(e.id, web);
+    }
+  }
+}
+
 String? _texto(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
 
 /// Un juego web dentro de la app: lo baja (la primera vez), lo abre y lo
@@ -110,23 +147,13 @@ class _JuegoWebState extends State<JuegoWeb> {
       _etapa = _Etapa.bajando;
       _avance = 0;
     });
-    final base = 'assets/juegos_web/${widget.id}/';
-    final carpeta =
-        Recursos.instance
-            .clavesDe('juego-${widget.id}')
-            .contains('${base}index.html')
-        ? await Recursos.instance.armarCarpeta(
-            'juego-${widget.id}',
-            base: base,
-            extras: [
-              for (final c in (widget.ajustes['usa'] as List? ?? const []))
-                if (c is String) c,
-            ],
-            alAvanzar: (a) {
-              if (mounted) setState(() => _avance = a);
-            },
-          )
-        : null;
+    final carpeta = await _armarJuego(
+      widget.id,
+      widget.ajustes,
+      alAvanzar: (a) {
+        if (mounted) setState(() => _avance = a);
+      },
+    );
     if (!mounted) return;
     if (carpeta == null) {
       setState(() => _etapa = _Etapa.fallo);
