@@ -3,8 +3,6 @@ import '../profile/age_group.dart';
 import 'game_module.dart';
 
 import '../../games/mas_juegos.dart';
-import '../../games/memoria/memoria_module.dart';
-import '../../games/rompecabezas/rompecabezas_module.dart';
 import '../../games/trivia/trivia_module.dart';
 import '../../games/web/juego_web.dart';
 
@@ -15,12 +13,7 @@ import '../../games/web/juego_web.dart';
 class GameRegistry {
   GameRegistry._();
 
-  static List<GameModule> get all => [
-    const MemoriaModule(),
-    const RompecabezasModule(),
-    const TriviaModule(),
-    ...masJuegos,
-  ];
+  static List<GameModule> get all => [const TriviaModule(), ...masJuegos];
 
   /// Los de la app y los juegos web del servidor. Un juego web con el mismo
   /// id que uno de la app lo reemplaza (mismo nivel, récord y ranking): así

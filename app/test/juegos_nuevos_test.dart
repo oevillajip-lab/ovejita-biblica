@@ -5,9 +5,7 @@ import 'package:ovejita_biblica/games/figura/figura_game.dart';
 import 'package:ovejita_biblica/games/honda/honda_game.dart';
 import 'package:ovejita_biblica/games/laberinto/laberinto_game.dart';
 import 'package:ovejita_biblica/games/rebano/rebano_game.dart';
-import 'package:ovejita_biblica/games/salta/salta_game.dart';
 import 'package:ovejita_biblica/games/toca/toca_game.dart';
-import 'package:ovejita_biblica/games/viajera/viajera_game.dart';
 
 void main() {
   void run(
@@ -52,15 +50,6 @@ void main() {
       'figura',
       () =>
           FiguraGame(ageLevel: 1, startLevel: 2, onRun: run, showIntro: false),
-    ),
-    (
-      'viajera',
-      () =>
-          ViajeraGame(ageLevel: 1, startLevel: 3, onRun: run, showIntro: false),
-    ),
-    (
-      'salta',
-      () => SaltaGame(ageLevel: 1, startLevel: 3, onRun: run, showIntro: false),
     ),
     (
       'laberinto',

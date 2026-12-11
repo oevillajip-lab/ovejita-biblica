@@ -10,7 +10,7 @@ void main() {
       config: RemoteConfig.defaults,
       ageGroup: AgeGroup.kids3to6,
     );
-    expect(games.map((g) => g.id), contains('memoria'));
+    expect(games.map((g) => g.id), contains('figura'));
   });
 
   test('un juego apagado en el servidor no aparece', () {
@@ -55,7 +55,7 @@ void main() {
     expect(games.map((g) => g.id), isNot(contains('memoria')));
   });
 
-  test('3 a 6 años no tiene trivia; memoria y rompecabezas son para todos', () {
+  test('3 a 6 años no tiene trivia; figura y rebaño son para todos', () {
     final kids = GameRegistry.available(
       config: RemoteConfig.defaults,
       ageGroup: AgeGroup.kids3to6,
@@ -65,6 +65,6 @@ void main() {
       config: RemoteConfig.defaults,
       ageGroup: AgeGroup.adults,
     ).map((g) => g.id);
-    expect(adults, containsAll(['memoria', 'rompecabezas', 'trivia']));
+    expect(adults, containsAll(['figura', 'rebano', 'trivia']));
   });
 }

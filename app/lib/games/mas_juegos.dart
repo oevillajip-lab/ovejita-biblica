@@ -7,16 +7,10 @@ import '../core/modules/game_module.dart';
 import '../core/profile/age_group.dart';
 import '../core/ui/economy_icons.dart';
 import '../core/ui/game_dialog.dart';
-import 'bloques/bloques_game.dart';
 import 'figura/figura_game.dart';
 import 'encuentra/encuentra_game.dart';
 import 'comun/game_kit.dart';
-import 'honda/honda_game.dart';
-import 'laberinto/laberinto_game.dart';
 import 'rebano/rebano_game.dart';
-import 'salta/salta_game.dart';
-import 'viajera/viajera_game.dart';
-import 'aventura/aventura_game.dart';
 import 'comun/pantalla_horizontal.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
@@ -246,27 +240,6 @@ class _StoneShopState extends State<_StoneShop> {
 /// verían hasta reabrir la app.
 List<GameModule> get masJuegos => <GameModule>[
   LevelGameModule(
-    id: 'honda',
-    displayName: Interfaz.t(
-      'mas_juegos.la_honda_de_david',
-      'La honda de David',
-    ),
-    cover: 'iconos/honda.png',
-    description: Interfaz.t(
-      'mas_juegos.derriba_a_goliat_con_tu_honda',
-      'Derriba a Goliat con tu honda. Mejora tu piedra con Talentos.',
-    ),
-    shop: true,
-    build: (a, run) => HondaGame(
-      level: a,
-      startLevel: run.level,
-      stoneTier: run.upgrades['piedra'] ?? 0,
-      lampara: run.lampara,
-      onFinish: (_) {},
-      onRun: run.finish,
-    ),
-  ),
-  LevelGameModule(
     id: 'figura',
     cover: 'iconos/figura.png',
     displayName: Interfaz.t('mas_juegos.arma_la_figura', 'Arma la figura'),
@@ -292,55 +265,7 @@ List<GameModule> get masJuegos => <GameModule>[
       lampara: run.lampara,
     ),
   ),
-  LevelGameModule(
-    id: 'viajera',
-    cover: 'iconos/viajera.png',
-    displayName: Interfaz.t(
-      'mas_juegos.la_ovejita_viajera',
-      'La ovejita viajera',
-    ),
-    description: Interfaz.t(
-      'mas_juegos.salta_pozos_tunas_y_zorritos_hasta',
-      'Salta pozos, tunas y zorritos hasta la carpa del pastor.',
-    ),
-    // La gran aventura (plataformas, de Génesis a Apocalipsis) reemplaza a
-    // la viajera de antes; con juegos.json → aventura.activa = false vuelve
-    // la de antes sin compilar.
-    horizontal: AventuraGame.disponible,
-    build: (a, run) => AventuraGame.disponible
-        ? AventuraGame(ageLevel: a, startLevel: run.level, onRun: run.finish)
-        : ViajeraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
-  ),
-  LevelGameModule(
-    id: 'salta',
-    cover: 'iconos/salta.png',
-    displayName: Interfaz.t('mas_juegos.salta', '¡Salta!'),
-    description: Interfaz.t(
-      'mas_juegos.sube_de_nube_en_nube_hasta',
-      'Sube de nube en nube hasta la cima del monte.',
-    ),
-    build: (a, run) =>
-        SaltaGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
-  ),
-  LevelGameModule(
-    id: 'bloques',
-    cover: 'iconos/bloques.png',
-    displayName: Interfaz.t(
-      'mas_juegos.bloques_del_templo',
-      'Bloques del templo',
-    ),
-    description: Interfaz.t(
-      'mas_juegos.acomoda_las_piedras_y_levanta_el',
-      'Acomoda las piedras y levanta el muro de Nehemías.',
-    ),
-    build: (a, run) => BloquesGame(
-      level: a,
-      startLevel: run.level,
-      showIntro: true,
-      onFinish: (_) {},
-      onRun: run.finish,
-    ),
-  ),
+
   LevelGameModule(
     id: 'encuentra',
     cover: 'iconos/encuentra.png',
@@ -354,16 +279,5 @@ List<GameModule> get masJuegos => <GameModule>[
     ),
     build: (a, run) =>
         EncuentraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
-  ),
-  LevelGameModule(
-    id: 'laberinto',
-    cover: 'iconos/laberinto.png',
-    displayName: Interfaz.t('mas_juegos.el_laberinto', 'El laberinto'),
-    description: Interfaz.t(
-      'mas_juegos.sal_de_egipto_antes_de_que',
-      'Sal de Egipto antes de que te alcance el carro.',
-    ),
-    build: (a, run) =>
-        LaberintoGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
 ];
