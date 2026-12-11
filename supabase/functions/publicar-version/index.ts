@@ -1,4 +1,8 @@
 
+// Publica una compilación de prueba como la versión oficial (y avisa a los
+// jugadores). Se llama desde el panel (botón «Publicar», con la sesión de un
+// administrador: panel_soy_admin) o con la clave PUBLICAR_SECRET.
+// {accion: "listar"} devuelve la versión publicada y las pruebas más nuevas.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const REPO = "oevillajip-lab/ovejita-actualizaciones";
@@ -6,6 +10,30 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GH_TOKEN = Deno.env.get("GH_PAT_RELEASES")!;
 const PUBLISH_SECRET = Deno.env.get("PUBLICAR_SECRET")!;
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+// El panel la llama desde el navegador (otra dirección): permisos de CORS.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function responder(datos: unknown, status = 200): Response {
+  return Response.json(datos, { status, headers: cors });
+}
+
+/** ¿Quien llama es administrador del panel (con su sesión)? */
+async function esAdmin(req: Request): Promise<boolean> {
+  const auth = req.headers.get("Authorization");
+  if (!auth || !ANON_KEY) return false;
+  const usuario = createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: auth } },
+    auth: { persistSession: false },
+  });
+  const { data, error } = await usuario.rpc("panel_soy_admin", {});
+  return !error && data === true;
+}
 
 const headers = {
   Authorization: `Bearer ${GH_TOKEN}`,
@@ -15,14 +43,16 @@ const headers = {
 
 Deno.serve(async (req) => {
   try {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
     if (req.method !== "POST") {
-      return new Response("Método no permitido", { status: 405 });
+      return new Response("Método no permitido", { status: 405, headers: cors });
     }
 
     const body = await req.json();
 
-    if (!PUBLISH_SECRET || body.secret !== PUBLISH_SECRET) {
-      return Response.json({ error: "No autorizado" }, { status: 401 });
+    const conClave = !!PUBLISH_SECRET && body.secret === PUBLISH_SECRET;
+    if (!conClave && !(await esAdmin(req))) {
+      return responder({ error: "No autorizado" }, 401);
     }
 
     if (!GH_TOKEN || !SERVICE_KEY) {
@@ -47,6 +77,30 @@ Deno.serve(async (req) => {
       .sort((a: any, b: any) =>
         Number(a.tag_name.slice(1)) - Number(b.tag_name.slice(1))
       );
+
+    if (body.accion === "listar") {
+      const supa = createClient(SUPABASE_URL, SERVICE_KEY);
+      const { data: cfg } = await supa
+        .from("app_config")
+        .select("value")
+        .eq("key", "app_release")
+        .maybeSingle();
+      const publicada = cfg?.value ?? null;
+      const desde = Number(publicada?.build ?? 0);
+      return responder({
+        ok: true,
+        publicada,
+        pruebas: pruebas
+          .filter((r: any) => r.prerelease && !r.draft && Number(r.tag_name.slice(1)) > desde)
+          .reverse()
+          .slice(0, 5)
+          .map((r: any) => ({
+            build: Number(r.tag_name.slice(1)),
+            nombre: r.name,
+            fecha: r.assets?.find((a: any) => a.name.endsWith(".apk"))?.updated_at ?? r.created_at,
+          })),
+      });
+    }
 
     const tag = compilacion ? `b${compilacion}` : pruebas.at(-1)?.tag_name;
 
@@ -156,7 +210,7 @@ Deno.serve(async (req) => {
       throw new Error("La versión se publicó, pero falló el aviso a los jugadores.");
     }
 
-    return Response.json({
+    return responder({
       ok: true,
       version: nombre,
       build: numero,
@@ -164,9 +218,9 @@ Deno.serve(async (req) => {
       notice,
     });
   } catch (error) {
-    return Response.json(
+    return responder(
       { ok: false, error: error instanceof Error ? error.message : String(error) },
-      { status: 500 },
+      500,
     );
   }
 });

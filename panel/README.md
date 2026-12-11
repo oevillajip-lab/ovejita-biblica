@@ -11,6 +11,10 @@ Una sola página, sin compilar nada: se abre y anda.
   juega y sus reportes, y poner o levantar una sanción.
 - **Conexiones:** en línea ahora, cuántos jugaron hoy y en la semana, y qué
   versión tiene cada uno.
+- **Versión:** la versión publicada y las compilaciones de prueba más
+  nuevas; elegís una, escribís las novedades y tocás **Publicar** (función
+  `publicar-version`, que solo deja a un administrador con su sesión). A
+  todos les llega el aviso de actualización.
 - **Retos (misiones especiales):** cargar, cambiar, prender o apagar retos con
   su juego, condición, meta, fechas y premio (talentos, espigas, lámparas o un
   accesorio). Avisa si el accesorio elegido también se vende en la tienda.

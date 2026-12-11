@@ -101,6 +101,7 @@
       <button data-vista="jugadores">Jugadores</button>
       <button data-vista="conexiones">Conexiones</button>
       <button data-vista="retos">Retos</button>
+      <button data-vista="version">Versión</button>
     </nav>
 
     <div id="vistaReportes">
@@ -174,6 +175,30 @@
         </div>
       </div>
       <div id="retos"></div>
+    </div>
+
+    <div id="vistaVersion" class="oculto">
+      <div class="tarjeta">
+        <strong>Versión publicada</strong>
+        <div id="verActual" class="chico" style="margin-top:6px">…</div>
+      </div>
+      <div class="tarjeta">
+        <strong>Publicar una compilación de prueba</strong>
+        <div class="chico" style="margin:6px 0 10px">La que probaste pasa a ser la oficial y a todos les llega el aviso de actualización.</div>
+        <label class="chico" style="display:block">Compilación
+          <select id="verPrueba" class="sel"></select>
+        </label>
+        <label class="chico" style="display:block;margin-top:8px">Novedades (lo que leen los jugadores)
+          <textarea id="verNovedades">Mejoras y correcciones.</textarea>
+        </label>
+        <label class="chico" style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input type="checkbox" id="verObligatoria" style="width:auto"> Obligatoria (no pueden jugar sin actualizar)
+        </label>
+        <div class="fila" style="margin-top:12px">
+          <button id="verPublicar" class="primario">Publicar</button>
+          <button id="verRecargar">Actualizar</button>
+        </div>
+      </div>
     </div>
 
     <div id="vistaConexiones" class="oculto">
@@ -674,6 +699,64 @@ $('rGuardar').onclick = async () => {
   cargarRetos();
 };
 
+// --- Versión: publicar la compilación probada -------------------------
+// Quién puede publicar lo decide la función del servidor (solo un
+// administrador con su sesión); esta página solo muestra y pide.
+/** Llama a publicar-version; con un error, el mensaje que dio el servidor. */
+async function llamarPublicar(body) {
+  const { data, error } = await sb.functions.invoke('publicar-version', { body });
+  if (!error) return data;
+  try {
+    return await error.context.json();
+  } catch (fallo) {
+    // La respuesta no traía el detalle: se muestra el error tal cual.
+    return { ok: false, error: `${error.message} (${fallo})` };
+  }
+}
+
+async function cargarVersion() {
+  $('verActual').textContent = 'Cargando…';
+  $('verPrueba').replaceChildren();
+  const data = await llamarPublicar({ accion: 'listar' });
+  if (!data?.ok) {
+    $('verActual').textContent = 'No se pudo consultar: ' + (data?.error ?? '');
+    return;
+  }
+  const p = data.publicada;
+  $('verActual').textContent = p
+    ? `${p.version} (compilación ${p.build}) · ${cuando(p.published_at)}${p.required ? ' · obligatoria' : ''}`
+    : 'Ninguna todavía.';
+  for (const t of data.pruebas) {
+    const o = document.createElement('option');
+    o.value = t.build;
+    o.textContent = `${t.nombre} · ${cuando(t.fecha)}`;
+    $('verPrueba').append(o);
+  }
+  $('verPublicar').disabled = !data.pruebas.length;
+  if (!data.pruebas.length) {
+    const o = document.createElement('option');
+    o.textContent = 'No hay pruebas más nuevas que la publicada';
+    $('verPrueba').append(o);
+  }
+}
+
+$('verRecargar').onclick = cargarVersion;
+$('verPublicar').onclick = async () => {
+  const build = $('verPrueba').value;
+  const obligatoria = $('verObligatoria').checked;
+  if (!build) return;
+  if (!confirm(`¿Publicar la compilación ${build}${obligatoria ? ' como OBLIGATORIA' : ''}? A todos les llega el aviso.`)) return;
+  $('verPublicar').disabled = true;
+  avisar('Publicando… (tarda unos segundos)', true);
+  const data = await llamarPublicar({
+    compilacion: build, novedades: $('verNovedades').value.trim() || 'Mejoras y correcciones.', obligatoria,
+  });
+  $('verPublicar').disabled = false;
+  if (!data?.ok) return avisar('No se publicó: ' + (data?.error ?? ''));
+  avisar(`Publicada la ${data.version} (compilación ${data.build}). Ya les llega el aviso.`, true);
+  await cargarVersion();
+};
+
 // --- Pestañas y arranque ---------------------------------------------
 for (const b of document.querySelectorAll('nav button')) {
   b.onclick = () => {
@@ -683,6 +766,8 @@ for (const b of document.querySelectorAll('nav button')) {
     $('vistaJugadores').classList.toggle('oculto', b.dataset.vista !== 'jugadores');
     $('vistaConexiones').classList.toggle('oculto', b.dataset.vista !== 'conexiones');
     $('vistaRetos').classList.toggle('oculto', b.dataset.vista !== 'retos');
+    $('vistaVersion').classList.toggle('oculto', b.dataset.vista !== 'version');
+    if (b.dataset.vista === 'version') cargarVersion();
     if (b.dataset.vista === 'retos') cargarRetos().then(() => { if (!$('rId').value) limpiarReto(); });
     if (b.dataset.vista === 'conexiones') cargarConexiones();
   };
