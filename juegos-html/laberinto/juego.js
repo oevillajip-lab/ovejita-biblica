@@ -263,18 +263,14 @@
       if (this.fin) return;
       this.fin = true;
       if (gano) Ovi.sumar('salida');
-      const estrellas = gano ? (this.corazones === 3 ? 3 : 2) : 0;
+      const estrellas = gano ? Math.max(1, this.corazones) : 0;
       const texto = gano ? '¡Saliste del laberinto!' : 'El camino se cerró. ¡Inténtalo otra vez!';
       Ovi.sonar(gano ? 'ganar' : 'perder');
       Ovi.aviso(texto, 2.4);
       this.time.delayedCall(1400, () => {
         this.jugando = false;
         Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: gano ? 1 : 0, titulo: texto, datos: { espigas: this.espigas },
-          desglose: [
-            [M + 'lab-salida.png', gano ? 'Llegaste a la salida' : 'No llegaste a la salida', gano],
-            ['corazon', 'Corazones: ' + Math.max(0, this.corazones) + ' de 3 (★★★ con los 3)', gano && this.corazones === 3],
-          ],
-          consejo: gano ? 'Esquiva todo para salir con los 3 corazones.' : 'Apúrate: el camino se cierra detrás de ti.' });
+          consejo: '¡No pierdas corazones!' });
       });
     }
   }

@@ -143,11 +143,11 @@ const Ovi = (() => {
   }
 
   // ---- Fin de la partida ----
-  // Al terminar, si el juego manda o.desglose, primero el resumen: las
-  // estrellas, un renglón por cada cosa que cuenta ([icono, texto, logrado])
-  // y un consejo para mejorar; con «Continuar» siguen los premios.
+  // Al terminar, si el juego manda o.consejo: las estrellas y una frase
+  // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
+  // premios.
   function fin(o) {
-    if (o.desglose && o.desglose.length) {
+    if (o.consejo) {
       mostrarJuego(false);
       resumen(o, () => terminar(o));
       return;
@@ -159,22 +159,7 @@ const Ovi = (() => {
     const e = Math.max(0, Math.min(3, o.estrellas | 0));
     $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
     $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
-    const caja = $('ovi-resumen-renglones');
-    caja.innerHTML = '';
-    for (const [icono, texto, logrado] of o.desglose) {
-      const d = document.createElement('div'); d.className = 'renglon';
-      const b = document.createElement('b');
-      const svg = ico(icono);
-      if (svg) b.innerHTML = svg; else b.textContent = icono;
-      const t = document.createElement('span'); t.className = 'txt'; t.textContent = texto;
-      d.append(b, t);
-      if (logrado === true || logrado === false) {
-        const ok = document.createElement('span'); ok.className = 'ok ' + (logrado ? 'si' : 'no'); ok.textContent = logrado ? '✓' : '✗';
-        d.append(ok);
-      }
-      caja.appendChild(d);
-    }
-    $('ovi-resumen-consejo').textContent = e < 3 ? (o.consejo || '') : '¡Lo hiciste perfecto!';
+    $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
   }

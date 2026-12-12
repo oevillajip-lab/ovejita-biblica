@@ -182,11 +182,7 @@
       this.time.delayedCall(1400, () => {
         this.jugando = false;
         Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios },
-          desglose: [
-            ['pieza', 'Piezas en su lugar: ' + this.bien() + ' de ' + total, armado],
-            ['toque', 'Cambios: ' + this.cambios + ' (★★★ hasta ' + this.hasta3() + ')', armado && this.cambios <= this.hasta3()],
-          ],
-          consejo: armado ? 'Piensa antes de cambiar: con menos cambios, más estrellas.' : 'Ármalo antes de que se acabe el tiempo. Sin terminar: ★★ con 3 de cada 4 piezas, ★ con 4 de cada 10.' });
+          consejo: armado ? '¡Hazlo en menos cambios!' : '¡Ármalo a tiempo!' });
       });
     }
   }

@@ -76,14 +76,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 #ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
 #ovi-resumen .estrellas { text-align: center; font-size: min(8vh, 11vw); letter-spacing: 1vw; line-height: 1; }
 #ovi-resumen .estrellas .no { color: #CFC6BE; } #ovi-resumen .estrellas .si { color: #FFB300; }
-#ovi-resumen .renglon { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: min(3vh, 4.2vw);
-  background: #F6F1EA; border-radius: 12px; padding: 8px 10px; }
-#ovi-resumen .renglon b { flex: none; width: 1.7em; text-align: center; }
-#ovi-resumen .renglon .ovi-ico { width: 1.6em; height: 1.6em; vertical-align: middle; }
-#ovi-resumen .renglon .txt { flex: 1; text-align: left; }
-#ovi-resumen .renglon .ok { flex: none; font-weight: 900; font-size: 1.2em; }
-#ovi-resumen .renglon .ok.si { color: #2E7D32; } #ovi-resumen .renglon .ok.no { color: #C62828; }
-#ovi-resumen .consejo { text-align: center; font-weight: 800; font-size: min(2.8vh, 4vw); color: #6D4C41; }
+#ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
 #ovi-resumen button { align-self: center; }
 /* Teléfono parado en un juego acostado: pedir que lo gire. */
 #ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
@@ -128,7 +121,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   <div class="ovi-tarjeta">
     <h2 id="ovi-resumen-titulo"></h2>
     <div class="estrellas" id="ovi-resumen-estrellas"></div>
-    <div id="ovi-resumen-renglones"></div>
     <div class="consejo" id="ovi-resumen-consejo"></div>
     <button class="ovi-boton ovi-verde" id="ovi-resumen-seguir">Continuar</button>
   </div>
@@ -395,11 +387,11 @@ const Ovi = (() => {
   }
 
   // ---- Fin de la partida ----
-  // Al terminar, si el juego manda o.desglose, primero el resumen: las
-  // estrellas, un renglón por cada cosa que cuenta ([icono, texto, logrado])
-  // y un consejo para mejorar; con «Continuar» siguen los premios.
+  // Al terminar, si el juego manda o.consejo: las estrellas y una frase
+  // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
+  // premios.
   function fin(o) {
-    if (o.desglose && o.desglose.length) {
+    if (o.consejo) {
       mostrarJuego(false);
       resumen(o, () => terminar(o));
       return;
@@ -411,22 +403,7 @@ const Ovi = (() => {
     const e = Math.max(0, Math.min(3, o.estrellas | 0));
     $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
     $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
-    const caja = $('ovi-resumen-renglones');
-    caja.innerHTML = '';
-    for (const [icono, texto, logrado] of o.desglose) {
-      const d = document.createElement('div'); d.className = 'renglon';
-      const b = document.createElement('b');
-      const svg = ico(icono);
-      if (svg) b.innerHTML = svg; else b.textContent = icono;
-      const t = document.createElement('span'); t.className = 'txt'; t.textContent = texto;
-      d.append(b, t);
-      if (logrado === true || logrado === false) {
-        const ok = document.createElement('span'); ok.className = 'ok ' + (logrado ? 'si' : 'no'); ok.textContent = logrado ? '✓' : '✗';
-        d.append(ok);
-      }
-      caja.appendChild(d);
-    }
-    $('ovi-resumen-consejo').textContent = e < 3 ? (o.consejo || '') : '¡Lo hiciste perfecto!';
+    $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
   }
@@ -1195,11 +1172,7 @@ const Ovi = (() => {
           lamparas: this.lamparaAtrapada, titulo: texto,
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
-          desglose: [
-            [I('goliat-cara-mareado'), 'Goliat vencidos: ' + this.victorias + ' de ' + this.tandas + ' (★★★ todos, ★★ dos, ★ uno)', gano],
-            ['corazon', gano ? 'Llegaste al final con corazones' : 'Te quedaste sin corazones', gano],
-          ],
-          consejo: 'Esquiva las rocas de Goliat para llegar al final con corazones.',
+          consejo: '¡No pierdas corazones!',
         });
       });
     }

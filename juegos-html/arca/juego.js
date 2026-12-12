@@ -464,11 +464,7 @@
       const d = this.d;
       const estrellas = gano ? (this.movs >= d.sobra3 ? 3 : this.movs >= d.sobra2 ? 2 : 1) : 0;
       this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Se acabaron los movimientos!', datos: { parejas: this.parejas },
-        desglose: [
-          ['pareja', 'Parejas al arca: ' + this.parejas + ' de ' + d.parejas, gano],
-          ['toque', 'Movimientos que te sobraron: ' + this.movs + ' (★★★ ' + d.sobra3 + ', ★★ ' + d.sobra2 + ')', gano && this.movs >= d.sobra3],
-        ],
-        consejo: gano ? 'Busca jugadas que junten varias parejas: te sobran más movimientos.' : 'Junta todas las parejas antes de quedarte sin movimientos.' }));
+        consejo: gano ? '¡Usa menos movimientos!' : '¡Junta todas las parejas!' }));
     }
   }
 

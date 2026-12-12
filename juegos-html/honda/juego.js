@@ -567,11 +567,7 @@
           lamparas: this.lamparaAtrapada, titulo: texto,
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
-          desglose: [
-            [I('goliat-cara-mareado'), 'Goliat vencidos: ' + this.victorias + ' de ' + this.tandas + ' (★★★ todos, ★★ dos, ★ uno)', gano],
-            ['corazon', gano ? 'Llegaste al final con corazones' : 'Te quedaste sin corazones', gano],
-          ],
-          consejo: 'Esquiva las rocas de Goliat para llegar al final con corazones.',
+          consejo: '¡No pierdas corazones!',
         });
       });
     }

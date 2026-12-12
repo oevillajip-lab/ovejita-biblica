@@ -82,8 +82,11 @@ select pg_temp.debe((select (config -> 'web' ->> 'vistazo_seg')::numeric from pu
 
 -- Cada juego HTML explica sus estrellas en la entrada; la pesca es vertical
 -- y tiene lombrices.
-select pg_temp.debe(not exists (select 1 from public.games where config ? 'web' and config -> 'web' ->> 'descripcion' not like '%★★★%'),
-  'todos los juegos HTML explican sus estrellas');
+select pg_temp.debe(not exists (select 1 from public.games where config ? 'web'
+    and jsonb_array_length(coalesce(config -> 'web' -> 'estrellas', '[]')) <> 3),
+  'todos los juegos HTML explican sus 3 estrellas en filas');
+select pg_temp.debe(not exists (select 1 from public.games where config ? 'web' and config -> 'web' ->> 'descripcion' like '%★%'),
+  'la descripción ya no mete las estrellas en el párrafo');
 select pg_temp.debe((select (config -> 'web' ->> 'horizontal')::boolean = false and (config -> 'web' ->> 'carnadas')::int = 5
                             and config -> 'web' -> 'usa' ? 'assets/juegos/mar/pesca/lombriz.png'
                      from public.games where id = 'pesca_milagrosa'), 'pesca vertical con 5 lombrices');

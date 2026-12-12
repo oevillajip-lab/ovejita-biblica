@@ -332,10 +332,7 @@
         this.jugando = false;
         const m = meta();
         Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: texto, datos: { piezas: this.piezas },
-          desglose: [
-            [M + 'lab-pared.png', 'Filas: ' + this.lineas + ' de ' + m + ' (★★★ ' + m + ', ★★ ' + Math.ceil(m * 0.6) + ', ★ ' + Math.ceil(m * 0.25) + ')', gano],
-          ],
-          consejo: 'Deja espacio y completa filas enteras: cada fila suma.' });
+          consejo: '¡Completa más filas!' });
       });
     }
   }

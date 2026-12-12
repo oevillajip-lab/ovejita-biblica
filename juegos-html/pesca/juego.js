@@ -765,12 +765,7 @@
       const texto = gano ? '¡La barca está llena!' : (estrellas ? '¡Casi! ' + cuenta : porque + cuenta);
       Ovi.aviso(texto, 2.5);
       this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: { peces: this.juntados },
-        desglose: [
-          [F('payaso'), 'Peces: ' + Math.min(this.juntados, meta()) + ' de ' + meta(), gano],
-          ['reloj', gano ? 'Tiempo: ' + usado + ' s (★★★ hasta ' + RAPIDO3 + ' s, ★★ hasta ' + RAPIDO2 + ' s)' : 'Sin llenar la barca: ★ con ' + Math.ceil(meta() * 0.6) + ' peces', gano && usado <= RAPIDO3],
-          [LOMBRIZ, 'Lombrices que te quedaron: ' + this.carnadas, this.carnadas > 0],
-        ],
-        consejo: gano ? '¡Mejora tu tiempo para ganar más estrellas! Pesca abajo: los grandes valen por dos.' : 'Cuida tus lombrices: esquiva peces malos, cangrejos y piedras.' }));
+        consejo: gano ? '¡Mejora tu tiempo!' : '¡Cuida tus lombrices!' }));
     }
   }
 

@@ -233,11 +233,7 @@
       this.time.delayedCall(1300, () => {
         this.jugando = false;
         Ovi.fin({ gano: todas, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { parejas: this.encontradas, intentos: this.intentos },
-          desglose: [
-            ['carta', 'Parejas: ' + this.encontradas + ' de ' + n, todas],
-            ['toque', 'Intentos: ' + this.intentos + ' (★★★ hasta ' + hasta3(n) + ', ★★ hasta ' + hasta2(n) + ')', todas && this.intentos <= hasta3(n)],
-          ],
-          consejo: todas ? 'Da vuelta menos cartas de más para ganar más estrellas.' : 'Encuentra todas las parejas antes de que se acabe el tiempo.' });
+          consejo: todas ? '¡Hazlo en menos intentos!' : '¡Encuentra todas a tiempo!' });
       });
     }
   }

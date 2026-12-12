@@ -3,19 +3,44 @@ part of '../minigame_shell.dart';
 /// La entrada del juego: qué hay que hacer, la mascota, el nivel, la tienda,
 /// el botón de jugar y el del ranking.
 extension _Entrada on _MinigameShellState {
+  /// Cómo se gana cada estrella (del servidor: games.config.web.estrellas, o
+  /// games.config.estrellas en los juegos del teléfono): primero ★★★.
+  List<String> _estrellas(AppState app) {
+    final id = widget.gameId;
+    final config = id == null ? null : app.config.games[id]?.config;
+    final web = config?['web'];
+    final lista =
+        (web is Map ? web['estrellas'] : null) ?? config?['estrellas'];
+    return [
+      if (lista is List)
+        for (final t in lista.take(3))
+          if (t is String && t.trim().isNotEmpty) t.trim(),
+    ];
+  }
+
   Widget _entrada(String characterId, bool playful) {
     final app = AppScope.of(context);
+    final estrellas = _estrellas(app);
     final descripcion = _Card(
       playful: playful,
-      child: Text(
-        widget.description,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 19,
-          height: 1.35,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 19,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          // Cómo se gana cada estrella: una fila por cantidad, de 3 a 1.
+          if (estrellas.isNotEmpty) const SizedBox(height: 10),
+          for (var i = 0; i < estrellas.length; i++)
+            _FilaEstrellas(cuantas: 3 - i, texto: estrellas[i]),
+        ],
       ),
     );
     final botones = <Widget>[
@@ -162,4 +187,41 @@ extension _Entrada on _MinigameShellState {
       ],
     );
   }
+}
+
+/// Una fila de «cómo se gana»: las estrellas (las que no, apagadas) y la
+/// frase corta al lado.
+class _FilaEstrellas extends StatelessWidget {
+  const _FilaEstrellas({required this.cuantas, required this.texto});
+
+  final int cuantas;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        for (var i = 0; i < 3; i++)
+          Icon(
+            i < cuantas ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 26,
+            color: i < cuantas
+                ? const Color(0xFFFFC93C)
+                : const Color(0xFFD8CFC6),
+          ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            texto,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
