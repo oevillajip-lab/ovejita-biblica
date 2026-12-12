@@ -243,6 +243,7 @@ class _ZoneView extends StatelessWidget {
               top: zone.stops[i].y * height - size / 2,
               size: size,
               estrellas: estrellas[firstIndex + i] ?? 0,
+              dibujo: zone.estrellasParada,
               onTap: () => onStop(i),
             ),
           for (final m in misiones)

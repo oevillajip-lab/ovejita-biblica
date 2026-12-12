@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/resources/recursos.dart';
 import 'camino_zona.dart';
+import 'estrellas_parada.dart';
+
+export 'estrellas_parada.dart';
 
 /// Una parada del mapa: una historia de la Biblia.
 class MapStop {
@@ -96,6 +99,7 @@ class MapZone {
     this.camino,
     this.iconos = const [],
     this.tamanoParada = 0.15,
+    this.estrellasParada = const EstrellasParada(),
   });
 
   /// Preguntas de la zona (jóvenes y adultos).
@@ -132,6 +136,9 @@ class MapZone {
   /// amontonen. Sale de `paradas_tamano` en mapa.json.
   final double tamanoParada;
 
+  /// Estrellas debajo de las paradas hechas (de mapa.json).
+  final EstrellasParada estrellasParada;
+
   /// Armada por capas: fondo + camino + dibujos, en vez de una sola imagen.
   bool get porCapas => fondo != null;
 
@@ -148,7 +155,10 @@ class MapZone {
 
   bool get ready => imagenFondo != null && stops.isNotEmpty;
 
-  factory MapZone.fromJson(Map<String, dynamic> j) {
+  factory MapZone.fromJson(
+    Map<String, dynamic> j, {
+    EstrellasParada estrellas = const EstrellasParada(),
+  }) {
     final camino = CaminoZona.leer(j['camino']);
     var paradas = [
       for (final s in j['paradas'] as List)
@@ -164,14 +174,21 @@ class MapZone {
           paradas[i].enCamino(lugares[i].$1, lugares[i].$2),
       ];
     }
-    return MapZone._desde(j, paradas, camino);
+    return MapZone._desde(
+      j,
+      paradas,
+      camino,
+      EstrellasParada.leer(j['estrellas_paradas'], estrellas),
+    );
   }
 
   factory MapZone._desde(
     Map<String, dynamic> j,
     List<MapStop> paradas,
     CaminoZona? camino,
+    EstrellasParada estrellas,
   ) => MapZone(
+    estrellasParada: estrellas,
     id: j['id'] as String,
     name: j['nombre'] as String,
     reference: j['referencia'] as String,
@@ -519,10 +536,14 @@ class AdventureMap {
       await Recursos.instance.texto(_archivo, bundle: bundle),
     ) as Map<String, dynamic>;
     _cacheHuella = huella;
+    final estrellas = EstrellasParada.leer(raw['estrellas_paradas']);
     return _cache = AdventureMap(
       [
         for (final z in raw['zonas'] as List)
-          MapZone.fromJson(Map<String, dynamic>.from(z as Map)),
+          MapZone.fromJson(
+            Map<String, dynamic>.from(z as Map),
+            estrellas: estrellas,
+          ),
       ],
       maps: {
         for (final e in ((raw['mapas'] as Map?) ?? const {}).entries)

@@ -126,6 +126,18 @@ Cada partida cuesta una lámpara: es la unidad del juego. Lo que se ajusta es
 cuántas hay, cada cuánto se recargan y cuántas se ganan. Las cuentas de
 tiempos y precios están en docs/economia.md.
 
+## Mapa: estrellas y precio de cada mundo
+
+- **Precio del mundo siguiente** (app_config `map.precio_estrellas`): con
+  `gratis_pct` % o más de las estrellas del mundo terminado es gratis; con más
+  de `medio_pct` % cuesta `precio_medio`; si no, `precio_alto`. Lo cobra
+  `unlock_zone` y el cartel lo dibuja con lo que manda `precio_mundo()`.
+- **Estrellas debajo de cada parada** (`assets/mapa/mapa.json`,
+  `estrellas_paradas`): `ver` (prenderlas o apagarlas), `tamano` (alto de cada
+  estrella), `abajo` (cuánto bajan del borde; negativo, suben) y `ancho`
+  (cuánto se salen por los costados), en proporción al tamaño de la parada.
+  Un mundo puede traer su propio `estrellas_paradas` para corregir solo ese.
+
 ## Intercambios entre amigos (app_config `intercambios`)
 
 - `activo`: encendido o apagado (apagado, el botón no aparece).

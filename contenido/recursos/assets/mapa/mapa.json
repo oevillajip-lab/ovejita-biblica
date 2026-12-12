@@ -1,5 +1,11 @@
 {
  "version": 1,
+ "estrellas_paradas": {
+  "ver": true,
+  "tamano": 0.42,
+  "abajo": 0.3,
+  "ancho": 0.2
+ },
  "zonas": [
   {
    "id": "eden",

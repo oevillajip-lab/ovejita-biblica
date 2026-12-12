@@ -13,7 +13,11 @@ class _StopMarker extends StatelessWidget {
     required this.size,
     required this.onTap,
     this.estrellas = 0,
+    this.dibujo = const EstrellasParada(),
   });
+
+  /// Tamaño y lugar de las estrellas (de mapa.json).
+  final EstrellasParada dibujo;
 
   /// Estrellas ganadas en la parada (se dibujan debajo si está hecha).
   final int estrellas;
@@ -91,15 +95,15 @@ class _StopMarker extends StatelessWidget {
                   ),
                 ),
                 // Hecha: sus 3 estrellas, apoyadas en el borde de abajo.
-                if (status == _StopStatus.done)
+                if (status == _StopStatus.done && dibujo.ver)
                   Positioned(
-                    left: -size * 0.2,
-                    right: -size * 0.2,
-                    bottom: -size * 0.3,
+                    left: -size * dibujo.ancho,
+                    right: -size * dibujo.ancho,
+                    bottom: -size * dibujo.abajo,
                     child: FittedBox(
                       child: TresEstrellas(
                         estrellas,
-                        size: size * 0.42,
+                        size: size * dibujo.tamano,
                         espacio: 0,
                       ),
                     ),
