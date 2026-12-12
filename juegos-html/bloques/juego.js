@@ -51,6 +51,7 @@
         ['A', 'Toca el muro o A para girarla.'],
         ['B', 'Desliza hacia abajo o toca B para soltarla.'],
         [M + 'lab-pared.png', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
+        ['estrella', '★★★ llegar a la meta · ★★ más de la mitad · ★ un cuarto.'],
       ],
       fondo: M + 'fondo-muro.jpg',
       dibujo: M + 'lab-jeroglifico.png',

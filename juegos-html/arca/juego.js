@@ -43,6 +43,7 @@
         ['pareja', 'Cuando la pareja queda junta, sube al arca.'],
         ['estrella', 'Si al caer se juntan otras parejas, ¡es un combo!'],
         ['toque', 'Tienes ' + d.movimientos + ' movimientos.'],
+        ['estrella', '★★★ te sobran muchos movimientos · ★★ algunos · ★ justos. ¡Usa pocos!'],
       ],
       dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),

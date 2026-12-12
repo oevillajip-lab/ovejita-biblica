@@ -33,7 +33,7 @@
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
-        ['estrella', 'Con pocos intentos de más, ¡3 estrellas!'],
+        ['estrella', '★★★ casi sin errores · ★★ todas las parejas · ★ un tercio. ¡Cada intento de más cuenta!'],
       ],
       dibujo: DIBUJOS.find((k) => k.endsWith('/oveja.png')) || DIBUJOS[0],
       alJugar: () => escena && escena.empezar(),

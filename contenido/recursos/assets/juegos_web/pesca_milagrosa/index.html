@@ -864,9 +864,10 @@ const Ovi = (() => {
     nuevoPremio() { // espiga (o un talento, muy de vez en cuando) que flota
       const talento = Math.random() < 0.12;
       const y = azar(this.aguaY + 40, this.fondoY - 60), izq = Math.random() < 0.5;
-      const s = talento
-        ? this.add.circle(izq ? -20 : this.W + 20, y, this.H * 0.03, 0xFFC93C).setStrokeStyle(3, 0x2E2A28).setDepth(5)
-        : this.add.image(izq ? -20 : this.W + 20, y, 'espiga').setDisplaySize(this.H * 0.07, this.H * 0.07).setDepth(5);
+      // Los dibujos de la app: el talento y la espiga de los premios.
+      const k = talento ? R.iconos.talento : R.iconos.espiga;
+      const t = this.textures.get(k).getSourceImage(), lado = this.H * (talento ? 0.06 : 0.07), e = lado / Math.max(t.width, t.height);
+      const s = this.add.image(izq ? -20 : this.W + 20, y, k).setDisplaySize(t.width * e, t.height * e).setDepth(5);
       this.cosas.push({ tipo: talento ? 'talento' : 'espiga', s, dir: izq ? 1 : -1, v: this.H * 0.1, r: this.H * 0.04, fase: Math.random() * 6, y0: y, premio: true });
     }
 
