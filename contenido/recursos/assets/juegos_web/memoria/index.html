@@ -583,6 +583,12 @@ const Ovi = (() => {
   const parejas = () => Math.min(15, [3, 6, 10, 12][edad()] + Math.floor((nivel() - 1) / 2));
   const segundos = () => [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
   const DIBUJOS = Object.keys(R.img);
+  // Al empezar se ven todas las cartas un momento (segundos; se cambia en el
+  // servidor: games.config.web.vistazo_seg; 0 = sin vistazo).
+  const vistazo = () => {
+    const v = Number((Ovi.datos.ajustes || {}).vistazo_seg);
+    return Number.isFinite(v) ? Math.max(0, Math.min(5, v)) : 1;
+  };
 
   function presentacion() {
     return {
@@ -590,6 +596,7 @@ const Ovi = (() => {
       referencia: 'Nivel ' + nivel(),
       historia: 'Da vuelta las cartas y encuentra las parejas de dibujos iguales: ' + parejas() + ' parejas en ' + segundos() + ' segundos.',
       consejos: [
+        ...(vistazo() > 0 ? [['luz', 'Al empezar se ven todas un momento: ¡fíjate bien dónde están!']] : []),
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
@@ -646,8 +653,28 @@ const Ovi = (() => {
       this.ocupado = false; this.fin = false;
       this.tiempo = segundos(); this.total = this.tiempo;
       this.ubicar();
-      this.jugando = true;
       this.tablero();
+      this.mostrarTodas();
+    }
+
+    // El vistazo: todas boca arriba un momento, un sacudón y boca abajo. El
+    // reloj y los toques esperan a que termine.
+    mostrarTodas() {
+      const seg = vistazo();
+      this.jugando = false;
+      this.ocupado = true;
+      const listo = () => { this.ocupado = false; this.jugando = true; };
+      if (!seg) return listo();
+      for (const c of this.cartas) this.voltear(c, true);
+      this.time.delayedCall(260 + seg * 1000, () => {
+        for (const c of this.cartas) {
+          this.voltear(c, false);
+          this.tweens.add({ targets: c.cont, angle: { from: -7, to: 7 }, duration: 70, yoyo: true, repeat: 2,
+            onComplete: () => c.cont.setAngle(0) });
+        }
+        Ovi.sonar('salto');
+        this.time.delayedCall(450, listo);
+      });
     }
 
     carta(k, i) {
