@@ -127,12 +127,9 @@ class _Between extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var i = 0; i < 3; i++)
-                      Icon(
-                        i < lastStars
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        size: 52,
-                        color: const Color(0xFFFFC93C),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: EstrellaIcon(size: 52, ganada: i < 3),
                       ),
                   ],
                 ),
@@ -364,10 +361,9 @@ class _Result extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 3; i++)
-                Icon(
-                  i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 58,
-                  color: const Color(0xFFFFC93C),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: EstrellaIcon(size: 58, ganada: i < 3),
                 ),
             ],
           ),

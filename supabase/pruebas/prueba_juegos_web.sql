@@ -76,9 +76,9 @@ select pg_temp.debe(not exists (select 1 from public.games where config -> 'web'
 select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/carrera/ovejita/saltar.png'
                      from public.games where id = 'viajera'), 'la Aventura carga con la ovejita entera');
 
--- Memoria muestra las cartas un segundo al empezar.
-select pg_temp.debe((select (config -> 'web' ->> 'vistazo_seg')::numeric from public.games where id = 'memoria') = 1,
-  'memoria: vistazo de un segundo al empezar');
+-- Memoria muestra las cartas un segundo y medio al empezar.
+select pg_temp.debe((select (config -> 'web' ->> 'vistazo_seg')::numeric from public.games where id = 'memoria') = 1.5,
+  'memoria: vistazo de un segundo y medio al empezar');
 
 -- Cada juego HTML explica sus estrellas en la entrada; la pesca es vertical
 -- y tiene lombrices.

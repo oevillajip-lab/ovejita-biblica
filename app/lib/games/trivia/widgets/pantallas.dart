@@ -172,10 +172,9 @@ class _Results extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (var i = 0; i < 3; i++)
-            Icon(
-              i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-              size: 52,
-              color: PlayfulColors.yellow,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: EstrellaIcon(size: 52, ganada: i < 3),
             ),
         ],
       ),

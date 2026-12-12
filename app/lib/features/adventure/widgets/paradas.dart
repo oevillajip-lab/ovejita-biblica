@@ -12,8 +12,11 @@ class _StopMarker extends StatelessWidget {
     required this.top,
     required this.size,
     required this.onTap,
+    this.estrellas = 0,
   });
 
+  /// Estrellas ganadas en la parada (se dibujan debajo si está hecha).
+  final int estrellas;
   final MapStop stop;
   final int number;
   final _StopStatus status;
@@ -64,17 +67,44 @@ class _StopMarker extends StatelessWidget {
           id: 'adventure.paradas.toque_toque',
           child: GestureDetector(
             onTap: onTap,
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: bg,
-                shape: BoxShape.circle,
-                border: Border.all(color: PlayfulColors.outline, width: 3.5),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x55000000), offset: Offset(0, 4)),
-                ],
-              ),
-              child: child,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: PlayfulColors.outline,
+                        width: 3.5,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x55000000),
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: child,
+                  ),
+                ),
+                // Hecha: sus 3 estrellas, apoyadas en el borde de abajo.
+                if (status == _StopStatus.done)
+                  Positioned(
+                    left: -size * 0.2,
+                    right: -size * 0.2,
+                    bottom: -size * 0.3,
+                    child: FittedBox(
+                      child: TresEstrellas(
+                        estrellas,
+                        size: size * 0.42,
+                        espacio: 0,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

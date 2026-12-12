@@ -22,26 +22,28 @@ class _PaginaNumeros extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final names = app.config.economy;
-    final rows = <(IconData, String, String)>[
+    final color = estilo.ninos ? estilo.texto : AppColors.gold;
+    Widget ic(IconData i) => Icon(i, color: color);
+    final rows = <(Widget, String, String)>[
       (
-        Icons.trending_up_rounded,
+        ic(Icons.trending_up_rounded),
         Interfaz.t('album.numeros.nivel', 'Nivel'),
         '${app.level.level}',
       ),
       (
-        Icons.directions_walk_rounded,
+        const PasosIcon(),
         Interfaz.t('album.numeros.pasos', 'Pasos'),
         '${app.steps}',
       ),
-      (Icons.grass_rounded, names.food, '${app.espigas}'),
-      (Icons.star_rounded, names.coins, '${app.talentos}'),
+      (const EspigaIcon(), names.food, '${app.espigas}'),
+      (const TalentoIcon(), names.coins, '${app.talentos}'),
       (
-        Icons.light_rounded,
+        const LamparaIcon(),
         Interfaz.t('album.numeros.lamparas', 'Lámparas'),
         '${app.lamps}',
       ),
       (
-        Icons.flag_rounded,
+        const EstrellaIcon(),
         Interfaz.t('album.numeros.paradas_del_mapa', 'Paradas del mapa'),
         Interfaz.f('album.numeros.de', '{1} de {2}', [
           app.stopsDone,
@@ -49,7 +51,7 @@ class _PaginaNumeros extends StatelessWidget {
         ]),
       ),
       (
-        Icons.people_alt_rounded,
+        ic(Icons.people_alt_rounded),
         Interfaz.t('album.numeros.personajes', 'Personajes'),
         Interfaz.f('album.numeros.de_2', '{1} de {2}', [
           personajes,
@@ -57,7 +59,7 @@ class _PaginaNumeros extends StatelessWidget {
         ]),
       ),
       (
-        Icons.checkroom_rounded,
+        ic(Icons.checkroom_rounded),
         Interfaz.t('album.numeros.accesorios', 'Accesorios'),
         Interfaz.f('album.numeros.de_3', '{1} de {2}', [
           accesorios,
@@ -84,7 +86,7 @@ class _PaginaNumeros extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, color: estilo.ninos ? estilo.texto : AppColors.gold),
+                SizedBox.square(dimension: 24, child: icon),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

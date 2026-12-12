@@ -19,12 +19,18 @@
   // Intentos (dos cartas dadas vuelta) hasta los que se ganan 3 y 2 estrellas.
   const hasta3 = (n) => n + Math.floor(n / 2) + 1;
   const hasta2 = (n) => 2 * n;
+  const MEZCLA_MS = 520;
   // Al empezar se ven todas las cartas un momento (segundos; se cambia en el
   // servidor: games.config.web.vistazo_seg; 0 = sin vistazo).
-  const vistazo = () => {
-    const v = Number((Ovi.datos.ajustes || {}).vistazo_seg);
-    return Number.isFinite(v) ? Math.max(0, Math.min(5, v)) : 1;
+  const ajuste = (clave, defecto, max) => {
+    const v = Number((Ovi.datos.ajustes || {})[clave]);
+    return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : defecto;
   };
+  const vistazo = () => ajuste('vistazo_seg', 1.5, 5);
+  // Después del vistazo las cartas se mezclan boca arriba (entre 1 y
+  // mezclas_max veces) y se ve la posición final final_seg segundos.
+  const mezclasMax = () => Math.round(ajuste('mezclas_max', 2, 4));
+  const finalSeg = () => ajuste('final_seg', 1.3, 5);
 
   function presentacion() {
     return {
@@ -32,7 +38,7 @@
       referencia: 'Nivel ' + nivel(),
       historia: 'Da vuelta las cartas y encuentra las parejas de dibujos iguales: ' + parejas() + ' parejas en ' + segundos() + ' segundos.',
       consejos: [
-        ...(vistazo() > 0 ? [['luz', 'Al empezar se ven todas un momento: ¡fíjate bien dónde están!']] : []),
+        ...(vistazo() > 0 ? [['luz', 'Al empezar se ven todas y se mezclan: ¡fíjate dónde quedan!']] : []),
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
@@ -102,7 +108,9 @@
       const listo = () => { this.ocupado = false; this.jugando = true; };
       if (!seg) return listo();
       for (const c of this.cartas) this.voltear(c, true);
-      this.time.delayedCall(260 + seg * 1000, () => {
+      const max = mezclasMax();
+      const veces = max ? 1 + Math.floor(Math.random() * max) : 0;
+      const tapar = () => {
         for (const c of this.cartas) {
           this.voltear(c, false);
           this.tweens.add({ targets: c.cont, angle: { from: -7, to: 7 }, duration: 70, yoyo: true, repeat: 2,
@@ -110,7 +118,25 @@
         }
         Ovi.sonar('salto');
         this.time.delayedCall(450, listo);
-      });
+      };
+      const mezclar = (quedan) => {
+        if (!quedan) return this.time.delayedCall(finalSeg() * 1000, tapar);
+        this.mezclarCartas();
+        this.time.delayedCall(MEZCLA_MS + 120, () => mezclar(quedan - 1));
+      };
+      this.time.delayedCall(260 + seg * 1000, () => mezclar(veces));
+    }
+
+    // Cambia las cartas de lugar a la vista: cada una viaja a su lugar nuevo.
+    mezclarCartas() {
+      const orden = this.cartas.slice();
+      for (let i = orden.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orden[i], orden[j]] = [orden[j], orden[i]];
+      }
+      this.cartas = orden;
+      this.ubicar(true);
+      Ovi.sonar('salto');
     }
 
     carta(k, i) {
@@ -126,7 +152,7 @@
     }
 
     // Grilla como la de la app: 2, 3, 4 o 5 columnas según cuántas cartas.
-    ubicar() {
+    ubicar(animar = false) {
       const n = this.cartas.length, W = this.W, H = this.H;
       const cols = n <= 6 ? 2 : (n <= 12 ? 3 : (n <= 20 ? 4 : 5));
       const filas = Math.ceil(n / cols), gap = 10, arriba = 74, abajo = 20;
@@ -138,7 +164,12 @@
         const enFila = Math.min(cols, n - fila * cols);
         const dx = (cols - enFila) * (lado + gap) / 2;
         c.lado = lado;
-        c.cont.setPosition(x0 + dx + col * (lado + gap) + lado / 2, y0 + fila * (lado + gap) + lado / 2);
+        const x = x0 + dx + col * (lado + gap) + lado / 2, y = y0 + fila * (lado + gap) + lado / 2;
+        if (animar) {
+          this.tweens.add({ targets: c.cont, x, y, duration: MEZCLA_MS, ease: 'Sine.InOut' });
+        } else {
+          c.cont.setPosition(x, y);
+        }
         c.cont.setSize(lado, lado);
         c.cont.input.hitArea.setTo(0, 0, lado, lado);
         const t = this.textures.get(c.k).getSourceImage(), m = lado * 0.78, s = Math.min(m / t.width, m / t.height);

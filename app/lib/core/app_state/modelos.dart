@@ -77,3 +77,42 @@ class _TramoSinConexion {
     );
   }
 }
+
+/// Precio del mundo siguiente según las estrellas del mundo terminado. La
+/// tabla (porcentajes y precios) viene del servidor: app_config.map.
+class PrecioMundo {
+  const PrecioMundo({
+    required this.costo,
+    required this.estrellas,
+    required this.posibles,
+    required this.gratisPct,
+    required this.medioPct,
+    required this.precioMedio,
+    required this.precioAlto,
+  });
+
+  factory PrecioMundo.desde(Map<String, dynamic> d) {
+    final t = Map<String, dynamic>.from(d['tabla'] as Map? ?? const {});
+    int n(Object? v) => (v as num?)?.toInt() ?? 0;
+    return PrecioMundo(
+      costo: n(d['cost']),
+      estrellas: n(d['estrellas']),
+      posibles: n(d['posibles']),
+      gratisPct: n(t['gratis_pct']),
+      medioPct: n(t['medio_pct']),
+      precioMedio: n(t['precio_medio']),
+      precioAlto: n(t['precio_alto']),
+    );
+  }
+
+  final int costo;
+  final int estrellas;
+  final int posibles;
+  final int gratisPct;
+  final int medioPct;
+  final int precioMedio;
+  final int precioAlto;
+
+  /// Qué fila de la tabla toca: 3 (gratis), 2 (precio medio) o 1 (alto).
+  int get fila => costo == 0 ? 3 : (costo == precioMedio ? 2 : 1);
+}

@@ -21,10 +21,9 @@ extension _Resultado on _MinigameShellState {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             for (var i = 0; i < 3; i++)
-              Icon(
-                i < _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: acostado ? 40 : 56,
-                color: const Color(0xFFFFC93C),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: EstrellaIcon(size: acostado ? 40 : 56, ganada: i < 3),
               ),
           ],
         ),

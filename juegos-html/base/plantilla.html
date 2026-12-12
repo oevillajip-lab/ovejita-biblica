@@ -67,15 +67,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Resultado (suelto, sin la app). */
 #ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
 #ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
-#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .estrellas { display: flex; justify-content: center; gap: 1.5vw; }
+#ovi-final .estrellas .ovi-ico { width: min(10vh, 9vw); height: min(10vh, 9vw); }
 #ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
 #ovi-final .fila { display: flex; gap: 2vw; }
 /* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
 #ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
 #ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
-#ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
-#ovi-resumen .estrellas { text-align: center; font-size: min(8vh, 11vw); letter-spacing: 1vw; line-height: 1; }
-#ovi-resumen .estrellas .no { color: #CFC6BE; } #ovi-resumen .estrellas .si { color: #FFB300; }
+#ovi-resumen h2 { margin: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
+#ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
+#ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
 #ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
 #ovi-resumen button { align-self: center; }
 /* Teléfono parado en un juego acostado: pedir que lo gire. */
@@ -95,7 +96,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
   body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
   body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
-  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .estrellas .ovi-ico { width: min(8vh, 15vw); height: min(8vh, 15vw); }
   body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
 }
 </style>

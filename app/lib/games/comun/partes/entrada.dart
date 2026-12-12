@@ -202,14 +202,7 @@ class _FilaEstrellas extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        for (var i = 0; i < 3; i++)
-          Icon(
-            i < cuantas ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: 26,
-            color: i < cuantas
-                ? const Color(0xFFFFC93C)
-                : const Color(0xFFD8CFC6),
-          ),
+        TresEstrellas(cuantas, size: 26),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

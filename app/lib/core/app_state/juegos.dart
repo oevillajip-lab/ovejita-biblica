@@ -280,6 +280,21 @@ extension AppStateJuegos on AppState {
     return {...data, 'first_time': firstTime};
   }
 
+  /// Cuánto cuesta abrir el mundo siguiente según las estrellas del mundo
+  /// terminado (lo calcula el servidor). Null sin conexión o si falla.
+  Future<PrecioMundo?> precioMundo() async {
+    if (offline) return null;
+    try {
+      final raw = await _rpc('precio_mundo');
+      final data = Map<String, dynamic>.from(raw as Map);
+      if (data['ok'] != true) return null;
+      return PrecioMundo.desde(data);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'app_state.precioMundo');
+      return null;
+    }
+  }
+
   /// Abre la zona siguiente del mapa pagando Talentos. Devuelve un mensaje
   /// si no se pudo.
   Future<String?> unlockZone() async {

@@ -8,6 +8,7 @@ import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
 import '../../core/content/historias.dart';
 import '../../core/content/personajes.dart';
+import '../../core/ui/economy_icons.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';

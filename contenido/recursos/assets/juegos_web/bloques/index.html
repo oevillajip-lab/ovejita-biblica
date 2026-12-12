@@ -67,15 +67,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Resultado (suelto, sin la app). */
 #ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
 #ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
-#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .estrellas { display: flex; justify-content: center; gap: 1.5vw; }
+#ovi-final .estrellas .ovi-ico { width: min(10vh, 9vw); height: min(10vh, 9vw); }
 #ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
 #ovi-final .fila { display: flex; gap: 2vw; }
 /* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
 #ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
 #ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
 #ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
-#ovi-resumen .estrellas { text-align: center; font-size: min(8vh, 11vw); letter-spacing: 1vw; line-height: 1; }
-#ovi-resumen .estrellas .no { color: #CFC6BE; } #ovi-resumen .estrellas .si { color: #FFB300; }
+#ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
+#ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
 #ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
 #ovi-resumen button { align-self: center; }
 /* Teléfono parado en un juego acostado: pedir que lo gire. */
@@ -95,7 +96,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
   body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
   body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
-  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .estrellas .ovi-ico { width: min(8vh, 15vw); height: min(8vh, 15vw); }
   body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
 }
 </style>
@@ -134,7 +135,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   </div>
 </div>
 <div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
-<script id="recursos" type="application/json">{"img": {"assets/juegos/mundo/fondo-muro.jpg": "app/assets/juegos/mundo/fondo-muro.jpg", "assets/juegos/mundo/lab-pared.png": "app/assets/juegos/mundo/lab-pared.png", "assets/juegos/mundo/plat-piedra.png": "app/assets/juegos/mundo/plat-piedra.png", "assets/juegos/mundo/lab-jeroglifico.png": "app/assets/juegos/mundo/lab-jeroglifico.png", "assets/juegos/mundo/lab-piso2.png": "app/assets/juegos/mundo/lab-piso2.png", "assets/juegos/honda/premio-corazon.png": "app/assets/juegos/honda/premio-corazon.png", "assets/juegos/honda/premio-espiga.png": "app/assets/juegos/honda/premio-espiga.png", "assets/juegos/mundo/talento.png": "app/assets/juegos/mundo/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png"}, "snd": {}, "iconos": {"corazon": "assets/juegos/honda/premio-corazon.png", "espiga": "assets/juegos/honda/premio-espiga.png", "talento": "assets/juegos/mundo/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/juegos/objetos/estrella-belen.png", "puntos": "assets/juegos/objetos/estrella-belen.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png"}, "datos": {"bloques": {"_ayuda": "Bloques del templo (Tetris). Cada dato es una lista por edad [3-6, 7-11, jóvenes, adultos] o un solo número para todas: columnas y filas del tablero; caida_inicial = segundos que tarda en bajar un paso al empezar (más alto = más lento); aceleracion = cuánto se acelera cada vez que sube la velocidad (0.86 = 14 % más rápido); filas_por_velocidad = cuántas filas borradas hacen falta para subir la velocidad; caida_minima = lo más rápido posible; minutos_max = tope de una partida.", "columnas": [7, 8, 10, 10], "filas": [13, 16, 20, 20], "caida_inicial": [1.0, 0.9, 0.8, 0.75], "aceleracion": 0.86, "filas_por_velocidad": 8, "caida_minima": 0.08, "minutos_max": 20}}}</script>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/mundo/fondo-muro.jpg": "app/assets/juegos/mundo/fondo-muro.jpg", "assets/juegos/mundo/lab-pared.png": "app/assets/juegos/mundo/lab-pared.png", "assets/juegos/mundo/plat-piedra.png": "app/assets/juegos/mundo/plat-piedra.png", "assets/juegos/mundo/lab-jeroglifico.png": "app/assets/juegos/mundo/lab-jeroglifico.png", "assets/juegos/mundo/lab-piso2.png": "app/assets/juegos/mundo/lab-piso2.png", "assets/juegos/honda/premio-corazon.png": "app/assets/juegos/honda/premio-corazon.png", "assets/juegos/honda/premio-espiga.png": "app/assets/juegos/honda/premio-espiga.png", "assets/juegos/mundo/talento.png": "app/assets/juegos/mundo/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png", "assets/iconos/estrella.png": "app/assets/iconos/estrella.png", "assets/iconos/estrella-apagada.png": "app/assets/iconos/estrella-apagada.png"}, "snd": {}, "iconos": {"corazon": "assets/juegos/honda/premio-corazon.png", "espiga": "assets/juegos/honda/premio-espiga.png", "talento": "assets/juegos/mundo/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/juegos/objetos/estrella-belen.png", "puntos": "assets/juegos/objetos/estrella-belen.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png", "estrella_si": "assets/iconos/estrella.png", "estrella_no": "assets/iconos/estrella-apagada.png"}, "datos": {"bloques": {"_ayuda": "Bloques del templo (Tetris). Cada dato es una lista por edad [3-6, 7-11, jóvenes, adultos] o un solo número para todas: columnas y filas del tablero; caida_inicial = segundos que tarda en bajar un paso al empezar (más alto = más lento); aceleracion = cuánto se acelera cada vez que sube la velocidad (0.86 = 14 % más rápido); filas_por_velocidad = cuántas filas borradas hacen falta para subir la velocidad; caida_minima = lo más rápido posible; minutos_max = tope de una partida.", "columnas": [7, 8, 10, 10], "filas": [13, 16, 20, 20], "caida_inicial": [1.0, 0.9, 0.8, 0.75], "aceleracion": 0.86, "filas_por_velocidad": 8, "caida_minima": 0.08, "minutos_max": 20}}}</script>
 <script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
 <script>// =====================================================================
 // Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
@@ -402,7 +403,7 @@ const Ovi = (() => {
   function resumen(o, seguir) {
     const e = Math.max(0, Math.min(3, o.estrellas | 0));
     $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
+    $('ovi-resumen-estrellas').innerHTML = estrellas(e);
     $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
@@ -417,7 +418,7 @@ const Ovi = (() => {
     mostrarJuego(false);
     if (hayApp()) return;
     $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-estrellas').innerHTML = estrellas(o.estrellas | 0);
     $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
     $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
     $('ovi-seguir').onclick = () => {
@@ -546,6 +547,11 @@ const Ovi = (() => {
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
   const corazones = (n, max = 3) => '<span class="ovi-cor">' + ico('corazon').repeat(Math.max(0, n)) + ico('vacio').repeat(Math.max(0, max - n)) + '</span>';
+  // Las 3 estrellas con el dibujo del juego: ganadas y apagadas.
+  const estrellas = (n) => {
+    const e = Math.max(0, Math.min(3, n | 0));
+    return ico('estrella_si').repeat(e) + ico('estrella_no').repeat(3 - e);
+  };
   // Un dato del tablero: ícono y número.
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en

@@ -67,15 +67,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Resultado (suelto, sin la app). */
 #ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
 #ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
-#ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
+#ovi-final .estrellas { display: flex; justify-content: center; gap: 1.5vw; }
+#ovi-final .estrellas .ovi-ico { width: min(10vh, 9vw); height: min(10vh, 9vw); }
 #ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
 #ovi-final .fila { display: flex; gap: 2vw; }
 /* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
 #ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
 #ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
 #ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
-#ovi-resumen .estrellas { text-align: center; font-size: min(8vh, 11vw); letter-spacing: 1vw; line-height: 1; }
-#ovi-resumen .estrellas .no { color: #CFC6BE; } #ovi-resumen .estrellas .si { color: #FFB300; }
+#ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
+#ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
 #ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
 #ovi-resumen button { align-self: center; }
 /* Teléfono parado en un juego acostado: pedir que lo gire. */
@@ -95,7 +96,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
   body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); font-size: min(3vh, 5.4vw); }
   body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
-  body:not(.acostado) #ovi-final .estrellas { font-size: min(7vh, 13vw); }
+  body:not(.acostado) #ovi-final .estrellas .ovi-ico { width: min(8vh, 15vw); height: min(8vh, 15vw); }
   body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
 }
 </style>
@@ -134,7 +135,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   </div>
 </div>
 <div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
-<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/abeja.png": "app/assets/juegos/animales/abeja.png", "assets/juegos/animales/ardilla.png": "app/assets/juegos/animales/ardilla.png", "assets/juegos/animales/burro.png": "app/assets/juegos/animales/burro.png", "assets/juegos/animales/caballo.png": "app/assets/juegos/animales/caballo.png", "assets/juegos/animales/camella.png": "app/assets/juegos/animales/camella.png", "assets/juegos/animales/camello.png": "app/assets/juegos/animales/camello.png", "assets/juegos/animales/carnero.png": "app/assets/juegos/animales/carnero.png", "assets/juegos/animales/cierva.png": "app/assets/juegos/animales/cierva.png", "assets/juegos/animales/ciervo.png": "app/assets/juegos/animales/ciervo.png", "assets/juegos/animales/codorniz.png": "app/assets/juegos/animales/codorniz.png", "assets/juegos/animales/coneja.png": "app/assets/juegos/animales/coneja.png", "assets/juegos/animales/conejo.png": "app/assets/juegos/animales/conejo.png", "assets/juegos/animales/cuervo.png": "app/assets/juegos/animales/cuervo.png", "assets/juegos/animales/elefanta.png": "app/assets/juegos/animales/elefanta.png", "assets/juegos/animales/elefante.png": "app/assets/juegos/animales/elefante.png", "assets/juegos/animales/gallina.png": "app/assets/juegos/animales/gallina.png", "assets/juegos/animales/gallo.png": "app/assets/juegos/animales/gallo.png", "assets/juegos/animales/gorrion.png": "app/assets/juegos/animales/gorrion.png", "assets/juegos/animales/jirafa-hembra.png": "app/assets/juegos/animales/jirafa-hembra.png", "assets/juegos/animales/jirafa.png": "app/assets/juegos/animales/jirafa.png", "assets/juegos/animales/leon.png": "app/assets/juegos/animales/leon.png", "assets/juegos/animales/leona.png": "app/assets/juegos/animales/leona.png", "assets/juegos/animales/mariposa.png": "app/assets/juegos/animales/mariposa.png", "assets/juegos/animales/osa.png": "app/assets/juegos/animales/osa.png", "assets/juegos/animales/oso.png": "app/assets/juegos/animales/oso.png", "assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/animales/paloma-volando.png": "app/assets/juegos/animales/paloma-volando.png", "assets/juegos/animales/paloma.png": "app/assets/juegos/animales/paloma.png", "assets/juegos/animales/pava-real.png": "app/assets/juegos/animales/pava-real.png", "assets/juegos/animales/pavo-real.png": "app/assets/juegos/animales/pavo-real.png", "assets/juegos/animales/serpiente.png": "app/assets/juegos/animales/serpiente.png", "assets/juegos/animales/toro.png": "app/assets/juegos/animales/toro.png", "assets/juegos/animales/tortuga.png": "app/assets/juegos/animales/tortuga.png", "assets/juegos/animales/vaca.png": "app/assets/juegos/animales/vaca.png", "assets/juegos/animales/yegua.png": "app/assets/juegos/animales/yegua.png", "assets/juegos/animales/zorro.png": "app/assets/juegos/animales/zorro.png", "assets/juegos/comida/brote.png": "app/assets/juegos/comida/brote.png", "assets/juegos/comida/cantaro.png": "app/assets/juegos/comida/cantaro.png", "assets/juegos/comida/datiles.png": "app/assets/juegos/comida/datiles.png", "assets/juegos/comida/granada.png": "app/assets/juegos/comida/granada.png", "assets/juegos/comida/higo.png": "app/assets/juegos/comida/higo.png", "assets/juegos/comida/mana.png": "app/assets/juegos/comida/mana.png", "assets/juegos/comida/manzana.png": "app/assets/juegos/comida/manzana.png", "assets/juegos/comida/olivo.png": "app/assets/juegos/comida/olivo.png", "assets/juegos/comida/pan.png": "app/assets/juegos/comida/pan.png", "assets/juegos/comida/panes-y-peces.png": "app/assets/juegos/comida/panes-y-peces.png", "assets/juegos/comida/regadera.png": "app/assets/juegos/comida/regadera.png", "assets/juegos/comida/uvas.png": "app/assets/juegos/comida/uvas.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/objetos/arpa.png": "app/assets/juegos/objetos/arpa.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/objetos/honda.png": "app/assets/juegos/objetos/honda.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/juegos/objetos/palmera.png": "app/assets/juegos/objetos/palmera.png", "assets/juegos/objetos/pesebre.png": "app/assets/juegos/objetos/pesebre.png", "assets/juegos/objetos/pozo.png": "app/assets/juegos/objetos/pozo.png", "assets/juegos/objetos/regalos-sabios.png": "app/assets/juegos/objetos/regalos-sabios.png", "assets/juegos/objetos/tablas.png": "app/assets/juegos/objetos/tablas.png", "assets/juegos/objetos/trompeta.png": "app/assets/juegos/objetos/trompeta.png", "assets/juegos/objetos/tunica.png": "app/assets/juegos/objetos/tunica.png", "assets/juegos/mar/pez-amarillo.png": "app/assets/juegos/mar/pez-amarillo.png", "assets/juegos/mar/pez-azul.png": "app/assets/juegos/mar/pez-azul.png", "assets/juegos/mar/pez-naranja.png": "app/assets/juegos/mar/pez-naranja.png", "assets/juegos/mar/pez-plateado.png": "app/assets/juegos/mar/pez-plateado.png", "assets/juegos/mar/pez-rosado.png": "app/assets/juegos/mar/pez-rosado.png", "assets/juegos/mar/pez-verde.png": "app/assets/juegos/mar/pez-verde.png", "assets/juegos/mar/gran-pez.png": "app/assets/juegos/mar/gran-pez.png", "assets/juegos/mar/cangrejo.png": "app/assets/juegos/mar/cangrejo.png", "assets/juegos/mar/concha.png": "app/assets/juegos/mar/concha.png", "assets/juegos/mar/estrella-de-mar.png": "app/assets/juegos/mar/estrella-de-mar.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mar/fauna/cirujano.png": "app/assets/juegos/mar/fauna/cirujano.png", "assets/juegos/mar/fauna/angel.png": "app/assets/juegos/mar/fauna/angel.png", "assets/juegos/mar/fauna/tortuga.png": "app/assets/juegos/mar/fauna/tortuga.png", "assets/juegos/mar/fauna/pulpo.png": "app/assets/juegos/mar/fauna/pulpo.png", "assets/juegos/mar/fauna/caballito.png": "app/assets/juegos/mar/fauna/caballito.png", "assets/juegos/mar/fauna/medusa.png": "app/assets/juegos/mar/fauna/medusa.png", "assets/juegos/mar/fauna/ballena.png": "app/assets/juegos/mar/fauna/ballena.png", "assets/juegos/mar/fauna/caracol.png": "app/assets/juegos/mar/fauna/caracol.png", "assets/juegos/mar/fauna/raya.png": "app/assets/juegos/mar/fauna/raya.png", "assets/juegos/honda/premio-corazon.png": "app/assets/juegos/honda/premio-corazon.png", "assets/juegos/honda/premio-espiga.png": "app/assets/juegos/honda/premio-espiga.png", "assets/juegos/mundo/talento.png": "app/assets/juegos/mundo/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png"}, "snd": {}, "iconos": {"corazon": "assets/juegos/honda/premio-corazon.png", "espiga": "assets/juegos/honda/premio-espiga.png", "talento": "assets/juegos/mundo/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/juegos/objetos/estrella-belen.png", "puntos": "assets/juegos/objetos/estrella-belen.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png"}}</script>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/abeja.png": "app/assets/juegos/animales/abeja.png", "assets/juegos/animales/ardilla.png": "app/assets/juegos/animales/ardilla.png", "assets/juegos/animales/burro.png": "app/assets/juegos/animales/burro.png", "assets/juegos/animales/caballo.png": "app/assets/juegos/animales/caballo.png", "assets/juegos/animales/camella.png": "app/assets/juegos/animales/camella.png", "assets/juegos/animales/camello.png": "app/assets/juegos/animales/camello.png", "assets/juegos/animales/carnero.png": "app/assets/juegos/animales/carnero.png", "assets/juegos/animales/cierva.png": "app/assets/juegos/animales/cierva.png", "assets/juegos/animales/ciervo.png": "app/assets/juegos/animales/ciervo.png", "assets/juegos/animales/codorniz.png": "app/assets/juegos/animales/codorniz.png", "assets/juegos/animales/coneja.png": "app/assets/juegos/animales/coneja.png", "assets/juegos/animales/conejo.png": "app/assets/juegos/animales/conejo.png", "assets/juegos/animales/cuervo.png": "app/assets/juegos/animales/cuervo.png", "assets/juegos/animales/elefanta.png": "app/assets/juegos/animales/elefanta.png", "assets/juegos/animales/elefante.png": "app/assets/juegos/animales/elefante.png", "assets/juegos/animales/gallina.png": "app/assets/juegos/animales/gallina.png", "assets/juegos/animales/gallo.png": "app/assets/juegos/animales/gallo.png", "assets/juegos/animales/gorrion.png": "app/assets/juegos/animales/gorrion.png", "assets/juegos/animales/jirafa-hembra.png": "app/assets/juegos/animales/jirafa-hembra.png", "assets/juegos/animales/jirafa.png": "app/assets/juegos/animales/jirafa.png", "assets/juegos/animales/leon.png": "app/assets/juegos/animales/leon.png", "assets/juegos/animales/leona.png": "app/assets/juegos/animales/leona.png", "assets/juegos/animales/mariposa.png": "app/assets/juegos/animales/mariposa.png", "assets/juegos/animales/osa.png": "app/assets/juegos/animales/osa.png", "assets/juegos/animales/oso.png": "app/assets/juegos/animales/oso.png", "assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/animales/paloma-volando.png": "app/assets/juegos/animales/paloma-volando.png", "assets/juegos/animales/paloma.png": "app/assets/juegos/animales/paloma.png", "assets/juegos/animales/pava-real.png": "app/assets/juegos/animales/pava-real.png", "assets/juegos/animales/pavo-real.png": "app/assets/juegos/animales/pavo-real.png", "assets/juegos/animales/serpiente.png": "app/assets/juegos/animales/serpiente.png", "assets/juegos/animales/toro.png": "app/assets/juegos/animales/toro.png", "assets/juegos/animales/tortuga.png": "app/assets/juegos/animales/tortuga.png", "assets/juegos/animales/vaca.png": "app/assets/juegos/animales/vaca.png", "assets/juegos/animales/yegua.png": "app/assets/juegos/animales/yegua.png", "assets/juegos/animales/zorro.png": "app/assets/juegos/animales/zorro.png", "assets/juegos/comida/brote.png": "app/assets/juegos/comida/brote.png", "assets/juegos/comida/cantaro.png": "app/assets/juegos/comida/cantaro.png", "assets/juegos/comida/datiles.png": "app/assets/juegos/comida/datiles.png", "assets/juegos/comida/granada.png": "app/assets/juegos/comida/granada.png", "assets/juegos/comida/higo.png": "app/assets/juegos/comida/higo.png", "assets/juegos/comida/mana.png": "app/assets/juegos/comida/mana.png", "assets/juegos/comida/manzana.png": "app/assets/juegos/comida/manzana.png", "assets/juegos/comida/olivo.png": "app/assets/juegos/comida/olivo.png", "assets/juegos/comida/pan.png": "app/assets/juegos/comida/pan.png", "assets/juegos/comida/panes-y-peces.png": "app/assets/juegos/comida/panes-y-peces.png", "assets/juegos/comida/regadera.png": "app/assets/juegos/comida/regadera.png", "assets/juegos/comida/uvas.png": "app/assets/juegos/comida/uvas.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/objetos/arpa.png": "app/assets/juegos/objetos/arpa.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/objetos/honda.png": "app/assets/juegos/objetos/honda.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/juegos/objetos/palmera.png": "app/assets/juegos/objetos/palmera.png", "assets/juegos/objetos/pesebre.png": "app/assets/juegos/objetos/pesebre.png", "assets/juegos/objetos/pozo.png": "app/assets/juegos/objetos/pozo.png", "assets/juegos/objetos/regalos-sabios.png": "app/assets/juegos/objetos/regalos-sabios.png", "assets/juegos/objetos/tablas.png": "app/assets/juegos/objetos/tablas.png", "assets/juegos/objetos/trompeta.png": "app/assets/juegos/objetos/trompeta.png", "assets/juegos/objetos/tunica.png": "app/assets/juegos/objetos/tunica.png", "assets/juegos/mar/pez-amarillo.png": "app/assets/juegos/mar/pez-amarillo.png", "assets/juegos/mar/pez-azul.png": "app/assets/juegos/mar/pez-azul.png", "assets/juegos/mar/pez-naranja.png": "app/assets/juegos/mar/pez-naranja.png", "assets/juegos/mar/pez-plateado.png": "app/assets/juegos/mar/pez-plateado.png", "assets/juegos/mar/pez-rosado.png": "app/assets/juegos/mar/pez-rosado.png", "assets/juegos/mar/pez-verde.png": "app/assets/juegos/mar/pez-verde.png", "assets/juegos/mar/gran-pez.png": "app/assets/juegos/mar/gran-pez.png", "assets/juegos/mar/cangrejo.png": "app/assets/juegos/mar/cangrejo.png", "assets/juegos/mar/concha.png": "app/assets/juegos/mar/concha.png", "assets/juegos/mar/estrella-de-mar.png": "app/assets/juegos/mar/estrella-de-mar.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mar/fauna/cirujano.png": "app/assets/juegos/mar/fauna/cirujano.png", "assets/juegos/mar/fauna/angel.png": "app/assets/juegos/mar/fauna/angel.png", "assets/juegos/mar/fauna/tortuga.png": "app/assets/juegos/mar/fauna/tortuga.png", "assets/juegos/mar/fauna/pulpo.png": "app/assets/juegos/mar/fauna/pulpo.png", "assets/juegos/mar/fauna/caballito.png": "app/assets/juegos/mar/fauna/caballito.png", "assets/juegos/mar/fauna/medusa.png": "app/assets/juegos/mar/fauna/medusa.png", "assets/juegos/mar/fauna/ballena.png": "app/assets/juegos/mar/fauna/ballena.png", "assets/juegos/mar/fauna/caracol.png": "app/assets/juegos/mar/fauna/caracol.png", "assets/juegos/mar/fauna/raya.png": "app/assets/juegos/mar/fauna/raya.png", "assets/juegos/honda/premio-corazon.png": "app/assets/juegos/honda/premio-corazon.png", "assets/juegos/honda/premio-espiga.png": "app/assets/juegos/honda/premio-espiga.png", "assets/juegos/mundo/talento.png": "app/assets/juegos/mundo/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png", "assets/iconos/estrella.png": "app/assets/iconos/estrella.png", "assets/iconos/estrella-apagada.png": "app/assets/iconos/estrella-apagada.png"}, "snd": {}, "iconos": {"corazon": "assets/juegos/honda/premio-corazon.png", "espiga": "assets/juegos/honda/premio-espiga.png", "talento": "assets/juegos/mundo/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/juegos/objetos/estrella-belen.png", "puntos": "assets/juegos/objetos/estrella-belen.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png", "estrella_si": "assets/iconos/estrella.png", "estrella_no": "assets/iconos/estrella-apagada.png"}}</script>
 <script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
 <script>// =====================================================================
 // Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
@@ -402,7 +403,7 @@ const Ovi = (() => {
   function resumen(o, seguir) {
     const e = Math.max(0, Math.min(3, o.estrellas | 0));
     $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
+    $('ovi-resumen-estrellas').innerHTML = estrellas(e);
     $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
@@ -417,7 +418,7 @@ const Ovi = (() => {
     mostrarJuego(false);
     if (hayApp()) return;
     $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-estrellas').innerHTML = estrellas(o.estrellas | 0);
     $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
     $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
     $('ovi-seguir').onclick = () => {
@@ -546,6 +547,11 @@ const Ovi = (() => {
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
   const corazones = (n, max = 3) => '<span class="ovi-cor">' + ico('corazon').repeat(Math.max(0, n)) + ico('vacio').repeat(Math.max(0, max - n)) + '</span>';
+  // Las 3 estrellas con el dibujo del juego: ganadas y apagadas.
+  const estrellas = (n) => {
+    const e = Math.max(0, Math.min(3, n | 0));
+    return ico('estrella_si').repeat(e) + ico('estrella_no').repeat(3 - e);
+  };
   // Un dato del tablero: ícono y número.
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
@@ -624,12 +630,18 @@ const Ovi = (() => {
   // Intentos (dos cartas dadas vuelta) hasta los que se ganan 3 y 2 estrellas.
   const hasta3 = (n) => n + Math.floor(n / 2) + 1;
   const hasta2 = (n) => 2 * n;
+  const MEZCLA_MS = 520;
   // Al empezar se ven todas las cartas un momento (segundos; se cambia en el
   // servidor: games.config.web.vistazo_seg; 0 = sin vistazo).
-  const vistazo = () => {
-    const v = Number((Ovi.datos.ajustes || {}).vistazo_seg);
-    return Number.isFinite(v) ? Math.max(0, Math.min(5, v)) : 1;
+  const ajuste = (clave, defecto, max) => {
+    const v = Number((Ovi.datos.ajustes || {})[clave]);
+    return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : defecto;
   };
+  const vistazo = () => ajuste('vistazo_seg', 1.5, 5);
+  // Después del vistazo las cartas se mezclan boca arriba (entre 1 y
+  // mezclas_max veces) y se ve la posición final final_seg segundos.
+  const mezclasMax = () => Math.round(ajuste('mezclas_max', 2, 4));
+  const finalSeg = () => ajuste('final_seg', 1.3, 5);
 
   function presentacion() {
     return {
@@ -637,7 +649,7 @@ const Ovi = (() => {
       referencia: 'Nivel ' + nivel(),
       historia: 'Da vuelta las cartas y encuentra las parejas de dibujos iguales: ' + parejas() + ' parejas en ' + segundos() + ' segundos.',
       consejos: [
-        ...(vistazo() > 0 ? [['luz', 'Al empezar se ven todas un momento: ¡fíjate bien dónde están!']] : []),
+        ...(vistazo() > 0 ? [['luz', 'Al empezar se ven todas y se mezclan: ¡fíjate dónde quedan!']] : []),
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
@@ -707,7 +719,9 @@ const Ovi = (() => {
       const listo = () => { this.ocupado = false; this.jugando = true; };
       if (!seg) return listo();
       for (const c of this.cartas) this.voltear(c, true);
-      this.time.delayedCall(260 + seg * 1000, () => {
+      const max = mezclasMax();
+      const veces = max ? 1 + Math.floor(Math.random() * max) : 0;
+      const tapar = () => {
         for (const c of this.cartas) {
           this.voltear(c, false);
           this.tweens.add({ targets: c.cont, angle: { from: -7, to: 7 }, duration: 70, yoyo: true, repeat: 2,
@@ -715,7 +729,25 @@ const Ovi = (() => {
         }
         Ovi.sonar('salto');
         this.time.delayedCall(450, listo);
-      });
+      };
+      const mezclar = (quedan) => {
+        if (!quedan) return this.time.delayedCall(finalSeg() * 1000, tapar);
+        this.mezclarCartas();
+        this.time.delayedCall(MEZCLA_MS + 120, () => mezclar(quedan - 1));
+      };
+      this.time.delayedCall(260 + seg * 1000, () => mezclar(veces));
+    }
+
+    // Cambia las cartas de lugar a la vista: cada una viaja a su lugar nuevo.
+    mezclarCartas() {
+      const orden = this.cartas.slice();
+      for (let i = orden.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orden[i], orden[j]] = [orden[j], orden[i]];
+      }
+      this.cartas = orden;
+      this.ubicar(true);
+      Ovi.sonar('salto');
     }
 
     carta(k, i) {
@@ -731,7 +763,7 @@ const Ovi = (() => {
     }
 
     // Grilla como la de la app: 2, 3, 4 o 5 columnas según cuántas cartas.
-    ubicar() {
+    ubicar(animar = false) {
       const n = this.cartas.length, W = this.W, H = this.H;
       const cols = n <= 6 ? 2 : (n <= 12 ? 3 : (n <= 20 ? 4 : 5));
       const filas = Math.ceil(n / cols), gap = 10, arriba = 74, abajo = 20;
@@ -743,7 +775,12 @@ const Ovi = (() => {
         const enFila = Math.min(cols, n - fila * cols);
         const dx = (cols - enFila) * (lado + gap) / 2;
         c.lado = lado;
-        c.cont.setPosition(x0 + dx + col * (lado + gap) + lado / 2, y0 + fila * (lado + gap) + lado / 2);
+        const x = x0 + dx + col * (lado + gap) + lado / 2, y = y0 + fila * (lado + gap) + lado / 2;
+        if (animar) {
+          this.tweens.add({ targets: c.cont, x, y, duration: MEZCLA_MS, ease: 'Sine.InOut' });
+        } else {
+          c.cont.setPosition(x, y);
+        }
         c.cont.setSize(lado, lado);
         c.cont.input.hitArea.setTo(0, 0, lado, lado);
         const t = this.textures.get(c.k).getSourceImage(), m = lado * 0.78, s = Math.min(m / t.width, m / t.height);

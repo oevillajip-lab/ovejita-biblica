@@ -158,10 +158,27 @@ const Ovi = (() => {
   function resumen(o, seguir) {
     const e = Math.max(0, Math.min(3, o.estrellas | 0));
     $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
+    $('ovi-resumen-estrellas').innerHTML = estrellas(e);
     $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
+    unaLinea($('ovi-resumen-titulo'));
+    unaLinea($('ovi-resumen-consejo'));
+  }
+
+  // Un texto en un solo renglón: si no entra, la letra se achica (hasta la
+  // mitad). Solo si ni así entra, pasa a dos renglones cortando entre
+  // palabras, nunca en medio de una.
+  function unaLinea(el) {
+    el.style.fontSize = '';
+    el.style.whiteSpace = 'nowrap';
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let t = base;
+    while (el.scrollWidth > el.clientWidth + 1 && t > base * 0.5) {
+      t -= 1;
+      el.style.fontSize = t + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
   }
 
   function terminar(o) {
@@ -173,7 +190,7 @@ const Ovi = (() => {
     mostrarJuego(false);
     if (hayApp()) return;
     $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
-    $('ovi-final-estrellas').textContent = '★'.repeat(o.estrellas | 0) + '☆'.repeat(3 - (o.estrellas | 0));
+    $('ovi-final-estrellas').innerHTML = estrellas(o.estrellas | 0);
     $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
     $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
     $('ovi-seguir').onclick = () => {
@@ -302,6 +319,11 @@ const Ovi = (() => {
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
   const corazones = (n, max = 3) => '<span class="ovi-cor">' + ico('corazon').repeat(Math.max(0, n)) + ico('vacio').repeat(Math.max(0, max - n)) + '</span>';
+  // Las 3 estrellas con el dibujo del juego: ganadas y apagadas.
+  const estrellas = (n) => {
+    const e = Math.max(0, Math.min(3, n | 0));
+    return ico('estrella_si').repeat(e) + ico('estrella_no').repeat(3 - e);
+  };
   // Un dato del tablero: ícono y número.
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en

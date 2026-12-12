@@ -161,3 +161,50 @@ class PasosIcon extends StatelessWidget {
   Widget build(BuildContext context) =>
       Icon(Icons.pets, size: size, color: color);
 }
+
+/// Estrella de puntaje, con el dibujo del juego (contenido/…/iconos): dorada
+/// si se ganó, gris si no.
+class EstrellaIcon extends StatelessWidget {
+  const EstrellaIcon({super.key, this.size = 24, this.ganada = true});
+
+  final double size;
+  final bool ganada;
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: Recursos.instance.imagen(
+      ganada
+          ? 'assets/iconos/estrella.png'
+          : 'assets/iconos/estrella-apagada.png',
+    ),
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+  );
+}
+
+/// Las 3 estrellas de una partida o una parada: [cuantas] doradas y el resto
+/// grises.
+class TresEstrellas extends StatelessWidget {
+  const TresEstrellas(
+    this.cuantas, {
+    super.key,
+    this.size = 24,
+    this.espacio = 2,
+  });
+
+  final int cuantas;
+  final double size;
+  final double espacio;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) SizedBox(width: espacio),
+        EstrellaIcon(size: size, ganada: i < cuantas),
+      ],
+    ],
+  );
+}

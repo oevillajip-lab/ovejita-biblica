@@ -25,6 +25,8 @@ import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/paradas.dart';
+part 'widgets/precio.dart';
+part 'widgets/zona.dart';
 
 /// Modo aventura: el mapa de la Biblia. Se empieza abajo (Génesis) y se sube
 /// zona por zona. Cada parada es una historia; al completarla se abre la
@@ -48,6 +50,25 @@ class _AdventureScreenState extends State<AdventureScreen>
     duration: const Duration(milliseconds: 900),
   )..repeat(reverse: true);
   bool _scrolled = false;
+
+  /// Precio del mundo por abrir (depende de las estrellas): se pide una vez y
+  /// se vuelve a pedir al volver de una parada o al abrir un mundo.
+  PrecioMundo? _precio;
+  bool _precioPedido = false;
+
+  void _pedirPrecio(AppState app) {
+    if (_precioPedido || app.offline) return;
+    _precioPedido = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final precio = await app.precioMundo();
+      if (mounted) setState(() => _precio = precio);
+    });
+  }
+
+  void _olvidarPrecio() {
+    _precio = null;
+    _precioPedido = false;
+  }
 
   static const _bannerHeight = 92.0;
 
@@ -111,32 +132,53 @@ class _AdventureScreenState extends State<AdventureScreen>
       );
       return false;
     }
+    final precio = _precio ?? await app.precioMundo();
+    if (!mounted) return false;
+    if (precio == null) {
+      showGameToast(
+        context,
+        Interfaz.t(
+          'adventure.adventure_screen.no_se_pudo_ver_el_precio',
+          'No se pudo ver el precio. Intenta de nuevo.',
+        ),
+      );
+      return false;
+    }
     final coins = app.config.economy.coins;
-    final enough = app.talentos >= 5;
+    final enough = app.talentos >= precio.costo;
     final ok = await showGameDialog(
       context,
-      picture: const TalentoIcon(size: 64),
+      picture: _TablaPrecio(precio: precio),
       title: Interfaz.f('adventure.adventure_screen.abrir', 'Abrir «{1}»', [
         zone.name,
       ]),
-      message: enough
-          ? Interfaz.f(
-              'adventure.adventure_screen.para_seguir_el_viaje_se_usan',
-              'Para seguir el viaje se usan 5 {1}. Tienes {2}.',
-              [coins, app.talentos],
+      message: precio.costo == 0
+          ? Interfaz.t(
+              'adventure.adventure_screen.gratis_por_tus_estrellas',
+              '¡Gratis por tus estrellas!',
+            )
+          : enough
+          ? Interfaz.f('adventure.adventure_screen.tienes', 'Tienes {1} {2}.', [
+              app.talentos,
+              coins,
+            ])
+          : Interfaz.f(
+              'adventure.adventure_screen.te_faltan',
+              'Te faltan {1} {2}. Gánalos en paradas y misiones.',
+              [precio.costo - app.talentos, coins],
+            ),
+      confirmLabel: !enough
+          ? Interfaz.t('adventure.adventure_screen.entendido', 'Entendido')
+          : precio.costo == 0
+          ? Interfaz.t(
+              'adventure.adventure_screen.abrir_gratis',
+              '¡Abrir gratis!',
             )
           : Interfaz.f(
-              'adventure.adventure_screen.para_seguir_el_viaje_necesitas_5',
-              'Para seguir el viaje necesitas 5 {1} y tienes {2}. Gánalos completando paradas y misiones.',
-              [coins, app.talentos],
+              'adventure.adventure_screen.abrir_por',
+              'Abrir por {1} {2}',
+              [precio.costo, coins],
             ),
-      confirmLabel: enough
-          ? Interfaz.f(
-              'adventure.adventure_screen.abrir_por_5',
-              'Abrir por 5 {1}',
-              [coins],
-            )
-          : Interfaz.t('adventure.adventure_screen.entendido', 'Entendido'),
       cancelLabel: enough
           ? Interfaz.t('adventure.adventure_screen.ahora_no', 'Ahora no')
           : null,
@@ -145,6 +187,7 @@ class _AdventureScreenState extends State<AdventureScreen>
     if (ok != true || !mounted) return false;
     final error = await app.unlockZone();
     if (!mounted) return false;
+    setState(_olvidarPrecio);
     showGameToast(
       context,
       error ??
@@ -194,6 +237,8 @@ class _AdventureScreenState extends State<AdventureScreen>
         ),
       ),
     );
+    // Al volver pudo haber ganado estrellas: el precio se vuelve a pedir.
+    if (mounted) setState(_olvidarPrecio);
   }
 
   /// Misión secreta: se juega como una parada (sin gastar Lámpara) cuando
@@ -292,15 +337,24 @@ class _AdventureScreenState extends State<AdventureScreen>
                         final first = map.firstStopIndex(zi);
                         final reached = done >= first;
                         final paid = zi < state.zonesUnlocked;
+                        final porAbrir = reached && !paid && zone.ready;
+                        if (porAbrir) _pedirPrecio(state);
+                        var ganadas = 0;
+                        for (var i = 0; i < zone.stops.length; i++) {
+                          ganadas += state.mapStars[first + i] ?? 0;
+                        }
                         children.add(
                           _ZoneBanner(
                             number: zi + 1,
                             zone: zone,
                             unlocked: reached && paid && zone.ready,
                             height: _bannerHeight,
-                            onUnlock: reached && !paid && zone.ready
-                                ? () => _askUnlock(zone)
-                                : null,
+                            ganadas: ganadas,
+                            posibles: reached && zone.ready
+                                ? zone.stops.length * 3
+                                : 0,
+                            precio: porAbrir ? _precio : null,
+                            onUnlock: porAbrir ? () => _askUnlock(zone) : null,
                           ),
                         );
                         if (zone.ready) {
@@ -322,6 +376,7 @@ class _AdventureScreenState extends State<AdventureScreen>
                                 zone.id,
                               ),
                               onMision: (m) => _openMision(map, zi, m),
+                              estrellas: state.mapStars,
                             ),
                           );
                         } else {
@@ -386,256 +441,6 @@ class _AdventureScreenState extends State<AdventureScreen>
             },
           );
         },
-      ),
-    );
-  }
-}
-
-/// Cartel con el nombre de la zona, a la entrada de cada zona.
-class _ZoneBanner extends StatelessWidget {
-  const _ZoneBanner({
-    required this.number,
-    required this.zone,
-    required this.unlocked,
-    required this.height,
-    this.onUnlock,
-  });
-
-  final int number;
-  final MapZone zone;
-  final bool unlocked;
-  final double height;
-
-  /// Si la zona se alcanzó pero falta pagar para abrirla.
-  final VoidCallback? onUnlock;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      color: const Color(0xFF8DC85A),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF4D6),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: PlayfulColors.outline, width: 3),
-          boxShadow: const [
-            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              unlocked ? Icons.flag_rounded : Icons.lock_rounded,
-              color: const Color(0xFF8A5A00),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    Interfaz.f(
-                      'adventure.adventure_screen.zona',
-                      'Zona {1} · {2}',
-                      [number, zone.name],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    zone.ready
-                        ? zone.reference
-                        : Interfaz.f(
-                            'adventure.adventure_screen.proximamente',
-                            '{1} · próximamente',
-                            [zone.reference],
-                          ),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onUnlock != null) ...[
-              const SizedBox(width: 10),
-              BotonServidor(
-                id: 'adventure.adventure_screen.abrir_5',
-                child: FilledButton.icon(
-                  onPressed: onUnlock,
-                  icon: const TalentoIcon(size: 20),
-                  label: Text(
-                    Interfaz.t(
-                      'adventure.adventure_screen.abrir_5_2',
-                      'Abrir · 5',
-                    ),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: PlayfulColors.green,
-                    foregroundColor: Colors.white,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 160,
-    color: const Color(0xFF8DC85A),
-    alignment: Alignment.center,
-    child: const Icon(Icons.cloud_rounded, size: 80, color: Colors.white),
-  );
-}
-
-class _ZoneView extends StatelessWidget {
-  const _ZoneView({
-    required this.zone,
-    required this.width,
-    required this.firstIndex,
-    required this.done,
-    required this.bob,
-    required this.avatar,
-    required this.onStop,
-    this.misiones = const [],
-    required this.onMision,
-  });
-
-  final MapZone zone;
-  final double width;
-  final int firstIndex;
-  final int done;
-  final Animation<double> bob;
-  final Widget avatar;
-  final ValueChanged<int> onStop;
-  final List<MisionSecreta> misiones;
-  final ValueChanged<MisionSecreta> onMision;
-
-  @override
-  Widget build(BuildContext context) {
-    final height = width * zone.height / zone.width;
-    // Cuanto más paradas tiene un mundo, más chicos tienen que ser los
-    // circulitos para no amontonarse. Sale de mapa.json.
-    final size = width * zone.tamanoParada;
-    final locked = done < firstIndex;
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: ColorFiltered(
-              colorFilter: locked
-                  ? const ColorFilter.matrix([
-                      0.6, 0.3, 0.1, 0, 20, //
-                      0.3, 0.6, 0.1, 0, 20, //
-                      0.3, 0.3, 0.4, 0, 20, //
-                      0, 0, 0, 1, 0,
-                    ])
-                  : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
-              child: GameImage(zone.imagenFondo!, fit: BoxFit.fill),
-            ),
-          ),
-          // Mundo por capas: encima del fondo liso va el camino y después
-          // los dibujos. Todo viene del servidor, nada está en el código.
-          if (zone.camino != null)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: CaminoPintado(
-                    camino: zone.camino!,
-                    color: locked
-                        ? const Color(0x55FFFFFF)
-                        : const Color(0xCCFFF3D6),
-                  ),
-                ),
-              ),
-            ),
-          for (final ic in zone.iconosEnOrden)
-            // `ancla` dice qué parte del dibujo cae sobre el punto: 1 lo
-            // apoya en el piso, 0.5 lo centra.
-            Positioned(
-              left: (ic.x - ic.ancho / 2) * width,
-              top: ic.y * height - ic.alto * height * ic.ancla,
-              width: ic.ancho * width,
-              height: ic.alto * height,
-              child: IgnorePointer(
-                child: Transform.flip(
-                  flipX: ic.voltear,
-                  child: GameImage(ic.imagen, fit: BoxFit.contain),
-                ),
-              ),
-            ),
-          for (var i = 0; i < zone.stops.length; i++)
-            _StopMarker(
-              stop: zone.stops[i],
-              number: firstIndex + i + 1,
-              status: firstIndex + i < done
-                  ? _StopStatus.done
-                  : (firstIndex + i == done
-                        ? _StopStatus.current
-                        : _StopStatus.locked),
-              left: zone.stops[i].x * width - size / 2,
-              top: zone.stops[i].y * height - size / 2,
-              size: size,
-              onTap: () => onStop(i),
-            ),
-          for (final m in misiones)
-            _MarcaSecreta(
-              mision: m,
-              x:
-                  (m.x ??
-                      (zone.stops[m.parada.clamp(0, zone.stops.length - 1)].x +
-                              0.1)
-                          .clamp(0.08, 0.92)) *
-                  width,
-              y:
-                  (m.y ??
-                      (zone.stops[m.parada.clamp(0, zone.stops.length - 1)].y -
-                              0.05)
-                          .clamp(0.05, 0.95)) *
-                  height,
-              size: size,
-              bob: bob,
-              onTap: () => onMision(m),
-            ),
-          // La ovejita del jugador, saltando sobre la parada actual.
-          if (done >= firstIndex && done < firstIndex + zone.stops.length)
-            AnimatedBuilder(
-              animation: bob,
-              builder: (context, child) {
-                final s = zone.stops[done - firstIndex];
-                return Positioned(
-                  left: s.x * width - 26,
-                  top: s.y * height - size / 2 - 58 - bob.value * 8,
-                  child: IgnorePointer(child: child!),
-                );
-              },
-              child: avatar,
-            ),
-        ],
       ),
     );
   }

@@ -285,9 +285,9 @@
   "mapa": {
    "titulo": "La Aventura",
    "gesto": "playing",
-   "texto": "Recorre el mapa de la Biblia zona por zona. Cada parada tiene una historia y un juego; al completarlas se abre la zona siguiente.",
-   "texto_ninos": "Avanza por el mapa: cada parada es una historia y un juego.",
-   "version": 1
+   "texto": "Cada parada es una historia y un juego, y da hasta 3 estrellas. Con {{map.precio_estrellas.gratis_pct}} % de las estrellas del mundo o más, el siguiente se abre gratis; con más de la mitad cuesta {{map.precio_estrellas.precio_medio}} {{economy.coins}}, y si no, {{map.precio_estrellas.precio_alto}}.",
+   "texto_ninos": "Cada parada da hasta 3 estrellas. ¡Junta muchas y el próximo mundo se abre gratis!",
+   "version": 2
   },
   "album": {
    "titulo": "Tu álbum",
