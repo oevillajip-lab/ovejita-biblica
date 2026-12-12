@@ -16,6 +16,9 @@
   const parejas = () => Math.min(15, [3, 6, 10, 12][edad()] + Math.floor((nivel() - 1) / 2));
   const segundos = () => [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
   const DIBUJOS = Object.keys(R.img);
+  // Intentos (dos cartas dadas vuelta) hasta los que se ganan 3 y 2 estrellas.
+  const hasta3 = (n) => n + Math.floor(n / 2) + 1;
+  const hasta2 = (n) => 2 * n;
   // Al empezar se ven todas las cartas un momento (segundos; se cambia en el
   // servidor: games.config.web.vistazo_seg; 0 = sin vistazo).
   const vistazo = () => {
@@ -33,7 +36,7 @@
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
-        ['estrella', '★★★ casi sin errores · ★★ todas las parejas · ★ un tercio. ¡Cada intento de más cuenta!'],
+        ['estrella', '★★★ todas con hasta ' + hasta3(parejas()) + ' intentos · ★★ hasta ' + hasta2(parejas()) + ' · ★ con más, o un tercio si se acaba el tiempo.'],
       ],
       dibujo: DIBUJOS.find((k) => k.endsWith('/oveja.png')) || DIBUJOS[0],
       alJugar: () => escena && escena.empezar(),
@@ -172,6 +175,7 @@
       Ovi.sonar('salto');
       if (this.abiertas.length < 2) return;
       this.intentos++;
+      this.tablero();
       const [a, b] = this.abiertas;
       if (a.k === b.k) {
         this.time.delayedCall(300, () => {
@@ -205,7 +209,9 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.dato('carta', this.encontradas + ' / ' + this.cartas.length / 2) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
+      // Intentos con el máximo para ★★★: se ve cuánto margen queda.
+      const n = this.cartas.length / 2;
+      Ovi.tablero(Ovi.dato('carta', this.encontradas + ' / ' + n) + Ovi.dato('toque', this.intentos + ' / ' + hasta3(n)) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(todas) {
@@ -214,9 +220,7 @@
       const n = this.cartas.length / 2;
       let estrellas;
       if (todas) {
-        // Intentos «perfectos» = parejas; se permite un margen.
-        const extra = this.intentos - n;
-        estrellas = extra <= Math.floor(n / 2) + 1 ? 3 : (extra <= n ? 2 : 1);
+        estrellas = this.intentos <= hasta3(n) ? 3 : (this.intentos <= hasta2(n) ? 2 : 1);
         Ovi.sumar('completa');
       } else {
         const r = this.encontradas / n;
@@ -228,7 +232,12 @@
       Ovi.aviso(texto, 2.2);
       this.time.delayedCall(1300, () => {
         this.jugando = false;
-        Ovi.fin({ gano: todas, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { parejas: this.encontradas, intentos: this.intentos } });
+        Ovi.fin({ gano: todas, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { parejas: this.encontradas, intentos: this.intentos },
+          desglose: [
+            ['carta', 'Parejas: ' + this.encontradas + ' de ' + n, todas],
+            ['toque', 'Intentos: ' + this.intentos + ' (★★★ hasta ' + hasta3(n) + ', ★★ hasta ' + hasta2(n) + ')', todas && this.intentos <= hasta3(n)],
+          ],
+          consejo: todas ? 'Da vuelta menos cartas de más para ganar más estrellas.' : 'Encuentra todas las parejas antes de que se acabe el tiempo.' });
       });
     }
   }

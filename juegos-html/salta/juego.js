@@ -243,7 +243,12 @@
       Ovi.aviso(texto, 2.6);
       this.time.delayedCall(1500, () => {
         this.jugando = false;
-        Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: {} });
+        Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: {},
+          desglose: [
+            [M + 'nube.png', gano ? 'Llegaste a la cima' : (this.y > this.meta / 2 ? 'Pasaste la mitad del monte' : 'No llegaste a la mitad'), gano],
+            ['corazon', 'Corazones: ' + Math.max(0, this.corazones) + ' de 3 (★★★ con los 3)', gano && this.corazones === 3],
+          ],
+          consejo: gano ? 'Esquiva las piedras para llegar con los 3 corazones.' : 'Sube de nube en nube sin caerte: ★ pasando la mitad.' });
       });
     }
   }

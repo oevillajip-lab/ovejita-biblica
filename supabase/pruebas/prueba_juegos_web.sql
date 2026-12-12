@@ -79,3 +79,11 @@ select pg_temp.debe((select config -> 'web' -> 'usa' ? 'assets/juegos/carrera/ov
 -- Memoria muestra las cartas un segundo al empezar.
 select pg_temp.debe((select (config -> 'web' ->> 'vistazo_seg')::numeric from public.games where id = 'memoria') = 1,
   'memoria: vistazo de un segundo al empezar');
+
+-- Cada juego HTML explica sus estrellas en la entrada; la pesca es vertical
+-- y tiene lombrices.
+select pg_temp.debe(not exists (select 1 from public.games where config ? 'web' and config -> 'web' ->> 'descripcion' not like '%★★★%'),
+  'todos los juegos HTML explican sus estrellas');
+select pg_temp.debe((select (config -> 'web' ->> 'horizontal')::boolean = false and (config -> 'web' ->> 'carnadas')::int = 5
+                            and config -> 'web' -> 'usa' ? 'assets/juegos/mar/pesca/lombriz.png'
+                     from public.games where id = 'pesca_milagrosa'), 'pesca vertical con 5 lombrices');

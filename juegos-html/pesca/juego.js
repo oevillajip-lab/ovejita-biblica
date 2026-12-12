@@ -1,14 +1,17 @@
 'use strict';
 // =====================================================================
 // La pesca milagrosa (Lucas 5:1-11) — juego Phaser sobre la base Ovi.
-// La ovejita va en su barca (◀ ▶, el remo rema) y pesca con caña: A apretado
-// baja el anzuelo y al soltarlo sube. Se pesca un pez por vez: el que muerde
-// la carnada queda enganchado y hay que subirlo hasta la barca. Los peces se
-// dan vuelta, frenan y aceleran; los grandes tironean. Peligros: piedras
-// (enganchan y cortan la línea), cangrejos (cortan el hilo), peces malos
-// (espantan a los peces y se comen el enganchado), pez globo (se infla y
-// suelta la carnada), medusas y anguilas (pican: se pierde un corazón).
-// Donde brilla la luz («echen la red a la derecha») nada el pez dorado.
+// Vertical: la barca arriba y el agua honda. La ovejita va en su barca (◀ ▶,
+// el remo rema) y pesca con caña: A apretado baja el anzuelo y al soltarlo
+// sube. Se pesca un pez por vez; arriba nadan los chicos y en lo hondo los
+// grandes y el dorado. Hay 5 lombrices de carnada (se cambian en el
+// servidor: games.config.web.carnadas): la misma sirve para muchos peces,
+// pero se pierde si un pez malo se la come (o se come al enganchado), si un
+// cangrejo corta el hilo, si se engancha en una piedra o si el pez globo la
+// roba. Sin carnada hay que subir el hilo para poner otra; sin lombrices se
+// termina. Medusas y anguilas pican: se pierde un corazón. Donde brilla la
+// luz («echen la red a la derecha») nada el pez dorado. Estrellas: llenar la
+// barca rápido (el tiempo que tardó).
 // =====================================================================
 (() => {
   const R = Ovi.R;
@@ -29,6 +32,13 @@
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
   const meta = () => Math.min(20, 6 + nivel());
   const SEGUNDOS = 80;
+  // Llenar la barca en hasta tantos segundos da ★★★ / ★★ (si no, ★).
+  const RAPIDO3 = Math.round(SEGUNDOS * 0.55), RAPIDO2 = Math.round(SEGUNDOS * 0.8);
+  const carnadasIniciales = () => {
+    const v = Number((Ovi.datos.ajustes || {}).carnadas);
+    return Number.isFinite(v) && v >= 1 ? Math.min(20, Math.floor(v)) : 5;
+  };
+  const LOMBRIZ = P('lombriz');
 
   function presentacion() {
     return {
@@ -38,8 +48,9 @@
       consejos: [
         ['flechas', 'Mueve la barca con los botones ◀ ▶.'],
         ['A', 'Mantén A para bajar el anzuelo; suéltalo para subirlo. Un pez por vez: ¡si aflojas, se escapa!'],
-        ['luz', 'Donde brilla la luz nada el pez dorado: ¡vale más!'],
-        [F('pirana'), 'Cuidado con las piedras, los cangrejos, las anguilas, las medusas y los peces malos.'],
+        [LOMBRIZ, 'Tienes ' + carnadasIniciales() + ' lombrices. Los peces malos, cangrejos, piedras y el pez globo te la quitan: sube el hilo para poner otra.'],
+        ['luz', 'Abajo nadan los peces grandes, y donde brilla la luz el dorado: ¡valen más!'],
+        ['estrella', '★★★ llenar la barca en ' + RAPIDO3 + ' s · ★★ en ' + RAPIDO2 + ' s · ★ más lento.'],
       ],
       fondo: A('juegos/fondos/carrera-galilea.webp'),
       dibujo: F('payaso'),
@@ -100,8 +111,13 @@
     armar() {
       const W = Ovi.ancho(), H = Ovi.alto();
       this.W = W; this.H = H;
-      this.aguaY = H * 0.4;
-      this.fondoY = H - H * 0.07;
+      // Unidad de tamaño (el lado chico de la pantalla): peces, anzuelo y
+      // barca miden lo mismo parado o acostado.
+      this.u = Math.min(W, H);
+      this.vertical = H > W;
+      this.aguaY = H * (this.vertical ? 0.2 : 0.4);
+      this.fondoY = H - H * (this.vertical ? 0.04 : 0.07);
+      this.hondo = this.fondoY - this.aguaY;
       if (this.capaFija) this.capaFija.destroy(true);
       const capa = this.add.container(0, 0).setDepth(0);
       this.capaFija = capa;
@@ -131,7 +147,7 @@
       const paso = Math.max(150, W / 6);
       for (let i = 0, x = paso * 0.4; x < W; i++, x += paso) {
         const k = F(adornos[i % adornos.length]);
-        const a = this.H * (i % adornos.length === 4 ? 0.13 : 0.08);
+        const a = this.u * (i % adornos.length === 4 ? 0.13 : 0.08);
         if (this.textures.exists(k)) capa.add(this.add.image(x + (i % 3) * 17, this.fondoY + 8, k).setOrigin(0.5, 1).setDisplaySize(a * this.proporcion(k), a).setAlpha(0.95));
       }
       this.rayos = this.rayos || this.add.graphics().setDepth(1);
@@ -150,7 +166,7 @@
     // La barca de costado con la ovejita adentro, el remo y la caña.
     armarBarca() {
       const W = this.W, H = this.H;
-      const bw = Math.min(W * 0.3, H * 0.8), bh = bw * 271 / 900;
+      const bw = this.vertical ? Math.min(W * 0.55, H * 0.3) : Math.min(W * 0.3, H * 0.8), bh = bw * 271 / 900;
       this.bw = bw; this.bh = bh;
       if (this.barca) this.barca.destroy(true);
       const c = this.add.container(0, 0).setDepth(10);
@@ -187,9 +203,18 @@
         this.boya = this.add.image(0, 0, P('boya')).setDepth(12);
         this.anzuelo = this.add.image(0, 0, P('anzuelo')).setOrigin(0.5, 0.15).setDepth(9);
       }
-      this.boya.setDisplaySize(H * 0.045 * 126 / 160, H * 0.045);
-      this.anzuelo.setDisplaySize(H * 0.04 * 87 / 160, H * 0.04);
-      this.hookR = H * 0.03;
+      const u = this.u;
+      this.boya.setDisplaySize(u * 0.045 * 126 / 160, u * 0.045);
+      this.anzuelo.setDisplaySize(u * 0.04 * 87 / 160, u * 0.04);
+      this.hookR = u * 0.03;
+      // La lombriz de carnada, colgada del anzuelo (se mueve sola).
+      if (!this.lombriz) this.lombriz = this.add.image(0, 0, LOMBRIZ).setOrigin(0.5, 0.2).setDepth(9);
+      this.lombriz.setDisplaySize(u * 0.06, u * 0.06 * this.proporcion(LOMBRIZ) ** -1);
+      // «¡Sin carnada!» arriba de la ovejita.
+      if (!this.cartel) {
+        this.cartel = this.add.text(0, 0, '¡Sin carnada! Sube el hilo', Ovi.letra({ fontFamily: 'Fredoka, system-ui', fontSize: '18px', fontStyle: '900', color: '#fff',
+          stroke: '#C62828', strokeThickness: 6, align: 'center' })).setOrigin(0.5, 1).setDepth(14).setVisible(false);
+      }
       if (this.hy == null) this.reposo(true);
     }
 
@@ -217,7 +242,8 @@
       this.espigas = 0; this.talentos = 0;
       this.pescado = null; this.carnada = true; this.cortada = 0;
       this.luz = null; this.proxLuz = 7; this.vioLuz = false;
-      this.velPez = this.H * (0.16 + 0.012 * n);
+      this.velPez = this.u * (0.16 + 0.012 * n);
+      this.carnadas = carnadasIniciales();
       if (this.cabezaQuien !== (Ovi.datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita')) this.armarBarca();
       this.reposo(true);
       // Piedras del fondo: enganchan el anzuelo y cortan la línea.
@@ -225,8 +251,8 @@
       for (let i = 0; i < piedras; i++) {
         const x = this.W * (0.12 + 0.76 * (i + 0.5) / piedras) + azar(-30, 30);
         const s = this.add.image(x, this.fondoY + 6, A('juegos/obstaculos/piedra.png')).setOrigin(0.5, 1).setDepth(3);
-        s.setDisplaySize(this.H * 0.13, this.H * 0.11);
-        this.cosas.push({ tipo: 'piedra', s, r: this.H * 0.05, quieto: true });
+        s.setDisplaySize(this.u * 0.13, this.u * 0.11);
+        this.cosas.push({ tipo: 'piedra', s, r: this.u * 0.05, quieto: true });
       }
       for (let i = 0; i < 3; i++) this.nuevoPez(true);
       this.jugando = true;
@@ -240,13 +266,16 @@
       const izq = opc.x == null ? Math.random() < 0.5 : opc.x < this.W / 2;
       const dir = izq ? 1 : -1;
       const x = opc.x ?? (izq ? -alto * 1.5 : this.W + alto * 1.5);
-      const y = opc.y ?? azar(this.aguaY + this.H * 0.1, this.fondoY - this.H * 0.12);
+      // Hondura: cada uno nada en su franja (de 0 = superficie a 1 = fondo).
+      const [b0, b1] = opc.franja || [0.08, 0.88];
+      const yMin = this.aguaY + this.hondo * b0, yMax = this.aguaY + this.hondo * b1;
+      const y = opc.y ?? azar(yMin, yMax);
       const s = this.add.image(x, y, k).setDepth(opc.depth || 5);
       s.setDisplaySize(alto * this.proporcion(k), alto);
       const c = {
         tipo, nombre, s, dir, mira: MIRA[nombre] || 1, base: s.scaleX, y0: y, yObj: y,
         v: this.velPez * (opc.vel || 1), vBase: this.velPez * (opc.vel || 1), vObj: this.velPez * (opc.vel || 1),
-        decide: azar(0.6, 2), fase: Math.random() * 6, r: alto * 0.45, alto, ancho: alto * this.proporcion(k), susto: 0,
+        decide: azar(0.6, 2), fase: Math.random() * 6, r: alto * 0.45, alto, ancho: alto * this.proporcion(k), susto: 0, yMin, yMax,
       };
       this.orientar(c, false);
       this.cosas.push(c);
@@ -263,9 +292,11 @@
     nuevoPez(adentro) {
       const r = Math.random();
       const grande = r < 0.14, nombre = grande ? elegir(GRANDES) : elegir(COMUNES);
-      const alto = this.H * (grande ? 0.17 : 0.11);
+      const alto = this.u * (grande ? 0.17 : 0.11);
+      // Los chicos arriba; los grandes (valen más) en lo hondo.
       this.nadador(grande ? 'pez_grande' : 'pez', nombre, alto, {
         vel: grande ? 0.7 : azar(0.8, 1.2),
+        franja: grande ? [0.55, 0.9] : [0.06, 0.55],
         x: adentro ? azar(this.W * 0.1, this.W * 0.9) : undefined,
       });
     }
@@ -274,21 +305,21 @@
       const n = nivel(), r = Math.random();
       if (r < 0.3) { // cangrejo por el fondo: corta el hilo
         const nombre = Math.random() < 0.5 ? 'cangrejo' : 'ermitano';
-        const izq = Math.random() < 0.5, alto = this.H * 0.08;
+        const izq = Math.random() < 0.5, alto = this.u * 0.08;
         const s = this.add.image(izq ? -40 : this.W + 40, this.fondoY + 4, F(nombre)).setOrigin(0.5, 1).setDepth(4);
         s.setDisplaySize(alto * this.proporcion(F(nombre)), alto);
-        this.cosas.push({ tipo: 'cangrejo', s, dir: izq ? 1 : -1, v: this.H * 0.07, r: alto * 0.5, fase: 0, fondo: true });
+        this.cosas.push({ tipo: 'cangrejo', s, dir: izq ? 1 : -1, v: this.u * 0.07, r: alto * 0.5, fase: 0, fondo: true });
       } else if (r < 0.55 && n >= 2) { // pez malo
-        this.nadador('malo', elegir(MALOS), this.H * 0.12, { vel: 1.15 });
+        this.nadador('malo', elegir(MALOS), this.u * 0.12, { vel: 1.15, franja: [0.25, 0.9] });
       } else if (r < 0.7 && n >= 2) {
-        this.nadador('globo', 'globo', this.H * 0.08, { vel: 0.5 });
+        this.nadador('globo', 'globo', this.u * 0.08, { vel: 0.5, franja: [0.15, 0.7] });
       } else if (r < 0.85 && n >= 3) { // medusa que sube y baja
-        const alto = this.H * 0.12;
+        const alto = this.u * 0.12;
         const s = this.add.image(azar(this.W * 0.1, this.W * 0.9), this.fondoY + alto, F('medusa')).setDepth(5);
         s.setDisplaySize(alto * this.proporcion(F('medusa')), alto);
-        this.cosas.push({ tipo: 'medusa', s, r: alto * 0.4, fase: Math.random() * 6, vy: -this.H * 0.06 });
+        this.cosas.push({ tipo: 'medusa', s, r: alto * 0.4, fase: Math.random() * 6, vy: -this.hondo * 0.1 });
       } else if (n >= 4) {
-        this.nadador('anguila', Math.random() < 0.5 ? 'anguila' : 'morena', this.H * 0.11, { vel: 0.55, y: azar(this.fondoY - this.H * 0.3, this.fondoY - this.H * 0.08) });
+        this.nadador('anguila', Math.random() < 0.5 ? 'anguila' : 'morena', this.u * 0.11, { vel: 0.55, franja: [0.7, 0.92] });
       } else {
         this.nuevoPremio();
       }
@@ -299,14 +330,14 @@
       const y = azar(this.aguaY + 40, this.fondoY - 60), izq = Math.random() < 0.5;
       // Los dibujos de la app: el talento y la espiga de los premios.
       const k = talento ? R.iconos.talento : R.iconos.espiga;
-      const t = this.textures.get(k).getSourceImage(), lado = this.H * (talento ? 0.06 : 0.07), e = lado / Math.max(t.width, t.height);
+      const t = this.textures.get(k).getSourceImage(), lado = this.u * (talento ? 0.06 : 0.07), e = lado / Math.max(t.width, t.height);
       const s = this.add.image(izq ? -20 : this.W + 20, y, k).setDisplaySize(t.width * e, t.height * e).setDepth(5);
-      this.cosas.push({ tipo: talento ? 'talento' : 'espiga', s, dir: izq ? 1 : -1, v: this.H * 0.1, r: this.H * 0.04, fase: Math.random() * 6, y0: y, premio: true });
+      this.cosas.push({ tipo: talento ? 'talento' : 'espiga', s, dir: izq ? 1 : -1, v: this.u * 0.1, r: this.u * 0.04, fase: Math.random() * 6, y0: y, premio: true });
     }
 
     nuevoAdorno() { // tortuga, raya o ballena a lo lejos: solo pasan
       const nombre = elegir(['tortuga', 'raya', 'ballena']);
-      const c = this.nadador('adorno', nombre, this.H * (nombre === 'ballena' ? 0.2 : 0.11), { vel: 0.35, depth: 3 });
+      const c = this.nadador('adorno', nombre, this.u * (nombre === 'ballena' ? 0.2 : 0.11), { vel: 0.35, depth: 3, franja: [0.3, 0.85] });
       c.s.setAlpha(0.55);
     }
 
@@ -318,7 +349,7 @@
       this.moverBarca(dt);
       if (!this.jugando) { this.dibujarLinea(); return; }
       this.tiempo -= dt;
-      if (this.tiempo <= 0) { this.tiempo = 0; this.terminar(this.juntados >= meta()); return; }
+      if (this.tiempo <= 0) { this.tiempo = 0; this.terminar(this.juntados >= meta(), 'tiempo'); return; }
       const n = nivel();
       const peces = this.cosas.filter((c) => c.tipo === 'pez' || c.tipo === 'pez_grande').length;
       if (peces < 7 && Math.random() < dt * (0.9 + n * 0.05)) this.nuevoPez(false);
@@ -397,7 +428,7 @@
         if (this.proxLuz <= 0) {
           const x = azar(this.W * 0.15, this.W * 0.85);
           this.luz = { x, t: 8 };
-          const d = this.nadador('pez_dorado', 'angel', this.H * 0.1, { x, y: azar(this.aguaY + this.H * 0.15, this.fondoY - this.H * 0.15), vel: 0.45 });
+          const d = this.nadador('pez_dorado', 'angel', this.u * 0.1, { x, vel: 0.45, franja: [0.6, 0.88] });
           d.enLuz = true;
           this.luz.pez = d;
           if (!this.vioLuz) { this.vioLuz = true; Ovi.aviso('¡Donde brilla nada el pez dorado!', 2.2); }
@@ -437,8 +468,8 @@
           c.s.y += c.vy * dt * (0.6 + 0.4 * Math.sin(c.fase * 3));
           c.s.x += Math.sin(c.fase * 0.8) * 12 * dt;
           c.s.scaleY = c.s.scaleX * (1 + 0.06 * Math.sin(c.fase * 5));
-          if (c.s.y < this.aguaY + this.H * 0.12) c.vy = Math.abs(c.vy);
-          if (c.s.y > this.fondoY - this.H * 0.05 && c.vy > 0) c.vy = -Math.abs(c.vy);
+          if (c.s.y < this.aguaY + this.hondo * 0.3) c.vy = Math.abs(c.vy);
+          if (c.s.y > this.fondoY - this.hondo * 0.05 && c.vy > 0) c.vy = -Math.abs(c.vy);
           c.vida = (c.vida || 0) + dt;
           if (c.vida > 16) { c.fuera = true; c.s.destroy(); }
           continue;
@@ -470,7 +501,7 @@
         } else if (r < 0.65 && c.tipo !== 'adorno') { // arranque corto
           c.vObj = c.vBase * 2.3; c.decide = 0.5;
         } else {
-          c.yObj = Phaser.Math.Clamp(c.y0 + azar(-1, 1) * this.H * 0.15, this.aguaY + this.H * 0.08, this.fondoY - this.H * 0.08);
+          c.yObj = Phaser.Math.Clamp(c.y0 + azar(-1, 1) * this.hondo * 0.15, c.yMin, c.yMax);
         }
       }
       if (c.enLuz && this.luz) { // el dorado se queda en la luz
@@ -486,7 +517,7 @@
       if (c.tipo === 'malo') {
         for (const o of this.cosas) {
           if ((o.tipo !== 'pez' && o.tipo !== 'pez_grande' && o.tipo !== 'pez_dorado') || o === this.pescado || o.susto > 0) continue;
-          if (Phaser.Math.Distance.Between(c.s.x, c.s.y, o.s.x, o.s.y) < this.H * 0.28) {
+          if (Phaser.Math.Distance.Between(c.s.x, c.s.y, o.s.x, o.s.y) < this.u * 0.28) {
             const dir = o.s.x >= c.s.x ? 1 : -1;
             o.susto = 1.2; o.enLuz = false;
             if (dir !== o.dir) { o.dir = dir; this.orientar(o, true); }
@@ -500,16 +531,17 @@
       if (this.cortada > 0) { // línea cortada: un ratito sin anzuelo
         this.cortada -= dt;
         this.hx = this.punta().x; this.hy = this.altoReposo();
-        if (this.cortada <= 0) { this.carnada = true; Ovi.sonar('salto'); }
+        if (this.cortada <= 0) Ovi.sonar('salto');
         return;
       }
       const p = this.punta(), reposo = this.altoReposo();
       const grande = this.pescado && this.pescado.tipo === 'pez_grande';
       // Con un pez enganchado, aflojar la línea (bajar) lo deja escapar.
       this.flojo = this.pescado && this.bajando ? (this.flojo || 0) + dt : 0;
-      if (this.flojo > 0.6) { this.soltar(); this.carnada = false; Ovi.aviso('¡Se escapó! No aflojes la línea', 1.5); }
-      if (this.bajando) this.hy = Math.min(this.fondoY - 6, this.hy + this.H * 0.55 * dt);
-      else this.hy = Math.max(reposo, this.hy - this.H * (grande ? 0.22 : 0.5) * dt);
+      if (this.flojo > 0.6) { this.soltar(); Ovi.aviso('¡Se escapó! No aflojes la línea', 1.5); }
+      // Baja y sube a la misma velocidad parado o acostado (según lo hondo).
+      if (this.bajando) this.hy = Math.min(this.fondoY - 6, this.hy + this.hondo * 0.9 * dt);
+      else this.hy = Math.max(reposo, this.hy - this.hondo * (grande ? 0.36 : 0.8) * dt);
       // El anzuelo sigue a la punta con un poco de atraso; el pez grande tironea de costado.
       let objX = p.x;
       if (grande) objX += Math.sin(this.reloj * 3.2) * this.W * 0.06;
@@ -523,6 +555,30 @@
         c.s.setPosition(this.hx, this.hy + c.ancho * 0.42);
         c.s.setRotation(-Math.PI / 2 * c.mira * Math.sign(c.s.scaleX) + Math.sin(this.reloj * 16) * 0.35);
         if (this.hy <= reposo + 1) this.sacar();
+      }
+      // Arriba y sin carnada: se pone otra lombriz (si quedan).
+      if (!this.carnada && !this.pescado && this.carnadas > 0 && this.hy <= reposo + 1) this.ponerCarnada();
+      this.inmune = Math.max(0, (this.inmune || 0) - dt);
+    }
+
+    ponerCarnada() {
+      this.carnada = true;
+      Ovi.sonar('salto');
+      this.lombriz.setScale(this.lombriz.scaleX * 1.5, this.lombriz.scaleY * 1.5);
+      this.tweens.add({ targets: this.lombriz, scaleX: this.lombriz.scaleX / 1.5, scaleY: this.lombriz.scaleY / 1.5, duration: 260, ease: 'Back.Out' });
+    }
+
+    // Se perdió la lombriz: una menos. Sin lombrices, se termina la pesca.
+    perderCarnada(aviso) {
+      if (!this.carnada) return;
+      this.carnada = false;
+      this.carnadas = Math.max(0, this.carnadas - 1);
+      Ovi.sonar('herida'); Ovi.vibrar('suave');
+      if (this.carnadas <= 0) {
+        Ovi.aviso(aviso + ' ¡Se acabaron las lombrices!', 1.8);
+        this.time.delayedCall(900, () => this.terminar(this.juntados >= meta(), 'carnadas'));
+      } else {
+        Ovi.aviso(aviso, 1.5);
       }
     }
 
@@ -543,22 +599,25 @@
         }
         if (d > rh + c.r) continue;
         switch (c.tipo) {
-          case 'piedra': return this.cortar('¡Se enganchó en la piedra!', true);
-          case 'cangrejo': return this.cortar('¡El cangrejo cortó el hilo!', false);
-          case 'anguila': return this.cortar('¡Una descarga de la anguila!', true);
+          case 'piedra': return this.cortar('¡Se enganchó en la piedra y perdiste la lombriz!');
+          case 'cangrejo': return this.cortar('¡El cangrejo cortó el hilo!');
+          case 'anguila':
+            if (this.inmune > 0) break;
+            this.soltar();
+            return this.herir('¡Una descarga de la anguila!');
           case 'medusa':
-            this.carnada = false; this.soltar();
+            if (this.inmune > 0) break;
+            this.soltar();
             return this.herir('¡La medusa picó!');
           case 'globo':
-            if (!this.carnada && !this.pescado) break;
-            this.carnada = false; this.soltar();
+            if (!this.carnada) break;
+            this.soltar();
             this.tweens.add({ targets: c.s, scaleX: c.s.scaleX * 1.45, scaleY: c.s.scaleY * 1.45, duration: 200, yoyo: true, hold: 700 });
-            Ovi.sonar('herida'); Ovi.aviso('¡El pez globo se infló y se llevó la carnada!', 1.6);
+            this.perderCarnada('¡El pez globo se llevó la lombriz!');
             break;
           case 'malo':
-            if (!this.carnada) break;
-            this.carnada = false;
-            Ovi.sonar('herida'); Ovi.aviso('¡Se comió la carnada!', 1.4);
+            if (!this.carnada || this.pescado) break;
+            this.perderCarnada('¡Un pez malo se comió la lombriz!');
             break;
           case 'espiga': c.fuera = true; c.s.destroy(); this.espigas++; Ovi.sumar('espiga'); Ovi.sonar('espiga'); this.puntito(c.s.x, c.s.y, 'espiga'); break;
           case 'talento': c.fuera = true; c.s.destroy(); this.talentos++; Ovi.sumar('talento'); Ovi.sonar('moneda'); this.puntito(c.s.x, c.s.y, 'talento'); break;
@@ -572,8 +631,7 @@
           if (Phaser.Math.Distance.Between(c.s.x, c.s.y, this.pescado.s.x, this.pescado.s.y) < c.alto * 0.6) {
             const p = this.pescado; this.pescado = null; p.fuera = true;
             this.burbujas(p.s.x, p.s.y, 0xffffff); p.s.destroy();
-            this.carnada = false;
-            Ovi.sonar('herida'); Ovi.vibrar('suave'); Ovi.aviso('¡Se lo comió un pez malo!', 1.6);
+            this.perderCarnada('¡Un pez malo se comió tu pez y la lombriz!');
             break;
           }
         }
@@ -597,15 +655,16 @@
       c.vObj = c.vBase * 2.5; c.y0 = c.s.y; c.yObj = c.s.y; c.decide = 1;
     }
 
-    cortar(aviso, duele) {
+    // Hilo cortado: un ratito sin anzuelo, y la lombriz se pierde.
+    cortar(aviso) {
       this.soltar();
-      this.cortada = 1.1; this.carnada = false;
+      this.cortada = 1.1;
       this.cameras.main.shake(180, 0.005);
-      if (duele) this.herir(aviso);
-      else { Ovi.sonar('herida'); Ovi.aviso(aviso, 1.5); }
+      this.perderCarnada(aviso);
     }
 
     herir(aviso) {
+      this.inmune = 1.2;
       this.corazones--;
       Ovi.sonar('herida'); Ovi.vibrar('golpe'); Ovi.aviso(aviso, 1.5);
       this.cameras.main.flash(160, 255, 236, 120);
@@ -627,7 +686,6 @@
         rotation: 0, duration: 450, ease: 'Sine.In', onComplete: () => c.s.destroy(),
       });
       this.feliz();
-      this.carnada = true;
       if (this.juntados >= meta()) this.time.delayedCall(500, () => this.terminar(true));
     }
 
@@ -644,28 +702,30 @@
     dibujarLinea() {
       const g = this.linea; g.clear();
       const p = this.punta();
+      // «¡Sin carnada!» sobre la ovejita hasta que suba el hilo.
+      this.cartel.setVisible(!!this.jugando && !this.carnada && this.carnadas > 0)
+        .setPosition(this.barcaX, this.aguaY - this.bh * 1.25 + Math.sin(this.reloj * 5) * 3);
       if (this.cortada > 0) { // el hilo cortado cuelga
         g.lineStyle(2, 0xffffff, 0.8);
         g.lineBetween(p.x, p.y, p.x + 4, p.y + this.bh * 0.3);
-        this.anzuelo.setVisible(false); this.boya.setVisible(false);
+        this.anzuelo.setVisible(false); this.boya.setVisible(false); this.lombriz.setVisible(false);
         return;
       }
       this.anzuelo.setVisible(true).setPosition(this.hx, this.hy);
       // La boya flota en la superficie cuando el anzuelo está en el agua.
       const enAgua = this.hy > this.aguaY + 4;
-      const by = enAgua ? this.aguaY + Math.sin(this.reloj * 3) * 2 + (this.pescado ? Math.sin(this.reloj * 18) * 3 : 0) : this.hy - this.H * 0.06;
+      const by = enAgua ? this.aguaY + Math.sin(this.reloj * 3) * 2 + (this.pescado ? Math.sin(this.reloj * 18) * 3 : 0) : this.hy - this.u * 0.06;
       const bx = enAgua ? this.hx : this.hx;
       this.boya.setVisible(true).setPosition(bx, by);
       g.lineStyle(2, 0xffffff, 0.85);
       g.lineBetween(p.x, p.y, bx, by - this.boya.displayHeight * 0.4);
       g.lineBetween(bx, by + this.boya.displayHeight * 0.4, this.hx, this.hy);
-      // La carnada: un gusanito rosado en el anzuelo.
-      if (this.carnada && !this.pescado) {
-        const ax = this.hx - this.anzuelo.displayWidth * 0.25, ay = this.hy + this.anzuelo.displayHeight * 0.75;
-        g.lineStyle(this.H * 0.012, 0xF48FB1, 1);
-        g.beginPath(); g.moveTo(ax - 6, ay - 3);
-        for (let i = 1; i <= 6; i++) g.lineTo(ax - 6 + i * 2.4, ay - 3 + Math.sin(i * 1.4 + this.reloj * 8) * 3);
-        g.strokePath();
+      // La carnada: la lombriz en el anzuelo, retorciéndose.
+      const conLombriz = this.carnada && !this.pescado;
+      this.lombriz.setVisible(conLombriz);
+      if (conLombriz) {
+        this.lombriz.setPosition(this.hx, this.hy + this.anzuelo.displayHeight * 0.55)
+          .setRotation(Math.sin(this.reloj * 7) * 0.35);
       }
     }
 
@@ -686,21 +746,31 @@
 
     pintarTablero() {
       const s = Math.ceil(this.tiempo);
-      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(F('payaso'), this.juntados + ' / ' + meta()) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')) +
+      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(F('payaso'), this.juntados + ' / ' + meta()) + Ovi.dato(LOMBRIZ, 'x' + this.carnadas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')) +
         Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')));
     }
 
-    terminar(gano) {
+    // Fin: llenó la barca, o se acabaron el tiempo, los corazones o las
+    // lombrices. Estrellas por lo rápido que llenó la barca.
+    terminar(gano, motivo) {
       if (!this.jugando) return;
       this.jugando = false; this.mover = 0; this.bajando = false;
       this.soltar();
+      this.cartel.setVisible(false);
       Ovi.sonar(gano ? 'ganar' : 'perder');
-      const estrellas = gano ? Math.max(1, this.corazones) : (this.juntados >= meta() * 0.6 ? 1 : 0);
+      const usado = Math.round(SEGUNDOS - this.tiempo);
+      const estrellas = gano ? (usado <= RAPIDO3 ? 3 : (usado <= RAPIDO2 ? 2 : 1)) : (this.juntados >= meta() * 0.6 ? 1 : 0);
       const cuenta = Math.min(this.juntados, meta()) + ' de ' + meta() + ' peces';
-      const texto = gano ? '¡La barca está llena!'
-        : (estrellas ? '¡Casi! ' + cuenta : (this.corazones <= 0 ? 'Se acabó la pesca: ' : 'Se acabó el tiempo: ') + cuenta);
+      const porque = motivo === 'carnadas' ? 'Sin lombrices: ' : (this.corazones <= 0 ? 'Se acabó la pesca: ' : 'Se acabó el tiempo: ');
+      const texto = gano ? '¡La barca está llena!' : (estrellas ? '¡Casi! ' + cuenta : porque + cuenta);
       Ovi.aviso(texto, 2.5);
-      this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: { peces: this.juntados } }));
+      this.time.delayedCall(1500, () => Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: { peces: this.juntados },
+        desglose: [
+          [F('payaso'), 'Peces: ' + Math.min(this.juntados, meta()) + ' de ' + meta(), gano],
+          ['reloj', gano ? 'Tiempo: ' + usado + ' s (★★★ hasta ' + RAPIDO3 + ' s, ★★ hasta ' + RAPIDO2 + ' s)' : 'Sin llenar la barca: ★ con ' + Math.ceil(meta() * 0.6) + ' peces', gano && usado <= RAPIDO3],
+          [LOMBRIZ, 'Lombrices que te quedaron: ' + this.carnadas, this.carnadas > 0],
+        ],
+        consejo: gano ? '¡Mejora tu tiempo para ganar más estrellas! Pesca abajo: los grandes valen por dos.' : 'Cuida tus lombrices: esquiva peces malos, cangrejos y piedras.' }));
     }
   }
 

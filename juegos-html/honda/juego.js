@@ -39,7 +39,7 @@
         ['A', 'Alinéate y toca A para tirar la piedra.'],
         [I('bloque-piedra-entero'), 'Rompe toda la muralla y después apúntale a Goliat.'],
         [I('goliat-roca'), 'Esquiva las rocas que tira Goliat.'],
-        ['estrella', '★★★ vencer a todos los Goliat · ★★ a dos · ★ a uno.'],
+        ['estrella', '★★★ vencer a los 3 Goliat · ★★ a dos · ★ a uno. ¡Cuida tus corazones!'],
       ],
       fondo: I('fondo-valle-ela').replace('.png', '.jpg'),
       dibujo: I('goliat-ref'),
@@ -172,6 +172,7 @@
       this.limpiar();
       this.etapa = nivelInicio();
       this.ultima = this.etapa + 2;
+      this.tandas = this.ultima - this.etapa + 1;
       this.corazones = 3; this.victorias = 0; this.espigas = 0;
       this.golpes = 0; this.pedradas = 0;
       this.lamparaPuesta = false; this.lamparaAtrapada = false;
@@ -566,6 +567,11 @@
           lamparas: this.lamparaAtrapada, titulo: texto,
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
+          desglose: [
+            [I('goliat-cara-mareado'), 'Goliat vencidos: ' + this.victorias + ' de ' + this.tandas + ' (★★★ todos, ★★ dos, ★ uno)', gano],
+            ['corazon', gano ? 'Llegaste al final con corazones' : 'Te quedaste sin corazones', gano],
+          ],
+          consejo: 'Esquiva las rocas de Goliat para llegar al final con corazones.',
         });
       });
     }

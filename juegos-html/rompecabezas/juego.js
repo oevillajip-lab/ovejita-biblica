@@ -28,7 +28,7 @@
         ['pieza', 'Las que quedan en su lugar se marcan en verde.'],
         ['B', 'Mantén B para ver la imagen entera.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ con pocos cambios · ★★ armado · ★ casi la mitad en su lugar.'],
+        ['estrella', '★★★ armado con pocos cambios (el contador muestra el máximo) · ★★ armado · ★ casi la mitad en su lugar.'],
       ],
       dibujo: 'assets/juegos/rompecabezas/escena-arca_noe.jpg',
       alJugar: () => escena && escena.empezar(),
@@ -154,8 +154,12 @@
       if (this.tiempo <= 0) this.terminar(false);
     }
 
+    // Cambios hasta los que armarla da ★★★ (lo justo es una pieza menos
+    // que el total, con un margen).
+    hasta3() { const t = this.orden.length; return t - 1 + Math.floor(t / 3); }
+
     tablero() {
-      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('toque', this.cambios + ' / ' + this.hasta3()) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(armado) {
@@ -165,8 +169,7 @@
       const total = this.orden.length;
       let estrellas;
       if (armado) {
-        // Lo mínimo es una pieza menos que el total.
-        estrellas = this.cambios - (total - 1) <= Math.floor(total / 3) ? 3 : 2;
+        estrellas = this.cambios <= this.hasta3() ? 3 : 2;
         Ovi.sumar('completo');
       } else {
         const r = this.bien() / total;
@@ -178,7 +181,12 @@
       Ovi.aviso(texto, 2.2);
       this.time.delayedCall(1400, () => {
         this.jugando = false;
-        Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios } });
+        Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios },
+          desglose: [
+            ['pieza', 'Piezas en su lugar: ' + this.bien() + ' de ' + total, armado],
+            ['toque', 'Cambios: ' + this.cambios + ' (★★★ hasta ' + this.hasta3() + ')', armado && this.cambios <= this.hasta3()],
+          ],
+          consejo: armado ? 'Piensa antes de cambiar: con menos cambios, más estrellas.' : 'Ármalo antes de que se acabe el tiempo. Sin terminar: ★★ con 3 de cada 4 piezas, ★ con 4 de cada 10.' });
       });
     }
   }

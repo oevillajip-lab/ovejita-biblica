@@ -51,7 +51,7 @@
         ['A', 'Toca el muro o A para girarla.'],
         ['B', 'Desliza hacia abajo o toca B para soltarla.'],
         [M + 'lab-pared.png', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
-        ['estrella', '★★★ llegar a la meta · ★★ más de la mitad · ★ un cuarto.'],
+        ['estrella', '★★★ ' + meta() + ' filas · ★★ ' + Math.ceil(meta() * 0.6) + ' · ★ ' + Math.ceil(meta() * 0.25) + '.'],
       ],
       fondo: M + 'fondo-muro.jpg',
       dibujo: M + 'lab-jeroglifico.png',
@@ -330,7 +330,12 @@
       Ovi.aviso(texto, 2.4);
       this.time.delayedCall(1400, () => {
         this.jugando = false;
-        Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: texto, datos: { piezas: this.piezas } });
+        const m = meta();
+        Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: texto, datos: { piezas: this.piezas },
+          desglose: [
+            [M + 'lab-pared.png', 'Filas: ' + this.lineas + ' de ' + m + ' (★★★ ' + m + ', ★★ ' + Math.ceil(m * 0.6) + ', ★ ' + Math.ceil(m * 0.25) + ')', gano],
+          ],
+          consejo: 'Deja espacio y completa filas enteras: cada fila suma.' });
       });
     }
   }

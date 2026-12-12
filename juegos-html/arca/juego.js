@@ -28,7 +28,9 @@
     const especies = Math.min(ESPECIES.length, (cols * filas) / 2 + Math.min(6, Math.floor(n / 2)));
     const parejas = Math.min(60, 6 + 3 * n);
     const movimientos = Math.max(parejas, Math.ceil(parejas * (1.9 - Math.min(0.7, n * 0.05))) + 3);
-    return { cols, filas, especies, parejas, movimientos };
+    // Movimientos que tienen que sobrar al terminar para ★★★ y ★★.
+    const sobra3 = Math.floor(movimientos * 0.3) + 1, sobra2 = Math.floor(movimientos * 0.12) + 1;
+    return { cols, filas, especies, parejas, movimientos, sobra3, sobra2 };
   }
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
 
@@ -43,7 +45,7 @@
         ['pareja', 'Cuando la pareja queda junta, sube al arca.'],
         ['estrella', 'Si al caer se juntan otras parejas, ¡es un combo!'],
         ['toque', 'Tienes ' + d.movimientos + ' movimientos.'],
-        ['estrella', '★★★ te sobran muchos movimientos · ★★ algunos · ★ justos. ¡Usa pocos!'],
+        ['estrella', '★★★ si te sobran ' + d.sobra3 + ' movimientos · ★★ si sobran ' + d.sobra2 + ' · ★ justos. ¡Usa pocos!'],
       ],
       dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),
@@ -459,9 +461,14 @@
         Ovi.aviso('¡Todos al arca!', 2.4);
         this.lluvia();
       } else { Ovi.sonar('perder'); Ovi.aviso('¡Se acabaron los movimientos!', 2.4); }
-      const sobra = this.movs / this.d.movimientos;
-      const estrellas = gano ? (sobra > 0.3 ? 3 : sobra > 0.12 ? 2 : 1) : 0;
-      this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Se acabaron los movimientos!', datos: { parejas: this.parejas } }));
+      const d = this.d;
+      const estrellas = gano ? (this.movs >= d.sobra3 ? 3 : this.movs >= d.sobra2 ? 2 : 1) : 0;
+      this.time.delayedCall(1800, () => Ovi.fin({ gano, estrellas, espigas: 0, talentos: 0, titulo: gano ? '¡Todos al arca!' : '¡Se acabaron los movimientos!', datos: { parejas: this.parejas },
+        desglose: [
+          ['pareja', 'Parejas al arca: ' + this.parejas + ' de ' + d.parejas, gano],
+          ['toque', 'Movimientos que te sobraron: ' + this.movs + ' (★★★ ' + d.sobra3 + ', ★★ ' + d.sobra2 + ')', gano && this.movs >= d.sobra3],
+        ],
+        consejo: gano ? 'Busca jugadas que junten varias parejas: te sobran más movimientos.' : 'Junta todas las parejas antes de quedarte sin movimientos.' }));
     }
   }
 

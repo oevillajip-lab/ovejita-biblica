@@ -44,6 +44,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 #ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border-radius: 50%; padding: 0; font-size: min(4.5vh, 3.2vw); }
 /* Tablero: corazones, contadores, puntos y tiempo. */
 #ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  right: 60px; flex-wrap: wrap; row-gap: 2px; /* no se mete debajo de la ✕: si no entra, baja de línea */
   display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
   text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
 #ovi-tablero.ver { display: flex; }
@@ -69,6 +70,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 #ovi-final .estrellas { font-size: min(10vh, 7vw); letter-spacing: 1vw; color: #FFB300; }
 #ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
 #ovi-final .fila { display: flex; gap: 2vw; }
+/* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
+#ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
+#ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
+#ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
+#ovi-resumen .estrellas { text-align: center; font-size: min(8vh, 11vw); letter-spacing: 1vw; line-height: 1; }
+#ovi-resumen .estrellas .no { color: #CFC6BE; } #ovi-resumen .estrellas .si { color: #FFB300; }
+#ovi-resumen .renglon { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: min(3vh, 4.2vw);
+  background: #F6F1EA; border-radius: 12px; padding: 8px 10px; }
+#ovi-resumen .renglon b { flex: none; width: 1.7em; text-align: center; }
+#ovi-resumen .renglon .ovi-ico { width: 1.6em; height: 1.6em; vertical-align: middle; }
+#ovi-resumen .renglon .txt { flex: 1; text-align: left; }
+#ovi-resumen .renglon .ok { flex: none; font-weight: 900; font-size: 1.2em; }
+#ovi-resumen .renglon .ok.si { color: #2E7D32; } #ovi-resumen .renglon .ok.no { color: #C62828; }
+#ovi-resumen .consejo { text-align: center; font-weight: 800; font-size: min(2.8vh, 4vw); color: #6D4C41; }
+#ovi-resumen button { align-self: center; }
 /* Teléfono parado en un juego acostado: pedir que lo gire. */
 #ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
   z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
@@ -108,6 +124,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 <div id="ovi-tablero"></div>
 <div id="ovi-salir">✕</div>
 <div id="ovi-aviso"></div>
+<div id="ovi-resumen" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <h2 id="ovi-resumen-titulo"></h2>
+    <div class="estrellas" id="ovi-resumen-estrellas"></div>
+    <div id="ovi-resumen-renglones"></div>
+    <div class="consejo" id="ovi-resumen-consejo"></div>
+    <button class="ovi-boton ovi-verde" id="ovi-resumen-seguir">Continuar</button>
+  </div>
+</div>
 <div id="ovi-final" class="ovi-capa">
   <div class="ovi-tarjeta">
     <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
@@ -370,7 +395,43 @@ const Ovi = (() => {
   }
 
   // ---- Fin de la partida ----
+  // Al terminar, si el juego manda o.desglose, primero el resumen: las
+  // estrellas, un renglón por cada cosa que cuenta ([icono, texto, logrado])
+  // y un consejo para mejorar; con «Continuar» siguen los premios.
   function fin(o) {
+    if (o.desglose && o.desglose.length) {
+      mostrarJuego(false);
+      resumen(o, () => terminar(o));
+      return;
+    }
+    terminar(o);
+  }
+
+  function resumen(o, seguir) {
+    const e = Math.max(0, Math.min(3, o.estrellas | 0));
+    $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-resumen-estrellas').innerHTML = '<span class="si">' + '★'.repeat(e) + '</span><span class="no">' + '★'.repeat(3 - e) + '</span>';
+    const caja = $('ovi-resumen-renglones');
+    caja.innerHTML = '';
+    for (const [icono, texto, logrado] of o.desglose) {
+      const d = document.createElement('div'); d.className = 'renglon';
+      const b = document.createElement('b');
+      const svg = ico(icono);
+      if (svg) b.innerHTML = svg; else b.textContent = icono;
+      const t = document.createElement('span'); t.className = 'txt'; t.textContent = texto;
+      d.append(b, t);
+      if (logrado === true || logrado === false) {
+        const ok = document.createElement('span'); ok.className = 'ok ' + (logrado ? 'si' : 'no'); ok.textContent = logrado ? '✓' : '✗';
+        d.append(ok);
+      }
+      caja.appendChild(d);
+    }
+    $('ovi-resumen-consejo').textContent = e < 3 ? (o.consejo || '') : '¡Lo hiciste perfecto!';
+    $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
+    $('ovi-resumen').classList.add('ver');
+  }
+
+  function terminar(o) {
     const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: Object.assign({}, o.datos || {}, medida()) };
     // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
     if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
@@ -595,7 +656,7 @@ const Ovi = (() => {
         ['pieza', 'Las que quedan en su lugar se marcan en verde.'],
         ['B', 'Mantén B para ver la imagen entera.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ con pocos cambios · ★★ armado · ★ casi la mitad en su lugar.'],
+        ['estrella', '★★★ armado con pocos cambios (el contador muestra el máximo) · ★★ armado · ★ casi la mitad en su lugar.'],
       ],
       dibujo: 'assets/juegos/rompecabezas/escena-arca_noe.jpg',
       alJugar: () => escena && escena.empezar(),
@@ -721,8 +782,12 @@ const Ovi = (() => {
       if (this.tiempo <= 0) this.terminar(false);
     }
 
+    // Cambios hasta los que armarla da ★★★ (lo justo es una pieza menos
+    // que el total, con un margen).
+    hasta3() { const t = this.orden.length; return t - 1 + Math.floor(t / 3); }
+
     tablero() {
-      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
+      Ovi.tablero(Ovi.dato('pieza', this.bien() + ' / ' + this.orden.length) + Ovi.dato('toque', this.cambios + ' / ' + this.hasta3()) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(armado) {
@@ -732,8 +797,7 @@ const Ovi = (() => {
       const total = this.orden.length;
       let estrellas;
       if (armado) {
-        // Lo mínimo es una pieza menos que el total.
-        estrellas = this.cambios - (total - 1) <= Math.floor(total / 3) ? 3 : 2;
+        estrellas = this.cambios <= this.hasta3() ? 3 : 2;
         Ovi.sumar('completo');
       } else {
         const r = this.bien() / total;
@@ -745,7 +809,12 @@ const Ovi = (() => {
       Ovi.aviso(texto, 2.2);
       this.time.delayedCall(1400, () => {
         this.jugando = false;
-        Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios } });
+        Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios },
+          desglose: [
+            ['pieza', 'Piezas en su lugar: ' + this.bien() + ' de ' + total, armado],
+            ['toque', 'Cambios: ' + this.cambios + ' (★★★ hasta ' + this.hasta3() + ')', armado && this.cambios <= this.hasta3()],
+          ],
+          consejo: armado ? 'Piensa antes de cambiar: con menos cambios, más estrellas.' : 'Ármalo antes de que se acabe el tiempo. Sin terminar: ★★ con 3 de cada 4 piezas, ★ con 4 de cada 10.' });
       });
     }
   }
