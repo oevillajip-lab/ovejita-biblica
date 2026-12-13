@@ -1,5 +1,7 @@
 -- Revancha: solo el desafiado, una vez, del mismo juego, dentro de las 24 h
--- del desafío original (que la revancha no reinicia).
+-- del desafío original (que la revancha no reinicia). Acá con un solo
+-- desafío por día entre los dos, para ver cómo queda al gastar las veces.
+update public.app_config set value = value || '{"mismo_amigo_veces": 1}' where key = 'desafios';
 insert into public.friendships (requester, addressee, status) values (:'ana', :'caro', 'accepted') on conflict do nothing;
 
 -- Ana desafía a Caro a la honda y juegan los dos.
