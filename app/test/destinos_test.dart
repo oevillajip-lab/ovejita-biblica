@@ -5,13 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('un destino se parte en su tipo y sus ids', () {
-    expect(Destinos.partir('logro:a,b'), ('logro', ['a', 'b']));
-    expect(Destinos.partir('accesorio:bufanda_roja'), (
-      'accesorio',
-      ['bufanda_roja'],
-    ));
-    expect(Destinos.partir('retos'), ('retos', <String>[]));
-    expect(Destinos.partir('logro: a , ,b'), ('logro', ['a', 'b']));
+    final logro = Destinos.partir('logro:a,b');
+    expect(logro.$1, 'logro');
+    expect(logro.$2, ['a', 'b']);
+    final ropa = Destinos.partir('accesorio:bufanda_roja');
+    expect(ropa.$1, 'accesorio');
+    expect(ropa.$2, ['bufanda_roja']);
+    final solo = Destinos.partir('retos');
+    expect(solo.$1, 'retos');
+    expect(solo.$2, isEmpty);
+    expect(Destinos.partir('logro: a , ,b').$2, ['a', 'b']);
   });
 
   test('lo ganado es nuevo hasta que se ve', () async {

@@ -420,7 +420,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               if (actual.secciones.contains(a.slot) && (tengo[a.id] ?? 0) > 0)
                 a,
           ];
-    if (!_bajo && widget.mostrar != null && suyos.any((a) => a.id == widget.mostrar)) {
+    if (!_bajo &&
+        widget.mostrar != null &&
+        suyos.any((a) => a.id == widget.mostrar)) {
       _bajo = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _llaveFoco.currentContext;

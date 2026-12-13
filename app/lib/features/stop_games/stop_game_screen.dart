@@ -251,6 +251,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
         if (x is String) x,
     ];
     if (won.isNotEmpty) await mostrarGanaste(context, won);
+    if (!mounted) return;
     final after = app.level.level;
     if (data != null && after > before) await showLevelUp(context, after);
   }

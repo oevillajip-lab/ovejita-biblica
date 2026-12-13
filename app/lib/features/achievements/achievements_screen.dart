@@ -238,7 +238,8 @@ class _LogrosState extends State<_Logros> {
       final conPendiente = grupos
           .where((g) => g.$2.any((l) => !l.ganado))
           .firstOrNull;
-      _grupo = (conFoco ?? conNuevo ?? conPendiente ?? grupos.lastOrNull)?.$1.id;
+      _grupo =
+          (conFoco ?? conNuevo ?? conPendiente ?? grupos.lastOrNull)?.$1.id;
     }
     final elegido = grupos.where((g) => g.$1.id == _grupo).firstOrNull;
     final suyos = elegido?.$2 ?? const <Logro>[];

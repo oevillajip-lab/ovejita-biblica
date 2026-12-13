@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/destinos/destinos.dart';
+import '../rebano/mensajes.dart';
+import '../rebano/pendientes.dart';
 import '../../core/offline/cola_acciones.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';

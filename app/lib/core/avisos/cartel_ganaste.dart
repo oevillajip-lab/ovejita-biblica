@@ -24,8 +24,7 @@ Future<void> mostrarGanaste(
 }) async {
   final catalogo = AccessoryCatalog.cached ?? await AccessoryCatalog.load();
   final cosas = [
-    for (final id in ids)
-      if (catalogo.byId(id) case final a?) a,
+    for (final id in ids) ?catalogo.byId(id),
   ];
   if (cosas.isEmpty || !context.mounted) return;
   unawaited(Sonidos.instance.tocar('abrir'));

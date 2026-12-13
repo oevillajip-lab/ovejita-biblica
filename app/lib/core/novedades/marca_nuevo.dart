@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../interfaz/interfaz.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_style.dart';
 import '../ui/diseno.dart';
 
 /// El cartelito «¡Nuevo!» de todo el juego (logros, armario, álbum…).
