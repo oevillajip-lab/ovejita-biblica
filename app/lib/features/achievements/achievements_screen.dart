@@ -175,8 +175,9 @@ class _Logros extends StatefulWidget {
 class _LogrosState extends State<_Logros> {
   final _target = GlobalKey();
 
-  /// El grupo elegido en la fila de botones (null: el que tenga algo
-  /// pendiente, o el último si ya logró todo).
+  /// El grupo elegido en la fila de botones (null: el de un logro recién
+  /// ganado; si no, el que tenga algo pendiente, o el último si ya logró
+  /// todo).
   String? _grupo;
 
   /// Qué logros del grupo se ven: todos, los que faltan o los ganados.
@@ -214,10 +215,15 @@ class _LogrosState extends State<_Logros> {
         .where((l) => l.cuenta == 'racha' || l.id.startsWith('racha'))
         .fold<int>(0, (m, l) => l.valor > m ? l.valor : m);
     if (!grupos.any((g) => g.$1.id == _grupo)) {
+      // Recién ganados: se abre en su grupo, para verlos al entrar.
+      final nuevos = widget.estado.nuevos;
+      final conNuevo = grupos
+          .where((g) => g.$2.any((l) => nuevos.contains(l.id)))
+          .firstOrNull;
       final conPendiente = grupos
           .where((g) => g.$2.any((l) => !l.ganado))
           .firstOrNull;
-      _grupo = (conPendiente ?? grupos.lastOrNull)?.$1.id;
+      _grupo = (conNuevo ?? conPendiente ?? grupos.lastOrNull)?.$1.id;
     }
     final elegido = grupos.where((g) => g.$1.id == _grupo).firstOrNull;
     final suyos = elegido?.$2 ?? const <Logro>[];

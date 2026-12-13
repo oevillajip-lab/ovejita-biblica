@@ -45,7 +45,9 @@ class _Tarjeta extends StatelessWidget {
       id: 'achievements.achievements_screen.tarjeta',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(datos.explicar(context, logro)),
+        onTap: () => unawaited(
+          datos.explicar(context, logro, medallaGrupo: grupo.medalla),
+        ),
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -191,7 +193,9 @@ class _Grilla extends StatelessWidget {
                 id: 'achievements.achievements_screen.celda',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => unawaited(datos.explicar(context, l)),
+                  onTap: () => unawaited(
+                    datos.explicar(context, l, medallaGrupo: grupo.medalla),
+                  ),
                   child: Column(
                     children: [
                       Stack(

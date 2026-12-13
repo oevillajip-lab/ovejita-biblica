@@ -156,7 +156,9 @@ class _Node extends StatelessWidget {
           child: BotonServidor(
             id: 'achievements.achievements_screen.toque_achievements_achievements_sc',
             child: GestureDetector(
-              onTap: () => unawaited(datos.explicar(context, logro)),
+              onTap: () => unawaited(
+                datos.explicar(context, logro, medallaGrupo: medallaGrupo),
+              ),
               behavior: HitTestBehavior.opaque,
               child: Column(
                 mainAxisSize: MainAxisSize.min,

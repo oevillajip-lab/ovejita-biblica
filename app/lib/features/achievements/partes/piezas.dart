@@ -31,7 +31,11 @@ class _DatosLogro {
 
   /// Tocar un logro explica qué hay que hacer y qué se gana; si falta,
   /// ofrece ir a lograrlo.
-  Future<void> explicar(BuildContext context, Logro logro) async {
+  Future<void> explicar(
+    BuildContext context,
+    Logro logro, {
+    required String medallaGrupo,
+  }) async {
     final lleva = logro.valor.clamp(0, logro.meta);
     final destino = jugar(logro);
     final imagen = _imagenPremio(logro);
@@ -53,11 +57,16 @@ class _DatosLogro {
         if (logro.premioNombre != null && logro.regalo.accesorios.isEmpty)
           '${Interfaz.t('achievements.achievements_screen.premio', 'Premio:')} ${logro.premioNombre}',
       ].join('\n'),
-      // El premio que no son talentos se ve: ganado, su dibujo; mientras
-      // falta, su silueta (engancha y no cuenta cuál es).
-      picture: imagen == null
-          ? null
-          : _PremioDibujo(logro: logro, imagen: imagen, playful: playful),
+      // Ganado: el dibujo de su premio (o su medalla). Mientras falta, su
+      // medalla apagada, la misma que se ve en la lista: nunca un hueco.
+      picture: logro.ganado && imagen != null
+          ? _PremioDibujo(imagen: imagen)
+          : _Medalla(
+              logro: logro,
+              medallaGrupo: medallaGrupo,
+              tamano: 110,
+              playful: playful,
+            ),
       confirmLabel: destino != null
           ? Interfaz.t('achievements.achievements_screen.a_jugar', '¡A jugar!')
           : Interfaz.t(
@@ -180,37 +189,22 @@ class _Nuevo extends StatelessWidget {
   );
 }
 
-/// El premio de un logro (un accesorio, una prenda): el dibujo si ya lo ganó
-/// y su silueta mientras falta. El dibujo vive en el contenido, así que se
-/// cambia sin compilar; si todavía no está subido, no se dibuja nada.
+/// El premio de un logro ganado (un accesorio, una prenda): su dibujo. Vive
+/// en el contenido, así que se cambia sin compilar; si todavía no está
+/// subido, no se dibuja nada.
 class _PremioDibujo extends StatelessWidget {
-  const _PremioDibujo({
-    required this.logro,
-    required this.imagen,
-    required this.playful,
-  });
+  const _PremioDibujo({required this.imagen});
 
-  final Logro logro;
   final String imagen;
-  final bool playful;
 
   @override
   Widget build(BuildContext context) {
-    final dibujo = Image(
+    return Image(
       image: Recursos.instance.imagen(imagen),
       width: 110,
       height: 110,
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => const SizedBox.shrink(),
-    );
-    if (logro.ganado) return dibujo;
-    // Silueta: la forma se ve, el dibujo no.
-    return ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        playful ? PlayfulColors.outline : AppColors.textSecondary,
-        BlendMode.srcIn,
-      ),
-      child: Opacity(opacity: 0.55, child: dibujo),
     );
   }
 }
@@ -275,7 +269,13 @@ class _Vitrina extends StatelessWidget {
 
   /// Una sola: su explicación. Varias: la lista de las ganadas.
   Future<void> _abrir(BuildContext context, _Monton m) async {
-    if (m.cuantos == 1) return datos.explicar(context, m.logros.first);
+    if (m.cuantos == 1) {
+      return datos.explicar(
+        context,
+        m.logros.first,
+        medallaGrupo: m.grupo.medalla,
+      );
+    }
     await showGameDialog(
       context,
       title: m.grupo.nombre,
