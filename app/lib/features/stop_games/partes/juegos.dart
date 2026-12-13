@@ -164,8 +164,7 @@ extension _ParadaJuegos on _StopGameScreenState {
       return false;
     }
     final id = _partidaDe(_plan[_testStars.length], s).$1;
-    final web = AppScope.of(context).config.games[id]?.config['web'];
-    return web is Map && web['horizontal'] == true;
+    return CatalogoJuegos.esHorizontal(AppScope.of(context).config, id);
   }
 
   Widget _game(AppScopeData s) {

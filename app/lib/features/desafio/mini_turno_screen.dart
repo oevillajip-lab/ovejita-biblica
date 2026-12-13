@@ -16,6 +16,7 @@ import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import '../../games/catalogo.dart';
 import '../../games/comun/game_kit.dart';
+import '../../games/comun/pantalla_horizontal.dart';
 import '../../games/web/juego_web.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
@@ -249,7 +250,14 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && jugando) unawaited(_quiereSalir());
       },
-      child: Scaffold(
+      child: jugando &&
+              CatalogoJuegos.esHorizontal(
+                AppScope.of(context).config,
+                widget.juego.id,
+              )
+          // Un juego acostado va a pantalla completa, como en minijuegos.
+          ? PantallaHorizontal(child: Scaffold(body: _juego()))
+          : Scaffold(
         body: AppBackground(
           showHills: false,
           child: SafeArea(

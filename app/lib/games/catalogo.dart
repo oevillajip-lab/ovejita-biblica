@@ -51,6 +51,13 @@ abstract final class CatalogoJuegos {
   static bool esWeb(RemoteConfig config, String id) =>
       config.games[id]?.config['web'] is Map;
 
+  /// ¿Es un juego acostado? Donde se abra (minijuegos, desafíos o paradas) va
+  /// a pantalla completa, con la pantalla girada sola (PantallaHorizontal).
+  static bool esHorizontal(RemoteConfig config, String id) {
+    final web = config.games[id]?.config['web'];
+    return web is Map && web['horizontal'] == true;
+  }
+
   /// ¿Hay un juego con este id (HTML del servidor o de la app)?
   static bool existe(RemoteConfig config, String id) =>
       esWeb(config, id) || _propios.containsKey(id);
