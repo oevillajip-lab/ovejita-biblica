@@ -29,8 +29,11 @@ select pg_temp.debe((select cuerpo like 'Primera%' from public.avisos where user
                     'el aviso dice qué logro se ganó');
 select pg_temp.debe(exists (select 1 from public.notificaciones where user_id = :'ana' and datos ->> 'ir' = 'logros'), 'avisa al teléfono');
 
--- Volver a abrir no paga dos veces.
-select pg_temp.debe((public.logros_estado() -> 'nuevos') = '[]'::jsonb, 'una sola vez');
+-- Volver a abrir no paga dos veces, pero lo sigue marcando como nuevo
+-- (ganado hace poco) para verlo al entrar desde el aviso.
+select pg_temp.debe((public.logros_estado() -> 'nuevos') = '["c1"]'::jsonb, 'sigue marcado como nuevo');
+update public.logros_ganados set ganado = now() - interval '2 days' where user_id = :'ana' and logro = 'c1';
+select pg_temp.debe((public.logros_estado() -> 'nuevos') = '[]'::jsonb, 'pasadas las horas, ya no es nuevo');
 select pg_temp.debe((select talentos from public.wallets where user_id = :'ana' and slot = public.save_slot()) = :antes + 4,
                     'sin premio doble');
 
