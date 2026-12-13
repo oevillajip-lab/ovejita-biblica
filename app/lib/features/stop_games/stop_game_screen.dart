@@ -354,11 +354,13 @@ class _StopGameScreenState extends State<StopGameScreen> {
                       done: _testStars.length,
                       total: _plan.length,
                       lastStars: _testStars.last,
+                      pruebas: _pruebas,
                       characterId: s.characterId,
                       onNext: () => setState(() => _phase = _Phase.playing),
                     ),
                     _Phase.result => _Result(
                       stars: _stars,
+                      pruebas: _pruebas,
                       reward: _reward,
                       saving: _saving,
                       isFinal: _isFinal,

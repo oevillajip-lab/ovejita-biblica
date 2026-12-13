@@ -96,6 +96,7 @@ class _Between extends StatelessWidget {
     required this.done,
     required this.total,
     required this.lastStars,
+    required this.pruebas,
     required this.characterId,
     required this.onNext,
   });
@@ -103,6 +104,9 @@ class _Between extends StatelessWidget {
   final int done;
   final int total;
   final int lastStars;
+
+  /// Lo hecho hasta ahora ({'j': prueba, 'e': estrellas}): la cuenta.
+  final List<Map<String, Object>> pruebas;
   final String characterId;
   final VoidCallback onNext;
 
@@ -160,6 +164,9 @@ class _Between extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
+                // Cómo va la parada: cada prueba y la nota que lleva.
+                _Cuenta(pruebas: pruebas, total: total, nota: null),
               ],
             ),
           ),
@@ -326,6 +333,7 @@ class _Intro extends StatelessWidget {
 class _Result extends StatelessWidget {
   const _Result({
     required this.stars,
+    required this.pruebas,
     required this.reward,
     required this.saving,
     required this.isFinal,
@@ -335,6 +343,9 @@ class _Result extends StatelessWidget {
   });
 
   final int stars;
+
+  /// Cada prueba con sus estrellas: de dónde sale la nota.
+  final List<Map<String, Object>> pruebas;
   final Map<String, dynamic>? reward;
   final bool saving;
   final bool isFinal;
@@ -367,6 +378,9 @@ class _Result extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          // De dónde salen esas estrellas: cada prueba y la cuenta.
+          _Cuenta(pruebas: pruebas, total: pruebas.length, nota: stars),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(16),
@@ -469,6 +483,149 @@ class _Result extends StatelessWidget {
             color: PlayfulColors.blue,
             onPressed: saving ? null : onAgain,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La cuenta de la parada, a la vista: cada prueba con sus estrellas y la
+/// nota que da el promedio (hacia abajo). Una prueba sin estrellas se marca:
+/// así no se aprueba. Las que se miran (historias) no cuentan.
+class _Cuenta extends StatelessWidget {
+  const _Cuenta({required this.pruebas, required this.total, this.nota});
+
+  final List<Map<String, Object>> pruebas;
+  final int total;
+
+  /// La nota final (la del servidor); null: la que lleva hasta ahora.
+  final int? nota;
+
+  @override
+  Widget build(BuildContext context) {
+    final cuentan = [
+      for (final p in pruebas)
+        if (!noPuntuan.contains(p['j'])) ((p['e'] as int?) ?? 0).clamp(0, 3),
+    ];
+    final suma = cuentan.fold<int>(0, (a, b) => a + b);
+    final lleva = nota ?? notaDeLaParada(pruebas);
+    final hayCero = cuentan.contains(0);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final (i, p) in pruebas.indexed)
+                _CuentaPrueba(
+                  numero: i + 1,
+                  estrellas: noPuntuan.contains(p['j'])
+                      ? null
+                      : ((p['e'] as int?) ?? 0).clamp(0, 3),
+                ),
+              for (var i = pruebas.length; i < total; i++)
+                _CuentaPrueba(numero: i + 1, estrellas: -1),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: TextoUnaLinea(
+                  nota == null
+                      ? Interfaz.t('stop_games.pantallas.vas_por', 'Vas por:')
+                      : Interfaz.t(
+                          'stop_games.pantallas.nota_de_la_parada',
+                          'Nota de la parada:',
+                        ),
+                  estilo: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TresEstrellas(lleva, size: 26),
+            ],
+          ),
+          if (cuentan.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            TextoUnaLinea(
+              hayCero
+                  ? Interfaz.t(
+                      'stop_games.pantallas.cada_prueba_necesita_al_menos_1',
+                      'Cada prueba necesita al menos 1 ★',
+                    )
+                  : Interfaz.f(
+                      'stop_games.pantallas.cuenta_promedio',
+                      '{1} ★ en {2} pruebas → promedio',
+                      [suma, cuentan.length],
+                    ),
+              estilo: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: hayCero ? PlayfulColors.red : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Una prueba en la cuenta: su número y sus estrellas (rojo si quedó sin
+/// ninguna). [estrellas] null: no cuenta (una historia); -1: falta jugarla.
+class _CuentaPrueba extends StatelessWidget {
+  const _CuentaPrueba({required this.numero, required this.estrellas});
+
+  final int numero;
+  final int? estrellas;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = estrellas;
+    final cero = e == 0;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: cero ? const Color(0xFFFFE1DC) : const Color(0xFFF4F1EA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: cero ? PlayfulColors.red : const Color(0x22000000),
+          width: cero ? 2 : 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$numero',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (e == null)
+            Icon(
+              Icons.menu_book_rounded,
+              size: 18,
+              color: AppColors.textSecondary,
+            )
+          else if (e < 0)
+            const TresEstrellas(0, size: 16, espacio: 0)
+          else
+            TresEstrellas(e, size: 16, espacio: 0),
         ],
       ),
     );
