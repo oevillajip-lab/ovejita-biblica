@@ -40,3 +40,13 @@ select pg_temp.debe((select datos ->> 'destino' from public.avisos
 select pg_temp.debe((select datos ->> 'destino' from public.notificaciones
                      where user_id = :'ana' and datos ->> 'type' = 'logro' order by id desc limit 1) = 'logro:d1,d2',
   'la notificación de logros lleva los mismos ids');
+
+-- Un aviso de logros viejo (con el destino general) se vuelve a apuntar a sus
+-- medallas por la hora en que se ganaron.
+insert into public.avisos (user_id, tipo, titulo, cuerpo, datos, creado)
+select :'ana', 'logro', '¡2 logros nuevos!', 'Primera, Segunda', '{"destino":"logros"}', min(ganado)
+  from public.logros_ganados where user_id = :'ana';
+select public._destinos_de_logros_viejos();
+select pg_temp.debe((select datos ->> 'destino' from public.avisos
+                     where user_id = :'ana' and tipo = 'logro' and cuerpo = 'Primera, Segunda') = 'logro:d1,d2',
+  'un aviso de logros viejo recupera sus medallas');
