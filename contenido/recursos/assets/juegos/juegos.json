@@ -1782,6 +1782,8 @@
    "tocar": {
     "juego": "toca"
    }
-  }
+  },
+  "largo_viajera": 0.25,
+  "_ayuda_largo_viajera": "Las paradas de «carrera» ahora se juegan en la aventura horizontal (viajera), en el mundo de la zona. largo_viajera = qué parte del tramo dura (0.25 = un cuarto)."
  }
 }

@@ -7,7 +7,7 @@ con una sola función**. Tocar un juego no toca a los demás.
 
 | Carpeta | Qué hay |
 |---|---|
-| `games/<juego>/` | Un juego de la app entero: `rebano/`, `atrapar/`, `carrera/`, `trivia/`... Nada de un juego vive fuera de su carpeta. Los que están en HTML (memoria, honda, bloques, laberinto, rompecabezas…) no tienen copia acá. |
+| `games/<juego>/` | Un juego de la app entero. Solo quedan en la app la trivia y ¡A girar! (preguntas) y la aventura; todos los demás son HTML (`juegos-html/<id>/`, publicados en `contenido/recursos/assets/juegos_web/<id>/`) y no tienen copia acá. Nada de un juego vive fuera de su carpeta. |
 | `games/catalogo.dart` | El catálogo único: el ÚNICO lugar donde se crea un juego. Lista, desafíos y aventura abren los juegos por su id; si el servidor lo tiene en HTML, se abre ese. `test/catalogo_test.dart` falla si un juego se crea en otro lado. |
 | `games/comun/` | Lo que comparten los juegos: marcador, corazones, botones, cielo (`game_kit.dart`, `game_common.dart`), muñecos (`rig_puppet.dart`, `side_sheep.dart`) y el marco de minijuego. |
 | `features/<pantalla>/` | Cada pantalla: `home/` (inicio), `album/`, `players/` (jugadores), `rebano/`, `desafio/`, `roulette/`, `adventure/` (mapa), `stop_games/` (paradas)... |
@@ -19,17 +19,16 @@ Cuando un juego o pantalla crece, se parte en una carpeta propia con
 `partes/` (lógica) y `widgets/` (piezas de dibujo). Ejemplo, la honda:
 
 ```
-games/rebano/
-  rebano_game.dart       el juego: datos, inicio y pantalla principal
-  partes/partida.dart    armar niveles, empezar, terminar
-  partes/movimiento.dart cada cuadro: ovejas, perro y corral
-  partes/piezas.dart     ovejas, obstáculos y premios
+features/rebano/
+  rebano_screen.dart     la pantalla: datos, inicio y pantalla principal
+  partes/                la lógica, partida por partida
+  widgets/               piezas de dibujo
 ```
 
 Lo mismo en `features/home/`, `core/app_state/` (conexión, billetera,
 juegos, lecturas, sesión), `features/album/`, `features/players/`,
-`features/rebano/`, `features/stop_games/`, `games/rebano/`,
-`games/viajera/`, `games/trivia/`, `features/roulette/`, `features/adventure/`.
+`features/rebano/`, `features/stop_games/`, `games/trivia/`,
+`features/roulette/`, `features/adventure/`.
 
 Técnicamente son `part` de la misma biblioteca: los métodos de `partes/`
 son extensiones del mismo estado, así que se ven entre sí sin volverse

@@ -276,6 +276,23 @@ Lo mismo sirve para el botón de una página de aviso o de guía
   `padres`, `avisos`, `guia`, `info`
 - `donar`, `enlace:https://…` (abre una página afuera)
 
+### Destinos exactos de los avisos y las notificaciones
+
+Todo aviso (`avisos.datos`) y toda notificación del teléfono
+(`notificaciones.datos`) lleva un `destino` que calcula el servidor
+(`public._destino`; el trigger `notificaciones_destino` lo agrega si falta).
+La app solo obedece: tocar el aviso, la campanita, la notificación con el
+juego cerrado o el cartel «Ver» lleva exactamente a eso. Forma: `tipo:id[,id…]`.
+
+- `logro:<id>[,<id>…]`: la medalla (o estrellita) dentro del grupo del logro
+- `accesorio:<id>`: el armario, en la pestaña del accesorio, con ¡Nuevo!
+- `amistad:<usuario>`: Jugadores, con la solicitud resaltada para aceptar o rechazar
+- `desafio:<n>`, `rebano_invitacion:<id>`, `rebano_solicitud:<id>`,
+  `mensajes:<usuario>`, `mensajes_rebano`, `zona:<id>`, `retos`, `avisos`, `juego:<id>`
+
+Un aviso nuevo con otro tipo: si trae `datos.destino`, manda ese; si no, el
+servidor lo deduce del tipo; lo demás va a `avisos`.
+
 Notificación a todos para que cambien el nombre:
 
 ```sql

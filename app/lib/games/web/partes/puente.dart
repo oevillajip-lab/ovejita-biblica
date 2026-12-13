@@ -108,6 +108,16 @@ extension _Puente on _JuegoWebState {
               ),
             );
           case ModoPartida.parada:
+            // Las espigas y talentos que juntó (si el juego los cobra en la
+            // aventura: games.config.web.juntables_en_parada).
+            if (widget.ajustes['juntables_en_parada'] == true) {
+              for (var i = 0; i < _entero(m['espigas'], 0, max: 99); i++) {
+                p.alJuntar?.call(Juntable.espiga);
+              }
+              for (var i = 0; i < _entero(m['talentos'], 0, max: 9); i++) {
+                p.alJuntar?.call(Juntable.talento);
+              }
+            }
             p.alEstrellas?.call(estrellas);
           case ModoPartida.libre:
             final inicio = p.nivel;

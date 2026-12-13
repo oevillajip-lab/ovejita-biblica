@@ -152,7 +152,9 @@ extension _ParadaJuegos on _StopGameScreenState {
   /// (atrapar o carrera; lo demás, elegir).
   String _idDeTipo(Map<String, dynamic> cfg) => switch (cfg['tipo']) {
     'atrapar' => 'atrapar',
-    'carrera' => 'carrera',
+    // La carrera vertical ya no existe: se juega la aventura horizontal (la
+    // misma de minijuegos), en el mundo de esta zona.
+    'carrera' => 'viajera',
     _ => 'elegir',
   };
 
@@ -197,7 +199,6 @@ extension _ParadaJuegos on _StopGameScreenState {
     };
     var extras = const <String>[];
     var dificil = _isFinal;
-    Object? escena;
     // Los juegos de los chicos usan la config de su mundo (mapa.json).
     Map<String, dynamic>? delMundo;
     switch (prueba) {
@@ -219,14 +220,31 @@ extension _ParadaJuegos on _StopGameScreenState {
       parada = {
         // De fondo de atrapar, el paisaje del mundo (el de su carrera).
         if (id == 'atrapar') 'fondo_imagen': _carrera['fondo'],
+        if (id == 'viajera') ...{
+          'nivel': widget.zoneNumber,
+          'largo_factor': JuegosDatos.numero('paradas.largo_viajera', 0.25),
+        },
         ...delMundo,
       };
     }
     // Escena para armar: si el mundo no tiene, otro juego (el que diga la
     // prueba para cada edad).
     if (id == 'escena') {
-      escena = escenaParaArmar(widget.zone.id);
-      if (escena == null) {
+      final armar = JuegosDatos.mapa('escenas_para_armar.${widget.zone.id}');
+      final lugares = armar['lugares'];
+      if (lugares is List && lugares.isNotEmpty) {
+        parada = {
+          ...parada,
+          'titulo': armar['titulo'],
+          'fondo': armar['fondo'],
+          'lugares': lugares,
+          'nombres': {
+            for (final l in lugares)
+              if (l is List && l.isNotEmpty)
+                l.first.toString(): _nombreDe(l.first.toString()),
+          },
+        };
+      } else {
         final otro = cfg['sin_escena'];
         id = otro is Map
             ? (otro[_grupo(age)] ?? otro['todos'] ?? 'bloques') as String
@@ -271,6 +289,9 @@ extension _ParadaJuegos on _StopGameScreenState {
       extras = cartas;
     }
     // Los números por edad, ya resueltos (los juegos reciben uno solo).
+    if (id == 'ordenar') {
+      parada['eventos'] = [for (final st in widget.zone.stops) st.title];
+    }
     for (final k in const ['segundos', 'cantidad']) {
       if (parada[k] is Map) parada[k] = _valor(parada, k, age, 60);
     }
@@ -282,7 +303,6 @@ extension _ParadaJuegos on _StopGameScreenState {
         parada: parada,
         extras: extras,
         contexto: {
-          'escena': escena,
           'preguntas': widget.zone.questions,
           'libros': _books,
           'eventos': [for (final st in widget.zone.stops) st.title],
@@ -297,6 +317,14 @@ extension _ParadaJuegos on _StopGameScreenState {
   }
 
   /// La historia de la parada (no es un juego: se mira).
+  /// El nombre del personaje del álbum (si no está, su id).
+  String _nombreDe(String id) =>
+      [
+        for (final p in personajes)
+          if (p.id == id) p.nombre,
+      ].firstOrNull ??
+      id;
+
   Widget _historia(Key key) {
     // Una historia distinta en cada parada (primero las no vistas).
     _story ??= StoryCatalog.pickFor(

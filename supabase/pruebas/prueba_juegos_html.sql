@@ -16,3 +16,7 @@ select pg_temp.debe(
 select pg_temp.debe(
   (select config -> 'web' ->> 'horizontal' from public.games where id = 'viajera') = 'true',
   'la aventura horizontal (viajera) sigue en HTML y sirve también para las paradas de carrera');
+select pg_temp.debe(
+  (select count(*) from public.games where id in ('atrapar', 'oveja', 'viajera')
+      and config -> 'web' ->> 'juntables_en_parada' = 'true') = 3,
+  'atrapar, la oveja perdida y la aventura cobran espigas y talentos en la parada');

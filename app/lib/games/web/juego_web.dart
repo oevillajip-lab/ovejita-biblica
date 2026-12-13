@@ -17,6 +17,7 @@ import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../comun/game_kit.dart';
+import '../comun/juntables.dart';
 import '../comun/marcador.dart';
 import '../comun/partida.dart';
 import '../mas_juegos.dart';

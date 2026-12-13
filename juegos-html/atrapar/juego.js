@@ -90,6 +90,12 @@
       g.clear();
       const c = color(Ovi.parada.fondo);
       g.fillStyle(c, 1); g.fillRect(0, 0, W, H);
+      const paisaje = String(Ovi.parada.fondo_imagen || '');
+      if (paisaje && this.textures.exists(paisaje)) {
+        const t = this.textures.get(paisaje).getSourceImage(), k = Math.max(W / t.width, H / t.height);
+        if (this.paisaje) this.paisaje.destroy();
+        this.paisaje = this.add.image(W / 2, H / 2, paisaje).setDisplaySize(t.width * k, t.height * k).setAlpha(num(ajustes().opacidad_fondo, 0.35)).setDepth(0.5);
+      }
       g.fillStyle(0xFFFFFF, 0.12); g.fillRect(0, 0, W, H * 0.4);
       this.suelo = H * 0.9;
       g.fillStyle(0x8DC85A, 1); g.fillRect(0, this.suelo, W, H - this.suelo);

@@ -2,18 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/config/remote_config.dart';
 import '../features/adventure/adventure_map.dart';
-import 'atrapar/atrapar_game.dart';
-import 'carrera/carrera_game.dart';
-import 'comun/game_kit.dart';
 import 'comun/partida.dart';
-import 'elegir/elegir_game.dart';
-import 'encuentra/encuentra_game.dart';
-import 'escena/escena_game.dart';
-import 'figura/figura_game.dart';
 import 'mayores/mayores_games.dart';
-import 'oveja/oveja_game.dart';
-import 'rebano/rebano_game.dart';
-import 'toca/toca_game.dart';
 import 'web/juego_web.dart';
 
 export 'comun/partida.dart';
@@ -29,77 +19,14 @@ typedef ArmarJuego = Widget Function(Partida p);
 /// Así un juego se pasa a HTML (o se cambia por otro) desde el servidor, en
 /// todos lados a la vez, sin compilar.
 ///
-/// Cada juego de la app está escrito una sola vez, acá abajo. Una prueba
-/// (catalogo_test) falla si alguno se crea fuera de este archivo.
+/// Todos los juegos son HTML (juegos-html/<id>/, escritos una sola vez) menos
+/// los de preguntas (trivia y ¡A girar!) y la aventura, que se quedan en la
+/// app. Una prueba (catalogo_test) falla si alguno se crea fuera de este
+/// archivo.
 abstract final class CatalogoJuegos {
   /// Los juegos escritos en la app, por id.
   static final Map<String, ArmarJuego> _propios = {
-    // Minijuegos.
-    'rebano': (p) => RebanoGame(
-      ageLevel: p.edad,
-      startLevel: p.nivel,
-      showIntro: p.modo == ModoPartida.libre,
-      lampara: p.lampara,
-      semilla: p.semilla,
-      segundosDesafio: (p.desafio['segundos'] as num?)?.toInt() ?? 60,
-      onRun: _correr(p),
-      onDesafio: p.modo == ModoPartida.desafio ? p.alMarca : null,
-    ),
-    'figura': (p) => FiguraGame(
-      ageLevel: p.edad,
-      startLevel: p.nivel,
-      showIntro: p.modo == ModoPartida.libre,
-      onRun: _correr(p),
-    ),
-    'encuentra': (p) => EncuentraGame(
-      ageLevel: p.edad,
-      startLevel: p.nivel,
-      showIntro: p.modo == ModoPartida.libre,
-      onRun: _correr(p),
-    ),
-    // Juegos de los más chicos (hoy, en la aventura).
-    'atrapar': (p) => AtraparGame(
-      config: p.parada,
-      easy: p.facil,
-      challenge: p.dificil,
-      characterId: p.personaje,
-      onFinish: p.terminar,
-      alJuntar: p.alJuntar,
-    ),
-    'carrera': (p) => CarreraGame(
-      config: p.parada,
-      easy: p.facil,
-      challenge: p.dificil,
-      characterId: p.personaje,
-      onFinish: p.terminar,
-      alJuntar: p.alJuntar,
-    ),
-    'elegir': (p) =>
-        ElegirGame(config: p.parada, easy: p.facil, onFinish: p.terminar),
-    'toca': (p) => TocaGame(level: p.edad, onFinish: p.terminar),
-    'oveja': (p) => OvejaGame(
-      level: p.edad,
-      characterId: p.personaje,
-      onFinish: p.terminar,
-      alJuntar: p.alJuntar,
-    ),
-    'escena': (p) => switch (p.contexto['escena']) {
-      final Escena e => EscenaGame(
-        escena: e,
-        level: p.edad,
-        onFinish: p.terminar,
-      ),
-      _ => _sinJuego(p),
-    },
-    // De leer (grandes): ordenar los hechos y preguntas del mundo.
-    'ordenar': (p) => OrdenarGame(
-      events: [
-        for (final e in p.contexto['eventos'] as List? ?? const [])
-          if (e is String) e,
-      ],
-      seconds: (p.parada['segundos'] as num?)?.toInt() ?? 75,
-      onFinish: p.terminar,
-    ),
+    // Preguntas (trivia y ¡A girar!): se quedan en la app.
     'preguntas': (p) => TriviaStopGame(
       questions: [
         for (final q in p.contexto['preguntas'] as List? ?? const [])
@@ -140,24 +67,5 @@ abstract final class CatalogoJuegos {
       );
     }
     return _propios[id]?.call(p);
-  }
-
-  /// Los juegos de la app con lista propia de niveles (minijuegos).
-  static RunFinished _correr(Partida p) =>
-      p.alCorrer ??
-      (
-        stars, {
-        required level,
-        espigas = 0,
-        talentos = 0,
-        lamps = 0,
-        datos = const {},
-      }) => p.terminar(stars, datos: datos);
-
-  /// Sin lo que el juego necesita (por ejemplo, un mundo sin escena para
-  /// armar): la prueba pasa sola, sin trabar la parada.
-  static Widget _sinJuego(Partida p) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => p.terminar(3));
-    return const SizedBox.shrink();
   }
 }

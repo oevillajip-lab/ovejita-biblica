@@ -53,3 +53,9 @@ values
 on conflict (id) do update
   set name = excluded.name,
       config = public.games.config || excluded.config;
+
+-- Los que dan espigas y talentos en la aventura (como lo hacían Atrapar, la
+-- oveja perdida y la carrera): sus premios se cobran al terminar la parada.
+update public.games
+   set config = jsonb_set(config, '{web,juntables_en_parada}', 'true')
+ where id in ('atrapar', 'oveja', 'viajera');

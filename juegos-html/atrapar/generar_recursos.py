@@ -17,7 +17,7 @@ def walk(o):
             walk(v)
 walk(m)
 r = json.load(open('recursos.json'))
-fijos = [d for d in r['dibujos'] if '/lado/' in d]
+fijos = [d for d in r['dibujos'] if '/lado/' in d or '/fondos/' in d]
 r['dibujos'] = fijos + sorted('assets/juegos/' + i + '.png' for i in items)
 json.dump(r, open('recursos.json', 'w'), ensure_ascii=False, indent=1)
 print(len(r['dibujos']), 'dibujos')

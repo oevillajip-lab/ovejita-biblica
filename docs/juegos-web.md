@@ -96,6 +96,39 @@ juego HTML entiende los tres modos (`Ovi.modo()`):
 Los dibujos de la app que pide una parada llegan en la carpeta del juego,
 bajo `app/`: `Ovi.ruta(clave)` da la dirección de cualquiera.
 
+### Los juegos de la aventura (todos en HTML)
+
+Solo la trivia, ¡A girar! y la aventura siguen en la app. Todo lo demás es
+HTML y se arma con `python3 juegos-html/armar.py <id> --carpeta <id>`:
+
+| id | juego | `Ovi.parada` trae |
+|---|---|---|
+| `toca` | Toca a los zorros | — |
+| `elegir` | Elegir (arca, etc.) | `pedido`, `correctos`, `otros`, `destino`, `segundos` |
+| `oveja` | La oveja perdida (el gusanito) | — |
+| `atrapar` | Atrapar | `pedido`, `buenos`, `malos`, `fondo`, `fondo_imagen`, `meta`, `segundos` |
+| `escena` | Arma la escena | `titulo`, `fondo`, `lugares`, `nombres` |
+| `ordenar` | Ordena los hechos | `eventos`, `segundos` |
+| `rebano` | Junta tu rebaño | — |
+| `figura` | Arma la figura | — |
+| `encuentra` | ¿Dónde está la ovejita? | — |
+| `viajera` | La gran aventura | `nivel` (el mundo), `largo_factor` |
+
+La carrera vertical ya no existe: las paradas de «carrera» abren `viajera`
+(la aventura horizontal) en el mundo de la zona, con el tramo más corto
+(`juegos.json → paradas.largo_viajera`).
+
+**Ajustes** (sin compilar): los números de cada juego (metas, segundos,
+velocidades, por edad) se cambian en `games.config.web.<id>`; el juego los
+lee de `Ovi.datos.ajustes.<id>` y, si faltan, usa los de siempre. Por ejemplo
+`games.config.web.rebano = {"velocidad": [0.34, 0.38, 0.42, 0.44]}`.
+Las listas de dibujos (escondites, animales, personajes…) están en
+juegos.json (`encuentra`, `figura`, `rebano`, `escenas_para_armar`).
+`games.config.web.juntables_en_parada = true` hace que las espigas y los
+talentos que junta el jugador se cobren al terminar la parada.
+Los que solo se juegan en la aventura tienen la fila apagada
+(`enabled = false`): no salen en la lista de minijuegos.
+
 Qué juegos se pueden desafiar está en app_config `desafios.juegos` (nombre,
 reglas y cómo se muestra la marca). Las pruebas de las paradas y su orden,
 en juegos.json → `paradas`.
