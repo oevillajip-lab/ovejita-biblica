@@ -25,6 +25,8 @@ select pg_temp.debe((select (x ->> 'valor')::int from jsonb_array_elements(:'e':
 select pg_temp.debe((select talentos from public.wallets where user_id = :'ana' and slot = public.save_slot()) = :antes + 4,
                     'paga el premio');
 select pg_temp.debe(exists (select 1 from public.avisos where user_id = :'ana' and tipo = 'logro'), 'avisa en la campanita');
+select pg_temp.debe((select cuerpo like 'Primera%' from public.avisos where user_id = :'ana' and tipo = 'logro' order by creado desc limit 1),
+                    'el aviso dice qué logro se ganó');
 select pg_temp.debe(exists (select 1 from public.notificaciones where user_id = :'ana' and datos ->> 'ir' = 'logros'), 'avisa al teléfono');
 
 -- Volver a abrir no paga dos veces.
