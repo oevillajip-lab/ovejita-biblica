@@ -30,10 +30,10 @@
       referencia: 'Lucas 2:41-52',
       historia: 'Cuando Jesús tenía 12 años, se quedó en el templo de Jerusalén y María y José lo buscaron por todas partes. ¡Ahora tu ovejita se escondió! Búscala entre la gente, los animales y las cosas.',
       consejos: [
-        ['lupa', 'Busca a tu ovejita: siempre está asomando detrás de algo.'],
+        ['luz', 'Busca a tu ovejita: siempre está asomando detrás de algo.'],
         ['toque', 'Tócala para encontrarla.'],
         ['reloj', 'Si tocas en otro lado, pierdes ' + castigo() + ' segundos.'],
-        ['oveja', 'Cuidado: a veces hay otras ovejas parecidas.'],
+        ['alerta', 'Cuidado: a veces hay otras ovejas parecidas.'],
       ],
       dibujo: 'assets/juegos/lado/ovejita-cabeza-feliz.png',
       alJugar: () => escena && escena.empezar(),
@@ -174,7 +174,7 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.dato('lupa', this.halladas + ' / ' + RONDAS) + Ovi.dato('bandera', nivel()) + Ovi.dato('reloj', Math.max(0, Math.ceil(this.resta))));
+      Ovi.tablero(Ovi.dato('puntos', this.halladas + ' / ' + RONDAS) + '<span>Nivel ' + nivel() + '</span>' + Ovi.dato('reloj', Math.max(0, Math.ceil(this.resta))));
     }
 
     siguiente() {

@@ -25,7 +25,7 @@
       referencia: '',
       historia: 'Cada personaje espera como una sombra en la escena.',
       consejos: [
-        ['mano', 'Arrastra cada personaje de abajo hasta su sombra.'],
+        ['toque', 'Arrastra cada personaje de abajo hasta su sombra.'],
         ['alerta', 'Si lo sueltas en otro lugar, vuelve abajo.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
       ],

@@ -34,7 +34,7 @@
       historia: String(Ovi.parada.pedido || '¡Atrapa lo que cae!') + '\nJunta ' + meta() + '.',
       consejos: [
         ['toque', 'Toca o arrastra el dedo: tu ovejita corre hasta ahí.'],
-        ['bien', 'Atrapa lo bueno: ' + buenos().slice(0, 4).map((k) => k.split('/')[1]).join(', ') + '.'],
+        ['estrella', 'Atrapa lo bueno: ' + buenos().slice(0, 4).map((k) => k.split('/')[1]).join(', ') + '.'],
         ...(mal ? [['alerta', 'Esto no: te resta 1.']] : []),
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
       ],
