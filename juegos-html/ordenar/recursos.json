@@ -1,0 +1,8 @@
+{
+ "titulo": "Ordena los hechos",
+ "icono": "assets/iconos/carta.png",
+ "acostado": false,
+ "tope": 256,
+ "dibujos": ["assets/iconos/carta.png"],
+ "sonidos": ["toque", "acierto", "error", "ganar", "perder", "perfecto"]
+}
