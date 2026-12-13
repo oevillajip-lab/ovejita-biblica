@@ -79,7 +79,14 @@ begin
            select jsonb_object_agg(e.key, e.value)
              from jsonb_each_text(coalesce(m.equipped_accessories, '{}'::jsonb)) e
             where exists (select 1 from public.accessory_inventory i
-                           where i.user_id = u and i.accessory_id = e.value and i.qty > 0)),
+                           where i.user_id = u and i.accessory_id = e.value and i.qty > 0)
+              -- y que siga en un lugar válido (un tesoro en un estante que
+              -- ya no tiene deja de poder estar ahí).
+              and not exists (
+                select 1 from public.accessory_catalog c
+                 where c.id = e.value
+                   and case when c.lugar = 'tesoro' then not public._lugar_tesoro_ok(u, e.key)
+                            else e.key <> c.lugar end)),
            '{}'::jsonb)
    where m.user_id = u;
 

@@ -4,6 +4,13 @@ update auth.users set email = 'prueba@ejemplo.com' where id = :'ana';
 update public.app_config set value = '["prueba@ejemplo.com", "otro@ejemplo.com"]'::jsonb where key = 'testers';
 update public.app_config set value = '{"free": ["libre"], "zones": [["z1a", "z1b"], ["z2a"]]}'::jsonb where key = 'accessories';
 
+-- (El catálogo primero: al agregar accesorios, los probadores reciben todo.)
+insert into public.accessory_catalog (id, nombre, lugar, imagen, ancho, alto, x, y, w, zona)
+values ('z1a', 'Z1A', 'cabeza', 'a.png', 1, 1, 0, 0, 1, 1),
+       ('z1b', 'Z1B', 'tesoro', 'b.png', 1, 1, 0, 0, 1, 1),
+       ('regalado', 'Regalado', 'cuello', 'c.png', 1, 1, 0, 0, 1, 1)
+on conflict (id) do nothing;
+
 -- El modo prueba le regaló de todo; de verdad reclamó la zona 1.
 delete from public.accessory_inventory where user_id = :'ana';
 insert into public.accessory_inventory (user_id, accessory_id, qty)
@@ -12,7 +19,16 @@ insert into public.zone_claims (user_id, slot, zone) values (:'ana', 'ninos', 1)
 insert into public.mascots (user_id, character_id, name) values (:'ana', 'ovejita', 'Ovi')
 on conflict (user_id) do nothing;
 
+-- Con puesto: algo en su lugar, algo que se quita y un tesoro en un estante
+-- que ya no va a tener.
+alter table public.mascots disable trigger mascots_check_equipped;
+update public.mascots set equipped_accessories =
+  '{"cabeza": "z1a", "cuello": "regalado", "tesoro:estante-x:0": "z1b"}'::jsonb where user_id = :'ana';
+alter table public.mascots enable trigger mascots_check_equipped;
+
 select public._volver_cuenta_normal('prueba@ejemplo.com');
+select pg_temp.debe((select equipped_accessories from public.mascots where user_id = :'ana') = '{"cabeza": "z1a"}'::jsonb,
+  'queda puesto solo lo que tiene y en su lugar');
 
 select pg_temp.debe((select array_agg(accessory_id order by accessory_id) from public.accessory_inventory where user_id = :'ana')
                     = array['libre', 'z1a', 'z1b'], 'solo queda lo libre y lo de la zona reclamada');
