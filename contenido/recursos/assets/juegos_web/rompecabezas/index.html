@@ -74,7 +74,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
 #ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
 #ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
-#ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
+#ovi-resumen h2 { margin: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
 #ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
 #ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
 #ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
@@ -254,6 +254,11 @@ const Cruceta = (() => {
 //   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
 //   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
 //   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+//   Ovi.modo()      'libre' (minijuego), 'desafio' o 'parada' (aventura)
+//   Ovi.azar()      número al azar; con semilla (desafío) el mismo para los
+//                   dos jugadores. Ovi.desafio / Ovi.parada: sus ajustes.
+//   Ovi.ruta(k)     dirección de un dibujo (del juego o de la app)
+//   Ovi.fin({..., marca}) en un desafío, marca = {ms, puntos, extra, completo, datos}
 // Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
 // un navegador, se juega igual, con un selector de nivel para probar.
 // =====================================================================
@@ -268,7 +273,32 @@ const Ovi = (() => {
 
   const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
   let alIniciar = null;
-  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); reiniciarAzar(); if (alIniciar) alIniciar(); };
+
+  // ---- Modo de la partida ----
+  // libre: el minijuego de siempre. desafio: una partida con la semilla y
+  // los ajustes del servidor (datos.desafio), la misma para los dos. parada:
+  // una prueba de la aventura (datos.parada: parejas, segundos, dibujos…).
+  const modo = () => (datos.modo === 'desafio' || datos.modo === 'parada' ? datos.modo : 'libre');
+  // Azar con semilla (mulberry32): mismo número de semilla, misma partida.
+  function azarDe(semilla) {
+    let a = (semilla | 0) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let azarActual = null;
+  // Se rehace en cada partida (y al llegar los datos de la app).
+  const reiniciarAzar = () => {
+    azarActual = typeof datos.semilla === 'number' ? azarDe(datos.semilla) : null;
+  };
+  const azar = () => (azarActual ? azarActual() : Math.random());
+  // Un dibujo del juego (embebido) o de la app (llegó con la carpeta, en app/).
+  const ruta = (k) => (R.img && R.img[k]) || ('app/' + k);
 
   // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
   let audio = null;
@@ -354,6 +384,7 @@ const Ovi = (() => {
     }
     $('ovi-intro').classList.remove('ver');
     puntos = 0;
+    reiniciarAzar();
     mostrarJuego(true);
     if (introActual && introActual.alJugar) introActual.alJugar();
   };
@@ -392,6 +423,12 @@ const Ovi = (() => {
   // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
   // premios.
   function fin(o) {
+    // Desafío y parada: la app muestra el resultado; acá no hay resumen.
+    if (modo() !== 'libre') {
+      mostrarJuego(false);
+      terminar(o);
+      return;
+    }
     if (o.consejo) {
       mostrarJuego(false);
       resumen(o, () => terminar(o));
@@ -407,6 +444,23 @@ const Ovi = (() => {
     $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
+    unaLinea($('ovi-resumen-titulo'));
+    unaLinea($('ovi-resumen-consejo'));
+  }
+
+  // Un texto en un solo renglón: si no entra, la letra se achica (hasta la
+  // mitad). Solo si ni así entra, pasa a dos renglones cortando entre
+  // palabras, nunca en medio de una.
+  function unaLinea(el) {
+    el.style.fontSize = '';
+    el.style.whiteSpace = 'nowrap';
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let t = base;
+    while (el.scrollWidth > el.clientWidth + 1 && t > base * 0.5) {
+      t -= 1;
+      el.style.fontSize = t + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
   }
 
   function terminar(o) {
@@ -414,6 +468,11 @@ const Ovi = (() => {
     // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
     if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
     if (o.lamparas) m.lamparas = 1;
+    // Desafío: la marca que compara el servidor.
+    if (o.marca) {
+      const mk = o.marca;
+      m.marca = { ms: Math.max(0, Math.round(mk.ms || 0)), puntos: Math.max(0, mk.puntos | 0), extra: Math.max(0, mk.extra | 0), completo: mk.completo !== false, datos: mk.datos || {} };
+    }
     enviar(m);
     mostrarJuego(false);
     if (hayApp()) return;
@@ -600,7 +659,9 @@ const Ovi = (() => {
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, modo, azar, azarDe, ruta,
+    get desafio() { return datos.desafio || {}; },
+    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },
@@ -626,8 +687,13 @@ const Ovi = (() => {
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
-  const lado = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
-  const segundos = () => [90, 120, 150, 210][edad()] + 45 * (lado() - [2, 3, 4, 5][edad()]);
+  const enParada = () => Ovi.modo() === 'parada';
+  const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
+  const ladoLibre = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
+  // En la aventura: la ilustración, las piezas y el tiempo de la parada.
+  const lado = () => (enParada() ? Math.min(6, Math.max(2, num(Ovi.parada.lado, ladoLibre()))) : ladoLibre());
+  const segundos = () => (enParada() ? num(Ovi.parada.segundos, 120) : [90, 120, 150, 210][edad()] + 45 * (lado() - [2, 3, 4, 5][edad()]));
+  const imagenParada = () => (enParada() && typeof Ovi.parada.imagen === 'string' ? Ovi.parada.imagen : null);
 
   function presentacion() {
     return {
@@ -693,25 +759,44 @@ const Ovi = (() => {
       this.titulo.setPosition(W / 2, 82).setWordWrapWidth(W - 40);
     }
 
+    // La imagen de la parada se carga antes de cortar.
     empezar() {
+      const k = imagenParada();
+      if (!k || this.textures.exists(k)) return this.armar(k);
+      this.load.image(k, Ovi.ruta(k));
+      this.load.once('complete', () => this.armar(this.textures.exists(k) ? k : null));
+      this.load.start();
+    }
+
+    armar(propia) {
       this.medidas();
-      this.k = IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
+      this.k = propia || IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
       this.n = lado();
       const total = this.n * this.n;
-      // Las piezas: cuadros de la imagen (cuadrada).
+      // Las piezas: cuadros de la imagen (cuadrada). En la parada, del
+      // recorte pedido (fracciones de la imagen: x, y, w, h).
       const tex = this.textures.get(this.k), src = tex.getSourceImage();
-      const l = Math.min(src.width, src.height), ox = (src.width - l) / 2, oy = (src.height - l) / 2, p = l / this.n;
+      const r = propia && Ovi.parada.recorte;
+      let rx = 0, ry = 0, rw = src.width, rh = src.height;
+      if (r && typeof r === 'object') {
+        rx = Math.max(0, Number(r.x) || 0) * src.width; ry = Math.max(0, Number(r.y) || 0) * src.height;
+        rw = Math.min(src.width - rx, (Number(r.w) || 1) * src.width); rh = Math.min(src.height - ry, (Number(r.h) || 1) * src.height);
+      }
+      const l = Math.min(rw, rh), ox = rx + (rw - l) / 2, oy = ry + (rh - l) / 2, p = l / this.n;
+      const corte = 'c' + Math.round(ox) + '-' + Math.round(oy) + '-' + Math.round(l) + '-';
       for (let i = 0; i < total; i++) {
-        const f = 'p' + this.n + '-' + i;
+        const f = corte + 'p' + this.n + '-' + i;
         if (!tex.has(f)) tex.add(f, 0, ox + (i % this.n) * p, oy + Math.floor(i / this.n) * p, p, p);
       }
+      if (!tex.has(corte + 'entera')) tex.add(corte + 'entera', 0, ox, oy, l, l);
+      this.corte = corte;
       this.orden = Array.from({ length: total }, (_, i) => i);
       do { this.orden.sort(() => Math.random() - 0.5); } while (this.bien() > Math.floor(total / 3));
       this.contadas = new Set(this.orden.map((pz, i) => (pz === i ? i : -1)).filter((i) => i >= 0));
       this.elegida = null; this.cambios = 0; this.fin = false;
       this.tiempo = segundos(); this.total = this.tiempo;
       this.titulo.setText(TITULOS[this.k] || '');
-      this.entera.setTexture(this.k, '__BASE').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
+      this.entera.setTexture(this.k, this.corte + 'entera').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
       this.jugando = true;
       this.pintar();
       this.tablero();
@@ -725,7 +810,7 @@ const Ovi = (() => {
       this.orden.forEach((pz, lugar) => {
         const x = this.x0 + (lugar % this.n) * c, y = this.y0 + Math.floor(lugar / this.n) * c;
         const sel = this.elegida === lugar, ok = pz === lugar, m = sel ? 4 : 1;
-        const im = this.add.image(x + m, y + m, this.k, 'p' + this.n + '-' + pz).setOrigin(0, 0).setDisplaySize(c - 2 * m, c - 2 * m);
+        const im = this.add.image(x + m, y + m, this.k, this.corte + 'p' + this.n + '-' + pz).setOrigin(0, 0).setDisplaySize(c - 2 * m, c - 2 * m);
         im.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tocar(lugar));
         const g = this.add.graphics();
         g.lineStyle(sel ? 4 : 2, sel ? 0xFFB300 : (ok ? 0x43A047 : 0xFFFFFF), 1);

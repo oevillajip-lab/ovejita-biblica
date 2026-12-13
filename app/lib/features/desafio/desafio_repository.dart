@@ -7,90 +7,145 @@ import '../../core/ui/numeros.dart';
 import '../../games/comun/game_kit.dart';
 import '../../core/interfaz/interfaz.dart';
 
-/// Juegos que se pueden desafiar: preguntas (Trivia y ¡A girar!) y
-/// minijuegos, donde los dos juegan el mismo escenario.
-enum JuegoDesafio {
-  trivia('trivia'),
-  girar('girar'),
-  laberinto('laberinto'),
-  memoria('memoria'),
-  bloques('bloques'),
-  honda('honda'),
-  rebano('rebano');
+/// Un juego que se puede desafiar. La lista viene del servidor
+/// (app_config desafios.juegos): qué juegos, en qué orden, sus nombres, sus
+/// reglas y cómo se muestra la marca. Los de preguntas (Trivia y ¡A girar!)
+/// se juegan con las preguntas; los demás son minijuegos del catálogo
+/// (CatalogoJuegos), los mismos de la lista de minijuegos.
+@immutable
+class JuegoDesafio {
+  const JuegoDesafio._({
+    required this.id,
+    required this.nombreServidor,
+    required this.cortoServidor,
+    required this.reglasServidor,
+    this.esMinijuego = true,
+    this.ruleta = false,
+    this.marca = 'tiempo',
+    this.unidad = const ['', ''],
+  });
 
-  const JuegoDesafio(this.id);
+  factory JuegoDesafio._desde(Map<String, dynamic> j) {
+    List<String> par(Object? v) =>
+        v is List && v.length >= 2 ? ['${v[0]}', '${v[1]}'] : const ['', ''];
+    final id = '${j['id']}';
+    final nombre = j['nombre'] is String ? j['nombre'] as String : id;
+    return JuegoDesafio._(
+      id: id,
+      nombreServidor: nombre,
+      cortoServidor: j['corto'] is String ? j['corto'] as String : nombre,
+      reglasServidor: j['reglas'] is String ? j['reglas'] as String : '',
+      esMinijuego: j['tipo'] != 'preguntas',
+      ruleta: j['ruleta'] == true,
+      marca: j['marca'] is String ? j['marca'] as String : 'tiempo',
+      unidad: par(j['unidad']),
+    );
+  }
 
   final String id;
-  String get nombre => switch (this) {
-    trivia => Interfaz.t('desafio.desafio_repository.trivia', 'Trivia'),
-    girar => Interfaz.t('desafio.desafio_repository.a_girar', '¡A girar!'),
-    laberinto => Interfaz.t(
-      'desafio.desafio_repository.el_laberinto',
-      'El laberinto',
-    ),
-    memoria => Interfaz.t('desafio.desafio_repository.memoria', 'Memoria'),
-    bloques => Interfaz.t(
-      'desafio.desafio_repository.bloques_del_templo',
-      'Bloques del templo',
-    ),
-    honda => Interfaz.t(
-      'desafio.desafio_repository.la_honda_de_david',
-      'La honda de David',
-    ),
-    rebano => Interfaz.t(
-      'desafio.desafio_repository.junta_tu_rebano',
-      'Junta tu rebaño',
-    ),
-  };
+  final String nombreServidor;
+  final String cortoServidor;
+  final String reglasServidor;
 
-  bool get esMinijuego => this != trivia && this != girar;
+  /// Minijuego (los dos juegan la misma partida) o de preguntas.
+  final bool esMinijuego;
+
+  /// De preguntas con categoría al azar (¡A girar!).
+  final bool ruleta;
+
+  /// Cómo se muestra la marca: «tiempo» (gana el más rápido), «puntos»
+  /// (con [unidad]) o «tiempo_extra» (tiempo y [unidad]: filas).
+  final String marca;
+
+  /// Singular y plural de lo que se cuenta («oveja», «ovejas»).
+  final List<String> unidad;
+
+  /// Textos del servidor (desafios.juegos), como los nombres de los mundos.
+  /// Los de preguntas de fábrica (sin lista del servidor), de la interfaz.
+  String get nombre => switch (this) {
+    _ when identical(this, trivia) => Interfaz.t(
+      'desafio.desafio_repository.trivia',
+      'Trivia',
+    ),
+    _ when identical(this, girar) => Interfaz.t(
+      'desafio.desafio_repository.a_girar',
+      '¡A girar!',
+    ),
+    _ => nombreServidor,
+  };
 
   /// Nombre corto para las filas de la lista.
-  String get corto => switch (this) {
-    trivia => Interfaz.t('desafio.desafio_repository.trivia_2', 'Trivia'),
-    girar => Interfaz.t('desafio.desafio_repository.a_girar_2', '¡A girar!'),
-    laberinto => Interfaz.t(
-      'desafio.desafio_repository.laberinto',
-      'Laberinto',
-    ),
-    memoria => Interfaz.t('desafio.desafio_repository.memoria_2', 'Memoria'),
-    bloques => Interfaz.t('desafio.desafio_repository.bloques', 'Bloques'),
-    honda => Interfaz.t('desafio.desafio_repository.la_honda', 'La honda'),
-    rebano => Interfaz.t('desafio.desafio_repository.rebano', 'Rebaño'),
-  };
+  String get corto => identical(this, trivia) || identical(this, girar)
+      ? nombre
+      : cortoServidor;
 
   /// Cómo se gana y cómo se desempata, para explicarlo antes de desafiar.
-  String get reglas => switch (this) {
-    trivia || girar => Interfaz.t(
-      'desafio.desafio_repository.juegas_tu_primero_hasta_tu_primer',
-      'Juegas tú primero, hasta tu primer error. Después le toca a tu rival con las mismas preguntas. Gana el que acierta más; si empatan, el que respondió más rápido.',
-    ),
-    laberinto => Interfaz.t(
-      'desafio.desafio_repository.los_dos_juegan_el_mismo_laberinto',
-      'Los dos juegan el mismo laberinto. Gana el que sale más rápido; si empatan, el que perdió menos corazones y después el que juntó más espigas.',
-    ),
-    memoria => Interfaz.t(
-      'desafio.desafio_repository.las_mismas_cartas_para_los_dos',
-      'Las mismas cartas para los dos. Gana el que encuentra todas las parejas más rápido; si empatan, el que usó menos intentos.',
-    ),
-    bloques => Interfaz.t(
-      'desafio.desafio_repository.las_mismas_piedras_para_los_dos',
-      'Las mismas piedras para los dos. Gana el que aguanta más tiempo; si empatan, el que hizo más filas y después el que puso más piezas.',
-    ),
-    honda => Interfaz.t(
-      'desafio.desafio_repository.un_minuto_para_sumar_puntos_cada',
-      'Un minuto para sumar puntos: cada pedrada a Goliat suma y vencerlo suma más. Si una roca te pega, pierdes puntos. Si empatan, gana el que tiró menos piedras y después el que recibió menos golpes.',
-    ),
-    rebano => Interfaz.t(
-      'desafio.desafio_repository.un_minuto_con_las_mismas_ovejas',
-      'Un minuto con las mismas ovejas para los dos. Gana el que junta más ovejas; si empatan, el que juntó la última antes.',
-    ),
-  };
+  String get reglas => identical(this, trivia) || identical(this, girar)
+      ? Interfaz.t(
+          'desafio.desafio_repository.juegas_tu_primero_hasta_tu_primer',
+          'Juegas tú primero, hasta tu primer error. Después le toca a tu rival con las mismas preguntas. Gana el que acierta más; si empatan, el que respondió más rápido.',
+        )
+      : reglasServidor;
 
-  static JuegoDesafio desdeId(String? id) => JuegoDesafio.values.firstWhere(
-    (j) => j.id == id,
-    orElse: () => JuegoDesafio.trivia,
+  /// «12 ovejas», «1 línea».
+  String cuenta(int n) => '$n ${n == 1 ? unidad[0] : unidad[1]}'.trim();
+
+  @override
+  bool operator ==(Object other) => other is JuegoDesafio && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+
+  /// Los de preguntas, que siempre están (se juegan sin el catálogo).
+  static const trivia = JuegoDesafio._(
+    id: 'trivia',
+    nombreServidor: '',
+    cortoServidor: '',
+    reglasServidor: '',
+    esMinijuego: false,
   );
+  static const girar = JuegoDesafio._(
+    id: 'girar',
+    nombreServidor: '',
+    cortoServidor: '',
+    reglasServidor: '',
+    esMinijuego: false,
+    ruleta: true,
+  );
+
+  static List<JuegoDesafio> _lista = const [trivia, girar];
+
+  /// Los juegos que se pueden desafiar, en el orden del servidor.
+  static List<JuegoDesafio> get values => _lista;
+
+  /// Toma la lista del servidor (app_config desafios.juegos). Sin lista,
+  /// quedan los de preguntas.
+  static void cargar(Map<String, dynamic> desafios) {
+    final lista = desafios['juegos'];
+    if (lista is! List) return;
+    final juegos = [
+      for (final j in lista)
+        if (j is Map && j['id'] is String)
+          JuegoDesafio._desde(Map<String, dynamic>.from(j)),
+    ];
+    if (juegos.isNotEmpty) _lista = juegos;
+  }
+
+  /// El juego con ese id (uno viejo que ya no está en la lista se arma con
+  /// su id, para poder mostrar desafíos de antes).
+  static JuegoDesafio desdeId(String? id) {
+    for (final j in _lista) {
+      if (j.id == id) return j;
+    }
+    if (id == null || id == trivia.id) return trivia;
+    if (id == girar.id) return girar;
+    return JuegoDesafio._(
+      id: id,
+      nombreServidor: id,
+      cortoServidor: id,
+      reglasServidor: '',
+    );
+  }
 }
 
 /// Marca de un jugador en un desafío de minijuego.
@@ -111,32 +166,24 @@ class MarcaVista {
 
   /// «35,2 s», «1:05,3 · 12 líneas», «340 puntos» o «sin terminar».
   String texto(JuegoDesafio juego) {
-    if (juego == JuegoDesafio.honda) {
-      return Interfaz.f('desafio.desafio_repository.puntos', '{1} puntos', [
-        puntos,
-      ]);
-    }
-    if (juego == JuegoDesafio.rebano) {
-      return '$puntos ${puntos == 1 ? 'oveja' : 'ovejas'}';
-    }
-    if (juego != JuegoDesafio.bloques && !completo) {
+    if (juego.marca == 'puntos') return juego.cuenta(puntos);
+    if (juego.marca != 'tiempo_extra' && !completo) {
       return Interfaz.t(
         'desafio.desafio_repository.sin_terminar',
         'sin terminar',
       );
     }
     final tiempo = tiempoTexto(ms);
-    if (juego == JuegoDesafio.bloques) {
-      return '$tiempo · $extra ${extra == 1 ? 'línea' : 'líneas'}';
-    }
-    return tiempo;
+    return juego.marca == 'tiempo_extra'
+        ? '$tiempo · ${juego.cuenta(extra)}'
+        : tiempo;
   }
 
   /// Solo el número principal, para las filas de la lista: «165», «12»,
   /// «35,2 s» o «1:05,3».
-  String corto(JuegoDesafio juego) => switch (juego) {
-    JuegoDesafio.honda || JuegoDesafio.rebano => numeroCorto(puntos),
-    JuegoDesafio.bloques => tiempoTexto(ms),
+  String corto(JuegoDesafio juego) => switch (juego.marca) {
+    'puntos' => numeroCorto(puntos),
+    'tiempo_extra' => tiempoTexto(ms),
     _ => completo ? tiempoTexto(ms) : '—',
   };
 

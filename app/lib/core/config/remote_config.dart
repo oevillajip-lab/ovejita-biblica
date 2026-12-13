@@ -95,6 +95,7 @@ class RemoteConfig {
     this.reglas = ReglasEconomia.defaults,
     this.intercambios = const {},
     this.ligas = const {},
+    this.desafios = const {},
     this.aventura = const {},
     this.conexion = const {},
     this.offline = const {},
@@ -143,6 +144,10 @@ class RemoteConfig {
 
   /// Ligas de desafíos (app_config 'ligas'): umbrales y nombres.
   final Map<String, dynamic> ligas;
+
+  /// Desafíos (app_config 'desafios'): qué juegos se pueden desafiar
+  /// («juegos») y los ajustes de cada minijuego.
+  final Map<String, dynamic> desafios;
 
   /// Intercambios entre amigos (app_config 'intercambios'): activo,
   /// solo_repetidos, regalar... El servidor es quien valida.
@@ -358,6 +363,9 @@ class RemoteConfigService {
           : HungerRules.defaults,
       aventura: values['aventura'] is Map
           ? Map<String, dynamic>.from(values['aventura'] as Map)
+          : const {},
+      desafios: values['desafios'] is Map
+          ? Map<String, dynamic>.from(values['desafios'] as Map)
           : const {},
       ligas: values['ligas'] is Map
           ? Map<String, dynamic>.from(values['ligas'] as Map)

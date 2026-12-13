@@ -1,9 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ovejita_biblica/games/bloques/bloques_game.dart';
 import 'package:ovejita_biblica/games/figura/figura_game.dart';
-import 'package:ovejita_biblica/games/honda/honda_game.dart';
-import 'package:ovejita_biblica/games/laberinto/laberinto_game.dart';
 import 'package:ovejita_biblica/games/rebano/rebano_game.dart';
 import 'package:ovejita_biblica/games/toca/toca_game.dart';
 
@@ -17,8 +14,6 @@ void main() {
     Map<String, int> datos = const {},
   }) {}
   for (final (name, build) in <(String, Widget Function())>[
-    ('bloques', () => BloquesGame(level: 1, onFinish: (_) {})),
-    ('bloques mayores', () => BloquesGame(level: 3, onFinish: (_) {})),
     (
       'rebano',
       () =>
@@ -35,30 +30,11 @@ void main() {
         onDesafio: (_) {},
       ),
     ),
-    (
-      'honda',
-      () => HondaGame(
-        level: 1,
-        onFinish: (_) {},
-        showIntro: false,
-        startLevel: 7,
-        stoneTier: 3,
-      ),
-    ),
     ('toca', () => TocaGame(level: 1, onFinish: (_) {})),
     (
       'figura',
       () =>
           FiguraGame(ageLevel: 1, startLevel: 2, onRun: run, showIntro: false),
-    ),
-    (
-      'laberinto',
-      () => LaberintoGame(
-        ageLevel: 1,
-        startLevel: 3,
-        onRun: run,
-        showIntro: false,
-      ),
     ),
   ]) {
     testWidgets('el juego $name arranca y corre sin errores', (t) async {

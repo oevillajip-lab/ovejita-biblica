@@ -1543,5 +1543,146 @@
    "premios": 3,
    "moviles": 1
   }
+ },
+ "paradas": {
+  "_ayuda": "Las pruebas de las paradas de la aventura. 'rueda': por edad (chicos 3 a 6, ninos 7 a 11, grandes) la lista de pruebas en orden; cada parada arranca 'paso' lugares más adelante (así no se repiten seguidas), 'primero' va adelante (una por parada, alternando) y 'final' se suma en la última parada de cada mundo. La secuencia (cuántas preguntas y cuántos juegos) está en app_config aventura.parada.secuencia. 'pruebas': cada prueba dice qué 'juego' del catálogo abre (por su id; si el juego está en HTML en el servidor, se abre ese) y sus números: uno solo o uno por edad, con '_final' para la última parada del mundo (por ejemplo {\"chicos\": 3, \"chicos_final\": 4, \"grandes\": 8}). Pruebas especiales: 'historia' (se mira), 'propio', 'atrapar', 'carrera', 'elegir' y 'accion' (usan el juego del mundo en mapa.json). Una prueba con un juego que no existe pasa sola.",
+  "rueda": {
+   "chicos": {
+    "juegos": [
+     "atrapar",
+     "carrera",
+     "rompecabezas",
+     "escena",
+     "oveja",
+     "elegir",
+     "memoria",
+     "historia"
+    ],
+    "paso": 3
+   },
+   "ninos": {
+    "juegos": [
+     "atrapar",
+     "carrera",
+     "rompecabezas",
+     "escena",
+     "bloques",
+     "elegir",
+     "memoria",
+     "oveja",
+     "honda",
+     "historia"
+    ],
+    "paso": 3
+   },
+   "grandes": {
+    "primero": [
+     "verdadero_falso",
+     "completar"
+    ],
+    "juegos": [
+     "ordenar",
+     "bloques",
+     "memoria",
+     "honda",
+     "rompecabezas",
+     "escena"
+    ],
+    "paso": 1,
+    "final": [
+     "ordenar"
+    ]
+   }
+  },
+  "pruebas": {
+   "preguntas": {
+    "juego": "preguntas",
+    "formatos": [
+     "opciones",
+     "quien_dijo"
+    ],
+    "cantidad": {
+     "normal": 3,
+     "final": 4
+    },
+    "segundos": {
+     "chicos": 35,
+     "ninos": 35,
+     "grandes": 20
+    }
+   },
+   "verdadero_falso": {
+    "juego": "preguntas",
+    "formatos": [
+     "verdadero_falso"
+    ],
+    "cantidad": 4,
+    "segundos": 12,
+    "titulo": "Verdadero o falso"
+   },
+   "completar": {
+    "juego": "preguntas",
+    "formatos": [
+     "completar"
+    ],
+    "cantidad": 3,
+    "segundos": 25,
+    "titulo": "Completa el versículo"
+   },
+   "memoria": {
+    "juego": "memoria",
+    "parejas": {
+     "chicos": 3,
+     "chicos_final": 4,
+     "ninos": 6,
+     "grandes": 8
+    },
+    "segundos": {
+     "chicos": 75,
+     "ninos": 90,
+     "grandes": 75
+    }
+   },
+   "rompecabezas": {
+    "juego": "rompecabezas",
+    "lado": {
+     "chicos": 2,
+     "chicos_final": 3,
+     "ninos": 3,
+     "grandes": 4
+    },
+    "segundos": {
+     "chicos": 90,
+     "ninos": 120,
+     "grandes": 150
+    }
+   },
+   "ordenar": {
+    "juego": "ordenar",
+    "segundos": {
+     "normal": 75,
+     "final": 90
+    }
+   },
+   "escena": {
+    "juego": "escena",
+    "sin_escena": {
+     "chicos": "oveja",
+     "todos": "bloques"
+    }
+   },
+   "oveja": {
+    "juego": "rebano"
+   },
+   "bloques": {
+    "juego": "bloques"
+   },
+   "honda": {
+    "juego": "honda"
+   },
+   "tocar": {
+    "juego": "toca"
+   }
+  }
  }
 }

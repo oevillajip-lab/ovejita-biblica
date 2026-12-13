@@ -13,7 +13,8 @@
   Ovi.pesos({ espiga: 10, salida: 200 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  // Desafío: el nivel del servidor, el mismo laberinto para los dos.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio' ? Number(Ovi.desafio.nivel) || 4 : Ovi.datos.nivel) | 0);
 
   function presentacion() {
     return {
@@ -106,7 +107,7 @@
     tallar() {
       const { mw, mh, gw, gh } = this;
       this.muro = Array.from({ length: gh }, () => Array(gw).fill(true));
-      this.piso = Array.from({ length: gh }, () => Array.from({ length: gw }, () => (Math.random() < 0.15 ? 1 : 0)));
+      this.piso = Array.from({ length: gh }, () => Array.from({ length: gw }, () => (Ovi.azar() < 0.15 ? 1 : 0)));
       const visto = new Set([clave(0, 0)]), pila = [[0, 0]];
       this.muro[1][1] = false;
       while (pila.length) {
@@ -114,21 +115,21 @@
         const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy])
           .filter(([x, y]) => x >= 0 && x < mw && y >= 0 && y < mh && !visto.has(clave(x, y)));
         if (!op.length) { pila.pop(); continue; }
-        const [nx, ny] = op[Math.floor(Math.random() * op.length)];
+        const [nx, ny] = op[Math.floor(Ovi.azar() * op.length)];
         this.muro[cy * 2 + 1 + (ny - cy)][cx * 2 + 1 + (nx - cx)] = false;
         this.muro[ny * 2 + 1][nx * 2 + 1] = false;
         visto.add(clave(nx, ny)); pila.push([nx, ny]);
       }
       // Algunos atajos para que no sea un solo camino largo.
       for (let i = 0; i < mw; i++) {
-        const x = 1 + Math.floor(Math.random() * (gw - 2)), y = 1 + Math.floor(Math.random() * (gh - 2));
+        const x = 1 + Math.floor(Ovi.azar() * (gw - 2)), y = 1 + Math.floor(Ovi.azar() * (gh - 2));
         if ((x + y) % 2 === 1) this.muro[y][x] = false;
       }
       const libres = [];
       for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
         if (!this.muro[y][x] && !(x === 1 && y === 1) && !(x === gw - 2 && y === gh - 2)) libres.push([x, y]);
       }
-      libres.sort(() => Math.random() - 0.5);
+      libres.sort(() => Ovi.azar() - 0.5);
       this.cosas = new Map();
       for (let i = 0; i < Math.min(libres.length, 4 + Math.floor(mw / 2)); i++) {
         this.cosas.set(clave(...libres[i]), i % 3 === 0 ? 'lab-jarra' : 'lab-espiga');
@@ -178,7 +179,9 @@
     update(t, dms) {
       if (!this.jugando || this.fin) return;
       const dt = Math.min(0.033, dms / 1000);
+      const antes = Math.floor(this.reloj);
       this.reloj += dt;
+      if (Ovi.modo() === 'desafio' && Math.floor(this.reloj) !== antes) this.tablero();
       this.herida = Math.max(0, this.herida - dt);
       // Avanza celda por celda en la dirección elegida.
       let queda = 4.5 * dt;
@@ -256,12 +259,16 @@
     }
 
     tablero() {
-      Ovi.tablero(Ovi.corazones(this.corazones) + Ovi.dato(M + 'lab-espiga.png', this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
+      // Desafío: se ve el reloj (gana el que sale más rápido).
+      const s = Math.floor(this.reloj || 0);
+      const reloj = Ovi.modo() === 'desafio' ? Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : '';
+      Ovi.tablero(reloj + Ovi.corazones(this.corazones) + Ovi.dato(M + 'lab-espiga.png', this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));
     }
 
     terminar(gano) {
       if (this.fin) return;
       this.fin = true;
+      this.relojFin = this.reloj;
       if (gano) Ovi.sumar('salida');
       const estrellas = gano ? Math.max(1, this.corazones) : 0;
       const texto = gano ? '¡Saliste del laberinto!' : 'El camino se cerró. ¡Inténtalo otra vez!';
@@ -270,6 +277,8 @@
       this.time.delayedCall(1400, () => {
         this.jugando = false;
         Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: gano ? 1 : 0, titulo: texto, datos: { espigas: this.espigas },
+          // Desafío: gana el que sale más rápido; desempatan corazones y espigas.
+          marca: { ms: this.relojFin * 1000, extra: this.corazones, completo: gano, datos: { espigas: this.espigas } },
           consejo: '¡No pierdas corazones!' });
       });
     }

@@ -7,7 +7,8 @@ con una sola función**. Tocar un juego no toca a los demás.
 
 | Carpeta | Qué hay |
 |---|---|
-| `games/<juego>/` | Un minijuego entero: `honda/`, `rebano/`, `bloques/`, `viajera/`, `laberinto/`, `memoria/`, `trivia/`... Nada de un juego vive fuera de su carpeta. |
+| `games/<juego>/` | Un juego de la app entero: `rebano/`, `atrapar/`, `carrera/`, `trivia/`... Nada de un juego vive fuera de su carpeta. Los que están en HTML (memoria, honda, bloques, laberinto, rompecabezas…) no tienen copia acá. |
+| `games/catalogo.dart` | El catálogo único: el ÚNICO lugar donde se crea un juego. Lista, desafíos y aventura abren los juegos por su id; si el servidor lo tiene en HTML, se abre ese. `test/catalogo_test.dart` falla si un juego se crea en otro lado. |
 | `games/comun/` | Lo que comparten los juegos: marcador, corazones, botones, cielo (`game_kit.dart`, `game_common.dart`), muñecos (`rig_puppet.dart`, `side_sheep.dart`) y el marco de minijuego. |
 | `features/<pantalla>/` | Cada pantalla: `home/` (inicio), `album/`, `players/` (jugadores), `rebano/`, `desafio/`, `roulette/`, `adventure/` (mapa), `stop_games/` (paradas)... |
 | `core/` | Lo general: `app_state/` (estado de la cuenta), `errores/`, `sound/`, `ui/` (piezas de interfaz y `diseno.dart`), `theme/`, `offline/`, `resources/` (descargas del contenido). |
@@ -18,13 +19,11 @@ Cuando un juego o pantalla crece, se parte en una carpeta propia con
 `partes/` (lógica) y `widgets/` (piezas de dibujo). Ejemplo, la honda:
 
 ```
-games/honda/
-  honda_game.dart        el juego: datos, inicio y pantalla principal
-  partes/piezas.dart     ladrillos, pedazos y acciones de Goliat
-  partes/partida.dart    armar niveles, empezar, disparar, terminar
-  partes/fisica.dart     cada cuadro: piedra, caídas, golpes, temblor
-  partes/goliat.dart     lo que hace Goliat y su dibujo
-  partes/dibujo.dart     Ovi, imágenes y presentación
+games/rebano/
+  rebano_game.dart       el juego: datos, inicio y pantalla principal
+  partes/partida.dart    armar niveles, empezar, terminar
+  partes/movimiento.dart cada cuadro: ovejas, perro y corral
+  partes/piezas.dart     ovejas, obstáculos y premios
 ```
 
 Lo mismo en `features/home/`, `core/app_state/` (conexión, billetera,

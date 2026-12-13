@@ -5,16 +5,49 @@ import 'package:ovejita_biblica/features/desafio/boton_revancha.dart';
 import 'package:ovejita_biblica/features/desafio/desafio_repository.dart';
 import 'package:ovejita_biblica/features/desafio/marcador_tarjeta.dart';
 
+/// La lista de juegos de desafío, como la manda el servidor.
+void _cargarJuegos() => JuegoDesafio.cargar({
+  'juegos': [
+    {'id': 'trivia', 'tipo': 'preguntas', 'nombre': 'Trivia'},
+    {'id': 'girar', 'tipo': 'preguntas', 'nombre': '¡A girar!', 'ruleta': true},
+    {'id': 'laberinto', 'nombre': 'El laberinto', 'marca': 'tiempo'},
+    {'id': 'memoria', 'nombre': 'Memoria', 'marca': 'tiempo'},
+    {
+      'id': 'bloques',
+      'nombre': 'Bloques',
+      'marca': 'tiempo_extra',
+      'unidad': ['línea', 'líneas'],
+    },
+    {
+      'id': 'honda',
+      'nombre': 'La honda',
+      'marca': 'puntos',
+      'unidad': ['punto', 'puntos'],
+    },
+    {
+      'id': 'rebano',
+      'nombre': 'Rebaño',
+      'marca': 'puntos',
+      'unidad': ['oveja', 'ovejas'],
+    },
+  ],
+});
+
+JuegoDesafio _j(String id) => JuegoDesafio.desdeId(id);
+
 void main() {
+  setUpAll(_cargarJuegos);
+
   test('cada juego se reconoce por su id y sabe si es minijuego', () {
     for (final j in JuegoDesafio.values) {
       expect(JuegoDesafio.desdeId(j.id), j);
     }
-    expect(JuegoDesafio.desdeId('otro'), JuegoDesafio.trivia);
-    expect(JuegoDesafio.trivia.esMinijuego, isFalse);
-    expect(JuegoDesafio.girar.esMinijuego, isFalse);
-    expect(JuegoDesafio.honda.esMinijuego, isTrue);
-    expect(JuegoDesafio.rebano.esMinijuego, isTrue);
+    expect(JuegoDesafio.values.map((j) => j.id), contains('memoria'));
+    expect(_j('trivia').esMinijuego, isFalse);
+    expect(_j('girar').esMinijuego, isFalse);
+    expect(_j('girar').ruleta, isTrue);
+    expect(_j('honda').esMinijuego, isTrue);
+    expect(_j('rebano').esMinijuego, isTrue);
   });
 
   test('tiempos con décimas y minutos', () {
@@ -35,18 +68,12 @@ void main() {
       'extra': extra,
       'completo': completo,
     });
-    expect(m(35240).texto(JuegoDesafio.laberinto), '35,2 s');
-    expect(
-      m(35240, completo: false).texto(JuegoDesafio.memoria),
-      'sin terminar',
-    );
-    expect(
-      m(125000, extra: 12).texto(JuegoDesafio.bloques),
-      '2:05,0 · 12 líneas',
-    );
-    expect(m(60000, puntos: 340).texto(JuegoDesafio.honda), '340 puntos');
-    expect(m(60000, puntos: 12).texto(JuegoDesafio.rebano), '12 ovejas');
-    expect(m(60000, puntos: 1).texto(JuegoDesafio.rebano), '1 oveja');
+    expect(m(35240).texto(_j('laberinto')), '35,2 s');
+    expect(m(35240, completo: false).texto(_j('memoria')), 'sin terminar');
+    expect(m(125000, extra: 12).texto(_j('bloques')), '2:05,0 · 12 líneas');
+    expect(m(60000, puntos: 340).texto(_j('honda')), '340 puntos');
+    expect(m(60000, puntos: 12).texto(_j('rebano')), '12 ovejas');
+    expect(m(60000, puntos: 1).texto(_j('rebano')), '1 oveja');
   });
 
   test('números largos se abrevian y entran en su lugar', () {
@@ -117,7 +144,7 @@ void main() {
         ahora,
         revanchaJuego: 'honda',
       );
-      expect(conRevancha.revancha, JuegoDesafio.honda);
+      expect(conRevancha.revancha, _j('honda'));
       expect(const EstadoDesafio('jugaron', null).revancha, isNull);
       expect(
         const EstadoDesafio('pendiente', null, revanchaJuego: 'honda').revancha,
@@ -129,8 +156,8 @@ void main() {
         'estado': 'jugaron',
         'revancha_juego': 'honda',
       });
-      expect(amigo.puedeRevancha(JuegoDesafio.honda), isTrue);
-      expect(amigo.puedeRevancha(JuegoDesafio.bloques), isFalse);
+      expect(amigo.puedeRevancha(_j('honda')), isTrue);
+      expect(amigo.puedeRevancha(_j('bloques')), isFalse);
 
       final serie = Desafio({'id': 2, 'juego': 'honda', 'revancha_de': 1});
       expect(serie.revanchaDe, 1);

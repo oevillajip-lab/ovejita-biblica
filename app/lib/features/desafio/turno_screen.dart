@@ -241,9 +241,7 @@ class _TurnoScreenState extends State<TurnoScreen> {
                           r: _r,
                           elegida: _elegida,
                           restante: _restante,
-                          categoria: widget.juego == JuegoDesafio.girar
-                              ? categoria
-                              : null,
+                          categoria: widget.juego.ruleta ? categoria : null,
                           onElegir: _responder,
                         ),
                 ),

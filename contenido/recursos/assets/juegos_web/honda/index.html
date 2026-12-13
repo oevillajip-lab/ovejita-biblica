@@ -74,7 +74,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 /* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
 #ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
 #ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
-#ovi-resumen h2 { margin: 0; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
+#ovi-resumen h2 { margin: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
 #ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
 #ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
 #ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
@@ -254,6 +254,11 @@ const Cruceta = (() => {
 //   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
 //   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
 //   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+//   Ovi.modo()      'libre' (minijuego), 'desafio' o 'parada' (aventura)
+//   Ovi.azar()      número al azar; con semilla (desafío) el mismo para los
+//                   dos jugadores. Ovi.desafio / Ovi.parada: sus ajustes.
+//   Ovi.ruta(k)     dirección de un dibujo (del juego o de la app)
+//   Ovi.fin({..., marca}) en un desafío, marca = {ms, puntos, extra, completo, datos}
 // Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
 // un navegador, se juega igual, con un selector de nivel para probar.
 // =====================================================================
@@ -268,7 +273,32 @@ const Ovi = (() => {
 
   const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
   let alIniciar = null;
-  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); reiniciarAzar(); if (alIniciar) alIniciar(); };
+
+  // ---- Modo de la partida ----
+  // libre: el minijuego de siempre. desafio: una partida con la semilla y
+  // los ajustes del servidor (datos.desafio), la misma para los dos. parada:
+  // una prueba de la aventura (datos.parada: parejas, segundos, dibujos…).
+  const modo = () => (datos.modo === 'desafio' || datos.modo === 'parada' ? datos.modo : 'libre');
+  // Azar con semilla (mulberry32): mismo número de semilla, misma partida.
+  function azarDe(semilla) {
+    let a = (semilla | 0) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let azarActual = null;
+  // Se rehace en cada partida (y al llegar los datos de la app).
+  const reiniciarAzar = () => {
+    azarActual = typeof datos.semilla === 'number' ? azarDe(datos.semilla) : null;
+  };
+  const azar = () => (azarActual ? azarActual() : Math.random());
+  // Un dibujo del juego (embebido) o de la app (llegó con la carpeta, en app/).
+  const ruta = (k) => (R.img && R.img[k]) || ('app/' + k);
 
   // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
   let audio = null;
@@ -354,6 +384,7 @@ const Ovi = (() => {
     }
     $('ovi-intro').classList.remove('ver');
     puntos = 0;
+    reiniciarAzar();
     mostrarJuego(true);
     if (introActual && introActual.alJugar) introActual.alJugar();
   };
@@ -392,6 +423,12 @@ const Ovi = (() => {
   // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
   // premios.
   function fin(o) {
+    // Desafío y parada: la app muestra el resultado; acá no hay resumen.
+    if (modo() !== 'libre') {
+      mostrarJuego(false);
+      terminar(o);
+      return;
+    }
     if (o.consejo) {
       mostrarJuego(false);
       resumen(o, () => terminar(o));
@@ -407,6 +444,23 @@ const Ovi = (() => {
     $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
     $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
     $('ovi-resumen').classList.add('ver');
+    unaLinea($('ovi-resumen-titulo'));
+    unaLinea($('ovi-resumen-consejo'));
+  }
+
+  // Un texto en un solo renglón: si no entra, la letra se achica (hasta la
+  // mitad). Solo si ni así entra, pasa a dos renglones cortando entre
+  // palabras, nunca en medio de una.
+  function unaLinea(el) {
+    el.style.fontSize = '';
+    el.style.whiteSpace = 'nowrap';
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let t = base;
+    while (el.scrollWidth > el.clientWidth + 1 && t > base * 0.5) {
+      t -= 1;
+      el.style.fontSize = t + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
   }
 
   function terminar(o) {
@@ -414,6 +468,11 @@ const Ovi = (() => {
     // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
     if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
     if (o.lamparas) m.lamparas = 1;
+    // Desafío: la marca que compara el servidor.
+    if (o.marca) {
+      const mk = o.marca;
+      m.marca = { ms: Math.max(0, Math.round(mk.ms || 0)), puntos: Math.max(0, mk.puntos | 0), extra: Math.max(0, mk.extra | 0), completo: mk.completo !== false, datos: mk.datos || {} };
+    }
     enviar(m);
     mostrarJuego(false);
     if (hayApp()) return;
@@ -600,7 +659,9 @@ const Ovi = (() => {
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, modo, azar, azarDe, ruta,
+    get desafio() { return datos.desafio || {}; },
+    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },
@@ -635,7 +696,12 @@ const Ovi = (() => {
   Ovi.pesos({ golpe: 20, bloque: 10, espiga: 10, goliat: 200 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivelInicio = () => Math.max(1, Ovi.datos.nivel | 0);
+  const nivelInicio = () => (Ovi.modo() === 'desafio' ? 1 : Math.max(1, Ovi.datos.nivel | 0));
+  // Desafío: un tiempo para sumar puntos, con los números del servidor
+  // (games/app_config desafios.minijuegos.honda): pedrada a Goliat, Goliat
+  // vencido y roca que te pega (resta, no quita corazones).
+  const enDesafio = () => Ovi.modo() === 'desafio';
+  const dDesafio = (k, d) => (Number.isFinite(Number(Ovi.desafio[k])) ? Number(Ovi.desafio[k]) : d);
   const tierPiedra = () => Math.max(0, ((Ovi.datos.mejoras || {}).piedra) | 0);
   // Lo mismo que difficulty() de la app.
   const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
@@ -786,6 +852,11 @@ const Ovi = (() => {
       this.tandas = this.ultima - this.etapa + 1;
       this.corazones = 3; this.victorias = 0; this.espigas = 0;
       this.golpes = 0; this.pedradas = 0;
+      // Desafío: reloj, puntos, tiros y un momento aturdida si te pegan.
+      this.restante = dDesafio('segundos', 60); this.puntosD = 0; this.tiradas = 0; this.aturdida = 0;
+      const sem = typeof Ovi.datos.semilla === 'number' ? Ovi.datos.semilla : null;
+      this.rndNivel = sem == null ? Math.random : Ovi.azarDe(sem);
+      this.rndGoliat = sem == null ? Math.random : Ovi.azarDe(sem + 1);
       this.lamparaPuesta = false; this.lamparaAtrapada = false;
       this.oviX = 0.5; this.oviObj = 0.5; this.oviVel = 0; this.paso = 0; this.flash = 0;
       this.reloj = 0; this.entrada = 0; this.fin = false;
@@ -825,8 +896,14 @@ const Ovi = (() => {
       // Corazones al azar entre el mínimo y el máximo; la lamparita en otro bloque del primer nivel.
       const rango = Array.isArray(CONF.corazones) ? CONF.corazones : [1, 3];
       const minimo = rango[0] ?? 1, maximo = rango[1] ?? minimo;
-      const cuantos = Math.min(celdas.length, minimo + Math.floor(Math.random() * Math.max(1, maximo - minimo + 1)));
-      const orden = celdas.map((_, i) => i).sort(() => Math.random() - 0.5);
+      // Con semilla (desafío): la misma muralla para los dos.
+      const rn = this.rndNivel;
+      const cuantos = Math.min(celdas.length, minimo + Math.floor(rn() * Math.max(1, maximo - minimo + 1)));
+      const orden = celdas.map((_, i) => i);
+      for (let i = orden.length - 1; i > 0; i--) {
+        const j = Math.floor(rn() * (i + 1));
+        [orden[i], orden[j]] = [orden[j], orden[i]];
+      }
       const corazones = new Set(orden.slice(0, cuantos));
       let lamparaEn = -1;
       if (Ovi.datos.lampara && !this.lamparaPuesta && orden.length > cuantos) { lamparaEn = orden[cuantos]; this.lamparaPuesta = true; }
@@ -873,7 +950,8 @@ const Ovi = (() => {
     tirar() {
       // Una piedra a la vez: hay que alinearse y apuntar.
       if (!this.jugando || this.fin || this.entrada < 1 || this.enfriar > 0 || this.piedras.length) return;
-      if (this.g === 'cae') return;
+      if (this.g === 'cae' || this.aturdida > 0) return;
+      this.tiradas++;
       this.enfriar = Math.min(0.42, Math.max(0.22, 0.42 - tierPiedra() * 0.04));
       const tam = this.W * 0.06 * this.stoneK;
       const im = this.add.image(this.oviX * this.W, this.slingY - 10, I('ovi-piedra-movimiento')).setDepth(8).setRotation(-Math.PI / 2).setDisplaySize(tam * 0.74, tam);
@@ -889,7 +967,12 @@ const Ovi = (() => {
       this.flash = Math.max(0, this.flash - dt * 2);
       this.enfriar = Math.max(0, this.enfriar - dt);
       this.entrada += dt;
-      this.moverOvi(dt);
+      if (enDesafio() && this.entrada >= 1) {
+        this.restante -= dt;
+        this.aturdida = Math.max(0, this.aturdida - dt);
+        if (this.restante <= 0) { this.restante = 0; this.terminar(); return; }
+      }
+      if (this.aturdida <= 0) this.moverOvi(dt);
       if (this.entrada >= 1) {
         this.moverPiedras(dt);
         if (!this.fin) this.moverGoliat(dt);
@@ -983,6 +1066,7 @@ const Ovi = (() => {
     pegarGoliat(x, y) {
       Ovi.sonar('golpe'); Ovi.sumar('golpe');
       this.pedradas++;
+      if (enDesafio()) this.puntosD += dDesafio('golpe', 10);
       this.gHp -= this.dano;
       this.polvo(x, y, 0.8);
       if (this.gHp <= 0) {
@@ -1001,6 +1085,13 @@ const Ovi = (() => {
       this.flash = 1;
       this.golpes++;
       Ovi.vibrar('golpe');
+      if (enDesafio()) {
+        // En el desafío no se pierde: menos puntos y un momento aturdida.
+        this.puntosD = Math.max(0, this.puntosD - dDesafio('te_pega', 5));
+        this.aturdida = 1;
+        this.tablero();
+        return;
+      }
       this.corazones--;
       this.tablero();
       if (this.corazones <= 0) this.terminar();
@@ -1020,14 +1111,14 @@ const Ovi = (() => {
           if (this.gx < 0.15 || this.gx > 0.85) { this.gDir = -this.gDir; this.gx = Math.min(0.85, Math.max(0.15, this.gx)); }
           this.gNext -= dt;
           if (this.gNext <= 0) {
-            const tiro = Math.random();
+            const tiro = this.rndGoliat();
             this.g = tiro < 0.45 ? 'tira' : (tiro < 0.7 ? 'escudo' : 'salta');
             this.gT = 0;
             if (this.g === 'salta') this.gVy = -h * 0.55;
             if (this.g === 'escudo') this.piso = false;
             if (this.g === 'tira') { this.gCara = 'goliat-cara-grita'; Ovi.sonar('grrwaah'); }
             // Cada nivel tira más seguido (hasta la pausa mínima).
-            this.gNext = Math.min(4, Math.max(num('goliat.pausa_minima', 0.8), 3.2 - 0.4 * this.etapa - 0.3 * edad())) + Math.random() * 1.5;
+            this.gNext = Math.min(4, Math.max(num('goliat.pausa_minima', 0.8), 3.2 - 0.4 * this.etapa - 0.3 * edad())) + this.rndGoliat() * 1.5;
           }
           break;
         }
@@ -1151,7 +1242,8 @@ const Ovi = (() => {
     nivelListo() {
       this.victorias++;
       Ovi.sumar('goliat');
-      if (this.etapa >= this.ultima) { this.terminar(); return; }
+      if (enDesafio()) this.puntosD += dDesafio('nivel', 50);
+      else if (this.etapa >= this.ultima) { this.terminar(); return; }
       this.etapa++;
       this.armarNivel();
       Ovi.aviso((this.jefe ? '¡Goliat furioso! Nivel ' : '¡Goliat cayó! Nivel ') + this.etapa, 2);
@@ -1169,7 +1261,7 @@ const Ovi = (() => {
         '¡Casi! Venciste a Goliat 2 veces',
         '',
       ]);
-      Ovi.aviso(texto, 3);
+      Ovi.aviso(enDesafio() ? '¡Tiempo! ' + this.puntosD + ' puntos' : texto, 3);
       const llego = gano ? this.etapa + 1 : this.etapa;
       this.time.delayedCall(1600, () => {
         this.jugando = false;
@@ -1179,6 +1271,8 @@ const Ovi = (() => {
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
           consejo: '¡No pierdas corazones!',
+          // Desafío: gana el de más puntos; desempatan menos tiros y menos golpes.
+          marca: { ms: dDesafio('segundos', 60) * 1000, puntos: this.puntosD, extra: this.tiradas, completo: true, datos: { golpes: this.golpes, pedradas: this.pedradas } },
         });
       });
     }
@@ -1232,6 +1326,11 @@ const Ovi = (() => {
     }
 
     tablero() {
+      if (enDesafio()) {
+        const s = Math.ceil(this.restante || 0);
+        Ovi.tablero(Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) + Ovi.dato('puntos', this.puntosD) + Ovi.dato('piedra', this.tiradas));
+        return;
+      }
       // Los corazones del juego de la app: el dibujo, apagado si se perdió.
       const cor = [0, 1, 2].map((i) => Ovi.ico(I('premio-corazon')).replace('<img ', i < this.corazones ? '<img ' : '<img style="opacity:.25" ')).join('');
       Ovi.tablero('<span class="ovi-cor">' + cor + '</span>' + Ovi.dato(I('premio-espiga'), this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));

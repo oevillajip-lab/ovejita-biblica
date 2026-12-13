@@ -71,6 +71,32 @@ el juego manda `listo`). `datos`:
 | `ajustes` | `games.config.web` |
 | `mejoras` | mejoras compradas en la tienda (`{"piedra": 2}`) |
 | `lampara` | true si el servidor escondió una lamparita en esta partida |
+| `modo` | `libre` (minijuego), `desafio` o `parada` (aventura) |
+| `semilla` | desafío: número para `Ovi.azar()`; los dos jugadores reciben la misma |
+| `desafio` | desafío: ajustes del juego (app_config `desafios.minijuegos`) |
+| `parada` | parada: lo que pide la prueba (juegos.json → `paradas.pruebas`): parejas, segundos, `cartas`, `imagen`, `recorte`, `lado`, `facil`, `final`… |
+
+### Modos: un mismo juego para la lista, los desafíos y la aventura
+
+Todos los lugares abren los juegos por su id con el catálogo de la app
+(`lib/games/catalogo.dart`): si el juego está acá en HTML, se abre el HTML
+en la lista de minijuegos, en los desafíos y en las paradas. Por eso cada
+juego HTML entiende los tres modos (`Ovi.modo()`):
+
+- **libre**: lo de siempre, con niveles, resumen de estrellas y premios.
+- **desafio**: arma la partida con `Ovi.azar()` (con la semilla, la misma
+  para los dos) y los números de `Ovi.desafio`; no muestra resumen y termina
+  con `Ovi.fin({..., marca: {ms, puntos, extra, completo, datos}})`, la marca
+  que compara el servidor (`desafio_mini_terminar`).
+- **parada**: usa lo que manda `Ovi.parada` (por ejemplo las cartas de la
+  parada); no muestra resumen y termina con sus estrellas.
+
+Los dibujos de la app que pide una parada llegan en la carpeta del juego,
+bajo `app/`: `Ovi.ruta(clave)` da la dirección de cualquiera.
+
+Qué juegos se pueden desafiar está en app_config `desafios.juegos` (nombre,
+reglas y cómo se muestra la marca). Las pruebas de las paradas y su orden,
+en juegos.json → `paradas`.
 
 El juego le manda mensajes con `OviApp.postMessage(JSON.stringify({...}))`:
 
@@ -80,7 +106,7 @@ El juego le manda mensajes con `OviApp.postMessage(JSON.stringify({...}))`:
 | `sumar` | `que`, `n` | suma al puntaje (`que` es una clave de `puntos`) |
 | `sonido` | `nombre` | toca un sonido de la app (assets/sonidos/sonidos.json) |
 | `vibrar` | `fuerza`: suave, golpe, fuerte | vibra |
-| `fin` | `gano`, `estrellas` (0-3), `espigas`, `talentos`, `datos`, `nivel`, `lamparas` | termina la partida: `nivel` = hasta qué nivel llegó (si no viene, uno más si ganó); `lamparas` = 1 si atrapó la lamparita escondida |
+| `fin` | `gano`, `estrellas` (0-3), `espigas`, `talentos`, `datos`, `nivel`, `lamparas`, `marca` (desafío) | termina la partida: `nivel` = hasta qué nivel llegó (si no viene, uno más si ganó); `lamparas` = 1 si atrapó la lamparita escondida |
 | `error` | `mensaje` | queda anotado en los errores de la app |
 
 Con `config.web.tienda: "piedra"` la entrada muestra la tienda de la piedra (como la honda); el juego recibe lo comprado en `mejoras`.

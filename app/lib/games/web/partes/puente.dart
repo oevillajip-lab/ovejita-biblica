@@ -22,15 +22,20 @@ extension _Puente on _JuegoWebState {
     if (web == null || _iniciado || !mounted) return;
     _iniciado = true;
     final app = AppScope.of(context);
+    final p = widget.partida;
     final datos = {
-      'edad': widget.ageLevel,
-      'nivel': widget.startLevel,
-      'personaje': app.mascot?.characterId ?? 'ovejita',
+      'modo': p.modo.name,
+      'edad': p.edad,
+      'nivel': p.nivel,
+      'personaje': app.mascot?.characterId ?? p.personaje,
       'noche': DayPhase.now() == DayPhase.night,
       'puntos': app.config.pesosDe(widget.id),
       'ajustes': widget.ajustes,
-      'mejoras': widget.mejoras,
-      'lampara': widget.lampara,
+      'mejoras': p.mejoras,
+      'lampara': p.lampara,
+      'semilla': ?p.semilla,
+      'desafio': p.desafio,
+      'parada': {...p.parada, 'facil': p.facil, 'final': p.dificil},
     };
     unawaited(
       web
@@ -83,23 +88,46 @@ extension _Puente on _JuegoWebState {
             for (final e in d.entries)
               if (e.value is num) e.key: (e.value as num).toInt(),
         };
-        final inicio = widget.startLevel;
-        widget.onRun(
-          _entero(m['estrellas'], 0, max: 3),
-          // Hasta qué nivel llegó (juegos de varias etapas por partida); si
-          // no lo dice, uno más si ganó. El servidor pone los topes.
-          level: _entero(
-            m['nivel'],
-            m['gano'] == true ? inicio + 1 : inicio,
-            min: inicio,
-            max: inicio + 20,
-          ),
-          espigas: _entero(m['espigas'], 0, max: 99),
-          talentos: _entero(m['talentos'], 0, max: 9),
-          // La lamparita escondida, si la atrapó (solo si había una).
-          lamps: widget.lampara ? _entero(m['lamparas'], 0, max: 1) : 0,
-          datos: datos,
-        );
+        final p = widget.partida;
+        final estrellas = _entero(m['estrellas'], 0, max: 3);
+        switch (p.modo) {
+          case ModoPartida.desafio:
+            final mk = m['marca'];
+            final marca = mk is Map<String, dynamic> ? mk : const {};
+            p.alMarca?.call(
+              MarcaDesafio(
+                ms: _entero(marca['ms'], 0, max: 24 * 3600 * 1000),
+                puntos: _entero(marca['puntos'], 0),
+                extra: _entero(marca['extra'], 0, max: 999),
+                completo: marca['completo'] != false,
+                datos: {
+                  if (marca['datos'] case final Map<String, dynamic> d)
+                    for (final e in d.entries)
+                      if (e.value is num) e.key: (e.value as num).toInt(),
+                },
+              ),
+            );
+          case ModoPartida.parada:
+            p.alEstrellas?.call(estrellas);
+          case ModoPartida.libre:
+            final inicio = p.nivel;
+            p.alCorrer?.call(
+              estrellas,
+              // Hasta qué nivel llegó (juegos de varias etapas por partida);
+              // si no lo dice, uno más si ganó. El servidor pone los topes.
+              level: _entero(
+                m['nivel'],
+                m['gano'] == true ? inicio + 1 : inicio,
+                min: inicio,
+                max: inicio + 20,
+              ),
+              espigas: _entero(m['espigas'], 0, max: 99),
+              talentos: _entero(m['talentos'], 0, max: 9),
+              // La lamparita escondida, si la atrapó (solo si había una).
+              lamps: p.lampara ? _entero(m['lamparas'], 0, max: 1) : 0,
+              datos: datos,
+            );
+        }
     }
   }
 }

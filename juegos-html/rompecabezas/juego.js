@@ -15,8 +15,13 @@
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
-  const lado = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
-  const segundos = () => [90, 120, 150, 210][edad()] + 45 * (lado() - [2, 3, 4, 5][edad()]);
+  const enParada = () => Ovi.modo() === 'parada';
+  const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
+  const ladoLibre = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
+  // En la aventura: la ilustración, las piezas y el tiempo de la parada.
+  const lado = () => (enParada() ? Math.min(6, Math.max(2, num(Ovi.parada.lado, ladoLibre()))) : ladoLibre());
+  const segundos = () => (enParada() ? num(Ovi.parada.segundos, 120) : [90, 120, 150, 210][edad()] + 45 * (lado() - [2, 3, 4, 5][edad()]));
+  const imagenParada = () => (enParada() && typeof Ovi.parada.imagen === 'string' ? Ovi.parada.imagen : null);
 
   function presentacion() {
     return {
@@ -82,25 +87,44 @@
       this.titulo.setPosition(W / 2, 82).setWordWrapWidth(W - 40);
     }
 
+    // La imagen de la parada se carga antes de cortar.
     empezar() {
+      const k = imagenParada();
+      if (!k || this.textures.exists(k)) return this.armar(k);
+      this.load.image(k, Ovi.ruta(k));
+      this.load.once('complete', () => this.armar(this.textures.exists(k) ? k : null));
+      this.load.start();
+    }
+
+    armar(propia) {
       this.medidas();
-      this.k = IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
+      this.k = propia || IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
       this.n = lado();
       const total = this.n * this.n;
-      // Las piezas: cuadros de la imagen (cuadrada).
+      // Las piezas: cuadros de la imagen (cuadrada). En la parada, del
+      // recorte pedido (fracciones de la imagen: x, y, w, h).
       const tex = this.textures.get(this.k), src = tex.getSourceImage();
-      const l = Math.min(src.width, src.height), ox = (src.width - l) / 2, oy = (src.height - l) / 2, p = l / this.n;
+      const r = propia && Ovi.parada.recorte;
+      let rx = 0, ry = 0, rw = src.width, rh = src.height;
+      if (r && typeof r === 'object') {
+        rx = Math.max(0, Number(r.x) || 0) * src.width; ry = Math.max(0, Number(r.y) || 0) * src.height;
+        rw = Math.min(src.width - rx, (Number(r.w) || 1) * src.width); rh = Math.min(src.height - ry, (Number(r.h) || 1) * src.height);
+      }
+      const l = Math.min(rw, rh), ox = rx + (rw - l) / 2, oy = ry + (rh - l) / 2, p = l / this.n;
+      const corte = 'c' + Math.round(ox) + '-' + Math.round(oy) + '-' + Math.round(l) + '-';
       for (let i = 0; i < total; i++) {
-        const f = 'p' + this.n + '-' + i;
+        const f = corte + 'p' + this.n + '-' + i;
         if (!tex.has(f)) tex.add(f, 0, ox + (i % this.n) * p, oy + Math.floor(i / this.n) * p, p, p);
       }
+      if (!tex.has(corte + 'entera')) tex.add(corte + 'entera', 0, ox, oy, l, l);
+      this.corte = corte;
       this.orden = Array.from({ length: total }, (_, i) => i);
       do { this.orden.sort(() => Math.random() - 0.5); } while (this.bien() > Math.floor(total / 3));
       this.contadas = new Set(this.orden.map((pz, i) => (pz === i ? i : -1)).filter((i) => i >= 0));
       this.elegida = null; this.cambios = 0; this.fin = false;
       this.tiempo = segundos(); this.total = this.tiempo;
       this.titulo.setText(TITULOS[this.k] || '');
-      this.entera.setTexture(this.k, '__BASE').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
+      this.entera.setTexture(this.k, this.corte + 'entera').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
       this.jugando = true;
       this.pintar();
       this.tablero();
@@ -114,7 +138,7 @@
       this.orden.forEach((pz, lugar) => {
         const x = this.x0 + (lugar % this.n) * c, y = this.y0 + Math.floor(lugar / this.n) * c;
         const sel = this.elegida === lugar, ok = pz === lugar, m = sel ? 4 : 1;
-        const im = this.add.image(x + m, y + m, this.k, 'p' + this.n + '-' + pz).setOrigin(0, 0).setDisplaySize(c - 2 * m, c - 2 * m);
+        const im = this.add.image(x + m, y + m, this.k, this.corte + 'p' + this.n + '-' + pz).setOrigin(0, 0).setDisplaySize(c - 2 * m, c - 2 * m);
         im.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.tocar(lugar));
         const g = this.add.graphics();
         g.lineStyle(sel ? 4 : 2, sel ? 0xFFB300 : (ok ? 0x43A047 : 0xFFFFFF), 1);

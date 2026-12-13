@@ -26,18 +26,8 @@ import '../story/story_player.dart';
 import 'nota_parada.dart';
 import '../../core/ui/diseno.dart';
 import 'secuencia_parada.dart';
-import '../../games/bloques/bloques_game.dart';
+import '../../games/catalogo.dart';
 import '../../games/escena/escena_game.dart';
-import '../../games/honda/honda_game.dart';
-import '../../games/oveja/oveja_game.dart';
-import '../../games/rebano/rebano_game.dart';
-import '../../games/toca/toca_game.dart';
-import '../../games/atrapar/atrapar_game.dart';
-import '../../games/carrera/carrera_game.dart';
-import '../../games/elegir/elegir_game.dart';
-import '../../games/mayores/mayores_games.dart';
-import '../../games/memoria/memoria_game.dart';
-import '../../games/rompecabezas/rompecabezas_game.dart';
 import '../../games/comun/game_common.dart';
 import '../../games/comun/juntables.dart';
 import '../../core/content/juegos_datos.dart';
@@ -57,28 +47,6 @@ part 'partes/juegos.dart';
 part 'widgets/pantallas.dart';
 
 enum _Phase { intro, starting, between, playing, result }
-
-/// Una de las pruebas de la parada.
-
-enum _Kind {
-  own,
-  atrapar,
-  carrera,
-  elegir,
-  tocar,
-  oveja,
-  escena,
-  historia,
-  bloques,
-  honda,
-  memoria,
-  rompecabezas,
-  accion,
-  trivia,
-  verdaderoFalso,
-  completar,
-  ordenar,
-}
 
 /// Una parada del mapa: la ovejita cuenta en una frase lo que pasa y
 /// después se juegan 3 pruebas seguidas (4 en el desafío final de la zona,
@@ -112,7 +80,9 @@ class StopGameScreen extends StatefulWidget {
 class _StopGameScreenState extends State<StopGameScreen> {
   _Phase _phase = _Phase.intro;
   int? _playId;
-  List<_Kind> _plan = const [];
+
+  /// Las pruebas de la parada, por su id (juegos.json → paradas).
+  List<String> _plan = const [];
   final List<int> _testStars = [];
   final List<Map<String, Object>> _pruebas = [];
 
@@ -224,7 +194,7 @@ class _StopGameScreenState extends State<StopGameScreen> {
     // Cada prueba queda anotada con su tipo: la nota de la parada la saca el
     // servidor con ese detalle (ver «aventura.aprobar» en app_config).
     final hecha = <String, Object>{
-      'j': _plan[_testStars.length].name,
+      'j': _plan[_testStars.length],
       'e': stars,
       if (_juntadoEsp > 0) 'esp': _juntadoEsp,
       if (_juntadoTal > 0) 'tal': _juntadoTal,

@@ -1,14 +1,21 @@
-// Parada: qué juego toca en cada parada y cómo se arma.
+// Parada: qué juegos tocan en cada parada y con qué datos se abren. Los
+// juegos salen del catálogo (CatalogoJuegos) por su id: ninguno se crea acá.
+// Qué pruebas hay, en qué orden y con qué números vive en el servidor
+// (juegos.json → «paradas»; ver su _ayuda).
 part of '../stop_game_screen.dart';
 
 extension _ParadaJuegos on _StopGameScreenState {
-  /// El plan de la parada: una actividad por cada paso de la secuencia que
-  /// manda el servidor.
-  ///
-  /// Los juegos salen de [_juegosDe], que es la rueda de siempre, y se van
-  /// repitiendo si la secuencia pide más juegos que los que tiene la rueda.
-  /// Las preguntas son trivia.
-  List<_Kind> _makePlan(AgeGroup age) {
+  /// El grupo de edad de la rueda: chicos (3 a 6), niños (7 a 11) o grandes.
+  String _grupo(AgeGroup age) => switch (age) {
+    AgeGroup.kids3to6 => 'chicos',
+    AgeGroup.kids7to11 => 'ninos',
+    _ => 'grandes',
+  };
+
+  /// El plan de la parada: una prueba (su id) por cada paso de la secuencia
+  /// que manda el servidor. Los juegos salen de la rueda de su edad y se
+  /// repiten si la secuencia pide más; las preguntas son «preguntas».
+  List<String> _makePlan(AgeGroup age) {
     final juegos = _juegosDe(age);
     final secuencia = SecuenciaParada.desdeJson(
       AppScope.of(context).config.aventura,
@@ -17,57 +24,55 @@ extension _ParadaJuegos on _StopGameScreenState {
     var siguiente = 0;
     return [
       for (final act in secuencia.actividades)
-        if (act == Actividad.pregunta)
-          _Kind.trivia
+        if (act == Actividad.pregunta || juegos.isEmpty)
+          'preguntas'
         else
           juegos[siguiente++ % juegos.length],
     ];
   }
 
-  /// La rueda de juegos de esta parada, sin las preguntas.
-  List<_Kind> _juegosDe(AgeGroup age) {
-    final i = widget.stopIndex;
-    // Una sola rueda de juegos distintos para todo el mapa: cada parada toma
-    // los siguientes de la rueda, así ninguno se repite hasta que pasaron
-    // todos (atrapar sale una sola vez por vuelta).
-    if (age.isKid) {
-      final little = age == AgeGroup.kids3to6;
-      final wheel = <_Kind>[
-        _Kind.atrapar,
-        _Kind.carrera,
-        _Kind.rompecabezas,
-        _Kind.escena,
-        little ? _Kind.oveja : _Kind.bloques,
-        _Kind.elegir,
-        _Kind.memoria,
-        little ? _Kind.historia : _Kind.oveja,
-        if (!little) _Kind.honda,
-        if (!little) _Kind.historia,
-      ];
-      // Se devuelve la rueda entera arrancando donde le toca a esta
-      // parada: la secuencia decide cuántos de esos juegos se usan.
-      final start = (widget.globalIndex * 3) % wheel.length;
-      return [
-        for (var k = 0; k < wheel.length; k++)
-          wheel[(start + k) % wheel.length],
-      ];
-    }
-    // Grandes: primero los de leer y después los de jugar, y en la última
-    // parada de la zona se suma «ordenar», que es el más difícil.
-    const salon = [
-      _Kind.ordenar,
-      _Kind.bloques,
-      _Kind.memoria,
-      _Kind.honda,
-      _Kind.rompecabezas,
-      _Kind.escena,
+  /// La rueda de esta parada (juegos.json → paradas.rueda, la de su grupo): una
+  /// sola rueda para todo el mapa; cada parada arranca donde le toca, así no
+  /// se repite ninguno hasta que pasaron todos. «primero» va adelante (uno
+  /// por parada, alternando) y «final», al final de la última parada del
+  /// mundo.
+  List<String> _juegosDe(AgeGroup age) {
+    final r = JuegosDatos.mapa('paradas.rueda.${_grupo(age)}');
+    List<String> ids(Object? v) => [
+      for (final x in v is List ? v : const [])
+        if (x is String) x,
     ];
+    final rueda = ids(r['juegos']);
+    final primero = ids(r['primero']);
+    final paso = (r['paso'] as num?)?.toInt() ?? 1;
+    final start = rueda.isEmpty
+        ? 0
+        : (widget.globalIndex * paso) % rueda.length;
     return [
-      i.isEven ? _Kind.verdaderoFalso : _Kind.completar,
-      for (var k = 0; k < salon.length; k++)
-        salon[(widget.globalIndex + k) % salon.length],
-      if (_isFinal) _Kind.ordenar,
+      if (primero.isNotEmpty) primero[widget.stopIndex % primero.length],
+      for (var k = 0; k < rueda.length; k++) rueda[(start + k) % rueda.length],
+      if (_isFinal) ...ids(r['final']),
     ];
+  }
+
+  /// Un número de la prueba (juegos.json → paradas.pruebas, la suya): un número
+  /// solo, o uno por grupo de edad, con «_final» para la última parada del
+  /// mundo (por ejemplo {"chicos": 3, "chicos_final": 4, "grandes": 8}).
+  num _valor(Map<String, dynamic> prueba, String k, AgeGroup age, num si) {
+    final v = prueba[k];
+    if (v is num) return v;
+    if (v is! Map) return si;
+    final g = _grupo(age);
+    for (final clave in [
+      if (_isFinal) '${g}_final',
+      g,
+      if (_isFinal) 'final',
+      'normal',
+      'todos',
+    ]) {
+      if (v[clave] case final num n) return n;
+    }
+    return si;
   }
 
   /// Dibujos de esta parada para las cartas de memoria.
@@ -143,229 +148,188 @@ extension _ParadaJuegos on _StopGameScreenState {
     return null;
   }
 
-  Widget _kidsGame(
-    Map<String, dynamic> cfg,
-    AppScopeData s, {
-    bool challenge = false,
-  }) {
-    final easy = s.ageGroup == AgeGroup.kids3to6;
-    final key = ValueKey('$_round-${_testStars.length}');
-    return switch (cfg['tipo']) {
-      'atrapar' => AtraparGame(
-        key: key,
-        // De fondo, el paisaje del mundo (el de su carrera), suave.
-        config: {'fondo_imagen': _carrera['fondo'], ...cfg},
-        easy: easy,
-        challenge: challenge,
-        characterId: s.characterId,
-        onFinish: _testDone,
-        alJuntar: _juntar,
-      ),
-      'carrera' => CarreraGame(
-        key: key,
-        config: cfg,
-        easy: easy,
-        challenge: challenge,
-        characterId: s.characterId,
-        onFinish: _testDone,
-        alJuntar: _juntar,
-      ),
-      _ => ElegirGame(key: key, config: cfg, easy: easy, onFinish: _testDone),
-    };
-  }
+  /// Juego de los chicos con la config de su mundo: el id es su «tipo»
+  /// (atrapar o carrera; lo demás, elegir).
+  String _idDeTipo(Map<String, dynamic> cfg) => switch (cfg['tipo']) {
+    'atrapar' => 'atrapar',
+    'carrera' => 'carrera',
+    _ => 'elegir',
+  };
 
   Widget _game(AppScopeData s) {
-    final kids = s.ageGroup.isKid;
-    final easy = s.ageGroup == AgeGroup.kids3to6;
     final key = ValueKey('$_round-${_testStars.length}');
-    final kind = _plan[_testStars.length];
+    final prueba = _plan[_testStars.length];
     // Música del juego de esta prueba (o la de historias).
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(Musica.instance.entrar(kind.name)),
+      (_) => unawaited(Musica.instance.entrar(prueba)),
     );
-    switch (kind) {
-      case _Kind.own:
-        return _kidsGame(_ownGame, s, challenge: _isFinal);
-      case _Kind.atrapar:
-        return _kidsGame(
-          _ofType('atrapar') ?? _carrera,
-          s,
-          challenge: _isFinal,
-        );
-      case _Kind.carrera:
-        return _kidsGame(_carrera, s, challenge: _isFinal);
-      case _Kind.elegir:
-        return _kidsGame(_ofType('elegir') ?? _carrera, s);
-      case _Kind.tocar:
-        return TocaGame(key: key, level: _level(s), onFinish: _testDone);
-      case _Kind.oveja:
-        return RebanoGame(
-          key: key,
-          ageLevel: _level(s),
-          startLevel: 1,
-          showIntro: false,
-          onRun: (
-            stars, {
-            required level,
-            espigas = 0,
-            talentos = 0,
-            lamps = 0,
-            datos = const {},
-          }) => _testDone(stars),
-        );
-      case _Kind.bloques:
-        return BloquesGame(key: key, level: _level(s), onFinish: _testDone);
-      case _Kind.honda:
-        return HondaGame(key: key, level: _level(s), onFinish: _testDone);
-      case _Kind.escena:
-        final e = escenaParaArmar(widget.zone.id);
-        if (e == null) {
-          return _level(s) == 0
-              ? OvejaGame(
-                  key: key,
-                  level: 0,
-                  characterId: s.characterId,
-                  onFinish: _testDone,
-                  alJuntar: _juntar,
-                )
-              : BloquesGame(key: key, level: _level(s), onFinish: _testDone);
+    if (prueba == 'historia') return _historia(key);
+    final (id, partida) = _partidaDe(prueba, s);
+    final juego = CatalogoJuegos.abrir(
+      AppScope.of(context).config,
+      id,
+      partida,
+    );
+    if (juego == null) {
+      // Un id que la app no conoce (y el servidor no tiene en HTML): la
+      // prueba pasa sola, sin trabar la parada.
+      Errores.anotar(
+        'parada: juego desconocido «$id»',
+        StackTrace.current,
+        'stop_game.juego',
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _testDone(3);
+      });
+      return const SizedBox.shrink();
+    }
+    return KeyedSubtree(key: key, child: juego);
+  }
+
+  /// Qué juego abre la prueba y con qué datos.
+  (String, Partida) _partidaDe(String prueba, AppScopeData s) {
+    final age = s.ageGroup;
+    final cfg = JuegosDatos.mapa('paradas.pruebas.$prueba');
+    var id = cfg['juego'] is String ? cfg['juego'] as String : prueba;
+    var parada = <String, dynamic>{
+      for (final e in cfg.entries)
+        if (e.key != 'juego' && e.key != '_ayuda') e.key: e.value,
+    };
+    var extras = const <String>[];
+    var dificil = _isFinal;
+    Object? escena;
+    // Los juegos de los chicos usan la config de su mundo (mapa.json).
+    Map<String, dynamic>? delMundo;
+    switch (prueba) {
+      case 'propio':
+        delMundo = _ownGame;
+      case 'atrapar':
+        delMundo = _ofType('atrapar') ?? _carrera;
+      case 'carrera':
+        delMundo = _carrera;
+      case 'elegir':
+        delMundo = _ofType('elegir') ?? _carrera;
+        dificil = false;
+      case 'accion':
+        delMundo = _zoneAction ?? _stop.kidsGame;
+        dificil = true;
+    }
+    if (delMundo != null) {
+      id = _idDeTipo(delMundo);
+      parada = {
+        // De fondo de atrapar, el paisaje del mundo (el de su carrera).
+        if (id == 'atrapar') 'fondo_imagen': _carrera['fondo'],
+        ...delMundo,
+      };
+    }
+    // Escena para armar: si el mundo no tiene, otro juego (el que diga la
+    // prueba para cada edad).
+    if (id == 'escena') {
+      escena = escenaParaArmar(widget.zone.id);
+      if (escena == null) {
+        final otro = cfg['sin_escena'];
+        id = otro is Map
+            ? (otro[_grupo(age)] ?? otro['todos'] ?? 'bloques') as String
+            : 'bloques';
+      }
+    }
+    // Rompecabezas: la escena del mundo o un pedazo de su ilustración
+    // alrededor de la parada. Un mundo por capas no tiene ilustración: se
+    // juega a la memoria con los dibujos de la parada.
+    if (id == 'rompecabezas') {
+      final escenas = JuegosDatos.lista(
+        'rompecabezas_por_zona.${widget.zone.id}',
+      );
+      final img = widget.zone.image;
+      if (escenas.isNotEmpty) {
+        final imagen = escenas[widget.stopIndex % escenas.length];
+        parada['imagen'] = imagen;
+        extras = [imagen];
+      } else if (img != null) {
+        const ancho = 0.85;
+        final alto = ancho * widget.zone.width / widget.zone.height;
+        parada['imagen'] = img;
+        parada['recorte'] = {
+          'x': (_stop.x - ancho / 2).clamp(0.0, 1.0),
+          'y': (_stop.y - alto / 2).clamp(0.0, 1.0),
+          'w': ancho,
+          'h': alto,
+        };
+        extras = [img];
+      } else {
+        id = 'memoria';
+        parada = Map<String, dynamic>.from(
+          JuegosDatos.mapa('paradas.pruebas.memoria'),
+        )..remove('juego');
+      }
+      parada['lado'] = _valor(parada, 'lado', age, 3);
+    }
+    if (id == 'memoria') {
+      final cartas = _stopPictures;
+      parada['cartas'] = cartas;
+      parada['parejas'] = _valor(parada, 'parejas', age, 6);
+      extras = cartas;
+    }
+    // Los números por edad, ya resueltos (los juegos reciben uno solo).
+    for (final k in const ['segundos', 'cantidad']) {
+      if (parada[k] is Map) parada[k] = _valor(parada, k, age, 60);
+    }
+    return (
+      id,
+      Partida(
+        modo: ModoPartida.parada,
+        edad: _level(s),
+        parada: parada,
+        extras: extras,
+        contexto: {
+          'escena': escena,
+          'preguntas': widget.zone.questions,
+          'libros': _books,
+          'eventos': [for (final st in widget.zone.stops) st.title],
+        },
+        personaje: s.characterId,
+        facil: age == AgeGroup.kids3to6,
+        dificil: dificil,
+        alEstrellas: _testDone,
+        alJuntar: _juntar,
+      ),
+    );
+  }
+
+  /// La historia de la parada (no es un juego: se mira).
+  Widget _historia(Key key) {
+    // Una historia distinta en cada parada (primero las no vistas).
+    _story ??= StoryCatalog.pickFor(
+      widget.zone.id,
+      widget.globalIndex,
+    ).then(_conRecursos);
+    return FutureBuilder<Historia?>(
+      key: key,
+      future: _story,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
         }
-        return EscenaGame(
-          key: key,
-          escena: e,
-          level: _level(s),
-          onFinish: _testDone,
-        );
-      case _Kind.historia:
-        // Una historia distinta en cada parada (primero las no vistas).
-        _story ??= StoryCatalog.pickFor(
-          widget.zone.id,
-          widget.globalIndex,
-        ).then(_conRecursos);
-        return FutureBuilder<Historia?>(
-          key: key,
-          future: _story,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (_saliendo) return const SizedBox.shrink();
-            final h = snap.data;
-            if (h == null) {
-              // Zona sin historias: la parada sigue con lo demás.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _testDone(3);
-              });
-              return const SizedBox.shrink();
-            }
-            return StoryPlayer(
-              historia: h,
-              minSeconds: 3,
-              onFinish: () async {
-                // Personajes nuevos en la historia: aviso antes de seguir.
-                await avisarPersonajesNuevos(context, h);
-                if (mounted) _testDone(3);
-              },
-            );
+        if (_saliendo) return const SizedBox.shrink();
+        final h = snap.data;
+        if (h == null) {
+          // Zona sin historias: la parada sigue con lo demás.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _testDone(3);
+          });
+          return const SizedBox.shrink();
+        }
+        return StoryPlayer(
+          historia: h,
+          minSeconds: 3,
+          onFinish: () async {
+            // Personajes nuevos en la historia: aviso antes de seguir.
+            await avisarPersonajesNuevos(context, h);
+            if (mounted) _testDone(3);
           },
         );
-      case _Kind.accion:
-        final cfg = _zoneAction;
-        if (cfg == null) return _kidsGame(_stop.kidsGame, s, challenge: true);
-        return _kidsGame(cfg, s, challenge: true);
-      case _Kind.memoria:
-        return MemoriaGame(
-          key: key,
-          pairs: easy ? (_isFinal ? 4 : 3) : (kids ? 6 : 8),
-          seconds: easy ? 75 : (kids ? 90 : 75),
-          pictures: _stopPictures,
-          onFinish: _testDone,
-        );
-      case _Kind.rompecabezas:
-        final scenes = JuegosDatos.lista(
-          'rompecabezas_por_zona.${widget.zone.id}',
-        );
-        if (scenes.isNotEmpty) {
-          return RompecabezasGame(
-            key: key,
-            image: scenes[widget.stopIndex % scenes.length],
-            side: easy ? (_isFinal ? 3 : 2) : (kids ? 3 : 4),
-            seconds: easy ? 90 : (kids ? 120 : 150),
-            source: const Rect.fromLTWH(0, 0, 1, 1),
-            onFinish: _testDone,
-          );
-        }
-        // Un mundo por capas no tiene una ilustración para recortar: su
-        // fondo es liso y daría un rompecabezas de puro pasto. Se juega a
-        // la memoria con los dibujos de la parada.
-        final img = widget.zone.image;
-        if (img == null) {
-          return MemoriaGame(
-            key: key,
-            pairs: easy ? (_isFinal ? 4 : 3) : (kids ? 6 : 8),
-            seconds: easy ? 75 : (kids ? 90 : 75),
-            pictures: _stopPictures,
-            onFinish: _testDone,
-          );
-        }
-        return RompecabezasGame(
-          key: key,
-          image: img,
-          side: easy ? (_isFinal ? 3 : 2) : (kids ? 3 : 4),
-          seconds: easy ? 90 : (kids ? 120 : 150),
-          source: Rect.fromCenter(
-            center: Offset(_stop.x, _stop.y),
-            width: 0.85,
-            height: 0.85 * widget.zone.width / widget.zone.height,
-          ),
-          onFinish: _testDone,
-        );
-      case _Kind.trivia:
-        return TriviaStopGame(
-          key: key,
-          questions: widget.zone.questions,
-          books: _books,
-          formats: const ['opciones', 'quien_dijo'],
-          count: _isFinal ? 4 : 3,
-          seconds: kids ? 35 : 20,
-          onFinish: _testDone,
-        );
-      case _Kind.verdaderoFalso:
-        return TriviaStopGame(
-          key: key,
-          questions: widget.zone.questions,
-          books: _books,
-          formats: const ['verdadero_falso'],
-          count: 4,
-          seconds: 12,
-          title: Interfaz.t(
-            'stop_games.juegos.verdadero_o_falso',
-            'Verdadero o falso',
-          ),
-          onFinish: _testDone,
-        );
-      case _Kind.completar:
-        return TriviaStopGame(
-          key: key,
-          questions: widget.zone.questions,
-          books: _books,
-          formats: const ['completar'],
-          count: 3,
-          seconds: 25,
-          title: Interfaz.t(
-            'stop_games.juegos.completa_el_versiculo',
-            'Completa el versículo',
-          ),
-          onFinish: _testDone,
-        );
-      case _Kind.ordenar:
-        return OrdenarGame(
-          key: key,
-          events: [for (final st in widget.zone.stops) st.title],
-          seconds: _isFinal ? 90 : 75,
-          onFinish: _testDone,
-        );
-    }
+      },
+    );
   }
 
   Future<void> _readBible() async {

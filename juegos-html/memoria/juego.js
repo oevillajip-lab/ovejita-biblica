@@ -13,9 +13,26 @@
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
-  const parejas = () => Math.min(15, [3, 6, 10, 12][edad()] + Math.floor((nivel() - 1) / 2));
-  const segundos = () => [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
-  const DIBUJOS = Object.keys(R.img);
+  const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
+  // Desafío: las del servidor (las mismas para los dos). Parada: las de la
+  // prueba. Libre: por edad y nivel.
+  const parejasLibre = () => Math.min(15, [3, 6, 10, 12][edad()] + Math.floor((nivel() - 1) / 2));
+  const parejas = () => {
+    if (Ovi.modo() === 'desafio') return Math.min(15, edad() <= 1 ? num(Ovi.desafio.parejas_ninos, 6) : num(Ovi.desafio.parejas_mayores, 10));
+    if (Ovi.modo() === 'parada') return Math.min(15, num(Ovi.parada.parejas, parejasLibre()));
+    return parejasLibre();
+  };
+  const segundos = () => {
+    if (Ovi.modo() === 'desafio') return num(Ovi.desafio.max_seg, 180);
+    if (Ovi.modo() === 'parada') return num(Ovi.parada.segundos, 90);
+    return [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
+  };
+  const PROPIOS = Object.keys(R.img);
+  // En la aventura, los dibujos de la parada (llegan con la carpeta).
+  const dibujos = () => {
+    const c = Ovi.modo() === 'parada' && Array.isArray(Ovi.parada.cartas) ? Ovi.parada.cartas.filter((k) => typeof k === 'string') : [];
+    return c.length >= 2 ? c : PROPIOS;
+  };
   // Intentos (dos cartas dadas vuelta) hasta los que se ganan 3 y 2 estrellas.
   const hasta3 = (n) => n + Math.floor(n / 2) + 1;
   const hasta2 = (n) => 2 * n;
@@ -44,7 +61,7 @@
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
         ['estrella', '★★★ todas con hasta ' + hasta3(parejas()) + ' intentos · ★★ hasta ' + hasta2(parejas()) + ' · ★ con más, o un tercio si se acaba el tiempo.'],
       ],
-      dibujo: DIBUJOS.find((k) => k.endsWith('/oveja.png')) || DIBUJOS[0],
+      dibujo: PROPIOS.find((k) => k.endsWith('/oveja.png')) || PROPIOS[0],
       alJugar: () => escena && escena.empezar(),
       rehacer: presentacion,
     };
@@ -84,12 +101,31 @@
       Ovi.degrade(this.cielo, 0, 0, W, H, 0x8FD3F4, 0xE8F7FF);
     }
 
+    // Los dibujos que falten (los de la parada) se cargan antes de repartir.
     empezar() {
+      const faltan = dibujos().filter((k) => !this.textures.exists(k));
+      if (!faltan.length) return this.repartir();
+      for (const k of faltan) this.load.image(k, Ovi.ruta(k));
+      this.load.once('complete', () => this.repartir());
+      this.load.start();
+    }
+
+    repartir() {
       for (const c of this.cartas) c.cont.destroy();
       this.cartas = [];
-      const n = parejas();
-      const elegidos = DIBUJOS.slice().sort(() => Math.random() - 0.5).slice(0, n);
-      const mazo = [...elegidos, ...elegidos].sort(() => Math.random() - 0.5);
+      const lista = dibujos().filter((k) => this.textures.exists(k) && k !== '__MISSING');
+      const n = Math.min(parejas(), lista.length);
+      // Mezcla con Ovi.azar: en un desafío, las mismas cartas en el mismo lugar.
+      const mezclar = (a) => {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Ovi.azar() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      const elegidos = mezclar(lista.slice()).slice(0, n);
+      const mazo = mezclar([...elegidos, ...elegidos]);
+      this.inicio = Date.now();
       mazo.forEach((k, i) => this.cartas.push(this.carta(k, i)));
       this.abiertas = []; this.encontradas = 0; this.intentos = 0;
       this.ocupado = false; this.fin = false;
@@ -109,7 +145,7 @@
       if (!seg) return listo();
       for (const c of this.cartas) this.voltear(c, true);
       const max = mezclasMax();
-      const veces = max ? 1 + Math.floor(Math.random() * max) : 0;
+      const veces = max ? 1 + Math.floor(Ovi.azar() * max) : 0;
       const tapar = () => {
         for (const c of this.cartas) {
           this.voltear(c, false);
@@ -131,7 +167,7 @@
     mezclarCartas() {
       const orden = this.cartas.slice();
       for (let i = orden.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(Ovi.azar() * (i + 1));
         [orden[i], orden[j]] = [orden[j], orden[i]];
       }
       this.cartas = orden;
@@ -248,6 +284,7 @@
     terminar(todas) {
       if (this.fin) return;
       this.fin = true;
+      const ms = Date.now() - this.inicio;
       const n = this.cartas.length / 2;
       let estrellas;
       if (todas) {
@@ -264,6 +301,8 @@
       this.time.delayedCall(1300, () => {
         this.jugando = false;
         Ovi.fin({ gano: todas, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { parejas: this.encontradas, intentos: this.intentos },
+          // Desafío: el tiempo desde que se repartió (gana el más rápido).
+          marca: { ms, extra: this.intentos, completo: todas, datos: { parejas: this.encontradas } },
           consejo: todas ? '¡Hazlo en menos intentos!' : '¡Encuentra todas a tiempo!' });
       });
     }

@@ -9,6 +9,11 @@
 //   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
 //   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
 //   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+//   Ovi.modo()      'libre' (minijuego), 'desafio' o 'parada' (aventura)
+//   Ovi.azar()      número al azar; con semilla (desafío) el mismo para los
+//                   dos jugadores. Ovi.desafio / Ovi.parada: sus ajustes.
+//   Ovi.ruta(k)     dirección de un dibujo (del juego o de la app)
+//   Ovi.fin({..., marca}) en un desafío, marca = {ms, puntos, extra, completo, datos}
 // Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
 // un navegador, se juega igual, con un selector de nivel para probar.
 // =====================================================================
@@ -23,7 +28,32 @@ const Ovi = (() => {
 
   const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
   let alIniciar = null;
-  window.oviIniciar = (d) => { Object.assign(datos, d || {}); if (alIniciar) alIniciar(); };
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); reiniciarAzar(); if (alIniciar) alIniciar(); };
+
+  // ---- Modo de la partida ----
+  // libre: el minijuego de siempre. desafio: una partida con la semilla y
+  // los ajustes del servidor (datos.desafio), la misma para los dos. parada:
+  // una prueba de la aventura (datos.parada: parejas, segundos, dibujos…).
+  const modo = () => (datos.modo === 'desafio' || datos.modo === 'parada' ? datos.modo : 'libre');
+  // Azar con semilla (mulberry32): mismo número de semilla, misma partida.
+  function azarDe(semilla) {
+    let a = (semilla | 0) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let azarActual = null;
+  // Se rehace en cada partida (y al llegar los datos de la app).
+  const reiniciarAzar = () => {
+    azarActual = typeof datos.semilla === 'number' ? azarDe(datos.semilla) : null;
+  };
+  const azar = () => (azarActual ? azarActual() : Math.random());
+  // Un dibujo del juego (embebido) o de la app (llegó con la carpeta, en app/).
+  const ruta = (k) => (R.img && R.img[k]) || ('app/' + k);
 
   // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
   let audio = null;
@@ -109,6 +139,7 @@ const Ovi = (() => {
     }
     $('ovi-intro').classList.remove('ver');
     puntos = 0;
+    reiniciarAzar();
     mostrarJuego(true);
     if (introActual && introActual.alJugar) introActual.alJugar();
   };
@@ -147,6 +178,12 @@ const Ovi = (() => {
   // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
   // premios.
   function fin(o) {
+    // Desafío y parada: la app muestra el resultado; acá no hay resumen.
+    if (modo() !== 'libre') {
+      mostrarJuego(false);
+      terminar(o);
+      return;
+    }
     if (o.consejo) {
       mostrarJuego(false);
       resumen(o, () => terminar(o));
@@ -186,6 +223,11 @@ const Ovi = (() => {
     // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
     if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
     if (o.lamparas) m.lamparas = 1;
+    // Desafío: la marca que compara el servidor.
+    if (o.marca) {
+      const mk = o.marca;
+      m.marca = { ms: Math.max(0, Math.round(mk.ms || 0)), puntos: Math.max(0, mk.puntos | 0), extra: Math.max(0, mk.extra | 0), completo: mk.completo !== false, datos: mk.datos || {} };
+    }
     enviar(m);
     mostrarJuego(false);
     if (hayApp()) return;
@@ -372,7 +414,9 @@ const Ovi = (() => {
   const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
 
   return {
-    R, datos, hayApp, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    R, datos, hayApp, modo, azar, azarDe, ruta,
+    get desafio() { return datos.desafio || {}; },
+    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

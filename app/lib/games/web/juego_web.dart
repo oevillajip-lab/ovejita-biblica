@@ -18,6 +18,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../comun/game_kit.dart';
 import '../comun/marcador.dart';
+import '../comun/partida.dart';
 import '../mas_juegos.dart';
 import 'servidor_local.dart';
 
@@ -38,16 +39,7 @@ List<GameModule> juegosWeb(RemoteConfig config) => [
         horizontal: web['horizontal'] == true,
         // Tienda de mejoras en la entrada (por ahora, la piedra de la honda).
         shop: web['tienda'] == 'piedra',
-        build: (edad, run) => JuegoWeb(
-          id: e.id,
-          pantallaCompleta: web['horizontal'] == true,
-          ajustes: web,
-          ageLevel: edad,
-          startLevel: run.level,
-          mejoras: run.upgrades,
-          lampara: run.lampara,
-          onRun: run.finish,
-        ),
+        // Se abre por el catálogo, como en todos lados.
       ),
 ];
 
@@ -57,6 +49,7 @@ List<GameModule> juegosWeb(RemoteConfig config) => [
 Future<String?> _armarJuego(
   String id,
   Map<String, dynamic> web, {
+  List<String> extras = const [],
   void Function(double avance)? alAvanzar,
   bool esperar = false,
 }) async {
@@ -70,10 +63,24 @@ Future<String?> _armarJuego(
     extras: [
       for (final c in (web['usa'] as List? ?? const []))
         if (c is String) c,
+      ...extras,
     ],
     alAvanzar: alAvanzar,
     esperar: esperar,
   );
+}
+
+/// Deja lista la carpeta del juego web [id] (con los dibujos [extras]) antes
+/// de abrirlo: un desafío la prepara antes de que corra el reloj. false si
+/// no se pudo (sin conexión y nunca bajado).
+Future<bool> prepararJuegoWeb(
+  RemoteConfig config,
+  String id, {
+  List<String> extras = const [],
+}) async {
+  final web = config.games[id]?.config['web'];
+  if (web is! Map<String, dynamic>) return false;
+  return await _armarJuego(id, web, extras: extras) != null;
 }
 
 /// Deja bajados todos los juegos web, de a uno y por detrás, apenas hay
@@ -95,11 +102,7 @@ class JuegoWeb extends StatefulWidget {
     super.key,
     required this.id,
     required this.ajustes,
-    required this.ageLevel,
-    required this.startLevel,
-    required this.onRun,
-    this.mejoras = const {},
-    this.lampara = false,
+    required this.partida,
     this.pantallaCompleta = false,
   });
 
@@ -111,15 +114,9 @@ class JuegoWeb extends StatefulWidget {
 
   /// `games.config.web` del servidor.
   final Map<String, dynamic> ajustes;
-  final int ageLevel;
-  final int startLevel;
-  final RunFinished onRun;
 
-  /// Mejoras compradas en la tienda (mejora → escalón).
-  final Map<String, int> mejoras;
-
-  /// El servidor escondió una lamparita en esta partida.
-  final bool lampara;
+  /// Modo, edad, nivel y cómo termina (minijuego, desafío o parada).
+  final Partida partida;
 
   @override
   State<JuegoWeb> createState() => _JuegoWebState();
@@ -148,6 +145,7 @@ class _JuegoWebState extends State<JuegoWeb> {
     final carpeta = await _armarJuego(
       widget.id,
       widget.ajustes,
+      extras: widget.partida.extras,
       alAvanzar: (a) {
         if (mounted) setState(() => _avance = a);
       },

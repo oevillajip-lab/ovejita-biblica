@@ -14,12 +14,9 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
-import '../../games/bloques/bloques_game.dart';
+import '../../games/catalogo.dart';
 import '../../games/comun/game_kit.dart';
-import '../../games/honda/honda_game.dart';
-import '../../games/laberinto/laberinto_game.dart';
-import '../../games/rebano/rebano_game.dart';
-import '../../games/memoria/memoria_game.dart';
+import '../../games/web/juego_web.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
 import 'turno_screen.dart';
@@ -97,10 +94,18 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     super.dispose();
   }
 
-  int _dato(String k, int defecto) => (_datos[k] as num?)?.toInt() ?? defecto;
-
   Future<void> _empezar() async {
     setState(() => _fase = _Fase.cargando);
+    // Un juego HTML se deja listo antes de que el servidor largue el reloj.
+    final config = AppScope.of(context).config;
+    if (CatalogoJuegos.esWeb(config, widget.juego.id) &&
+        !await prepararJuegoWeb(config, widget.juego.id)) {
+      if (!mounted) return;
+      setState(() => _fase = _Fase.antes);
+      await mostrarAvisoConexion(context);
+      return;
+    }
+    if (!mounted) return;
     Map<String, dynamic> r;
     try {
       r = await _repo!.miniEmpezar(widget.desafioId);
@@ -216,61 +221,24 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
     );
   }
 
-  /// El juego en modo desafío, con la semilla y la dificultad del grupo.
+  /// El juego en modo desafío, del catálogo (el HTML del servidor o el de
+  /// la app), con la semilla y la dificultad del grupo: la misma partida
+  /// para los dos.
   Widget _juego() {
-    void sinPremio(
-      int _, {
-      required int level,
-      int espigas = 0,
-      int talentos = 0,
-      int lamps = 0,
-      Map<String, int> datos = const {},
-    }) {}
-    return switch (widget.juego) {
-      JuegoDesafio.laberinto => LaberintoGame(
-        ageLevel: _nivelEdad,
-        startLevel: _dato('nivel', 4),
-        showIntro: false,
-        semilla: _semilla,
-        onRun: sinPremio,
-        onDesafio: _terminado,
-      ),
-      JuegoDesafio.memoria => MemoriaGame(
-        pairs: _nivelEdad <= 1
-            ? _dato('parejas_ninos', 6)
-            : _dato('parejas_mayores', 10),
-        seconds: _dato('max_seg', 180),
-        semilla: _semilla,
-        onFinish: (_) {},
-        onDesafio: _terminado,
-      ),
-      JuegoDesafio.bloques => BloquesGame(
-        level: _nivelEdad,
-        startLevel: _dato('nivel', 1),
-        semilla: _semilla,
-        maxSegundos: _dato('max_seg', 900),
-        onFinish: (_) {},
-        onDesafio: _terminado,
-      ),
-      JuegoDesafio.honda => HondaGame(
-        level: _nivelEdad,
-        showIntro: false,
-        semilla: _semilla,
-        datosDesafio: _datos,
-        onFinish: (_) {},
-        onDesafio: _terminado,
-      ),
-      JuegoDesafio.rebano => RebanoGame(
-        ageLevel: _nivelEdad,
-        startLevel: 1,
-        showIntro: false,
-        semilla: _semilla,
-        segundosDesafio: _dato('segundos', 60),
-        onRun: sinPremio,
-        onDesafio: _terminado,
-      ),
-      JuegoDesafio.trivia || JuegoDesafio.girar => const SizedBox.shrink(),
-    };
+    final app = AppScope.of(context);
+    return CatalogoJuegos.abrir(
+          app.config,
+          widget.juego.id,
+          Partida(
+            modo: ModoPartida.desafio,
+            edad: _nivelEdad,
+            semilla: _semilla,
+            desafio: _datos,
+            personaje: app.mascot?.characterId ?? 'ovejita',
+            alMarca: _terminado,
+          ),
+        ) ??
+        const SizedBox.shrink();
   }
 
   @override

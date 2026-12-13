@@ -16,7 +16,8 @@
   Ovi.pesos({ pieza: 10, fila: 100, doble: 100, triple: 300, tetris: 800 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  // Desafío: el nivel del servidor y las mismas piedras para los dos.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio' ? Number(Ovi.desafio.nivel) || 1 : Ovi.datos.nivel) | 0);
   // Un número por edad de juegos.json → bloques (o el de fábrica).
   const ajuste = (k, d) => {
     const v = CONF[k];
@@ -161,7 +162,7 @@
       this.grilla = Array.from({ length: this.filas }, () => Array(this.cols).fill(-1));
       this.lineas = 0; this.piezas = 0; this.reloj = 0; this.acc = 0; this.flash = 0; this.fin = false;
       this.metaHecha = false;
-      this.segundos = ajuste('minutos_max', 20) * 60;
+      this.segundos = Ovi.modo() === 'desafio' ? (Number(Ovi.desafio.max_seg) || 900) : ajuste('minutos_max', 20) * 60;
       this.bolsa = [];
       this.siguiente = this.deLaBolsa();
       this.jugando = true;
@@ -172,7 +173,11 @@
     deLaBolsa() {
       if (!this.bolsa.length) {
         const n = edad() === 0 ? 5 : FORMAS.length;
-        this.bolsa = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+        this.bolsa = Array.from({ length: n }, (_, i) => i);
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Ovi.azar() * (i + 1));
+          [this.bolsa[i], this.bolsa[j]] = [this.bolsa[j], this.bolsa[i]];
+        }
       }
       return this.bolsa.pop();
     }
@@ -315,6 +320,7 @@
     terminar() {
       if (this.fin) return;
       this.fin = true;
+      const ms = Math.round(this.reloj * 1000);
       this.pintar();
       const r = this.lineas / meta();
       const estrellas = r >= 1 ? 3 : (r >= 0.6 ? 2 : (r >= 0.25 ? 1 : 0));
@@ -332,6 +338,8 @@
         this.jugando = false;
         const m = meta();
         Ovi.fin({ gano, estrellas, espigas: this.lineas, talentos: gano ? 1 : 0, titulo: texto, datos: { piezas: this.piezas },
+          // Desafío: gana el que aguanta más; desempatan filas y piezas.
+          marca: { ms, extra: this.lineas, completo: true, datos: { piezas: this.piezas } },
           consejo: '¡Completa más filas!' });
       });
     }

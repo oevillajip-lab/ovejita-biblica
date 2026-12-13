@@ -208,8 +208,24 @@
    "activo": true,
    "_que": "La ovejita salta"
   },
-  "herida": {"archivo": "tuf.ogg", "volumen": 0.9, "desde": 0, "hasta": null, "velocidad": 1.25, "activo": true, "_que": "A la ovejita le pega algo en la aventura (fuego, espinas, piedra)"},
-  "rebote": {"archivo": "salto.ogg", "volumen": 0.8, "desde": 0, "hasta": null, "velocidad": 1.35, "activo": true, "_que": "La ovejita rebota sobre un animal en la aventura"},
+  "herida": {
+   "archivo": "tuf.ogg",
+   "volumen": 0.9,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1.25,
+   "activo": true,
+   "_que": "A la ovejita le pega algo en la aventura (fuego, espinas, piedra)"
+  },
+  "rebote": {
+   "archivo": "salto.ogg",
+   "volumen": 0.8,
+   "desde": 0,
+   "hasta": null,
+   "velocidad": 1.35,
+   "activo": true,
+   "_que": "La ovejita rebota sobre un animal en la aventura"
+  },
   "espiga": {
    "archivo": "espiga.ogg",
    "volumen": 0.7,
@@ -308,7 +324,10 @@
    "historia": "historias",
    "trivia": "aventura",
    "_otros": "accion",
-   "bloques": "concentracion"
+   "bloques": "concentracion",
+   "preguntas": "aventura",
+   "verdadero_falso": "aventura",
+   "completar": "aventura"
   }
  }
 }

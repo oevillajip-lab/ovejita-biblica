@@ -12,6 +12,9 @@
 ## Estructura (ver docs/estructura.md)
 - Cada juego en `app/lib/games/<juego>/`; cada pantalla en
   `app/lib/features/<pantalla>/`. Nada de un juego fuera de su carpeta.
+- Cada juego existe UNA sola vez y se abre solo con
+  `CatalogoJuegos.abrir(id, partida)` (lista, desafíos, aventura, todo). Si
+  está en HTML en el servidor, no queda copia en la app.
 - Archivo de más de ~500 líneas se parte por función en `partes/` y
   `widgets/` (part de la misma biblioteca).
 - Nunca `catch (_)` callado: `Errores.anotar(fallo, pila, 'lugar')`.

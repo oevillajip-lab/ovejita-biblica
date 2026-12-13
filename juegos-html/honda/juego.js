@@ -24,7 +24,12 @@
   Ovi.pesos({ golpe: 20, bloque: 10, espiga: 10, goliat: 200 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivelInicio = () => Math.max(1, Ovi.datos.nivel | 0);
+  const nivelInicio = () => (Ovi.modo() === 'desafio' ? 1 : Math.max(1, Ovi.datos.nivel | 0));
+  // Desafío: un tiempo para sumar puntos, con los números del servidor
+  // (games/app_config desafios.minijuegos.honda): pedrada a Goliat, Goliat
+  // vencido y roca que te pega (resta, no quita corazones).
+  const enDesafio = () => Ovi.modo() === 'desafio';
+  const dDesafio = (k, d) => (Number.isFinite(Number(Ovi.desafio[k])) ? Number(Ovi.desafio[k]) : d);
   const tierPiedra = () => Math.max(0, ((Ovi.datos.mejoras || {}).piedra) | 0);
   // Lo mismo que difficulty() de la app.
   const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
@@ -175,6 +180,11 @@
       this.tandas = this.ultima - this.etapa + 1;
       this.corazones = 3; this.victorias = 0; this.espigas = 0;
       this.golpes = 0; this.pedradas = 0;
+      // Desafío: reloj, puntos, tiros y un momento aturdida si te pegan.
+      this.restante = dDesafio('segundos', 60); this.puntosD = 0; this.tiradas = 0; this.aturdida = 0;
+      const sem = typeof Ovi.datos.semilla === 'number' ? Ovi.datos.semilla : null;
+      this.rndNivel = sem == null ? Math.random : Ovi.azarDe(sem);
+      this.rndGoliat = sem == null ? Math.random : Ovi.azarDe(sem + 1);
       this.lamparaPuesta = false; this.lamparaAtrapada = false;
       this.oviX = 0.5; this.oviObj = 0.5; this.oviVel = 0; this.paso = 0; this.flash = 0;
       this.reloj = 0; this.entrada = 0; this.fin = false;
@@ -214,8 +224,14 @@
       // Corazones al azar entre el mínimo y el máximo; la lamparita en otro bloque del primer nivel.
       const rango = Array.isArray(CONF.corazones) ? CONF.corazones : [1, 3];
       const minimo = rango[0] ?? 1, maximo = rango[1] ?? minimo;
-      const cuantos = Math.min(celdas.length, minimo + Math.floor(Math.random() * Math.max(1, maximo - minimo + 1)));
-      const orden = celdas.map((_, i) => i).sort(() => Math.random() - 0.5);
+      // Con semilla (desafío): la misma muralla para los dos.
+      const rn = this.rndNivel;
+      const cuantos = Math.min(celdas.length, minimo + Math.floor(rn() * Math.max(1, maximo - minimo + 1)));
+      const orden = celdas.map((_, i) => i);
+      for (let i = orden.length - 1; i > 0; i--) {
+        const j = Math.floor(rn() * (i + 1));
+        [orden[i], orden[j]] = [orden[j], orden[i]];
+      }
       const corazones = new Set(orden.slice(0, cuantos));
       let lamparaEn = -1;
       if (Ovi.datos.lampara && !this.lamparaPuesta && orden.length > cuantos) { lamparaEn = orden[cuantos]; this.lamparaPuesta = true; }
@@ -262,7 +278,8 @@
     tirar() {
       // Una piedra a la vez: hay que alinearse y apuntar.
       if (!this.jugando || this.fin || this.entrada < 1 || this.enfriar > 0 || this.piedras.length) return;
-      if (this.g === 'cae') return;
+      if (this.g === 'cae' || this.aturdida > 0) return;
+      this.tiradas++;
       this.enfriar = Math.min(0.42, Math.max(0.22, 0.42 - tierPiedra() * 0.04));
       const tam = this.W * 0.06 * this.stoneK;
       const im = this.add.image(this.oviX * this.W, this.slingY - 10, I('ovi-piedra-movimiento')).setDepth(8).setRotation(-Math.PI / 2).setDisplaySize(tam * 0.74, tam);
@@ -278,7 +295,12 @@
       this.flash = Math.max(0, this.flash - dt * 2);
       this.enfriar = Math.max(0, this.enfriar - dt);
       this.entrada += dt;
-      this.moverOvi(dt);
+      if (enDesafio() && this.entrada >= 1) {
+        this.restante -= dt;
+        this.aturdida = Math.max(0, this.aturdida - dt);
+        if (this.restante <= 0) { this.restante = 0; this.terminar(); return; }
+      }
+      if (this.aturdida <= 0) this.moverOvi(dt);
       if (this.entrada >= 1) {
         this.moverPiedras(dt);
         if (!this.fin) this.moverGoliat(dt);
@@ -372,6 +394,7 @@
     pegarGoliat(x, y) {
       Ovi.sonar('golpe'); Ovi.sumar('golpe');
       this.pedradas++;
+      if (enDesafio()) this.puntosD += dDesafio('golpe', 10);
       this.gHp -= this.dano;
       this.polvo(x, y, 0.8);
       if (this.gHp <= 0) {
@@ -390,6 +413,13 @@
       this.flash = 1;
       this.golpes++;
       Ovi.vibrar('golpe');
+      if (enDesafio()) {
+        // En el desafío no se pierde: menos puntos y un momento aturdida.
+        this.puntosD = Math.max(0, this.puntosD - dDesafio('te_pega', 5));
+        this.aturdida = 1;
+        this.tablero();
+        return;
+      }
       this.corazones--;
       this.tablero();
       if (this.corazones <= 0) this.terminar();
@@ -409,14 +439,14 @@
           if (this.gx < 0.15 || this.gx > 0.85) { this.gDir = -this.gDir; this.gx = Math.min(0.85, Math.max(0.15, this.gx)); }
           this.gNext -= dt;
           if (this.gNext <= 0) {
-            const tiro = Math.random();
+            const tiro = this.rndGoliat();
             this.g = tiro < 0.45 ? 'tira' : (tiro < 0.7 ? 'escudo' : 'salta');
             this.gT = 0;
             if (this.g === 'salta') this.gVy = -h * 0.55;
             if (this.g === 'escudo') this.piso = false;
             if (this.g === 'tira') { this.gCara = 'goliat-cara-grita'; Ovi.sonar('grrwaah'); }
             // Cada nivel tira más seguido (hasta la pausa mínima).
-            this.gNext = Math.min(4, Math.max(num('goliat.pausa_minima', 0.8), 3.2 - 0.4 * this.etapa - 0.3 * edad())) + Math.random() * 1.5;
+            this.gNext = Math.min(4, Math.max(num('goliat.pausa_minima', 0.8), 3.2 - 0.4 * this.etapa - 0.3 * edad())) + this.rndGoliat() * 1.5;
           }
           break;
         }
@@ -540,7 +570,8 @@
     nivelListo() {
       this.victorias++;
       Ovi.sumar('goliat');
-      if (this.etapa >= this.ultima) { this.terminar(); return; }
+      if (enDesafio()) this.puntosD += dDesafio('nivel', 50);
+      else if (this.etapa >= this.ultima) { this.terminar(); return; }
       this.etapa++;
       this.armarNivel();
       Ovi.aviso((this.jefe ? '¡Goliat furioso! Nivel ' : '¡Goliat cayó! Nivel ') + this.etapa, 2);
@@ -558,7 +589,7 @@
         '¡Casi! Venciste a Goliat 2 veces',
         '',
       ]);
-      Ovi.aviso(texto, 3);
+      Ovi.aviso(enDesafio() ? '¡Tiempo! ' + this.puntosD + ' puntos' : texto, 3);
       const llego = gano ? this.etapa + 1 : this.etapa;
       this.time.delayedCall(1600, () => {
         this.jugando = false;
@@ -568,6 +599,8 @@
           // Para los logros de hazaña: «sin que te toque una roca», «sin perder un corazón».
           datos: { golpes: this.golpes, pedradas: this.pedradas, corazones: Math.max(0, this.corazones) },
           consejo: '¡No pierdas corazones!',
+          // Desafío: gana el de más puntos; desempatan menos tiros y menos golpes.
+          marca: { ms: dDesafio('segundos', 60) * 1000, puntos: this.puntosD, extra: this.tiradas, completo: true, datos: { golpes: this.golpes, pedradas: this.pedradas } },
         });
       });
     }
@@ -621,6 +654,11 @@
     }
 
     tablero() {
+      if (enDesafio()) {
+        const s = Math.ceil(this.restante || 0);
+        Ovi.tablero(Ovi.dato('reloj', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) + Ovi.dato('puntos', this.puntosD) + Ovi.dato('piedra', this.tiradas));
+        return;
+      }
       // Los corazones del juego de la app: el dibujo, apagado si se perdió.
       const cor = [0, 1, 2].map((i) => Ovi.ico(I('premio-corazon')).replace('<img ', i < this.corazones ? '<img ' : '<img style="opacity:.25" ')).join('');
       Ovi.tablero('<span class="ovi-cor">' + cor + '</span>' + Ovi.dato(I('premio-espiga'), this.espigas) + Ovi.dato('puntos', Ovi.puntos.toLocaleString('es')));

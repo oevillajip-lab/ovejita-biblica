@@ -7,10 +7,8 @@ import '../core/modules/game_module.dart';
 import '../core/profile/age_group.dart';
 import '../core/ui/economy_icons.dart';
 import '../core/ui/game_dialog.dart';
-import 'figura/figura_game.dart';
-import 'encuentra/encuentra_game.dart';
+import 'catalogo.dart';
 import 'comun/game_kit.dart';
-import 'rebano/rebano_game.dart';
 import 'comun/pantalla_horizontal.dart';
 import 'comun/minigame_shell.dart';
 import '../core/app_state.dart';
@@ -31,10 +29,10 @@ class LevelGameModule extends GameModule {
     required this.id,
     required this.displayName,
     required this.description,
-    required this.build,
     this.cover,
     this.shop = false,
     this.horizontal = false,
+    this.build,
   });
 
   @override
@@ -49,7 +47,10 @@ class LevelGameModule extends GameModule {
 
   /// Se juega solo acostado: la pantalla gira sola al entrar.
   final bool horizontal;
-  final Widget Function(int ageLevel, GameRun run) build;
+
+  /// Cómo se arma la partida; sin [build], el juego del catálogo con este
+  /// [id] (el HTML del servidor o el de la app).
+  final Widget Function(int ageLevel, GameRun run)? build;
 
   @override
   String get iconAsset => 'icono-memoria.svg';
@@ -69,7 +70,22 @@ class LevelGameModule extends GameModule {
       gameId: id,
       shop: shop ? _StoneShop(game: id) : null,
       portada: cover,
-      runBuilder: (context, run) => build(age, run),
+      runBuilder: (context, run) =>
+          build?.call(age, run) ??
+          CatalogoJuegos.abrir(
+            AppScope.of(context).config,
+            id,
+            Partida(
+              modo: ModoPartida.libre,
+              edad: age,
+              nivel: run.level,
+              mejoras: run.upgrades,
+              lampara: run.lampara,
+              personaje: AppScope.of(context).mascot?.characterId ?? 'ovejita',
+              alCorrer: run.finish,
+            ),
+          ) ??
+          const SizedBox.shrink(),
       pantallaCompleta: horizontal,
     );
     return horizontal ? PantallaHorizontal(child: pantalla) : pantalla;
@@ -247,8 +263,6 @@ List<GameModule> get masJuegos => <GameModule>[
       'mas_juegos.las_piezas_pasan_rapido_toca_justo',
       'Las piezas pasan rápido: toca justo y arma personajes y animales.',
     ),
-    build: (a, run) =>
-        FiguraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
   LevelGameModule(
     id: 'rebano',
@@ -258,14 +272,7 @@ List<GameModule> get masJuegos => <GameModule>[
       'mas_juegos.busca_a_las_ovejas_perdidas_y',
       'Busca a las ovejas perdidas y llévalas al corral.',
     ),
-    build: (a, run) => RebanoGame(
-      ageLevel: a,
-      startLevel: run.level,
-      onRun: run.finish,
-      lampara: run.lampara,
-    ),
   ),
-
   LevelGameModule(
     id: 'encuentra',
     cover: 'iconos/encuentra.png',
@@ -277,7 +284,5 @@ List<GameModule> get masJuegos => <GameModule>[
       'mas_juegos.busca_a_tu_ovejita_escondida_en',
       'Busca a tu ovejita escondida en cada escena.',
     ),
-    build: (a, run) =>
-        EncuentraGame(ageLevel: a, startLevel: run.level, onRun: run.finish),
   ),
 ];

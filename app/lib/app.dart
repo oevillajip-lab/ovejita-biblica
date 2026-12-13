@@ -33,6 +33,7 @@ import 'features/auth/welcome_screen.dart';
 import 'features/bible/bible_repository.dart';
 import 'features/cover/cover_screen.dart';
 import 'features/desafio/liga.dart';
+import 'features/desafio/desafio_repository.dart';
 import 'features/home/home_screen.dart';
 import 'games/web/juego_web.dart';
 import 'features/offline/precargar_pantallas.dart';
@@ -118,6 +119,8 @@ class _OviAppState extends State<OviApp> {
     SoloEnLinea.configurar(config.conexion);
     // Escala y nombres de las ligas de desafíos (del servidor).
     Liga.configurar(config.ligas);
+    // Qué juegos se pueden desafiar (del servidor).
+    JuegoDesafio.cargar(config.desafios);
     final state = AppState(
       client: client,
       config: config,
