@@ -1,0 +1,38 @@
+{
+ "titulo": "Arma la escena",
+ "icono": "assets/personajes/noe.png",
+ "acostado": false,
+ "tope": 512,
+ "dibujos": [
+  "assets/escenas/arca_noe.jpg",
+  "assets/escenas/eden.jpg",
+  "assets/mapa/zonas/03-abraham.webp",
+  "assets/mapa/zonas/12-belen.webp",
+  "assets/mapa/zonas/13-galilea.webp",
+  "assets/personajes/abraham.png",
+  "assets/personajes/adan.png",
+  "assets/personajes/andres.png",
+  "assets/personajes/angel_cantor.png",
+  "assets/personajes/esposa_noe.png",
+  "assets/personajes/eva.png",
+  "assets/personajes/isaac.png",
+  "assets/personajes/jesus.png",
+  "assets/personajes/jesus_bebe.png",
+  "assets/personajes/jose_esposo_de_maria.png",
+  "assets/personajes/maria.png",
+  "assets/personajes/noe.png",
+  "assets/personajes/pastor_belen.png",
+  "assets/personajes/pedro.png",
+  "assets/personajes/sabio_oro.png",
+  "assets/personajes/sara.png",
+  "assets/personajes/serpiente.png"
+ ],
+ "sonidos": [
+  "toque",
+  "premio",
+  "tuf",
+  "ganar",
+  "perder",
+  "perfecto"
+ ]
+}
