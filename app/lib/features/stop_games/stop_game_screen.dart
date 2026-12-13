@@ -312,64 +312,65 @@ class _StopGameScreenState extends State<StopGameScreen> {
           // minijuegos: gira sola y al terminar vuelve a vertical.
           ? PantallaHorizontal(child: Scaffold(body: _game(s)))
           : Scaffold(
-        body: AppBackground(
-          showHills: false,
-          child: SafeArea(
-            child: Column(
-              children: [
-                GameTopBar(
-                  title: widget.secreta != null
-                      ? Interfaz.t(
-                          'stop_games.stop_game_screen.mision_secreta',
-                          'Misión secreta',
-                        )
-                      : (_isFinal
+              body: AppBackground(
+                showHills: false,
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      GameTopBar(
+                        title: widget.secreta != null
                             ? Interfaz.t(
-                                'stop_games.stop_game_screen.desafio_final',
-                                'Desafío final',
+                                'stop_games.stop_game_screen.mision_secreta',
+                                'Misión secreta',
                               )
-                            : widget.zone.name),
-                  showHome: false,
+                            : (_isFinal
+                                  ? Interfaz.t(
+                                      'stop_games.stop_game_screen.desafio_final',
+                                      'Desafío final',
+                                    )
+                                  : widget.zone.name),
+                        showHome: false,
+                      ),
+                      if (_phase == _Phase.playing || _phase == _Phase.between)
+                        _TestDots(total: _plan.length, stars: _testStars),
+                      Expanded(
+                        child: switch (_phase) {
+                          _Phase.intro || _Phase.starting => _Intro(
+                            stop: _stop,
+                            isFinal: _isFinal,
+                            tests: _makePlan(s.ageGroup).length,
+                            characterId: s.characterId,
+                            busy: _phase == _Phase.starting,
+                            onPlay: _start,
+                            onRead: _readBible,
+                          ),
+                          _Phase.playing => _game(s),
+                          _Phase.between => _Between(
+                            done: _testStars.length,
+                            total: _plan.length,
+                            lastStars: _testStars.last,
+                            pruebas: _pruebas,
+                            characterId: s.characterId,
+                            onNext: () =>
+                                setState(() => _phase = _Phase.playing),
+                          ),
+                          _Phase.result => _Result(
+                            stars: _stars,
+                            pruebas: _pruebas,
+                            reward: _reward,
+                            saving: _saving,
+                            isFinal: _isFinal,
+                            characterId: s.characterId,
+                            onAgain: _start,
+                            onMap: () => Navigator.of(context).pop(true),
+                          ),
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                if (_phase == _Phase.playing || _phase == _Phase.between)
-                  _TestDots(total: _plan.length, stars: _testStars),
-                Expanded(
-                  child: switch (_phase) {
-                    _Phase.intro || _Phase.starting => _Intro(
-                      stop: _stop,
-                      isFinal: _isFinal,
-                      tests: _makePlan(s.ageGroup).length,
-                      characterId: s.characterId,
-                      busy: _phase == _Phase.starting,
-                      onPlay: _start,
-                      onRead: _readBible,
-                    ),
-                    _Phase.playing => _game(s),
-                    _Phase.between => _Between(
-                      done: _testStars.length,
-                      total: _plan.length,
-                      lastStars: _testStars.last,
-                      pruebas: _pruebas,
-                      characterId: s.characterId,
-                      onNext: () => setState(() => _phase = _Phase.playing),
-                    ),
-                    _Phase.result => _Result(
-                      stars: _stars,
-                      pruebas: _pruebas,
-                      reward: _reward,
-                      saving: _saving,
-                      isFinal: _isFinal,
-                      characterId: s.characterId,
-                      onAgain: _start,
-                      onMap: () => Navigator.of(context).pop(true),
-                    ),
-                  },
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -250,7 +250,8 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && jugando) unawaited(_quiereSalir());
       },
-      child: jugando &&
+      child:
+          jugando &&
               CatalogoJuegos.esHorizontal(
                 AppScope.of(context).config,
                 widget.juego.id,
@@ -258,38 +259,38 @@ class _MiniTurnoScreenState extends State<MiniTurnoScreen> {
           // Un juego acostado va a pantalla completa, como en minijuegos.
           ? PantallaHorizontal(child: Scaffold(body: _juego()))
           : Scaffold(
-        body: AppBackground(
-          showHills: false,
-          child: SafeArea(
-            child: Column(
-              children: [
-                GameTopBar(
-                  title: Interfaz.f(
-                    'desafio.mini_turno_screen.desafio',
-                    'Desafío · {1}',
-                    [widget.juego.nombre],
+              body: AppBackground(
+                showHills: false,
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      GameTopBar(
+                        title: Interfaz.f(
+                          'desafio.mini_turno_screen.desafio',
+                          'Desafío · {1}',
+                          [widget.juego.nombre],
+                        ),
+                        showHome: false,
+                      ),
+                      Expanded(
+                        child: switch (_fase) {
+                          _Fase.antes => _Antes(
+                            juego: widget.juego,
+                            otroNombre: widget.otroNombre,
+                            onJugar: _empezar,
+                          ),
+                          _Fase.cargando || _Fase.enviando => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                          _Fase.jugando => _juego(),
+                          _Fase.sinEnviar => _SinEnviar(onReintentar: _enviar),
+                        },
+                      ),
+                    ],
                   ),
-                  showHome: false,
                 ),
-                Expanded(
-                  child: switch (_fase) {
-                    _Fase.antes => _Antes(
-                      juego: widget.juego,
-                      otroNombre: widget.otroNombre,
-                      onJugar: _empezar,
-                    ),
-                    _Fase.cargando || _Fase.enviando => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    _Fase.jugando => _juego(),
-                    _Fase.sinEnviar => _SinEnviar(onReintentar: _enviar),
-                  },
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }
