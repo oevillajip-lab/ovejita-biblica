@@ -100,27 +100,32 @@
   {
    "id": "aventura",
    "nombre": "Aventura",
-   "medalla": "assets/logros/medallas/generica.png"
+   "medalla": "assets/logros/medallas/generica.png",
+   "orden": -5
   },
   {
    "id": "preguntas",
    "nombre": "Preguntas",
-   "medalla": "assets/logros/medallas/generica.png"
+   "medalla": "assets/logros/medallas/generica.png",
+   "orden": -4
   },
   {
    "id": "desafios",
    "nombre": "Desafíos",
-   "medalla": "assets/logros/medallas/generica.png"
+   "medalla": "assets/logros/medallas/generica.png",
+   "orden": -3
   },
   {
    "id": "coleccion",
    "nombre": "Colección",
-   "medalla": "assets/logros/medallas/generica.png"
+   "medalla": "assets/logros/medallas/generica.png",
+   "orden": -2
   },
   {
    "id": "amigos",
    "nombre": "Amigos",
-   "medalla": "assets/logros/medallas/generica.png"
+   "medalla": "assets/logros/medallas/generica.png",
+   "orden": -1
   },
   {
    "id": "mundo_jacob",
