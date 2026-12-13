@@ -21,7 +21,7 @@ conf['dibujos'] = list(dict.fromkeys(conf['dibujos'] + list(ICONOS.values())))
 
 out = {'img': {}, 'snd': {}}
 for k in conf['dibujos']:
-    im = Image.open(R + k).convert('RGBA')
+    im = Image.open(R + k if os.path.exists(R + k) else APP + k).convert('RGBA')
     fondo = '/fondos/' in k or '/fondo-' in k
     if not fondo:  # sin margen transparente: se apoyan bien
         caja = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
@@ -54,7 +54,7 @@ if conf.get('rig'):
     extra['rig'] = json.load(open(R + conf['rig']))
 out.update(extra)
 
-ic = Image.open(R + conf['icono']).convert('RGBA')
+ic = Image.open(R + conf['icono'] if os.path.exists(R + conf['icono']) else APP + conf['icono']).convert('RGBA')
 ic.thumbnail((200, 200))
 bi = io.BytesIO()
 ic.save(bi, 'WEBP', quality=86)
@@ -69,7 +69,7 @@ if CARPETA:
 html = (html.replace('/*TITULO*/', conf['titulo'])
             .replace('/*ORIENTACION*/', 'acostado' if conf.get('acostado', True) else '')
             .replace('/*ICONO*/', icono)
-            .replace('/*PHASER*/', open(os.path.join(AQUI, 'package', 'dist', 'phaser-arcade-physics.min.js')).read().replace('</script', '<\\/script'))
+            .replace('/*PHASER*/', '' if CARPETA else open(os.path.join(AQUI, 'package', 'dist', 'phaser-arcade-physics.min.js')).read().replace('</script', '<\\/script'))
             .replace('/*BASE*/', open(os.path.join(AQUI, 'base', 'cruceta.js')).read() + '\n' + open(os.path.join(AQUI, 'base', 'ovi.js')).read())
             .replace('/*JUEGO*/', open(os.path.join(AQUI, juego, 'juego.js')).read())
             .replace('/*RECURSOS*/', json.dumps(out, ensure_ascii=False).replace('</', '<\\/')))

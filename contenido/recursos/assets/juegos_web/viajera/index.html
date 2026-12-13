@@ -239,7 +239,10 @@ window.onerror = (msg, src, linea) => { app.enviar({ tipo: 'error', mensaje: msg
 let datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null };
 window.oviIniciar = (d) => {
   datos = Object.assign(datos, d || {});
-  nivelJugador = Math.max(1, datos.nivel | 0);
+  // En una parada de la aventura se juega el mundo de la parada (parada.nivel,
+  // de 1 a 20); en el minijuego, el nivel del jugador.
+  const enParada = datos.modo === 'parada' && datos.parada && Number(datos.parada.nivel) > 0;
+  nivelJugador = Math.max(1, (enParada ? Number(datos.parada.nivel) : datos.nivel) | 0);
   if (cargados >= totalImg) mostrarIntro();
 };
 
@@ -384,7 +387,10 @@ function armar() {
   const premios = N.premios || { espiga: 12, talento: 1 };
   const obstaculos = N.obstaculos || [];
   const animales = N.animales || [];
-  const largo = num(N, 'largo', 30);
+  // En una parada el tramo puede ser más corto (parada.largo_factor, de
+  // juegos.json → paradas.pruebas): así no dura lo que un mundo entero.
+  const factorParada = datos.modo === 'parada' && datos.parada && Number(datos.parada.largo_factor) > 0 ? Number(datos.parada.largo_factor) : 1;
+  const largo = num(N, 'largo', 30) * factorParada;
   const mazo = [];
   const elegir = () => {
     if (!mazo.length) {

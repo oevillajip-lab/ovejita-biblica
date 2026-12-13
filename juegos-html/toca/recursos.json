@@ -1,0 +1,12 @@
+{
+ "titulo": "Toca",
+ "icono": "assets/juegos/animales/zorro.png",
+ "acostado": false,
+ "tope": 260,
+ "dibujos": [
+  "assets/juegos/animales/zorro.png",
+  "assets/juegos/animales/oveja.png",
+  "assets/juegos/comida/uvas.png"
+ ],
+ "sonidos": ["toque", "acierto", "error", "ganar", "perder", "perfecto"]
+}

@@ -1,0 +1,17 @@
+{
+ "titulo": "La oveja perdida",
+ "icono": "assets/juegos/animales/oveja.png",
+ "acostado": false,
+ "tope": 260,
+ "datos": ["recolectar"],
+ "dibujos": [
+  "assets/juegos/animales/oveja.png",
+  "assets/juegos/lado/ovejita-cabeza.png",
+  "assets/juegos/lado/ovejita-cabeza-feliz.png",
+  "assets/juegos/lado/ovejita-cabeza-guino.png",
+  "assets/juegos/lado/carnerito-cabeza.png",
+  "assets/juegos/lado/carnerito-cabeza-feliz.png",
+  "assets/juegos/lado/carnerito-cabeza-guino.png"
+ ],
+ "sonidos": ["toque", "premio", "tuf", "espiga", "moneda", "ganar", "perder", "perfecto"]
+}
