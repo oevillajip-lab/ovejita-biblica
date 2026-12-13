@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/game_dialog.dart';
+import '../../core/ui/al_volver.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
@@ -131,7 +132,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
   /// Para las partes que están en otros archivos
   /// (setState solo se puede llamar desde la propia clase).
   void _redibujar(VoidCallback cambio) {
@@ -163,11 +164,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Última racha avisada (para no repetir el aviso cada 5 minutos).
   int? _rachaAvisada;
 
-  /// Mensajes sin leer (el numerito del botón Rebaño).
-  SinLeer _sinLeer = const SinLeer();
+  /// Mensajes y tareas sin hacer (los numeritos de Rebaño, Amigos,
+  /// Desafíos): de Pendientes, así cambian al instante en todos lados.
+  SinLeer get _sinLeer => Pendientes.instancia.sinLeer;
 
   /// Avisos sin leer (el numerito de la campanita).
-  int _avisos = 0;
+  int get _avisos => Pendientes.instancia.avisos;
 
   Timer? _moodTimer;
 
@@ -176,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     IrA.abrir = _irA;
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
+    Pendientes.instancia.addListener(_pendientesCambio);
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
     // Versículo del día (una vez por día), después de las otras ventanas.
     unawaited(
@@ -295,11 +298,27 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) unawaited(AvisoNotificaciones.revisar(context));
   }
 
+  void _pendientesCambio() {
+    if (mounted) setState(() {});
+  }
+
+  /// Se cerró cualquier pantalla abierta desde acá (también desde un aviso
+  /// o un atajo): se pone al día sola.
+  @override
+  void alVolver() {
+    unawaited(_loadMissions());
+    unawaited(widget.state.loadWallet());
+    unawaited(_contarMensajes());
+    _cargarServidor();
+    _refrescoJugar.value++;
+  }
+
   @override
   void dispose() {
     PushService.permitidas.removeListener(_revisarPermiso);
     if (IrA.abrir == _irA) IrA.abrir = null;
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
+    Pendientes.instancia.removeListener(_pendientesCambio);
     DisenoDatos.instancia.removeListener(_disenoCambio);
     _vida.dispose();
     _moodTimer?.cancel();

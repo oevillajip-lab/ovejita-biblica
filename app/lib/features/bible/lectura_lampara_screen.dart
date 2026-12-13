@@ -214,7 +214,8 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
           '¡Genial!',
         ),
       );
-      if (mounted) Navigator.of(context).pop();
+      // true: se terminó de leer (quien la abrió lo marca hecho al instante).
+      if (mounted) Navigator.of(context).pop(true);
       return;
     }
     if (semillas > 0) {
@@ -266,7 +267,7 @@ class _LecturaLamparaScreenState extends State<LecturaLamparaScreen> {
         '¡Genial!',
       ),
     );
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   /// 'Juan 1:1-12' o 'Juan 1'.

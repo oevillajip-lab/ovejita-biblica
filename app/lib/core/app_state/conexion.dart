@@ -112,6 +112,8 @@ extension AppStateConexion on AppState {
     }
     unawaited(Recursos.instance.actualizar());
     await syncPending();
+    // Lo que se marcó sin conexión (leído, borrado, hecho).
+    await ColaAcciones.vaciar(client, auth.currentUser?.id);
     // Con cada conexión, las preguntas jugadas se cambian por nuevas.
     unawaited(renovarPreguntasGuardadas());
     await _enviarMarcasPendientes();

@@ -3,17 +3,9 @@
 part of '../home_screen.dart';
 
 extension _HomeAcciones on _HomeScreenState {
-  Future<void> _contarMensajes() async {
-    final s = await SinLeer.pedir(context);
-    if (!mounted) return;
-    final n = await avisosSinLeer(context);
-    if (mounted) {
-      _redibujar(() {
-        _sinLeer = s;
-        _avisos = n;
-      });
-    }
-  }
+  /// Trae del servidor lo pendiente (al cambiar, se redibuja solo).
+  Future<void> _contarMensajes() =>
+      Pendientes.instancia.refrescar(widget.state);
 
   Future<void> _checkUpdate() async {
     if (_HomeScreenState._updateChecked) return;
@@ -159,14 +151,8 @@ extension _HomeAcciones on _HomeScreenState {
     _despertar(conCara: false);
     await Navigator.of(context)
         .push(RutaServidor<void>(builder: (_) => screen));
+    // Al volver, alVolver pone todo al día.
     unawaited(Musica.instance.volverAlFondo());
-    if (mounted) {
-      unawaited(_loadMissions());
-      unawaited(widget.state.loadWallet());
-      unawaited(_contarMensajes());
-      _cargarServidor();
-      _refrescoJugar.value++;
-    }
   }
 
   /// Misiones: al tocar una, lleva a donde se cumple.

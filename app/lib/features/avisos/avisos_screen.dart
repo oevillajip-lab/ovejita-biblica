@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/offline/cola_acciones.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
@@ -28,19 +29,6 @@ import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
-
-/// Cuántos avisos sin leer hay (sin conexión: ninguno).
-Future<int> avisosSinLeer(BuildContext context) async {
-  final app = AppScope.of(context);
-  if (app.offline || app.auth.currentUser == null) return 0;
-  try {
-    final r = await app.client.rpc<dynamic>('avisos_sin_leer');
-    return r is num ? r.toInt() : 0;
-  } catch (fallo, pila) {
-    Errores.anotar(fallo, pila, 'avisos_screen.avisosSinLeer');
-    return 0;
-  }
-}
 
 /// Botón redondo de la campanita con su numerito.
 class CampanaBoton extends StatelessWidget {
@@ -148,10 +136,14 @@ class _AvisosScreenState extends State<AvisosScreen> {
     _lista ??= _cargar();
   }
 
+  /// La lista que se ve: leer o borrar la cambia al instante (el servidor
+  /// se entera por detrás, con ColaAcciones).
+  List<Aviso>? _cargados;
+
   Future<List<Aviso>?> _cargar() async {
     try {
       final r = await AppScope.of(context).client.rpc<dynamic>('avisos_lista');
-      return [
+      return _cargados = [
         for (final a in (r as List? ?? const []))
           Aviso(Map<String, dynamic>.from(a as Map)),
       ];
@@ -167,20 +159,23 @@ class _AvisosScreenState extends State<AvisosScreen> {
     await f;
   }
 
-  Future<bool> _llamar(String fn, [Map<String, dynamic>? params]) async {
-    try {
-      await AppScope.of(context).client.rpc<dynamic>(fn, params: params);
-      return true;
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'avisos_screen.llamar');
-      if (mounted) await mostrarAvisoConexion(context);
-      return false;
-    }
+  /// Avisa al servidor por detrás (sin conexión, cuando vuelva).
+  void _enviar(String fn, [Map<String, dynamic>? params]) {
+    final app = AppScope.of(context);
+    ColaAcciones.enviar(
+      app.client,
+      app.auth.currentUser?.id,
+      app.offline,
+      fn,
+      params,
+    );
   }
 
   Future<void> _abrir(Aviso a) async {
-    if (!a.leido && await _llamar('avisos_leer', {'p_id': a.id})) {
+    if (!a.leido) {
       setState(() => a.leido = true);
+      Pendientes.instancia.avisosLeidos();
+      _enviar('avisos_leer', {'p_id': a.id});
     }
     if (!mounted) return;
     // Una invitación o solicitud cancelada ya no lleva a ningún lado.
@@ -233,13 +228,19 @@ class _AvisosScreenState extends State<AvisosScreen> {
   }
 
   Future<void> _borrar(Aviso a) async {
-    if (await _llamar('avisos_borrar', {'p_id': a.id}) && mounted) {
-      await _recargar();
-    }
+    setState(() => _cargados?.remove(a));
+    if (!a.leido) Pendientes.instancia.avisosLeidos();
+    _enviar('avisos_borrar', {'p_id': a.id});
   }
 
   Future<void> _leerTodo() async {
-    if (await _llamar('avisos_leer') && mounted) await _recargar();
+    setState(() {
+      for (final a in _cargados ?? const <Aviso>[]) {
+        a.leido = true;
+      }
+    });
+    Pendientes.instancia.avisosTodosLeidos();
+    _enviar('avisos_leer');
   }
 
   Future<void> _borrarLeidos() async {
@@ -257,7 +258,9 @@ class _AvisosScreenState extends State<AvisosScreen> {
       cancelLabel: Interfaz.t('avisos.avisos_screen.volver', 'Volver'),
       confirmColor: PlayfulColors.red,
     );
-    if (si && await _llamar('avisos_borrar') && mounted) await _recargar();
+    if (!si || !mounted) return;
+    setState(() => _cargados?.removeWhere((a) => a.leido));
+    _enviar('avisos_borrar');
   }
 
   @override

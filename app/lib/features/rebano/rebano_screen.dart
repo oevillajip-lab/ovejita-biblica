@@ -8,6 +8,7 @@ import '../../core/offline/copia_local.dart';
 import '../../core/push/push_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/ui/al_volver.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
@@ -56,7 +57,8 @@ class RebanoScreen extends StatefulWidget {
   State<RebanoScreen> createState() => _RebanoScreenState();
 }
 
-class _RebanoScreenState extends State<RebanoScreen> {
+class _RebanoScreenState extends State<RebanoScreen>
+    with AlVolver<RebanoScreen> {
   static String _motivo(String m) =>
       MensajesServidor.textoDe(m) ??
       switch (m) {
@@ -113,11 +115,10 @@ class _RebanoScreenState extends State<RebanoScreen> {
   Future<(DatosRebano, bool)?>? _datos;
   bool _ocupado = false;
 
-  /// Mensajes del rebaño sin leer (el numerito del sobre).
-  int _sinLeer = 0;
-
-  /// Lo que queda por hacer en el rebaño (se marca hasta hacerlo).
-  SinLeer _pendiente = const SinLeer();
+  /// Mensajes del rebaño sin leer (el numerito del sobre) y lo que queda
+  /// por hacer: de Pendientes, así cambian al instante en todos lados.
+  int get _sinLeer => Pendientes.instancia.sinLeer.rebano;
+  SinLeer get _pendiente => Pendientes.instancia.sinLeer;
 
   /// Pestaña de abajo: miembros (true) o retos (false).
   bool _verMiembros = false;
@@ -137,14 +138,35 @@ class _RebanoScreenState extends State<RebanoScreen> {
     }
   }
 
-  Future<void> _contarMensajes() async {
-    final s = await SinLeer.pedir(context);
-    if (mounted) {
-      setState(() {
-        _sinLeer = s.rebano;
-        _pendiente = s;
-      });
-    }
+  Future<void> _contarMensajes() =>
+      Pendientes.instancia.refrescar(AppScope.of(context));
+
+  void _pendientesCambio() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Pendientes.instancia.addListener(_pendientesCambio);
+  }
+
+  @override
+  void dispose() {
+    Pendientes.instancia.removeListener(_pendientesCambio);
+    super.dispose();
+  }
+
+  /// Al volver de una lectura, un reto o los mensajes: se pone al día sin
+  /// borrar lo que se ve mientras tanto.
+  @override
+  void alVolver() {
+    unawaited(_contarMensajes());
+    unawaited(
+      _cargar().then((d) {
+        if (mounted && d != null) setState(() => _datos = Future.value(d));
+      }),
+    );
   }
 
   Future<void> _recargar() async {
@@ -154,6 +176,7 @@ class _RebanoScreenState extends State<RebanoScreen> {
   }
 
   Future<void> _responder(InvitacionRebano i, bool aceptar) async {
+    Pendientes.instancia.invitacionRespondida();
     await _llamar('rebano_responder', {'p_rebano': i.id, 'p_aceptar': aceptar});
   }
 
@@ -190,7 +213,9 @@ class _RebanoScreenState extends State<RebanoScreen> {
                     child: FutureBuilder<(DatosRebano, bool)?>(
                       future: _datos,
                       builder: (context, snap) {
-                        if (snap.connectionState != ConnectionState.done) {
+                        // Mientras llega lo nuevo, se sigue viendo lo de antes.
+                        if (snap.connectionState != ConnectionState.done &&
+                            !snap.hasData) {
                           return const Center(
                             child: CircularProgressIndicator(),
                           );

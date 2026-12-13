@@ -192,6 +192,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
       params: {'p_from': p.pid, 'p_accept': accept},
     );
     _redibujar(() => p.friend = accept ? 'friends' : 'none');
+    Pendientes.instancia.amistadRespondida();
     if (accept) {
       unawaited(PushService.notify('friend_accepted', {'to': p.pid}));
     }

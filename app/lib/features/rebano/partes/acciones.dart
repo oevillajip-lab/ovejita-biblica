@@ -23,6 +23,7 @@ extension _RebanoAcciones on _RebanoScreenState {
       'p_user': s.pid,
       'p_aceptar': aceptar,
     });
+    if (r?['ok'] == true) Pendientes.instancia.solicitudRespondida();
     if (r?['ok'] == true && aceptar && mounted) {
       showGameToast(
         context,

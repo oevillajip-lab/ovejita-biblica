@@ -54,6 +54,24 @@ class DesafiosPanelState extends State<DesafiosPanel> {
   List<Desafio> _lista = const [];
   bool _guardada = false;
 
+  /// Un desafío cambió (se jugó, se creó, se rechazó): la lista se pone al
+  /// día sola, sin salir y volver.
+  void _cambio() {
+    if (mounted) unawaited(recargar());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    DesafioRepository.cambios.addListener(_cambio);
+  }
+
+  @override
+  void dispose() {
+    DesafioRepository.cambios.removeListener(_cambio);
+    super.dispose();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

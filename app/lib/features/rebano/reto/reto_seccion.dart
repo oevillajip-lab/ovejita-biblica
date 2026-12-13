@@ -16,6 +16,7 @@ import '../../bible/lectura_lampara_screen.dart';
 import '../../desafio/insignia.dart';
 import 'crear_reto_screen.dart';
 import 'liga_sabiduria_screen.dart';
+import '../pendientes.dart';
 import 'reto_datos.dart';
 import 'reto_examen_screen.dart';
 import 'titulo_brillante.dart';
@@ -81,12 +82,31 @@ class _RetoSeccionState extends State<RetoSeccion> {
   }
 
   Future<void> _leer(String ref, {String tipo = 'capitulo'}) async {
-    await Navigator.of(context).push(
-      RutaServidor<void>(
+    final leyo = await Navigator.of(context).push<bool>(
+      RutaServidor<bool>(
         builder: (_) => LecturaLamparaScreen(ref: ref, tipo: tipo),
       ),
     );
-    _recargar();
+    // Leído: el reto del día queda hecho ya, en esta pantalla y en toda la
+    // app; lo demás se pone al día por detrás, sin vaciar la pantalla.
+    if (leyo == true && tipo == 'dia') {
+      Pendientes.instancia.retoDiaHecho();
+      final d = await _datos;
+      if (d != null && mounted) {
+        d.$2.hecho = true;
+        setState(() {});
+      }
+    }
+    _recargarCallado();
+  }
+
+  /// Trae lo nuevo sin vaciar lo que se ve mientras tanto.
+  void _recargarCallado() {
+    unawaited(
+      _cargar().then((d) {
+        if (mounted && d != null) setState(() => _datos = Future.value(d));
+      }),
+    );
   }
 
   Future<void> _elegirCapitulo(Reto r) async {

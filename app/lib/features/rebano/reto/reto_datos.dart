@@ -94,7 +94,9 @@ class RetoDia {
   final int segundos;
   final int semillas;
   final bool enRebano;
-  final bool hecho;
+
+  /// Ya se leyó hoy (la app lo marca al terminar, sin esperar al servidor).
+  bool hecho;
 }
 
 /// Semillas del rebaño y de cada miembro (servidor: rebano_semillas).

@@ -18,6 +18,10 @@
 - Archivo de más de ~500 líneas se parte por función en `partes/` y
   `widgets/` (part de la misma biblioteca).
 - Nunca `catch (_)` callado: `Errores.anotar(fallo, pila, 'lugar')`.
+- Todo se ve al instante, con o sin conexión: al tocar, la pantalla cambia
+  ya (estado local), y el servidor se entera por detrás (`ColaAcciones`
+  para lo que no da premio). Los numeritos viven en `Pendientes`; una
+  pantalla con datos de otras usa `AlVolver` para ponerse al día sola.
 - Diseño: textos con `TextoUnaLinea` / `TamanoComun` (core/ui/diseno.dart).
 - Todo texto visible va con `Interfaz.t('clave', 'texto')`, todo `AppButton`
   lleva `id:` y otros botones van en `BotonServidor`; las pantallas se abren

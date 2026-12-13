@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/ui/al_volver.dart';
 import 'core/accessories/accessory_catalog.dart';
 import 'core/app_scope.dart';
 import 'core/app_state.dart';
@@ -245,7 +246,7 @@ class _OviAppState extends State<OviApp> {
         debugShowCheckedModeBanner: false,
         // El tema que eligió el jugador (el de niños viene puesto).
         theme: AppTheme.de(Temas.instancia.actual),
-        navigatorObservers: [_voz],
+        navigatorObservers: [_voz, rutasObservadas],
         builder: (context, child) => AppScope(state: state, child: child!),
         home:
             state == null || !state.coverDone || state.stage == AppStage.loading

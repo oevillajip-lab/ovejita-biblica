@@ -12,6 +12,7 @@ import 'dart:async';
 
 import 'mascot/mascot.dart';
 import 'mascot/mascot_repository.dart';
+import 'offline/cola_acciones.dart';
 import 'offline/copia_local.dart';
 import 'offline/lamparas.dart';
 import 'offline/partidas_pendientes.dart';

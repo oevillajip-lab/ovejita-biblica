@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import 'pendientes.dart';
 import '../../core/push/push_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -338,7 +339,12 @@ class _MensajesScreenState extends State<MensajesScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _lista ??= _cargar();
+    if (_lista == null) {
+      _lista = _cargar();
+      // Abrirlos es leerlos: el numerito se apaga ya (el servidor los marca
+      // al mandarlos).
+      Pendientes.instancia.mensajesLeidos(rebano: widget.rebano);
+    }
   }
 
   Future<List<Mensaje>?> _cargar() async {

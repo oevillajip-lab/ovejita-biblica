@@ -6,6 +6,7 @@ import '../../core/app_scope.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/ui/al_volver.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/aviso_conexion.dart';
@@ -44,7 +45,8 @@ class PlayersScreen extends StatefulWidget {
   State<PlayersScreen> createState() => _PlayersScreenState();
 }
 
-class _PlayersScreenState extends State<PlayersScreen> {
+class _PlayersScreenState extends State<PlayersScreen>
+    with AlVolver<PlayersScreen> {
   /// Para las partes que están en otros archivos
   /// (setState solo se puede llamar desde la propia clase).
   void _redibujar(VoidCallback cambio) => setState(cambio);
@@ -66,12 +68,26 @@ class _PlayersScreenState extends State<PlayersScreen> {
   /// siguiente).
   List<_Player> _orden = const [];
 
-  /// Mensajes de amigos sin leer.
-  int _sinLeer = 0;
+  /// Mensajes de amigos sin leer (de Pendientes: cambia al instante).
+  int get _sinLeer => Pendientes.instancia.sinLeer.amigos;
 
-  Future<void> _contarMensajes() async {
-    final s = await SinLeer.pedir(context);
-    if (mounted) setState(() => _sinLeer = s.amigos);
+  Future<void> _contarMensajes() =>
+      Pendientes.instancia.refrescar(AppScope.of(context));
+
+  void _pendientesCambio() {
+    if (mounted) setState(() {});
+  }
+
+  /// Al volver de un chat, un perfil o un desafío: se pone al día solo, sin
+  /// vaciar la lista mientras tanto.
+  @override
+  void alVolver() {
+    unawaited(_contarMensajes());
+    unawaited(
+      _load().then((d) {
+        if (mounted && d != null) setState(() => _data = Future.value(d));
+      }),
+    );
   }
 
   /// Buscador de la pestaña Jugadores (por código o por nombre).
@@ -89,6 +105,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
   void initState() {
     super.initState();
     DesafioRepository.cambios.addListener(_alCambiarDesafios);
+    Pendientes.instancia.addListener(_pendientesCambio);
     _reloj = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
@@ -102,6 +119,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
   @override
   void dispose() {
     DesafioRepository.cambios.removeListener(_alCambiarDesafios);
+    Pendientes.instancia.removeListener(_pendientesCambio);
     _reloj?.cancel();
     _buscar.dispose();
     super.dispose();
