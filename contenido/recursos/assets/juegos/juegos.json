@@ -44,6 +44,47 @@
    "cantaro",
    "olivo",
    "datiles"
+  ],
+  "personajes": [
+   "adan",
+   "eva",
+   "noe",
+   "abraham",
+   "jose",
+   "moises_bebe",
+   "moises",
+   "david_nino",
+   "goliat",
+   "daniel",
+   "jonas",
+   "ester",
+   "angel_gabriel",
+   "maria",
+   "pastor_belen",
+   "jesus_bebe",
+   "sabio_oro",
+   "jesus",
+   "pedro",
+   "zaqueo",
+   "abel",
+   "rebeca",
+   "faraon",
+   "miriam"
+  ],
+  "fondos": [
+   "assets/mapa/zonas/01-eden.webp",
+   "assets/mapa/zonas/03-abraham.webp",
+   "assets/mapa/zonas/04-egipto.webp",
+   "assets/mapa/zonas/06-desierto.webp",
+   "assets/mapa/zonas/09-david.webp",
+   "assets/mapa/zonas/12-belen.webp",
+   "assets/mapa/zonas/13-galilea.webp",
+   "assets/mapa/zonas/16-pablo.webp"
+  ],
+  "ovejas": [
+   "oveja-1",
+   "oveja-crema",
+   "oveja-gris"
   ]
  },
  "figura": {
