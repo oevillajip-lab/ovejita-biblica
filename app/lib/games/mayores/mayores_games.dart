@@ -294,10 +294,9 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.color = Colors.white});
+  const _Card({required this.child});
 
   final Widget child;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +304,7 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: playful ? PlayfulColors.outline : AppColors.goldSoft,

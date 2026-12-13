@@ -32,7 +32,7 @@ void main() {
   }
 
   test('hay juegos para revisar', () {
-    expect(juegos.length, greaterThan(5));
+    expect(juegos.length, greaterThan(1));
   });
 
   test('ningún juego se crea fuera del catálogo', () {

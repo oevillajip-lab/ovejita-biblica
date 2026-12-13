@@ -19,7 +19,7 @@ typedef ArmarJuego = Widget Function(Partida p);
 /// Así un juego se pasa a HTML (o se cambia por otro) desde el servidor, en
 /// todos lados a la vez, sin compilar.
 ///
-/// Todos los juegos son HTML (juegos-html/<id>/, escritos una sola vez) menos
+/// Todos los juegos son HTML (`juegos-html/<id>/`, escritos una sola vez) menos
 /// los de preguntas (trivia y ¡A girar!) y la aventura, que se quedan en la
 /// app. Una prueba (catalogo_test) falla si alguno se crea fuera de este
 /// archivo.
