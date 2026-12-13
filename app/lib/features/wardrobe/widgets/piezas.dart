@@ -45,6 +45,7 @@ class _ItemTile extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.count,
+    required this.nuevo,
     required this.onTap,
     required this.onLongPress,
   });
@@ -53,6 +54,9 @@ class _ItemTile extends StatelessWidget {
   final Accessory item;
   final bool selected;
   final int count;
+
+  /// Recién ganado y todavía no visto: lleva «¡Nuevo!».
+  final bool nuevo;
   final VoidCallback onTap;
 
   @override
@@ -92,6 +96,11 @@ class _ItemTile extends StatelessWidget {
                         opacity: count > 0 ? 1 : 0.35,
                         child: GameImage(item.icono),
                       ),
+                      if (nuevo)
+                        const Align(
+                          alignment: Alignment.topLeft,
+                          child: MarcaNuevo(),
+                        ),
                       if (count > 1)
                         Align(
                           alignment: Alignment.topRight,

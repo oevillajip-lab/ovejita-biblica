@@ -173,7 +173,7 @@ class _Node extends StatelessWidget {
                         playful: datos.playful,
                       ),
                       if (datos.nuevos.contains(logro.id))
-                        const Positioned(right: -8, top: -6, child: _Nuevo()),
+                        const Positioned(right: -8, top: -6, child: MarcaNuevo()),
                     ],
                   ),
                   const SizedBox(height: 4),

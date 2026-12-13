@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_scope.dart';
 import '../../core/errores/errores.dart';
 import '../../core/interfaz/interfaz.dart';
-import '../../core/navegacion/ir_a.dart';
+import '../../core/destinos/destinos.dart';
 import '../../core/premios/premio.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -268,7 +268,7 @@ class _TarjetaReto extends StatelessWidget {
               label: Interfaz.t('retos.retos_screen.jugar_2', '¡Jugar!'),
               color: PlayfulColors.green,
               compact: true,
-              onPressed: () => unawaited(IrA.ir(ir)),
+              onPressed: () => unawaited(Destinos.ir(ir)),
             ),
           ],
         ],

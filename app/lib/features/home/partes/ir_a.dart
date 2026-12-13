@@ -27,6 +27,28 @@ extension _HomeIrA on _HomeScreenState {
         await _open(const LecturaLamparaScreen(), recursos: false);
       case 'mapa' || 'aventura':
         await _open(const WorldMapScreen());
+      case 'logro':
+        // La medalla (o las medallas) del aviso, en su grupo.
+        await _open(
+          AchievementsScreen(abrir: Destinos.partir(destino).$2),
+          recursos: false,
+        );
+      case 'accesorio':
+        // El armario, en la sección de ese accesorio y sobre él.
+        await _open(WardrobeScreen(mostrar: valor.isEmpty ? null : valor));
+      case 'amistad':
+        // La solicitud, para aceptarla o rechazarla.
+        await _open(
+          PlayersScreen(solicitud: valor.isEmpty ? null : valor),
+          recursos: false,
+        );
+      case 'desafio':
+        await _open(
+          DesafiosScreen(abrir: int.tryParse(valor)),
+          recursos: false,
+        );
+      case 'rebano_invitacion' || 'rebano_solicitud':
+        await _open(const RebanoScreen(), recursos: false);
       case 'zona':
         final z = AdventureMap.cached?.zoneIndex(valor) ?? -1;
         await _open(

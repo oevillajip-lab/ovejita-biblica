@@ -70,7 +70,7 @@ class _Tarjeta extends StatelessWidget {
                     playful: datos.playful,
                   ),
                   if (datos.nuevos.contains(logro.id))
-                    const Positioned(right: -8, top: -6, child: _Nuevo()),
+                    const Positioned(right: -8, top: -6, child: MarcaNuevo()),
                 ],
               ),
               const SizedBox(width: 10),
@@ -122,7 +122,7 @@ class _Tarjeta extends StatelessWidget {
                     '¡A jugar!',
                   ),
                   compact: true,
-                  onPressed: () => unawaited(IrA.ir(destino)),
+                  onPressed: () => unawaited(Destinos.ir(destino)),
                 ),
               ],
             ],
@@ -211,7 +211,7 @@ class _Grilla extends StatelessWidget {
                             const Positioned(
                               right: -8,
                               top: -6,
-                              child: _Nuevo(),
+                              child: MarcaNuevo(),
                             ),
                         ],
                       ),

@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       rebano: "Junta tu rebaño",
     };
     const juego = nombres[d.juego] ?? "Trivia";
-    const datos = { type: "desafio", desafio_id: String(d.id) };
+    const datos = { type: "desafio", desafio_id: String(d.id), destino: `desafio:${d.id}` };
     if (d.estado === "esperando" && d.retador === me) {
       const titulo = d.revancha_de
         ? `${myName} te pide la revancha en ${juego}`
@@ -191,7 +191,7 @@ Deno.serve(async (req) => {
     const { data: r } = await admin.from("rebanos").select("nombre").eq("id", inv.rebano_id).maybeSingle();
     if (!r) return Response.json({ ok: false });
     return Response.json(await sendTo(body.to, "Te invitaron a un rebaño",
-      `${myName} te invita a «${r.nombre}». ¡Sumen perlas juntos!`, { type: "rebano" }));
+      `${myName} te invita a «${r.nombre}». ¡Sumen perlas juntos!`, { type: "rebano", destino: `rebano_invitacion:${inv.rebano_id}` }));
   }
 
   // Mensaje predefinido (al rebaño o a un amigo): avisa a quienes tienen los
@@ -203,7 +203,10 @@ Deno.serve(async (req) => {
     const titulo = a.canal === "rebano" ? `${myName} en «${a.rebano}»` : `${myName} te escribió`;
     let sent = 0;
     for (const d of destinos) {
-      const r = await sendTo(d, titulo, a.texto, { type: "mensaje", canal: a.canal });
+      const r = await sendTo(d, titulo, a.texto, {
+        type: "mensaje", canal: a.canal,
+        destino: a.canal === "rebano" ? "mensajes_rebano" : `mensajes:${me}`,
+      });
       sent += r.sent ?? 0;
     }
     return Response.json({ sent });
@@ -217,7 +220,8 @@ Deno.serve(async (req) => {
     const { data: r } = await admin.from("rebanos").select("nombre, dueno").eq("id", s.rebano_id).maybeSingle();
     if (!r) return Response.json({ ok: false });
     return Response.json(await sendTo(r.dueno, "Quieren entrar a tu rebaño",
-      `${myName} pidió entrar a «${r.nombre}».`, { type: "rebano" }));
+      `${myName} pidió entrar a «${r.nombre}».`,
+      { type: "rebano", destino: `rebano_solicitud:${s.rebano_id}` }));
   }
 
   if ((body.type === "friend_request" || body.type === "friend_accepted") && body.to) {
@@ -226,10 +230,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!f) return Response.json({ ok: false });
     if (body.type === "friend_request" && f.status === "pending" && f.requester === me) {
-      return Response.json(await sendTo(body.to, "Nueva solicitud de amistad", `${myName} quiere ser tu amigo en Ovi.`, { type: "friend_request" }));
+      return Response.json(await sendTo(body.to, "Nueva solicitud de amistad", `${myName} quiere ser tu amigo en Ovi.`, { type: "friend_request", destino: `amistad:${me}` }));
     }
     if (body.type === "friend_accepted" && f.status === "accepted") {
-      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `Tú y ${myName} ya son amigos. ¡Desafíalo!`, { type: "friend_accepted" }));
+      return Response.json(await sendTo(body.to, "¡Nuevo amigo!", `Tú y ${myName} ya son amigos. ¡Desafíalo!`, { type: "friend_accepted", destino: `amistad:${me}` }));
     }
   }
   return Response.json({ ok: false });

@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
 import '../../core/app_scope.dart';
-import '../../core/navegacion/ir_a.dart';
+import '../../core/destinos/destinos.dart';
+import '../../core/novedades/marca_nuevo.dart';
 import '../../core/offline/copia_local.dart';
 import '../../core/progress/player_level.dart';
 import '../../core/resources/recursos.dart';
@@ -32,7 +33,11 @@ part 'widgets/lista.dart';
 /// logros.json: camino, lista o grilla; los ganados juntos o en su lugar;
 /// el orden; a dónde lleva «¡A jugar!»).
 class AchievementsScreen extends StatefulWidget {
-  const AchievementsScreen({super.key});
+  const AchievementsScreen({super.key, this.abrir = const []});
+
+  /// Las medallas a las que lleva un aviso (ids): se abre en su grupo, se
+  /// baja hasta la primera y quedan marcadas como nuevas.
+  final List<String> abrir;
 
   @override
   State<AchievementsScreen> createState() => _AchievementsScreenState();
@@ -118,6 +123,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       }
                       final (estado, guardada, pantalla) = data;
                       final logros = _Logros(
+                        abrir: widget.abrir,
                         estado: estado,
                         pantalla: pantalla,
                         balance: state.talentos,
@@ -151,6 +157,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 /// Todo lo de la pantalla, como lo pide [pantalla].
 class _Logros extends StatefulWidget {
   const _Logros({
+    required this.abrir,
     required this.estado,
     required this.pantalla,
     required this.balance,
@@ -160,6 +167,7 @@ class _Logros extends StatefulWidget {
     required this.level,
   });
 
+  final List<String> abrir;
   final LogrosEstado estado;
   final LogrosPantalla pantalla;
   final PlayerLevel level;
@@ -186,7 +194,7 @@ class _LogrosState extends State<_Logros> {
   @override
   void initState() {
     super.initState();
-    if (!widget.pantalla.bajar) return;
+    if (!widget.pantalla.bajar && widget.abrir.isEmpty) return;
     // Al entrar se ve el principio y después baja solo hasta el primer
     // logro que falta.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -214,16 +222,23 @@ class _LogrosState extends State<_Logros> {
     final mejorRacha = todos
         .where((l) => l.cuenta == 'racha' || l.id.startsWith('racha'))
         .fold<int>(0, (m, l) => l.valor > m ? l.valor : m);
+    // La medalla a la que lleva el aviso (si está entre las que se ven).
+    final foco = widget.abrir
+        .where((id) => todos.any((l) => l.id == id))
+        .firstOrNull;
     if (!grupos.any((g) => g.$1.id == _grupo)) {
-      // Recién ganados: se abre en su grupo, para verlos al entrar.
+      // La del aviso, o las recién ganadas: se abre en su grupo.
       final nuevos = widget.estado.nuevos;
+      final conFoco = foco == null
+          ? null
+          : grupos.where((g) => g.$2.any((l) => l.id == foco)).firstOrNull;
       final conNuevo = grupos
           .where((g) => g.$2.any((l) => nuevos.contains(l.id)))
           .firstOrNull;
       final conPendiente = grupos
           .where((g) => g.$2.any((l) => !l.ganado))
           .firstOrNull;
-      _grupo = (conNuevo ?? conPendiente ?? grupos.lastOrNull)?.$1.id;
+      _grupo = (conFoco ?? conNuevo ?? conPendiente ?? grupos.lastOrNull)?.$1.id;
     }
     final elegido = grupos.where((g) => g.$1.id == _grupo).firstOrNull;
     final suyos = elegido?.$2 ?? const <Logro>[];
@@ -242,8 +257,8 @@ class _LogrosState extends State<_Logros> {
       pantalla: pantalla,
       playful: playful,
       currency: widget.currency,
-      nuevos: widget.estado.nuevos,
-      actual: actual?.id,
+      nuevos: [...widget.estado.nuevos, ...widget.abrir],
+      actual: foco ?? actual?.id,
       llave: _target,
     );
     return SingleChildScrollView(

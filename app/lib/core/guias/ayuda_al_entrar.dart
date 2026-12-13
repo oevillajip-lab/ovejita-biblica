@@ -12,7 +12,7 @@ import '../ui/app_button.dart';
 import '../ui/economy_icons.dart';
 import '../ui/game_image.dart';
 import '../servidor/eventos.dart';
-import '../navegacion/ir_a.dart';
+import '../destinos/destinos.dart';
 import 'guias.dart';
 import '../ui/boton_leer.dart';
 import '../../features/mascot/ovejas_corriendo.dart';
@@ -127,7 +127,7 @@ class _AyudaAlEntrarState extends State<AyudaAlEntrar> {
         await ev.cerrarAnuncio(app.client, a.id);
       }
       // El botón del aviso lleva a cualquier lugar (donar, Biblia, rebaño…).
-      if (accion != null && mounted) await IrA.ir(accion);
+      if (accion != null && mounted) await Destinos.ir(accion);
     }
   }
 

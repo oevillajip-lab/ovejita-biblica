@@ -39,7 +39,11 @@ part 'partes/vistas.dart';
 /// jugador muestra si está en línea. A un amigo se lo desafía en Trivia o en
 /// ¡A girar!.
 class PlayersScreen extends StatefulWidget {
-  const PlayersScreen({super.key});
+  const PlayersScreen({super.key, this.solicitud});
+
+  /// El jugador de una solicitud de amistad a la que lleva un aviso: queda
+  /// resaltado, arriba de todo, listo para aceptar o rechazar.
+  final String? solicitud;
 
   @override
   State<PlayersScreen> createState() => _PlayersScreenState();

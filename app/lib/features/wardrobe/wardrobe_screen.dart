@@ -22,6 +22,8 @@ import '../mascot/ovejita_escena.dart';
 import '../intercambios/ofrecer.dart';
 import 'carrusel_secciones.dart';
 import 'ficha_accesorio.dart';
+import '../../core/novedades/marca_nuevo.dart';
+import '../../core/novedades/novedades.dart';
 import 'tienda_screen.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
@@ -32,7 +34,11 @@ part 'widgets/piezas.dart';
 /// Armario: elegir ovejita u ovejito y probarse accesorios (uno por lugar).
 /// Los cambios se ven al instante y se guardan con "Guardar".
 class WardrobeScreen extends StatefulWidget {
-  const WardrobeScreen({super.key});
+  const WardrobeScreen({super.key, this.mostrar});
+
+  /// El accesorio al que lleva un aviso: se abre en su sección, se baja
+  /// hasta él y se ve marcado «¡Nuevo!» hasta que se mira.
+  final String? mostrar;
 
   @override
   State<WardrobeScreen> createState() => _WardrobeScreenState();
@@ -40,9 +46,16 @@ class WardrobeScreen extends StatefulWidget {
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
   late final Future<AccessoryCatalog> _catalog = AccessoryCatalog.load();
+
+  /// Para bajar hasta [WardrobeScreen.mostrar] una sola vez.
+  final _llaveFoco = GlobalKey();
+  bool _bajo = false;
+
   @override
   void initState() {
     super.initState();
+    unawaited(Novedades.instancia.cargar());
+    Novedades.instancia.addListener(_novedadesCambio);
     // El mapa (para decir en qué zona se gana cada cosa) y el catálogo al día.
     unawaited(AdventureMap.load());
     unawaited(AccessoryCatalog.actualizar());
@@ -53,8 +66,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   StreamSubscription<void>? _cambios;
 
+  void _novedadesCambio() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    Novedades.instancia.removeListener(_novedadesCambio);
     _cambios?.cancel();
     super.dispose();
   }
@@ -177,6 +195,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final pestanas = catalog.pestanas;
     for (final p in pestanas) {
       if (p.id == _pestana) return p;
+    }
+    // Llegó desde un aviso: abre en la sección del accesorio.
+    final a = widget.mostrar == null ? null : catalog.byId(widget.mostrar!);
+    if (a != null) {
+      for (final p in pestanas) {
+        if (p.secciones.contains(a.slot)) return p;
+      }
     }
     return pestanas.first;
   }
@@ -395,6 +420,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               if (actual.secciones.contains(a.slot) && (tengo[a.id] ?? 0) > 0)
                 a,
           ];
+    if (!_bajo && widget.mostrar != null && suyos.any((a) => a.id == widget.mostrar)) {
+      _bajo = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _llaveFoco.currentContext;
+        if (!mounted || ctx == null || !ctx.mounted) return;
+        unawaited(
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.3,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOutCubic,
+          ),
+        );
+      });
+    }
     return Container(
       // Sin esto los hijos se dibujan encima del borde y fuera de la curva.
       clipBehavior: Clip.antiAlias,
@@ -460,14 +500,25 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     children: [
                       for (final a in suyos)
                         SizedBox(
+                          key: a.id == widget.mostrar ? _llaveFoco : null,
                           width: ancho,
                           height: ancho,
                           child: _ItemTile(
                             item: a,
                             selected: _puesto(a, catalog),
                             count: tengo[a.id] ?? 0,
-                            onTap: () => _toggle(a, catalog),
-                            onLongPress: () => _ficha(a),
+                            nuevo: Novedades.instancia.esNuevo(
+                              'accesorio',
+                              a.id,
+                            ),
+                            onTap: () {
+                              Novedades.instancia.visto('accesorio', a.id);
+                              _toggle(a, catalog);
+                            },
+                            onLongPress: () {
+                              Novedades.instancia.visto('accesorio', a.id);
+                              unawaited(_ficha(a));
+                            },
                           ),
                         ),
                     ],

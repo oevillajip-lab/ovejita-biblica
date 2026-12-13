@@ -80,7 +80,11 @@ extension AppStateBilletera on AppState {
       unawaited(
         SesionGuardada.merge(auth.currentUser!.id, {'accesorios': items}),
       );
-      return [for (final x in data['new'] as List? ?? const []) x as String];
+      final nuevos = [
+        for (final x in data['new'] as List? ?? const []) x as String,
+      ];
+      Novedades.instancia.agregar('accesorio', nuevos);
+      return nuevos;
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app_state.claimAccessories');
       return const [];

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/destinos/destinos.dart';
 import '../../core/offline/cola_acciones.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
@@ -13,19 +14,13 @@ import '../../core/ui/game_dialog.dart';
 import '../../core/ui/game_image.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
-import '../achievements/achievements_screen.dart';
-import '../desafio/desafios_screen.dart';
 import '../desafio/insignia.dart';
 import '../desafio/perla.dart';
-import '../players/players_screen.dart';
-import '../rebano/mensajes.dart';
-import '../rebano/rebano_screen.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
-import '../../core/interfaz/pantalla_servidor.dart';
 
 /// Dibujo de la campanita (contenido/recursos/assets/iconos/campana.png).
 const campanaImagen = 'assets/iconos/campana.png';
@@ -209,22 +204,10 @@ class _AvisosScreenState extends State<AvisosScreen> {
         return;
       }
     }
-    final Widget? destino = switch (a.tipo) {
-      'rebano_invitacion' || 'rebano_solicitud' => const RebanoScreen(),
-      'mensaje_rebano' => const MensajesScreen(rebano: true),
-      'mensaje' => const MensajesScreen(rebano: false),
-      'amistad' || 'amistad_aceptada' => const PlayersScreen(),
-      // Directo a ese desafío: a jugar mi turno o a su resultado.
-      'desafio' || 'desafio_resultado' => DesafiosScreen(
-        abrir: int.tryParse('${a.datos['desafio_id'] ?? ''}'),
-      ),
-      'logro' => const AchievementsScreen(),
-      _ => null,
-    };
-    if (destino != null) {
-      await Navigator.of(context)
-          .push(RutaServidor<void>(builder: (_) => destino));
-    }
+    // El servidor dice adónde lleva cada aviso: la app solo va.
+    final destino = '${a.datos['destino'] ?? ''}'.trim();
+    if (destino.isEmpty) return;
+    await Destinos.ir(destino);
   }
 
   Future<void> _borrar(Aviso a) async {

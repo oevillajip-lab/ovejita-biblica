@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../accessories/accessory_catalog.dart';
 import '../app_scope.dart';
+import '../destinos/destinos.dart';
 import '../errores/errores.dart';
 import '../interfaz/interfaz.dart';
 import '../servidor/red.dart';
@@ -165,6 +166,20 @@ Future<void> festejarPremios(
                 const SizedBox(height: 14),
                 PremioVista(premio: premio, size: 22, centrado: true),
                 const SizedBox(height: 18),
+                if (premio.accesorios.isNotEmpty) ...[
+                  AppButton(
+                    id: 'premios.premio.ver',
+                    label: Interfaz.t('premios.premio.ver', 'Ver'),
+                    color: PlayfulColors.orange,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      unawaited(
+                        Destinos.ir('accesorio:${premio.accesorios.first}'),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 AppButton(
                   id: 'premios.premio.genial',
                   label: Interfaz.t('premios.premio.genial_2', '¡Genial!'),

@@ -79,7 +79,7 @@ import '../../core/servidor/eventos.dart';
 import '../../core/ui/globo_aviso.dart';
 import '../adventure/adventure_screen.dart';
 import '../donaciones/donaciones_screen.dart';
-import '../../core/navegacion/ir_a.dart';
+import '../../core/destinos/destinos.dart';
 import '../../core/servidor/solo_en_linea.dart';
 import '../desafio/ranking_screen.dart';
 import '../liga/liga_screen.dart';
@@ -176,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    IrA.abrir = _irA;
+    Destinos.abrir = _irA;
     widget.state.premiosRecibidos.addListener(_premiosLlegaron);
     Pendientes.instancia.addListener(_pendientesCambio);
     _vida = AppLifecycleListener(onResume: _dormirSiEsDeNoche);
@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
                   body.isEmpty ? title : '$title\n$body',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                action: '${data['type'] ?? ''}'.isEmpty
+                action: '${data['destino'] ?? ''}'.isEmpty
                     ? null
                     : SnackBarAction(
                         label: Interfaz.t('home.home_screen.ver', 'Ver'),
@@ -256,40 +256,18 @@ class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
   static bool _updateChecked = false;
 
   /// Lo que abre una notificación (al tocarla o con «Ver» si llegó con la
-  /// app abierta): «ir» lleva a cualquier lugar; si no, según su tipo.
+  /// app abierta, o con el juego cerrado): el servidor manda el [destino]
+  /// y acá solo se va a él. Una notificación sin destino abre los avisos.
   void _abrirAviso(Map<String, dynamic> data) {
-    final t = '${data['type'] ?? ''}';
-    // «ir»: a cualquier lugar del juego (como los botones de los
-    // avisos).
-    final ir = '${data['ir'] ?? ''}';
-    if (ir.isNotEmpty) {
-      unawaited(_irA(ir));
-    } else if (t == 'desafio' || t == 'desafio_vencido') {
-      // Al resultado (con la revancha) o a mi turno.
-      _open(
-        DesafiosScreen(
-          abrir: t == 'desafio'
-              ? int.tryParse('${data['desafio_id'] ?? ''}')
-              : null,
-        ),
-        recursos: false,
+    final destino = '${data['destino'] ?? ''}'.trim();
+    if (destino.isEmpty) {
+      Errores.anotar(
+        StateError('notificación sin destino: ${data['type']}'),
+        StackTrace.current,
+        'home_screen.abrirAviso',
       );
-    } else if (t == 'rebano' || (t == 'mensaje' && data['canal'] == 'rebano')) {
-      _open(const RebanoScreen(), recursos: false);
-    } else if (t == 'mensaje') {
-      _open(const MensajesScreen(rebano: false), recursos: false);
-    } else if (t.startsWith('friend')) {
-      _open(const PlayersScreen(), recursos: false);
-    } else if (t == 'donar') {
-      _open(const DonacionesScreen(), recursos: false);
-    } else if (t == 'mision') {
-      // Misión secreta: directo a su zona en la Aventura.
-      unawaited(EventosServidor.instancia.cargarMisiones(widget.state.client));
-      final z = AdventureMap.cached?.zoneIndex('${data['zona'] ?? ''}') ?? -1;
-      _open(z >= 0 ? AdventureScreen(initialZone: z) : const WorldMapScreen());
-    } else if (t == 'servidor' || t == 'cumple') {
-      _open(const AvisosScreen(), recursos: false);
     }
+    unawaited(_irA(destino.isEmpty ? 'avisos' : destino));
   }
 
   /// Si el teléfono no deja mostrar notificaciones, se avisa (de vez en
@@ -316,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
   @override
   void dispose() {
     PushService.permitidas.removeListener(_revisarPermiso);
-    if (IrA.abrir == _irA) IrA.abrir = null;
+    if (Destinos.abrir == _irA) Destinos.abrir = null;
     widget.state.premiosRecibidos.removeListener(_premiosLlegaron);
     Pendientes.instancia.removeListener(_pendientesCambio);
     DisenoDatos.instancia.removeListener(_disenoCambio);

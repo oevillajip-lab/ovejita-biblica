@@ -33,6 +33,7 @@ import '../../games/comun/juntables.dart';
 import '../../core/content/juegos_datos.dart';
 import '../../core/ui/aviso_conexion.dart';
 import '../album/descubiertos.dart';
+import '../../core/avisos/cartel_ganaste.dart';
 import '../../core/mascot/reacciones.dart';
 import '../../core/sound/sonidos.dart';
 import '../../core/sound/musica.dart';
@@ -244,24 +245,12 @@ class _StopGameScreenState extends State<StopGameScreen> {
     if (((data?['lamps_awarded'] as num?) ?? 0) > 0) {
       unawaited(Sonidos.instance.tocar('lampara'));
     }
-    final won = (data?['accessories_won'] as List?)?.length ?? 0;
-    if (won > 0) {
-      showGameToast(
-        context,
-        won == 1
-            ? Interfaz.t(
-                'stop_games.stop_game_screen.ganaste_un_accesorio_nuevo_miralo_en',
-                '¡Ganaste un accesorio nuevo! Míralo en el Armario.',
-              )
-            : Interfaz.f(
-                'stop_games.stop_game_screen.ganaste_accesorios_miralos_en_el_armario',
-                '¡Ganaste {1} accesorios! Míralos en el Armario.',
-                [won],
-              ),
-        icon: const Icon(Icons.card_giftcard_rounded, color: Color(0xFFB4541E)),
-        duration: const Duration(seconds: 5),
-      );
-    }
+    // Lo ganado: el cartel dice cuál es y «Ver» lo muestra en el armario.
+    final won = [
+      for (final x in data?['accessories_won'] as List? ?? const [])
+        if (x is String) x,
+    ];
+    if (won.isNotEmpty) await mostrarGanaste(context, won);
     final after = app.level.level;
     if (data != null && after > before) await showLevelUp(context, after);
   }

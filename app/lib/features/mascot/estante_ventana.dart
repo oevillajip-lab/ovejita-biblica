@@ -8,7 +8,7 @@ import '../../core/app_scope.dart';
 import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
-import '../../core/navegacion/ir_a.dart';
+import '../../core/destinos/destinos.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/game_dialog.dart';
@@ -325,7 +325,7 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
                       child: TextButton(
                         onPressed: () {
                           Navigator.of(context).pop();
-                          unawaited(IrA.ir('tienda'));
+                          unawaited(Destinos.ir('tienda'));
                         },
                         child: Text(
                           Interfaz.t(

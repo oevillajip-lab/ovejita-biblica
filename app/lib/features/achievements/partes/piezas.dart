@@ -77,7 +77,7 @@ class _DatosLogro {
           ? Interfaz.t('achievements.achievements_screen.cerrar', 'Cerrar')
           : null,
     );
-    if (ir && destino != null) await IrA.ir(destino);
+    if (ir && destino != null) await Destinos.ir(destino);
   }
 
   /// Lo que se gana además de talentos: espigas, lámparas y accesorios.
@@ -165,28 +165,6 @@ class _Medalla extends StatelessWidget {
     }
     return SizedBox.square(dimension: tamano, child: imagen);
   }
-}
-
-/// Cartelito «¡Nuevo!» sobre un logro recién ganado.
-class _Nuevo extends StatelessWidget {
-  const _Nuevo();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    decoration: BoxDecoration(
-      color: PlayfulColors.orange,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      Interfaz.t('achievements.achievements_screen.nuevo', '¡Nuevo!'),
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        color: Colors.white,
-      ),
-    ),
-  );
 }
 
 /// El premio de un logro ganado (un accesorio, una prenda): su dibujo. Vive
@@ -347,7 +325,7 @@ class _Vitrina extends StatelessWidget {
                             const Positioned(
                               right: -6,
                               top: -6,
-                              child: _Nuevo(),
+                              child: MarcaNuevo(),
                             ),
                         ],
                       ),

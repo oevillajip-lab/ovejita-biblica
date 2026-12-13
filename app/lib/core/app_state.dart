@@ -39,6 +39,7 @@ import 'servidor/mensajes_servidor.dart';
 import 'servidor/red.dart';
 import 'interfaz/interfaz.dart';
 import 'update/update_service.dart';
+import 'novedades/novedades.dart';
 
 part 'app_state/billetera.dart';
 part 'app_state/conexion.dart';

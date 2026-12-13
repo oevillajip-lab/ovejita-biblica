@@ -422,7 +422,10 @@ extension _JugadoresVistas on _PlayersScreenState {
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: _box(e, highlight: p.me),
+        decoration: _box(
+          e,
+          highlight: p.me || (p.pid != null && p.pid == widget.solicitud),
+        ),
         child: Row(
           children: [
             BotonServidor(

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../navegacion/ir_a.dart';
+import '../destinos/destinos.dart';
 import '../ui/game_dialog.dart';
 import '../ui/game_image.dart';
 import 'interfaz.dart';
@@ -86,7 +86,7 @@ Future<void> tocarServidor(BuildContext context, BotonServidorDatos b) async {
     }
   }
   final accion = b.accion;
-  if (accion != null) await IrA.ir(accion);
+  if (accion != null) await Destinos.ir(accion);
 }
 
 /// Tamaño, lugar, giro, transparencia y animaciones de una pieza. Solo

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ovejita_biblica/core/interfaz/boton_servidor.dart';
 import 'package:ovejita_biblica/core/interfaz/interfaz.dart';
-import 'package:ovejita_biblica/core/navegacion/ir_a.dart';
+import 'package:ovejita_biblica/core/destinos/destinos.dart';
 
 Widget _app(Widget hijo) => MaterialApp(
   home: Scaffold(body: Center(child: hijo)),
@@ -61,8 +61,8 @@ void main() {
     tester,
   ) async {
     final visitados = <String>[];
-    IrA.abrir = (destino) async => visitados.add(destino);
-    addTearDown(() => IrA.abrir = null);
+    Destinos.abrir = (destino) async => visitados.add(destino);
+    addTearDown(() => Destinos.abrir = null);
     Interfaz.instance.usar({
       'botones': {
         'prueba.grande': {'escala': 1.5, 'accion': 'tienda'},
