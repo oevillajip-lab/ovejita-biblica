@@ -246,6 +246,12 @@ extension AppStateJuegos on AppState {
       });
       final data = Map<String, dynamic>.from(raw as Map);
       if (data['ok'] != true) return null;
+      // Las estrellas de esta parada quedan en el mapa ya mismo (el
+      // servidor manda la nota de la parada, no el mapa entero).
+      final nota = (data['stars'] as num?)?.toInt();
+      if (nota != null && nota > (_mapStars[index] ?? 0)) {
+        _mapStars = {..._mapStars, index: nota};
+      }
       _applyMap(data);
       applyTotals(data);
       _playStarted.remove(playId);

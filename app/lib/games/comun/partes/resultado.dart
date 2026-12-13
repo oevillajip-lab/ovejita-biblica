@@ -23,7 +23,10 @@ extension _Resultado on _MinigameShellState {
             for (var i = 0; i < 3; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: EstrellaIcon(size: acostado ? 40 : 56, ganada: i < 3),
+                child: EstrellaIcon(
+                  size: acostado ? 40 : 56,
+                  ganada: i < _stars,
+                ),
               ),
           ],
         ),

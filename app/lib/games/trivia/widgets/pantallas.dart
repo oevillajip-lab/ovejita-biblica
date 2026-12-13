@@ -174,7 +174,7 @@ class _Results extends StatelessWidget {
           for (var i = 0; i < 3; i++)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: EstrellaIcon(size: 52, ganada: i < 3),
+              child: EstrellaIcon(size: 52, ganada: i < stars),
             ),
         ],
       ),
