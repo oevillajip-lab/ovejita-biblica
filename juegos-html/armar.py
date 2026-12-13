@@ -80,5 +80,8 @@ if CARPETA:
     dest = d + '/index.html'
     usa = ['assets/juegos_web/_comun/phaser.min.js'] + sorted(set(conf['dibujos'] + [conf['icono']]))
     json.dump(usa, open(os.path.join(AQUI, juego, 'usa.json'), 'w'), ensure_ascii=False)
+    # Junto al juego: Contenido la copia a games.config.web.usa (lo que el
+    # teléfono baja para este juego), así nunca falta un dibujo.
+    json.dump(usa, open(d + '/usa.json', 'w'), ensure_ascii=False)
 open(dest, 'w').write(html)
 print(dest, os.path.getsize(dest) // 1024, 'KB')

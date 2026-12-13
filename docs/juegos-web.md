@@ -15,8 +15,10 @@ premios (validados en el servidor) y se juega sin conexión una vez bajado.
    - `nombre`, `descripcion`, `portada` (dibujo de la tarjeta, en
      assets/juegos o ruta assets/...).
    - `horizontal`: true → se juega acostado, a pantalla completa.
-   - `usa`: dibujos de la app que el juego necesita (ej.
-     `assets/juegos/lado/ovejita-cabeza.png`); se copian en `app/<ruta>`.
+   - `usa`: dibujos de la app que el juego necesita; se copian en
+     `app/<ruta>`. No se escribe a mano: `armar.py --carpeta` deja
+     `juegos_web/<id>/usa.json` con todos los que usa el juego y Contenido lo
+     copia acá en cada publicación (si un archivo no existe, frena).
    - Lo demás que se ponga en `config.web` le llega al juego en `ajustes`.
 3. **`solo_probadores`** (columna de `games`): true → solo lo ven las cuentas
    de `app_config.testers`. Para lanzarlo a todos, ponerla en false.

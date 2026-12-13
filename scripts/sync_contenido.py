@@ -260,6 +260,26 @@ update public.app_config c set value = jsonb_set(jsonb_set(c.value, '{free}',
      from generate_series(1, jsonb_array_length(c.value -> 'zones')) n))
 where c.key = 'accessories';""")
 
+# Juegos HTML: lo que el teléfono baja para cada uno (games.config.web.usa)
+# sale de su usa.json, que arma armar.py con todos los dibujos que usa. Así
+# un dibujo nuevo en un juego nunca queda sin bajar.
+web_dir = os.path.join(CONT, 'recursos', 'assets', 'juegos_web')
+if os.path.isdir(web_dir):
+    for juego in sorted(os.listdir(web_dir)):
+        usa_json = os.path.join(web_dir, juego, 'usa.json')
+        if not os.path.exists(usa_json):
+            continue
+        usa = json.load(open(usa_json, encoding='utf-8'))
+        if not isinstance(usa, list) or not all(isinstance(x, str) for x in usa):
+            sys.exit(f'{usa_json}: tiene que ser una lista de archivos')
+        faltan = [x for x in usa if not os.path.exists(os.path.join(CONT, 'recursos', x))
+                  and not x.startswith('assets/juegos_web/')]
+        if faltan:
+            sys.exit(f'{usa_json}: no existen {faltan[:5]}')
+        out.append("update public.games set config = jsonb_set(config, '{web,usa}', $usa$"
+                   + json.dumps(usa, ensure_ascii=False)
+                   + "$usa$::jsonb) where id = '" + juego.replace("'", "") + "' and config ? 'web';")
+
 # Logros: la lista (nombre, qué cuenta, meta, premio) la usa el servidor para
 # darlos y pagarlos, así que va a app_config 'logros' tal cual.
 logros_json = os.path.join(CONT, 'recursos', 'assets', 'logros', 'logros.json')
