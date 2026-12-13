@@ -95,5 +95,3 @@ end;
 $$;
 revoke execute on function public._volver_cuenta_normal(text) from public, anon, authenticated;
 
--- Tu cuenta: normal desde ahora.
-select public._volver_cuenta_normal('ozkrv1@gmail.com');
