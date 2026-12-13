@@ -158,6 +158,16 @@ extension _ParadaJuegos on _StopGameScreenState {
     _ => 'elegir',
   };
 
+  /// ¿La prueba que se juega ahora es un juego acostado (horizontal)?
+  bool _horizontalAhora(AppScopeData s) {
+    if (_phase != _Phase.playing || _testStars.length >= _plan.length) {
+      return false;
+    }
+    final id = _partidaDe(_plan[_testStars.length], s).$1;
+    final web = AppScope.of(context).config.games[id]?.config['web'];
+    return web is Map && web['horizontal'] == true;
+  }
+
   Widget _game(AppScopeData s) {
     final key = ValueKey('$_round-${_testStars.length}');
     final prueba = _plan[_testStars.length];

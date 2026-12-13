@@ -27,6 +27,7 @@ import 'nota_parada.dart';
 import '../../core/ui/diseno.dart';
 import 'secuencia_parada.dart';
 import '../../games/catalogo.dart';
+import '../../games/comun/pantalla_horizontal.dart';
 import '../../games/comun/game_common.dart';
 import '../../games/comun/juntables.dart';
 import '../../core/content/juegos_datos.dart';
@@ -306,7 +307,11 @@ class _StopGameScreenState extends State<StopGameScreen> {
         );
         if (leave && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
+      child: _horizontalAhora(s)
+          // Un juego acostado (la aventura) ocupa toda la pantalla, como en
+          // minijuegos: gira sola y al terminar vuelve a vertical.
+          ? PantallaHorizontal(child: Scaffold(body: _game(s)))
+          : Scaffold(
         body: AppBackground(
           showHills: false,
           child: SafeArea(

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -12,6 +13,11 @@ import 'core/sound/voz.dart';
 /// portada salga directo con el estilo de la edad del jugador.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // La app se ve siempre parada; solo los juegos acostados giran la pantalla
+  // (PantallaHorizontal) y al salir vuelve sola a vertical.
+  await SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+  ]);
   // Todo error que no sea "sin conexión" se registra en el servidor.
   Errores.instalar();
   final preferences = await AppPreferences.load();

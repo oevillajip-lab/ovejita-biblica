@@ -30,8 +30,9 @@ class _PantallaHorizontalState extends State<PantallaHorizontal> {
 
   @override
   void dispose() {
-    // El resto de la app no fija la orientación: se devuelve al sistema.
-    SystemChrome.setPreferredOrientations(const []);
+    // El resto de la app se ve siempre parada: al salir vuelve a vertical
+    // sola, aunque el teléfono siga inclinado.
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -141,7 +142,9 @@ class _PantallaVerticalState extends State<PantallaVertical> {
       ]);
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     } else {
-      SystemChrome.setPreferredOrientations(const []);
+      SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.portraitUp,
+      ]);
     }
     super.dispose();
   }
