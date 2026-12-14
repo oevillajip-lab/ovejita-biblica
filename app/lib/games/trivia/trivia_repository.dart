@@ -188,21 +188,45 @@ class TriviaRepository {
       if (locales.isNotEmpty) return locales;
     }
     try {
-      final data = await _client
-          .rpc(
-            'get_trivia_round',
-            params: {
-              'round_size': size,
-              'p_books': books,
-              'p_formats': formats,
-            },
-          )
-          .timeout(espera);
-      return (data as List)
-          .map(
-            (e) => TriviaQuestion.fromJson(Map<String, dynamic>.from(e as Map)),
-          )
-          .toList();
+      final buenas = <TriviaQuestion>[];
+      var descartadas = false;
+      // En un mundo (con libros) se descarta lo que regala el libro y se pide
+      // el cambio; una sola vez, y si el servidor insiste, se sigue con las
+      // preguntas del teléfono.
+      for (var intento = 0; intento < 2 && buenas.length < size; intento++) {
+        final data = await _client
+            .rpc(
+              'get_trivia_round',
+              params: {
+                'round_size': size - buenas.length,
+                'p_books': books,
+                'p_formats': formats,
+              },
+            )
+            .timeout(espera);
+        final recibidas = (data as List)
+            .map(
+              (e) =>
+                  TriviaQuestion.fromJson(Map<String, dynamic>.from(e as Map)),
+            )
+            .toList();
+        final bien = [
+          for (final q in recibidas)
+            if ((books == null || !citaRegalaElLibro(q.reference, q.options)) &&
+                !buenas.any((b) => b.id == q.id))
+              q,
+        ];
+        buenas.addAll(bien);
+        if (bien.length == recibidas.length) break;
+        descartadas = true;
+        Errores.anotar(
+          StateError('El servidor mandó preguntas que regalan el libro'),
+          StackTrace.current,
+          'trivia_repository.regalo',
+        );
+      }
+      if (buenas.isNotEmpty || !descartadas) return buenas;
+      return preguntasDelTelefono(size, books: books, formats: formats);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'trivia_repository.ronda');
       final locales = await preguntasDelTelefono(

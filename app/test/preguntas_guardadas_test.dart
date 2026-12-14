@@ -121,6 +121,47 @@ void main() {
     expect(enRuleta, [1, 2], reason: 'en la ruleta sí vale');
   });
 
+  test('si el servidor manda las que regalan el libro, se descartan', () {
+    const regala = PreguntaGuardada(
+      id: 1,
+      pregunta: '¿De qué libro es esto?',
+      opciones: ['Génesis', 'Éxodo'],
+      correcta: 0,
+      referencia: 'Génesis 1',
+      libro: 'GEN',
+    );
+    const otra = PreguntaGuardada(
+      id: 2,
+      pregunta: '¿Quién construyó el arca?',
+      opciones: ['Noé', 'Moisés'],
+      correcta: 0,
+      referencia: 'Génesis 6',
+      libro: 'GEN',
+    );
+    const deOtroMundo = PreguntaGuardada(
+      id: 3,
+      pregunta: '¿De qué libro es esto?',
+      opciones: ['Éxodo', 'Levítico'],
+      correcta: 0,
+      referencia: 'Éxodo 3',
+      libro: 'EXO',
+    );
+    const todas = [regala, otra, deOtroMundo];
+    expect(
+      PreguntasGuardadas.sinRegalos(todas, ['GEN']).map((p) => p.id),
+      [2, 3],
+    );
+    expect(PreguntasGuardadas.sinRegalos(todas, null).length, 3);
+  });
+
+  test('una pregunta de internet con el libro de su cita entre las opciones '
+      'se descarta', () {
+    expect(citaRegalaElLibro('Génesis 3', ['Génesis', 'Éxodo']), isTrue);
+    expect(citaRegalaElLibro('1 Juan 3', ['Juan', 'Éxodo']), isFalse);
+    expect(citaRegalaElLibro('Génesis 6', ['Noé', 'Moisés']), isFalse);
+    expect(citaRegalaElLibro(null, ['Génesis']), isFalse);
+  });
+
   test('el servidor decide el repaso: apagado pide internet', () async {
     final g = PreguntasGuardadas.instancia;
     await g.usarLote([_p(1)]);

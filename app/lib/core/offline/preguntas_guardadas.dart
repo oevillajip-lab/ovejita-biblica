@@ -41,12 +41,8 @@ class PreguntaGuardada {
   /// libro se acertaría sin leer, así que ahí no se usa (igual que en el
   /// servidor: _pregunta_se_regala).
   bool get regalaElLibro {
-    final ref = referencia;
-    if (ref == null || correcta < 0 || correcta >= opciones.length) {
-      return false;
-    }
-    final respuesta = opciones[correcta];
-    return ref == respuesta || ref.startsWith('$respuesta ');
+    if (correcta < 0 || correcta >= opciones.length) return false;
+    return _citaEsDelLibro(referencia, opciones[correcta]);
   }
 
   /// Como la manda el servidor (trivia_lote) y como se guarda.
@@ -279,11 +275,43 @@ class PreguntasGuardadas {
       cantidad == 0 ||
       DateTime.now().difference(_renovado!) > renovarCada;
 
+  /// Saca las que regalan el libro en los mundos de [libros]: el servidor no
+  /// debería mandarlas; si las manda, se descartan acá. Sin [libros] (la
+  /// ruleta no tiene mundo) no se saca ninguna.
+  static List<PreguntaGuardada> sinRegalos(
+    List<PreguntaGuardada> preguntas,
+    List<String>? libros,
+  ) {
+    if (libros == null) return preguntas;
+    return [
+      for (final p in preguntas)
+        if (!(p.regalaElLibro && libros.contains(p.libro))) p,
+    ];
+  }
+
+  /// Pide un lote al servidor (null si no contestó bien).
+  Future<Map<dynamic, dynamic>?> _traer(
+    SupabaseClient client,
+    List<String>? libros, {
+    required List<int> excluir,
+    int? pedir,
+  }) async {
+    final r = await client
+        .rpc<dynamic>(
+          'trivia_lote',
+          params: {'p_libros': libros, 'p_excluir': excluir, 'p_pedir': pedir},
+        )
+        .timeout(const Duration(seconds: 20));
+    if (r is! Map || r['ok'] != true || r['preguntas'] is! List) return null;
+    return r;
+  }
+
   /// Repone por detrás (con internet) las preguntas ya jugadas con otras que
   /// nunca se jugaron: al azar de cada categoría (Trivia y ¡A girar!) y las
   /// de los [libros] de los mundos que siguen en la Aventura. Al servidor se
   /// le dice qué ya se tiene y qué ya se jugó, así no manda repetidas. Si
-  /// falla, queda lo que había y se juega igual.
+  /// manda alguna que regala el libro del mundo, se descarta y se pide el
+  /// cambio (una sola vez). Si falla, queda lo que había y se juega igual.
   Future<void> renovar(
     SupabaseClient client, {
     List<String>? libros,
@@ -291,25 +319,40 @@ class PreguntasGuardadas {
   }) async {
     if (!forzar && !hayQueRenovar) return;
     try {
-      final r = await client
-          .rpc<dynamic>(
-            'trivia_lote',
-            params: {
-              'p_libros': libros,
-              'p_excluir': [
-                for (final p in [..._lote, ..._vistas]) p.id,
-              ],
-              // Con un mundo nuevo se piden todas; si no, solo las que faltan.
-              'p_pedir': _lote.isEmpty || forzar
-                  ? null
-                  : math.max(tamano - _lote.length, 1),
-            },
-          )
-          .timeout(const Duration(seconds: 20));
-      if (r is! Map || r['ok'] != true || r['preguntas'] is! List) return;
+      final conocidas = [
+        for (final p in [..._lote, ..._vistas]) p.id,
+      ];
+      // Con un mundo nuevo se piden todas; si no, solo las que faltan.
+      final r = await _traer(
+        client,
+        libros,
+        excluir: conocidas,
+        pedir: _lote.isEmpty || forzar
+            ? null
+            : math.max(tamano - _lote.length, 1),
+      );
+      if (r == null) return;
       _ajustes(r['ajustes']);
       _renovado = DateTime.now();
-      await reponer(_lista(r['preguntas']));
+      final recibidas = _lista(r['preguntas']);
+      final buenas = sinRegalos(recibidas, libros);
+      if (buenas.length < recibidas.length) {
+        Errores.anotar(
+          StateError('El servidor mandó preguntas que regalan el libro'),
+          StackTrace.current,
+          'preguntas_guardadas.regalo',
+        );
+        final cambio = await _traer(
+          client,
+          libros,
+          excluir: [...conocidas, for (final p in recibidas) p.id],
+          pedir: recibidas.length - buenas.length,
+        );
+        if (cambio != null) {
+          buenas.addAll(sinRegalos(_lista(cambio['preguntas']), libros));
+        }
+      }
+      await reponer(buenas);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'preguntas_guardadas.renovar');
     }
@@ -411,6 +454,17 @@ class PreguntasGuardadas {
     return null;
   }
 }
+
+/// ¿La cita [referencia] («Génesis 3:1») es del libro [libro]?
+bool _citaEsDelLibro(String? referencia, String libro) =>
+    referencia != null &&
+    (referencia == libro || referencia.startsWith('$libro '));
+
+/// Para una pregunta de internet (todavía sin la respuesta): ¿alguna opción es
+/// el libro de su propia cita? Entonces en un mundo de ese libro se acertaría
+/// sin leer, y se descarta.
+bool citaRegalaElLibro(String? referencia, List<String> opciones) =>
+    opciones.any((o) => _citaEsDelLibro(referencia, o));
 
 /// Al llegar al aviso (80 % de fábrica) sin conexión.
 String textoQuedanPocas() => Interfaz.t(
