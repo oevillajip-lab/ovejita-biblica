@@ -20,6 +20,7 @@ import 'core/errores/errores.dart';
 import 'core/interfaz/interfaz.dart';
 import 'core/mascot/reacciones.dart';
 import 'core/offline/preguntas_guardadas.dart';
+import 'core/offline/sesion_guardada.dart';
 import 'core/profile/age_group.dart';
 import 'core/resources/recursos.dart';
 import 'core/settings/app_preferences.dart';
@@ -112,7 +113,15 @@ class _OviAppState extends State<OviApp> {
     // segundo plano; el jugador no se entera.
     final guardada = await RemoteConfigService(null).load();
     Red.instancia.configurar(guardada.conexion);
-    final red = await Red.instancia.medir(client);
+    // Con una copia de la cuenta en el teléfono se entra ya, sin medir la
+    // señal antes: se mide por detrás y, si hay internet, todo se pone al
+    // día solo. Medir primero hacía esperar hasta que el servidor contestara.
+    final usuario = client.auth.currentUser;
+    final conCopia =
+        usuario != null && await SesionGuardada.load(usuario.id) != null;
+    final red = conCopia
+        ? EstadoRed.mala
+        : await Red.instancia.medir(client);
     final config = red == EstadoRed.buena
         ? await RemoteConfigService(client).load()
         : guardada;
@@ -135,6 +144,7 @@ class _OviAppState extends State<OviApp> {
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'app.boot_start');
     }
+    if (conCopia) unawaited(_ponerAlDia(state, client));
     // Personajes, escenas y dibujos de los juegos (del teléfono o del
     // servidor): se espera poco; lo que falte se sigue cargando por detrás
     // y la pantalla se actualiza sola.
@@ -149,6 +159,15 @@ class _OviAppState extends State<OviApp> {
     state.addListener(_desbloqueados);
     if (mounted) setState(() => _state = state);
     _desbloqueados();
+  }
+
+  /// Ya adentro con lo guardado: mide la señal por detrás y, si hay internet,
+  /// la app se actualiza sola y se guarda la configuración del servidor para
+  /// la próxima vez.
+  Future<void> _ponerAlDia(AppState state, SupabaseClient client) async {
+    await state.checkConnection();
+    if (state.offline) return;
+    await RemoteConfigService(client).load();
   }
 
   /// Lo desbloqueado se descarga apenas se gana: el mapa de cada zona y los

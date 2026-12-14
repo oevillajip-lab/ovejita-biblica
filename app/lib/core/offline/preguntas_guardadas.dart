@@ -88,8 +88,19 @@ class PreguntasGuardadas {
   /// Las que quedan para jugar.
   int get cantidad => _lote.length;
 
-  /// Ya jugadas desde la última renovación (para el modo repaso).
+  /// Ya jugadas (para el modo repaso): las últimas [_maxVistas].
   List<PreguntaGuardada> _vistas = const [];
+
+  /// Cuántas se guardan para repasar.
+  static const _maxVistas = 200;
+
+  /// Cuántas se jugaron desde que se repusieron (las que hay que cambiar por
+  /// otras nuevas apenas haya internet).
+  int _jugadas = 0;
+
+  /// Cuántas preguntas nuevas se tienen guardadas como máximo (lo manda el
+  /// servidor con el lote).
+  int tamano = 400;
 
   /// Cuándo se renovó por última vez.
   DateTime? _renovado;
@@ -115,11 +126,10 @@ class PreguntasGuardadas {
   bool _avisoPocasDado = false;
   bool _avisoFinDado = false;
 
-  /// Cuánto del lote se jugó (de 0 a 1).
+  /// Cuánto de lo guardado se jugó desde la última reposición (de 0 a 1).
   double get jugado {
-    final vistas = _vistas.length;
-    final total = vistas + cantidad;
-    return total == 0 ? 1 : vistas / total;
+    final total = _jugadas + cantidad;
+    return total == 0 ? 1 : _jugadas / total;
   }
 
   /// No quedan preguntas nuevas: solo se puede repasar (sin premios hasta
@@ -164,6 +174,7 @@ class PreguntasGuardadas {
     final m = Map<String, dynamic>.from(jsonDecode(texto) as Map);
     _lote = _lista(m['lote']);
     _vistas = _lista(m['vistas']);
+    _jugadas = (m['jugadas'] as num?)?.toInt() ?? 0;
     _renovado = DateTime.tryParse('${m['renovado']}');
     _ajustes(m['ajustes']);
   }
@@ -178,6 +189,8 @@ class PreguntasGuardadas {
     if (r is bool) repaso = r;
     final rp = a['repaso_premios'];
     if (rp is bool) repasoPremios = rp;
+    final maximo = a['maximo'];
+    if (maximo is num) tamano = maximo.toInt().clamp(10, 1000);
     final horas = a['renovar_horas'];
     if (horas is num) {
       renovarCada = Duration(hours: horas.toInt().clamp(1, 24 * 7));
@@ -192,12 +205,14 @@ class PreguntasGuardadas {
           jsonEncode({
             'lote': [for (final p in _lote) p.aJson()],
             'vistas': [for (final p in _vistas) p.aJson()],
+            'jugadas': _jugadas,
             'renovado': _renovado?.toIso8601String(),
             'ajustes': {
               'aviso_pocas': avisoPocas,
               'mundos_adelante': mundosAdelante,
               'repaso': repaso,
               'repaso_premios': repasoPremios,
+              'maximo': tamano,
               'renovar_horas': renovarCada.inHours,
             },
           }),
@@ -209,27 +224,53 @@ class PreguntasGuardadas {
     }
   }
 
-  /// Usa este lote (lo que trajo el servidor) y lo guarda cifrado. Lo visto
-  /// se olvida: el servidor ya sabe qué se jugó y manda otras.
+  /// Usa este lote (lo que trajo el servidor) en lugar de todo lo guardado
+  /// y lo guarda cifrado.
   Future<void> usarLote(List<PreguntaGuardada> lote) async {
     _lote = lote;
     _vistas = const [];
-    _avisoPocasDado = false;
-    _avisoFinDado = false;
+    _jugadas = 0;
+    _avisosDeNuevo();
     _carga = Future.value();
     await _guardar();
   }
 
-  /// Hace falta renovar: nunca se renovó, se jugó alguna o pasó el tiempo
-  /// que dice el servidor (renovar_horas).
+  void _avisosDeNuevo() {
+    _avisoPocasDado = false;
+    _avisoFinDado = false;
+  }
+
+  /// Suma las [nuevas] a las que quedan sin jugar (primero las nuevas, que
+  /// ya vienen en el orden que pidió el servidor) y guarda. Sin repetir
+  /// ninguna ni las ya jugadas.
+  Future<void> reponer(List<PreguntaGuardada> nuevas) async {
+    final conocidas = {
+      for (final p in [..._lote, ..._vistas]) p.id,
+    };
+    _lote = [
+      for (final p in nuevas)
+        if (conocidas.add(p.id)) p,
+      ..._lote,
+    ].take(tamano).toList();
+    _jugadas = 0;
+    _avisosDeNuevo();
+    _carga = Future.value();
+    await _guardar();
+  }
+
+  /// Hace falta reponer: nunca se hizo, se jugó alguna, no queda ninguna o
+  /// pasó el tiempo que dice el servidor (renovar_horas).
   bool get hayQueRenovar =>
       _renovado == null ||
-      _vistas.isNotEmpty ||
+      _jugadas > 0 ||
+      cantidad == 0 ||
       DateTime.now().difference(_renovado!) > renovarCada;
 
-  /// Pide un lote nuevo al servidor (con internet) si hace falta: preguntas
-  /// al azar de cada categoría (Trivia y ¡A girar!) y las de los [libros]
-  /// de los mundos que siguen en la Aventura. Si falla, queda el que había.
+  /// Repone por detrás (con internet) las preguntas ya jugadas con otras que
+  /// nunca se jugaron: al azar de cada categoría (Trivia y ¡A girar!) y las
+  /// de los [libros] de los mundos que siguen en la Aventura. Al servidor se
+  /// le dice qué ya se tiene y qué ya se jugó, así no manda repetidas. Si
+  /// falla, queda lo que había y se juega igual.
   Future<void> renovar(
     SupabaseClient client, {
     List<String>? libros,
@@ -238,12 +279,24 @@ class PreguntasGuardadas {
     if (!forzar && !hayQueRenovar) return;
     try {
       final r = await client
-          .rpc<dynamic>('trivia_lote', params: {'p_libros': libros})
+          .rpc<dynamic>(
+            'trivia_lote',
+            params: {
+              'p_libros': libros,
+              'p_excluir': [
+                for (final p in [..._lote, ..._vistas]) p.id,
+              ],
+              // Con un mundo nuevo se piden todas; si no, solo las que faltan.
+              'p_pedir': _lote.isEmpty || forzar
+                  ? null
+                  : math.max(tamano - _lote.length, 1),
+            },
+          )
           .timeout(const Duration(seconds: 20));
       if (r is! Map || r['ok'] != true || r['preguntas'] is! List) return;
       _ajustes(r['ajustes']);
       _renovado = DateTime.now();
-      await usarLote(_lista(r['preguntas']));
+      await reponer(_lista(r['preguntas']));
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'preguntas_guardadas.renovar');
     }
@@ -320,12 +373,19 @@ class PreguntasGuardadas {
         if (x.id != id) x,
     ];
     _vistas = [..._vistas, p];
+    if (_vistas.length > _maxVistas) {
+      _vistas = _vistas.sublist(_vistas.length - _maxVistas);
+    }
+    _jugadas++;
     await _guardar();
   }
 
-  /// El aviso que toca dar después de jugar una sin conexión (una sola vez
-  /// cada uno): quedan pocas, o ya no quedan nuevas. Null si ninguno.
-  String? avisoParaDar() {
+  /// El aviso que toca dar después de jugar una guardada (una sola vez cada
+  /// uno): quedan pocas, o ya no quedan nuevas. Solo [sinConexion]: con
+  /// internet se reponen por detrás y no hay nada que avisar. Null si
+  /// ninguno.
+  String? avisoParaDar({bool sinConexion = true}) {
+    if (!sinConexion) return null;
     if (enRepaso && !_avisoFinDado) {
       _avisoFinDado = _avisoPocasDado = true;
       return textoSinPreguntasNuevas();

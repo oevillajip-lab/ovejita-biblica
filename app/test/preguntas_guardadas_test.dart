@@ -83,6 +83,18 @@ void main() {
     expect(g.deCategoria('personajes', repaso: true), isNotNull);
   });
 
+  test('al reponer no repite ni las que quedan ni las ya jugadas', () async {
+    final g = PreguntasGuardadas.instancia;
+    await g.usarLote([for (var i = 1; i <= 4; i++) _p(i)]);
+    await g.usar(1);
+    await g.usar(2);
+    await g.reponer([_p(1), _p(2), _p(3), _p(5), _p(6)]);
+    final ids = g.ronda(10).map((p) => p.id).toList()..sort();
+    expect(ids, [3, 4, 5, 6], reason: 'la 1 y la 2 ya se jugaron');
+    expect(g.esRepaso(1), isTrue, reason: 'siguen para repasar');
+    expect(g.jugado, 0, reason: 'se repuso: vuelve a contar desde cero');
+  });
+
   test('el servidor decide el repaso: apagado pide internet', () async {
     final g = PreguntasGuardadas.instancia;
     await g.usarLote([_p(1)]);

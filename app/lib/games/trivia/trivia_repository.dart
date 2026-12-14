@@ -174,7 +174,12 @@ class TriviaRepository {
     List<String>? books,
     List<String>? formats,
   }) async {
-    if (_sinConexion) {
+    // Primero lo guardado en el teléfono: no se espera a la red (que se
+    // renueva por detrás). Solo sin preguntas nuevas guardadas se consulta
+    // al servidor, salvo que se sepa sin conexión (ahí, a repasar).
+    final guardadas = PreguntasGuardadas.instancia;
+    await guardadas.cargar();
+    if (_sinConexion || guardadas.cantidad > 0) {
       final locales = await preguntasDelTelefono(
         size,
         books: books,
@@ -213,8 +218,9 @@ class TriviaRepository {
   /// Una pregunta de una categoría (para la ruleta). Sin internet, una del
   /// teléfono.
   Future<TriviaQuestion?> fetchQuestion(String category) async {
-    if (_sinConexion) {
-      await PreguntasGuardadas.instancia.cargar();
+    final guardadas = PreguntasGuardadas.instancia;
+    await guardadas.cargar();
+    if (_sinConexion || guardadas.cantidad > 0) {
       final local = preguntaDelTelefono(category);
       if (local != null) return local;
     }
@@ -290,7 +296,7 @@ class TriviaRepository {
       reference: p.referencia,
       sinConexion: true,
       repaso: repaso,
-      aviso: yaVista ? null : guardadas.avisoParaDar(),
+      aviso: yaVista ? null : guardadas.avisoParaDar(sinConexion: _sinConexion),
     );
   }
 }

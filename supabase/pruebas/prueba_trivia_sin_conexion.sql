@@ -90,3 +90,22 @@ reset role;
 update public.app_config set value = value || '{"activo": false}' where key = 'trivia_offline';
 select pg_temp.como(:'ana');
 select pg_temp.debe(jsonb_array_length(public.trivia_lote() -> 'preguntas') = 0, 'apagado, sin lote');
+
+-- Sin repetir: lo que el teléfono ya tiene no se manda otra vez, y pide solo
+-- las que le faltan.
+reset role;
+update public.app_config set value = value || '{"activo": true}' where key = 'trivia_offline';
+select pg_temp.como(:'ana');
+create temp table lote_a as select public.trivia_lote(null, null, 2) l;
+select pg_temp.debe(jsonb_array_length((select l from lote_a) -> 'preguntas') = 2, 'pide 2 y llegan 2');
+select pg_temp.debe(((select l from lote_a) #>> '{ajustes,maximo}')::int > 0, 'el lote avisa su tamaño');
+create temp table lote_b as
+  select public.trivia_lote(null,
+    (select array_agg((q ->> 'id')::bigint) from jsonb_array_elements((select l from lote_a) -> 'preguntas') q), 2) l;
+select pg_temp.debe(jsonb_array_length((select l from lote_b) -> 'preguntas') > 0, 'el segundo lote trae preguntas');
+select pg_temp.debe(
+  not exists (
+    select 1 from jsonb_array_elements((select l from lote_b) -> 'preguntas') b
+    join jsonb_array_elements((select l from lote_a) -> 'preguntas') a on a ->> 'id' = b ->> 'id'),
+  'el segundo lote no repite ninguna ya entregada');
+select pg_temp.debe(jsonb_array_length((select public.trivia_lote(null, null, 0)) -> 'preguntas') = 0, 'pide 0 y no llega nada');

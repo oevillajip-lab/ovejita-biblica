@@ -190,6 +190,9 @@ class AppState extends ChangeNotifier {
   /// Respuestas sin conexión de la partida de preguntas en curso.
   _TramoSinConexion? _tramo;
 
+  /// Manda las respuestas de Trivia y ¡A girar! un rato después de la última.
+  Timer? _envioRespuestas;
+
   int _steps = 0;
   int _espigas = 0;
   int _talentos = 0;
@@ -353,6 +356,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _authSubscription?.cancel();
     _reconnect?.cancel();
+    _envioRespuestas?.cancel();
     _latido?.cancel();
     _lifecycle?.dispose();
     premiosRecibidos.dispose();

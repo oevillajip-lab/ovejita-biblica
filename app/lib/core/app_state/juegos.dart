@@ -54,7 +54,11 @@ extension AppStateJuegos on AppState {
     // Un minijuego arranca al instante, en el teléfono, haya o no conexión:
     // el servidor se entera por detrás, cuando la partida llega (sync_offline
     // la valida y vuelve a contar las Lámparas).
-    if (kind == 'minijuego') return _startLocal(kind);
+    // Lo mismo Trivia y ¡A girar! con preguntas guardadas en el teléfono:
+    // se juega con ellas, sin preguntarle nada a la red.
+    if (kind == 'minijuego' || _conPreguntasDelTelefono(kind)) {
+      return _startLocal(kind);
+    }
     if (offline) return _startOffline(kind);
     try {
       final data = Map<String, dynamic>.from(
@@ -113,6 +117,11 @@ extension AppStateJuegos on AppState {
     _goOffline();
     return _startLocal(kind);
   }
+
+  /// Trivia o ¡A girar! con preguntas nuevas guardadas en el teléfono.
+  bool _conPreguntasDelTelefono(String kind) =>
+      (kind == 'trivia' || kind == 'girar') &&
+      PreguntasGuardadas.instancia.cantidad > 0;
 
   /// Empieza una partida en el teléfono, sin preguntarle nada a la red.
   ({int? playId, String? error}) _startLocal(String kind) {
@@ -177,7 +186,19 @@ extension AppStateJuegos on AppState {
         tramo.comoPendiente(),
       ).then((_) => _countPending()),
     );
-    _goOffline();
+    if (offline) {
+      _goOffline();
+      return;
+    }
+    // Con internet (o eso parece) todo sigue como si nada: las respuestas
+    // se mandan por detrás un rato después de la última, sin avisos ni
+    // esperas, y la partida no se festeja otra vez al llegar.
+    _silenciosas.add(tramo.clientId);
+    _envioRespuestas?.cancel();
+    _envioRespuestas = Timer(
+      const Duration(seconds: 20),
+      () => unawaited(syncPending()),
+    );
   }
 
   /// Pide al servidor preguntas nuevas para jugar sin conexión (las jugadas

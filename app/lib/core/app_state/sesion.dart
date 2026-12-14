@@ -30,6 +30,19 @@ extension AppStateSesion on AppState {
       }
     });
 
+    final user = auth.currentUser;
+    if (sinConexion && user != null) {
+      // Sin consultar nada: entra con la copia del teléfono. Solo si nunca
+      // se guardó nada se intenta traer el personaje principal.
+      await _enterOffline(user.id);
+      if (_stage == AppStage.sinConexion) await _cargarPersonajePrincipal();
+      return;
+    }
+    await _cargarPersonajePrincipal();
+    await _refresh();
+  }
+
+  Future<void> _cargarPersonajePrincipal() async {
     try {
       _mainCharacter = await _characters
           .load(config.mainCharacterId)
@@ -39,13 +52,6 @@ extension AppStateSesion on AppState {
       // Seguimos igual: si hay copia guardada en el teléfono, _refresh() /
       // _enterOffline() dejarán entrar sin quedar bloqueado.
     }
-
-    final user = auth.currentUser;
-    if (sinConexion && user != null) {
-      await _enterOffline(user.id);
-      return;
-    }
-    await _refresh();
   }
 
   Future<void> _refresh() async {
