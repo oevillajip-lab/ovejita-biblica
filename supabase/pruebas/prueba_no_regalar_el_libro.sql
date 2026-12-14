@@ -85,3 +85,24 @@ select pg_temp.debe(
     from jsonb_array_elements(public.get_trivia_round(10, array['ZZZ'], null)) q
     where q -> 'options' ->> 1 = 'Prueba'),
   'con la regla apagada la pregunta vuelve a salir');
+
+-- El lote para el teléfono tampoco trae, de los libros de un mundo, preguntas
+-- cuya respuesta es el libro de su propia cita.
+reset role;
+update public.app_config
+   set value = jsonb_set(value, array['preguntas', 'sin_regalar_el_libro'], 'true'::jsonb)
+ where key = 'aventura';
+-- Solo las de los libros del mundo (sin las de categoría, que son de la ruleta).
+update public.app_config set value = value || '{"activo": true, "por_categoria": 0}' where key = 'trivia_offline';
+select pg_temp.como(:'ana');
+select pg_temp.debe(
+  not exists (
+    select 1
+    from jsonb_array_elements(public.trivia_lote(array['GEN']) -> 'preguntas') q
+    where q ->> 'l' = 'GEN'
+      and public._pregunta_se_regala(
+        array(select jsonb_array_elements_text(q -> 'o')), (q ->> 'c')::smallint, q ->> 'r')),
+  'el lote de un mundo no trae preguntas que regalan el libro');
+select pg_temp.debe(
+  jsonb_array_length(public.trivia_lote(array['GEN']) -> 'preguntas') > 0,
+  'el lote de un mundo trae preguntas de su libro');

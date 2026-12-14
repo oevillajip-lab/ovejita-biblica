@@ -36,6 +36,19 @@ class PreguntaGuardada {
   final String formato;
   final String? libro;
 
+  /// La respuesta es el libro de la propia cita («¿De qué libro es esto?»
+  /// con referencia «Génesis 3» y respuesta «Génesis»). En un mundo del mismo
+  /// libro se acertaría sin leer, así que ahí no se usa (igual que en el
+  /// servidor: _pregunta_se_regala).
+  bool get regalaElLibro {
+    final ref = referencia;
+    if (ref == null || correcta < 0 || correcta >= opciones.length) {
+      return false;
+    }
+    final respuesta = opciones[correcta];
+    return ref == respuesta || ref.startsWith('$respuesta ');
+  }
+
   /// Como la manda el servidor (trivia_lote) y como se guarda.
   factory PreguntaGuardada.desdeJson(Map<String, dynamic> j) =>
       PreguntaGuardada(
@@ -335,7 +348,8 @@ class PreguntasGuardadas {
           in repaso
               ? (hayRepaso ? _vistas : const <PreguntaGuardada>[])
               : _lote)
-        if (!sin.contains(p.id)) p,
+        // En una parada (con libros) no se regala el libro de la cita.
+        if (!sin.contains(p.id) && !(libros != null && p.regalaElLibro)) p,
     ]..shuffle(_azar);
     final elegidas = <PreguntaGuardada>[];
     for (final filtro in <bool Function(PreguntaGuardada)>[

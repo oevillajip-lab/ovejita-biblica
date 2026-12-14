@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import 'diseno.dart';
+import 'texto_que_se_desliza.dart';
 import '../theme/app_style.dart';
 import '../sound/sonidos.dart';
 import '../interfaz/boton_servidor.dart';
@@ -12,6 +13,9 @@ import '../interfaz/interfaz.dart';
 /// Botón principal de la app. En el estilo colorido es grueso, de color, con
 /// contorno oscuro y sombra abajo (como un botón de juego). En el
 /// minimalista es blanco con borde dorado fino.
+/// Desde cuántas letras una respuesta pasa a varios renglones.
+const _largoDeUnaLinea = 34;
+
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -84,10 +88,20 @@ class AppButton extends StatelessWidget {
               // el mismo tamaño de letra.
               Flexible(
                 child: Builder(
-                  builder: (context) => TextoUnaLinea(
-                    label,
-                    estilo: DefaultTextStyle.of(context).style,
-                  ),
+                  builder: (context) =>
+                      // Una respuesta larga (un versículo, una frase) no se
+                      // achica hasta no leerse: se ve completa dentro de su
+                      // botón y, si aún no entra, baja sola.
+                      aLaIzquierda && label.length > _largoDeUnaLinea
+                      ? TextoQueSeDesliza(
+                          label,
+                          estilo: DefaultTextStyle.of(context).style,
+                          alturaMaxima: 110,
+                        )
+                      : TextoUnaLinea(
+                          label,
+                          estilo: DefaultTextStyle.of(context).style,
+                        ),
                 ),
               ),
             ],

@@ -7,6 +7,7 @@ import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/texto_que_se_desliza.dart';
 import '../../features/adventure/adventure_map.dart';
 import '../trivia/trivia_repository.dart';
 import '../comun/game_common.dart';
@@ -221,9 +222,10 @@ class _TriviaStopGameState extends State<TriviaStopGame> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
               _Card(
-                child: Text(
+                child: TextoQueSeDesliza(
                   q.question,
-                  style: TextStyle(
+                  alturaMaxima: MediaQuery.sizeOf(context).height * 0.26,
+                  estilo: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,

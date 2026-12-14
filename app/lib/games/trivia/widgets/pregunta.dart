@@ -331,9 +331,12 @@ class _Bubble extends StatelessWidget {
           width: playful ? 3 : 1,
         ),
       ),
-      child: Text(
+      child: TextoQueSeDesliza(
         text,
-        style: TextStyle(
+        // Una pregunta larga (con versículo) se queda en su cuadro y baja
+        // sola, sin empujar las respuestas.
+        alturaMaxima: MediaQuery.sizeOf(context).height * 0.26,
+        estilo: TextStyle(
           fontSize: playful ? 20 : 18,
           height: 1.25,
           fontWeight: playful ? FontWeight.w600 : FontWeight.w500,

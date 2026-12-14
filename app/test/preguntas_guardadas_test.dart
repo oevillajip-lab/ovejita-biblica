@@ -95,6 +95,32 @@ void main() {
     expect(g.jugado, 0, reason: 'se repuso: vuelve a contar desde cero');
   });
 
+  test('en una parada no sale la pregunta que regala el libro', () async {
+    final g = PreguntasGuardadas.instancia;
+    await g.usarLote([
+      const PreguntaGuardada(
+        id: 1,
+        pregunta: '¿De qué libro de la Biblia es esto? «En el principio…»',
+        opciones: ['Génesis', 'Éxodo'],
+        correcta: 0,
+        referencia: 'Génesis 1',
+        libro: 'GEN',
+      ),
+      const PreguntaGuardada(
+        id: 2,
+        pregunta: '¿Quién construyó el arca?',
+        opciones: ['Noé', 'Moisés'],
+        correcta: 0,
+        referencia: 'Génesis 6',
+        libro: 'GEN',
+      ),
+    ]);
+    final enMundo = g.ronda(5, libros: ['GEN']).map((p) => p.id).toList();
+    expect(enMundo, [2], reason: 'la que regala el libro no va en el mundo');
+    final enRuleta = g.ronda(5).map((p) => p.id).toList()..sort();
+    expect(enRuleta, [1, 2], reason: 'en la ruleta sí vale');
+  });
+
   test('el servidor decide el repaso: apagado pide internet', () async {
     final g = PreguntasGuardadas.instancia;
     await g.usarLote([_p(1)]);
