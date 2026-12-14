@@ -350,7 +350,7 @@ function empezar() {
   muestras.length = 0;
   Object.assign(S, {
     px: 0.4, py: 0.8, vy: 0, mira: 1, seguro: 0.4, mover: 0, enPiso: true, sobre: null,
-    coyote: 0, pideSalto: 0, herida: 0, estrella: 0,
+    coyote: 0, pideSalto: 0, herida: 0, estrella: 0, quieta: 0,
     corre: false, pideAire: false, saltosAire: 0,
     maxCorazones: Math.max(1, Math.min(9, Math.round(f('corazones', 3)))),
     espigas: 0, talentos: 0, pasoBandera: false, puntos: 0, fin: false, reloj: 0, tiempo: 0,
@@ -369,10 +369,28 @@ function saltar() {
 function soltarSalto() { if (S.vy < -0.6) S.vy *= 0.55; }
 function avisar(t, seg) { S.aviso = t; S.avisoT = seg || 1.6; }
 
+// Suelo firme cerca de [desde]: parejo a los dos lados (no al borde de un pozo)
+// y sin nada que dañe cerca. Busca hacia atrás; si no hay, hacia adelante.
+function sitioFirme(desde) {
+  const firme = (x) => {
+    const h = piso(x);
+    if (h == null) return false;
+    for (const d of [-0.6, -0.3, -0.15, 0.15, 0.3, 0.6]) {
+      const q = piso(x + d);
+      if (q == null || Math.abs(q - h) > 0.12) return false;
+    }
+    return !cosas.some((c) => !c.fuera && c.o.dano && Math.abs(c.x - x) < 0.5);
+  };
+  for (let x = desde; x > desde - 6 && x > -1.4; x -= 0.05) if (firme(x)) return x;
+  for (let x = desde; x < desde + 6; x += 0.05) if (firme(x)) return x;
+  return desde;
+}
+
 function paso(dt) {
   S.reloj += dt; S.tiempo += dt;
   S.avisoT = Math.max(0, S.avisoT - dt);
   S.herida = Math.max(0, S.herida - dt);
+  S.quieta = Math.max(0, S.quieta - dt);
   S.estrella = Math.max(0, S.estrella - dt);
   S.pideSalto = Math.max(0, S.pideSalto - dt);
   S.coyote = S.enPiso ? 0.1 : Math.max(0, S.coyote - dt);
@@ -395,7 +413,7 @@ function paso(dt) {
 
   // Horizontal (con paredes: los escalones se saltan). B corre.
   if (S.mover) S.mira = S.mover;
-  const mover = S.mover * (S.corre ? f('correr', 1.6) : 1);
+  const mover = S.quieta > 0 ? 0 : S.mover * (S.corre ? f('correr', 1.6) : 1);
   const dx = (mover * velocidad() * (1 - freno) - empuje * 0.5) * dt;
   if (dx) {
     const nx = Math.max(-1.5, S.px + dx);
@@ -448,12 +466,16 @@ function paso(dt) {
     if (t !== S.ultimoPaso) { S.ultimoPaso = t; sonar('pasos'); }
   }
 
-  // Se cayó a un pozo o al agua: vuelve a la bandera o al último piso.
+  // Se cayó a un pozo o al agua: vuelve parada en suelo firme (lejos del borde
+  // del pozo), titilando, y se queda quieta un momento. No cae desde arriba.
   if (S.py > 1.2) {
     golpe(true);
-    S.px = S.pasoBandera ? banderaX : S.seguro;
-    S.py = (piso(S.px) ?? 0.8) - 0.3;
-    S.vy = 0;
+    S.px = sitioFirme(S.pasoBandera ? banderaX : S.seguro);
+    S.py = piso(S.px) ?? 0.8;
+    S.vy = 0; S.enPiso = true; S.sobre = null; S.saltosAire = 0; S.coyote = 0; S.pideSalto = 0;
+    S.seguro = S.px;
+    S.quieta = f('quieta_al_volver', 0.8);
+    S.herida = Math.max(S.herida, f('invencible', 1.3));
   }
 
   moverCosas(dt);

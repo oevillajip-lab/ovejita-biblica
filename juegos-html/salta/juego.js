@@ -38,6 +38,8 @@
 
   let escena = null;
   const azar = (a, b) => a + Math.random() * (b - a);
+  // Lo que sube un salto normal (pantallas) y lo que avanza de costado (por segundo).
+  const SALTO = 0.325, VX = 0.8;
 
   class Salta extends Phaser.Scene {
     constructor() { super('salta'); }
@@ -82,19 +84,38 @@
       const n = nivel();
       this.capa.removeAll(true);
       this.meta = 5 + n;
-      this.plats = [{ x: 0.5, y: 0, tipo: 'piedra', mueve: 0, dir: 1, rota: false, rotaT: 0 }];
+      this.plats = [{ x: 0.5, y: 0, tipo: 'piedra', mueve: 0, dir: 1, rota: false, rotaT: 0, x0: 0.5 }];
       this.cosas = [];
-      let y = 0;
-      const hueco = Math.min(0.26, Math.max(0.16, 0.16 + n * 0.008));
+      // Todo salto debe alcanzarse: la ovejita sube como mucho SALTO (0,325 de
+      // pantalla) y a los costados llega VX por segundo. Cada nube firme queda
+      // a lo sumo a 0,24 de la firme anterior y a un costado que se alcance.
+      // Las grises (que se deshacen) son extras: nunca hacen falta para seguir
+      // subiendo. Las que se mueven se quedan cerca de su lugar.
+      const dif = dificultad(n);
+      const hueco = Math.min(0.1, 0.05 + n * 0.004);
       const gris = Math.min(0.3, Math.max(0.06, 0.06 + n * 0.02));
-      while (y < this.meta) {
-        y += 0.1 + Math.random() * hueco;
+      let base = this.plats[0];
+      while (base.y < this.meta) {
+        const paso = 0.14 + Math.random() * hueco;
+        const y = base.y + paso;
         const r = Math.random();
-        const tipo = r < gris ? 'gris' : (r < gris + 0.06 ? 'resorte' : (r < 0.6 ? 'nube' : 'piedra'));
-        const x = 0.12 + Math.random() * 0.76;
+        const tipo = r < 0.08 ? 'resorte' : (r < 0.55 ? 'nube' : 'piedra');
         const mueve = n >= 3 && tipo === 'nube' && Math.random() < 0.35 ? 0.12 + Math.random() * 0.1 : 0;
-        this.plats.push({ x, y, tipo, mueve, dir: 1, rota: false, rotaT: 0 });
-        if (tipo !== 'gris' && Math.random() < 0.35) this.cosas.push({ tipo: Math.random() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
+        const w = tipo === 'piedra' ? 0.13 : 0.16;
+        // Tiempo que tiene en el aire para llegar a esa altura (bajando).
+        const t = (0.5 + Math.sqrt(Math.max(0, SALTO - paso) / 1.3)) / Math.sqrt(dif);
+        const lado = Math.max(0.08, Math.min(0.6, VX * 0.8 * t + w - (mueve ? 0.15 : 0)));
+        const x = Math.min(0.88, Math.max(0.12, base.x + (Math.random() * 2 - 1) * lado));
+        const sig = { x, x0: x, y, tipo, mueve, dir: 1, rota: false, rotaT: 0 };
+        // Una gris extra entre las dos (no hace falta pisarla).
+        if (Math.random() < gris && y < this.meta) {
+          const yg = base.y + paso * (0.4 + Math.random() * 0.3);
+          const xg = Math.min(0.88, Math.max(0.12, (base.x + x) / 2 + (Math.random() * 2 - 1) * 0.2));
+          this.plats.push({ x: xg, x0: xg, y: yg, tipo: 'gris', mueve: 0, dir: 1, rota: false, rotaT: 0 });
+        }
+        this.plats.push(sig);
+        if (Math.random() < 0.35) this.cosas.push({ tipo: Math.random() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
+        base = sig;
       }
       for (const p of this.plats) {
         if (p.tipo === 'resorte') {
@@ -112,7 +133,7 @@
       if (this.oveja) this.oveja.c.destroy();
       this.oveja = Ovi.ovejaLado(this, this.W * 0.18, 3);
       this.x = 0.5; this.y = 0.05; this.vy = 0; this.cara = 1; this.cam = 0; this.herida = 0;
-      this.rocaEn = 3; this.reloj = 0;
+      this.rocaEn = 3; this.reloj = 0; this.espera = 0; this.apoyo = null;
       this.corazones = 3; this.espigas = 0; this.talentos = 0; this.fin = false;
       this.jugando = true;
       Ovi.aviso('¡Sube a la cima! Nivel ' + n, 1.5);
@@ -132,9 +153,18 @@
       if (Math.abs(dx) > 0.0005) this.cara = dx > 0 ? 1 : -1;
       this.x += dx;
       const antes = this.y;
-      this.vy -= 2.6 * dif * dt;
-      this.y += this.vy * dt;
-      if (this.vy < 0) {
+      if (this.espera > 0) {
+        // Recién vuelta: parada en su nube, titilando, y salta de nuevo.
+        this.espera -= dt;
+        this.vy = 0;
+        this.y = this.apoyo.y;
+        if (this.apoyo.mueve > 0) this.x += this.apoyo.dir * this.apoyo.mueve * dt;
+        if (this.espera <= 0) { this.vy = 1.3 * Math.sqrt(dif); Ovi.sonar('salto'); }
+      } else {
+        this.vy -= 2.6 * dif * dt;
+        this.y += this.vy * dt;
+      }
+      if (this.vy < 0 && !(this.espera > 0)) {
         for (const p of this.plats) {
           if (p.rota) continue;
           const w = p.tipo === 'piedra' ? 0.13 : 0.16;
@@ -149,7 +179,7 @@
       }
       for (const p of this.plats) {
         if (p.rota) p.rotaT += dt;
-        if (p.mueve > 0) { p.x += p.dir * p.mueve * dt; if (p.x < 0.15 || p.x > 0.85) p.dir = -p.dir; }
+        if (p.mueve > 0) { p.x += p.dir * p.mueve * dt; if (p.x < Math.max(0.15, p.x0 - 0.15) || p.x > Math.min(0.85, p.x0 + 0.15)) p.dir = -p.dir; }
       }
       // Piedras que caen del monte (desde el nivel 2).
       if (nivel() >= 2) {
@@ -182,10 +212,18 @@
       if (this.y < this.cam - 0.1) {
         this.golpe();
         if (this.fin) return;
-        // Vuelve a la nube más cercana arriba del borde de abajo.
+        // Reaparece parada en la nube firme más baja que se ve, titilando un
+        // momento, y de ahí salta otra vez (no cae desde arriba).
         let p = null;
-        for (const q of this.plats) if (!q.rota && q.y >= this.cam && (!p || q.y < p.y)) p = q;
-        if (p) { this.x = p.x; this.y = p.y + 0.05; this.vy = 1.3; }
+        for (const q of this.plats) {
+          if (q.rota || q.tipo === 'gris' || q.y < this.cam + 0.04) continue;
+          if (!p || q.y < p.y) p = q;
+        }
+        if (!p) p = this.plats.filter((q) => !q.rota && q.tipo !== 'gris' && q.y >= this.cam).sort((a, b) => a.y - b.y)[0];
+        if (p) {
+          this.apoyo = p; this.x = p.x; this.y = p.y; this.vy = 0;
+          this.espera = 1; this.herida = Math.max(this.herida, 1.2);
+        }
       }
       if (this.y >= this.meta) { this.terminar(true); return; }
       this.dibujar();
