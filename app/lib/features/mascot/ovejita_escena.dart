@@ -147,14 +147,14 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
     final medallas = !widget.conMedallas
         ? const <Accessory>[]
         : widget.medallas ??
-        (catalog == null || dueno == null
-            ? const <Accessory>[]
-            : [
-                for (final a in catalog.items)
-                  if (a.slot == _seccionMedalla &&
-                      (dueno.ownedAccessories[a.id] ?? 0) > 0)
-                    a,
-              ]);
+              (catalog == null || dueno == null
+                  ? const <Accessory>[]
+                  : [
+                      for (final a in catalog.items)
+                        if (a.slot == _seccionMedalla &&
+                            (dueno.ownedAccessories[a.id] ?? 0) > 0)
+                          a,
+                    ]);
     final secMedalla = medallas.isEmpty
         ? null
         : catalog?.seccion(_seccionMedalla);
