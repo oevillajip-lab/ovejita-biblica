@@ -12,6 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
 import '../../core/ui/app_background.dart';
 import '../../core/ui/app_button.dart';
+import '../../core/ui/texto_que_se_desliza.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../../features/mascot/mascot_avatar.dart';
