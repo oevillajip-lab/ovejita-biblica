@@ -108,10 +108,7 @@ class _TextoQueSeDeslizaState extends State<TextoQueSeDesliza> {
           height: widget.alturaMaxima,
           child: NotificationListener<ScrollStartNotification>(
             onNotification: _alToque,
-            child: SingleChildScrollView(
-              controller: _control,
-              child: texto,
-            ),
+            child: SingleChildScrollView(controller: _control, child: texto),
           ),
         );
       },
