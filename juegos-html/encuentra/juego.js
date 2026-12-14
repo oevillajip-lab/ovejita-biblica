@@ -139,7 +139,7 @@
           this.imOvi = o;
         }
       });
-      for (const f of this.fallos) add(this.add.text(f.x * W, top + f.y * h, '✖', Ovi.letra({ fontSize: '30px', color: '#E53935', fontStyle: 'bold' })).setOrigin(0.5).setDepth(200));
+      for (const f of this.fallos) add(this.add.image(f.x * W, top + f.y * h, 'assets/iconos/cruz.png').setDisplaySize(34, 34).setDepth(200));
       if (this.hallada) {
         const g = add(this.add.graphics().setDepth(210));
         g.lineStyle(5, 0x43A047, 1);

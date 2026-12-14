@@ -116,7 +116,8 @@ const Ovi = (() => {
       const b = document.createElement('b');
       const svg = ico(icono);
       if (svg) b.innerHTML = svg; else b.textContent = icono;
-      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      const t = document.createElement('span'); t.innerHTML = conIconos(texto);
+      d.appendChild(b); d.appendChild(t);
       $('ovi-consejos').appendChild(d);
     }
     $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
@@ -356,7 +357,7 @@ const Ovi = (() => {
     if (CONTROLES[nombre]) return CONTROLES[nombre]();
     const dib = R.iconos || {};
     // El corazón perdido: el mismo dibujo, apagado.
-    if (nombre === 'vacio') return img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
+    if (nombre === 'vacio') return dib.vacio ? img(dib.vacio) : img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
     return img(dib[nombre] || nombre);
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
@@ -368,6 +369,9 @@ const Ovi = (() => {
   };
   // Un dato del tablero: ícono y número.
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
+  // En un texto, {e3} son tres estrellas con el dibujo del juego ({e2} dos,
+  // {e1} una): nunca el símbolo ★.
+  const conIconos = (texto) => String(texto).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\{e([123])\}/g, (_, n) => ico('estrella_si').repeat(+n));
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
   // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
   // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en

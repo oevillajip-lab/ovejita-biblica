@@ -26,7 +26,7 @@
         ['toque', 'O toca hacia un lado: corre hasta que el camino termina.'],
         [M + 'lab-salida.png', 'Llega a la salida antes de que el camino se cierre detrás de ti.'],
         [M + 'lab-jarra.png', 'Junta jarras y espigas en el camino.'],
-        ['estrella', '★★★ salir sin perder corazones · ★★ salir perdiendo alguno.'],
+        ['estrella', '{e3} salir sin perder corazones · {e2} salir perdiendo alguno.'],
       ],
       dibujo: M + 'lab-salida.png',
       alJugar: () => escena && escena.empezar(),

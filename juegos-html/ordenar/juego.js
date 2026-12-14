@@ -22,7 +22,7 @@
         ['toque', 'Toca un hecho y después otro: se cambian de lugar. El primero va arriba.'],
         ['A', 'Cuando creas que está bien, toca «Comprobar».'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ al primer intento · ★★ al segundo · ★ después.'],
+        ['estrella', '{e3} al primer intento · {e2} al segundo · {e1} después.'],
       ],
       dibujo: 'assets/iconos/carta.png',
       alJugar: () => escena && escena.empezar(),

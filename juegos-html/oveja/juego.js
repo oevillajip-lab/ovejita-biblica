@@ -38,7 +38,7 @@
         ['flechas', 'Usa las flechas de abajo, o desliza el dedo, para girar.'],
         ['alerta', 'No choques con el borde ni con tu propia fila' + (edad() === 0 ? ' (tranquilo: si chocas, solo giras).' : '.')],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ todas · ★★ el 60 % · ★ el 30 %. Las espigas y talentos se suman a tu premio.'],
+        ['estrella', '{e3} todas · {e2} el 60 % · {e1} el 30 %. Las espigas y talentos se suman a tu premio.'],
       ],
       dibujo: 'assets/juegos/animales/oveja.png',
       alJugar: () => escena && escena.empezar(),

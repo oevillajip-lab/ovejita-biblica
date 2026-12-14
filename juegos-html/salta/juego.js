@@ -27,7 +27,7 @@
         [M + 'nube.png', 'Rebota sola en las nubes y las piedras.'],
         [M + 'nube-gris.png', 'Las nubes grises se deshacen al pisarlas; los resortes te lanzan alto.'],
         [M + 'roca2.png', 'Desde el nivel 2 caen piedras: ¡esquívalas!'],
-        ['estrella', '★★★ llegar arriba sin perder corazones · ★★ llegar · ★ pasar la mitad.'],
+        ['estrella', '{e3} llegar arriba sin perder corazones · {e2} llegar · {e1} pasar la mitad.'],
       ],
       fondo: M + 'fondo-monte.jpg',
       dibujo: M + 'nube.png',

@@ -216,8 +216,7 @@ extension _HomeDestinos on _HomeScreenState {
         : Estantes.propios(catalog, state.ownedAccessories);
     return _Destino(
       titulo: Interfaz.t('home.destinos.tesoros', 'Tesoros'),
-      imagen:
-          propios.lastOrNull?.icono ?? IconoJuego.ruta(IconoJuego.destello),
+      imagen: propios.lastOrNull?.icono ?? IconoJuego.ruta(IconoJuego.destello),
       color: PlayfulColors.yellow,
       accion: () => unawaited(_abrirTesoros(propios)),
     );

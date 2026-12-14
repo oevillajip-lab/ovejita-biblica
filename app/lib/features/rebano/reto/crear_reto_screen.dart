@@ -282,7 +282,10 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                         id: 'reto.crear_reto_screen.elegir_lo_que_menos_leyeron',
                                         child: TextButton.icon(
                                           onPressed: _menosLeido,
-                                          icon: const IconoJuego(IconoJuego.destello, size: 22),
+                                          icon: const IconoJuego(
+                                            IconoJuego.destello,
+                                            size: 22,
+                                          ),
                                           label: Text(
                                             Interfaz.t(
                                               'reto.crear_reto_screen.elegir_lo_que_menos_leyeron_2',

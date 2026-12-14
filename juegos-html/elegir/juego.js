@@ -36,7 +36,7 @@
         ['toque', 'Toca los dibujos que pide el mensaje de arriba.'],
         ['alerta', 'Si te equivocas, el dibujo tiembla.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ sin errores · ★★ hasta 2 errores · ★ con más.'],
+        ['estrella', '{e3} sin errores · {e2} hasta 2 errores · {e1} con más.'],
       ],
       dibujo: R.img[ruta(correctos()[0] || '')] ? ruta(correctos()[0]) : 'assets/juegos/arca/completa.png',
       alJugar: () => escena && escena.empezar(),
@@ -124,7 +124,7 @@
       const cont = this.add.container(0, 0).setDepth(2);
       const fondo = this.add.graphics();
       const dibujo = this.add.image(0, 0, ruta(k));
-      const marca = this.add.text(0, 0, '✔', Ovi.letra({ fontSize: '26px', color: '#2E7D32', fontStyle: 'bold' })).setOrigin(1, 0).setVisible(false);
+      const marca = this.add.image(0, 0, 'assets/iconos/check.png').setDisplaySize(32, 32).setOrigin(1, 0).setVisible(false);
       cont.add([fondo, dibujo, marca]);
       cont.setInteractive(new Phaser.Geom.Rectangle(0, 0, 10, 10), Phaser.Geom.Rectangle.Contains);
       const f = { k, cont, fondo, dibujo, marca, hallado: false, mal: false, oculto: false };

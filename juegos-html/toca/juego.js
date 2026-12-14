@@ -40,7 +40,7 @@
         ['toque', 'Toca cada zorrito que asome por un pozo.'],
         ['alerta', 'Si asoma una ovejita, ¡no la toques! Resta un punto.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos y hay que espantar ' + meta() + ' zorritos.'],
-        ['estrella', '★★★ la meta completa · ★★ el 60 % · ★ el 30 %.'],
+        ['estrella', '{e3} la meta completa · {e2} el 60 % · {e1} el 30 %.'],
       ],
       dibujo: 'assets/juegos/animales/zorro.png',
       alJugar: () => escena && escena.empezar(),

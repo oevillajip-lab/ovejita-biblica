@@ -437,7 +437,9 @@ class _BotonGrupo extends StatelessWidget {
                     image: Recursos.instance.imagen(grupo.medalla),
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) => IconoJuego(
-                      completo ? IconoJuego.estrella : IconoJuego.estrellaApagada,
+                      completo
+                          ? IconoJuego.estrella
+                          : IconoJuego.estrellaApagada,
                       size: 40,
                     ),
                   ),

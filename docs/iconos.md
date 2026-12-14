@@ -50,25 +50,33 @@ juegos sin compilar.
 | `racha` | Racha de días (fuego) |
 | `semilla` | Semilla (ya existe) |
 
-## Decisiones pendientes (del dueño del juego)
+## Estado (14/12/2026): hecho
 
-1. «Puntos» en los juegos HTML hoy usa el destello de Belén. ¿Pasa a ser la
-   estrella, la copa o la moneda?
-2. ¿Los dátiles y el pan siguen siendo dibujos aparte de la espiga y el maná?
-3. ¿Las marcas ✔ ✖ ✦ ♀ ♂ se dibujan en el estilo del juego o se reemplazan por
-   dibujos nuevos?
+Los dibujos están en `contenido/recursos/assets/iconos/` (talento, espiga,
+perla, estrella, estrella-apagada, reloj, corazon, corazon-vacio, pasos, mana,
+copa, candado, racha, semilla, check, cruz, destello, femenino, masculino,
+intercambiar) y los medallones de los botones del inicio en
+`assets/inicio/`. La lámpara sigue siendo `juegos/objetos/lampara.png`.
 
-## Cómo se aplica (después de tener los dibujos)
+Decisiones tomadas:
+1. Los «puntos» de los juegos y del ranking son la **copa**.
+2. Dátiles y pan siguen siendo dibujos aparte.
+3. Las marcas ✔ ✖ ✦ ♀ ♂ son los dibujos check, cruz, destello, femenino y
+   masculino.
 
-1. Un solo registro `assets/iconos/iconos.json` (id → archivo) que leen la app y
-   la base de los juegos HTML (`base/iconos.json`).
-2. En la app: un único widget `IconoJuego('id')`; `EspigaIcon`, `TalentoIcon`,
-   `PasosIcon`, `EstrellaIcon` y los `Icons.*` de la lista se reemplazan por él.
-3. En los juegos HTML: `Ovi.ico('id')`; las estrellas de los textos (★★★) pasan
-   a ser el dibujo de la estrella.
-4. Prueba que impide `Icons.` de economía, emojis y ★ ♥ en el código.
-5. La app se compila una vez (cambia código); los dibujos nuevos después se
-   publican solo por el servidor.
+Cómo quedó:
+- App: un solo widget, `IconoJuego` (`core/ui/icono_juego.dart`); `EspigaIcon`,
+  `TalentoIcon`, `PasosIcon` y `EstrellaIcon` lo usan por dentro. Los dibujos
+  viejos de monedas, espigas, estrella, corazón, huella, maná y perla se
+  reemplazaron por el mismo dibujo, así nada queda con otra cara.
+- Juegos HTML: `juegos-html/base/iconos.json` es el registro (`Ovi.ico('copa')`);
+  en los textos, `{e3}` son tres estrellas con el dibujo ({e2} dos, {e1} una).
+- Prueba `app/test/sin_iconos_genericos_test.dart`: impide `Icons.favorite`,
+  `Icons.star`, `Icons.lock`, etc., emojis y símbolos (★ 🔥 🔒…) en la app y en
+  los juegos HTML.
+- Para cambiar un dibujo después: se reemplaza el archivo y se publica el
+  contenido; los juegos HTML se vuelven a armar con `armar.py` (llevan los
+  dibujos incrustados).
 
 ## Pedido de dibujos (copiar y pegar)
 

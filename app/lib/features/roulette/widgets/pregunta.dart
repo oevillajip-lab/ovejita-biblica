@@ -438,17 +438,9 @@ class _Option extends StatelessWidget {
                   ),
                 ),
                 if (state == _OptState.correct)
-                  const IconoJuego(
-                    IconoJuego.check,
-                    size: 32,
-                    conFondo: true,
-                  ),
+                  const IconoJuego(IconoJuego.check, size: 32, conFondo: true),
                 if (state == _OptState.wrong)
-                  const IconoJuego(
-                    IconoJuego.cruz,
-                    size: 32,
-                    conFondo: true,
-                  ),
+                  const IconoJuego(IconoJuego.cruz, size: 32, conFondo: true),
               ],
             ),
           ),

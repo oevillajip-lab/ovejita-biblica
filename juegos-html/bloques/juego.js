@@ -52,7 +52,7 @@
         ['A', 'Toca el muro o A para girarla.'],
         ['B', 'Desliza hacia abajo o toca B para soltarla.'],
         [M + 'lab-pared.png', 'Completa filas para levantar el muro: meta ' + meta() + ' filas.'],
-        ['estrella', '★★★ ' + meta() + ' filas · ★★ ' + Math.ceil(meta() * 0.6) + ' · ★ ' + Math.ceil(meta() * 0.25) + '.'],
+        ['estrella', '{e3} ' + meta() + ' filas · {e2} ' + Math.ceil(meta() * 0.6) + ' · {e1} ' + Math.ceil(meta() * 0.25) + '.'],
       ],
       fondo: M + 'fondo-muro.jpg',
       dibujo: M + 'lab-jeroglifico.png',

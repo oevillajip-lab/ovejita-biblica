@@ -27,8 +27,34 @@ void main() {
     expect(
       usos,
       isEmpty,
-      reason: 'usar IconoJuego (core/ui/icono_juego.dart) en lugar de:\n'
+      reason:
+          'usar IconoJuego (core/ui/icono_juego.dart) en lugar de:\n'
           '${usos.join('\n')}',
+    );
+  });
+
+  test('los juegos HTML no dibujan estrellas ni marcas con letras', () {
+    final simbolos = RegExp('[★☆✦✔✖🔥🔒🐾🌱♥♀♂⌛]');
+    final usos = <String>[];
+    final fuentes = [
+      for (final f in Directory('../juegos-html').listSync(recursive: true))
+        if (f is File && (f.path.endsWith('.js') || f.path.endsWith('.html')))
+          f,
+    ];
+    for (final f in fuentes) {
+      final lineas = f.readAsLinesSync();
+      for (var i = 0; i < lineas.length; i++) {
+        final l = lineas[i].trim();
+        if (l.startsWith('//')) continue;
+        if (simbolos.hasMatch(l)) usos.add('${f.path}:${i + 1}');
+      }
+    }
+    expect(
+      usos,
+      isEmpty,
+      reason:
+          'usar Ovi.ico / {e3} / un dibujo de assets/iconos en lugar de '
+          '$usos',
     );
   });
 

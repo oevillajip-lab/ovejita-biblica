@@ -50,7 +50,7 @@
         ['A', 'Mantén A para bajar el anzuelo; suéltalo para subirlo. Un pez por vez: ¡si aflojas, se escapa!'],
         [LOMBRIZ, 'Tienes ' + carnadasIniciales() + ' lombrices. Los peces malos, cangrejos, piedras y el pez globo te la quitan: sube el hilo para poner otra.'],
         ['luz', 'Abajo nadan los peces grandes, y donde brilla la luz el dorado: ¡valen más!'],
-        ['estrella', '★★★ llenar la barca en ' + RAPIDO3 + ' s · ★★ en ' + RAPIDO2 + ' s · ★ más lento.'],
+        ['estrella', '{e3} llenar la barca en ' + RAPIDO3 + ' s · {e2} en ' + RAPIDO2 + ' s · {e1} más lento.'],
       ],
       fondo: A('juegos/fondos/carrera-galilea.webp'),
       dibujo: F('payaso'),

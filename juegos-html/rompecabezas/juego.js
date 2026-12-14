@@ -33,7 +33,7 @@
         ['pieza', 'Las que quedan en su lugar se marcan en verde.'],
         ['B', 'Mantén B para ver la imagen entera.'],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ armado con pocos cambios (el contador muestra el máximo) · ★★ armado · ★ casi la mitad en su lugar.'],
+        ['estrella', '{e3} armado con pocos cambios (el contador muestra el máximo) · {e2} armado · {e1} casi la mitad en su lugar.'],
       ],
       dibujo: 'assets/juegos/rompecabezas/escena-arca_noe.jpg',
       alJugar: () => escena && escena.empezar(),

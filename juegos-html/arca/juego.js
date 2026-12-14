@@ -45,7 +45,7 @@
         ['pareja', 'Cuando la pareja queda junta, sube al arca.'],
         ['estrella', 'Si al caer se juntan otras parejas, ¡es un combo!'],
         ['toque', 'Tienes ' + d.movimientos + ' movimientos.'],
-        ['estrella', '★★★ si te sobran ' + d.sobra3 + ' movimientos · ★★ si sobran ' + d.sobra2 + ' · ★ justos. ¡Usa pocos!'],
+        ['estrella', '{e3} si te sobran ' + d.sobra3 + ' movimientos · {e2} si sobran ' + d.sobra2 + ' · {e1} justos. ¡Usa pocos!'],
       ],
       dibujo: A('juegos/arca/etapas/arca-7.png'),
       alJugar: () => escena && escena.empezar(),
@@ -172,7 +172,7 @@
       const img = this.add.image(0, 0, ANI(nombre));
       s.add([fondo, img]);
       if (ESPECIES[e].length > 1) {
-        const marca = this.add.text(0, 0, sexo === 1 ? '♀' : '♂', Ovi.letra({ fontFamily: 'system-ui', fontSize: '14px', fontStyle: '900', color: sexo === 1 ? '#E85A9A' : '#2F7FD1', stroke: '#fff', strokeThickness: 4 })).setOrigin(0.5);
+        const marca = this.add.image(0, 0, sexo === 1 ? 'assets/iconos/femenino.png' : 'assets/iconos/masculino.png').setDisplaySize(16, 16);
         s.add(marca);
       }
       return { e, sexo: ESPECIES[e].length > 1 ? sexo : -1, s, fondo, img };
@@ -195,7 +195,7 @@
       const src = t.img.texture.getSourceImage(), k = Math.min((s * 0.82) / src.width, (s * 0.82) / src.height);
       t.img.setScale(k);
       const marca = t.s.list[2];
-      if (marca) marca.setPosition(s * 0.34, -s * 0.34).setFontSize(Math.max(12, s * 0.2));
+      if (marca) marca.setPosition(s * 0.34, -s * 0.34).setDisplaySize(Math.max(14, s * 0.24), Math.max(14, s * 0.24));
     }
 
     llenarInicial() {

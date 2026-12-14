@@ -436,7 +436,7 @@
   },
   "crear_reto": {
    "titulo": "Armar un reto",
-   "texto": "Elegí un libro, desde qué capítulo hasta cuál y cuántos días dura. La grilla te muestra en verde lo que más leyó tu rebaño y con ★ lo que ya propusiste: «Elegir lo que menos leyeron» lo hace solo. Al final hay un examen.",
+   "texto": "Elegí un libro, desde qué capítulo hasta cuál y cuántos días dura. La grilla te muestra en verde lo que más leyó tu rebaño y con una estrella lo que ya propusiste: «Elegir lo que menos leyeron» lo hace solo. Al final hay un examen.",
    "gesto": "thinking",
    "imagenes": [
     "assets/iconos/semilla.png"

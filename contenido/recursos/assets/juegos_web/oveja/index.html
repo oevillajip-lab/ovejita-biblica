@@ -54,6 +54,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
 #ovi-tablero .ovi-cor { gap: 1px; }
 #ovi-tablero .ovi-cor .ovi-ico { width: 24px; height: 24px; }
 .ovi-consejos b .ovi-ico { width: 1.25em; height: 1.25em; vertical-align: middle; }
+.ovi-consejos span .ovi-ico { width: 1.15em; height: 1.15em; vertical-align: -0.25em; }
 #ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
 #ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
   border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
@@ -136,7 +137,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
   </div>
 </div>
 <div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
-<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cabeza-feliz.png": "app/assets/juegos/lado/ovejita-cabeza-feliz.png", "assets/juegos/lado/ovejita-cabeza-guino.png": "app/assets/juegos/lado/ovejita-cabeza-guino.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cabeza-feliz.png": "app/assets/juegos/lado/carnerito-cabeza-feliz.png", "assets/juegos/lado/carnerito-cabeza-guino.png": "app/assets/juegos/lado/carnerito-cabeza-guino.png", "assets/juegos/honda/premio-corazon.png": "app/assets/juegos/honda/premio-corazon.png", "assets/juegos/honda/premio-espiga.png": "app/assets/juegos/honda/premio-espiga.png", "assets/juegos/mundo/talento.png": "app/assets/juegos/mundo/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/juegos/objetos/estrella-belen.png": "app/assets/juegos/objetos/estrella-belen.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png", "assets/iconos/estrella.png": "app/assets/iconos/estrella.png", "assets/iconos/estrella-apagada.png": "app/assets/iconos/estrella-apagada.png"}, "snd": {}, "iconos": {"corazon": "assets/juegos/honda/premio-corazon.png", "espiga": "assets/juegos/honda/premio-espiga.png", "talento": "assets/juegos/mundo/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/juegos/objetos/estrella-belen.png", "puntos": "assets/juegos/objetos/estrella-belen.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png", "estrella_si": "assets/iconos/estrella.png", "estrella_no": "assets/iconos/estrella-apagada.png"}, "datos": {"recolectar": {"espiga": 12, "talento": 1, "alias": {"premios/espigas": "espiga", "premios/moneda": "talento", "premios/monedas": "talento"}}}}</script>
+<script id="recursos" type="application/json">{"img": {"assets/juegos/animales/oveja.png": "app/assets/juegos/animales/oveja.png", "assets/juegos/lado/ovejita-cabeza.png": "app/assets/juegos/lado/ovejita-cabeza.png", "assets/juegos/lado/ovejita-cabeza-feliz.png": "app/assets/juegos/lado/ovejita-cabeza-feliz.png", "assets/juegos/lado/ovejita-cabeza-guino.png": "app/assets/juegos/lado/ovejita-cabeza-guino.png", "assets/juegos/lado/carnerito-cabeza.png": "app/assets/juegos/lado/carnerito-cabeza.png", "assets/juegos/lado/carnerito-cabeza-feliz.png": "app/assets/juegos/lado/carnerito-cabeza-feliz.png", "assets/juegos/lado/carnerito-cabeza-guino.png": "app/assets/juegos/lado/carnerito-cabeza-guino.png", "assets/iconos/corazon.png": "app/assets/iconos/corazon.png", "assets/iconos/espiga.png": "app/assets/iconos/espiga.png", "assets/iconos/talento.png": "app/assets/iconos/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/iconos/estrella.png": "app/assets/iconos/estrella.png", "assets/iconos/copa.png": "app/assets/iconos/copa.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png", "assets/iconos/estrella-apagada.png": "app/assets/iconos/estrella-apagada.png", "assets/iconos/corazon-vacio.png": "app/assets/iconos/corazon-vacio.png", "assets/iconos/candado.png": "app/assets/iconos/candado.png", "assets/iconos/racha.png": "app/assets/iconos/racha.png", "assets/iconos/perla.png": "app/assets/iconos/perla.png", "assets/iconos/pasos.png": "app/assets/iconos/pasos.png", "assets/iconos/mana.png": "app/assets/iconos/mana.png", "assets/iconos/semilla.png": "app/assets/iconos/semilla.png", "assets/iconos/check.png": "app/assets/iconos/check.png", "assets/iconos/cruz.png": "app/assets/iconos/cruz.png", "assets/iconos/destello.png": "app/assets/iconos/destello.png", "assets/iconos/femenino.png": "app/assets/iconos/femenino.png", "assets/iconos/masculino.png": "app/assets/iconos/masculino.png", "assets/iconos/intercambiar.png": "app/assets/iconos/intercambiar.png"}, "snd": {}, "iconos": {"corazon": "assets/iconos/corazon.png", "espiga": "assets/iconos/espiga.png", "talento": "assets/iconos/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/iconos/estrella.png", "puntos": "assets/iconos/copa.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png", "estrella_si": "assets/iconos/estrella.png", "estrella_no": "assets/iconos/estrella-apagada.png", "vacio": "assets/iconos/corazon-vacio.png", "copa": "assets/iconos/copa.png", "candado": "assets/iconos/candado.png", "racha": "assets/iconos/racha.png", "perla": "assets/iconos/perla.png", "pasos": "assets/iconos/pasos.png", "mana": "assets/iconos/mana.png", "semilla": "assets/iconos/semilla.png", "bien": "assets/iconos/check.png", "mal": "assets/iconos/cruz.png", "destello": "assets/iconos/destello.png", "femenino": "assets/iconos/femenino.png", "masculino": "assets/iconos/masculino.png", "intercambiar": "assets/iconos/intercambiar.png"}, "datos": {"recolectar": {"espiga": 12, "talento": 1, "alias": {"premios/espigas": "espiga", "premios/moneda": "talento", "premios/monedas": "talento"}}}}</script>
 <script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
 <script>// =====================================================================
 // Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
@@ -368,7 +369,8 @@ const Ovi = (() => {
       const b = document.createElement('b');
       const svg = ico(icono);
       if (svg) b.innerHTML = svg; else b.textContent = icono;
-      d.appendChild(b); d.appendChild(document.createTextNode(texto));
+      const t = document.createElement('span'); t.innerHTML = conIconos(texto);
+      d.appendChild(b); d.appendChild(t);
       $('ovi-consejos').appendChild(d);
     }
     $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
@@ -608,7 +610,7 @@ const Ovi = (() => {
     if (CONTROLES[nombre]) return CONTROLES[nombre]();
     const dib = R.iconos || {};
     // El corazón perdido: el mismo dibujo, apagado.
-    if (nombre === 'vacio') return img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
+    if (nombre === 'vacio') return dib.vacio ? img(dib.vacio) : img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
     return img(dib[nombre] || nombre);
   }
   // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
@@ -620,6 +622,9 @@ const Ovi = (() => {
   };
   // Un dato del tablero: ícono y número.
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
+  // En un texto, {e3} son tres estrellas con el dibujo del juego ({e2} dos,
+  // {e1} una): nunca el símbolo ★.
+  const conIconos = (texto) => String(texto).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\{e([123])\}/g, (_, n) => ico('estrella_si').repeat(+n));
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
   // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
   // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en
@@ -719,7 +724,7 @@ const Ovi = (() => {
         ['flechas', 'Usa las flechas de abajo, o desliza el dedo, para girar.'],
         ['alerta', 'No choques con el borde ni con tu propia fila' + (edad() === 0 ? ' (tranquilo: si chocas, solo giras).' : '.')],
         ['reloj', 'Tienes ' + segundos() + ' segundos.'],
-        ['estrella', '★★★ todas · ★★ el 60 % · ★ el 30 %. Las espigas y talentos se suman a tu premio.'],
+        ['estrella', '{e3} todas · {e2} el 60 % · {e1} el 30 %. Las espigas y talentos se suman a tu premio.'],
       ],
       dibujo: 'assets/juegos/animales/oveja.png',
       alJugar: () => escena && escena.empezar(),

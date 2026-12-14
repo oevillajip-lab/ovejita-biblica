@@ -115,17 +115,17 @@ class _Feedback extends StatelessWidget {
                 const IconoJuego(IconoJuego.racha, size: 22),
                 const SizedBox(width: 4),
                 Text(
-              Interfaz.f(
-                'trivia.pantallas.seguidas_mas',
-                '{1} seguidas: ¡más {2}!',
-                [answer.streak, currency],
-              ),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: PlayfulColors.orange,
-              ),
-            ),
+                  Interfaz.f(
+                    'trivia.pantallas.seguidas_mas',
+                    '{1} seguidas: ¡más {2}!',
+                    [answer.streak, currency],
+                  ),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: PlayfulColors.orange,
+                  ),
+                ),
               ],
             ),
           ],

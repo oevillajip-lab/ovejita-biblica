@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_style.dart';
 import 'game_image.dart';
 
-/// Los dibujos únicos del juego (contenido/recursos/assets/iconos/<id>.png).
+/// Los dibujos únicos del juego (`contenido/recursos/assets/iconos/ID.png`).
 ///
 /// Cada cosa (talento, espiga, estrella, corazón, reloj...) tiene UN solo
 /// dibujo, el mismo en la app y en todos los juegos: nunca un ícono de

@@ -59,7 +59,7 @@
         ['toque', 'Toca una carta para darla vuelta, y después otra.'],
         ['carta', 'Si son iguales quedan a la vista.'],
         ['reloj', 'Si se acaba el tiempo, cuentan las parejas que encontraste.'],
-        ['estrella', '★★★ todas con hasta ' + hasta3(parejas()) + ' intentos · ★★ hasta ' + hasta2(parejas()) + ' · ★ con más, o un tercio si se acaba el tiempo.'],
+        ['estrella', '{e3} todas con hasta ' + hasta3(parejas()) + ' intentos · {e2} hasta ' + hasta2(parejas()) + ' · {e1} con más, o un tercio si se acaba el tiempo.'],
       ],
       dibujo: PROPIOS.find((k) => k.endsWith('/oveja.png')) || PROPIOS[0],
       alJugar: () => escena && escena.empezar(),
@@ -179,7 +179,7 @@
       const cont = this.add.container(0, 0).setDepth(2);
       const fondo = this.add.graphics();
       const dibujo = this.add.image(0, 0, k).setVisible(false);
-      const brillo = this.add.text(0, 0, '✦', Ovi.letra({ fontFamily: 'system-ui', fontSize: '34px', color: '#FFFFFFCC' })).setOrigin(0.5);
+      const brillo = this.add.image(0, 0, 'assets/iconos/destello.png').setDisplaySize(34, 34).setAlpha(0.85);
       cont.add([fondo, dibujo, brillo]);
       const c = { k, i, cont, fondo, dibujo, brillo, arriba: false, lista: false };
       cont.setSize(10, 10).setInteractive({ useHandCursor: true });
@@ -210,7 +210,7 @@
         c.cont.input.hitArea.setTo(0, 0, lado, lado);
         const t = this.textures.get(c.k).getSourceImage(), m = lado * 0.78, s = Math.min(m / t.width, m / t.height);
         c.dibujo.setDisplaySize(t.width * s, t.height * s);
-        c.brillo.setFontSize(Math.round(lado * 0.4));
+        c.brillo.setDisplaySize(Math.round(lado * 0.4), Math.round(lado * 0.4));
         this.pintarCarta(c);
       });
     }
