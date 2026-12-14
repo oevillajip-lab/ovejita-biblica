@@ -175,6 +175,15 @@ class AppState extends ChangeNotifier {
   final _playKind = <int, String>{};
   int _localPlayIds = 0;
 
+  /// El envío de partidas guardadas: uno a la vez (y si cae otra en medio,
+  /// sale después).
+  bool _sincronizando = false;
+  bool _otraVez = false;
+
+  /// Partidas guardadas cuyo premio ya se mostró en el teléfono: al llegar al
+  /// servidor no se festejan de nuevo.
+  final _silenciosas = <String>{};
+
   /// La última partida que empezó (para anotar respuestas sin conexión).
   int? _ultimaPartida;
 

@@ -140,8 +140,26 @@ extension AppStateConexion on AppState {
     await _countPending();
   }
 
-  /// Manda al servidor las partidas jugadas sin conexión.
+  /// Manda al servidor las partidas guardadas. Una sola a la vez: si cae otra
+  /// partida mientras se manda, sale apenas termine.
   Future<void> syncPending() async {
+    if (_sincronizando) {
+      _otraVez = true;
+      return;
+    }
+    _sincronizando = true;
+    try {
+      await _enviarPendientes();
+    } finally {
+      _sincronizando = false;
+    }
+    if (_otraVez) {
+      _otraVez = false;
+      await syncPending();
+    }
+  }
+
+  Future<void> _enviarPendientes() async {
     final user = auth.currentUser;
     if (user == null) return;
     // Lo anotado hasta acá se manda; lo que siga va en un tramo nuevo.
@@ -172,12 +190,16 @@ extension AppStateConexion on AppState {
       await PartidasPendientes.remove(user.id, {
         for (final r in results) r['id'] as String,
       });
+      final recibidas = {for (final r in results) r['id'] as String};
       var partidas = 0, steps = 0, espigas = 0, talentos = 0, lamps = 0;
       // El puntaje que no llegó a anotarse y las comidas no son partidas ni
       // traen premios.
       final sinPremio = {
         for (final p in list)
-          if (p.kind == 'puntaje' || p.kind == 'comida') p.id,
+          if (p.kind == 'puntaje' ||
+              p.kind == 'comida' ||
+              _silenciosas.contains(p.id))
+            p.id,
       };
       for (final r in results) {
         if (r['ok'] != true || sinPremio.contains(r['id'])) continue;
@@ -189,6 +211,7 @@ extension AppStateConexion on AppState {
         talentos += n('talentos_awarded');
         lamps += n('lamps_awarded');
       }
+      _silenciosas.removeAll(recibidas);
       await _countPending();
       await loadWallet();
       if (partidas > 0) {
@@ -204,6 +227,31 @@ extension AppStateConexion on AppState {
       Errores.anotar(fallo, pila, 'app_state.syncPending');
       _goOffline();
     }
+  }
+
+  /// Guarda una partida terminada para mandarla por detrás: sin pasar a «sin
+  /// conexión», sin avisos y sin esperar al servidor. Lo ganado ya se mostró
+  /// en el teléfono, así que al llegar no se festeja otra vez.
+  Future<void> _guardarPendienteEnSilencio(
+    int playId,
+    String kind,
+    Map<String, dynamic> data,
+  ) async {
+    final started =
+        _playStarted.remove(playId) ??
+        DateTime.now().subtract(const Duration(minutes: 1));
+    _playKind.remove(playId);
+    final partida = PartidaPendiente(
+      id: PartidaPendiente.newId(),
+      kind: kind,
+      startedAt: started,
+      finishedAt: DateTime.now(),
+      // Si empezó con conexión, el servidor termina esa misma partida.
+      data: {...data, if (playId > 0) 'play_id': playId},
+    );
+    _silenciosas.add(partida.id);
+    await _addPending(partida);
+    unawaited(syncPending());
   }
 
   /// Anota una partida que no se pudo cerrar con el servidor. Devuelve la

@@ -51,6 +51,10 @@ extension AppStateJuegos on AppState {
   /// Empieza una partida: gasta una Lámpara. Devuelve el número de partida
   /// o un mensaje para mostrar si no se pudo.
   Future<({int? playId, String? error})> startPlay(String kind) async {
+    // Un minijuego arranca al instante, en el teléfono, haya o no conexión:
+    // el servidor se entera por detrás, cuando la partida llega (sync_offline
+    // la valida y vuelve a contar las Lámparas).
+    if (kind == 'minijuego') return _startLocal(kind);
     if (offline) return _startOffline(kind);
     try {
       final data = Map<String, dynamic>.from(
@@ -107,6 +111,11 @@ extension AppStateJuegos on AppState {
   /// tienen (el servidor las vuelve a contar al recibir la partida).
   ({int? playId, String? error}) _startOffline(String kind) {
     _goOffline();
+    return _startLocal(kind);
+  }
+
+  /// Empieza una partida en el teléfono, sin preguntarle nada a la red.
+  ({int? playId, String? error}) _startLocal(String kind) {
     if (!config.juegosSinConexion.contains(kind)) {
       return (
         playId: null,
@@ -463,8 +472,10 @@ extension AppStateJuegos on AppState {
     }
   }
 
-  /// Termina un minijuego con nivel alcanzado y lo juntado (el servidor
-  /// pone los topes).
+  /// Termina un minijuego con nivel alcanzado y lo juntado. Es instantáneo:
+  /// el resultado y lo ganado se calculan y se muestran en el teléfono, y la
+  /// partida se manda por detrás (el servidor pone los topes y, al
+  /// contestar, la billetera queda con su cuenta).
   Future<Map<String, dynamic>?> finishMinigame2(
     int playId,
     int stars, {
@@ -474,76 +485,20 @@ extension AppStateJuegos on AppState {
     int talentos = 0,
     int lamps = 0,
     Map<String, int> conteo = const {},
-  }) async {
-    final pendiente = {
-      'game': game,
-      'level': level,
-      'stars': stars,
-      'espigas': espigas,
-      'talentos': talentos,
-      'lamps': lamps,
-      // La cuenta del puntaje: el servidor la vuelve puntos al recibirla.
-      if (conteo.isNotEmpty) 'conteo': conteo,
-    };
-    if (playId < 0 || offline) {
-      return _minigameOffline(playId, game, level, pendiente);
-    }
-    try {
-      final raw = await _rpc('finish_minigame2', {
-        'play_id': playId,
-        'earned_stars': stars,
-        'p_game': game,
-        'p_level': level,
-        'p_espigas': espigas,
-        'p_talentos': talentos,
-        'p_lamps': lamps,
-      });
-      final data = Map<String, dynamic>.from(raw as Map);
-      if (data['ok'] != true) return null;
-      _playStarted.remove(playId);
-      applyTotals(data);
-      await loadMinigames();
-      if (conteo.isNotEmpty) {
-        data['puntaje'] = await _anotarPuntaje(playId, conteo);
-      }
-      return data;
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.finishMinigame2');
-      return _minigameOffline(playId, game, level, pendiente);
-    }
-  }
+  }) => _minigameLocal(playId, game, level, {
+    'game': game,
+    'level': level,
+    'stars': stars,
+    'espigas': espigas,
+    'talentos': talentos,
+    'lamps': lamps,
+    // La cuenta del puntaje: el servidor la vuelve puntos al recibirla.
+    if (conteo.isNotEmpty) 'conteo': conteo,
+  });
 
-  /// Anota el puntaje de una partida ya cerrada en el servidor. Si se corta
-  /// la señal justo, queda pendiente y se manda al volver (no se pierde).
-  Future<Map<String, dynamic>?> _anotarPuntaje(
-    int playId,
-    Map<String, int> conteo,
-  ) async {
-    try {
-      final r = await _rpc('puntaje_anotar', {
-        'p_play_id': playId,
-        'p_conteo': conteo,
-      });
-      return r is Map ? Map<String, dynamic>.from(r) : null;
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'app_state.anotarPuntaje');
-      await _addPending(
-        PartidaPendiente(
-          id: PartidaPendiente.newId(),
-          kind: 'puntaje',
-          startedAt: DateTime.now(),
-          finishedAt: DateTime.now(),
-          data: {'play_id': playId, 'conteo': conteo},
-        ),
-      );
-      _goOffline();
-      return null;
-    }
-  }
-
-  /// Minijuego terminado sin conexión: se anota y el nivel sube en el
-  /// teléfono para la próxima partida (el servidor pone los topes después).
-  Future<Map<String, dynamic>> _minigameOffline(
+  /// Minijuego terminado: el nivel sube y lo ganado se suma ya en el teléfono;
+  /// la partida queda guardada y se manda por detrás, sin avisar ni esperar.
+  Future<Map<String, dynamic>> _minigameLocal(
     int playId,
     String game,
     int level,
@@ -561,8 +516,17 @@ extension AppStateJuegos on AppState {
         unawaited(SesionGuardada.merge(uid, {'minijuegos': copia}));
       }
     }
-    final data = await _pendingResult(playId, 'minijuego', pendiente);
+    int n(String k) => (pendiente[k] as num?)?.toInt() ?? 0;
+    _espigas += n('espigas');
+    _talentos += n('talentos');
+    await _guardarPendienteEnSilencio(playId, 'minijuego', pendiente);
     _avisar();
-    return {...data, 'level': level};
+    return {
+      'ok': true,
+      'level': level,
+      'espigas_awarded': n('espigas'),
+      'talentos_awarded': n('talentos'),
+      'lamps_awarded': n('lamps'),
+    };
   }
 }
