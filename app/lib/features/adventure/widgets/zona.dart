@@ -148,6 +148,31 @@ class _ComingSoon extends StatelessWidget {
   );
 }
 
+/// Al final de los mundos guardados en el teléfono, sin internet: los que
+/// siguen se ven y se bajan al conectarse.
+class _ConectateParaMas extends StatelessWidget {
+  const _ConectateParaMas();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+    color: const Color(0xFF8DC85A),
+    alignment: Alignment.center,
+    child: Text(
+      Interfaz.t(
+        'adventure.sin_conexion.conectate_para_mas',
+        'Los mundos que siguen te esperan. Conéctate a internet para recibirlos.',
+      ),
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+  );
+}
+
 class _ZoneView extends StatelessWidget {
   const _ZoneView({
     required this.zone,

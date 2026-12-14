@@ -383,6 +383,9 @@ class _AdventureScreenState extends State<AdventureScreen>
                           children.add(const _ComingSoon());
                         }
                       }
+                      if (state.offline && hasta < map.zones.length - 1) {
+                        children.add(const _ConectateParaMas());
+                      }
                       // reverse: la primera zona queda abajo y se sube.
                       return ListView(
                         controller: _scroll,
