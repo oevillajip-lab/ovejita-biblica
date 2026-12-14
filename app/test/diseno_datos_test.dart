@@ -226,39 +226,46 @@ void main() {
     expect(nada.levantarJugar, 0.3);
   });
 
-  test('inicio.estilo: medallones con tamaño dentro de rango y de la nueva', () {
-    final d = DisenoDatos.desdeJson({
-      'nueva': {
-        'inicio': {
-          'estilo': {
-            'tamano': 500,
-            'imagenes': {'armario': 'assets/inicio/armario.png', 'x': ''},
+  test(
+    'inicio.estilo: medallones con tamaño dentro de rango y de la nueva',
+    () {
+      final d = DisenoDatos.desdeJson({
+        'nueva': {
+          'inicio': {
+            'estilo': {
+              'tamano': 500,
+              'imagenes': {'armario': 'assets/inicio/armario.png', 'x': ''},
+            },
           },
         },
-      },
-    });
-    expect(d.inicioEstilo.tamano, 120);
-    expect(d.inicioEstilo.imagenes, {'armario': 'assets/inicio/armario.png'});
-    expect(d.inicioEstilo.conMedallones, isTrue);
-    final nada = DisenoDatos.desdeJson(const {}).inicioEstilo;
-    expect(nada.conMedallones, isFalse);
-    expect(nada.tamano, 0);
-  });
+      });
+      expect(d.inicioEstilo.tamano, 120);
+      expect(d.inicioEstilo.imagenes, {'armario': 'assets/inicio/armario.png'});
+      expect(d.inicioEstilo.conMedallones, isTrue);
+      final nada = DisenoDatos.desdeJson(const {}).inicioEstilo;
+      expect(nada.conMedallones, isFalse);
+      expect(nada.tamano, 0);
+    },
+  );
 
-  test('el diseño publicado trae un medallón por cada botón de los costados', () {
-    final j = jsonDecode(
-      File('../contenido/recursos/assets/diseno/diseno.json').readAsStringSync(),
-    );
-    final d = DisenoDatos.desdeJson(j as Map<String, dynamic>);
-    expect(d.inicioEstilo.conMedallones, isTrue);
-    for (final id in [...d.izquierda, ...d.derecha]) {
-      final ruta = d.inicioEstilo.imagenes[id];
-      expect(ruta, isNotNull, reason: 'falta el medallón de $id');
-      expect(
-        File('../contenido/recursos/${ruta!}').existsSync(),
-        isTrue,
-        reason: 'no existe $ruta',
+  test(
+    'el diseño publicado trae un medallón por cada botón de los costados',
+    () {
+      final j = jsonDecode(
+        File('../contenido/recursos/assets/diseno/diseno.json')
+            .readAsStringSync(),
       );
-    }
-  });
+      final d = DisenoDatos.desdeJson(j as Map<String, dynamic>);
+      expect(d.inicioEstilo.conMedallones, isTrue);
+      for (final id in [...d.izquierda, ...d.derecha]) {
+        final ruta = d.inicioEstilo.imagenes[id];
+        expect(ruta, isNotNull, reason: 'falta el medallón de $id');
+        expect(
+          File('../contenido/recursos/${ruta!}').existsSync(),
+          isTrue,
+          reason: 'no existe $ruta',
+        );
+      }
+    },
+  );
 }

@@ -10,7 +10,12 @@ class _SideButton extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.globo = 0,
+    this.medallon = 0,
   }) : assert(icon != null || imagen != null);
+
+  /// Con valor, [imagen] es un medallón con su nombre adentro: se dibuja de
+  /// ese tamaño, sin círculo ni cartel.
+  final double medallon;
 
   /// Numerito rojo (mensajes sin leer).
   final int globo;

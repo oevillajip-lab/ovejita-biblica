@@ -255,7 +255,10 @@ extension _HomeSecciones on _HomeScreenState {
     );
     final alto = math.min(
       box.maxHeight,
-      math.max(tamano * 1220 / 900 + 48, botones * (medallon > 0 ? medallon + 10 : 92.0)),
+      math.max(
+        tamano * 1220 / 900 + 48,
+        botones * (medallon > 0 ? medallon + 10 : 92.0),
+      ),
     );
     Widget columna(List<String> ids) => SizedBox(
       height: alto,
