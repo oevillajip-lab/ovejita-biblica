@@ -51,6 +51,7 @@
   "inicio": {
    "izquierda": [
     "armario",
+    "tienda_boton",
     "tesoros",
     "gestos"
    ],
@@ -73,7 +74,7 @@
      "album": "assets/inicio/album.png",
      "historias": "assets/inicio/historias.png",
      "biblia": "assets/inicio/biblia.png",
-     "tienda": "assets/inicio/tienda.png"
+     "tienda_boton": "assets/inicio/tienda.png"
     }
    }
   },
@@ -99,6 +100,14 @@
    "levantar_jugar": 0.08,
    "fuerza_jugar": 0.1,
    "fuerza_todos": 0.03
+  },
+  "botones": {
+   "tienda_boton": {
+    "titulo": "Tienda",
+    "color": "rojo",
+    "imagen": "assets/inicio/tienda.png",
+    "accion": "tienda"
+   }
   }
  }
 }
