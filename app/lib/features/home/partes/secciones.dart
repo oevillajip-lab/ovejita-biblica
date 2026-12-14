@@ -301,7 +301,7 @@ extension _HomeSecciones on _HomeScreenState {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Con su estante de fondo y lo que tenga al lado. Dormida:
+                  // Con lo que tenga al lado. Dormida:
                   // se despierta sorprendida; despierta: se pone contenta.
                   Pieza(
                     id: 'inicio.ovejita',
@@ -310,8 +310,6 @@ extension _HomeSecciones on _HomeScreenState {
                       mood: _mood ?? _restingMood(mascot),
                       accessories: mascot.equippedAccessories,
                       size: tamano,
-                      editable: true,
-                      conMedallas: false,
                       onTapOvejita: () => _dormida
                           ? _despertar()
                           : _setMoodFor(

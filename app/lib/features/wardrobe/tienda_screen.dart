@@ -2,12 +2,9 @@ import '../../core/guias/ayuda_al_entrar.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/foundation.dart';
 
 import '../../core/accessories/accessory_catalog.dart';
-import '../../core/accessories/estantes.dart';
 import '../../core/app_scope.dart';
-import '../../core/app_state.dart';
 import '../../core/errores/errores.dart';
 import '../../core/servidor/mensajes_servidor.dart';
 import '../../core/theme/app_style.dart';
@@ -137,21 +134,13 @@ class _TiendaScreenState extends State<TiendaScreen> {
       app.applyTotals(r);
       await app.claimAccessories();
       if (!mounted) return;
-      if (item['lugar'] == 'estante') await _estrenarEstante(app);
-      if (!mounted) return;
       showGameToast(
         context,
-        item['lugar'] == 'estante'
-            ? Interfaz.f(
-                'wardrobe.tienda_screen.ya_esta_junto_a_tu_ovejita',
-                '¡{1} ya está junto a tu ovejita!',
-                [item['nombre']],
-              )
-            : Interfaz.f(
-                'wardrobe.tienda_screen.ya_esta_en_tu_armario',
-                '¡{1} ya está en tu armario!',
-                [item['nombre']],
-              ),
+        Interfaz.f(
+          'wardrobe.tienda_screen.ya_esta_en_tu_armario',
+          '¡{1} ya está en tu armario!',
+          [item['nombre']],
+        ),
       );
       setState(() => _items = _cargar());
       return;
@@ -172,31 +161,9 @@ class _TiendaScreenState extends State<TiendaScreen> {
     );
   }
 
-  /// Un estante nuevo se suma como hoja; si es el más caro, pasa a ser el
-  /// ícono que ven los demás.
-  Future<void> _estrenarEstante(AppState app) async {
-    final catalog = AccessoryCatalog.cached ?? await AccessoryCatalog.load();
-    final puestos = app.mascot?.equippedAccessories ?? const {};
-    final nuevos = Estantes.normalizar(
-      puestos,
-      Estantes.propios(catalog, app.ownedAccessories),
-    );
-    if (mapEquals(nuevos, puestos)) return;
-    try {
-      await app.updateMascotLook(accessories: nuevos);
-    } catch (fallo, pila) {
-      Errores.anotar(fallo, pila, 'tienda.estrenar_estante');
-    }
-  }
-
   /// Cuántos tiene de este objeto.
   int _cuantos(Map<String, dynamic> i) =>
       (i['cuantos'] as num?)?.toInt() ?? (i['tengo'] == true ? 1 : 0);
-
-  /// Los estantes son uno de cada uno; lo demás se puede comprar otra vez
-  /// (para intercambiarlo con un amigo).
-  bool _unoSolo(Map<String, dynamic> i) =>
-      i['lugar'] == 'estante' && _cuantos(i) > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -367,9 +334,6 @@ class _TiendaScreenState extends State<TiendaScreen> {
 
   /// Lo que dice el botón de cada objeto.
   String _etiqueta(Map<String, dynamic> i) {
-    if (_unoSolo(i)) {
-      return Interfaz.t('wardrobe.tienda_screen.ya_es_tuyo', '¡Ya es tuyo!');
-    }
     if (_cerrado(i)) {
       final nivel = i['nivel'];
       return Interfaz.f('wardrobe.tienda_screen.nivel', 'Nivel {1}', [nivel]);
@@ -384,8 +348,8 @@ class _TiendaScreenState extends State<TiendaScreen> {
   /// Se toca entero: sale su ficha con la historia y el botón de comprar.
   Widget _tarjeta(EstiloDesafio e, Map<String, dynamic> i) {
     final cuantos = _cuantos(i);
-    final sinPrecio = _unoSolo(i) || _cerrado(i);
-    final tocar = _unoSolo(i) || _comprando != null
+    final sinPrecio = _cerrado(i);
+    final tocar = _comprando != null
         ? null
         : _cerrado(i)
         ? () => _verCerrado(i)

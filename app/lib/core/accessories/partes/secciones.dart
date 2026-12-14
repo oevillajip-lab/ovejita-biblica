@@ -2,8 +2,11 @@
 // y cómo se agrupan en pestañas. Todo se define en secciones.json.
 part of '../accessory_catalog.dart';
 
-/// Sección de las medallas: se ganan, no se eligen ni se ponen en el estante.
+/// Sección de las medallas: se ganan jugando, no se eligen ni se visten.
 const seccionMedalla = 'medalla';
+
+/// Sección de los tesoros (paloma con olivo, pergamino…): también se ganan.
+const seccionTesoro = 'tesoro';
 
 /// Cómo se usa una sección del armario (secciones.json, campo "modo").
 enum ModoSeccion {

@@ -206,49 +206,22 @@ extension _HomeDestinos on _HomeScreenState {
           );
   }
 
-  /// Tesoros: el estante del jugador como botón (el dibujo de su estante
-  /// más caro). Sin estante, explica qué es y lleva a la tienda.
-  _Destino _tesoros() {
-    final state = widget.state;
-    final catalog = AccessoryCatalog.cached;
-    final propios = catalog == null
-        ? const <Accessory>[]
-        : Estantes.propios(catalog, state.ownedAccessories);
-    return _Destino(
-      titulo: Interfaz.t('home.destinos.tesoros', 'Tesoros'),
-      imagen: propios.lastOrNull?.icono ?? IconoJuego.ruta(IconoJuego.destello),
-      color: PlayfulColors.yellow,
-      accion: () => unawaited(_abrirTesoros(propios)),
-    );
-  }
-
-  Future<void> _abrirTesoros(List<Accessory> propios) async {
-    final mascot = widget.state.mascot;
-    if (propios.isEmpty || mascot == null) {
-      final ir = await showGameDialog(
+  /// Tesoros: lo que ganó jugando (medallas y tesoros), en una ventana con
+  /// dos pestañas. El dibujo del botón sale del diseño del servidor.
+  _Destino _tesoros() => _Destino(
+    titulo: Interfaz.t('home.destinos.tesoros', 'Tesoros'),
+    imagen: IconoJuego.ruta(IconoJuego.destello),
+    color: PlayfulColors.yellow,
+    accion: () => unawaited(
+      abrirTesoros(
         context,
-        title: Interfaz.t('home.destinos.tus_tesoros', 'Tus tesoros'),
-        message: Interfaz.t(
-          'home.destinos.los_tesoros_que_ganas_se_gua',
-          'Los tesoros que ganas se guardan en tus cajones. Para que tus amigos los vean, consigue un estante en la tienda y ponlos ahí.',
+        tesoros: TesorosDe.propios(
+          AccessoryCatalog.cached,
+          widget.state.ownedAccessories,
         ),
-        confirmLabel: Interfaz.t(
-          'home.destinos.ir_a_la_tienda',
-          'Ir a la tienda',
-        ),
-        cancelLabel: Interfaz.t('home.destinos.ahora_no', 'Ahora no'),
-      );
-      if (ir && mounted) await _open(const TiendaScreen());
-      return;
-    }
-    if (!mounted) return;
-    await abrirEstante(
-      context,
-      estantes: propios,
-      puestos: mascot.equippedAccessories,
-      editable: true,
-    );
-  }
+      ),
+    ),
+  );
 
   /// Los destinos de una lista del diseño (los que la app no conoce se
   /// saltean, para que un archivo nuevo no rompa una app vieja).

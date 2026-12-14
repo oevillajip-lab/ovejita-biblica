@@ -17,17 +17,14 @@ import '../adventure/adventure_map.dart';
 import '../../core/errores/errores.dart';
 import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
-import '../../core/accessories/estantes.dart';
 import '../mascot/ovejita_escena.dart';
 import '../intercambios/ofrecer.dart';
 import 'carrusel_secciones.dart';
 import 'ficha_accesorio.dart';
 import '../../core/novedades/marca_nuevo.dart';
 import '../../core/novedades/novedades.dart';
-import 'tienda_screen.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
-import '../../core/interfaz/pantalla_servidor.dart';
 
 part 'widgets/piezas.dart';
 
@@ -99,20 +96,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     return a.length != b.length || a.entries.any((e) => b[e.key] != e.value);
   }
 
-  void _toggle(Accessory a, AccessoryCatalog catalog) {
+  void _toggle(Accessory a) {
     final owned = AppScope.of(context).ownedAccessories[a.id] ?? 0;
     if (owned <= 0) {
       mostrarFichaAccesorio(context, a, tengo: false);
-      return;
-    }
-    if (catalog.seccionDe(a).modo == ModoSeccion.tesoro) {
-      _ponerTesoro(a, catalog);
-      return;
-    }
-    // Los estantes no se "ponen": todos los que tienes son hojas de tu
-    // estante de tesoros.
-    if (catalog.seccionDe(a).modo == ModoSeccion.estante) {
-      mostrarFichaAccesorio(context, a, tengo: true);
       return;
     }
     setState(() {
@@ -121,44 +108,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       } else {
         _worn![a.slot] = a.id;
       }
-    });
-  }
-
-  /// Un tesoro va al primer lugar libre del estante (o sale si ya estaba).
-  void _ponerTesoro(Accessory a, AccessoryCatalog catalog) {
-    final puesto = _worn!.entries
-        .where((e) => e.key.startsWith('tesoro:') && e.value == a.id)
-        .map((e) => e.key)
-        .firstOrNull;
-    if (puesto != null) {
-      setState(() => _worn!.remove(puesto));
-      return;
-    }
-    final propios = _propios(catalog);
-    if (propios.isEmpty) {
-      showGameToast(
-        context,
-        Interfaz.t(
-          'wardrobe.wardrobe_screen.para_mostrar_tus_tesoros_a_t',
-          'Para mostrar tus tesoros a tus amigos, consigue un estante en la tienda.',
-        ),
-      );
-      return;
-    }
-    final lugar = Estantes.libre(propios, _worn!);
-    if (lugar == null) {
-      showGameToast(
-        context,
-        Interfaz.t(
-          'wardrobe.wardrobe_screen.tus_estantes_estan_llenos_sa',
-          'Tus estantes están llenos. Saca un tesoro o consigue otro estante.',
-        ),
-      );
-      return;
-    }
-    setState(() {
-      _worn = Estantes.normalizar(_worn!, propios)
-        ..[Estantes.clave(lugar.estante, lugar.lugar)] = a.id;
     });
   }
 
@@ -183,12 +132,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     if (p != null) setState(() => _pestana = p.id);
   }
 
-  Future<void> _abrirTienda(BuildContext context) async {
-    await Navigator.of(context)
-        .push(RutaServidor<void>(builder: (_) => const TiendaScreen()));
-    if (mounted) setState(() {});
-  }
-
   /// La pestaña abierta: la elegida, o la primera si todavía no eligió (o si
   /// la que tenía desapareció al cambiar las secciones en el servidor).
   PestanaArmario _actual(AccessoryCatalog catalog) {
@@ -206,40 +149,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     return pestanas.first;
   }
 
-  /// En Tesoros, Medallas y Estantes, si todavía no tiene estante, se le
-  /// sugiere: sin estante no tiene dónde ponerlos.
-  bool _sugerirEstante(AccessoryCatalog catalog) {
-    final modos = _actual(catalog).secciones
-        .map((s) => catalog.seccion(s)?.modo);
-    return modos.any(
-          (m) => m == ModoSeccion.tesoro || m == ModoSeccion.estante,
-        ) &&
-        _propios(catalog).isEmpty;
-  }
-
-  List<Accessory> _propios(AccessoryCatalog catalog) =>
-      Estantes.propios(catalog, AppScope.of(context).ownedAccessories);
-
-  bool _puesto(Accessory a, AccessoryCatalog catalog) =>
-      switch (catalog.seccionDe(a).modo) {
-        ModoSeccion.tesoro => _worn!.entries.any(
-          (e) => e.key.startsWith('tesoro:') && e.value == a.id,
-        ),
-        // Todos los estantes que tienes se usan (una hoja cada uno).
-        ModoSeccion.estante =>
-          (AppScope.of(context).ownedAccessories[a.id] ?? 0) > 0,
-        _ => _worn![a.slot] == a.id,
-      };
+  bool _puesto(Accessory a) => _worn![a.slot] == a.id;
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    final catalog = AccessoryCatalog.cached;
     try {
       await AppScope.of(context).updateMascotLook(
         characterId: _character,
-        accessories: catalog == null
-            ? _worn
-            : Estantes.normalizar(_worn!, _propios(catalog)),
+        accessories: _worn,
       );
       if (mounted) Navigator.of(context).pop();
     } catch (fallo, pila) {
@@ -466,8 +383,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       ),
                     ),
                   ),
-                if (_sugerirEstante(catalog))
-                  _SugerirEstante(onTienda: () => _abrirTienda(context)),
                 if (suyos.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 96),
@@ -497,7 +412,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                           height: ancho,
                           child: _ItemTile(
                             item: a,
-                            selected: _puesto(a, catalog),
+                            selected: _puesto(a),
                             count: tengo[a.id] ?? 0,
                             nuevo: Novedades.instancia.esNuevo(
                               'accesorio',
@@ -505,7 +420,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             ),
                             onTap: () {
                               Novedades.instancia.visto('accesorio', a.id);
-                              _toggle(a, catalog);
+                              _toggle(a);
                             },
                             onLongPress: () {
                               Novedades.instancia.visto('accesorio', a.id);

@@ -9,10 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ovejita_biblica/core/accessories/accessory_catalog.dart';
 import 'package:ovejita_biblica/core/mascot/mascot_mood.dart';
 import 'package:ovejita_biblica/features/mascot/ovejita_escena.dart';
+import 'package:ovejita_biblica/features/tesoros/tesoros_datos.dart';
 
 /// La ovejita con túnica (reemplaza la panza), algo en la mano, el íconito
-/// del estante (que abre sus tesoros) y una canasta al lado se arma sin errores. Con OVI_CAPTURA,
-/// guarda la imagen para mirarla.
+/// del botoncito Tesoros (que abre lo ganado) y una canasta al lado se arma sin
+/// errores. Con OVI_CAPTURA, guarda la imagen para mirarla.
 void main() {
   testWidgets('la escena de la ovejita se arma con todo puesto', (t) async {
     const acc = '../accesorios';
@@ -51,6 +52,20 @@ void main() {
         AccessorySlot.desdeJson(Map<String, dynamic>.from(x as Map)),
     ];
     expect(slots.length, greaterThanOrEqualTo(secciones.slots.length - 2));
+    final lampara = a(
+      'lampara',
+      'tesoro',
+      'tesoro/bloqueados/zona-5/lampara.png',
+      300,
+      200,
+    );
+    final olivo = a(
+      'olivo',
+      'tesoro',
+      'tesoro/bloqueados/zona-2/rama-olivo.png',
+      300,
+      300,
+    );
     AccessoryCatalog.usar(
       AccessoryCatalog(slots, [
         a('tunica', 'cuerpo', 'cuerpo/tunica-blanca.png', 573, 623),
@@ -64,37 +79,8 @@ void main() {
           y: 780,
           ancho: 230,
         ),
-        a(
-          'estante',
-          'estante',
-          'estante/tienda/estante-06.png',
-          640,
-          471,
-          datos: {
-            'lugares': {
-              'columnas': 3,
-              'filas': 2,
-              'x0': 0.07,
-              'y0': 0.1,
-              'x1': 0.93,
-              'y1': 0.9,
-            },
-          },
-        ),
-        a(
-          'lampara',
-          'tesoro',
-          'tesoro/bloqueados/zona-5/lampara.png',
-          300,
-          200,
-        ),
-        a(
-          'olivo',
-          'tesoro',
-          'tesoro/bloqueados/zona-2/rama-olivo.png',
-          300,
-          300,
-        ),
+        lampara,
+        olivo,
         a(
           'canasta',
           'suelo',
@@ -116,17 +102,14 @@ void main() {
             body: Center(
               child: RepaintBoundary(
                 key: llave,
-                child: const OvejitaEscena(
-                  editable: true,
+                child: OvejitaEscena(
                   characterId: 'ovejita',
                   mood: MascotMood.happy,
                   size: 360,
-                  accessories: {
+                  tesoros: TesorosDe(tesoros: [lampara, olivo]),
+                  accessories: const {
                     'cuerpo': 'tunica',
                     'mano': 'bandera',
-                    'estante': 'estante',
-                    'tesoro:0': 'lampara',
-                    'tesoro:4': 'olivo',
                     'suelo': 'canasta',
                   },
                 ),
@@ -154,14 +137,15 @@ void main() {
     });
     if (destino != null) await capturar(llave, destino);
 
-    // El estante es un íconito: al tocarlo se ven los tesoros en tarjetas.
-    await t.tap(find.bySemanticsLabel(RegExp('Estante de tesoros')));
+    // El botoncito Tesoros: al tocarlo se ve lo ganado, en dos pestañas.
+    await t.tap(find.bySemanticsLabel(RegExp('Tesoros')));
     await esperar();
     expect(t.takeException(), isNull);
-    expect(find.text('2 de 6 lugares'), findsOneWidget);
-    expect(find.text('Ver estantes'), findsOneWidget);
+    expect(find.text('Mis tesoros'), findsOneWidget);
+    expect(find.text('Tesoros (2)'), findsOneWidget);
+    expect(find.text('Medallas (0)'), findsOneWidget);
     if (destino != null) {
-      await capturar(pantalla, destino.replaceAll('.png', '-estante.png'));
+      await capturar(pantalla, destino.replaceAll('.png', '-tesoros.png'));
     }
   });
 }

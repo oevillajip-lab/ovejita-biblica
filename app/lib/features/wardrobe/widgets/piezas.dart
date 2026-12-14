@@ -1,44 +1,5 @@
-// Piezas del armario: cada accesorio y la invitación al primer estante.
+// Piezas del armario: cada accesorio.
 part of '../wardrobe_screen.dart';
-
-/// «¿Quieres mostrar tus tesoros?»: invita a conseguir el primer estante.
-class _SugerirEstante extends StatelessWidget {
-  const _SugerirEstante({required this.onTienda});
-
-  final VoidCallback onTienda;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-    decoration: BoxDecoration(
-      color: const Color(0xFFFFF1D2),
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            Interfaz.t(
-              'wardrobe.piezas.quieres_mostrar_tus_tesoros_a_tus',
-              '¿Sin estante todavía? Consigue uno en la tienda.',
-            ),
-            style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
-          ),
-        ),
-        BotonServidor(
-          id: 'wardrobe.piezas.ir_a_la_tienda',
-          child: TextButton(
-            onPressed: onTienda,
-            child: Text(
-              Interfaz.t('wardrobe.piezas.ir_a_la_tienda_2', 'Ir a la tienda'),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 class _ItemTile extends StatelessWidget {
   const _ItemTile({
