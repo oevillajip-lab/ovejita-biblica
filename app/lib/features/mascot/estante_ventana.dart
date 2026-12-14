@@ -135,7 +135,8 @@ class _EstanteVentanaState extends State<_EstanteVentana> {
     final tesoros = [
       for (final s in catalog.deModo(ModoSeccion.tesoro))
         // Las medallas se ganan y se ven en su ventana: no son tesoros.
-        if (s.id != seccionMedalla) ...catalog.items.where((a) => a.slot == s.id),
+        if (s.id != seccionMedalla)
+          ...catalog.items.where((a) => a.slot == s.id),
     ]..sort((a, b) => (_tengo(b.id) ? 1 : 0).compareTo(_tengo(a.id) ? 1 : 0));
     return showModalBottomSheet<Accessory>(
       context: context,
