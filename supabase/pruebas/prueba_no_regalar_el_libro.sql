@@ -106,3 +106,24 @@ select pg_temp.debe(
 select pg_temp.debe(
   jsonb_array_length(public.trivia_lote(array['GEN']) -> 'preguntas') > 0,
   'el lote de un mundo trae preguntas de su libro');
+
+-- Tampoco por las de categoría: con las de categoría encendidas, del libro del
+-- mundo no llega ninguna que regale el libro.
+reset role;
+update public.app_config set value = value || '{"activo": true, "por_categoria": 200}' where key = 'trivia_offline';
+select pg_temp.como(:'ana');
+select pg_temp.debe(
+  not exists (
+    select 1
+    from jsonb_array_elements(public.trivia_lote(array['GEN', 'EXO']) -> 'preguntas') q
+    where q ->> 'l' in ('GEN', 'EXO')
+      and public._pregunta_se_regala(
+        array(select jsonb_array_elements_text(q -> 'o')), (q ->> 'c')::smallint, q ->> 'r')),
+  'ni por categoría llega una que regale el libro de los mundos');
+select pg_temp.debe(
+  exists (
+    select 1
+    from jsonb_array_elements(public.trivia_lote(null) -> 'preguntas') q
+    where public._pregunta_se_regala(
+        array(select jsonb_array_elements_text(q -> 'o')), (q ->> 'c')::smallint, q ->> 'r')),
+  'sin mundos (la ruleta) siguen llegando: ahí la cita puede ser de cualquier libro');
