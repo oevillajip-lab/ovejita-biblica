@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// queda en un cuadro de altura máxima, espera un momento para leer el
 /// principio y después baja solo hasta el final. Así ninguna pregunta,
 /// versículo o respuesta queda cortada ni empuja el resto de la pantalla.
-/// Con el dedo también se puede deslizar (y ahí deja de bajar solo).
+/// Con el dedo también se puede deslizar (y ahí deja de bajar solo). Sin
+/// barras ni íconos: el texto se mueve solo, con el estilo del juego.
 class TextoQueSeDesliza extends StatefulWidget {
   const TextoQueSeDesliza(
     this.texto, {
@@ -36,9 +37,6 @@ class _TextoQueSeDeslizaState extends State<TextoQueSeDesliza> {
   Timer? _espera;
   bool _programado = false;
   bool _conElDedo = false;
-
-  /// Espacio a la derecha para la barrita.
-  static const _barra = 10.0;
 
   @override
   void didUpdateWidget(TextoQueSeDesliza anterior) {
@@ -110,16 +108,9 @@ class _TextoQueSeDeslizaState extends State<TextoQueSeDesliza> {
           height: widget.alturaMaxima,
           child: NotificationListener<ScrollStartNotification>(
             onNotification: _alToque,
-            child: Scrollbar(
+            child: SingleChildScrollView(
               controller: _control,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: _control,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: _barra),
-                  child: texto,
-                ),
-              ),
+              child: texto,
             ),
           ),
         );
