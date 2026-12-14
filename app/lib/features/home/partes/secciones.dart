@@ -311,6 +311,7 @@ extension _HomeSecciones on _HomeScreenState {
                       accessories: mascot.equippedAccessories,
                       size: tamano,
                       editable: true,
+                      conMedallas: false,
                       onTapOvejita: () => _dormida
                           ? _despertar()
                           : _setMoodFor(

@@ -35,6 +35,7 @@ class OvejitaEscena extends StatefulWidget {
     this.editable = false,
     this.onTapOvejita,
     this.medallas,
+    this.conMedallas = true,
     this.nombreDueno,
   });
 
@@ -53,6 +54,10 @@ class OvejitaEscena extends StatefulWidget {
   /// servidor (perfil_jugador → 'medallas'); si es la propia y no se pasan,
   /// salen de lo que uno tiene.
   final List<Accessory>? medallas;
+
+  /// Muestra el íconito de las medallas. El inicio no lo pone: viven en el
+  /// Armario y en el perfil.
+  final bool conMedallas;
 
   /// Nombre del jugador cuando no es la ovejita propia: se usa para titular
   /// sus medallas («Medallas de Beto»).
@@ -139,8 +144,9 @@ class _OvejitaEscenaState extends State<OvejitaEscena>
         ? null
         : estantes.lastOrNull;
     // Medallas: las que mandó el servidor (perfil ajeno) o las propias.
-    final medallas =
-        widget.medallas ??
+    final medallas = !widget.conMedallas
+        ? const <Accessory>[]
+        : widget.medallas ??
         (catalog == null || dueno == null
             ? const <Accessory>[]
             : [
