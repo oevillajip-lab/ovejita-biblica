@@ -119,9 +119,7 @@ class _OviAppState extends State<OviApp> {
     final usuario = client.auth.currentUser;
     final conCopia =
         usuario != null && await SesionGuardada.load(usuario.id) != null;
-    final red = conCopia
-        ? EstadoRed.mala
-        : await Red.instancia.medir(client);
+    final red = conCopia ? EstadoRed.mala : await Red.instancia.medir(client);
     final config = red == EstadoRed.buena
         ? await RemoteConfigService(client).load()
         : guardada;
