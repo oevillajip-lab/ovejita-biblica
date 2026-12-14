@@ -36,8 +36,8 @@ class _TesorosVentana extends StatefulWidget {
 
 class _TesorosVentanaState extends State<_TesorosVentana> {
   /// Pestaña abierta: las medallas, o los tesoros si no tiene medallas.
-  late bool _enMedallas = widget.tesoros.medallas.isNotEmpty ||
-      widget.tesoros.tesoros.isEmpty;
+  late bool _enMedallas =
+      widget.tesoros.medallas.isNotEmpty || widget.tesoros.tesoros.isEmpty;
 
   /// El que está abierto (se ve su texto), o null.
   String? _abierto;
@@ -292,10 +292,7 @@ class _Pieza extends StatelessWidget {
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: GameImage(
-            accesorio.icono,
-            filterQuality: FilterQuality.high,
-          ),
+          child: GameImage(accesorio.icono, filterQuality: FilterQuality.high),
         ),
       ),
     ),

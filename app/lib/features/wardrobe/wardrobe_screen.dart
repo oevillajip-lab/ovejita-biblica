@@ -154,10 +154,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      await AppScope.of(context).updateMascotLook(
-        characterId: _character,
-        accessories: _worn,
-      );
+      await AppScope.of(context)
+          .updateMascotLook(characterId: _character, accessories: _worn);
       if (mounted) Navigator.of(context).pop();
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'wardrobe_screen.save');
