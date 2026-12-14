@@ -17,6 +17,7 @@ import '../../core/ui/game_image.dart';
 import '../wardrobe/ficha_accesorio.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Abre los estantes: no se dibuja el mueble, se ve lo que hay dentro en
 /// tarjetitas, una hoja por estante (del más chico al más grande). Se toca
@@ -512,11 +513,7 @@ class _Casilla extends StatelessWidget {
               if (!tengo)
                 Align(
                   alignment: Alignment.topRight,
-                  child: Icon(
-                    Icons.lock_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
+                  child: const IconoJuego(IconoJuego.candado, size: 22),
                 ),
             ],
           ),

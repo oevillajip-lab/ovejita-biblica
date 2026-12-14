@@ -438,9 +438,17 @@ class _Option extends StatelessWidget {
                   ),
                 ),
                 if (state == _OptState.correct)
-                  const Icon(Icons.check_circle, color: Colors.white),
+                  const IconoJuego(
+                    IconoJuego.check,
+                    size: 32,
+                    conFondo: true,
+                  ),
                 if (state == _OptState.wrong)
-                  const Icon(Icons.cancel, color: Colors.white),
+                  const IconoJuego(
+                    IconoJuego.cruz,
+                    size: 32,
+                    conFondo: true,
+                  ),
               ],
             ),
           ),

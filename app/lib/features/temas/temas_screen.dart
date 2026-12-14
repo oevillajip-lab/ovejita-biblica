@@ -14,6 +14,7 @@ import '../../core/ui/nav_buttons.dart';
 import '../mascot/ovejita_paseando.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Ajustes → Temas: los temas del juego en tres columnas, cada uno con una
 /// muestra de cómo se ve. Al tocar uno se pone enseguida, en todo el juego.
@@ -217,13 +218,7 @@ class _Muestra extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (elegido) ...[
-                              Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                                color: colorido
-                                    ? PlayfulColors.green
-                                    : tema.detalle,
-                              ),
+                              const IconoJuego(IconoJuego.check, size: 20),
                               const SizedBox(width: 4),
                             ],
                             Flexible(

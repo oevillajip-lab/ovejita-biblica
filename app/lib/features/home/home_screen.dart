@@ -107,6 +107,7 @@ import '../bible/compartir/versiculo_dia.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'partes/acciones.dart';
 part 'partes/avisos_servidor.dart';

@@ -103,12 +103,12 @@ class _FilaHistoria extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             child: Row(
               children: [
-                Icon(
-                  abierta ? Icons.auto_stories_rounded : Icons.lock_rounded,
-                  color: abierta
-                      ? (estilo.ninos ? estilo.texto : AppColors.gold)
-                      : estilo.candado,
-                ),
+                abierta
+                    ? Icon(
+                        Icons.auto_stories_rounded,
+                        color: estilo.ninos ? estilo.texto : AppColors.gold,
+                      )
+                    : const IconoJuego(IconoJuego.candado, size: 28),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

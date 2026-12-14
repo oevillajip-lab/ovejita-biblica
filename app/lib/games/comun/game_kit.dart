@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/resources/recursos.dart';
+import '../../core/ui/icono_juego.dart';
 
 export 'game_intro.dart';
 
@@ -142,10 +143,9 @@ class HeartsChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < max; i++)
-          Icon(
-            i < hearts ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: const Color(0xFFE53935),
-            size: 22,
+          IconoJuego(
+            i < hearts ? IconoJuego.corazon : IconoJuego.corazonVacio,
+            size: 26,
           ),
       ],
     ),

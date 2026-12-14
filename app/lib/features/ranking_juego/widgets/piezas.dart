@@ -102,7 +102,7 @@ class _Pestana extends StatelessWidget {
 
   final String id;
   final String texto;
-  final IconData icono;
+  final Widget icono;
   final bool elegida;
   final VoidCallback onTap;
 
@@ -116,7 +116,7 @@ class _Pestana extends StatelessWidget {
       label: texto,
       compact: true,
       color: elegida ? PlayfulColors.yellow : PlayfulColors.blue,
-      icon: Icon(elegida ? Icons.check_circle_rounded : icono),
+      icon: elegida ? const IconoJuego(IconoJuego.check, size: 24) : icono,
       onPressed: onTap,
     ),
   );
@@ -175,11 +175,7 @@ class _Fila extends StatelessWidget {
                       : Stack(
                           alignment: Alignment.center,
                           children: [
-                            Icon(
-                              Icons.emoji_events_rounded,
-                              size: 42,
-                              color: medalla,
-                            ),
+                            const IconoJuego(IconoJuego.copa, size: 44),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Text(

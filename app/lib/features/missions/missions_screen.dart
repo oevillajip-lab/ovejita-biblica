@@ -18,6 +18,7 @@ import '../../core/app_state.dart';
 import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Misiones diarias: 3 por día, se renuevan a medianoche. Al cumplirlas se
 /// cobran Pasos, Espigas y Talentos.
@@ -213,14 +214,14 @@ class _MissionCard extends StatelessWidget {
   /// Ir a cumplirla (null si ya está cumplida).
   final VoidCallback? onIr;
 
-  IconData get _icon => switch (mission.kind) {
-    'feed' => Icons.restaurant_rounded,
-    'trivia_streak' => Icons.local_fire_department_rounded,
-    'trivia_correct' => Icons.check_circle_rounded,
-    'play' => Icons.sports_esports_rounded,
-    'stop' => Icons.place_rounded,
-    'bible' => Icons.menu_book_rounded,
-    _ => Icons.quiz_rounded,
+  Widget _icono(Color accent) => switch (mission.kind) {
+    'feed' => const IconoJuego(IconoJuego.espiga, size: 32),
+    'trivia_streak' => const IconoJuego(IconoJuego.racha, size: 32),
+    'trivia_correct' => const IconoJuego(IconoJuego.check, size: 32),
+    'play' => Icon(Icons.sports_esports_rounded, color: accent, size: 28),
+    'stop' => Icon(Icons.place_rounded, color: accent, size: 28),
+    'bible' => Icon(Icons.menu_book_rounded, color: accent, size: 28),
+    _ => Icon(Icons.quiz_rounded, color: accent, size: 28),
   };
 
   @override
@@ -251,7 +252,7 @@ class _MissionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(_icon, color: accent, size: 28),
+                  _icono(accent),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

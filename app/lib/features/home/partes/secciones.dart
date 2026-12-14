@@ -429,7 +429,10 @@ extension _HomeSecciones on _HomeScreenState {
               _etiquetaApagado(config.games[game.id]) ??
               (JuegosDesbloqueo.instancia.abierto(game.id)
                   ? null
-                  : '🔒 ${JuegosDesbloqueo.instancia.precio}'),
+                  : '${JuegosDesbloqueo.instancia.precio}'),
+          conCandado:
+              _etiquetaApagado(config.games[game.id]) == null &&
+              !JuegosDesbloqueo.instancia.abierto(game.id),
           picture: MascotAvatar(
             characterId: mascot.characterId,
             mood: game.cardMood,

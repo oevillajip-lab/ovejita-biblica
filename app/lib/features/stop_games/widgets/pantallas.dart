@@ -38,15 +38,15 @@ class _TestDots extends StatelessWidget {
                   width: i == stars.length ? 2 : 1,
                 ),
               ),
-              child: Text(
-                i < stars.length
-                    ? '★' * stars[i] + '☆' * (3 - stars[i])
-                    : '${i + 1}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+              child: i < stars.length
+                  ? TresEstrellas(stars[i], size: 16, espacio: 0)
+                  : Text(
+                      '${i + 1}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
             ),
         ],
       ),
@@ -563,11 +563,11 @@ class _Cuenta extends StatelessWidget {
               hayCero
                   ? Interfaz.t(
                       'stop_games.pantallas.cada_prueba_necesita_al_menos_1',
-                      'Cada prueba necesita al menos 1 ★',
+                      'Cada prueba necesita al menos 1 estrella',
                     )
                   : Interfaz.f(
                       'stop_games.pantallas.cuenta_promedio',
-                      '{1} ★ en {2} pruebas → promedio',
+                      '{1} estrellas en {2} pruebas → promedio',
                       [suma, cuentan.length],
                     ),
               estilo: TextStyle(

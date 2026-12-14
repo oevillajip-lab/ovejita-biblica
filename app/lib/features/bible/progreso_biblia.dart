@@ -9,6 +9,7 @@ import '../desafio/insignia.dart';
 import 'bible_repository.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Barra de cuánto leyó de la Biblia un jugador. Del propio jugador se ve
 /// siempre (con el interruptor Público / Privado); de otro, solo si lo hizo
@@ -127,14 +128,12 @@ class _ProgresoBibliaState extends State<ProgresoBiblia> {
                     };
                     return ExpansionTile(
                       title: Text('${b.name} · ${caps.length}/${b.chapters}'),
-                      leading: Icon(
-                        caps.length >= b.chapters
-                            ? Icons.check_circle
-                            : Icons.menu_book_outlined,
-                        color: caps.length >= b.chapters
-                            ? Colors.green
-                            : AppColors.gold,
-                      ),
+                      leading: caps.length >= b.chapters
+                          ? const IconoJuego(IconoJuego.check, size: 28)
+                          : Icon(
+                              Icons.menu_book_outlined,
+                              color: AppColors.gold,
+                            ),
                       children: [
                         Wrap(
                           spacing: 6,

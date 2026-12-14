@@ -32,6 +32,7 @@ import '../temas/temas_screen.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'widgets/piezas.dart';
 
@@ -433,11 +434,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 subtitle: Text(age.label),
-                trailing: Icon(
-                  Icons.lock_outline,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
+                trailing: const IconoJuego(IconoJuego.candado, size: 24),
                 onTap: _changeAge,
               ),
               ListTile(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/resources/recursos.dart';
 import '../../../core/ui/game_image.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// El título del rebaño por sus semillas (Sembradores → Fieles), que brilla
 /// más cuanto más alto: gris quieto, verde y azul titilando, violeta con
@@ -71,11 +72,7 @@ class _TituloBrillanteState extends State<TituloBrillante>
           dimension: lado,
           child: icono != null && Recursos.instance.existe(icono)
               ? GameImage(icono)
-              : Icon(
-                  Icons.spa_rounded,
-                  size: lado * 0.85,
-                  color: _colores[widget.color] ?? _colores['gris'],
-                ),
+              : IconoJuego(IconoJuego.semilla, size: lado * 0.85),
         ),
         SizedBox(width: widget.tamano * 0.3),
         Flexible(child: _titulo(context)),
@@ -111,14 +108,14 @@ class _TituloBrillanteState extends State<TituloBrillante>
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Estrella(fase: t, color: base, tamano: widget.tamano * 0.8),
+            _Estrella(fase: t, tamano: widget.tamano * 0.8),
             const SizedBox(width: 4),
             texto,
             const SizedBox(width: 4),
-            _Estrella(fase: 1 - t, color: base, tamano: widget.tamano * 0.8),
+            _Estrella(fase: 1 - t, tamano: widget.tamano * 0.8),
             if (dorado) ...[
               const SizedBox(width: 2),
-              _Estrella(fase: t, color: base, tamano: widget.tamano * 0.55),
+              _Estrella(fase: t, tamano: widget.tamano * 0.55),
             ],
           ],
         );
@@ -129,23 +126,17 @@ class _TituloBrillanteState extends State<TituloBrillante>
 
 /// Una estrellita que crece y se achica.
 class _Estrella extends StatelessWidget {
-  const _Estrella({
-    required this.fase,
-    required this.color,
-    required this.tamano,
-  });
+  const _Estrella({required this.fase, required this.tamano});
 
   final double fase;
-  final Color color;
   final double tamano;
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
     angle: fase * math.pi / 4,
-    child: Icon(
-      Icons.auto_awesome,
-      size: tamano * (0.7 + fase * 0.5),
-      color: color.withValues(alpha: 0.5 + fase * 0.5),
+    child: Opacity(
+      opacity: 0.5 + fase * 0.5,
+      child: IconoJuego(IconoJuego.destello, size: tamano * (0.7 + fase * 0.5)),
     ),
   );
 }

@@ -140,7 +140,7 @@ extension _HomeDestinos on _HomeScreenState {
       ),
       'logros' => _Destino(
         titulo: Interfaz.t('home.destinos.logros', 'Logros'),
-        icono: Icons.emoji_events_rounded,
+        imagen: IconoJuego.ruta(IconoJuego.copa),
         color: PlayfulColors.purple,
         accion: () => _open(const AchievementsScreen(), recursos: false),
       ),
@@ -187,8 +187,7 @@ extension _HomeDestinos on _HomeScreenState {
       return _Destino(
         titulo: b.titulo ?? '',
         color: b.color ?? PlayfulColors.blue,
-        icono: b.imagen == null ? Icons.star_rounded : null,
-        imagen: b.imagen,
+        imagen: b.imagen ?? IconoJuego.ruta(IconoJuego.estrella),
         accion: () => unawaited(_irA(accion)),
       );
     }
@@ -217,8 +216,8 @@ extension _HomeDestinos on _HomeScreenState {
         : Estantes.propios(catalog, state.ownedAccessories);
     return _Destino(
       titulo: Interfaz.t('home.destinos.tesoros', 'Tesoros'),
-      icono: propios.isEmpty ? Icons.auto_awesome_rounded : null,
-      imagen: propios.lastOrNull?.icono,
+      imagen:
+          propios.lastOrNull?.icono ?? IconoJuego.ruta(IconoJuego.destello),
       color: PlayfulColors.yellow,
       accion: () => unawaited(_abrirTesoros(propios)),
     );

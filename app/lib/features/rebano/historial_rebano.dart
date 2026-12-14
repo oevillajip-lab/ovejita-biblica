@@ -10,6 +10,7 @@ import '../../core/ui/game_image.dart';
 import 'reto/semilla.dart';
 import 'rebano_datos.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Historial de un rebaño (función rebano_historial): cuántos miembros
 /// activos tiene hoy y, como recuerdo, lo más alto que alcanzó. El servidor
@@ -104,15 +105,13 @@ class _HistorialRebanoState extends State<HistorialRebano> {
               ),
               fila(
                 iconoTitulo == null
-                    ? const Icon(Icons.workspace_premium_rounded, size: 34)
+                    ? const IconoJuego(IconoJuego.copa, size: 40)
                     : Image(
                         image: Recursos.instance.imagen(iconoTitulo),
                         width: 44,
                         height: 44,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.workspace_premium_rounded,
-                          size: 34,
-                        ),
+                        errorBuilder: (_, _, _) =>
+                            const IconoJuego(IconoJuego.copa, size: 40),
                       ),
                 Interfaz.t(
                   'rebano.historial_rebano.titulo_mas_alto',

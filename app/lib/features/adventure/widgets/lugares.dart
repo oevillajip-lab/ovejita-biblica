@@ -69,11 +69,13 @@ extension _Lugares on _WorldMapScreenState {
         context,
         title: l.nombre,
         message: mensaje.isEmpty ? l.nombre : mensaje,
-        picture: Icon(
-          abierto ? Icons.place_rounded : Icons.lock_rounded,
-          size: 56,
-          color: abierto ? PlayfulColors.red : AppColors.textSecondary,
-        ),
+        picture: abierto
+            ? const Icon(
+                Icons.place_rounded,
+                size: 56,
+                color: PlayfulColors.red,
+              )
+            : const IconoJuego(IconoJuego.candado, size: 60),
       ),
     );
   }

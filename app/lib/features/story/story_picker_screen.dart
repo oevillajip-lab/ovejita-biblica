@@ -14,6 +14,7 @@ import '../../core/resources/recursos.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Elegir historia: se ven todas; las de zonas ya alcanzadas en la aventura
 /// se pueden mirar, las demás quedan con candado e invitan a avanzar.
@@ -218,11 +219,7 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
                         fit: BoxFit.cover,
                       )
                     : const Center(
-                        child: Icon(
-                          Icons.lock_rounded,
-                          color: Color(0xFFA89D88),
-                          size: 40,
-                        ),
+                        child: IconoJuego(IconoJuego.candado, size: 44),
                       ),
               ),
               // Siempre el lugar de dos renglones: todas las tarjetas parejas.

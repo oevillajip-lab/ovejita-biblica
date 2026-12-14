@@ -168,11 +168,7 @@ class _LugarBiblico extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (!abierto) ...[
-                      Icon(
-                        Icons.lock_rounded,
-                        size: 10,
-                        color: AppColors.textSecondary,
-                      ),
+                      const IconoJuego(IconoJuego.candado, size: 12),
                       const SizedBox(width: 2),
                     ],
                     Flexible(
@@ -255,20 +251,20 @@ class _ZonePin extends StatelessWidget {
         height: pinH * 0.78,
         child: Center(
           child: switch (status) {
-            _PinStatus.done => const Icon(
-              Icons.check_rounded,
-              color: Colors.white,
-              size: 22,
+            _PinStatus.done => const IconoJuego(
+              IconoJuego.check,
+              size: 26,
+              conFondo: true,
             ),
-            _PinStatus.locked => const Icon(
-              Icons.lock_rounded,
-              color: Colors.white,
-              size: 18,
+            _PinStatus.locked => const IconoJuego(
+              IconoJuego.candado,
+              size: 24,
+              conFondo: true,
             ),
-            _PinStatus.soon => const Icon(
-              Icons.schedule_rounded,
-              color: Color(0xFF6F6A60),
-              size: 18,
+            _PinStatus.soon => const IconoJuego(
+              IconoJuego.reloj,
+              size: 24,
+              conFondo: true,
             ),
             _PinStatus.current => Text(
               '$number',

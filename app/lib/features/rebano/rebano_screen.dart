@@ -40,6 +40,7 @@ import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../desafio/ranking_screen.dart';
 import '../../core/resources/recursos.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'partes/acciones.dart';
 part 'partes/vistas.dart';

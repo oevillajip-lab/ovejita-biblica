@@ -294,11 +294,7 @@ class _LatidoState extends State<_Latido> with SingleTickerProviderStateMixin {
                   alignment: Alignment(x * 2 - 1, y * 2 - 1),
                   child: Opacity(
                     opacity: ((t + fase) % 1.0),
-                    child: const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
+                    child: const IconoJuego(IconoJuego.destello, size: 24),
                   ),
                 ),
               ),

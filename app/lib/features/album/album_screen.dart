@@ -27,6 +27,7 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'widgets/figuritas.dart';
 part 'widgets/historias.dart';

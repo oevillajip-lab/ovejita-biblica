@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/errores/errores.dart';
 import '../../core/ui/numeros.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// El puntaje de la partida de un minijuego. Cada juego avisa lo que hace
 /// ([sumar]: 'bloque', 'espiga', 'fila'...) y el marcador lo convierte en
@@ -124,8 +125,7 @@ class _BarraMarcadorState extends State<BarraMarcador> {
           children: [
             Expanded(
               child: _Chapa(
-                icono: Icons.emoji_events_rounded,
-                color: const Color(0xFFFFB300),
+                icono: IconoJuego.copa,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
                   transitionBuilder: (c, a) =>
@@ -141,8 +141,7 @@ class _BarraMarcadorState extends State<BarraMarcador> {
             ),
             const SizedBox(width: 8),
             _Chapa(
-              icono: Icons.timer_rounded,
-              color: const Color(0xFF42A5F5),
+              icono: IconoJuego.reloj,
               child: Text(relojDe(m.tiempo), style: _estilo),
             ),
           ],
@@ -160,10 +159,10 @@ class _BarraMarcadorState extends State<BarraMarcador> {
 }
 
 class _Chapa extends StatelessWidget {
-  const _Chapa({required this.icono, required this.color, required this.child});
+  const _Chapa({required this.icono, required this.child});
 
-  final IconData icono;
-  final Color color;
+  /// Dibujo del juego (IconoJuego).
+  final String icono;
   final Widget child;
 
   @override
@@ -178,7 +177,7 @@ class _Chapa extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icono, size: 22, color: color),
+        IconoJuego(icono, size: 26),
         const SizedBox(width: 6),
         Flexible(
           child: FittedBox(fit: BoxFit.scaleDown, child: child),

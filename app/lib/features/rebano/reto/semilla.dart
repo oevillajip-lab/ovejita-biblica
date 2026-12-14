@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/resources/recursos.dart';
 import '../../../core/ui/game_image.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// Dibujo de la semilla (contenido: assets/iconos/semilla.png, se sube sin
-/// compilar). Mientras no esté subido se ve el brote 🌱.
+/// compilar). Mientras no esté subido se ve el dibujo de la semilla.
 const imagenSemilla = 'assets/iconos/semilla.png';
 
 /// Una cantidad de semillas con su dibujo.
@@ -37,9 +38,7 @@ class SemillaCuenta extends StatelessWidget {
         dimension: size * 1.3,
         child: Recursos.instance.existe(imagenSemilla)
             ? const GameImage(imagenSemilla)
-            : Center(
-                child: Text('🌱', style: TextStyle(fontSize: size)),
-              ),
+            : const IconoJuego(IconoJuego.semilla, size: 40),
       ),
     ],
   );

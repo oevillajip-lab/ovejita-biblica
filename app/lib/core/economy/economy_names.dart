@@ -57,8 +57,7 @@ class EconomyNames {
     ],
   );
 
-  /// Nombre del nivel. Pasado el último, se agregan estrellas:
-  /// "Pastor ★", "Pastor ★★"...
+  /// Nombre del nivel. Pasado el último, se numera: "Pastor 2", "Pastor 3"...
   String levelName(int level) {
     final nombres = niveles.isNotEmpty
         ? [for (final n in niveles) n.nombre]
@@ -70,9 +69,7 @@ class EconomyNames {
     if (levels.isEmpty) return 'Nivel $level';
     if (level <= levels.length) return levels[level - 1 < 0 ? 0 : level - 1];
     final extra = level - levels.length;
-    return extra <= 5
-        ? '${levels.last} ${'★' * extra}'
-        : '${levels.last} ★$extra';
+    return '${levels.last} ${extra + 1}';
   }
 
   factory EconomyNames.fromJson(Map<String, dynamic> json) => EconomyNames(

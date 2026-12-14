@@ -37,8 +37,8 @@ void main() {
     expect(names.levelName(1), 'Semillita');
     expect(names.levelName(4), 'Aprendiz');
     expect(names.levelName(11), 'Siervo fiel de oro');
-    expect(names.levelName(12), 'Siervo fiel de oro ★');
-    expect(names.levelName(14), 'Siervo fiel de oro ★★★');
+    expect(names.levelName(12), 'Siervo fiel de oro 2');
+    expect(names.levelName(14), 'Siervo fiel de oro 4');
   });
 
   test('la panza se vacía con el tiempo', () {

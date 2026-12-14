@@ -30,7 +30,7 @@ extension _HomeAvisosServidor on _HomeScreenState {
           context,
           Interfaz.f(
             'home.avisos_servidor.dias_seguidos_ganaste_un_premio',
-            '🔥 ¡{1} días seguidos! Ganaste un premio.',
+            '¡{1} días seguidos! Ganaste un premio.',
             [actual],
           ),
         );
@@ -39,7 +39,7 @@ extension _HomeAvisosServidor on _HomeScreenState {
           context,
           Interfaz.f(
             'home.avisos_servidor.racha_dias_seguidos',
-            '🔥 Racha: {1} días seguidos',
+            'Racha: {1} días seguidos',
             [actual],
           ),
         );

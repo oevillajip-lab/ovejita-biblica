@@ -50,10 +50,9 @@ class _ZoneBanner extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              unlocked ? Icons.flag_rounded : Icons.lock_rounded,
-              color: const Color(0xFF8A5A00),
-            ),
+            unlocked
+                ? const Icon(Icons.flag_rounded, color: Color(0xFF8A5A00))
+                : const IconoJuego(IconoJuego.candado, size: 28),
             const SizedBox(width: 10),
             Flexible(
               child: Column(

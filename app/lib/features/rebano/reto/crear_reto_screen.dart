@@ -16,6 +16,7 @@ import 'lectura_rebano.dart';
 import 'reto_datos.dart';
 import '../../../core/interfaz/boton_servidor.dart';
 import '../../../core/interfaz/interfaz.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// El pastor arma el reto: un libro, desde qué capítulo hasta cuál, y
 /// cuántos días dura (el servidor valida todo).
@@ -281,7 +282,7 @@ class _CrearRetoScreenState extends State<CrearRetoScreen> {
                                         id: 'reto.crear_reto_screen.elegir_lo_que_menos_leyeron',
                                         child: TextButton.icon(
                                           onPressed: _menosLeido,
-                                          icon: const Icon(Icons.auto_awesome),
+                                          icon: const IconoJuego(IconoJuego.destello, size: 22),
                                           label: Text(
                                             Interfaz.t(
                                               'reto.crear_reto_screen.elegir_lo_que_menos_leyeron_2',

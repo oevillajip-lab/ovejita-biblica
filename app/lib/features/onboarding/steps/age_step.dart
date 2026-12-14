@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/app_background.dart';
 import '../../../core/interfaz/interfaz.dart';
 import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// Paso 1: elegir el rango de edad. Define juegos, contenido y estilo.
 class AgeStep extends StatelessWidget {
@@ -125,10 +126,9 @@ class _AgeOption extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: AppColors.gold,
-                ),
+                selected
+                    ? const IconoJuego(IconoJuego.check, size: 30)
+                    : Icon(Icons.circle_outlined, color: AppColors.gold),
               ],
             ),
           ),

@@ -290,7 +290,7 @@ class _ParaHacer extends StatelessWidget {
     final cosas = [
       if (p.retoDia)
         (
-          Icons.wb_sunny_rounded,
+          Icon(Icons.wb_sunny_rounded, size: 20, color: e.acento),
           Interfaz.t(
             'rebano.piezas.lee_el_reto_del_dia_semillas',
             'Leé el reto del día (semillas)',
@@ -298,7 +298,7 @@ class _ParaHacer extends StatelessWidget {
         ),
       if (p.reto)
         (
-          Icons.menu_book_rounded,
+          Icon(Icons.menu_book_rounded, size: 20, color: e.acento),
           Interfaz.t(
             'rebano.piezas.segui_con_el_reto_de_lectura',
             'Seguí con el reto de lectura del pastor',
@@ -306,7 +306,7 @@ class _ParaHacer extends StatelessWidget {
         ),
       if (p.examen)
         (
-          Icons.quiz_rounded,
+          Icon(Icons.quiz_rounded, size: 20, color: e.acento),
           Interfaz.t(
             'rebano.piezas.el_examen_del_reto_esta_abierto',
             'El examen del reto está abierto',
@@ -314,7 +314,7 @@ class _ParaHacer extends StatelessWidget {
         ),
       if (p.competencia)
         (
-          Icons.emoji_events_rounded,
+          const IconoJuego(IconoJuego.copa, size: 24),
           Interfaz.t(
             'rebano.piezas.hay_un_duelo_de_rebanos_en',
             'Hay un duelo de rebaños en marcha',
@@ -322,7 +322,7 @@ class _ParaHacer extends StatelessWidget {
         ),
       if (p.solicitudes > 0)
         (
-          Icons.person_add_rounded,
+          Icon(Icons.person_add_rounded, size: 20, color: e.acento),
           Interfaz.f(
             'rebano.piezas.quieren_entrar_en_miembros',
             '{1} quieren entrar (en Miembros)',
@@ -355,7 +355,7 @@ class _ParaHacer extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Row(
                 children: [
-                  Icon(icono, size: 20, color: e.acento),
+                  icono,
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

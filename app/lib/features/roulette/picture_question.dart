@@ -9,6 +9,7 @@ import '../../core/ui/app_background.dart';
 import '../../core/resources/recursos.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Pregunta con dibujos: "¿Dónde está Noé?" y tres personajes para tocar.
 /// Devuelve true si acertó.
@@ -160,12 +161,10 @@ class _PictureOption extends StatelessWidget {
                   ),
                 ),
                 if (state == 1 || state == 2)
-                  Icon(
-                    state == 1
-                        ? Icons.check_circle_rounded
-                        : Icons.cancel_rounded,
-                    color: border,
-                    size: 44,
+                  IconoJuego(
+                    state == 1 ? IconoJuego.check : IconoJuego.cruz,
+                    size: 48,
+                    conFondo: true,
                   ),
               ],
             ),

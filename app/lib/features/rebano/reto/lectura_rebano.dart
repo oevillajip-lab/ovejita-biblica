@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../desafio/insignia.dart';
 import '../../../core/interfaz/interfaz.dart';
 import '../../../core/interfaz/boton_servidor.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// Cómo va un capítulo en el rebaño (del servidor: rebano_lectura).
 class CapituloRebano {
@@ -58,7 +59,7 @@ class LecturaRebanoGrilla extends StatelessWidget {
         Text(
           Interfaz.f(
             'reto.lectura_rebano.mas_verde_mas_leido_por_tus',
-            'Más verde = más leído por tus {1} ovejas. ★ = ya lo propusiste.',
+            'Más verde = más leído por tus {1} ovejas. La estrella = ya lo propusiste.',
             [miembros],
           ),
           style: e.suave,
@@ -132,10 +133,7 @@ class _Celda extends StatelessWidget {
                   Positioned(
                     top: 1,
                     right: 3,
-                    child: Text(
-                      '★',
-                      style: TextStyle(fontSize: 10, color: AppColors.gold),
-                    ),
+                    child: const IconoJuego(IconoJuego.estrella, size: 14),
                   ),
               ],
             ),

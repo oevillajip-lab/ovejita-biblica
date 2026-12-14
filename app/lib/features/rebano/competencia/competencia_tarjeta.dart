@@ -13,6 +13,7 @@ import '../../desafio/insignia.dart';
 import 'crear_competencia_screen.dart';
 import '../../../core/interfaz/interfaz.dart';
 import '../../../core/interfaz/pantalla_servidor.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// Competencia entre rebaños (dentro de «Mi rebaño»): invitar, aceptar, leer
 /// y ver la tabla. Todo lo decide el servidor.
@@ -96,14 +97,9 @@ class _CompetenciaTarjetaState extends State<CompetenciaTarjeta> {
           children: [
             for (final c in capitulos)
               ListTile(
-                leading: Icon(
-                  leidos.contains(c)
-                      ? Icons.check_circle
-                      : Icons.menu_book_outlined,
-                  color: leidos.contains(c)
-                      ? PlayfulColors.green
-                      : AppColors.gold,
-                ),
+                leading: leidos.contains(c)
+                    ? const IconoJuego(IconoJuego.check, size: 28)
+                    : Icon(Icons.menu_book_outlined, color: AppColors.gold),
                 title: Text(_nombre(c)),
                 onTap: () => Navigator.pop(context, c),
               ),

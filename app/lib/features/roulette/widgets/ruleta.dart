@@ -101,12 +101,9 @@ class _Game extends StatelessWidget {
             child: Row(
               children: [
                 for (var i = 0; i < _RouletteScreenState.maxLives; i++)
-                  Icon(
-                    i < lives
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: PlayfulColors.red,
-                    size: 26,
+                  IconoJuego(
+                    i < lives ? IconoJuego.corazon : IconoJuego.corazonVacio,
+                    size: 30,
                   ),
                 const Spacer(),
                 for (final c in RouletteCategory.all)
@@ -117,15 +114,13 @@ class _Game extends StatelessWidget {
                       backgroundColor: won.contains(c.id)
                           ? c.color
                           : const Color(0xFFE6E1D6),
-                      child: Icon(
-                        won.contains(c.id)
-                            ? Icons.emoji_events_rounded
-                            : c.icon,
-                        size: 16,
-                        color: won.contains(c.id)
-                            ? Colors.white
-                            : const Color(0xFF8F897C),
-                      ),
+                      child: won.contains(c.id)
+                          ? const IconoJuego(IconoJuego.copa, size: 20)
+                          : Icon(
+                              c.icon,
+                              size: 16,
+                              color: const Color(0xFF8F897C),
+                            ),
                     ),
                   ),
               ],

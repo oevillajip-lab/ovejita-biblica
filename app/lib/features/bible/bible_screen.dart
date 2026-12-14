@@ -26,6 +26,7 @@ import '../../core/guias/ayuda_al_entrar.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// La Biblia dentro de la app: elegir libro y capítulo. Funciona sin conexión.
 class BibleScreen extends StatefulWidget {
@@ -159,10 +160,9 @@ class _BibleScreenState extends State<BibleScreen> {
                                   const Positioned(
                                     right: 2,
                                     top: 2,
-                                    child: Icon(
-                                      Icons.check_circle_rounded,
-                                      size: 13,
-                                      color: AppColors.success,
+                                    child: IconoJuego(
+                                      IconoJuego.check,
+                                      size: 16,
                                     ),
                                   ),
                               ],

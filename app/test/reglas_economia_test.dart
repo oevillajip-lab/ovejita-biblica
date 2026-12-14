@@ -55,7 +55,7 @@ void main() {
       ],
     });
     expect(n.levelName(2), 'B');
-    expect(n.levelName(4), 'C ★');
+    expect(n.levelName(4), 'C 2');
     expect(n.nivel(1)!.sello, 'assets/niveles/a.png');
     expect(n.nivel(9)!.nombre, 'C');
     expect(n.pasosPorNivel, [0, 100, 300]);

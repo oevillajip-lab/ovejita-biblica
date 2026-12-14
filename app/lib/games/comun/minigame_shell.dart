@@ -34,6 +34,7 @@ import '../../core/ui/numeros.dart';
 import '../../features/ranking_juego/ranking_juego_screen.dart';
 import 'marcador.dart';
 import 'pantalla_horizontal.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'partes/entrada.dart';
 part 'partes/puntaje.dart';

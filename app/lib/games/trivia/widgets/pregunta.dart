@@ -368,11 +368,16 @@ class _OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final playful = AppStyleData.of(context).isPlayful;
     final mark = switch (status) {
-      _OptionStatus.correct => const Icon(
-        Icons.check_circle,
-        color: Colors.white,
+      _OptionStatus.correct => const IconoJuego(
+        IconoJuego.check,
+        size: 32,
+        conFondo: true,
       ),
-      _OptionStatus.wrong => const Icon(Icons.cancel, color: Colors.white),
+      _OptionStatus.wrong => const IconoJuego(
+        IconoJuego.cruz,
+        size: 32,
+        conFondo: true,
+      ),
       _ => null,
     };
 
@@ -435,9 +440,9 @@ class _OptionButton extends StatelessWidget {
                 ),
               ),
               if (status == _OptionStatus.correct)
-                const Icon(Icons.check, color: Color(0xFF3E9B5A)),
+                const IconoJuego(IconoJuego.check, size: 30),
               if (status == _OptionStatus.wrong)
-                const Icon(Icons.close, color: PlayfulColors.red),
+                const IconoJuego(IconoJuego.cruz, size: 30),
             ],
           ),
         ),

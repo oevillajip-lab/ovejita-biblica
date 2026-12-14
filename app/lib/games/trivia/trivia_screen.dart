@@ -34,6 +34,7 @@ import '../../core/interfaz/interfaz.dart';
 import '../../core/offline/preguntas_guardadas.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import 'pregunta_larga.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'widgets/pantallas.dart';
 part 'widgets/pregunta.dart';

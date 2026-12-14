@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_style.dart';
+import '../../core/ui/icono_juego.dart';
 
 /// Ruta de un dibujo de los juegos: "animales/leon" → assets/juegos/animales/leon.png.
 String gameAsset(String key) =>
@@ -62,10 +63,9 @@ class HeartsRow extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (var i = 0; i < total; i++)
-        Icon(
-          i < left ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          color: const Color(0xFFE53935),
-          size: 24,
+        IconoJuego(
+          i < left ? IconoJuego.corazon : IconoJuego.corazonVacio,
+          size: 28,
         ),
     ],
   );
@@ -139,10 +139,7 @@ class _GameClockState extends State<GameClock>
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Row(
         children: [
-          Icon(
-            Icons.timer_rounded,
-            color: urgent ? const Color(0xFFC62828) : AppColors.textPrimary,
-          ),
+          const IconoJuego(IconoJuego.reloj, size: 28),
           const SizedBox(width: 6),
           Expanded(
             child: ClipRRect(

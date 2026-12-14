@@ -134,12 +134,9 @@ class _Medalla extends StatelessWidget {
           width: playful ? 3 : 1.4,
         ),
       ),
-      child: Icon(
-        reached ? Icons.star_rounded : Icons.lock_outline_rounded,
-        size: tamano * 0.55,
-        color: reached
-            ? (playful ? Colors.white : AppColors.gold)
-            : const Color(0xFF9E998F),
+      child: IconoJuego(
+        reached ? IconoJuego.estrella : IconoJuego.candado,
+        size: tamano * 0.62,
       ),
     );
     Widget imagen = Image(
@@ -439,10 +436,9 @@ class _BotonGrupo extends StatelessWidget {
                   child: Image(
                     image: Recursos.instance.imagen(grupo.medalla),
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.star_rounded,
+                    errorBuilder: (_, _, _) => IconoJuego(
+                      completo ? IconoJuego.estrella : IconoJuego.estrellaApagada,
                       size: 40,
-                      color: completo ? PlayfulColors.yellow : letra,
                     ),
                   ),
                 ),

@@ -102,7 +102,7 @@ class _FiguritaVista extends StatelessWidget {
           border: Border.all(color: estilo.bordeHueco, width: 2),
         ),
         child: Center(
-          child: Icon(Icons.lock_rounded, size: 34, color: estilo.candado),
+          child: const IconoJuego(IconoJuego.candado, size: 38),
         ),
       );
     }

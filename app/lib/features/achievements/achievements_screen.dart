@@ -23,6 +23,7 @@ import '../../core/ui/scene_text.dart';
 import 'logros_datos.dart';
 import '../../core/interfaz/interfaz.dart';
 import '../../core/interfaz/boton_servidor.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'partes/piezas.dart';
 part 'widgets/camino.dart';

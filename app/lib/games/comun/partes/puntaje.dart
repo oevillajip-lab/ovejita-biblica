@@ -50,7 +50,7 @@ class _BotonRanking extends StatelessWidget {
     id: 'comun.minigame_shell.ver_ranking',
     label: Interfaz.t('comun.minigame_shell.ver_ranking', 'Ver ranking'),
     color: PlayfulColors.yellow,
-    icon: const Icon(Icons.emoji_events_rounded),
+    icon: const IconoJuego(IconoJuego.copa, size: 24),
     compact: true,
     onPressed: () {
       final ranking = RankingJuegoScreen(

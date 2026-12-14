@@ -416,7 +416,7 @@ extension _RebanoAcciones on _RebanoScreenState {
                 ),
                 color: PlayfulColors.purple,
                 compact: true,
-                icon: const Icon(Icons.emoji_events_rounded),
+                icon: const IconoJuego(IconoJuego.copa, size: 24),
                 onPressed: () => Navigator.pop(context, 'historial'),
               ),
               const SizedBox(height: 12),

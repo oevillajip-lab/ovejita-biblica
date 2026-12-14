@@ -34,7 +34,7 @@ class _StopMarker extends StatelessWidget {
     final (Color bg, Widget child) = switch (status) {
       _StopStatus.done => (
         PlayfulColors.green,
-        Icon(Icons.check_rounded, color: Colors.white, size: size * 0.55),
+        IconoJuego(IconoJuego.check, size: size * 0.72, conFondo: true),
       ),
       _StopStatus.current => (
         PlayfulColors.yellow,
@@ -49,11 +49,7 @@ class _StopMarker extends StatelessWidget {
       ),
       _StopStatus.locked => (
         const Color(0xFFE3DED3),
-        Icon(
-          Icons.lock_rounded,
-          color: const Color(0xFF6F6A60),
-          size: size * 0.4,
-        ),
+        IconoJuego(IconoJuego.candado, size: size * 0.55),
       ),
     };
     return Positioned(

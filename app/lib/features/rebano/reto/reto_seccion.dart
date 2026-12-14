@@ -23,6 +23,7 @@ import 'titulo_brillante.dart';
 import '../../../core/interfaz/boton_servidor.dart';
 import '../../../core/interfaz/interfaz.dart';
 import '../../../core/interfaz/pantalla_servidor.dart';
+import '../../../core/ui/icono_juego.dart';
 
 part 'partes/tarjetas.dart';
 
@@ -137,14 +138,9 @@ class _RetoSeccionState extends State<RetoSeccion> {
               const SizedBox(height: 8),
               for (final c in r.capitulos)
                 ListTile(
-                  leading: Icon(
-                    r.misLeidos.contains(c)
-                        ? Icons.check_circle
-                        : Icons.menu_book_outlined,
-                    color: r.misLeidos.contains(c)
-                        ? PlayfulColors.green
-                        : AppColors.gold,
-                  ),
+                  leading: r.misLeidos.contains(c)
+                      ? const IconoJuego(IconoJuego.check, size: 28)
+                      : Icon(Icons.menu_book_outlined, color: AppColors.gold),
                   title: Text(_nombre(c)),
                   subtitle: r.misLeidos.contains(c)
                       ? Text(
@@ -186,7 +182,7 @@ class _RetoSeccionState extends State<RetoSeccion> {
             ),
             for (var j = 0; j < mensajes.length; j++)
               ListTile(
-                leading: const Icon(Icons.favorite, color: PlayfulColors.red),
+                leading: const IconoJuego(IconoJuego.corazon, size: 30),
                 title: Text(mensajes[j]),
                 onTap: () => Navigator.pop(context, j),
               ),

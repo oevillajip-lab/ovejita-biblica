@@ -11,6 +11,7 @@ import '../../info/info_screen.dart';
 import '../reportar_ventana.dart';
 import '../../../core/interfaz/pantalla_servidor.dart';
 import '../../../core/interfaz/interfaz.dart';
+import '../../../core/ui/icono_juego.dart';
 
 /// Un botón de «Sobre el juego» (contenido: assets/ajustes/ajustes.json).
 class _Item {
@@ -129,11 +130,9 @@ const _iconos = <String, IconData>{
   'padres': Icons.family_restroom,
   'privacidad': Icons.privacy_tip_outlined,
   'terminos': Icons.gavel_outlined,
-  'creditos': Icons.favorite_outline,
   'web': Icons.language,
   'correo': Icons.mail_outline,
   'problema': Icons.bug_report_outlined,
-  'estrella': Icons.star_outline,
   'pregunta': Icons.help_outline,
   'iglesia': Icons.church_outlined,
   'enlace': Icons.open_in_new,
@@ -227,10 +226,14 @@ class _SobreElJuegoState extends State<SobreElJuego> {
       widget.titulo(_titulo),
       for (final i in _items)
         ListTile(
-          leading: Icon(
-            _iconos[i.icono] ?? Icons.chevron_right,
-            color: AppColors.gold,
-          ),
+          leading: switch (i.icono) {
+            'creditos' => const IconoJuego(IconoJuego.corazon, size: 28),
+            'estrella' => const IconoJuego(IconoJuego.estrella, size: 28),
+            _ => Icon(
+              _iconos[i.icono] ?? Icons.chevron_right,
+              color: AppColors.gold,
+            ),
+          },
           title: Text(i.titulo, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: i.subtitulo == null ? null : Text(i.subtitulo!),
           trailing: i.abre == 'web' || i.abre.startsWith('enlace:')

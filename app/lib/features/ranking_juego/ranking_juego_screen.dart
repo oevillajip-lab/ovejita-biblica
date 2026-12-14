@@ -21,6 +21,7 @@ import '../../core/ui/numeros.dart';
 import '../../core/ui/player_avatar.dart';
 import '../desafio/perfil_jugador_screen.dart';
 import '../mascot/mascot_avatar.dart';
+import '../../core/ui/icono_juego.dart';
 
 part 'widgets/piezas.dart';
 
@@ -198,7 +199,7 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
                       child: _Pestana(
                         id: 'ranking_juego.boton_record',
                         texto: Interfaz.t('ranking_juego.record', 'Récord'),
-                        icono: Icons.emoji_events_rounded,
+                        icono: const IconoJuego(IconoJuego.copa, size: 24),
                         elegida: _tipo == 'record',
                         onTap: () => _cambiar('record'),
                       ),
@@ -208,7 +209,7 @@ class _RankingJuegoScreenState extends State<RankingJuegoScreen> {
                       child: _Pestana(
                         id: 'ranking_juego.boton_total',
                         texto: Interfaz.t('ranking_juego.total', 'Total'),
-                        icono: Icons.stacked_bar_chart_rounded,
+                        icono: const Icon(Icons.stacked_bar_chart_rounded),
                         elegida: _tipo == 'total',
                         onTap: () => _cambiar('total'),
                       ),

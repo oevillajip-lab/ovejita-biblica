@@ -262,6 +262,7 @@ class _MiniGameTile extends StatelessWidget {
     this.cover,
     this.level,
     this.apagado,
+    this.conCandado = false,
     this.nuevo = false,
   });
 
@@ -279,6 +280,9 @@ class _MiniGameTile extends StatelessWidget {
 
   /// Si el servidor lo apagó: «Próximamente» o su aviso.
   final String? apagado;
+
+  /// El cartel de [apagado] lleva el candado del juego delante (precio).
+  final bool conCandado;
 
   /// Juego recién llegado: lleva la etiqueta «¡Nuevo!».
   final bool nuevo;
@@ -323,13 +327,24 @@ class _MiniGameTile extends StatelessWidget {
                           width: 2,
                         ),
                       ),
-                      child: TextoUnaLinea(
-                        apagado,
-                        estilo: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.textPrimary,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (conCandado) ...[
+                            const IconoJuego(IconoJuego.candado, size: 20),
+                            const SizedBox(width: 4),
+                          ],
+                          Flexible(
+                            child: TextoUnaLinea(
+                              apagado,
+                              estilo: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

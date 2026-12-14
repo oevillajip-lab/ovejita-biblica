@@ -109,10 +109,15 @@ class _Feedback extends StatelessWidget {
           ],
           if (answer.correct && answer.streak >= 2) ...[
             const SizedBox(height: 6),
-            Text(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const IconoJuego(IconoJuego.racha, size: 22),
+                const SizedBox(width: 4),
+                Text(
               Interfaz.f(
                 'trivia.pantallas.seguidas_mas',
-                '🔥 {1} seguidas: ¡más {2}!',
+                '{1} seguidas: ¡más {2}!',
                 [answer.streak, currency],
               ),
               style: const TextStyle(
@@ -120,6 +125,8 @@ class _Feedback extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: PlayfulColors.orange,
               ),
+            ),
+              ],
             ),
           ],
         ],

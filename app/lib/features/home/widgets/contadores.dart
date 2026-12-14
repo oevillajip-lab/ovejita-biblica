@@ -70,7 +70,7 @@ class _LevelPill extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 2),
-                      PasosIcon(size: 13, color: AppColors.textSecondary),
+                      const PasosIcon(size: 14),
                     ],
                   ),
                 ],
