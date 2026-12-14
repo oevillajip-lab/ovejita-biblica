@@ -82,7 +82,7 @@
       Ovi.intro(presentacion());
     }
 
-    apuntar(p) { if (this.jugando) this.objetivo = Math.max(0.1, Math.min(0.9, p.x / this.W)); }
+    apuntar(p) { if (this.jugando) this.objetivo = Math.max(0.1, Math.min(0.9, p.worldX / this.W)); }
 
     pintarFondo() {
       this.W = Ovi.ancho(); this.H = Ovi.alto();

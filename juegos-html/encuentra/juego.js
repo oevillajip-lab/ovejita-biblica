@@ -152,7 +152,7 @@
       if (!this.jugando || this.fin || this.hallada) return;
       const W = this.W, h = this.h, top = this.top;
       const ox = this.ovi.x * W, oy = top + this.ovi.y * h - tamOvi() * W * 0.35;
-      if (Math.hypot(p.x - ox, p.y - oy) < tamOvi() * W * 0.6 * 1.3) {
+      if (Math.hypot(p.worldX - ox, p.worldY - oy) < tamOvi() * W * 0.6 * 1.3) {
         this.hallada = true; this.halladas++;
         Ovi.sonar('premio'); Ovi.vibrar('suave'); Ovi.sumar('encontrada');
         this.dibujar();
@@ -161,7 +161,7 @@
       } else {
         this.resta = Math.max(0, this.resta - castigo());
         Ovi.sonar('tuf'); Ovi.vibrar('suave');
-        this.fallos.push({ x: p.x / W, y: (p.y - top) / h });
+        this.fallos.push({ x: p.worldX / W, y: (p.worldY - top) / h });
         this.dibujar();
       }
     }

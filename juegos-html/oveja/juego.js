@@ -70,10 +70,10 @@
       this.scale.on('resize', () => { this.pintarFondo(); if (this.cabeza) this.dibujar(); });
       // Deslizar el dedo también gira.
       let ini = null;
-      this.input.on('pointerdown', (p) => { ini = { x: p.x, y: p.y }; });
+      this.input.on('pointerdown', (p) => { ini = { x: p.worldX, y: p.worldY }; });
       this.input.on('pointerup', (p) => {
         if (!ini) return;
-        const dx = p.x - ini.x, dy = p.y - ini.y;
+        const dx = p.worldX - ini.x, dy = p.worldY - ini.y;
         ini = null;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
         this.girar(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'der' : 'izq') : (dy > 0 ? 'abajo' : 'arriba'));

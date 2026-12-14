@@ -123,10 +123,11 @@
     // ---- palanca ----
     dedoAbajo(p) {
       if (!this.jugando || this.fin) return;
-      if (p.x < this.W * 0.55 && p.y > this.H * 0.45 && this.dedo === null) { this.dedo = p.id; this.moverJoy(p); }
+      // El dedo en puntos de pantalla (worldX/Y): p.x/p.y vienen en píxeles del teléfono.
+      if (p.worldX < this.W * 0.55 && p.worldY > this.H * 0.45 && this.dedo === null) { this.dedo = p.id; this.moverJoy(p); }
     }
     moverJoy(p) {
-      const dx = (p.x - this.cJoy.x) / this.rJoy, dy = (p.y - this.cJoy.y) / this.rJoy, l = Math.hypot(dx, dy);
+      const dx = (p.worldX - this.cJoy.x) / this.rJoy, dy = (p.worldY - this.cJoy.y) / this.rJoy, l = Math.hypot(dx, dy);
       this.joy = l > 1 ? { x: dx / l, y: dy / l } : { x: dx, y: dy };
     }
 
