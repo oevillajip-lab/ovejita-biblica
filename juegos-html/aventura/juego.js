@@ -988,7 +988,9 @@ function mostrarIntro() {
   $('historia').textContent = N.historia || '';
   const fondo = N.fondo || 'assets/juegos/mundo/fondo-viajera.jpg';
   intro.style.backgroundImage = R.img[fondo] ? `url(${R.img[fondo]})` : '';
-  $('jugar').textContent = '▶ ¡A jugar! · Nivel ' + nivelJugador;
+  $('menos').innerHTML = `<img src="${R.img['assets/iconos/boton-izq.png']}" alt="">`;
+  $('mas').innerHTML = `<img src="${R.img['assets/iconos/boton-der.png']}" alt="">`;
+  $('jugar').innerHTML = `<img src="${R.img['assets/iconos/boton-jugar.png']}" alt=""> ¡A jugar! · Nivel ` + Number(nivelJugador);
   $('mundo-n').textContent = 'Mundo ' + (indice + 1) + ' de ' + NIVELES.length;
   $('elegir').style.display = app.hay() ? 'none' : 'flex';
   intro.classList.add('ver'); final.classList.remove('ver');

@@ -40,7 +40,7 @@
       referencia: '1 Samuel 17',
       historia: 'Goliat, un gigante filisteo, se burlaba del pueblo de Dios y nadie se animaba a enfrentarlo. David, un pastorcito, confió en Dios: con su honda y una piedra lo venció. ¡Ahora te toca a ti!',
       consejos: [
-        ['flechas', 'Muévete con los botones ◀ ▶.'],
+        ['flechas', 'Muévete con los botones {izq} {der}.'],
         ['A', 'Alinéate y toca A para tirar la piedra.'],
         [I('bloque-piedra-entero'), 'Rompe toda la muralla y después apúntale a Goliat.'],
         [I('goliat-roca'), 'Esquiva las rocas que tira Goliat.'],

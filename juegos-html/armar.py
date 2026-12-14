@@ -28,6 +28,8 @@ for k in conf['dibujos']:
         if caja:
             im = im.crop(caja)
     tope = conf.get('tope_fondo', 900) if fondo else conf.get('tope', 360)
+    if k.startswith(('assets/iconos/boton-', 'assets/iconos/joy-')):
+        tope = min(tope, 220)  # se ven a ~90 px: no hace falta más
     if max(im.size) > tope:
         s = tope / max(im.size)
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)

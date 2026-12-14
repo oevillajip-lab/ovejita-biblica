@@ -51,6 +51,11 @@ class IconoJuego extends StatelessWidget {
   static const femenino = 'femenino';
   static const masculino = 'masculino';
   static const intercambiar = 'intercambiar';
+  static const ruletaAntiguo = 'ruleta-antiguo';
+  static const ruletaNuevo = 'ruleta-nuevo';
+  static const ruletaPersonajes = 'ruleta-personajes';
+  static const ruletaMilagros = 'ruleta-milagros';
+  static const ruletaLibros = 'ruleta-libros';
 
   /// Ruta del dibujo.
   static String ruta(String id) => 'assets/iconos/$id.png';

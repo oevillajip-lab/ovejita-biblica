@@ -23,7 +23,7 @@
       referencia: 'Éxodo 19:20',
       historia: 'Dios llamó a Moisés a la cima del monte Sinaí, y Moisés subió para escucharlo. ¡Ayuda a tu ovejita a subir de nube en nube hasta lo más alto del monte!',
       consejos: [
-        ['flechas', 'Mantén ◀ ▶ para moverte.'],
+        ['flechas', 'Mantén {izq} {der} para moverte.'],
         [M + 'nube.png', 'Rebota sola en las nubes y las piedras.'],
         [M + 'nube-gris.png', 'Las nubes grises se deshacen al pisarlas; los resortes te lanzan alto.'],
         [M + 'roca2.png', 'Desde el nivel 2 caen piedras: ¡esquívalas!'],

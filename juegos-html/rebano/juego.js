@@ -41,7 +41,7 @@
       referencia: 'Lucas 15:4-6',
       historia: 'Jesús contó que un buen pastor deja todo para buscar a cada oveja perdida, y cuando la encuentra se alegra mucho. ¡Ayuda a tu ovejita a juntar todo el rebaño y llevarlo al corral!',
       consejos: [
-        ['cruz', 'Mueve a tu ovejita con el círculo de la izquierda.'],
+        ['joystick', 'Mueve a tu ovejita con el círculo de la izquierda.'],
         ['A', 'Cerca de una oveja, mantén el botón A hasta llenar el anillo.'],
         ['alerta', 'Si te acercas muy rápido, las ovejas se asustan y huyen.'],
         ['puerta', 'Con todas, entra al corral. ¡Son 3 niveles!'],
@@ -423,9 +423,12 @@
         }
       }
       // La palanca (solo mientras se juega, abajo a la izquierda).
-      g.fillStyle(0x000000, 0.18); g.fillCircle(this.cJoy.x, this.cJoy.y, this.rJoy);
-      g.lineStyle(3, 0x2E2A28, 0.5); g.strokeCircle(this.cJoy.x, this.cJoy.y, this.rJoy);
-      g.fillStyle(0xFFFFFF, 0.65); g.fillCircle(this.cJoy.x + this.joy.x * this.rJoy * 0.6, this.cJoy.y + this.joy.y * this.rJoy * 0.6, this.rJoy * 0.42);
+      if (!this.joyBase) {
+        this.joyBase = this.add.image(0, 0, 'assets/iconos/joy-base.png').setDepth(5001).setAlpha(0.85);
+        this.joyPalanca = this.add.image(0, 0, 'assets/iconos/joy-palanca.png').setDepth(5002).setAlpha(0.95);
+      }
+      this.joyBase.setPosition(this.cJoy.x, this.cJoy.y).setDisplaySize(this.rJoy * 2, this.rJoy * 2);
+      this.joyPalanca.setPosition(this.cJoy.x + this.joy.x * this.rJoy * 0.6, this.cJoy.y + this.joy.y * this.rJoy * 0.6).setDisplaySize(this.rJoy, this.rJoy);
       const resta = Math.max(0, Math.ceil(this.resta));
       Ovi.tablero(Ovi.dato('reloj', resta + ' s') + Ovi.dato('puntos', desafio() ? this.juntadas : this.juntadas + ' / ' + this.meta)
         + (desafio() ? '' : '<span>Nivel ' + (this.nivel + 1) + '</span>') + Ovi.dato('espiga', this.espigas));

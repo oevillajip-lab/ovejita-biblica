@@ -29,5 +29,14 @@
  "destello": "assets/iconos/destello.png",
  "femenino": "assets/iconos/femenino.png",
  "masculino": "assets/iconos/masculino.png",
- "intercambiar": "assets/iconos/intercambiar.png"
+ "intercambiar": "assets/iconos/intercambiar.png",
+ "boton_izq": "assets/iconos/boton-izq.png",
+ "boton_der": "assets/iconos/boton-der.png",
+ "boton_arriba": "assets/iconos/boton-arriba.png",
+ "boton_abajo": "assets/iconos/boton-abajo.png",
+ "boton_a": "assets/iconos/boton-a.png",
+ "boton_b": "assets/iconos/boton-b.png",
+ "joy_base": "assets/iconos/joy-base.png",
+ "joy_palanca": "assets/iconos/joy-palanca.png",
+ "jugar": "assets/iconos/boton-jugar.png"
 }

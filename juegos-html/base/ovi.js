@@ -122,7 +122,9 @@ const Ovi = (() => {
     }
     $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
     $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
-    $('ovi-jugar').textContent = '▶ ¡A jugar! · Nivel ' + datos.nivel;
+    $('ovi-jugar').innerHTML = ico('jugar') + ' ¡A jugar! · Nivel ' + Number(datos.nivel);
+    $('ovi-menos').innerHTML = ico('boton_izq');
+    $('ovi-mas').innerHTML = ico('boton_der');
     $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
     $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
     $('ovi-intro').classList.add('ver');
@@ -344,13 +346,15 @@ const Ovi = (() => {
   // Un nombre de la lista o la clave de un dibujo del juego (R.img).
   const O = '#2E2A28';
   const SVG = (d) => `<svg viewBox="0 0 24 24" class="ovi-ico" aria-hidden="true">${d}</svg>`;
+  const MINI = 'width:.78em;height:.78em';
   const CONTROLES = {
     alerta: () => SVG(`<path d="M12 3l9.6 17H2.4z" fill="#FFB300" stroke="${O}" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="${O}"/>`),
     toque: () => SVG(`<circle cx="12" cy="9" r="6.5" fill="none" stroke="#4FC3F7" stroke-width="1.6" opacity=".8"/><path d="M10.2 21.5l-3-4.3c-.5-.8.4-1.7 1.2-1.1l1.4 1.1V8.6c0-.9 1.4-.9 1.4 0v5.2l5 .9c1 .2 1.6 1 1.5 2l-.5 4.8z" fill="#FFE0C2" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`),
-    flechas: () => SVG(`<circle cx="6.5" cy="12" r="5.6" fill="#4F6D8F" stroke="${O}" stroke-width="1.5"/><path d="M8 9.4L5 12l3 2.6z" fill="#fff"/><circle cx="17.5" cy="12" r="5.6" fill="#4F6D8F" stroke="${O}" stroke-width="1.5"/><path d="M16 9.4l3 2.6-3 2.6z" fill="#fff"/>`),
-    cruz: () => SVG(`<circle cx="12" cy="4.6" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="12" cy="19.4" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="4.6" cy="12" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/><circle cx="19.4" cy="12" r="3.9" fill="#4F6D8F" stroke="${O}" stroke-width="1.3"/>`),
-    A: () => SVG(`<circle cx="12" cy="12" r="10.4" fill="#E53935" stroke="${O}" stroke-width="1.7"/><text x="12" y="16.6" text-anchor="middle" font-size="13" font-weight="900" font-family="system-ui" fill="#fff">A</text>`),
-    B: () => SVG(`<circle cx="12" cy="12" r="10.4" fill="#FFB300" stroke="${O}" stroke-width="1.7"/><text x="12" y="16.6" text-anchor="middle" font-size="13" font-weight="900" font-family="system-ui" fill="#fff">B</text>`),
+    flechas: () => img('assets/iconos/boton-izq.png', MINI) + img('assets/iconos/boton-der.png', MINI),
+    cruz: () => ['arriba', 'abajo', 'izq', 'der'].map((k) => img('assets/iconos/boton-' + k + '.png', 'width:.62em;height:.62em')).join(''),
+    joystick: () => img('assets/iconos/joy-base.png'),
+    A: () => img('assets/iconos/boton-a.png'),
+    B: () => img('assets/iconos/boton-b.png'),
   };
   const img = (k, estilo) => R.img && R.img[k] ? `<img class="ovi-ico" src="${R.img[k]}" alt=""${estilo ? ` style="${estilo}"` : ''}>` : '';
   function ico(nombre) {
@@ -371,7 +375,7 @@ const Ovi = (() => {
   const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
   // En un texto, {e3} son tres estrellas con el dibujo del juego ({e2} dos,
   // {e1} una): nunca el símbolo ★.
-  const conIconos = (texto) => String(texto).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\{e([123])\}/g, (_, n) => ico('estrella_si').repeat(+n));
+  const conIconos = (texto) => String(texto).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\{e([123])\}/g, (_, n) => ico('estrella_si').repeat(+n)).replace(/\{(izq|der)\}/g, (_, k) => img('assets/iconos/boton-' + k + '.png'));
   // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
   // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
   // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en

@@ -89,7 +89,7 @@ class RouletteWheel extends StatelessWidget {
           children: [
             done.contains(c.id)
                 ? const IconoJuego(IconoJuego.copa, size: 28)
-                : Icon(c.icon, color: Colors.white, size: 26),
+                : c.icono(30),
             Text(
               c.shortName,
               style: const TextStyle(

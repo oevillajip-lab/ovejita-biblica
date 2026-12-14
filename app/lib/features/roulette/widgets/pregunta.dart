@@ -208,7 +208,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                         children: [
                           Row(
                             children: [
-                              Icon(cat.icon, color: Colors.white, size: 30),
+                              cat.icono(34),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: SceneText(

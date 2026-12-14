@@ -116,11 +116,7 @@ class _Game extends StatelessWidget {
                           : const Color(0xFFE6E1D6),
                       child: won.contains(c.id)
                           ? const IconoJuego(IconoJuego.copa, size: 20)
-                          : Icon(
-                              c.icon,
-                              size: 16,
-                              color: const Color(0xFF8F897C),
-                            ),
+                          : c.icono(20, apagado: true),
                     ),
                   ),
               ],

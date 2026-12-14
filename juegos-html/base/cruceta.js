@@ -46,6 +46,11 @@ const Cruceta = (() => {
 #cruceta.separados .bot-izq, #cruceta.separados .bot-der { --b: min(92px, 21vmin); }
 #cruceta.separados .bot-der { left: auto; right: max(16px, env(safe-area-inset-right)); }
 #cruceta .oculto { display: none; }
+/* Con el dibujo del juego (iconos/boton-*.png) el botón es solo la imagen. */
+#cruceta .bot.dib { background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; border: 0; box-shadow: none;
+  font-size: 0; opacity: 0.78; filter: drop-shadow(0 5px 0 rgba(46,42,40,0.55)); }
+#cruceta .bot.dib::before { display: none; }
+#cruceta .bot.dib.apretado { opacity: 0.95; filter: brightness(0.85) drop-shadow(0 1px 0 rgba(46,42,40,0.55)); }
 `;
 
   const BOTONES = ['izq', 'der', 'arriba', 'abajo', 'b', 'a'];
@@ -60,7 +65,14 @@ const Cruceta = (() => {
     document.head.appendChild(est);
     raiz = document.createElement('div');
     raiz.id = 'cruceta';
-    raiz.innerHTML = BOTONES.map((k) => `<div class="bot bot-${k}">${ROTULO[k]}<span></span></div>`).join('');
+    // Los dibujos del juego vienen en #recursos (R.img): el mismo botón en todos los juegos.
+    let img = {};
+    try { img = JSON.parse(document.getElementById('recursos').textContent).img || {}; } catch (err) { console.warn('cruceta sin dibujos:', err.message); }
+    const dibujo = (k) => img['assets/iconos/boton-' + k + '.png'];
+    raiz.innerHTML = BOTONES.map((k) => {
+      const d = dibujo(k);
+      return `<div class="bot bot-${k}${d ? ' dib' : ''}"${d ? ` style="background-image:url('${d}')"` : ''}>${ROTULO[k]}<span></span></div>`;
+    }).join('');
     document.body.appendChild(raiz);
     for (const k of BOTONES) armarBoton(raiz.querySelector('.bot-' + k), k);
     armarTeclado();

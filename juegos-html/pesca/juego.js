@@ -46,7 +46,7 @@
       referencia: 'Lucas 5:1-11',
       historia: 'Pedro pescó toda la noche y no sacó nada. Jesús le dijo: «Echen la red otra vez», ¡y se llenó de peces! Ayuda a la ovejita a pescar ' + meta() + ' peces con su caña.',
       consejos: [
-        ['flechas', 'Mueve la barca con los botones ◀ ▶.'],
+        ['flechas', 'Mueve la barca con los botones {izq} {der}.'],
         ['A', 'Mantén A para bajar el anzuelo; suéltalo para subirlo. Un pez por vez: ¡si aflojas, se escapa!'],
         [LOMBRIZ, 'Tienes ' + carnadasIniciales() + ' lombrices. Los peces malos, cangrejos, piedras y el pez globo te la quitan: sube el hilo para poner otra.'],
         ['luz', 'Abajo nadan los peces grandes, y donde brilla la luz el dorado: ¡valen más!'],

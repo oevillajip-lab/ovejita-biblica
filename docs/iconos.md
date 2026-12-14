@@ -87,3 +87,13 @@ Usando EXACTAMENTE el mismo estilo de la imagen adjunta (cartoon tierno, contorn
 1) moneda dorada de talento con una espiga de trigo en relieve en el centro; 2) espiga de trigo dorada, sola, inclinada; 3) perla blanca brillante; 4) estrella dorada de cinco puntas; 5) la misma estrella, pero gris y apagada; 6) reloj de arena con marco de madera y arena dorada; 7) corazón rojo; 8) el mismo corazón, pero gris y vacío; 9) lámpara de aceite antigua encendida, de barro anaranjado; 10) huellita de oveja (pezuña doble) morada; 11) maná: un pancito redondo blanco con destellos; 12) copa dorada de campeón con dos asas; 13) candado cerrado gris azulado; 14) llama de fuego con ojitos amables, naranja y amarilla; 15) semilla con un brotecito verde de dos hojas.
 Reglas: fondo blanco puro y liso, cada ícono separado con mucho espacio, nada se toca ni se superpone, sin sombras en el piso, sin textos ni números. Imagen cuadrada, alta resolución.
 ```
+
+## Botones de juego y ruleta (14/12/2026)
+- `iconos/boton-izq|der|arriba|abajo|a|b.png`: la cruceta de todos los juegos HTML
+  (`base/cruceta.js` los toma de `R.img`; sin dibujo, cae al botón de colores).
+- `iconos/joy-base.png` y `joy-palanca.png`: el joystick de «Junta tu rebaño».
+- `iconos/boton-jugar.png`: el «¡A jugar!» y `boton-izq|der` las flechas de nivel.
+- `iconos/ruleta-antiguo|nuevo|personajes|milagros|libros.png`: las cinco
+  categorías de la ruleta (`RouletteCategory.icono`).
+- En los consejos de los juegos, `{izq}` y `{der}` se vuelven las flechas.
+- La aventura (`viajera`) lleva estos botones dentro del propio HTML.
