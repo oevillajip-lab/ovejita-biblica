@@ -233,6 +233,9 @@ class _ZonePin extends StatelessWidget {
   static const pinW = 34.0;
   static const pinH = 44.0;
 
+  /// Tamaño de la ovejita sobre el mapa.
+  static const ovejita = 66.0;
+
   /// Muy cerca del borde de arriba del mapa: la ovejita va debajo del punto.
   bool get avatarAbajo => y < 120;
 
@@ -307,7 +310,7 @@ class _ZonePin extends StatelessWidget {
       child: AnimatedBuilder(
         animation: anim,
         builder: (context, child) {
-          final bounce = status == _PinStatus.current
+          final bounce = status == _PinStatus.current || avatar != null
               ? -math.sin(anim.value * math.pi * 2).abs() * 8
               : 0.0;
           return Stack(
@@ -361,7 +364,7 @@ class _ZonePin extends StatelessWidget {
                 // Lugar pegado al borde de arriba: la ovejita cuelga debajo
                 // del punto, así no se corta ni hace falta dejar aire.
                 Positioned(
-                  left: labelW + pinW / 2 - 42,
+                  left: labelW + pinW / 2 - ovejita / 2,
                   top: 68 + pinH - 2 - bounce,
                   child: Semantics(
                     button: true,
@@ -393,8 +396,8 @@ class _ZonePin extends StatelessWidget {
                 )
               else
                 Positioned(
-                  left: labelW + pinW / 2 - 42,
-                  top: 68 + pinH - 96 + bounce,
+                  left: labelW + pinW / 2 - ovejita / 2,
+                  top: 68 + pinH - (ovejita + 12) + bounce,
                   child: Semantics(
                     button: true,
                     label: Interfaz.f(
@@ -424,9 +427,9 @@ class _ZonePin extends StatelessWidget {
                 Positioned(
                   left: avatar == null
                       ? labelW + pinW - 10
-                      : labelW + pinW / 2 + 24,
+                      : labelW + pinW / 2 + ovejita * 0.29,
                   top:
-                      (avatar == null ? 68 - 18 : 68 + pinH - 104) -
+                      (avatar == null ? 68 - 18 : 68 + pinH - (ovejita + 20)) -
                       math.sin(anim.value * math.pi * 4).abs() * 10,
                   child: IgnorePointer(
                     child: GloboAviso(GloboAviso.alerta, alto: 26),
@@ -465,6 +468,28 @@ class _ZonePin extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// La ovejita llega caminando: arranca [desde] (de donde estaba, en puntos del
+/// mapa, respecto de aquí) y se desliza hasta su lugar. Sin [desde], ya está.
+class _Camina extends StatelessWidget {
+  const _Camina({required this.desde, required this.child});
+
+  final Offset? desde;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final inicio = desde;
+    if (inicio == null) return child;
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween(begin: inicio, end: Offset.zero),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeInOut,
+      builder: (_, d, hijo) => Transform.translate(offset: d, child: hijo),
+      child: child,
     );
   }
 }

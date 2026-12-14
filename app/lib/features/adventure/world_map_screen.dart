@@ -50,6 +50,11 @@ class _WorldMapScreenState extends State<WorldMapScreen>
   final _view = TransformationController();
   Size? _laidOut;
 
+  /// Lugar (ya pasado) al que el jugador llevó la ovejita; null = en el
+  /// lugar actual. [_vinoDe] es de donde salió, para verla caminar.
+  int? _ovejitaEn;
+  int? _vinoDe;
+
   @override
   void dispose() {
     _anim.dispose();
@@ -57,7 +62,7 @@ class _WorldMapScreenState extends State<WorldMapScreen>
     super.dispose();
   }
 
-  void _open(AdventureMap map, _Place p, int done) {
+  void _open(AdventureMap map, _Place p, int done, int i, int parada) {
     final current = map.currentZone(done);
     if (!p.ready) {
       _toast(
@@ -78,6 +83,22 @@ class _WorldMapScreenState extends State<WorldMapScreen>
         ),
       );
       return;
+    }
+    // Un mundo ya pasado, con la ovejita en otro lado: ella camina hasta ahí.
+    // (Tocar de nuevo, o el lugar actual, abre.)
+    if (p.last < current && i != parada) {
+      setState(() {
+        _vinoDe = parada;
+        _ovejitaEn = i;
+      });
+      return;
+    }
+    // Al abrir, la ovejita queda quieta (y si es el lugar actual, vuelve).
+    if (_vinoDe != null || (p.last >= current && _ovejitaEn != null)) {
+      setState(() {
+        _vinoDe = null;
+        if (p.last >= current) _ovejitaEn = null;
+      });
     }
     if (p.opens != null) {
       Navigator.of(context).push(
@@ -138,6 +159,15 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                 final currentPlace = places.indexWhere(
                   (p) => p.first <= current && current <= p.last,
                 );
+                // Donde está parada la ovejita: en el lugar actual, o en un
+                // mundo ya pasado al que la llevó el jugador.
+                final llevada = _ovejitaEn;
+                final parada =
+                    llevada != null &&
+                        llevada < places.length &&
+                        places[llevada].last < current
+                    ? llevada
+                    : currentPlace;
                 final topBar = SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
@@ -390,19 +420,18 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                 k < places.length;
                                                 k++
                                               )
-                                                if (k != currentPlace) k,
-                                              if (currentPlace >= 0)
-                                                currentPlace,
+                                                if (k != parada) k,
+                                              if (parada >= 0) parada,
                                             ])
                                               _ZonePin(
                                                 // Si queda tapado por la
                                                 // ovejita, sin cartel.
                                                 showLabel:
-                                                    i == currentPlace ||
-                                                    currentPlace < 0 ||
-                                                    (pts[i] - pts[currentPlace])
+                                                    i == parada ||
+                                                    parada < 0 ||
+                                                    (pts[i] - pts[parada])
                                                             .distance >
-                                                        90,
+                                                        75,
                                                 label: places[i].label,
                                                 side: places[i].side,
                                                 number: places[i].first + 1,
@@ -416,24 +445,39 @@ class _WorldMapScreenState extends State<WorldMapScreen>
                                                     ? _PinStatus.current
                                                     : _PinStatus.locked,
                                                 anim: _anim,
-                                                avatar: i == currentPlace
-                                                    ? PlayerAvatar(
-                                                        characterId:
-                                                            state
-                                                                .mascot
-                                                                ?.characterId ??
-                                                            'ovejita',
-                                                        colorId: state
-                                                            .profile
-                                                            ?.avatarColor,
-                                                        size: 84,
+                                                avatar: i == parada
+                                                    ? _Camina(
+                                                        desde:
+                                                            _vinoDe != null &&
+                                                                _vinoDe! >= 0 &&
+                                                                _vinoDe != i
+                                                            ? pts[_vinoDe!] -
+                                                                  pts[i]
+                                                            : null,
+                                                        child: PlayerAvatar(
+                                                          characterId:
+                                                              state
+                                                                  .mascot
+                                                                  ?.characterId ??
+                                                              'ovejita',
+                                                          colorId: state
+                                                              .profile
+                                                              ?.avatarColor,
+                                                          size:
+                                                              _ZonePin.ovejita,
+                                                        ),
                                                       )
                                                     : null,
                                                 secreta: places[i].tieneMision(
                                                   ev,
                                                 ),
-                                                onTap: () =>
-                                                    _open(map, places[i], done),
+                                                onTap: () => _open(
+                                                  map,
+                                                  places[i],
+                                                  done,
+                                                  i,
+                                                  parada,
+                                                ),
                                               ),
                                           ],
                                         );
