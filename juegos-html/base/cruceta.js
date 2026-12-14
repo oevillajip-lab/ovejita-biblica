@@ -6,6 +6,8 @@
 //   Cruceta.armar({ izq, der, arriba, abajo, a, b, aTexto, bTexto }) // fn(apretado)
 // Con ▲ ▼ las cuatro flechas van en rombo, abajo al centro.
 //   Cruceta.ver(true/false)
+// Con separados: true, ◀ queda en la esquina de abajo a la izquierda y ▶ en la
+// de abajo a la derecha, un poco más grandes: cada pulgar tiene su botón.
 // Un botón sin función no se muestra.
 // Teclado: flechas ← →, X o espacio = A, Z = B.
 // =====================================================================
@@ -40,6 +42,9 @@ const Cruceta = (() => {
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
 #cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.45); }
+/* Separados: ◀ a la izquierda y ▶ a la derecha (un pulgar para cada uno). */
+#cruceta.separados .bot-izq, #cruceta.separados .bot-der { --b: min(92px, 21vmin); }
+#cruceta.separados .bot-der { left: auto; right: max(16px, env(safe-area-inset-right)); }
 #cruceta .oculto { display: none; }
 `;
 
@@ -90,6 +95,7 @@ const Cruceta = (() => {
     }
     for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
     raiz.classList.toggle('rombo', !!(fn.arriba || fn.abajo));
+    raiz.classList.toggle('separados', !!o.separados);
   }
   function ver(si) {
     if (!raiz) crear();

@@ -61,6 +61,7 @@
       this.medidas();
       this.scale.on('resize', () => this.medidas());
       Ovi.controles({
+        separados: true,
         izq: (si) => { this.mover = si ? -1 : (this.mover === -1 ? 0 : this.mover); },
         der: (si) => { this.mover = si ? 1 : (this.mover === 1 ? 0 : this.mover); },
       });
