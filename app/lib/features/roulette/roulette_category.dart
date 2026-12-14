@@ -18,6 +18,7 @@ class RouletteCategory {
   final String name;
   final String shortName;
   final Color color;
+
   /// Dibujo de la categoría (id de `IconoJuego`).
   final String iconoId;
 
