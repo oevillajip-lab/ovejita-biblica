@@ -226,7 +226,7 @@ class TriviaRepository {
         );
       }
       if (buenas.isNotEmpty || !descartadas) return buenas;
-      return preguntasDelTelefono(size, books: books, formats: formats);
+      return await preguntasDelTelefono(size, books: books, formats: formats);
     } catch (fallo, pila) {
       Errores.anotar(fallo, pila, 'trivia_repository.ronda');
       final locales = await preguntasDelTelefono(

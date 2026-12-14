@@ -147,10 +147,10 @@ void main() {
       libro: 'EXO',
     );
     const todas = [regala, otra, deOtroMundo];
-    expect(
-      PreguntasGuardadas.sinRegalos(todas, ['GEN']).map((p) => p.id),
-      [2, 3],
-    );
+    expect(PreguntasGuardadas.sinRegalos(todas, ['GEN']).map((p) => p.id), [
+      2,
+      3,
+    ]);
     expect(PreguntasGuardadas.sinRegalos(todas, null).length, 3);
   });
 
