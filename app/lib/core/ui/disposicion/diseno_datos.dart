@@ -160,6 +160,38 @@ class BarraEstilo {
   }
 }
 
+/// Cómo se ven los botones de los costados de la ovejita en el inicio. Con
+/// dibujos que ya traen el nombre adentro (medallones) no llevan cartel.
+@immutable
+class InicioEstilo {
+  const InicioEstilo({this.tamano = 0, this.imagenes = const {}});
+
+  /// Ancho y alto del dibujo de cada botón (0: círculo chico de siempre).
+  final double tamano;
+
+  /// Dibujo de cada botón, con su nombre adentro, por id.
+  final Map<String, String> imagenes;
+
+  /// Hay medallones: la app los dibuja grandes y sin cartel.
+  bool get conMedallones => tamano > 0 && imagenes.isNotEmpty;
+
+  factory InicioEstilo.desdeJson(Map<String, dynamic> j) {
+    final imagenes = j['imagenes'];
+    return InicioEstilo(
+      tamano: j['tamano'] is num
+          ? (j['tamano'] as num).toDouble().clamp(0, 120)
+          : 0,
+      imagenes: imagenes is Map
+          ? {
+              for (final e in imagenes.entries)
+                if (e.value is String && (e.value as String).isNotEmpty)
+                  '${e.key}': e.value as String,
+            }
+          : const {},
+    );
+  }
+}
+
 /// El orden de las pantallas, que vive en el servidor
 /// (contenido/recursos/assets/diseno/diseno.json; ver docs/diseno.md).
 ///
@@ -180,7 +212,11 @@ class DisenoDatos {
     this.arriba = arribaPorDefecto,
     this.ocultar = const {},
     this.barraEstilo = const BarraEstilo(),
+    this.inicioEstilo = const InicioEstilo(),
   });
+
+  /// Cómo se ven los botones de los costados de la ovejita.
+  final InicioEstilo inicioEstilo;
 
   /// Cómo se ve la barra de abajo (base, dibujos con nombre, tamaños).
   final BarraEstilo barraEstilo;
@@ -296,6 +332,11 @@ class DisenoDatos {
       rellenoOvejas: _lista(relleno['ovejas']) ?? ovejasPorDefecto,
       arriba: _lista(inicio['arriba']) ?? arribaPorDefecto,
       ocultar: {...?_lista(inicio['ocultar'])},
+      inicioEstilo: inicio['estilo'] is Map
+          ? InicioEstilo.desdeJson(
+              Map<String, dynamic>.from(inicio['estilo'] as Map),
+            )
+          : const InicioEstilo(),
       barraEstilo: j['barra_estilo'] is Map
           ? BarraEstilo.desdeJson(
               Map<String, dynamic>.from(j['barra_estilo'] as Map),

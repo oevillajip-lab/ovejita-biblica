@@ -243,7 +243,9 @@ extension _HomeSecciones on _HomeScreenState {
     final diseno = DisenoDatos.instancia.value;
     // La ovejita llena el ancho que queda entre los botones (sin pasarse
     // del alto, dejando lugar para su nombre).
-    final ancho = box.maxWidth - 2 * 76;
+    final estilo = diseno.inicioEstilo;
+    final medallon = estilo.conMedallones ? estilo.tamano : 0.0;
+    final ancho = box.maxWidth - 2 * (medallon > 0 ? medallon + 6 : 76);
     final tamano = math.max(60.0, math.min(ancho * 0.95, box.maxHeight - 40));
     // Alto justo para la ovejita o los botones (lo que sea más alto): así no
     // quedan huecos y la panza sube; lo que sobra se reparte arriba y abajo.
@@ -253,7 +255,7 @@ extension _HomeSecciones on _HomeScreenState {
     );
     final alto = math.min(
       box.maxHeight,
-      math.max(tamano * 1220 / 900 + 48, botones * 92.0),
+      math.max(tamano * 1220 / 900 + 48, botones * (medallon > 0 ? medallon + 10 : 92.0)),
     );
     Widget columna(List<String> ids) => SizedBox(
       height: alto,
@@ -263,14 +265,15 @@ extension _HomeSecciones on _HomeScreenState {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (i, (id, d)) in _destinos(ids).indexed) ...[
-              if (i > 0) const SizedBox(height: 14),
+              if (i > 0) SizedBox(height: medallon > 0 ? 10 : 14),
               Pieza(
                 id: 'inicio.boton.$id',
                 child: Apagado(
                   apagado: d.apagado,
                   child: _SideButton(
                     icon: d.icono,
-                    imagen: d.imagen,
+                    imagen: estilo.imagenes[id] ?? d.imagen,
+                    medallon: estilo.imagenes[id] == null ? 0 : medallon,
                     label: d.titulo,
                     color: d.color,
                     globo: d.globo,

@@ -114,6 +114,7 @@ part 'partes/destinos.dart';
 part 'partes/ir_a.dart';
 part 'partes/jugar.dart';
 part 'partes/secciones.dart';
+part 'widgets/boton_lateral.dart';
 part 'widgets/botones.dart';
 part 'widgets/contadores.dart';
 part 'widgets/tarjetas.dart';
