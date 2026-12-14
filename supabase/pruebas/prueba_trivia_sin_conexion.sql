@@ -7,7 +7,7 @@ create temp table lote as select public.trivia_lote() l;
 select pg_temp.debe(((select l from lote) ->> 'ok')::boolean, 'el lote se entrega');
 select pg_temp.debe(jsonb_array_length((select l from lote) -> 'preguntas') > 0, 'el lote trae preguntas');
 select pg_temp.debe(((select l from lote) -> 'preguntas' -> 0) ? 'c', 'cada pregunta trae su respuesta');
-select pg_temp.debe(((select l from lote) #>> '{ajustes,mundos_adelante}')::int = 1, 'el lote trae cuántos mundos adelante guardar (el actual y el siguiente)');
+select pg_temp.debe(((select l from lote) #>> '{ajustes,mundos_adelante}')::int = 2, 'el lote trae cuántos mundos adelante guardar (los 2 que siguen al actual)');
 select pg_temp.debe(((select l from lote) #>> '{ajustes,aviso_pocas}')::numeric = 0.8, 'el lote trae cuándo avisar que quedan pocas');
 
 -- Con libros pedidos (mundos de la Aventura) vienen preguntas de esos libros.

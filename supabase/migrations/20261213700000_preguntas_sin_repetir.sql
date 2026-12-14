@@ -84,3 +84,9 @@ $$;
 
 revoke execute on function public.trivia_lote(text[], bigint[], integer) from public, anon;
 grant execute on function public.trivia_lote(text[], bigint[], integer) to authenticated;
+
+-- Siempre 2 mundos por delante del que se juega, con sus preguntas y
+-- personajes guardados en el teléfono (antes 1).
+update public.app_config
+   set value = jsonb_set(value, '{mundos_adelante}', '2')
+ where key = 'trivia_offline';
