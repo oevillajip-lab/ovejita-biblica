@@ -10,7 +10,7 @@ import '../../core/ui/diseno.dart';
 import '../../core/ui/game_image.dart';
 import 'tesoros_datos.dart';
 
-/// Lo ganado jugando, en dos pestañas: Medallas y Tesoros. Solo se ve lo que
+/// Lo ganado jugando, en dos pestañas: Medallas y Objetos. Solo se ve lo que
 /// ya se ganó. Al tocar uno se cuenta cómo se gana. Sirve para los propios y
 /// para los de otro jugador (en su perfil).
 Future<void> abrirTesoros(
@@ -103,10 +103,10 @@ class _TesorosVentanaState extends State<_TesorosVentana> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Pestana(
-                    id: 'tesoros.tesoros_ventana.pestana_tesoros',
+                    id: 'tesoros.tesoros_ventana.pestana_objetos',
                     texto: Interfaz.f(
-                      'tesoros.tesoros_ventana.tesoros',
-                      'Tesoros ({1})',
+                      'tesoros.tesoros_ventana.objetos',
+                      'Objetos ({1})',
                       [widget.tesoros.tesoros.length],
                     ),
                     activa: !_enMedallas,
@@ -124,7 +124,7 @@ class _TesorosVentanaState extends State<_TesorosVentana> {
                       [lista.length, _delMapa],
                     )
                   : Interfaz.t(
-                      'tesoros.tesoros_ventana.tesoros_texto',
+                      'tesoros.tesoros_ventana.objetos_texto',
                       'Premios que se ganan jugando: no se compran.',
                     ),
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -141,8 +141,8 @@ class _TesorosVentanaState extends State<_TesorosVentana> {
                                 'Todavía no hay medallas.',
                               )
                             : Interfaz.t(
-                                'tesoros.tesoros_ventana.sin_tesoros',
-                                'Todavía no hay tesoros.',
+                                'tesoros.tesoros_ventana.sin_objetos',
+                                'Todavía no hay objetos.',
                               ),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textSecondary),

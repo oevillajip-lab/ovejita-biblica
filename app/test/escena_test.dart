@@ -142,7 +142,7 @@ void main() {
     await esperar();
     expect(t.takeException(), isNull);
     expect(find.text('Mis tesoros'), findsOneWidget);
-    expect(find.text('Tesoros (2)'), findsOneWidget);
+    expect(find.text('Objetos (2)'), findsOneWidget);
     expect(find.text('Medallas (0)'), findsOneWidget);
     if (destino != null) {
       await capturar(pantalla, destino.replaceAll('.png', '-tesoros.png'));
