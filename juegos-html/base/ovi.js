@@ -411,7 +411,9 @@ const Ovi = (() => {
   // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
   const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
   // Estilo de texto Phaser con la resolución de la pantalla.
-  const letra = (estilo) => Object.assign({ resolution: dpr }, estilo);
+  // (Sin tipografía propia, Phaser usa una de máquina de escribir: por eso la
+  // de la app, Fredoka, va siempre por defecto.)
+  const letra = (estilo) => Object.assign({ resolution: dpr, fontFamily: 'Fredoka, Nunito, system-ui, sans-serif' }, estilo);
 
   return {
     R, datos, hayApp, modo, azar, azarDe, ruta,

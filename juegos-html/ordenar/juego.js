@@ -68,6 +68,10 @@
       this.pasado = 0; this.fin = false; this.inicio = Date.now();
       this.dibujar();
       this.jugando = true;
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('700 16px Fredoka'), document.fonts.load('600 16px Fredoka')])
+          .then(() => { if (this.jugando) this.dibujar(); }, () => {});
+      }
     }
 
     tocar(i) {
@@ -101,19 +105,59 @@
       this.W = W; this.H = H;
       this.fondo.clear();
       this.fondo.fillStyle(0xFFF6D8, 1); this.fondo.fillRect(0, 0, W, H);
-      const top = 76, bot = 84, hueco = 10, alto = Math.min(110, (H - top - bot - hueco * (n - 1)) / Math.max(1, n));
+      const px = 16, pw = W - 32;
+      // El texto de arriba, en su tarjeta blanca (puede ocupar dos renglones).
+      const pt = this.add.text(px + 16, 0, 'Toca dos hechos para cambiarlos de lugar: el primero arriba',
+        Ovi.letra({ fontSize: '19px', fontStyle: 'bold', color: '#3E2723', wordWrap: { width: pw - 32 } })).setDepth(3);
+      const ph = Math.max(46, pt.height + 20), py = 8;
+      pt.setY(py + (ph - pt.height) / 2);
+      const pg = this.add.graphics().setDepth(2);
+      pg.fillStyle(0xFFFFFF, 1); pg.fillRoundedRect(px, py, pw, ph, 20);
+      pg.lineStyle(3, 0x2E2A28, 1); pg.strokeRoundedRect(px, py, pw, ph, 20);
+      this.cosas.push(pg, pt);
+      // El reloj: el dibujo, la barra y los segundos que quedan.
+      const ry = py + ph + 8;
+      this.barraX = px + 34; this.barraY = ry + 4; this.barraW = W - px - 74 - this.barraX;
+      const kr = 'assets/iconos/reloj.png';
+      if (this.textures.exists(kr)) {
+        const ir = this.add.image(px + 14, ry + 10, kr).setDepth(3);
+        ir.setScale(24 / Math.max(ir.width, ir.height));
+        this.cosas.push(ir);
+      }
+      const tg = this.add.graphics().setDepth(2);
+      tg.fillStyle(0xFFFFFF, 1); tg.fillRoundedRect(W - px - 58, ry, 58, 22, 10);
+      this.cosas.push(tg);
+      this.tiempoTxt = this.add.text(W - px - 29, ry + 11, '', Ovi.letra({ fontSize: '15px', fontStyle: 'bold', color: '#3E2723' })).setOrigin(0.5).setDepth(3);
+      this.cosas.push(this.tiempoTxt);
+      this.ult = -1;
+      const top = ry + 22 + 12, bot = 84, hueco = 10, alto = Math.min(104, (H - top - bot - hueco * (n - 1)) / Math.max(1, n));
       const orden = eventos();
       this.items.forEach((txt, i) => {
-        const y = top + i * (alto + hueco), x = 14, w = W - 28;
+        const y = top + i * (alto + hueco), x = px, w = pw;
         const sel = this.elegido === i;
         const color = sel ? 0xFFF1C2 : (this.ok === null ? 0xFFFFFF : (txt === orden[i] ? 0xDFF5D8 : 0xFDE0DE));
         const g = this.add.graphics().setDepth(2); this.cosas.push(g);
         g.fillStyle(color, 1); g.fillRoundedRect(x, y, w, alto, 16);
         g.lineStyle(sel ? 4 : 2.5, sel ? 0xC9A227 : 0x2E2A28, 1); g.strokeRoundedRect(x, y, w, alto, 16);
-        const num = this.add.text(x + 14, y + alto / 2, String(i + 1), Ovi.letra({ fontSize: '22px', fontStyle: 'bold', color: '#B8860B' })).setOrigin(0, 0.5).setDepth(3);
-        const t = this.add.text(x + 52, y + alto / 2, txt, Ovi.letra({ fontSize: '16px', fontStyle: 'bold', color: '#3E2723', wordWrap: { width: w - 70 }, lineSpacing: 2 })).setOrigin(0, 0.5).setDepth(3);
+        const num = this.add.text(x + 16, y + alto / 2, String(i + 1), Ovi.letra({ fontSize: '20px', fontStyle: 'bold', color: '#B8860B' })).setOrigin(0, 0.5).setDepth(3);
+        const t = this.add.text(x + 48, y + alto / 2, txt, Ovi.letra({ fontSize: '17px', fontStyle: '600', color: '#3E2723', wordWrap: { width: w - 100 }, lineSpacing: 2 })).setOrigin(0, 0.5).setDepth(3);
         if (t.height > alto - 10) t.setScale((alto - 10) / t.height);
         this.cosas.push(num, t);
+        // A la derecha: las flechitas de cambiar de lugar, o la marca de «elegido».
+        const ic = this.add.graphics().setDepth(3); this.cosas.push(ic);
+        const cx = x + w - 28, cy = y + alto / 2;
+        if (sel) {
+          ic.fillStyle(0xC9A227, 1); ic.fillCircle(cx, cy, 12);
+          ic.fillStyle(0xFFF1C2, 1); ic.fillCircle(cx, cy, 5);
+        } else {
+          const col = 0x6D4C41;
+          ic.lineStyle(3, col, 1);
+          ic.beginPath(); ic.moveTo(cx - 6, cy + 9); ic.lineTo(cx - 6, cy - 7); ic.strokePath();
+          ic.beginPath(); ic.moveTo(cx + 6, cy - 9); ic.lineTo(cx + 6, cy + 7); ic.strokePath();
+          ic.fillStyle(col, 1);
+          ic.fillTriangle(cx - 12, cy - 4, cx, cy - 4, cx - 6, cy - 13);
+          ic.fillTriangle(cx, cy + 4, cx + 12, cy + 4, cx + 6, cy + 13);
+        }
         const zona = this.add.zone(x, y, w, alto).setOrigin(0, 0).setDepth(4).setInteractive();
         zona.on('pointerdown', () => this.tocar(i));
         this.cosas.push(zona);
@@ -127,23 +171,30 @@
       const bz = this.add.zone(bx, by, bw, 54).setOrigin(0, 0).setDepth(4).setInteractive();
       bz.on('pointerdown', () => this.comprobar());
       this.cosas.push(bt, bz);
-      this.tablero();
+      this.reloj();
+    }
+
+    // La barra y los segundos: se dibujan de nuevo con cada cuarto de segundo.
+    reloj() {
+      if (!this.barraW) return;
+      const g = this.barra; g.clear();
+      const resta = Math.max(0, segundos() - this.pasado), k = resta / segundos();
+      const urgente = Math.ceil(resta) <= 5;
+      g.fillStyle(0xFFFFFF, 0.9); g.fillRoundedRect(this.barraX, this.barraY, this.barraW, 12, 6);
+      if (k > 0) { g.fillStyle(urgente ? 0xE53935 : 0x43A047, 1); g.fillRoundedRect(this.barraX, this.barraY, Math.max(12, this.barraW * k), 12, 6); }
+      const s = Math.ceil(resta);
+      if (this.tiempoTxt && this.tiempoTxt.active) {
+        this.tiempoTxt.setText(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+        this.tiempoTxt.setColor(urgente ? '#C62828' : '#3E2723');
+      }
     }
 
     update(t, dms) {
       if (!this.jugando || this.fin) return;
       this.pasado += Math.min(0.05, dms / 1000);
-      const g = this.barra; g.clear();
-      const W = this.W, k = Math.max(0, 1 - this.pasado / segundos());
-      g.fillStyle(0xFFFFFF, 0.85); g.fillRoundedRect(16, 50, W - 32, 12, 6);
-      g.fillStyle(k > 0.25 ? 0x43A047 : 0xE53935, 1); g.fillRoundedRect(16, 50, (W - 32) * k, 12, 6);
-      g.lineStyle(2, 0x2E2A28, 1); g.strokeRoundedRect(16, 50, W - 32, 12, 6);
-      if (Math.floor(this.pasado * 4) !== this.ult) { this.ult = Math.floor(this.pasado * 4); this.tablero(); }
+      const q = Math.floor(this.pasado * 4);
+      if (q !== this.ult) { this.ult = q; this.reloj(); }
       if (this.pasado >= segundos()) this.sinTiempo();
-    }
-
-    tablero() {
-      Ovi.tablero('<span>Toca dos hechos para cambiarlos de lugar</span>' + Ovi.dato('reloj', Math.max(0, Math.ceil(segundos() - this.pasado)) + ' s'));
     }
 
     sinTiempo() {

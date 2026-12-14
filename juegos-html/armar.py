@@ -64,6 +64,12 @@ if CARPETA:
     out = {'img': {k: 'app/' + k for k in conf['dibujos']}, 'snd': {}, **extra}
     icono = 'app/' + conf['icono']
 html = open(os.path.join(AQUI, 'base', 'plantilla.html')).read()
+# La letra de la app (Fredoka) para todo el juego, también el texto de Phaser.
+FUENTE = 'assets/juegos_web/_comun/fredoka.woff'
+fuente_url = ('app/' + FUENTE) if CARPETA else (
+    'data:font/woff;base64,' + base64.b64encode(open(R + FUENTE, 'rb').read()).decode())
+html = html.replace('/*FUENTE*/', "@font-face { font-family: 'Fredoka'; src: url('" + fuente_url
+                    + "') format('woff'); font-weight: 300 700; font-display: block; }")
 if CARPETA:
     html = html.replace('<script>/*PHASER*/</script>', '<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>')
 html = (html.replace('/*TITULO*/', conf['titulo'])
@@ -78,7 +84,7 @@ if CARPETA:
     d = R + 'assets/juegos_web/' + CARPETA
     os.makedirs(d, exist_ok=True)
     dest = d + '/index.html'
-    usa = ['assets/juegos_web/_comun/phaser.min.js'] + sorted(set(conf['dibujos'] + [conf['icono']]))
+    usa = ['assets/juegos_web/_comun/phaser.min.js', 'assets/juegos_web/_comun/fredoka.woff'] + sorted(set(conf['dibujos'] + [conf['icono']]))
     json.dump(usa, open(os.path.join(AQUI, juego, 'usa.json'), 'w'), ensure_ascii=False)
     # Junto al juego: Contenido la copia a games.config.web.usa (lo que el
     # teléfono baja para este juego), así nunca falta un dibujo.
