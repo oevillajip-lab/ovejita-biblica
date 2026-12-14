@@ -130,11 +130,13 @@ BoxDecoration gameCardDecoration(bool playful) => BoxDecoration(
   ],
 );
 
-/// Aviso tipo notificación que baja desde arriba con el diseño del juego y
-/// se va solo. Puede tener un botón (por ejemplo "Leer un capítulo").
+/// El único aviso del juego (nada sale abajo): baja desde arriba con el
+/// diseño del juego, tiene un botón claro para cerrarlo y se va solo. Puede
+/// llevar un [title] y un botón (por ejemplo "Leer un capítulo").
 void showGameToast(
   BuildContext context,
   String message, {
+  String? title,
   Widget? icon,
   String? actionLabel,
   VoidCallback? onAction,
@@ -148,6 +150,7 @@ void showGameToast(
   entry = OverlayEntry(
     builder: (_) => _GameToast(
       message: message,
+      title: title,
       icon: icon,
       playful: playful,
       actionLabel: actionLabel,
@@ -168,6 +171,7 @@ OverlayEntry? _currentToast;
 class _GameToast extends StatefulWidget {
   const _GameToast({
     required this.message,
+    required this.title,
     required this.icon,
     required this.playful,
     required this.actionLabel,
@@ -177,6 +181,7 @@ class _GameToast extends StatefulWidget {
   });
 
   final String message;
+  final String? title;
   final Widget? icon;
   final bool playful;
   final String? actionLabel;
@@ -243,14 +248,30 @@ class _GameToastState extends State<_GameToast>
                     const SizedBox(width: 10),
                   ],
                   Expanded(
-                    child: Text(
-                      widget.message,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.3,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.title != null)
+                          Text(
+                            widget.title!,
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.3,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        Text(
+                          widget.message,
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.3,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (widget.actionLabel != null) ...[
@@ -273,7 +294,54 @@ class _GameToastState extends State<_GameToast>
                       ),
                     ),
                   ],
+                  const SizedBox(width: 6),
+                  _BotonCerrarAviso(playful: widget.playful, onTap: _close),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La equis para cerrar el aviso: redonda, con el borde y los colores del
+/// juego, y con un toque grande para que se vea y se acierte fácil.
+class _BotonCerrarAviso extends StatelessWidget {
+  const _BotonCerrarAviso({required this.playful, required this.onTap});
+
+  final bool playful;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return BotonServidor(
+      id: 'ui.game_dialog.cerrar_aviso',
+      child: Tooltip(
+        message: Interfaz.t('ui.game_dialog.cerrar_aviso', 'Cerrar'),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: playful ? PlayfulColors.red : AppColors.gold,
+                  border: Border.all(
+                    color: playful ? PlayfulColors.outline : AppColors.goldSoft,
+                    width: playful ? 2.5 : 1.5,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),

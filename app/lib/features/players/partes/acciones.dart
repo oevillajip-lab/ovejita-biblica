@@ -88,14 +88,7 @@ extension _JugadoresAcciones on _PlayersScreenState {
   }
 
   void _say(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          text,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
+    showGameToast(context, text);
   }
 
   Future<void> _act(_Player p, Future<void> Function() run) async {

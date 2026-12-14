@@ -231,19 +231,15 @@ class _HomeScreenState extends State<HomeScreen> with AlVolver<HomeScreen> {
           },
           onForeground: (title, body, data) {
             if (!mounted || title.isEmpty) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  body.isEmpty ? title : '$title\n$body',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                action: '${data['destino'] ?? ''}'.isEmpty
-                    ? null
-                    : SnackBarAction(
-                        label: Interfaz.t('home.home_screen.ver', 'Ver'),
-                        onPressed: () => _abrirAviso(data),
-                      ),
-              ),
+            final conDestino = '${data['destino'] ?? ''}'.isNotEmpty;
+            showGameToast(
+              context,
+              body.isEmpty ? title : body,
+              title: body.isEmpty ? null : title,
+              actionLabel: conDestino
+                  ? Interfaz.t('home.home_screen.ver', 'Ver')
+                  : null,
+              onAction: conDestino ? () => _abrirAviso(data) : null,
             );
           },
         ),

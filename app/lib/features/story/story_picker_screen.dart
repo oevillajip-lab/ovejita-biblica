@@ -6,6 +6,7 @@ import '../../core/app_scope.dart';
 import '../../core/content/historias.dart';
 import '../../core/content/story_catalog.dart';
 import '../../core/ui/app_background.dart';
+import '../../core/ui/game_dialog.dart';
 import '../../core/ui/nav_buttons.dart';
 import '../adventure/adventure_map.dart';
 import 'story_watch_screen.dart';
@@ -35,15 +36,11 @@ class _StoryPickerScreenState extends State<StoryPickerScreen> {
   }
 
   void _locked() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          Interfaz.t(
-            'story.story_picker_screen.sigue_jugando_el_modo_aventu',
-            'Sigue jugando el modo Aventura para descubrir esta historia.',
-          ),
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
+    showGameToast(
+      context,
+      Interfaz.t(
+        'story.story_picker_screen.sigue_jugando_el_modo_aventu',
+        'Sigue jugando el modo Aventura para descubrir esta historia.',
       ),
     );
   }
