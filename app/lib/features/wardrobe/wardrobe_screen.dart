@@ -327,32 +327,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
-  /// El botón de la Tienda (del juego, siempre legible: no queda detrás del
-  /// sol ni se pierde de noche), la ovejita y ovejita/carnerito. Comprar e
-  /// intercambiar están en la Tienda.
+  /// La ovejita y ovejita/carnerito. Comprar e intercambiar están en la
+  /// Tienda, que se abre desde el inicio.
   Widget _cabecera(BuildContext context, bool playful) {
     return Column(
       children: [
-        // La ovejita más chica, y la Tienda al costado: deja más lugar abajo
-        // para ver lo que hay en el armario.
-        Stack(
-          children: [
-            LayoutBuilder(
-              builder: (context, box) => Center(
-                child: OvejitaEscena(
-                  characterId: _character!,
-                  mood: MascotMood.happy,
-                  accessories: _worn!,
-                  size: box.maxWidth * 0.32,
-                ),
-              ),
+        // La ovejita más chica: deja más lugar abajo para ver lo que hay en
+        // el armario.
+        LayoutBuilder(
+          builder: (context, box) => Center(
+            child: OvejitaEscena(
+              characterId: _character!,
+              mood: MascotMood.happy,
+              accessories: _worn!,
+              size: box.maxWidth * 0.32,
             ),
-            Positioned(
-              right: 14,
-              top: 4,
-              child: _BotonTienda(onTocar: () => _abrirTienda(context)),
-            ),
-          ],
+          ),
         ),
         const SizedBox(height: 8),
         // Ovejita u ovejito.
