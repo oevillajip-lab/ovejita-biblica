@@ -232,6 +232,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   Future<void> _startReadTimer() async {
     _readTimer?.cancel();
     _granted = false;
+    _escuchado = false;
     final app = AppScope.of(context);
     final ref = '${_book.id}:$_chapter';
     if (app.capitulosLeidos.contains(ref)) {
@@ -248,6 +249,10 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     );
   }
 
+  /// Se escuchó el capítulo entero con el botón «Escuchar»: cuenta como leído
+  /// aunque no se haya bajado hasta el final.
+  bool _escuchado = false;
+
   bool get _atEnd {
     if (!_scroll.hasClients) return false;
     final p = _scroll.position;
@@ -258,7 +263,8 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final lectura = _lectura;
     if (_granted || !mounted || lectura == null) return;
     final tiempo = Duration(seconds: lectura.segundos);
-    if (DateTime.now().difference(lectura.empezo) < tiempo || !_atEnd) return;
+    if (DateTime.now().difference(lectura.empezo) < tiempo) return;
+    if (!_atEnd && !_escuchado) return;
     _granted = true;
     _readTimer?.cancel();
     final premio = await AppScope.of(context).terminarLectura(lectura);
@@ -398,6 +404,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                   return const SizedBox.shrink();
                 }
                 return BotonLeer(
+                  alTerminar: () => _escuchado = true,
                   texto: [
                     Interfaz.f(
                       'bible.bible_reader_screen.capitulo',
