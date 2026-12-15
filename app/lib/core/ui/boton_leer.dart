@@ -13,10 +13,18 @@ import '../interfaz/interfaz.dart';
 /// «parar». Si el texto cambia o el botón desaparece (se eligió una
 /// opción, se pasó al siguiente), se calla.
 class BotonLeer extends StatefulWidget {
-  const BotonLeer({super.key, required this.texto, this.tamano = 26});
+  const BotonLeer({
+    super.key,
+    required this.texto,
+    this.tamano = 26,
+    this.alTerminar,
+  });
 
   final String texto;
   final double tamano;
+
+  /// Se llama cuando el texto se escuchó entero (no si se cortó a la mitad).
+  final VoidCallback? alTerminar;
 
   @override
   State<BotonLeer> createState() => _BotonLeerState();
@@ -63,8 +71,14 @@ class _BotonLeerState extends State<BotonLeer>
     if (voz.hablando.value == this) {
       unawaited(voz.callar());
     } else {
-      unawaited(voz.leer(widget.texto, duenio: this));
+      unawaited(_leer(voz));
     }
+  }
+
+  /// Lee el texto y avisa si se escuchó entero (no si lo cortaron).
+  Future<void> _leer(Voz voz) async {
+    final entero = await voz.leer(widget.texto, duenio: this);
+    if (entero && mounted) widget.alTerminar?.call();
   }
 
   @override
