@@ -1,7 +1,7 @@
 {
   "name": "Ovi: aventura bíblica",
   "short_name": "Ovi",
-  "start_url": ".",
+  "start_url": "index.html",
   "display": "standalone",
   "background_color": "#1b2a4a",
   "theme_color": "#1b2a4a",
@@ -31,5 +31,7 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "scope": "./",
+  "id": "index.html"
 }
