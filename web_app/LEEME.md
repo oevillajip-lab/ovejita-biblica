@@ -34,6 +34,14 @@ la web, nunca la APK. Después de revisar un reemplazo completo:
   navegador; compartir versículo sin archivo; sin instalador de versiones;
   Google vuelve a la misma página.
 
+## Aviso para instalar
+
+`web/instalar.js`: en Android y computadora frena el aviso genérico del
+navegador y muestra el de Ovi (botón Instalar → «¡Listo!»). En iPhone/iPad
+guía los pasos (Compartir → Agregar a inicio), porque Apple no deja instalar
+con un botón. Abierta desde el acceso directo no aparece; con «Ahora no»
+vuelve a los 3 días.
+
 ## Dónde se publica
 
 Tarea **Web app** (a mano) → Cloudflare R2, carpeta `web/`, junto a las

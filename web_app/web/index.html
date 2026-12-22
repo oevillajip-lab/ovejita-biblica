@@ -82,10 +82,57 @@
         --base: none; transform: none; border-radius: 0;
       }
     }
+
+    /* Aviso para instalar (instalar.js), con la letra y los colores del juego. */
+    @font-face { font-family: 'Fredoka'; src: url('assets/assets/fonts/fredoka/Fredoka-Variable.ttf'); font-weight: 300 700; }
+    .ovi-instalar {
+      position: fixed; inset: 0; z-index: 1000; display: flex;
+      align-items: flex-end; justify-content: center; padding: 16px;
+      background: rgba(10, 18, 34, 0.55); opacity: 0; transition: opacity 0.25s;
+      font-family: 'Fredoka', system-ui, sans-serif;
+    }
+    .ovi-instalar.arriba { align-items: flex-start; }
+    .ovi-instalar.visible { opacity: 1; }
+    .ovi-instalar-tarjeta {
+      position: relative; width: min(380px, 100%); box-sizing: border-box;
+      background: #FFF8EC; border: 3px solid #2E2A28; border-radius: 26px;
+      padding: 18px 20px 16px; text-align: center; color: #2E2A28;
+      box-shadow: 0 6px 0 #2E2A28; transform: translateY(30px);
+      transition: transform 0.3s cubic-bezier(.2,1.4,.4,1);
+    }
+    .ovi-instalar.visible .ovi-instalar-tarjeta { transform: none; }
+    .ovi-instalar-logo { width: 150px; margin: -6px auto 4px; display: block; }
+    .ovi-instalar h2 { margin: 0 0 6px; font-size: 24px; font-weight: 700; }
+    .ovi-instalar p { margin: 0 0 14px; font-size: 17px; font-weight: 500; }
+    .ovi-pasos { list-style: none; padding: 0; margin: 4px 0 14px; text-align: left; }
+    .ovi-pasos li { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; font-weight: 500; }
+    .ovi-pasos li > span:last-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .ovi-pasos small { font-size: 14px; opacity: 0.75; width: 100%; }
+    .ovi-num {
+      flex: none; width: 30px; height: 30px; border-radius: 50%;
+      background: #FFC93C; border: 2.5px solid #2E2A28;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .ovi-boton {
+      display: block; width: 100%; margin-top: 8px; padding: 12px; cursor: pointer;
+      font-family: inherit; font-size: 20px; font-weight: 700; color: #2E2A28;
+      border: 3px solid #2E2A28; border-radius: 18px; box-shadow: 0 4px 0 #2E2A28;
+    }
+    .ovi-boton.si { background: #6BCB4B; color: #fff; text-shadow: 0 2px 0 #2E2A28; }
+    .ovi-boton.no { background: transparent; border-color: transparent; box-shadow: none; font-size: 17px; opacity: 0.7; }
+    .ovi-boton:active { transform: translateY(3px); box-shadow: 0 1px 0 #2E2A28; }
+    .ovi-flecha {
+      position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%);
+      font-size: 34px; color: #FFC93C; text-shadow: 0 2px 0 #2E2A28;
+      animation: ovi-salto 1s ease-in-out infinite;
+    }
+    .ovi-instalar.abajo { padding-bottom: 60px; }
+    @keyframes ovi-salto { 50% { transform: translate(-50%, 8px); } }
   </style>
 </head>
 <body>
   <div id="ovi"></div>
   <script src="flutter_bootstrap.js" async></script>
+  <script src="instalar.js" defer></script>
 </body>
 </html>
