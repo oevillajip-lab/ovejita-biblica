@@ -1,6 +1,7 @@
 // Versión web de app/lib/core/push/push_service.dart (ver web_app/LEEME.md).
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -113,6 +114,9 @@ class PushService {
   /// Espera a que el navegador deje mostrar avisos: ya dado, o cuando el
   /// jugador toca «Activar avisos» (instalar.js manda «ovi-avisos»).
   static Future<void> _permisoDado() {
+    // Navegador sin avisos (iPhone sin Ovi en la pantalla de inicio, que es
+    // donde Apple los permite): no hay nada que esperar ni que registrar.
+    if (!globalContext.has('Notification')) return Completer<void>().future;
     if (web.Notification.permission == 'granted') return Future.value();
     final listo = Completer<void>();
     web.window.addEventListener(
