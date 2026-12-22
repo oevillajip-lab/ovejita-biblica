@@ -97,13 +97,34 @@ async function horasDesafio(): Promise<number> {
   return Number(data?.value?.vence_horas ?? 24);
 }
 
+// Horas de cada turno de ¡A girar! (desafios.ruleta.turno_horas).
+async function turnoHoras(): Promise<number> {
+  const { data } = await admin.from("app_config").select("value").eq("key", "desafios").maybeSingle();
+  return Number(data?.value?.ruleta?.turno_horas ?? 24);
+}
+
 async function nameOf(userId: string): Promise<string> {
   const { data: p } = await admin.from("profiles").select("display_name").eq("user_id", userId).maybeSingle();
   const { data: m } = await admin.from("mascots").select("name").eq("user_id", userId).maybeSingle();
   return (p?.display_name?.trim() || m?.name || "Un amigo").slice(0, 24);
 }
 
+// La web app (navegador) llama desde otra dirección: el navegador primero
+// pregunta (OPTIONS) y cada respuesta tiene que decir que se permite.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const res = await atender(req);
+  for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+  return res;
+});
+
+async function atender(req: Request): Promise<Response> {
   if (req.method !== "POST") return new Response("ok");
   const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
   const { data: auth } = await admin.auth.getUser(jwt);
@@ -129,6 +150,12 @@ Deno.serve(async (req) => {
         ? `${myName} te pide la revancha en ${juego}`
         : `${myName} te desafió a ${juego}`;
       return Response.json(await sendTo(otro, titulo, `¡Te toca jugar! Tienes ${await horasDesafio()} horas.`, datos));
+    }
+    // ¡A girar! por turnos: fallé y ahora le toca al otro.
+    if ((d.estado === "rival" && d.rival === otro) || (d.estado === "retador" && d.retador === otro)) {
+      const horas = await turnoHoras();
+      return Response.json(await sendTo(otro, `¡Te toca en ${juego}!`,
+        `${myName} falló. Gira la ruleta: tienes ${horas} horas.`, datos));
     }
     if (d.estado === "rechazado" && d.rival === me) {
       return Response.json(await sendTo(otro, "Desafío rechazado", `${myName} no aceptó tu desafío de ${juego}.`, datos));
@@ -237,4 +264,4 @@ Deno.serve(async (req) => {
     }
   }
   return Response.json({ ok: false });
-});
+}
