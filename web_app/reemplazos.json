@@ -1,5 +1,6 @@
 {
   "lib/core/resources/recursos.dart": "712cc25d8227a752b6877d6130166745d550f2455aa721c1bef7693fd77f9fa1",
   "lib/core/servidor/equipo.dart": "41f4e06173cec459ded7baf84faae946eb00647db36c9804a89f6351e98992f1",
+  "lib/games/comun/pantalla_horizontal.dart": "de104dd25cdd550327636bf8b2edba17aad86b0dee66dd16214576aaad4611f0",
   "lib/games/web/juego_web.dart": "54344d45a83bff03645237c51d36354530c2623a56bb87e2e090273be883a8ce"
 }

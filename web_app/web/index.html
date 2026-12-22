@@ -41,6 +41,47 @@
         box-shadow: 0 0 0 6px #0d1628, 0 24px 60px rgba(0, 0, 0, 0.55);
       }
     }
+
+    /* Juego acostado (la app pone la clase «acostado» en body). */
+    @keyframes plup {
+      0% { transform: var(--base) rotate(-90deg) scale(0.7); opacity: 0.4; }
+      70% { transform: var(--base) rotate(6deg) scale(1.03); opacity: 1; }
+      100% { transform: var(--base) rotate(0deg) scale(1); }
+    }
+    /* Pantalla ancha: el marco se acuesta y crece. */
+    @media (min-aspect-ratio: 3/4) {
+      body.acostado #ovi {
+        --base: translate(-50%, -50%);
+        top: 50%;
+        bottom: auto;
+        width: min(calc(100vw - 32px), calc((100vh - 32px) * 19.5 / 9));
+        height: min(calc(100vh - 32px), calc((100vw - 32px) * 9 / 19.5));
+        transform: var(--base);
+        animation: plup 0.45s ease-out;
+      }
+    }
+    /* Celular parado: el juego se muestra girado, para dar vuelta el
+       teléfono (acostado ya ocupa toda la pantalla, por la regla de
+       arriba no aplica: ahí la pantalla misma es ancha). */
+    @media (max-aspect-ratio: 3/4) {
+      body.acostado #ovi {
+        --base: translate(-50%, -50%) rotate(90deg);
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: 100vh;
+        height: 100vw;
+        transform: var(--base);
+        animation: plup 0.45s ease-out;
+      }
+    }
+    /* Celular acostado jugando: toda la pantalla, sin marco. */
+    @media (min-aspect-ratio: 3/4) and (max-height: 599px) {
+      body.acostado #ovi {
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        --base: none; transform: none; border-radius: 0;
+      }
+    }
   </style>
 </head>
 <body>
