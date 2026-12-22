@@ -59,7 +59,8 @@ Deno.serve(async (req) => {
   const version = String(rel?.value?.version ?? "");
   const notes = String(rel?.value?.notes ?? "").slice(0, 120);
   const body = notes || "Abrí el juego para actualizar.";
-  const { data: rows } = await admin.from("push_tokens").select("token");
+  // A los navegadores (web app) no: la web se pone al día sola.
+  const { data: rows } = await admin.from("push_tokens").select("token").neq("plataforma", "web");
   let ok = 0;
   let removed = 0;
   for (const r of rows ?? []) {
