@@ -1,58 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Ovi: aventura bíblica">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="ovejita_biblica">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ovi">
+  <meta name="theme-color" content="#1b2a4a">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>ovejita_biblica</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Ovi: aventura bíblica</title>
+  <style>
+    /* En el celular el juego ocupa toda la pantalla. En una pantalla ancha
+       (computadora, tableta acostada) se muestra centrado con forma de
+       celular, como se diseñó, en vez de estirarse. */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a4a; }
+    body {
+      background: radial-gradient(ellipse at top, #2c4374 0%, #1b2a4a 55%, #13203a 100%);
+    }
+    #ovi { position: fixed; inset: 0; }
+    @media (min-aspect-ratio: 3/4) {
+      #ovi {
+        left: 50%;
+        right: auto;
+        width: min(100vw, calc(100vh * 9 / 19.5));
+        transform: translateX(-50%);
+      }
+    }
+    @media (min-aspect-ratio: 3/4) and (min-height: 600px) {
+      #ovi {
+        top: 16px;
+        bottom: 16px;
+        width: min(100vw, calc((100vh - 32px) * 9 / 19.5));
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 0 0 6px #0d1628, 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="ovi"></div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
