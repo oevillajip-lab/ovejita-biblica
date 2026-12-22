@@ -1,0 +1,26 @@
+[
+  {
+    "buscar": "import 'dart:io';\n",
+    "poner": ""
+  },
+  {
+    "buscar": "import 'package:path_provider/path_provider.dart';\n",
+    "poner": "import 'package:shared_preferences/shared_preferences.dart';\n"
+  },
+  {
+    "buscar": "  static Directory? carpetaPrueba;",
+    "poner": "  static Object? carpetaPrueba;"
+  },
+  {
+    "buscar": "  Future<File> _ruta() async {\n    final dir = carpetaPrueba ?? await getApplicationSupportDirectory();\n    return File('${dir.path}/$_archivo');\n  }\n",
+    "poner": ""
+  },
+  {
+    "buscar": "      final f = await _ruta();\n      if (f.existsSync()) _desdeTexto(Cifra.descifrar(await f.readAsBytes()));",
+    "poner": "      // Web: guardado en el navegador (no hay carpeta propia).\n      final prefs = await SharedPreferences.getInstance();\n      final guardado = prefs.getString(_archivo);\n      if (guardado != null) _desdeTexto(Cifra.descifrar(base64Decode(guardado)));"
+  },
+  {
+    "buscar": "      final f = await _ruta();\n      await f.writeAsBytes(\n        Cifra.cifrar(\n          jsonEncode({\n            'lote': [for (final p in _lote) p.aJson()],\n            'vistas': [for (final p in _vistas) p.aJson()],\n            'jugadas': _jugadas,\n            'renovado': _renovado?.toIso8601String(),\n            'ajustes': {\n              'aviso_pocas': avisoPocas,\n              'mundos_adelante': mundosAdelante,\n              'repaso': repaso,\n              'repaso_premios': repasoPremios,\n              'maximo': tamano,\n              'renovar_horas': renovarCada.inHours,\n            },\n          }),\n        ),\n        flush: true,\n      );\n",
+    "poner": "      final prefs = await SharedPreferences.getInstance();\n      await prefs.setString(\n        _archivo,\n        base64Encode(\n        Cifra.cifrar(\n          jsonEncode({\n            'lote': [for (final p in _lote) p.aJson()],\n            'vistas': [for (final p in _vistas) p.aJson()],\n            'jugadas': _jugadas,\n            'renovado': _renovado?.toIso8601String(),\n            'ajustes': {\n              'aviso_pocas': avisoPocas,\n              'mundos_adelante': mundosAdelante,\n              'repaso': repaso,\n              'repaso_premios': repasoPremios,\n              'maximo': tamano,\n              'renovar_horas': renovarCada.inHours,\n            },\n          }),\n        ),\n        ),\n      );\n"
+  }
+]

@@ -1,0 +1,6 @@
+[
+  {
+    "buscar": "\ndependencies:\n",
+    "poner": "\ndependencies:\n  # Web app: el visor de los juegos web (iframe).\n  web: ^1.1.2\n"
+  }
+]

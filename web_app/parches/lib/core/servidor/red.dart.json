@@ -1,0 +1,14 @@
+[
+  {
+    "buscar": "import 'dart:io';\n",
+    "poner": ""
+  },
+  {
+    "buscar": "  static Future<bool> hayRed() async {\n    try {\n      final host = Uri.parse(Env.supabaseUrl).host;\n      final r = await InternetAddress.lookup(host)\n          .timeout(const Duration(milliseconds: 1500));\n      return r.isNotEmpty && r.first.rawAddress.isNotEmpty;\n    } on SocketException {\n      return false; // Sin red: es lo que se quería saber.\n    } on TimeoutException {\n      return false; // Ni el nombre del servidor se resuelve: como sin red.\n    } catch (fallo, pila) {\n      Errores.anotar(fallo, pila, 'red.hay_red');\n      return false;\n    }\n  }\n",
+    "poner": "  // Web: el navegador no deja consultar la red por debajo; se da por hecho\n  // que hay red y la consulta al servidor (medir) decide si contesta.\n  static Future<bool> hayRed() async => true;\n"
+  },
+  {
+    "buscar": "import '../config/env.dart';\n",
+    "poner": ""
+  }
+]

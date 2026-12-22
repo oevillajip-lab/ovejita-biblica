@@ -1,0 +1,14 @@
+[
+  {
+    "buscar": "import 'dart:io';\n",
+    "poner": ""
+  },
+  {
+    "buscar": "    final comprimido = gzip.encode(utf8.encode(texto));",
+    "poner": "    // Web: sin gzip (el navegador no lo trae); lo guardado no sale del navegador.\n    final comprimido = utf8.encode(texto);"
+  },
+  {
+    "buscar": "    return utf8.decode(gzip.decode(_mezclar(datos.sublist(20), semilla)));",
+    "poner": "    return utf8.decode(_mezclar(datos.sublist(20), semilla));"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "buscar": "    if (!Platform.isAndroid) return;\n",
+    "poner": "    // Web: no hay instaladores (la página se pone al día sola).\n    if (identical(0, 0)) return;\n"
+  },
+  {
+    "buscar": "    if (!Platform.isAndroid) return null;\n",
+    "poner": "    // Web: la página se pone al día sola; no hay versión que instalar.\n    if (identical(0, 0)) return null;\n"
+  }
+]

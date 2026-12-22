@@ -5,11 +5,14 @@
 2. Comprueba que cada original reemplazado sea el mismo para el que se
    escribió su versión web (huella en reemplazos.json). Si cambió, frena y
    avisa: hay que revisar ese reemplazo. Eso traba la web, nunca la APK.
-3. Pone encima los archivos de web_app/reemplazos/ y la carpeta web/.
-4. Compila: flutter build web (queda en web_app/_copia/build/web).
+3. Saca de la copia lo que solo usa el teléfono (quitar.txt), pone encima los archivos de web_app/reemplazos/ y la carpeta web/, y
+   aplica los parches de web_app/parches/<ruta>.json (cambios chicos y
+   exactos: si el texto a cambiar ya no está igual en app/, frena y avisa).
+4. Revisa la copia (flutter analyze, sin avisos) y compila: flutter build web (queda en web_app/_copia/build/web).
 
 Uso:
   python web_app/armar.py            # copia, comprueba y compila
+  python web_app/armar.py --base-href /web/   # para publicarla en /web/
   python web_app/armar.py --anotar   # anota las huellas actuales (después
                                      # de revisar un reemplazo a mano)
 """
@@ -28,7 +31,9 @@ WEB = RAIZ / "web_app"
 COPIA = WEB / "_copia"
 REEMPLAZOS = WEB / "reemplazos"
 HUELLAS = WEB / "reemplazos.json"
-NO_COPIAR = {"build", ".dart_tool", "android", "ios", "web", ".idea"}
+PARCHES = WEB / "parches"
+NO_COPIAR = {"build", ".dart_tool", "android", "ios", "web", ".idea", "test"}
+QUITAR = WEB / "quitar.txt"
 
 
 def huella(p: Path) -> str:
@@ -65,6 +70,31 @@ def comprobar() -> None:
         sys.exit(1)
 
 
+def parchar() -> None:
+    """Aplica cada parche a la copia. Cada uno: [{"buscar", "poner"}]; el
+    texto a buscar tiene que estar exactamente una vez."""
+    fallas = []
+    for archivo in sorted(PARCHES.rglob("*.json")):
+        rel = archivo.relative_to(PARCHES).with_suffix("")
+        destino = COPIA / rel
+        if not destino.exists():
+            fallas.append(f"app/{rel} ya no existe")
+            continue
+        texto = destino.read_text()
+        for i, cambio in enumerate(json.loads(archivo.read_text()), 1):
+            veces = texto.count(cambio["buscar"])
+            if veces != 1:
+                fallas.append(f"app/{rel}, cambio {i}: el texto a cambiar está {veces} veces")
+                continue
+            texto = texto.replace(cambio["buscar"], cambio["poner"])
+        destino.write_text(texto)
+    if fallas:
+        print("La web no se arma hasta revisar esto (la APK no se ve afectada):")
+        for f in fallas:
+            print(" -", f)
+        sys.exit(1)
+
+
 def copiar() -> None:
     if COPIA.exists():
         shutil.rmtree(COPIA)
@@ -80,6 +110,14 @@ def copiar() -> None:
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REEMPLAZOS / rel, destino)
     shutil.copytree(WEB / "web", COPIA / "web")
+    for linea in QUITAR.read_text().splitlines():
+        rel = linea.strip()
+        if not rel or rel.startswith("#"):
+            continue
+        if not (COPIA / rel).exists():
+            print(f"La web no se arma: quitar.txt nombra app/{rel}, que ya no existe.")
+            sys.exit(1)
+        (COPIA / rel).unlink()
 
 
 def main() -> None:
@@ -88,7 +126,14 @@ def main() -> None:
         return
     comprobar()
     copiar()
-    subprocess.run(["flutter", "build", "web", "--release"], cwd=COPIA, check=True)
+    parchar()
+    # La copia ya parchada tiene que quedar sin avisos, igual que la app.
+    subprocess.run(["flutter", "pub", "get"], cwd=COPIA, check=True)
+    subprocess.run(["flutter", "analyze", "lib"], cwd=COPIA, check=True)
+    orden = ["flutter", "build", "web", "--release"]
+    if "--base-href" in sys.argv:
+        orden += ["--base-href", sys.argv[sys.argv.index("--base-href") + 1]]
+    subprocess.run(orden, cwd=COPIA, check=True)
     print(f"Listo: {(COPIA / 'build' / 'web').relative_to(RAIZ)}")
 
 

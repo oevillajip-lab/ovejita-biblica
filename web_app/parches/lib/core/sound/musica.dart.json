@@ -1,0 +1,6 @@
+[
+  {
+    "buscar": "        final f = await r.obtener(clave);\n        fuente = f != null\n            ? DeviceFileSource(f.path)\n            : AssetSource(clave.substring(7));",
+    "poner": "        // Web: se toca directo desde la dirección del servidor.\n        fuente = UrlSource(r.url(clave)!);"
+  }
+]

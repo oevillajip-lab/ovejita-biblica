@@ -1,0 +1,14 @@
+[
+  {
+    "buscar": "import 'dart:io';\n",
+    "poner": ""
+  },
+  {
+    "buscar": "import 'package:path_provider/path_provider.dart';\n",
+    "poner": ""
+  },
+  {
+    "buscar": "      final dir = await getTemporaryDirectory();\n      final archivo = File('${dir.path}/ovi_versiculo.png');\n      await archivo.writeAsBytes(datos.buffer.asUint8List());\n      await SharePlus.instance.share(\n        ShareParams(text: widget.mensaje, files: [XFile(archivo.path)]),\n      );",
+    "poner": "      // Web: la imagen va directo, sin archivo en disco.\n      await SharePlus.instance.share(\n        ShareParams(\n          text: widget.mensaje,\n          files: [\n            XFile.fromData(\n              datos.buffer.asUint8List(),\n              name: 'ovi_versiculo.png',\n              mimeType: 'image/png',\n            ),\n          ],\n        ),\n      );"
+  }
+]

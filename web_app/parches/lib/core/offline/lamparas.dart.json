@@ -1,0 +1,10 @@
+[
+  {
+    "buscar": "import 'dart:io';\n\n",
+    "poner": ""
+  },
+  {
+    "buscar": "  static double? _leerUptime() {\n    try {\n      final texto = File('/proc/uptime').readAsStringSync();\n      return double.tryParse(texto.split(' ').first);\n    } on FileSystemException {\n      // Sin permiso de lectura en este teléfono: queda solo el tiempo con\n      // el juego abierto (nunca cuenta de más).\n      return null;\n    }\n  }\n",
+    "poner": "  // Web: el navegador no deja leer el arranque del equipo; queda solo el\n  // tiempo con el juego abierto (nunca cuenta de más).\n  static double? _leerUptime() => null;\n"
+  }
+]

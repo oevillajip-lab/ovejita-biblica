@@ -1,0 +1,5 @@
+# Archivos del teléfono que la web no usa: se sacan de la copia (nunca de app/).
+lib/core/resources/partes/carpetas.dart
+lib/core/resources/partes/copias.dart
+lib/core/resources/partes/fabrica.dart
+lib/games/web/servidor_local.dart
