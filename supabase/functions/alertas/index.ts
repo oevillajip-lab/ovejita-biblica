@@ -120,7 +120,7 @@ async function enviarPush() {
             message: {
               fid: t.token,
               notification: { title, body },
-              data: { type: "cheat_alert" },
+              data: { type: "cheat_alert", destino: "inicio" },
               android: { priority: "HIGH", notification: { sound: "default" } },
             },
           }),

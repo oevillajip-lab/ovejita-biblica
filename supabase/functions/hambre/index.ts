@@ -56,7 +56,7 @@ Deno.serve(async () => {
           message: {
             fid: r.token,
             notification: { title, body },
-            data: { type: "hambre" },
+            data: { type: "hambre", destino: "comer" },
             android: { priority: "HIGH", notification: { sound: "default" } },
           },
         }),

@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
         message: {
           fid: r.token,
           notification: { title: `¡Nueva versión de Ovi${version ? ` (${version})` : ""}!`, body },
-          data: { type: "update", build: String(build) },
+          data: { type: "update", build: String(build), destino: "inicio" },
           android: { priority: "HIGH", notification: { sound: "default" } },
         },
       }),
