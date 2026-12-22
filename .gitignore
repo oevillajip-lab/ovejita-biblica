@@ -45,3 +45,6 @@ Thumbs.db
 # Caché de Python de las herramientas
 __pycache__/
 *.pyc
+
+# Web app: copia que se arma sola (web_app/armar.py)
+web_app/_copia/
