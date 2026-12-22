@@ -50,10 +50,11 @@ jobs:
           python scripts/sync_contenido.py subir > contenido.sql
           # Primero se suben los archivos (así las direcciones nuevas ya
           # existen), después se actualiza la lista y al final se borra del
-          # bucket lo que ya no está en la carpeta.
+          # bucket lo que ya no está en la carpeta (menos web/: la web app,
+          # que publica la tarea "Web app").
           aws s3 sync subir "$BUCKET" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f contenido.sql
-          aws s3 sync subir "$BUCKET" --endpoint-url "$R2_ENDPOINT" --delete --only-show-errors
+          aws s3 sync subir "$BUCKET" --endpoint-url "$R2_ENDPOINT" --delete --exclude "web/*" --only-show-errors
           echo "### Contenido sincronizado" >> "$GITHUB_STEP_SUMMARY"
           echo "- Historias: $(grep -c "into public.stories" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Accesorios de la carpeta: $(grep -c "into public.accessory_catalog" contenido.sql || true)" >> "$GITHUB_STEP_SUMMARY"
