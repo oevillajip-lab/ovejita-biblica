@@ -16,6 +16,7 @@ import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import 'boton_revancha.dart';
 import 'desafio_repository.dart';
+import 'widgets/tarjetas_ruleta.dart';
 import 'elegir_amigo_screen.dart';
 import 'insignia.dart';
 import 'liga.dart';
@@ -275,6 +276,35 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                     ),
+                    if (d.misTarjetas case final mias?) ...[
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          children: [
+                            TarjetasRuleta(
+                              nombre: Interfaz.t(
+                                'desafio.resultado_screen.tu',
+                                'Tú',
+                              ),
+                              ganadas: mias,
+                            ),
+                            const SizedBox(height: 8),
+                            TarjetasRuleta(
+                              nombre: d.otroNombre,
+                              ganadas: d.susTarjetas ?? const {},
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     if (d.marcadorFinal case final m?
                         when m.filas.isNotEmpty) ...[
                       const SizedBox(height: 14),

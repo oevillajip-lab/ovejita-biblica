@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -16,16 +17,24 @@ import '../../core/ui/nav_buttons.dart';
 import '../../core/ui/scene_text.dart';
 import '../mascot/mascot_avatar.dart';
 import '../roulette/roulette_category.dart';
+import '../roulette/roulette_wheel.dart';
+import '../../core/ui/diseno.dart';
 import 'desafio_repository.dart';
 import 'resultado_screen.dart';
+import 'widgets/tarjetas_ruleta.dart';
 import '../../core/sound/vibrar.dart';
 import '../../core/errores/errores.dart';
 import '../../core/interfaz/pantalla_servidor.dart';
 import '../../core/interfaz/boton_servidor.dart';
 import '../../core/interfaz/interfaz.dart';
 
+part 'widgets/turno_ruleta.dart';
+
 /// Mi turno de un desafío: preguntas de a una con reloj, hasta el primer
 /// error. Salir (atrás o dejar la app) es abandonar: se pierde la partida.
+/// En ¡A girar! cada pregunta sale de girar la ruleta, acertar da la tarjeta
+/// de su categoría y fallar le pasa el turno al otro (salir no es perder: la
+/// pregunta abierta cuenta como fallada).
 class TurnoScreen extends StatefulWidget {
   const TurnoScreen({
     super.key,
@@ -42,8 +51,24 @@ class TurnoScreen extends StatefulWidget {
   State<TurnoScreen> createState() => _TurnoScreenState();
 }
 
-class _TurnoScreenState extends State<TurnoScreen> {
+class _TurnoScreenState extends State<TurnoScreen>
+    with SingleTickerProviderStateMixin {
   DesafioRepository? _repo;
+
+  // ¡A girar!: la ruleta antes de cada pregunta y las tarjetas de los dos.
+  bool get _esRuleta => widget.juego.ruleta;
+  late final AnimationController _giro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
+  Animation<double>? _giroAnim;
+  final _azar = math.Random();
+  double _angulo = 0;
+  bool _enRuleta = false;
+  bool _girando = false;
+  RouletteCategory? _cayo;
+  Set<String> _mias = const {};
+  Set<String> _suyas = const {};
   PreguntaDesafio? _q;
   RespuestaDesafio? _r;
   int? _elegida;
@@ -59,8 +84,17 @@ class _TurnoScreenState extends State<TurnoScreen> {
     super.didChangeDependencies();
     if (_repo == null) {
       _repo = DesafioRepository(AppScope.of(context).client);
-      // Dejar la app en medio del turno es abandonar.
-      _vida = AppLifecycleListener(onPause: () => unawaited(_abandonar()));
+      if (_esRuleta) {
+        // Ruleta: dejar la app no es perder (la pregunta abierta vence sola
+        // y cuenta como fallada).
+        _giro.addListener(() {
+          if (mounted) setState(() => _angulo = _giroAnim?.value ?? _angulo);
+        });
+        unawaited(_cargarTarjetas());
+      } else {
+        // Dejar la app en medio del turno es abandonar.
+        _vida = AppLifecycleListener(onPause: () => unawaited(_abandonar()));
+      }
       unawaited(_siguiente());
     }
   }
@@ -69,10 +103,104 @@ class _TurnoScreenState extends State<TurnoScreen> {
   void dispose() {
     _reloj?.cancel();
     _vida?.dispose();
+    _giro.dispose();
     super.dispose();
   }
 
+  /// Ruleta: las tarjetas de los dos al entrar.
+  Future<void> _cargarTarjetas() async {
+    try {
+      final d = await _repo!.ver(widget.desafioId);
+      if (!mounted || d == null) return;
+      setState(() {
+        _mias = d.misTarjetas ?? const {};
+        _suyas = d.susTarjetas ?? const {};
+      });
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'turno_screen.tarjetas');
+    }
+  }
+
+  /// Ruleta: «¡Girar!». El servidor elige la categoría y la pregunta; la
+  /// ruleta da sus vueltas y cae ahí, y recién entonces aparece la pregunta.
+  Future<void> _girar() async {
+    if (_girando) return;
+    setState(() {
+      _girando = true;
+      _cayo = null;
+      _sinConexion = false;
+    });
+    PreguntaDesafio? q;
+    try {
+      q = await _repo!.pregunta(widget.desafioId);
+    } catch (fallo, pila) {
+      Errores.anotar(fallo, pila, 'turno_screen.girar');
+      if (mounted) {
+        setState(() {
+          _girando = false;
+          _sinConexion = true;
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (q == null) {
+      // Ya no me toca (terminó): al resultado.
+      final d = await _repo!.ver(widget.desafioId);
+      if (mounted && d != null) _irAlResultado(d);
+      return;
+    }
+    final actual = q;
+    _giroAnim = Tween(
+      begin: _angulo,
+      end: anguloPara(actual.categoria, _angulo, _azar),
+    ).animate(CurvedAnimation(parent: _giro, curve: Curves.easeOutCubic));
+    unawaited(Sonidos.instance.tocar('lanzar'));
+    await _giro.forward(from: 0);
+    if (!mounted) return;
+    setState(() {
+      _cayo = RouletteCategory.all
+          .where((c) => c.id == actual.categoria)
+          .firstOrNull;
+      _mias = actual.tarjetas;
+      _suyas = actual.tarjetasRival;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    setState(() {
+      _girando = false;
+      _enRuleta = false;
+    });
+    _mostrar(actual);
+  }
+
+  /// Muestra la pregunta y larga su reloj (en la ruleta, sin contar el giro).
+  void _mostrar(PreguntaDesafio actual) {
+    setState(() {
+      _q = actual;
+      _restante = _esRuleta
+          ? math.min(actual.restante, actual.segundos.toDouble())
+          : actual.restante;
+    });
+    _reloj?.cancel();
+    _reloj = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      if (!mounted || _r != null || _enviando) return;
+      setState(() => _restante -= 0.1);
+      if (_restante <= 0) unawaited(_responder(-1));
+    });
+  }
+
   Future<void> _siguiente() async {
+    if (_esRuleta) {
+      // Ruleta: antes de cada pregunta, a girar.
+      setState(() {
+        _q = null;
+        _r = null;
+        _elegida = null;
+        _enRuleta = true;
+      });
+      return;
+    }
     setState(() {
       _q = null;
       _r = null;
@@ -94,17 +222,7 @@ class _TurnoScreenState extends State<TurnoScreen> {
       if (mounted && d != null) _irAlResultado(d);
       return;
     }
-    final actual = q;
-    setState(() {
-      _q = actual;
-      _restante = actual.restante;
-    });
-    _reloj?.cancel();
-    _reloj = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (!mounted || _r != null || _enviando) return;
-      setState(() => _restante -= 0.1);
-      if (_restante <= 0) unawaited(_responder(-1));
-    });
+    _mostrar(q);
   }
 
   Future<void> _responder(int opcion) async {
@@ -138,6 +256,7 @@ class _TurnoScreenState extends State<TurnoScreen> {
     setState(() {
       _r = r;
       _enviando = false;
+      if (_esRuleta) _mias = r!.tarjetas;
     });
     await Future<void>.delayed(Duration(milliseconds: r.correcta ? 900 : 1800));
     if (!mounted) return;
@@ -171,8 +290,35 @@ class _TurnoScreenState extends State<TurnoScreen> {
     PushService.notify('desafio', {'desafio_id': widget.desafioId}),
   );
 
-  /// Atrás: avisa que salir es perder.
+  /// Atrás: avisa que salir es perder (en la ruleta, que la pregunta abierta
+  /// cuenta como fallada y le toca al otro).
   Future<void> _quiereSalir() async {
+    if (_esRuleta) {
+      final q = _q;
+      if (q == null || _r != null) {
+        if (!_girando && mounted) {
+          _terminado = true;
+          Navigator.of(context).pop();
+        }
+        return;
+      }
+      final salir = await showGameDialog(
+        context,
+        title: Interfaz.t('desafio.turno_screen.salir_del_turno', '¿Salir?'),
+        message: Interfaz.f(
+          'desafio.turno_screen.esta_pregunta_cuenta_como_fallada',
+          'Esta pregunta cuenta como fallada y le toca a {1}.',
+          [widget.otroNombre],
+        ),
+        confirmLabel: Interfaz.t('desafio.turno_screen.salir', 'Salir'),
+        cancelLabel: Interfaz.t(
+          'desafio.turno_screen.seguir_jugando_2',
+          'Seguir jugando',
+        ),
+      );
+      if (salir && mounted) await _responder(-1);
+      return;
+    }
     final salir = await showGameDialog(
       context,
       title: Interfaz.t(
@@ -233,7 +379,19 @@ class _TurnoScreenState extends State<TurnoScreen> {
                 ),
                 Expanded(
                   child: _sinConexion
-                      ? _SinConexion(onReintentar: _siguiente)
+                      ? _SinConexion(
+                          onReintentar: _esRuleta ? _girar : _siguiente,
+                        )
+                      : _esRuleta && _enRuleta
+                      ? _Ruleta(
+                          angulo: _angulo,
+                          mias: _mias,
+                          suyas: _suyas,
+                          otroNombre: widget.otroNombre,
+                          girando: _girando,
+                          cayo: _cayo,
+                          onGirar: _girar,
+                        )
                       : q == null
                       ? const Center(child: CircularProgressIndicator())
                       : _Pregunta(

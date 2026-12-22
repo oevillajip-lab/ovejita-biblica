@@ -225,7 +225,18 @@ class Desafio {
       vence = DateTime.tryParse('${j['vence']}')?.toLocal(),
       revanchaDe = (j['revancha_de'] as num?)?.toInt(),
       revanchaId = (j['revancha_id'] as num?)?.toInt(),
-      revanchaHasta = DateTime.tryParse('${j['revancha_hasta']}')?.toLocal();
+      revanchaHasta = DateTime.tryParse('${j['revancha_hasta']}')?.toLocal(),
+      misTarjetas = j['mis_tarjetas'] is List
+          ? _textos(j['mis_tarjetas'])
+          : null,
+      susTarjetas = j['sus_tarjetas'] is List
+          ? _textos(j['sus_tarjetas'])
+          : null;
+
+  /// ¡A girar!: las tarjetas (categorías ganadas) de cada uno; null en los
+  /// demás juegos.
+  final Set<String>? misTarjetas;
+  final Set<String>? susTarjetas;
 
   final int id;
   final JuegoDesafio juego;
@@ -357,7 +368,17 @@ class PreguntaDesafio {
       opciones = [for (final o in j['opciones'] as List) '$o'],
       categoria = j['categoria'] as String?,
       segundos = (j['segundos'] as num?)?.toInt() ?? 10,
-      restante = (j['restante'] as num?)?.toDouble() ?? 10;
+      restante = (j['restante'] as num?)?.toDouble() ?? 10,
+      ruleta = j['ruleta'] == true,
+      tarjetas = _textos(j['tarjetas']),
+      tarjetasRival = _textos(j['tarjetas_rival']);
+
+  /// ¡A girar!: la pregunta salió de girar la ruleta (cae en [categoria]).
+  final bool ruleta;
+
+  /// Las categorías que ya ganó cada uno (tarjetas).
+  final Set<String> tarjetas;
+  final Set<String> tarjetasRival;
 
   final int idx;
   final int numero;
@@ -381,9 +402,13 @@ class RespuestaDesafio {
       aciertos = (json['aciertos'] as num?)?.toInt() ?? 0,
       fin = json['fin'] == true,
       explicacion = json['explicacion'] as String?,
-      referencia = json['referencia'] as String?;
+      referencia = json['referencia'] as String?,
+      tarjetas = _textos(json['tarjetas']);
 
   final Map<String, dynamic> json;
+
+  /// ¡A girar!: mis tarjetas después de responder.
+  final Set<String> tarjetas;
   final bool correcta;
   final bool aTiempo;
   final int correctIndex;
@@ -602,3 +627,8 @@ class DesafioRepository {
       Desafio(Map<String, dynamic>.from(r as Map)),
   ];
 }
+
+/// Una lista de textos del servidor (vacía si no vino).
+Set<String> _textos(Object? v) => {
+  for (final x in v is List ? v : const []) '$x',
+};

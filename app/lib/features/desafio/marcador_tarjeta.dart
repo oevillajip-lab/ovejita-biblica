@@ -10,6 +10,10 @@ import '../../core/interfaz/interfaz.dart';
 /// Nombre e ícono de cada dato (contenido: juegos.json, «marcador»; se
 /// cambian sin compilar). Los íconos son dibujos del juego.
 Map<String, (String, String)> get _porDefecto => <String, (String, String)>{
+  'tarjetas': (
+    Interfaz.t('desafio.marcador_tarjeta.tarjetas', 'Tarjetas'),
+    'assets/iconos/copa.png',
+  ),
   'aciertos': (
     Interfaz.t('desafio.marcador_tarjeta.aciertos', 'Aciertos'),
     'assets/juegos/premios/estrella.png',
@@ -97,6 +101,10 @@ Map<String, (String, String)> get _porDefecto => <String, (String, String)>{
 
 /// Por qué ganó el que ganó, en pocas palabras: «menos piedras».
 String motivoDe(String id, JuegoDesafio juego) => switch (id) {
+  'tarjetas' => Interfaz.t(
+    'desafio.marcador_tarjeta.mas_tarjetas',
+    'más tarjetas',
+  ),
   'aciertos' => Interfaz.t(
     'desafio.marcador_tarjeta.mas_aciertos',
     'más aciertos',
