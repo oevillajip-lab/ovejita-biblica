@@ -3,6 +3,9 @@
 // Ovi con su botón. iPhone/iPad: Apple no deja instalar con un botón, así
 // que guía los pasos (Compartir → Agregar a inicio). Abierta desde el acceso
 // directo no aparece nunca; con «Ahora no» vuelve recién en unos días.
+// Después ofrece «Activa los avisos»: el navegador (sobre todo el iPhone)
+// solo deja pedir el permiso con un toque; al darlo avisa al juego con el
+// evento «ovi-avisos» (push_service de la web).
 (() => {
   const DIAS_SIN_AVISO = 3;
   const ESPERA_MS = 4000;
@@ -11,15 +14,16 @@
   const instalada = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
-  if (instalada()) return;
+  const CLAVE_AVISOS = 'ovi_avisos_hasta';
 
-  const guardado = () => {
-    try { return Number(localStorage.getItem(CLAVE_HASTA) || 0); } catch (e) { return 0; }
+  const guardado = (clave) => {
+    try { return Number(localStorage.getItem(clave) || 0); } catch (e) { return 0; }
   };
-  const posponer = () => {
-    try { localStorage.setItem(CLAVE_HASTA, String(Date.now() + DIAS_SIN_AVISO * 864e5)); } catch (e) { /* navegador sin guardado: vuelve a ofrecer la próxima vez */ }
+  const posponerClave = (clave) => {
+    try { localStorage.setItem(clave, String(Date.now() + DIAS_SIN_AVISO * 864e5)); } catch (e) { /* navegador sin guardado: vuelve a ofrecer la próxima vez */ }
   };
-  if (guardado() > Date.now()) return;
+  const posponer = () => posponerClave(CLAVE_HASTA);
+  const ofrecerInstalar = !instalada() && guardado(CLAVE_HASTA) <= Date.now();
 
   const ua = navigator.userAgent;
   const esApple = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -29,7 +33,7 @@
   const ICONO_COMPARTIR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2E7CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   const ICONO_AGREGAR = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2E2A28" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
-  function tarjeta(html) {
+  function tarjeta(html, alTocarFuera = posponer) {
     const fondo = document.createElement('div');
     fondo.className = 'ovi-instalar';
     fondo.innerHTML = '<div class="ovi-instalar-tarjeta">' + html + '</div>';
@@ -39,7 +43,7 @@
       fondo.classList.remove('visible');
       setTimeout(() => fondo.remove(), 300);
     };
-    fondo.addEventListener('click', (e) => { if (e.target === fondo) { posponer(); cerrar(); } });
+    fondo.addEventListener('click', (e) => { if (e.target === fondo) { alTocarFuera(); cerrar(); } });
     return { fondo, cerrar };
   }
 
@@ -48,7 +52,8 @@
       '<img class="ovi-instalar-logo" src="' + LOGO + '" alt="Ovi">' +
       '<h2>¡Listo!</h2>' +
       '<p>Ahora puedes entrar a Ovi directo desde tu pantalla de inicio.</p>' +
-      '<button class="ovi-boton si">¡Genial!</button>'
+      '<button class="ovi-boton si">¡Genial!</button>',
+      () => {}
     );
     t.fondo.querySelector('.si').onclick = t.cerrar;
   }
@@ -58,7 +63,7 @@
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     pedido = e;
-    setTimeout(ofrecer, ESPERA_MS);
+    if (ofrecerInstalar) setTimeout(ofrecer, ESPERA_MS);
   });
   window.addEventListener('appinstalled', () => {
     pedido = null;
@@ -108,5 +113,34 @@
     t.fondo.querySelector('.no').onclick = () => { posponer(); t.cerrar(); };
   }
 
-  if (esApple) setTimeout(guiaApple, ESPERA_MS);
+  if (esApple && ofrecerInstalar) setTimeout(guiaApple, ESPERA_MS);
+
+  // ---- Avisos (notificaciones) ----
+  // En iPhone solo existen con Ovi instalada en la pantalla de inicio.
+  const puedeAvisos = 'Notification' in window && 'serviceWorker' in navigator &&
+    (!esApple || instalada());
+  function ofrecerAvisos() {
+    if (!puedeAvisos || Notification.permission !== 'default') return;
+    if (guardado(CLAVE_AVISOS) > Date.now()) return;
+    if (document.querySelector('.ovi-instalar')) {
+      setTimeout(ofrecerAvisos, 20000);
+      return;
+    }
+    const t = tarjeta(
+      '<img class="ovi-instalar-logo" src="' + LOGO + '" alt="Ovi">' +
+      '<h2>Activa los avisos</h2>' +
+      '<p>Así te enteras cuando te desafían, te toca jugar o te piden amistad.</p>' +
+      '<button class="ovi-boton si">Activar avisos</button>' +
+      '<button class="ovi-boton no">Ahora no</button>',
+      () => posponerClave(CLAVE_AVISOS)
+    );
+    t.fondo.querySelector('.si').onclick = async () => {
+      t.cerrar();
+      const r = await Notification.requestPermission();
+      if (r === 'granted') window.dispatchEvent(new Event('ovi-avisos'));
+      else posponerClave(CLAVE_AVISOS);
+    };
+    t.fondo.querySelector('.no').onclick = () => { posponerClave(CLAVE_AVISOS); t.cerrar(); };
+  }
+  if (puedeAvisos) setTimeout(ofrecerAvisos, ESPERA_MS * 2);
 })();

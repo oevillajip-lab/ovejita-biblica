@@ -42,6 +42,18 @@ guía los pasos (Compartir → Agregar a inicio), porque Apple no deja instalar
 con un botón. Abierta desde el acceso directo no aparece; con «Ahora no»
 vuelve a los 3 días.
 
+## Avisos (notificaciones)
+
+- `reemplazos/lib/core/push/push_service.dart`: Firebase con la config web
+  pública y la clave VAPID; registra el destino como `plataforma = 'web'`.
+  No pide permiso solo: espera el evento `ovi-avisos`.
+- `web/instalar.js`: tarjeta «Activa los avisos» (el iPhone solo deja pedir
+  el permiso con un toque y con Ovi instalada en la pantalla de inicio).
+- `web/firebase-messaging-sw.js`: muestra el aviso con el juego cerrado y al
+  tocarlo abre el juego.
+- Servidor: los mismos envíos de siempre (FCM por FID); «Nueva versión» no
+  va a los navegadores.
+
 ## Dónde se publica
 
 Tarea **Web app** (a mano) → Cloudflare R2, carpeta `web/`, junto a las
