@@ -1,0 +1,54 @@
+# Arma y publica la web app (para iPhone y cualquier navegador). Solo a mano.
+#
+# NO toca la APK: no compila Android, no cambia app/ ni la versión publicada.
+# Copia app/ a web_app/_copia/ con web_app/armar.py (sus reemplazos y
+# parches van encima de la copia) y sube el resultado a Cloudflare R2, en
+# la carpeta web/ del mismo lugar que las imágenes del juego:
+# https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web/index.html
+name: Web app
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: "Rama de donde se arma"
+        default: web-app
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.rama }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Armar la web (sin tocar app/)
+        run: python3 web_app/armar.py --base-href /web/
+
+      - name: Publicar en R2 (carpeta web/)
+        run: |
+          set -euo pipefail
+          D=web_app/_copia/build/web
+          # Lo que cambia en cada versión, sin caché; el resto, con caché.
+          aws s3 sync "$D" s3://ovi-recursos/web --endpoint-url "$R2_ENDPOINT" \
+            --delete --only-show-errors --cache-control "public, max-age=3600"
+          for f in index.html flutter_bootstrap.js flutter_service_worker.js version.json manifest.json main.dart.js; do
+            [ -f "$D/$f" ] && aws s3 cp "$D/$f" "s3://ovi-recursos/web/$f" --endpoint-url "$R2_ENDPOINT" \
+              --cache-control "no-cache" --only-show-errors
+          done
+          echo "### Web app publicada" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web/index.html" >> "$GITHUB_STEP_SUMMARY"
