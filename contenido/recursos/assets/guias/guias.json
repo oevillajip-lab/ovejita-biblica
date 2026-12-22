@@ -78,7 +78,7 @@
   {
    "titulo": "Desafíos y revancha",
    "gesto": "playing",
-   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Tu amigo tiene {{desafios.vence_horas}} horas para jugar; si no juega, el desafío desaparece y te avisamos. Al terminar, puedes pedir la revancha desde el resultado o la notificación. Con el mismo amigo pueden jugar hasta {{desafios.mismo_amigo_veces}} desafíos por día, cada uno con su revancha.",
+   "texto": "Desafía a un amigo al mismo juego: los dos juegan lo mismo y gana el mejor. Tu amigo tiene {{desafios.vence_horas}} horas para jugar; si no juega, el desafío desaparece y te avisamos. Al terminar, puedes pedir la revancha desde el resultado o la notificación. Pueden desafiarse las veces que quieran; contra un mismo rival, solo las primeras {{desafios.perlas_mismo_rival_dia}} victorias del día dan perla.",
    "texto_ninos": "Desafía a un amigo. Si te ganan, ¡pide la revancha!"
   },
   {

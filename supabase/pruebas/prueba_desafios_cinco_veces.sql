@@ -1,8 +1,8 @@
--- Los mismos dos se desafían hasta mismo_amigo_veces veces por día, y cada
--- desafío trae su revancha, que no cuenta.
+-- Con un límite puesto (mismo_amigo_veces), los mismos dos se desafían hasta
+-- esas veces por día, y cada desafío trae su revancha, que no cuenta. (Por
+-- defecto no hay límite: ver prueba_perlas_por_rival.)
 insert into public.friendships (requester, addressee, status) values (:'ana', :'caro', 'accepted') on conflict do nothing;
-select pg_temp.debe((select (value ->> 'mismo_amigo_veces')::int from public.app_config where key = 'desafios') = 5,
-  'cinco desafíos por día entre los mismos');
+update public.app_config set value = value || '{"mismo_amigo_veces": 5}' where key = 'desafios';
 
 -- Un desafío ya jugado de Ana a Caro (hace 1 h).
 create temp table hechos (n int);
