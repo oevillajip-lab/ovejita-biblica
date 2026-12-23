@@ -79,19 +79,83 @@ jobs:
               | while read -r b p; do printf '| %s | %s |\n' "${p#"$D"/assets/}" "$(numfmt --to=iec --suffix=B "$b")"; done
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # El código y las letras se suben COMPRIMIDOS (gzip). El navegador los
+      # descomprime solo, así que el juego no cambia en nada: lo único que
+      # cambia es cuánto viaja por la red al abrirlo. Los dibujos, la música
+      # y los sonidos NO se comprimen: ya lo están, y volver a comprimirlos
+      # no gana nada. Esto es solo de la web: el APK sale de app/, que esta
+      # tarea ni siquiera toca.
       - name: Publicar en R2 (carpeta web/)
         run: |
           set -euo pipefail
           D=web_app/_copia/build/web
-          # Lo que cambia en cada versión, sin caché; el resto, con caché.
+          COMPR=( "*.js" "*.wasm" "*.json" "*.ttf" "*.otf" "*.css" "*.map" )
+          sinComprimir=()
+          for p in "${COMPR[@]}"; do sinComprimir+=( --exclude "$p" ); done
+
+          # 1) Lo que va tal cual (dibujos, sonidos, index.html...).
           aws s3 sync "$D" s3://ovi-recursos/web --endpoint-url "$R2_ENDPOINT" \
-            --delete --only-show-errors --cache-control "public, max-age=3600"
-          for f in index.html flutter_bootstrap.js flutter_service_worker.js version.json manifest.json main.dart.js; do
-            [ -f "$D/$f" ] && aws s3 cp "$D/$f" "s3://ovi-recursos/web/$f" --endpoint-url "$R2_ENDPOINT" \
-              --cache-control "no-cache" --only-show-errors
+            --delete --only-show-errors --cache-control "public, max-age=3600" \
+            "${sinComprimir[@]}"
+
+          # 2) Lo comprimible, comprimido y con su tipo correcto (si el tipo
+          #    se pierde, el navegador no sabe qué bajó y el juego no abre).
+          tipo() {
+            case "$1" in
+              *.js|*.map) echo "text/javascript";;
+              *.wasm)     echo "application/wasm";;
+              *.json)     echo "application/json";;
+              *.ttf)      echo "font/ttf";;
+              *.otf)      echo "font/otf";;
+              *.css)      echo "text/css";;
+              *)          echo "application/octet-stream";;
+            esac
+          }
+          find "$D" -type f \( -name '*.js' -o -name '*.wasm' -o -name '*.json' \
+                            -o -name '*.ttf' -o -name '*.otf' -o -name '*.css' -o -name '*.map' \) -print0 |
+          while IFS= read -r -d '' f; do
+            rel="${f#"$D"/}"
+            # Lo que cambia en cada versión va sin caché; el resto con caché.
+            cache="public, max-age=3600"
+            case "$rel" in
+              flutter_bootstrap.js|flutter_service_worker.js|version.json|manifest.json|main.dart.js)
+                cache="no-cache";;
+            esac
+            gzip -9 -c "$f" > "$f.gz"
+            aws s3 cp "$f.gz" "s3://ovi-recursos/web/$rel" --endpoint-url "$R2_ENDPOINT" \
+              --content-encoding gzip --content-type "$(tipo "$rel")" \
+              --cache-control "$cache" --only-show-errors
+            rm -f "$f.gz"
           done
+
+          # index.html va sin comprimir y sin caché: es chico y es la puerta.
+          aws s3 cp "$D/index.html" s3://ovi-recursos/web/index.html \
+            --endpoint-url "$R2_ENDPOINT" --cache-control "no-cache" --only-show-errors
           echo "### Web app publicada" >> "$GITHUB_STEP_SUMMARY"
           echo "https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web/index.html" >> "$GITHUB_STEP_SUMMARY"
+
+      # Red de seguridad: se baja lo publicado y se comprueba que llegue
+      # EXACTAMENTE igual a lo que compiló Flutter. Si algo no coincide, la
+      # tarea falla acá y se ve enseguida, en vez de romperse en el teléfono.
+      - name: Comprobar que lo publicado llega bien
+        run: |
+          set -euo pipefail
+          D=web_app/_copia/build/web
+          U=https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web
+          mal=0
+          for f in main.dart.js canvaskit/canvaskit.wasm flutter.js flutter_bootstrap.js index.html \
+                   assets/assets/fonts/fredoka/Fredoka-Variable.ttf; do
+            [ -f "$D/$f" ] || continue
+            esperado=$(sha256sum "$D/$f" | cut -d' ' -f1)
+            recibido=$(curl -sS --compressed "$U/$f" | sha256sum | cut -d' ' -f1)
+            if [ "$esperado" = "$recibido" ]; then
+              echo "OK    $f"
+            else
+              echo "MAL   $f: lo que llega no es lo que se compiló"
+              mal=1
+            fi
+          done
+          [ "$mal" = 0 ] || { echo "La web publicada no coincide con la compilada."; exit 1; }
 
       # ¿El servidor los entrega comprimidos? Lo que importa no es lo que
       # pesa el archivo sino lo que viaja por la red hasta el teléfono.
