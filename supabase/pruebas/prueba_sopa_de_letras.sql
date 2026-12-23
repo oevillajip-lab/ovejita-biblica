@@ -5,8 +5,6 @@ reset role;
 -- La fila existe, está encendida, es juego web y la ven todas las edades.
 select pg_temp.debe(exists (select 1 from public.games where id = 'sopa' and enabled),
   'la sopa de letras está encendida');
-select pg_temp.debe((select solo_probadores from public.games where id = 'sopa'),
-  'arranca solo para probadores: nadie más la ve hasta que se largue');
 select pg_temp.debe((select config -> 'web' ->> 'nombre' from public.games where id = 'sopa') = 'Sopa de letras',
   'tiene config.web: la app la abre como juego HTML, no de la app');
 select pg_temp.debe((select config -> 'web' ->> 'horizontal' from public.games where id = 'sopa') = 'false',
@@ -35,3 +33,23 @@ select pg_temp.debe(((select v from r) ->> 'puntos')::int = 20 * 30,
   'el servidor corta las palabras infladas con el tope por minuto');
 
 reset role;
+
+-- Segunda vuelta: la sopa ya es para todos y los tres juegos salieron de la
+-- lista sin romper la aventura ni los desafíos empezados.
+select pg_temp.debe((select not solo_probadores from public.games where id = 'sopa'),
+  'la sopa ya la ven todos los jugadores');
+select pg_temp.debe((select count(*) from public.games
+                      where id in ('rebano', 'encuentra', 'figura') and not enabled) = 3,
+  'los tres juegos salieron de la lista de minijuegos');
+select pg_temp.debe((select count(*) from public.games
+                      where id in ('rebano', 'encuentra', 'figura')) = 3,
+  'sus filas siguen ahí: la aventura los abre igual y nadie pierde lo ganado');
+select pg_temp.debe(not exists (
+    select 1 from public.app_config, jsonb_array_elements(value -> 'juegos') j
+     where key = 'desafios' and j ->> 'id' = 'rebano'),
+  'ya no se puede desafiar a Junta tu rebaño');
+select pg_temp.debe(public._desafio_es_mini('rebano'),
+  'pero un desafío de rebaño ya empezado se puede terminar');
+select pg_temp.debe((select count(*) from public.app_config, jsonb_array_elements(value -> 'juegos') j
+                      where key = 'desafios') >= 6,
+  'quedan los demás juegos de desafío');

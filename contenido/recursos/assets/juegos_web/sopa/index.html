@@ -518,7 +518,14 @@ const Ovi = (() => {
   // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
   // Hasta 2 puntos por punto de pantalla: nítido y liviano (a 3 el teléfono
   // dibuja más del doble y el juego se pone pesado).
-  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  // Hasta 2 puntos por punto de pantalla. Un juego quieto (sin cosas
+  // moviéndose en cada cuadro, como la sopa de letras, que solo se redibuja
+  // al tocarla) puede pedir más con Ovi.nitidez(3) ANTES de Ovi.phaser: ahí
+  // dibujar el doble no cuesta nada y las letras salen nítidas en las
+  // pantallas de 3×. Para un juego con movimiento NO se sube: el teléfono
+  // dibuja más del doble y se pone pesado.
+  let dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const nitidez = (max) => { dpr = Math.min(Math.max(1, max || 2), Math.max(1, window.devicePixelRatio || 1)); };
   let juego = null;
   function suavizar() {
     const c = juego && juego.context;
@@ -693,7 +700,8 @@ const Ovi = (() => {
   return {
     R, datos, hayApp, modo, azar, azarDe, ruta,
     get desafio() { return datos.desafio || {}; },
-    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get parada() { return datos.parada || {}; },
+    get dpr() { return dpr; }, nitidez, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },
@@ -728,15 +736,26 @@ const Ovi = (() => {
   const nivel = () => Math.max(1, Ovi.datos.nivel | 0 || 1);
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
 
-  // Cuánto crece: grilla y palabras. Los chiquitos (edad 0) arrancan con la
-  // grilla más chica y 4 palabras; los grandes, con más de las dos cosas.
-  const lado = () => Math.min(12, num(ajustes().grilla, 8) + edad() + Math.floor((nivel() - 1) / 4));
-  const cuantas = () => Math.min(num(ajustes().tope_palabras, 10), 4 + edad() + Math.floor((nivel() - 1) / 2));
+  // Los más chiquitos (edad 0) juegan aparte: grilla de 6 para que las letras
+  // salgan grandes, siempre 4 palabras y solo nombres cortos (hasta 6
+  // letras), que son los fáciles de encontrar. Los demás arrancan en 8 y
+  // crecen con la edad y el nivel.
+  const chiquitos = () => edad() === 0;
+  const lado = () => (chiquitos()
+    ? Math.min(8, 6 + Math.floor((nivel() - 1) / 5))
+    : Math.min(12, num(ajustes().grilla, 8) + edad() + Math.floor((nivel() - 1) / 4)));
+  const cuantas = () => (chiquitos()
+    ? 4
+    : Math.min(num(ajustes().tope_palabras, 10), 4 + edad() + Math.floor((nivel() - 1) / 2)));
+  // Para los chiquitos, nombres cortos aunque la grilla aguante más largos.
+  const largoMax = () => (chiquitos() ? Math.min(6, lado()) : lado());
   const segundos = () => Math.max(40, Math.min(200, num(ajustes().segundos, 20) + cuantas() * 15 - nivel() * 2));
 
-  // Las ocho direcciones. Al principio solo las dos primeras.
+  // Las ocho direcciones, siempre: a lo ancho, para abajo, en diagonal y al
+  // revés (JESÚS puede estar escrito SUSEJ). Una sopa de verdad las tiene
+  // todas desde el primer nivel; lo que cambia con la edad es el tamaño de
+  // la grilla y cuántas palabras hay, no hacia dónde van.
   const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]];
-  const direcciones = () => DIRS.slice(0, nivel() >= 6 ? 8 : (nivel() >= 3 ? 4 : 2));
 
   const COLORES = [0xFFC93C, 0x6BCB4B, 0x4FC3F7, 0xFF8A65, 0xBA68C8, 0x4DB6AC, 0xF06292, 0x9CCC65, 0x7986CB, 0xFFB74D];
   const CREMA = 0xFFF6D8, TINTA = 0x2E2A28, CASILLA = 0xFFFFFF;
@@ -759,9 +778,11 @@ const Ovi = (() => {
     return lista;
   }
 
-  // Elige las palabras de la partida: entran en la grilla y no se repiten.
-  function elegir(todas, n, cuantas) {
-    const caben = todas.filter((p) => p.letras.length <= n);
+  // Elige las palabras de la partida: entran en la grilla, no pasan del largo
+  // permitido y no se repiten.
+  function elegir(todas, n, cuantas, largo) {
+    const tope = Math.min(n, largo || n);
+    const caben = todas.filter((p) => p.letras.length <= tope);
     const sueltas = caben.slice();
     for (let i = sueltas.length - 1; i > 0; i--) {
       const j = Math.floor(Ovi.azar() * (i + 1));
@@ -829,9 +850,9 @@ const Ovi = (() => {
   }
 
   // Arma una sopa completa, reintentando si alguna palabra no entró.
-  function sopa(todas, n, cuantas, dirs) {
+  function sopa(todas, n, cuantas, dirs, largo) {
     for (let vuelta = 0; vuelta < 30; vuelta++) {
-      const elegidas = elegir(todas, n, cuantas);
+      const elegidas = elegir(todas, n, cuantas, largo);
       if (!elegidas.length) return null;
       const hecha = armar(elegidas, n, dirs);
       if (hecha) return hecha;
@@ -889,7 +910,7 @@ const Ovi = (() => {
 
     empezar() {
       this.n = lado();
-      const hecha = sopa(bolsa(), this.n, cuantas(), direcciones());
+      const hecha = sopa(bolsa(), this.n, cuantas(), DIRS, largoMax());
       if (!hecha) { Ovi.aviso('No se pudo armar la sopa', 2); return; }
       this.grilla = hecha.grilla;
       this.palabras = hecha.palabras;
@@ -1024,27 +1045,39 @@ const Ovi = (() => {
 
     mover(p) {
       if (!this.jugando || this.fin || !this.desde) return;
-      const cel = this.celdaDe(p);
-      if (!cel) return;
-      const linea = this.linea(this.desde, cel);
+      const linea = this.lineaHacia(p.worldX, p.worldY);
       if (!linea) return;
-      const igual = this.trazo && this.trazo.length === linea.length &&
-        this.trazo[this.trazo.length - 1][0] === cel[0] && this.trazo[this.trazo.length - 1][1] === cel[1];
-      if (igual) return;
+      const fin = linea[linea.length - 1], antes = this.trazo && this.trazo[this.trazo.length - 1];
+      if (antes && this.trazo.length === linea.length && antes[0] === fin[0] && antes[1] === fin[1]) return;
       this.trazo = linea;
       this.dibujar();
     }
 
-    // Las casillas en línea recta de a hasta b (fila, columna o diagonal
-    // justa). null si b no está en una línea desde a.
-    linea([f0, c0], [f1, c1]) {
-      const df = f1 - f0, dc = c1 - c0;
-      if (df === 0 && dc === 0) return [[f0, c0]];
-      if (df !== 0 && dc !== 0 && Math.abs(df) !== Math.abs(dc)) return null;
-      const pasos = Math.max(Math.abs(df), Math.abs(dc));
-      const pf = Math.sign(df), pc = Math.sign(dc);
+    // De la casilla donde empezó el dedo hasta donde está ahora. Se toma la
+    // de las ocho direcciones que MÁS SE PARECE al gesto y se cuenta cuántas
+    // casillas avanzó en ella. Así marca deslizando en cualquier ángulo y
+    // para cualquier lado, sin pedir que el dedo pase justo por el centro de
+    // cada casilla (antes, si te desviabas un poco, no marcaba nada y había
+    // que volver a intentarlo del otro lado).
+    lineaHacia(x, y) {
+      const M = this.M;
+      if (!M) return null;
+      const [f0, c0] = this.desde;
+      const dx = (x - (M.x0 + (c0 + 0.5) * M.celda)) / M.celda;
+      const dy = (y - (M.y0 + (f0 + 0.5) * M.celda)) / M.celda;
+      if (Math.hypot(dx, dy) < 0.5) return [[f0, c0]];
+      let mejor = DIRS[0], parecido = -Infinity;
+      for (const [df, dc] of DIRS) {
+        const p = (dx * dc + dy * df) / Math.hypot(df, dc);
+        if (p > parecido) { parecido = p; mejor = [df, dc]; }
+      }
+      const [df, dc] = mejor;
+      let pasos = Math.round((dx * dc + dy * df) / (df * df + dc * dc));
+      // Sin salirse de la grilla.
+      while (pasos > 0 && (f0 + df * pasos < 0 || f0 + df * pasos >= this.n ||
+                           c0 + dc * pasos < 0 || c0 + dc * pasos >= this.n)) pasos--;
       const celdas = [];
-      for (let i = 0; i <= pasos; i++) celdas.push([f0 + pf * i, c0 + pc * i]);
+      for (let i = 0; i <= Math.max(0, pasos); i++) celdas.push([f0 + df * i, c0 + dc * i]);
       return celdas;
     }
 
@@ -1116,6 +1149,10 @@ const Ovi = (() => {
     }
   }
 
+  // La sopa está quieta: solo se redibuja al tocarla. Así que se dibuja a la
+  // resolución de verdad de la pantalla (hasta 3×) y las letras salen
+  // nítidas, sin costarle nada al teléfono.
+  Ovi.nitidez(3);
   Ovi.phaser({ backgroundColor: '#FFF6D8', scene: [Sopa] });
   // Para probar desde afuera (y para las pruebas de la grilla).
   window.oviPrueba = { escena: () => escena, sopa, armar, elegir, bolsa, pelar };
