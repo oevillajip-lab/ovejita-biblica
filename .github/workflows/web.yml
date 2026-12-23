@@ -92,3 +92,26 @@ jobs:
           done
           echo "### Web app publicada" >> "$GITHUB_STEP_SUMMARY"
           echo "https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web/index.html" >> "$GITHUB_STEP_SUMMARY"
+
+      # ¿El servidor los entrega comprimidos? Lo que importa no es lo que
+      # pesa el archivo sino lo que viaja por la red hasta el teléfono.
+      - name: Qué viaja de verdad por la red
+        run: |
+          set -euo pipefail
+          U=https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev/web
+          {
+            echo "### Lo que viaja por la red al entrar"
+            echo
+            echo '| Archivo | En el disco | Viaja | Comprimido por |'
+            echo '|---|---:|---:|---|'
+            for f in main.dart.js canvaskit/canvaskit.wasm; do
+              d=$(stat -c%s "web_app/_copia/build/web/$f")
+              h=$(curl -sS -D - -o /dev/null --compressed "$U/$f" || true)
+              enc=$(printf '%s' "$h" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-encoding"{print $2}')
+              len=$(printf '%s' "$h" | tr -d '\r' | awk -F': ' 'tolower($1)=="content-length"{print $2}')
+              printf '| %s | %s | %s | %s |\n' "$f" \
+                "$(numfmt --to=iec --suffix=B "$d")" \
+                "$(numfmt --to=iec --suffix=B "${len:-$d}")" \
+                "${enc:-sin comprimir}"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
