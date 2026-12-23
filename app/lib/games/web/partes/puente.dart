@@ -57,6 +57,8 @@ extension _Puente on _JuegoWebState {
       case 'listo':
         _iniciado = false;
         _iniciar();
+        // Recién ahora se puede jugar: lo que tardó en bajarse no cuenta.
+        Marcador.instancia.relojDesdeAhora();
       case 'sumar':
         if (m['que'] case final String que) {
           Marcador.instancia.sumar(que, _entero(m['n'], 1, min: 1, max: 50));
