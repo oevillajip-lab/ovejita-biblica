@@ -39,6 +39,46 @@ jobs:
       - name: Armar la web (sin tocar app/)
         run: python3 web_app/armar.py --base-href /web/
 
+      # Qué pesa la web, para saber dónde se gana velocidad de carga. Lo que
+      # tarda en abrir NO es todo lo que hay en la carpeta: los dibujos y la
+      # música se bajan recién cuando se usan. Lo que se baja sí o sí al
+      # entrar es el motor (flutter.js, main.dart.js, canvaskit) y las letras.
+      - name: Qué pesa (informe)
+        run: |
+          set -euo pipefail
+          D=web_app/_copia/build/web
+          {
+            echo "### Qué pesa la web app"
+            echo
+            echo "**Al entrar se baja esto** (lo que hace esperar al jugador):"
+            echo
+            echo '| Archivo | Tamaño |'
+            echo '|---|---:|'
+            arranque=0
+            for f in flutter.js flutter_bootstrap.js main.dart.js index.html \
+                     canvaskit/canvaskit.js canvaskit/canvaskit.wasm canvaskit/skwasm.js canvaskit/skwasm.wasm \
+                     assets/fonts/MaterialIcons-Regular.otf; do
+              [ -f "$D/$f" ] || continue
+              b=$(stat -c%s "$D/$f")
+              arranque=$((arranque + b))
+              printf '| %s | %s |\n' "$f" "$(numfmt --to=iec --suffix=B "$b")"
+            done
+            for f in "$D"/assets/assets/fonts/*/*.ttf; do
+              [ -f "$f" ] || continue
+              b=$(stat -c%s "$f")
+              arranque=$((arranque + b))
+              printf '| %s | %s |\n' "${f#"$D"/}" "$(numfmt --to=iec --suffix=B "$b")"
+            done
+            printf '| **Total de arranque** | **%s** |\n' "$(numfmt --to=iec --suffix=B "$arranque")"
+            echo
+            echo "**Lo demás**, que se baja solo cuando se usa: $(du -sh "$D" | cut -f1) en total."
+            echo
+            echo '| Carpeta | Tamaño |'
+            echo '|---|---:|'
+            du -sb "$D"/assets/assets/* 2>/dev/null | sort -rn | head -8 \
+              | while read -r b p; do printf '| %s | %s |\n' "${p#"$D"/assets/}" "$(numfmt --to=iec --suffix=B "$b")"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publicar en R2 (carpeta web/)
         run: |
           set -euo pipefail
