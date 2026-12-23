@@ -1,6 +1,0 @@
-{
- "_ayuda": "Cómo reacciona la ovejita (se cambia sin compilar). por_estrellas: cara al terminar un juego según las estrellas (0 = perdió, 3 = perfecto). Caras posibles: las de emociones.json (sad, happy, surprised, celebrating, ...). dormir: de qué hora a qué hora aparece dormida al entrar (hasta que la tocas, le das de comer o entras a jugar); despierta: cara al despertarse.",
- "por_estrellas": {"0": "sad", "1": "sad", "2": "happy", "3": "surprised"},
- "dormir": {"desde": 21, "hasta": 6},
- "despierta": "surprised"
-}
