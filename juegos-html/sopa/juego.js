@@ -31,13 +31,27 @@
   const chiquitos = () => edad() === 0;
   const lado = () => (chiquitos()
     ? Math.min(8, 6 + Math.floor((nivel() - 1) / 5))
-    : Math.min(12, num(ajustes().grilla, 8) + edad() + Math.floor((nivel() - 1) / 4)));
+    : Math.min(12, num(ajustes().grilla, 8) + Math.floor(edad() / 2) + Math.floor((nivel() - 1) / 3)));
   const cuantas = () => (chiquitos()
     ? 4
-    : Math.min(num(ajustes().tope_palabras, 10), 4 + edad() + Math.floor((nivel() - 1) / 2)));
+    : Math.min(num(ajustes().tope_palabras, 10), 5 + Math.floor((nivel() - 1) / 2)));
   // Para los chiquitos, nombres cortos aunque la grilla aguante más largos.
   const largoMax = () => (chiquitos() ? Math.min(6, lado()) : lado());
-  const segundos = () => Math.max(40, Math.min(200, num(ajustes().segundos, 20) + cuantas() * 15 - nivel() * 2));
+  // Buscar una palabra en una sopa lleva su rato: unos 25 segundos por
+  // palabra, y 30 para los chiquitos, que recién leen.
+  const segundos = () => Math.max(60, Math.min(300,
+    num(ajustes().segundos, 30) + cuantas() * (chiquitos() ? 30 : 25) - nivel()));
+
+  // Cómo termina la partida. OJO: el texto sale de las palabras encontradas,
+  // NO de las estrellas. Con 1 de 7 no se llega a una estrella, pero decir
+  // «no encontraste ninguna» cuando encontraste una es mentira.
+  function resultado(h, total) {
+    const todas = total > 0 && h >= total;
+    const estrellas = todas ? 3 : (h * 2 >= total ? 2 : (h >= 1 ? 1 : 0));
+    const titulo = todas ? '¡Encontraste todas!'
+      : (h === 0 ? 'No encontraste ninguna' : 'Encontraste ' + h + ' de ' + total);
+    return { estrellas, titulo, todas };
+  }
 
   // Las ocho direcciones, siempre: a lo ancho, para abajo, en diagonal y al
   // revés (JESÚS puede estar escrito SUSEJ). Una sopa de verdad las tiene
@@ -415,10 +429,8 @@
       if (this.fin) return;
       this.fin = true;
       this.jugando = false;
-      const h = this.halladas, total = this.palabras.length, todas = h >= total;
-      const estrellas = todas ? 3 : (h >= total * 2 / 3 ? 2 : (h >= total / 3 ? 1 : 0));
-      const texto = todas ? '¡Encontraste todas!' :
-        Ovi.textoFin(estrellas, ['No encontraste ninguna', 'Encontraste ' + h + ' de ' + total, 'Encontraste ' + h + ' de ' + total, '¡Encontraste todas!']);
+      const h = this.halladas, total = this.palabras.length;
+      const { estrellas, titulo: texto, todas } = resultado(h, total);
       Ovi.sonar(todas ? 'perfecto' : (estrellas >= 1 ? 'ganar' : 'perder'));
       Ovi.aviso(texto, 1.4);
       this.time.delayedCall(1400, () => {
@@ -443,5 +455,5 @@
   Ovi.nitidez(3);
   Ovi.phaser({ backgroundColor: '#FFF6D8', scene: [Sopa] });
   // Para probar desde afuera (y para las pruebas de la grilla).
-  window.oviPrueba = { escena: () => escena, sopa, armar, elegir, bolsa, pelar };
+  window.oviPrueba = { escena: () => escena, sopa, armar, elegir, bolsa, pelar, resultado };
 })();
