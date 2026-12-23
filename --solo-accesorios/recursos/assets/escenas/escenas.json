@@ -1,9 +1,0 @@
-{
- "_ayuda": "Escenas completas (rompecabezas): id (archivo <id>.jpg en esta carpeta) y nombre.",
- "escenas": {
-  "creacion": "La creación",
-  "eden": "El jardín del Edén",
-  "arca_noe": "El arca de Noé",
-  "babel": "La torre de Babel"
- }
-}

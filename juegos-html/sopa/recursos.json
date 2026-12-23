@@ -1,0 +1,11 @@
+{
+ "titulo": "Sopa de letras",
+ "icono": "assets/juegos/objetos/tablas.png",
+ "acostado": false,
+ "tope": 360,
+ "datos": ["sopa"],
+ "dibujos": [
+  "assets/juegos/objetos/tablas.png"
+ ],
+ "sonidos": ["toque", "premio", "tuf", "ganar", "perder", "perfecto"]
+}

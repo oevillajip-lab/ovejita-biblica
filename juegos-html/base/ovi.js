@@ -251,7 +251,14 @@ const Ovi = (() => {
   // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
   // Hasta 2 puntos por punto de pantalla: nítido y liviano (a 3 el teléfono
   // dibuja más del doble y el juego se pone pesado).
-  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  // Hasta 2 puntos por punto de pantalla. Un juego quieto (sin cosas
+  // moviéndose en cada cuadro, como la sopa de letras, que solo se redibuja
+  // al tocarla) puede pedir más con Ovi.nitidez(3) ANTES de Ovi.phaser: ahí
+  // dibujar el doble no cuesta nada y las letras salen nítidas en las
+  // pantallas de 3×. Para un juego con movimiento NO se sube: el teléfono
+  // dibuja más del doble y se pone pesado.
+  let dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const nitidez = (max) => { dpr = Math.min(Math.max(1, max || 2), Math.max(1, window.devicePixelRatio || 1)); };
   let juego = null;
   function suavizar() {
     const c = juego && juego.context;
@@ -426,7 +433,8 @@ const Ovi = (() => {
   return {
     R, datos, hayApp, modo, azar, azarDe, ruta,
     get desafio() { return datos.desafio || {}; },
-    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get parada() { return datos.parada || {}; },
+    get dpr() { return dpr; }, nitidez, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },

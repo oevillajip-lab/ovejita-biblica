@@ -55,6 +55,17 @@ class Marcador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// El juego terminó de cargar y recién ahora se puede jugar: el reloj
+  /// vuelve a cero. Un juego web se baja la primera vez que se abre, y en el
+  /// navegador eso puede tardar varios segundos; esa espera no es tiempo de
+  /// juego. Sin esto el cronómetro ya marcaba 12 segundos con el juego
+  /// todavía cargando.
+  void relojDesdeAhora() {
+    if (_juego == null || _hasta != null) return;
+    _desde = DateTime.now();
+    notifyListeners();
+  }
+
   /// El juego hizo [n] veces [que] (rompió un bloque, juntó una espiga...).
   void sumar(String que, [int n = 1]) {
     if (_juego == null || n <= 0) return;
