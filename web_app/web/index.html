@@ -22,7 +22,13 @@
     body {
       background: radial-gradient(ellipse at top, #2c4374 0%, #1b2a4a 55%, #13203a 100%);
     }
-    #ovi { position: fixed; inset: 0; }
+    /* En el iPhone la página se mete por debajo de la barra de estado (eso
+       hacen «viewport-fit=cover» y la barra traslúcida), así que el botón de
+       atrás quedaba tapado y no se podía tocar. El juego arranca donde esa
+       barra termina. En la computadora y en el celular acostado ese valor es
+       0, y las reglas de abajo ponen su propio «top»; o sea que esto solo
+       cambia el celular parado, que es donde molestaba. */
+    #ovi { position: fixed; inset: 0; top: env(safe-area-inset-top, 0px); }
     @media (min-aspect-ratio: 3/4) {
       #ovi {
         left: 50%;
