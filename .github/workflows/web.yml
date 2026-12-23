@@ -77,7 +77,7 @@ jobs:
             echo '|---|---:|'
             du -sb "$D"/assets/assets/* 2>/dev/null | sort -rn | head -8 \
               | while read -r b p; do printf '| %s | %s |\n' "${p#"$D"/assets/}" "$(numfmt --to=iec --suffix=B "$b")"; done
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar en R2 (carpeta web/)
         run: |
