@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ovejita_biblica/core/resources/recursos.dart';
@@ -225,6 +226,31 @@ void main() {
       await dir.delete(recursive: true);
     },
   );
+
+  test('una dirección de internet se carga de la red, no del teléfono', () {
+    // Los accesorios se publican como direcciones enteras
+    // (accesorios/<lugar>/<id>.png?v=...) y NO están en la lista de recursos
+    // ni adentro del APK. Antes se las buscaba entre los archivos del
+    // teléfono: no aparecían nunca, el dibujo quedaba vacío y el accesorio se
+    // volvía invisible sin ningún aviso (gafas de sol, túnica blanca y
+    // bufanda mostaza, 22/12).
+    const url =
+        'https://pub-3199a90d279e4e33b0831beb1e2cdccc.r2.dev'
+        '/accesorios/ojos/gafas-sol.png?v=78bdee2d';
+    final p = Recursos.instance.imagen(url);
+    expect(
+      p,
+      isA<CachedNetworkImageProvider>(),
+      reason: 'una dirección http tiene que ir a la red',
+    );
+    expect((p as CachedNetworkImageProvider).url, url);
+
+    // Una ruta normal sigue saliendo de donde salía siempre.
+    expect(
+      Recursos.instance.imagen('assets/juegos/objetos/lampara.png'),
+      isNot(isA<CachedNetworkImageProvider>()),
+    );
+  });
 }
 
 /// Cliente HTTP de verdad (sin el bloqueo de las pruebas).

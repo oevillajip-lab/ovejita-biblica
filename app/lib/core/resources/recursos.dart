@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
@@ -242,6 +243,13 @@ class Recursos extends ChangeNotifier {
 
   /// Imagen de una ruta: del teléfono, del servidor o del APK.
   ImageProvider imagen(String clave) {
+    // Una dirección de internet entera. Los accesorios se publican así
+    // (accesorios/<lugar>/<id>.png?v=...) y NO están en la lista de
+    // recursos ni adentro del APK, así que buscarla ahí no podía salir bien
+    // nunca: el dibujo quedaba vacío y el accesorio, invisible, sin que el
+    // jugador se enterara. Va derecho a la red, con caché, igual que
+    // GameImage.
+    if (clave.startsWith('http')) return CachedNetworkImageProvider(clave);
     final carpeta = _carpeta;
     if (carpeta != null) {
       final f = File('$carpeta/$clave');
