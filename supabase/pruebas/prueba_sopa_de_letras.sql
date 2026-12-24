@@ -66,3 +66,13 @@ select pg_temp.debe((select j ->> 'marca' from public.app_config, jsonb_array_el
 -- general. Si alguna vez se le pone una cuenta aparte, esta prueba avisa.
 select pg_temp.debe('sopa' not in ('honda', 'laberinto', 'memoria', 'bloques'),
   'la puntúa la regla general del servidor, sin reglas nuevas');
+
+-- El desafío de la sopa tiene sus ajustes: el nivel lo pone el servidor,
+-- igual para los dos, porque dentro de un grupo de edad uno puede estar en
+-- nivel 1 y el otro en 14 (la única regla es la edad, no el nivel).
+select pg_temp.debe((select value -> 'minijuegos' -> 'sopa' ->> 'nivel' from public.app_config
+                      where key = 'desafios') is not null,
+  'el desafío de la sopa tiene un nivel fijo del servidor');
+select pg_temp.debe((select (value -> 'minijuegos' -> 'sopa' ->> 'max_seg')::int from public.app_config
+                      where key = 'desafios') between 60 and 900,
+  'y un tope de tiempo que el servidor controla');
