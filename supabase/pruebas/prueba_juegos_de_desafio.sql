@@ -1,7 +1,8 @@
 -- La lista de juegos de desafío vive en el servidor.
--- Son 6 desde que se sacó «Junta tu rebaño» de la lista (20261223170000).
-select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 6,
-  'los 6 juegos de desafío están en la lista');
+-- 6 desde que se sacó «Junta tu rebaño» (20261223170000) y 7 desde que
+-- entró la sopa de letras (20261224150000).
+select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 7,
+  'los 7 juegos de desafío están en la lista');
 select pg_temp.debe(not public._desafio_juego_ok('rebano'),
   'a Junta tu rebaño ya no se puede desafiar');
 select pg_temp.debe(public._desafio_es_mini('memoria') and not public._desafio_es_mini('trivia'),

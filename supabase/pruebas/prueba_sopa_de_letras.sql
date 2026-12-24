@@ -53,3 +53,16 @@ select pg_temp.debe(public._desafio_es_mini('rebano'),
 select pg_temp.debe((select count(*) from public.app_config, jsonb_array_elements(value -> 'juegos') j
                       where key = 'desafios') >= 6,
   'quedan los demás juegos de desafío');
+
+-- Tercera vuelta: la sopa se puede desafiar desde «Mi liga».
+select pg_temp.debe(public._desafio_juego_ok('sopa'),
+  'la sopa aparece en la lista de juegos para desafiar');
+select pg_temp.debe(public._desafio_es_mini('sopa'),
+  'cuenta como minijuego: los dos juegan la misma partida');
+select pg_temp.debe((select j ->> 'marca' from public.app_config, jsonb_array_elements(value -> 'juegos') j
+                      where key = 'desafios' and j ->> 'id' = 'sopa') = 'puntos',
+  'se gana por palabras encontradas');
+-- No está entre los juegos con cuenta propia, así que la puntúa la regla
+-- general. Si alguna vez se le pone una cuenta aparte, esta prueba avisa.
+select pg_temp.debe('sopa' not in ('honda', 'laberinto', 'memoria', 'bloques'),
+  'la puntúa la regla general del servidor, sin reglas nuevas');

@@ -21,7 +21,12 @@
   const D = () => (R.datos && R.datos.sopa) || {};
   const ajustes = () => (Ovi.datos.ajustes || {}).sopa || {};
   const num = (v, si) => (Number.isFinite(Number(v)) ? Number(v) : si);
-  const nivel = () => Math.max(1, Ovi.datos.nivel | 0 || 1);
+  // En un desafío el nivel lo pone el servidor, el mismo para los dos. Si
+  // cada uno usara el suyo jugarían sopas distintas (una más grande y con
+  // más palabras que la otra) y comparar las marcas no valdría nada.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
 
   // Los más chiquitos (edad 0) juegan aparte: grilla de 6 para que las letras
