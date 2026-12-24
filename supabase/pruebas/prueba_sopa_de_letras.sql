@@ -85,4 +85,32 @@ create temp table des as select public.desafio_crear(
   (select user_id from public.profiles where user_id = :'caro'), 'sopa') v;
 select pg_temp.debe(((select v from des) ->> 'ok')::boolean,
   'Ana puede desafiar a Caro a la sopa de letras');
+
+-- Y que el desempate sea por TIEMPO. Pasó de verdad: dos jugadores con las
+-- mismas palabras empataban «hasta en los segundos», porque la sopa mandaba
+-- extra en 0 y la cuenta del servidor (palabras x 1000 + 999 - extra) daba
+-- el mismo número. Ahora manda los segundos como extra.
+create temp table idsopa as select max(id) id from public.desafios where juego = 'sopa';
+grant all on idsopa to public;
+select public.desafio_mini_empezar((select id from idsopa));
 reset role;
+-- El reloj de la pared tiene que coincidir con lo que informa el juego
+-- (el servidor tolera 15 segundos): Ana dice 100 s, así que empezó hace 100.
+update public.desafio_marcas set empezado = now() - interval '100 seconds'
+ where desafio_id = (select id from idsopa);
+select pg_temp.como(:'ana');
+-- Ana: 6 palabras en 100 segundos.
+select public.desafio_mini_terminar((select id from idsopa), 100000, 6, 100, true);
+select pg_temp.como(:'caro');
+select public.desafio_mini_empezar((select id from idsopa));
+reset role;
+update public.desafio_marcas set empezado = now() - interval '160 seconds'
+ where desafio_id = (select id from idsopa) and user_id = :'caro';
+select pg_temp.como(:'caro');
+-- Caro: las MISMAS 6 palabras, pero en 160 segundos.
+select public.desafio_mini_terminar((select id from idsopa), 160000, 6, 160, true);
+reset role;
+select pg_temp.debe(not (select empate from public.desafios where id = (select id from idsopa)),
+  'con las mismas palabras ya no empatan');
+select pg_temp.debe((select ganador from public.desafios where id = (select id from idsopa)) = :'ana'::uuid,
+  'gana Ana, que encontró las mismas palabras en menos tiempo');

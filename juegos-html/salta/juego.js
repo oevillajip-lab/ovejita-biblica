@@ -298,7 +298,8 @@
           // Para los desafíos: gana el que subió más alto y, si empatan, el
           // que perdió menos corazones.
           marca: { ms: Date.now() - this.inicio, puntos: Math.max(0, Math.round(Math.min(this.y, this.meta) * 100)),
-            extra: Math.max(0, 3 - this.corazones), completo: gano, datos: { corazones: this.corazones } },
+            extra: Math.max(0, 3 - this.corazones), completo: gano,
+            datos: { corazones: this.corazones } },
           consejo: '¡No pierdas corazones!' });
       });
     }

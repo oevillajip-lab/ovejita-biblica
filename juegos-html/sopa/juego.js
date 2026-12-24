@@ -447,7 +447,13 @@
           talentos: todas ? 1 : 0,
           titulo: texto,
           datos: { palabras: h, de: total },
-          marca: { ms: Date.now() - this.inicio, puntos: h, extra: 0, completo: todas, datos: { palabras: h } },
+          // El servidor compara así: palabras x 1000 + 999 - extra. Si extra
+          // va en 0, dos jugadores con las mismas palabras dan el MISMO
+          // número y empatan aunque uno haya tardado la mitad. Mandando los
+          // segundos como extra, el que tardó menos resta menos y gana.
+          marca: { ms: Date.now() - this.inicio, puntos: h,
+            extra: Math.min(999, Math.round((Date.now() - this.inicio) / 1000)),
+            completo: todas, datos: { palabras: h } },
           consejo: 'Mira también en diagonal y al revés.',
         });
       });
