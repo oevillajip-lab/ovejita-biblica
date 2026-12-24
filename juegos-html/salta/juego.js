@@ -14,7 +14,11 @@
   Ovi.pesos({ meta: 200, espiga: 10, talento: 50 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  // En un desafío el nivel lo pone el servidor, el mismo para los dos: con
+  // el suyo, cada uno subiría un monte de distinta altura.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
   const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
 
   function presentacion() {
@@ -37,7 +41,7 @@
   }
 
   let escena = null;
-  const azar = (a, b) => a + Math.random() * (b - a);
+  const azar = (a, b) => a + Ovi.azar() * (b - a);
   // Lo que sube un salto normal (pantallas) y lo que avanza de costado (por segundo).
   const SALTO = 0.325, VX = 0.8;
 
@@ -97,25 +101,25 @@
       const gris = Math.min(0.3, Math.max(0.06, 0.06 + n * 0.02));
       let base = this.plats[0];
       while (base.y < this.meta) {
-        const paso = 0.14 + Math.random() * hueco;
+        const paso = 0.14 + Ovi.azar() * hueco;
         const y = base.y + paso;
-        const r = Math.random();
+        const r = Ovi.azar();
         const tipo = r < 0.08 ? 'resorte' : (r < 0.55 ? 'nube' : 'piedra');
-        const mueve = n >= 3 && tipo === 'nube' && Math.random() < 0.35 ? 0.12 + Math.random() * 0.1 : 0;
+        const mueve = n >= 3 && tipo === 'nube' && Ovi.azar() < 0.35 ? 0.12 + Ovi.azar() * 0.1 : 0;
         const w = tipo === 'piedra' ? 0.13 : 0.16;
         // Tiempo que tiene en el aire para llegar a esa altura (bajando).
         const t = (0.5 + Math.sqrt(Math.max(0, SALTO - paso) / 1.3)) / Math.sqrt(dif);
         const lado = Math.max(0.08, Math.min(0.6, VX * 0.8 * t + w - (mueve ? 0.15 : 0)));
-        const x = Math.min(0.88, Math.max(0.12, base.x + (Math.random() * 2 - 1) * lado));
+        const x = Math.min(0.88, Math.max(0.12, base.x + (Ovi.azar() * 2 - 1) * lado));
         const sig = { x, x0: x, y, tipo, mueve, dir: 1, rota: false, rotaT: 0 };
         // Una gris extra entre las dos (no hace falta pisarla).
-        if (Math.random() < gris && y < this.meta) {
-          const yg = base.y + paso * (0.4 + Math.random() * 0.3);
-          const xg = Math.min(0.88, Math.max(0.12, (base.x + x) / 2 + (Math.random() * 2 - 1) * 0.2));
+        if (Ovi.azar() < gris && y < this.meta) {
+          const yg = base.y + paso * (0.4 + Ovi.azar() * 0.3);
+          const xg = Math.min(0.88, Math.max(0.12, (base.x + x) / 2 + (Ovi.azar() * 2 - 1) * 0.2));
           this.plats.push({ x: xg, x0: xg, y: yg, tipo: 'gris', mueve: 0, dir: 1, rota: false, rotaT: 0 });
         }
         this.plats.push(sig);
-        if (Math.random() < 0.35) this.cosas.push({ tipo: Math.random() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
+        if (Ovi.azar() < 0.35) this.cosas.push({ tipo: Ovi.azar() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
         base = sig;
       }
       for (const p of this.plats) {
@@ -136,6 +140,14 @@
       this.x = 0.5; this.y = 0.05; this.vy = 0; this.cara = 1; this.cam = 0; this.herida = 0;
       this.rocaEn = 3; this.reloj = 0; this.espera = 0; this.apoyo = null;
       this.corazones = 3; this.espigas = 0; this.talentos = 0; this.fin = false;
+      this.inicio = Date.now();
+      // Azar aparte para las piedras que caen, contado por piedra: la número
+      // N cae en el mismo lugar para los dos. Si compartieran el azar del
+      // armado, el que tarda más gastaría más números y de ahí en adelante
+      // el monte le saldría distinto al del otro.
+      const sem = Ovi.datos.semilla;
+      const propio = typeof sem === 'number' ? Ovi.azarDe(sem + 1013) : null;
+      this.azarRoca = propio || Math.random;
       this.jugando = true;
       Ovi.aviso('¡Sube a la cima! Nivel ' + n, 1.5);
       this.tablero();
@@ -188,7 +200,7 @@
         if (this.rocaEn <= 0) {
           const im = this.add.image(0, 0, M + 'roca2.png').setDisplaySize(this.W * 0.12, this.W * 0.12);
           this.capa.add(im);
-          this.rocas.push({ x: azar(0.1, 0.9), y: this.cam + 1.15, giro: 0, im });
+          this.rocas.push({ x: 0.1 + this.azarRoca() * 0.8, y: this.cam + 1.15, giro: 0, im });
           this.rocaEn = Math.min(5, Math.max(1.6, 4.5 / dif));
         }
       }
@@ -283,6 +295,10 @@
       this.time.delayedCall(1500, () => {
         this.jugando = false;
         Ovi.fin({ gano, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: {},
+          // Para los desafíos: gana el que subió más alto y, si empatan, el
+          // que perdió menos corazones.
+          marca: { ms: Date.now() - this.inicio, puntos: Math.max(0, Math.round(Math.min(this.y, this.meta) * 100)),
+            extra: Math.max(0, 3 - this.corazones), completo: gano, datos: { corazones: this.corazones } },
           consejo: '¡No pierdas corazones!' });
       });
     }
