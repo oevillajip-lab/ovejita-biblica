@@ -30,3 +30,25 @@ select pg_temp.debe(public._desafio_juego_ok('salta'),
 select pg_temp.debe((select value -> 'minijuegos' -> 'salta' ->> 'nivel' from public.app_config
                       where key = 'desafios') is not null,
   'y tiene su nivel fijo: los dos suben un monte de la misma altura');
+
+-- TODO juego de la lista tiene que poder crearse de verdad en la tabla.
+-- Antes había una lista de juegos escrita a mano en la tabla y se quedó
+-- vieja: la sopa, el rompecabezas y ¡Salta! aparecían para elegir pero al
+-- desafiar la base los rechazaba, y la app mostraba «Necesitas conexión».
+-- Esta prueba recorre la lista entera, así no vuelve a pasar con ninguno.
+do $$
+declare j text;
+begin
+  for j in select e ->> 'id' from public.app_config, jsonb_array_elements(value -> 'juegos') e
+            where key = 'desafios' loop
+    begin
+      insert into public.desafios (juego, retador, rival, preguntas, categorias)
+      values (j, (select id from auth.users limit 1), (select id from auth.users offset 1 limit 1),
+              '{}', '{}');
+      delete from public.desafios where juego = j and retador_aciertos = 0 and creado > now() - interval '1 minute';
+    exception when others then
+      raise exception 'FALLA: no se puede desafiar a «%»: la tabla lo rechaza (%)', j, sqlerrm;
+    end;
+  end loop;
+end $$;
+select pg_temp.debe(true, 'todos los juegos de la lista se pueden desafiar de verdad');

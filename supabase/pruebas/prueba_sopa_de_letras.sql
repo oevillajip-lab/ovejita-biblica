@@ -76,3 +76,13 @@ select pg_temp.debe((select value -> 'minijuegos' -> 'sopa' ->> 'nivel' from pub
 select pg_temp.debe((select (value -> 'minijuegos' -> 'sopa' ->> 'max_seg')::int from public.app_config
                       where key = 'desafios') between 60 and 900,
   'y un tope de tiempo que el servidor controla');
+
+-- Desafiar de verdad a la sopa: que el servidor lo acepte y no reviente.
+-- (En el teléfono salía «Necesitas conexión», que es lo que muestra la app
+-- cuando la llamada al servidor falla, sin decir por qué.)
+select pg_temp.como(:'ana');
+create temp table des as select public.desafio_crear(
+  (select user_id from public.profiles where user_id = :'caro'), 'sopa') v;
+select pg_temp.debe(((select v from des) ->> 'ok')::boolean,
+  'Ana puede desafiar a Caro a la sopa de letras');
+reset role;
