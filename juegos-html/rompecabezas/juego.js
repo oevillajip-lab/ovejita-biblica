@@ -14,7 +14,24 @@
   Ovi.pesos({ pieza: 10, completo: 100 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  const nivel = () => Math.max(1, Ovi.datos.nivel | 0);
+  // En un desafío el nivel lo pone el servidor, el mismo para los dos: si
+  // cada uno usara el suyo armarían rompecabezas de distinto tamaño y
+  // comparar las marcas no valdría nada.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
+
+  // Barajar con el azar de la base: en un desafío va con semilla y los dos
+  // reciben EL MISMO rompecabezas. Un sort con azar no sirve para esto:
+  // cada navegador ordena a su manera y gastaría distinta cantidad de
+  // números, así que a los dos jugadores les saldría distinto.
+  const barajar = (l) => {
+    for (let i = l.length - 1; i > 0; i--) {
+      const j = Math.floor(Ovi.azar() * (i + 1));
+      [l[i], l[j]] = [l[j], l[i]];
+    }
+    return l;
+  };
   const enParada = () => Ovi.modo() === 'parada';
   const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
   const ladoLibre = () => Math.min(6, [2, 3, 4, 5][edad()] + Math.floor((nivel() - 1) / 3));
@@ -98,7 +115,7 @@
 
     armar(propia) {
       this.medidas();
-      this.k = propia || IMAGENES[Math.floor(Math.random() * IMAGENES.length)];
+      this.k = propia || IMAGENES[Math.floor(Ovi.azar() * IMAGENES.length)];
       this.n = lado();
       const total = this.n * this.n;
       // Las piezas: cuadros de la imagen (cuadrada). En la parada, del
@@ -119,9 +136,9 @@
       if (!tex.has(corte + 'entera')) tex.add(corte + 'entera', 0, ox, oy, l, l);
       this.corte = corte;
       this.orden = Array.from({ length: total }, (_, i) => i);
-      do { this.orden.sort(() => Math.random() - 0.5); } while (this.bien() > Math.floor(total / 3));
+      do { barajar(this.orden); } while (this.bien() > Math.floor(total / 3));
       this.contadas = new Set(this.orden.map((pz, i) => (pz === i ? i : -1)).filter((i) => i >= 0));
-      this.elegida = null; this.cambios = 0; this.fin = false;
+      this.elegida = null; this.cambios = 0; this.fin = false; this.inicio = Date.now();
       this.tiempo = segundos(); this.total = this.tiempo;
       this.titulo.setText(TITULOS[this.k] || '');
       this.entera.setTexture(this.k, this.corte + 'entera').setPosition(this.x0 + this.tam / 2, this.y0 + this.tam / 2).setDisplaySize(this.tam, this.tam);
@@ -206,6 +223,9 @@
       this.time.delayedCall(1400, () => {
         this.jugando = false;
         Ovi.fin({ gano: armado, estrellas, espigas: 0, talentos: 0, titulo: texto, datos: { cambios: this.cambios },
+          // Para los desafíos: gana el que dejó más piezas en su lugar y, si
+          // empatan, el que usó menos cambios.
+          marca: { ms: Date.now() - this.inicio, puntos: this.bien(), extra: Math.min(999, this.cambios), completo: armado, datos: { cambios: this.cambios } },
           consejo: armado ? '¡Hazlo en menos cambios!' : '¡Ármalo a tiempo!' });
       });
     }
