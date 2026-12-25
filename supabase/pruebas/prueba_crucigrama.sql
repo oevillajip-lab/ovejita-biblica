@@ -35,17 +35,20 @@ select pg_temp.debe(((select v from rc) ->> 'puntos')::int = 8 * 50,
   'el servidor corta las palabras infladas con el tope por minuto');
 reset role;
 
--- Mientras está en pruebas NO se puede desafiar: lo ve un solo jugador, así
--- que cualquier otro recibiría un desafío a un juego que no puede abrir.
-select pg_temp.debe((select solo_probadores from public.games where id = 'crucigrama'),
-  'el crucigrama arranca solo para probadores');
-select pg_temp.debe(not public._desafio_juego_ok('crucigrama'),
-  'y mientras esté en pruebas no aparece en la lista de juegos para desafiar');
+-- Está largado a todos: lo ve cualquiera, igual que la sopa de letras.
+select pg_temp.debe(not (select solo_probadores from public.games where id = 'crucigrama'),
+  'el crucigrama no está en pruebas: aparece en minijuegos para todos');
+select pg_temp.debe(public._desafio_juego_ok('crucigrama'),
+  'y aparece en la lista de juegos para desafiar');
 
--- Se larga a todos: con eso solo, aparece en los desafíos.
+-- Y si algún día vuelve a pruebas, deja de poder desafiarse solo: un juego que
+-- la mayoría no puede ni abrir no tiene que salir en el selector de desafíos.
+update public.games set solo_probadores = true where id = 'crucigrama';
+select pg_temp.debe(not public._desafio_juego_ok('crucigrama'),
+  'puesto en pruebas, sale solo de la lista de desafíos');
 update public.games set solo_probadores = false where id = 'crucigrama';
 select pg_temp.debe(public._desafio_juego_ok('crucigrama'),
-  'largado a todos, el crucigrama aparece para desafiar sin tocar nada más');
+  'y vuelve a entrar al sacarlo de pruebas, sin tocar nada más');
 select pg_temp.debe(public._desafio_es_mini('crucigrama'),
   'cuenta como minijuego: los dos juegan la misma partida');
 select pg_temp.debe((select value -> 'minijuegos' -> 'crucigrama' ->> 'nivel' from public.app_config
