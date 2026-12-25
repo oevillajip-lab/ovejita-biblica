@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52B2E4">
+<title>Crucigrama — Ovi</title>
+<style>
+@font-face { font-family: 'Fredoka'; src: url('app/assets/juegos_web/_comun/fredoka.woff') format('woff'); font-weight: 300 700; font-display: block; }
+/* ===== Base Ovi para juegos (Phaser) ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #52B2E4;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; color: #3E2723;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#juego { position: fixed; inset: 0; }
+#juego canvas { display: block; }
+.ovi-capa { position: fixed; inset: 0; display: none; }
+.ovi-capa.ver { display: flex; }
+/* Carga: el ícono y la barra, apenas se abre. */
+#ovi-carga { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; z-index: 20;
+  background: linear-gradient(#52B2E4, #CDEEFF); }
+#ovi-carga img { width: min(30vh, 30vw); animation: ovi-latir 1.2s ease-in-out infinite; }
+#ovi-carga .nombre { font-size: min(7vh, 7vw); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #2E2A28; text-align: center; }
+#ovi-carga .marco { width: min(60vw, 420px); height: 22px; border: 3px solid #2E2A28; border-radius: 99px; background: #fff; overflow: hidden; }
+#ovi-carga-barra { height: 100%; width: 0; background: #43A047; transition: width 0.15s; }
+@keyframes ovi-latir { 50% { transform: scale(1.06); } }
+/* Presentación: entra siempre entera (acostado en dos columnas). */
+#ovi-intro { background-size: cover; background-position: center; padding: 3vh 3vw; gap: 3vw; z-index: 10; }
+#ovi-intro::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); }
+#ovi-intro .col { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2vh; min-height: 0; justify-content: center; }
+.ovi-tarjeta { background: rgba(255,251,240,0.95); border: 3px solid #5D4037; border-radius: 22px; padding: 2.2vh 2vw; text-align: center; }
+.ovi-tarjeta h1 { margin: 0; font-size: min(6.2vh, 4.4vw); font-weight: 900; }
+.ovi-tarjeta .ref { font-size: min(3.6vh, 2.6vw); font-weight: 700; color: #8D6E63; }
+.ovi-tarjeta p { margin: 1vh 0 0; font-size: min(4.2vh, 3vw); line-height: 1.3; }
+#ovi-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#ovi-dibujo img { max-height: 100%; max-width: 80%; object-fit: contain; animation: ovi-latir 1.6s ease-in-out infinite; }
+.ovi-consejos { background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.6vh 1.6vw; }
+.ovi-consejos div { display: flex; align-items: center; gap: 1.2vw; font-size: min(3.9vh, 2.7vw); font-weight: 600; padding: 0.6vh 0; }
+.ovi-consejos b { font-size: 1.3em; width: 1.6em; text-align: center; flex: none; }
+.ovi-boton { border: 3px solid #2E2A28; border-radius: 999px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+  padding: 1.6vh 2vw; font-size: min(5.2vh, 3.6vw); box-shadow: 0 5px 0 rgba(0,0,0,0.25); }
+.ovi-boton:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.ovi-verde { background: #43A047; } .ovi-azul { background: #4DB6EA; }
+#ovi-elegir { display: flex; align-items: center; justify-content: center; gap: 2vw; font-weight: 900; font-size: min(4vh, 2.8vw); }
+#ovi-elegir button { width: min(9vh, 7vw); height: min(9vh, 7vw); border: 0; background: none; box-shadow: none; padding: 0; }
+#ovi-elegir button .ovi-ico { width: 100%; height: 100%; }
+#ovi-jugar .ovi-ico { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+/* Tablero: corazones, contadores, puntos y tiempo. */
+#ovi-tablero { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  right: 60px; flex-wrap: wrap; row-gap: 2px; /* no se mete debajo de la ✕: si no entra, baja de línea */
+  display: none; gap: 14px; align-items: center; z-index: 5; font-weight: 900; font-size: 19px; color: #fff;
+  text-shadow: 0 0 3px #000, 0 2px 0 rgba(0,0,0,0.5); pointer-events: none; }
+#ovi-tablero.ver { display: flex; }
+#ovi-tablero span { display: inline-flex; align-items: center; gap: 4px; }
+#ovi-tablero .ovi-ico { width: 26px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45)); }
+#ovi-tablero .ovi-cor { gap: 1px; }
+#ovi-tablero .ovi-cor .ovi-ico { width: 24px; height: 24px; }
+.ovi-consejos b .ovi-ico { width: 1.25em; height: 1.25em; vertical-align: middle; }
+.ovi-consejos span .ovi-ico { width: 1.15em; height: 1.15em; vertical-align: -0.25em; }
+#ovi-tablero .cor { color: #E53935; font-size: 22px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff, 0 0 2px #fff; }
+#ovi-salir { position: fixed; top: 8px; right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(0,0,0,0.35); color: #fff; font-size: 22px; display: none; align-items: center;
+  justify-content: center; z-index: 6; }
+#ovi-salir.ver { display: flex; }
+/* Aviso en el medio. */
+#ovi-aviso { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); background: rgba(255,251,240,0.94);
+  border: 2.5px solid #5D4037; border-radius: 18px; padding: 8px 18px; font-size: 20px; font-weight: 900; display: none;
+  z-index: 7; width: max-content; max-width: 88vw; text-align: center; pointer-events: none; }
+#ovi-aviso.ver { display: block; animation: ovi-pop 0.25s ease-out; }
+@keyframes ovi-pop { from { transform: translateX(-50%) scale(0.7); } to { transform: translateX(-50%) scale(1); } }
+/* Resultado (suelto, sin la app). */
+#ovi-final { align-items: center; justify-content: center; background: rgba(0,0,0,0.25); z-index: 12; }
+#ovi-final .ovi-tarjeta { min-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: center; }
+#ovi-final .estrellas { display: flex; justify-content: center; gap: 1.5vw; }
+#ovi-final .estrellas .ovi-ico { width: min(10vh, 9vw); height: min(10vh, 9vw); }
+#ovi-final .puntos { font-size: min(9vh, 6vw); font-weight: 900; }
+#ovi-final .fila { display: flex; gap: 2vw; }
+/* Resumen: por qué esas estrellas (cada cosa que cuenta, con su meta). */
+#ovi-resumen { align-items: center; justify-content: center; background: rgba(0,0,0,0.35); z-index: 13; padding: 3vh 4vw; }
+#ovi-resumen .ovi-tarjeta { width: min(92vw, 560px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; }
+#ovi-resumen h2 { margin: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-align: center; font-size: min(5vh, 6.5vw); font-weight: 900; }
+#ovi-resumen .estrellas { display: flex; justify-content: center; gap: 2vw; }
+#ovi-resumen .estrellas .ovi-ico { width: min(11vh, 17vw); height: min(11vh, 17vw); }
+#ovi-resumen .consejo { text-align: center; font-weight: 900; font-size: min(3.6vh, 5.2vw); color: #6D4C41; }
+#ovi-resumen button { align-self: center; }
+/* Teléfono parado en un juego acostado: pedir que lo gire. */
+#ovi-girar { align-items: center; justify-content: center; flex-direction: column; gap: 3vh; background: #CDEEFF;
+  z-index: 30; text-align: center; font-size: 6vw; font-weight: 900; }
+#ovi-girar .tel { width: 18vw; height: 30vw; border: 1.6vw solid #2E2A28; border-radius: 3vw; animation: ovi-girar 1.8s ease-in-out infinite; }
+@keyframes ovi-girar { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.acostado #ovi-girar { display: flex; } }
+/* Juego parado: la presentación en una columna (entra entera igual). */
+@media (orientation: portrait) {
+  body:not(.acostado) #ovi-intro { flex-direction: column; padding: 3vh 4vw; gap: 2vh; }
+  body:not(.acostado) .ovi-tarjeta h1 { font-size: min(4.2vh, 7.5vw); }
+  body:not(.acostado) .ovi-tarjeta .ref { font-size: min(2.4vh, 4.2vw); }
+  body:not(.acostado) .ovi-tarjeta p { font-size: min(2.6vh, 4.6vw); }
+  body:not(.acostado) .ovi-consejos div { font-size: min(2.4vh, 4.3vw); gap: 3vw; }
+  body:not(.acostado) .ovi-boton { font-size: min(3.4vh, 6vw); padding: 1.4vh 5vw; }
+  body:not(.acostado) #ovi-elegir { font-size: min(2.8vh, 5vw); gap: 5vw; }
+  body:not(.acostado) #ovi-elegir button { width: min(6vh, 11vw); height: min(6vh, 11vw); }
+  body:not(.acostado) #ovi-final .ovi-tarjeta { min-width: 80vw; }
+  body:not(.acostado) #ovi-final .estrellas .ovi-ico { width: min(8vh, 15vw); height: min(8vh, 15vw); }
+  body:not(.acostado) #ovi-final .puntos { font-size: min(5vh, 9vw); }
+}
+</style>
+</head>
+<body class="">
+<div id="ovi-carga" class="ovi-capa ver"><img src="app/assets/iconos/carta.png" alt=""><div class="nombre">Crucigrama</div><div class="marco"><div id="ovi-carga-barra"></div></div></div>
+<div id="juego"></div>
+<div id="ovi-intro" class="ovi-capa">
+  <div class="col">
+    <div class="ovi-tarjeta"><h1 id="ovi-titulo"></h1><div class="ref" id="ovi-ref"></div><p id="ovi-historia"></p></div>
+    <div id="ovi-dibujo"></div>
+  </div>
+  <div class="col">
+    <div class="ovi-consejos" id="ovi-consejos"></div>
+    <div id="ovi-elegir"><button class="ovi-boton ovi-azul" id="ovi-menos"></button><span id="ovi-nivel-n"></span><button class="ovi-boton ovi-azul" id="ovi-mas"></button></div>
+    <button class="ovi-boton ovi-verde" id="ovi-jugar"></button>
+  </div>
+</div>
+<div id="ovi-tablero"></div>
+<div id="ovi-salir">✕</div>
+<div id="ovi-aviso"></div>
+<div id="ovi-resumen" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <h2 id="ovi-resumen-titulo"></h2>
+    <div class="estrellas" id="ovi-resumen-estrellas"></div>
+    <div class="consejo" id="ovi-resumen-consejo"></div>
+    <button class="ovi-boton ovi-verde" id="ovi-resumen-seguir">Continuar</button>
+  </div>
+</div>
+<div id="ovi-final" class="ovi-capa">
+  <div class="ovi-tarjeta">
+    <div id="ovi-final-titulo" style="font-size:min(7vh,5vw);font-weight:900"></div>
+    <div class="estrellas" id="ovi-final-estrellas"></div>
+    <div class="puntos" id="ovi-final-puntos"></div>
+    <div class="fila"><button class="ovi-boton ovi-verde" id="ovi-seguir"></button><button class="ovi-boton ovi-azul" id="ovi-menu">Menú</button></div>
+  </div>
+</div>
+<div id="ovi-girar" class="ovi-capa"><div class="tel"></div>Gira el teléfono para jugar</div>
+<script id="recursos" type="application/json">{"img": {"assets/iconos/carta.png": "app/assets/iconos/carta.png", "assets/iconos/corazon.png": "app/assets/iconos/corazon.png", "assets/iconos/espiga.png": "app/assets/iconos/espiga.png", "assets/iconos/talento.png": "app/assets/iconos/talento.png", "assets/iconos/reloj.png": "app/assets/iconos/reloj.png", "assets/juegos/objetos/lampara.png": "app/assets/juegos/objetos/lampara.png", "assets/iconos/estrella.png": "app/assets/iconos/estrella.png", "assets/iconos/copa.png": "app/assets/iconos/copa.png", "assets/juegos/honda/ovi-piedra.png": "app/assets/juegos/honda/ovi-piedra.png", "assets/juegos/honda/bloque-piedra-entero.png": "app/assets/juegos/honda/bloque-piedra-entero.png", "assets/juegos/mar/fauna/payaso.png": "app/assets/juegos/mar/fauna/payaso.png", "assets/juegos/mundo/nube.png": "app/assets/juegos/mundo/nube.png", "assets/juegos/mundo/lab-salida.png": "app/assets/juegos/mundo/lab-salida.png", "assets/juegos/objetos/arca.png": "app/assets/juegos/objetos/arca.png", "assets/juegos/portadas/rompecabezas.png": "app/assets/juegos/portadas/rompecabezas.png", "assets/iconos/estrella-apagada.png": "app/assets/iconos/estrella-apagada.png", "assets/iconos/corazon-vacio.png": "app/assets/iconos/corazon-vacio.png", "assets/iconos/candado.png": "app/assets/iconos/candado.png", "assets/iconos/racha.png": "app/assets/iconos/racha.png", "assets/iconos/perla.png": "app/assets/iconos/perla.png", "assets/iconos/pasos.png": "app/assets/iconos/pasos.png", "assets/iconos/mana.png": "app/assets/iconos/mana.png", "assets/iconos/semilla.png": "app/assets/iconos/semilla.png", "assets/iconos/check.png": "app/assets/iconos/check.png", "assets/iconos/cruz.png": "app/assets/iconos/cruz.png", "assets/iconos/destello.png": "app/assets/iconos/destello.png", "assets/iconos/femenino.png": "app/assets/iconos/femenino.png", "assets/iconos/masculino.png": "app/assets/iconos/masculino.png", "assets/iconos/intercambiar.png": "app/assets/iconos/intercambiar.png", "assets/iconos/boton-izq.png": "app/assets/iconos/boton-izq.png", "assets/iconos/boton-der.png": "app/assets/iconos/boton-der.png", "assets/iconos/boton-arriba.png": "app/assets/iconos/boton-arriba.png", "assets/iconos/boton-abajo.png": "app/assets/iconos/boton-abajo.png", "assets/iconos/boton-a.png": "app/assets/iconos/boton-a.png", "assets/iconos/boton-b.png": "app/assets/iconos/boton-b.png", "assets/iconos/joy-base.png": "app/assets/iconos/joy-base.png", "assets/iconos/joy-palanca.png": "app/assets/iconos/joy-palanca.png", "assets/iconos/boton-jugar.png": "app/assets/iconos/boton-jugar.png"}, "snd": {}, "iconos": {"corazon": "assets/iconos/corazon.png", "espiga": "assets/iconos/espiga.png", "talento": "assets/iconos/talento.png", "reloj": "assets/iconos/reloj.png", "carta": "assets/iconos/carta.png", "luz": "assets/juegos/objetos/lampara.png", "estrella": "assets/iconos/estrella.png", "puntos": "assets/iconos/copa.png", "piedra": "assets/juegos/honda/ovi-piedra.png", "muro": "assets/juegos/honda/bloque-piedra-entero.png", "pez": "assets/juegos/mar/fauna/payaso.png", "nube": "assets/juegos/mundo/nube.png", "puerta": "assets/juegos/mundo/lab-salida.png", "pareja": "assets/juegos/objetos/arca.png", "pieza": "assets/juegos/portadas/rompecabezas.png", "estrella_si": "assets/iconos/estrella.png", "estrella_no": "assets/iconos/estrella-apagada.png", "vacio": "assets/iconos/corazon-vacio.png", "copa": "assets/iconos/copa.png", "candado": "assets/iconos/candado.png", "racha": "assets/iconos/racha.png", "perla": "assets/iconos/perla.png", "pasos": "assets/iconos/pasos.png", "mana": "assets/iconos/mana.png", "semilla": "assets/iconos/semilla.png", "bien": "assets/iconos/check.png", "mal": "assets/iconos/cruz.png", "destello": "assets/iconos/destello.png", "femenino": "assets/iconos/femenino.png", "masculino": "assets/iconos/masculino.png", "intercambiar": "assets/iconos/intercambiar.png", "boton_izq": "assets/iconos/boton-izq.png", "boton_der": "assets/iconos/boton-der.png", "boton_arriba": "assets/iconos/boton-arriba.png", "boton_abajo": "assets/iconos/boton-abajo.png", "boton_a": "assets/iconos/boton-a.png", "boton_b": "assets/iconos/boton-b.png", "joy_base": "assets/iconos/joy-base.png", "joy_palanca": "assets/iconos/joy-palanca.png", "jugar": "assets/iconos/boton-jugar.png"}, "datos": {"crucigrama": {"pistas": {"ADÁN": "El primer hombre", "EVA": "La primera mujer", "CAÍN": "Mató a su propio hermano en el campo", "ABEL": "Pastor de ovejas, segundo hijo de Adán", "SET": "Hijo de Adán nacido después de la muerte de Abel", "ENOC": "Caminó con Dios y Dios se lo llevó", "MATUSALÉN": "El hombre que más años vivió", "NOÉ": "Construyó el arca por orden de Dios", "SEM": "Hijo mayor de Noé", "CAM": "Hijo de Noé, padre de Canaán", "JAFET": "Hijo menor de Noé", "ABRAHAM": "Salió de su tierra y fue padre de muchas naciones", "SARA": "Se rió cuando le dijeron que iba a tener un hijo", "AGAR": "Sierva egipcia que huyó al desierto", "ISMAEL": "Hijo de Abraham y de la sierva egipcia", "ISAAC": "Hijo prometido a Abraham y Sara", "REBECA": "Dio de beber a los camellos junto al pozo", "ESAÚ": "Cambió su primogenitura por un plato de comida", "JACOB": "Luchó toda la noche y le cambiaron el nombre", "RAQUEL": "Esposa amada de Jacob, madre de José", "LEA": "Primera esposa de Jacob", "RUBÉN": "Hijo mayor de Jacob", "SIMEÓN": "Hijo de Jacob, hermano de Leví", "LEVÍ": "Hijo de Jacob del que vienen los sacerdotes", "JUDÁ": "Hijo de Jacob; también el reino del sur", "BENJAMÍN": "El menor de los hijos de Jacob", "JOSÉ": "Vendido por sus hermanos, llegó a gobernar Egipto", "EFRAÍN": "Hijo menor de José, bendecido con la derecha", "MANASÉS": "Hijo mayor de José; también un rey de Judá", "LOT": "Sobrino de Abraham que escapó de Sodoma", "MOISÉS": "Sacó al pueblo de Egipto y abrió el mar", "AARÓN": "Hermano de Moisés y primer sumo sacerdote", "MIRIAM": "Hermana de Moisés que cantó junto al mar", "JOSUÉ": "Sucedió a Moisés y derribó los muros de Jericó", "CALEB": "Espía que confió en Dios junto con Josué", "RAHAB": "Escondió a los espías en Jericó", "DÉBORA": "Jueza y profetisa que juzgaba bajo una palmera", "GEDEÓN": "Venció a Madián con solo trescientos hombres", "SANSÓN": "Su fuerza se iba si le cortaban el cabello", "RUT": "Moabita que no quiso dejar a su suegra", "NOEMÍ": "Volvió de Moab amargada y sin hijos", "BOOZ": "Dueño del campo que se casó con la moabita", "ELÍ": "Sacerdote de Silo que crió a Samuel", "SAMUEL": "Oyó la voz de Dios siendo niño en el templo", "GOLIAT": "Gigante filisteo vencido por una piedra", "JONATÁN": "Hijo de Saúl y amigo fiel de David", "ABIGAÍL": "Mujer prudente que salió al encuentro de David", "NATÁN": "Profeta que le contó a David la historia de la oveja", "ELÍAS": "Se lo llevó un carro de fuego al cielo", "ELISEO": "Pidió doble porción del espíritu de su maestro", "NAAMÁN": "Se lavó siete veces en el Jordán y sanó", "JONÁS": "Lo tragó un gran pez por huir de Dios", "DANIEL": "Pasó la noche entre leones sin un rasguño", "SADRAC": "Uno de los tres jóvenes del horno de fuego", "MESAC": "Compañero de Sadrac y Abednego en el horno", "ABEDNEGO": "Salió del horno sin olor a quemado", "ESTER": "Reina que arriesgó su vida por su pueblo", "MARDOQUEO": "No se inclinaba ante Amán", "NEHEMÍAS": "Reconstruyó la muralla de Jerusalén", "ESDRAS": "Escriba que leyó la ley al pueblo", "JOB": "Lo perdió todo y siguió bendiciendo a Dios", "ISAÍAS": "Profeta que vio al Señor en un trono alto", "JEREMÍAS": "Profeta que lloró por Jerusalén", "EZEQUIEL": "Vio un valle lleno de huesos secos", "OSEAS": "Profeta a quien Dios mandó amar a una infiel", "JOEL": "Profeta de la plaga de langostas", "AMÓS": "Pastor y cultivador de higos hecho profeta", "ABDÍAS": "Profeta del libro más corto del Antiguo Testamento", "MIQUEAS": "Anunció que el Mesías nacería en Belén", "NAHÚM": "Profetizó contra Nínive", "HABACUC": "Profeta que le reclamó a Dios y esperó respuesta", "SOFONÍAS": "Profeta del día del Señor", "HAGEO": "Animó al pueblo a reconstruir el templo", "ZACARÍAS": "Profeta de las visiones nocturnas", "MALAQUÍAS": "Último profeta del Antiguo Testamento", "MARÍA": "Un ángel le dijo que iba a tener un hijo", "ISABEL": "Su hijo saltó en su vientre al oír el saludo", "ANA": "Oró llorando en el templo y le nació Samuel", "JESÚS": "Nació en Belén y murió por todos", "LÁZARO": "Salió de la tumba después de cuatro días", "MARTA": "Se afanaba sirviendo mientras su hermana escuchaba", "ZAQUEO": "Se subió a un árbol porque era de baja estatura", "NICODEMO": "Fue a ver a Jesús de noche", "BARTIMEO": "Ciego de Jericó que gritó y recibió la vista", "ESTEBAN": "Primero en morir por causa del evangelio", "BERNABÉ": "Compañero de viaje de Pablo, llamado hijo de consolación", "TIMOTEO": "Joven a quien Pablo llamaba su hijo en la fe", "SILAS": "Cantaba con Pablo en la cárcel de Filipos", "LIDIA": "Vendedora de púrpura que abrió su casa", "PRISCILA": "Hacía tiendas junto a su esposo y a Pablo", "AQUILA": "Esposo de Priscila, compañero de oficio de Pablo", "TITO": "Pablo lo dejó en Creta y le escribió una carta", "FILEMÓN": "Pablo le escribió pidiendo por su siervo", "SAÚL": "Primer rey de Israel, más alto que todos", "DAVID": "Pastor, músico y rey; mató al gigante", "SALOMÓN": "Pidió sabiduría y construyó el templo", "ROBOAM": "En sus días el reino se partió en dos", "JEROBOAM": "Primer rey del reino del norte", "ASA": "Rey de Judá que quitó los ídolos de la tierra", "ABÍAS": "Rey de Judá, hijo de Roboam", "JOSAFAT": "Rey de Judá que mandó cantores al frente", "ACAB": "Rey de Israel casado con Jezabel", "JEZABEL": "Reina que persiguió a los profetas", "JEHÚ": "Conducía su carro con furia", "JOÁS": "Coronado rey a los siete años", "AMASÍAS": "Rey de Judá, hijo de Joás", "UZÍAS": "Rey de Judá que murió leproso por su soberbia", "JOTAM": "Rey de Judá, hijo de Uzías", "ACAZ": "Rey de Judá que cerró el templo", "EZEQUÍAS": "Rey enfermo a quien Dios le dio quince años más", "JOSÍAS": "Rey niño en cuyos días se halló el libro de la ley", "SEDEQUÍAS": "Último rey de Judá antes del destierro", "OMRÍ": "Rey de Israel que compró el monte de Samaria", "FARAÓN": "Así se llamaba al rey de Egipto", "HERODES": "Rey que mandó matar a los niños de Belén", "CIRO": "Rey persa que dejó volver a los judíos", "DARÍO": "Rey que mandó a Daniel al foso de los leones", "ASUERO": "Rey persa que hizo reina a Ester", "ARTAJERJES": "Rey persa que dejó ir a Nehemías", "BELSASAR": "Vio una mano escribiendo en la pared", "PEDRO": "Negó a Jesús tres veces antes del canto del gallo", "ANDRÉS": "Hermano de Pedro, también pescador", "SANTIAGO": "Hijo de Zebedeo, hermano de Juan", "JUAN": "El discípulo a quien Jesús amaba", "FELIPE": "Apóstol que le dijo a Natanael «ven y ve»", "BARTOLOMÉ": "Uno de los doce apóstoles", "MATEO": "Cobrador de impuestos que dejó todo y siguió a Jesús", "TOMÁS": "No creyó hasta meter el dedo en la herida", "TADEO": "Apóstol también llamado Judas, no el traidor", "SIMÓN": "Apóstol al que llamaban el celote", "JUDAS": "Entregó a Jesús por treinta monedas de plata", "MATÍAS": "Fue elegido para ocupar el lugar del traidor", "PABLO": "Perseguía a la iglesia hasta que lo cegó una luz", "JERUSALÉN": "La ciudad del templo", "BELÉN": "Allí nació Jesús", "NAZARET": "Pueblo donde Jesús creció", "JERICÓ": "Sus muros cayeron al séptimo día", "HEBRÓN": "Allí está la cueva que compró Abraham", "SILO": "Allí estuvo el tabernáculo antes del templo", "SIQUEM": "Allí enterraron los huesos de José", "SAMARIA": "Capital del reino del norte", "CAFARNAÚM": "Ciudad junto al lago donde Jesús enseñaba", "BETANIA": "Pueblo de Marta, María y Lázaro", "EMAÚS": "Camino donde dos lo reconocieron al partir el pan", "CANÁ": "Allí el agua se volvió vino", "BETEL": "Allí Jacob soñó con una escalera al cielo", "GABAÓN": "Allí el sol se detuvo en el cielo", "BERSEBÁ": "Pozo del juramento, al sur de Canaán", "HARÁN": "Allí vivió Labán, tío de Jacob", "LAQUIS": "Ciudad fortificada de Judá", "JOPE": "Puerto donde Jonás se embarcó huyendo", "SUSA": "Palacio donde vivió la reina Ester", "DAMASCO": "Camino donde Pablo quedó ciego", "ANTIOQUÍA": "Allí los llamaron cristianos por primera vez", "ÉFESO": "Ciudad del templo de Diana", "CORINTO": "Pablo le escribió dos cartas", "FILIPOS": "Allí un terremoto abrió la cárcel de Pablo", "TESALÓNICA": "Pablo le escribió dos cartas", "ROMA": "Capital del imperio; allí llegó Pablo preso", "ATENAS": "Allí Pablo habló del dios no conocido", "NÍNIVE": "Se arrepintió con la predicación de Jonás", "BABILONIA": "Allí llevaron cautivo al pueblo de Judá", "SODOMA": "Cayó fuego del cielo sobre ella", "GOMORRA": "Ciudad destruida junto con Sodoma", "GAZA": "Allí Sansón derribó las columnas", "TIRO": "Ciudad de comerciantes junto al mar", "SIDÓN": "Ciudad vecina de Tiro", "CESAREA": "Allí Pedro entró en casa de Cornelio", "TARSO": "Ciudad donde nació Pablo", "DERBE": "Ciudad que Pablo visitó en su viaje", "LISTRA": "Allí sanó un cojo y los tomaron por dioses", "ICONIO": "Ciudad que Pablo y Bernabé recorrieron", "MILETO": "Allí Pablo se despidió de los ancianos de Éfeso", "PATMOS": "Isla donde Juan recibió el Apocalipsis", "EGIPTO": "Tierra de las diez plagas", "CANAÁN": "La tierra prometida", "ISRAEL": "Nombre nuevo de Jacob y de su pueblo", "MOAB": "Tierra de donde vino Rut", "EDOM": "Tierra de los descendientes de Esaú", "AMÓN": "Pueblo vecino de Moab, al otro lado del Jordán", "SIRIA": "De allí era Naamán, el leproso", "ASIRIA": "Imperio que se llevó cautivo al reino del norte", "PERSIA": "Imperio de Ciro y de Ester", "GRECIA": "Tierra de Atenas y Corinto", "GALILEA": "Región del lago donde Jesús llamó a los pescadores", "JUDEA": "Región de Jerusalén y Belén", "MACEDONIA": "Un hombre llamó a Pablo en sueños desde allí", "ARABIA": "Desierto al que fue Pablo tras su conversión", "ETIOPÍA": "De allí era el eunuco que leía a Isaías", "MEDIA": "Reino unido al de Persia en tiempos de Daniel", "CALDEA": "Tierra de Ur, de donde salió Abraham", "FENICIA": "Costa de Tiro y Sidón", "FILISTEA": "Tierra de los enemigos de Sansón y David", "MADIÁN": "Allí Moisés cuidó ovejas cuarenta años", "AMALEC": "Pueblo que atacó a Israel al salir de Egipto", "BASÁN": "Región famosa por sus toros y encinas", "GALACIA": "Pablo les escribió una carta", "ACAYA": "Región de Corinto, en Grecia", "CHIPRE": "Isla de donde era Bernabé", "CRETA": "Isla donde Pablo dejó a Tito", "ITALIA": "País al que llevaron a Pablo para ver al César", "GABRIEL": "Ángel que anunció el nacimiento de Jesús", "MIGUEL": "Arcángel que pelea contra el dragón", "SERAFÍN": "Ser de seis alas que clama «santo, santo, santo»", "QUERUBÍN": "Ser alado que guardaba el camino al árbol de la vida", "GÉNESIS": "Primer libro de la Biblia", "ÉXODO": "Libro de la salida de Egipto", "LEVÍTICO": "Libro de las leyes de los sacerdotes", "NÚMEROS": "Libro del censo y los cuarenta años en el desierto", "JUECES": "Libro de Gedeón, Débora y Sansón", "CRÓNICAS": "Libro doble que repasa la historia de los reyes", "SALMOS": "Libro de cánticos y oraciones", "PROVERBIOS": "Libro de dichos sabios de Salomón", "ECLESIASTÉS": "Libro que dice que todo es vanidad", "HECHOS": "Libro del comienzo de la iglesia", "ROMANOS": "Carta más larga de Pablo", "GÁLATAS": "Carta de Pablo sobre la libertad en Cristo", "EFESIOS": "Carta de Pablo sobre la armadura de Dios", "FILIPENSES": "Carta del gozo, escrita desde la cárcel", "COLOSENSES": "Carta de Pablo sobre la supremacía de Cristo", "HEBREOS": "Carta de la galería de los héroes de la fe", "APOCALIPSIS": "Último libro de la Biblia", "SINAÍ": "Monte donde Dios dio los diez mandamientos", "HOREB": "Monte de la zarza que ardía sin consumirse", "CARMELO": "Monte donde Elías desafió a los profetas de Baal", "NEBO": "Monte desde donde Moisés vio la tierra prometida", "ARARAT": "Allí se detuvo el arca de Noé", "SIÓN": "Monte de la ciudad de David", "MORIA": "Monte donde Abraham iba a ofrecer a su hijo", "OLIVOS": "Monte desde el cual Jesús subió al cielo", "GETSEMANÍ": "Huerto donde Jesús oró sudando sangre", "GÓLGOTA": "Lugar de la calavera, donde crucificaron a Jesús", "EDÉN": "Huerto del principio, con el árbol de la vida", "JORDÁN": "Río donde Jesús fue bautizado", "NILO": "Río de Egipto donde pusieron a Moisés en una cesta", "ÉUFRATES": "Río grande que salía del Edén", "TIGRIS": "Río de Mesopotamia, hermano del Éufrates", "CEDRÓN": "Arroyo que Jesús cruzó camino al huerto", "HERMÓN": "Monte nevado del norte de Israel", "TABOR": "Monte donde Débora reunió al ejército", "GILBOA": "Monte donde murió el rey Saúl", "MEGUIDO": "Llanura de batallas, al pie del Carmelo", "PENIEL": "Allí Jacob dijo haber visto a Dios cara a cara", "MAMRÉ": "Encinar donde Abraham recibió a los tres visitantes", "SILOÉ": "Estanque donde el ciego se lavó y vio"}, "versiculos": {"ADÁN": {"cita": "1 Ti 2:13", "texto": "Porque _____ fue formado primero, y después Eva."}, "EVA": {"cita": "1 Ti 2:13", "texto": "Porque Adán fue formado primero, y después _____."}, "CAÍN": {"cita": "Jos 15:57", "texto": "_____, Guibeá y Timna; diez ciudades con sus aldeas."}, "ABEL": {"cita": "Heb 12:24", "texto": "a Jesús el Mediador del nuevo pacto, y a la sangre rociada que habla mejor que la de _____."}, "SET": {"cita": "Gn 5:8", "texto": "_____ murió a los novecientos doce años de edad."}, "ENOC": {"cita": "Gn 5:23", "texto": "En total, _____ vivió trescientos sesenta y cinco años."}, "MATUSALÉN": {"cita": "Gn 5:21", "texto": "Enoc tenía sesenta y cinco años cuando fue padre de _____."}, "NOÉ": {"cita": "Gn 9:8", "texto": "Dios también les dijo a _____ y a sus hijos:"}, "SEM": {"cita": "1 Cr 6:59", "texto": "Asán con sus pastizales y Bet _____ con sus pastizales;"}, "CAM": {"cita": "1 Cr 1:8", "texto": "Los hijos de _____: Cus, Mizraim, Fut y Canaán."}, "JAFET": {"cita": "Gn 5:32", "texto": "Noé tenía quinientos años cuando fue padre de Sem, Cam y _____."}, "ABRAHAM": {"cita": "Gn 25:5", "texto": "_____ le dejó todo lo que tenía a Isaac,"}, "SARA": {"cita": "Gn 21:3", "texto": "Al hijo que _____ le dio, Abraham le puso por nombre Isaac."}, "AGAR": {"cita": "Gn 16:16", "texto": "Abram tenía ochenta y seis años cuando _____ dio a luz a Ismael."}, "ISMAEL": {"cita": "Gn 36:3", "texto": "y a Basemat, la hija de _____ y hermana de Nebaiot."}, "ISAAC": {"cita": "Gn 26:6", "texto": "Así que _____ se quedó a vivir en Gerar."}, "REBECA": {"cita": "Gn 26:35", "texto": "Estas dos mujeres les causaron mucha amargura a Isaac y a _____."}, "ESAÚ": {"cita": "1 Cr 1:35", "texto": "Los hijos de _____: Elifaz, Reuel, Jeús, Jalam y Coré."}, "JACOB": {"cita": "Gn 30:5", "texto": "Bilhá quedó embarazada y le dio un hijo a _____."}, "RAQUEL": {"cita": "Gn 35:24", "texto": "Los hijos de _____ fueron: José y Benjamín."}, "LEA": {"cita": "Gn 30:10", "texto": "Zilpá, la sirvienta de _____, le dio un hijo a Jacob."}, "RUBÉN": {"cita": "Gn 46:9", "texto": "Los hijos de _____ fueron Hanoc, Falú, Hezrón y Carmí."}, "SIMEÓN": {"cita": "Nm 13:5", "texto": "De la tribu de _____, Safat hijo de Hori."}, "LEVÍ": {"cita": "1 Cr 12:26", "texto": "De _____: cuatro mil seiscientos hombres."}, "JUDÁ": {"cita": "Nm 13:6", "texto": "De la tribu de _____, Caleb hijo de Jefone."}, "BENJAMÍN": {"cita": "Gn 35:24", "texto": "Los hijos de Raquel fueron: José y _____."}, "JOSÉ": {"cita": "1 Cr 2:2", "texto": "Dan, _____, Benjamín, Neftalí, Gad y Aser."}, "EFRAÍN": {"cita": "Nm 13:8", "texto": "De la tribu de _____, Oseas hijo de Nun."}, "MANASÉS": {"cita": "1 Cr 3:13", "texto": "Su hijo Acaz, su hijo Ezequías, su hijo _____,"}, "LOT": {"cita": "Gn 19:23", "texto": "El sol ya había salido cuando _____ llegó a Zoar."}, "MOISÉS": {"cita": "Nm 2:1", "texto": "Yahvé habló a _____ y a Aarón, diciendo:"}, "AARÓN": {"cita": "Nm 2:1", "texto": "Yahvé habló a Moisés y a _____, diciendo:"}, "MIRIAM": {"cita": "1 Cr 6:3", "texto": "Los hijos de Amram: Aarón, Moisés y _____. Los hijos de Aarón: Nadab, Abiú, Eleazar e Itamar."}, "JOSUÉ": {"cita": "Jos 9:2", "texto": "se aliaron para pelear contra _____ e Israel."}, "CALEB": {"cita": "Nm 13:6", "texto": "De la tribu de Judá, _____ hijo de Jefone."}, "RAHAB": {"cita": "Job 26:12", "texto": "Con su poder agita el mar, y con su inteligencia destroza a _____."}, "DÉBORA": {"cita": "Jue 5:1", "texto": "Aquel día cantaron _____ y Barac hijo de Abinoam, diciendo:"}, "GEDEÓN": {"cita": "Jue 8:30", "texto": "Y tuvo _____ setenta hijos que nacieron de él, porque tuvo muchas mujeres."}, "SANSÓN": {"cita": "Jue 16:1", "texto": "Fue _____ a Gaza, y vio allí a una prostituta, y entró a ella."}, "RUT": {"cita": "Mt 1:5", "texto": "Salmón fue el padre de Booz, de Rahab. Booz fue el padre de Obed por _____. Obed fue el padre de Isaí."}, "NOEMÍ": {"cita": "Rt 4:16", "texto": "_____ tomó al niño, lo puso en su regazo y lo amamantó."}, "BOOZ": {"cita": "1 Cr 2:12", "texto": "y _____ fue padre de Obed, y Obed fue padre de Isaí,"}, "ELÍ": {"cita": "1 S 1:25", "texto": "Después de sacrificar el toro, llevaron al niño ante _____."}, "SAMUEL": {"cita": "1 S 7:15", "texto": "_____ fue juez de Israel durante toda su vida."}, "GOLIAT": {"cita": "1 S 17:42", "texto": "Cuando _____ vio que David era solo un muchacho joven, rubio y bien parecido, lo miró con desprecio."}, "JONATÁN": {"cita": "2 S 23:32", "texto": "Eliaba de Saalbon; los hijos de Jasén; _____;"}, "ABIGAÍL": {"cita": "1 Cr 2:17", "texto": "_____ dio a luz a Amasa, y el padre de Amasa fue Jeter, el ismaelita."}, "NATÁN": {"cita": "2 S 23:36", "texto": "Igal hijo de _____, de Soba; Baní de Gad;"}, "ELÍAS": {"cita": "1 R 21:17", "texto": "Pero Yahvé le habló a _____, el de Tisbe:"}, "ELISEO": {"cita": "2 R 13:15", "texto": "_____ le dijo: “Trae un arco y unas flechas”. El rey así lo hizo."}, "NAAMÁN": {"cita": "2 R 5:4", "texto": "_____ fue y le contó a su rey lo que la muchacha israelí había dicho."}, "JONÁS": {"cita": "Jon 1:1", "texto": "La palabra de Yahvé llegó a _____ hijo de Amitai, y le dijo:"}, "DANIEL": {"cita": "Dn 1:21", "texto": "Y _____ continuó allí hasta el primer año del rey Ciro."}, "SADRAC": {"cita": "Dn 3:23", "texto": "Y estos tres hombres, _____, Mesac y Abednego, cayeron atados dentro del horno en llamas."}, "MESAC": {"cita": "Dn 3:23", "texto": "Y estos tres hombres, Sadrac, _____ y Abednego, cayeron atados dentro del horno en llamas."}, "ABEDNEGO": {"cita": "Dn 3:23", "texto": "Y estos tres hombres, Sadrac, Mesac y _____, cayeron atados dentro del horno en llamas."}, "ESTER": {"cita": "Est 5:7", "texto": "_____ respondió: “Esto es lo que deseo y pido:"}, "MARDOQUEO": {"cita": "Est 4:12", "texto": "Cuando le dieron a _____ el mensaje de Ester,"}, "NEHEMÍAS": {"cita": "Neh 10:1", "texto": "Los que pusieron su sello en el compromiso fueron: _____ el gobernador, hijo de Hacalías, y Sedequías,"}, "ESDRAS": {"cita": "Neh 12:13", "texto": "de la de _____, Mesulam; de la de Amarías, Johanán;"}, "JOB": {"cita": "Job 40:1", "texto": "El Señor continuó su discurso y le dijo a _____:"}, "ISAÍAS": {"cita": "Is 38:4", "texto": "Entonces la palabra de Yahvé vino a _____:"}, "JEREMÍAS": {"cita": "1 Cr 12:10", "texto": "Mismana, el cuarto; _____, el quinto;"}, "EZEQUIEL": {"cita": "Ez 24:24", "texto": "_____ les servirá de señal; ustedes harán todo lo que él ha hecho. Cuando esto suceda, entonces sabrán que yo soy el Señor Yahvé’."}, "OSEAS": {"cita": "Nm 13:8", "texto": "De la tribu de Efraín, _____ hijo de Nun."}, "JOEL": {"cita": "1 Cr 11:38", "texto": "_____ hermano de Natán, Mibhar hijo de Hagri,"}, "AMÓS": {"cita": "Lc 3:25", "texto": "hijo de Matatías, hijo de _____, hijo de Nahúm, hijo de Esli, hijo de Nagai,"}, "ABDÍAS": {"cita": "1 Cr 12:9", "texto": "Ezer era el jefe; _____, el segundo; Eliab, el tercero;"}, "MIQUEAS": {"cita": "1 Cr 5:5", "texto": "_____ su hijo, Reaías su hijo, Baal su hijo,"}, "NAHÚM": {"cita": "Nah 1:1", "texto": "Profecía acerca de Nínive. Libro de la visión de _____ de Elcos."}, "HABACUC": {"cita": "Hab 3:1", "texto": "Oración del profeta _____, con música de lamento."}, "SOFONÍAS": {"cita": "1 Cr 6:36", "texto": "hijo de Elcaná, hijo de Joel, hijo de Azarías, hijo de _____,"}, "HAGEO": {"cita": "Esd 5:1", "texto": "En aquel tiempo, los profetas _____ y Zacarías hijo de Iddo hablaron en nombre del Dios de Israel a los judíos que vivían en Judá y Jerusalén."}, "ZACARÍAS": {"cita": "Zac 7:8", "texto": "La palabra de Yahvé vino a _____, diciendo:"}, "MALAQUÍAS": {"cita": "Mal 1:1", "texto": "Esta es una profecía: la palabra de Yahvé dirigida a Israel por medio de _____."}, "MARÍA": {"cita": "Lc 1:46", "texto": "_____ dijo, “Mi alma engrandece al Señor."}, "ISABEL": {"cita": "Lc 1:40", "texto": "entró en casa de Zacarías y saludó a _____."}, "ANA": {"cita": "Jn 18:24", "texto": "_____ lo envió atado a Caifás, el sumo sacerdote."}, "JESÚS": {"cita": "Mc 11:22", "texto": "_____ les respondió: “Tengan fe en Dios."}, "LÁZARO": {"cita": "Jn 11:5", "texto": "Jesús amaba a Marta, a su hermana y a _____."}, "MARTA": {"cita": "Jn 11:5", "texto": "Jesús amaba a _____, a su hermana y a Lázaro."}, "ZAQUEO": {"cita": "Lc 19:2", "texto": "Y sucedió que un hombre llamado _____, que era jefe de los cobradores de impuestos, y rico,"}, "NICODEMO": {"cita": "Jn 3:9", "texto": "_____ le respondió: “¿Cómo puede ser esto?”"}, "BARTIMEO": {"cita": "Mc 10:46", "texto": "Llegaron a Jericó. Al salir de Jericó con sus discípulos y una gran multitud, el hijo de Timeo, _____, un mendigo ciego, estaba sentado junto al camino."}, "ESTEBAN": {"cita": "Hch 8:2", "texto": "Unos hombres piadosos enterraron a _____ e hicieron gran lamento por él."}, "BERNABÉ": {"cita": "Hch 11:25", "texto": "Después, _____ se fue a Tarso a buscar a Saulo."}, "TIMOTEO": {"cita": "Col 1:1", "texto": "Pablo, apóstol de Cristo Jesús por la voluntad de Dios, y _____ nuestro hermano,"}, "SILAS": {"cita": "Hch 15:27", "texto": "Así que les enviamos a Judas y a _____ para que les confirmen personalmente este mensaje."}, "LIDIA": {"cita": "Hch 16:40", "texto": "Al salir de la cárcel, Pablo y Silas se dirigieron a la casa de _____, donde se encontraron con los hermanos, los animaron y se despidieron de ellos."}, "PRISCILA": {"cita": "Hch 18:19", "texto": "Al llegar a Éfeso, Pablo dejó allí a _____ y a Aquila, pero él entró en la sinagoga y discutió con los judíos."}, "AQUILA": {"cita": "2 Ti 4:19", "texto": "Saluda a Prisca y a _____, y a la familia de Onesíforo."}, "TITO": {"cita": "2 Co 7:6", "texto": "Sin embargo, Dios, que consuela a los desanimados, nos consoló con la llegada de _____,"}, "FILEMÓN": {"cita": "Flm 1:1", "texto": "Pablo, prisionero de Cristo Jesús, y el hermano Timoteo, a _____, nuestro amado compañero de trabajo,"}, "SAÚL": {"cita": "1 Cr 4:24", "texto": "Los hijos de Simeón: Nemuel, Jamín, Jarib, Zera, _____;"}, "DAVID": {"cita": "Sal 25:1", "texto": "Salmo de _____. A ti, Yahvé, elevo mi alma."}, "SALOMÓN": {"cita": "1 R 1:46", "texto": "_____ ya se ha sentado en el trono real."}, "ROBOAM": {"cita": "2 Cr 12:14", "texto": "Pero _____ hizo lo malo, porque no buscó a Yahvé de todo corazón."}, "JEROBOAM": {"cita": "1 R 14:1", "texto": "Por aquel tiempo, Abías, el hijo de _____, se enfermó."}, "ASA": {"cita": "2 Cr 16:13", "texto": "_____ murió en el año cuarenta y uno de su reinado."}, "ABÍAS": {"cita": "1 R 14:1", "texto": "Por aquel tiempo, _____, el hijo de Jeroboam, se enfermó."}, "JOSAFAT": {"cita": "1 Cr 11:43", "texto": "Hanán hijo de Maaca, _____ el mitnita,"}, "ACAB": {"cita": "1 R 22:40", "texto": "Cuando _____ murió, su hijo Ocozías reinó en su lugar."}, "JEZABEL": {"cita": "1 R 21:14", "texto": "Después le enviaron este mensaje a _____: “Nabot ya murió apedreado”."}, "JEHÚ": {"cita": "1 Cr 2:38", "texto": "y Obed fue padre de _____, y Jehú fue padre de Azarías,"}, "JOÁS": {"cita": "1 Cr 3:11", "texto": "Su hijo Joram, su hijo Ocozías, su hijo _____,"}, "AMASÍAS": {"cita": "1 Cr 4:34", "texto": "Mesobab, Jamlec, Josías hijo de _____,"}, "UZÍAS": {"cita": "1 Cr 6:24", "texto": "Tahat su hijo, Uriel su hijo, _____ su hijo y Saúl su hijo."}, "JOTAM": {"cita": "1 Cr 3:12", "texto": "Su hijo Amasías, su hijo Azarías, su hijo _____,"}, "ACAZ": {"cita": "Is 7:10", "texto": "Yahvé volvió a hablarle a _____ y le dijo:"}, "EZEQUÍAS": {"cita": "1 Cr 3:13", "texto": "Su hijo Acaz, su hijo _____, su hijo Manasés,"}, "JOSÍAS": {"cita": "1 Cr 4:34", "texto": "Mesobab, Jamlec, _____ hijo de Amasías,"}, "SEDEQUÍAS": {"cita": "Jer 21:3", "texto": "Jeremías les respondió: “Digan a _____ lo siguiente:"}, "OMRÍ": {"cita": "1 Cr 27:18", "texto": "de Judá, Eliú, que era hermano de David; de Isacar, _____ hijo de Miguel;"}, "FARAÓN": {"cita": "Cnt 1:9", "texto": "Amada mía, yo te comparo con una yegua de los carros de _____."}, "HERODES": {"cita": "Mt 2:3", "texto": "Al oírlo, el rey _____ se turbó, y toda Jerusalén con él."}, "CIRO": {"cita": "Dn 1:21", "texto": "Y Daniel continuó allí hasta el primer año del rey _____."}, "DARÍO": {"cita": "Dn 6:9", "texto": "Por lo tanto, el rey _____ firmó el documento y el decreto."}, "ASUERO": {"cita": "Est 1:2", "texto": "En aquellos días, el rey _____ gobernaba desde su trono real en la ciudadela de Susa."}, "ARTAJERJES": {"cita": "Esd 7:12", "texto": "“_____, rey de reyes, al sacerdote Esdras, escriba de la ley del Dios del cielo: Saludos."}, "BELSASAR": {"cita": "Dn 5:30", "texto": "Esa misma noche, _____, el rey de los caldeos, fue asesinado."}, "PEDRO": {"cita": "Mt 15:15", "texto": "_____ le pidió: “Explícanos esa parábola”."}, "ANDRÉS": {"cita": "Jn 1:44", "texto": "Felipe era de Betsaida, la ciudad de _____ y Pedro."}, "SANTIAGO": {"cita": "Hch 12:2", "texto": "Mandó matar a espada a _____, el hermano de Juan."}, "JUAN": {"cita": "Jn 3:24", "texto": "porque _____ no había sido aún encarcelado."}, "FELIPE": {"cita": "Jn 1:44", "texto": "_____ era de Betsaida, la ciudad de Andrés y Pedro."}, "BARTOLOMÉ": {"cita": "Mc 3:18", "texto": "Andrés; Felipe; _____; Mateo; Tomás; Santiago, hijo de Alfeo; Tadeo; Simón el Zelote;"}, "MATEO": {"cita": "Lc 6:15", "texto": "_____; Tomás; Santiago, hijo de Alfeo; Simón, al que llamaban el Zelote;"}, "TOMÁS": {"cita": "Jn 20:28", "texto": "_____ le respondió: “¡Señor mío y Dios mío!”"}, "TADEO": {"cita": "Mc 3:18", "texto": "Andrés; Felipe; Bartolomé; Mateo; Tomás; Santiago, hijo de Alfeo; _____; Simón el Zelote;"}, "SIMÓN": {"cita": "Mc 1:36", "texto": "_____ y los que estaban con él lo buscaron."}, "JUDAS": {"cita": "Mt 10:4", "texto": "Simón el Zelote; y _____ Iscariote, el mismo que lo traicionó."}, "MATÍAS": {"cita": "Hch 1:23", "texto": "Así que propusieron a dos: a José, llamado Barsabás (también conocido como Justo), y a _____."}, "PABLO": {"cita": "Hch 17:33", "texto": "Fue así como _____ salió de en medio de ellos."}, "JERUSALÉN": {"cita": "Jos 12:10", "texto": "el rey de _____, uno; el rey de Hebrón, uno;"}, "BELÉN": {"cita": "Jue 12:10", "texto": "Y murió Ibzán, y fue sepultado en _____."}, "NAZARET": {"cita": "Lc 18:37", "texto": "Y le dijeron que pasaba Jesús de _____."}, "JERICÓ": {"cita": "Mt 20:29", "texto": "Al salir ellos de _____, una gran multitud siguió a Jesús."}, "HEBRÓN": {"cita": "Jos 12:10", "texto": "el rey de Jerusalén, uno; el rey de _____, uno;"}, "SILO": {"cita": "Sal 78:60", "texto": "Abandonó el santuario de _____, la tienda de campaña donde habitaba entre los hombres."}, "SIQUEM": {"cita": "1 Cr 7:19", "texto": "Los hijos de Semida fueron Ahián, _____, Likhi y Aniam."}, "SAMARIA": {"cita": "1 R 22:37", "texto": "Así murió el rey. Lo llevaron a _____ y allí lo sepultaron."}, "CAFARNAÚM": {"cita": "Lc 4:23", "texto": "Les dijo: “Seguramente me dirán este proverbio: “¡Médico, cúrate a ti mismo! Todo lo que hemos oído hacer en _____, hazlo también aquí en tu pueblo”."}, "BETANIA": {"cita": "Mc 11:12", "texto": "Al día siguiente, cuando salieron de _____, tuvo hambre."}, "EMAÚS": {"cita": "Lc 24:13", "texto": "Y he aquí, dos de ellos iban el mismo día a una aldea llamada _____, que estaba a sesenta estadios de Jerusalén."}, "CANÁ": {"cita": "Jos 19:28", "texto": "Y abarca Ebrón, Rehob, Hamón y _____, hasta la gran Sidón."}, "BETEL": {"cita": "Jos 12:16", "texto": "el rey de Maceda, uno; el rey de _____, uno;"}, "GABAÓN": {"cita": "1 Cr 8:29", "texto": "El padre de _____, cuya esposa se llamaba Maaca, vivía en Gabaón"}, "BERSEBÁ": {"cita": "1 S 8:2", "texto": "Su hijo primogénito se llamaba Joel, y el segundo, Abías; ambos eran jueces en _____."}, "HARÁN": {"cita": "Gn 11:26", "texto": "Taré tenía setenta años cuando fue padre de Abram, Nacor y _____."}, "LAQUIS": {"cita": "Jos 12:11", "texto": "el rey de Jarmut, uno; el rey de _____, uno;"}, "JOPE": {"cita": "Jos 19:46", "texto": "Mejarcón y Racón, con el territorio frente a _____."}, "SUSA": {"cita": "Est 9:6", "texto": "Tan solo en la ciudadela de _____, los judíos mataron a quinientos hombres."}, "DAMASCO": {"cita": "Is 10:9", "texto": "¿No es Calno como Carquemis? ¿No es Hamat como Arpad? ¿No es Samaria como _____?"}, "ANTIOQUÍA": {"cita": "Hch 11:27", "texto": "Por aquel tiempo, unos profetas bajaron de Jerusalén a _____."}, "ÉFESO": {"cita": "1 Co 16:8", "texto": "Pero me quedaré en _____ hasta Pentecostés,"}, "CORINTO": {"cita": "Hch 18:1", "texto": "Después de esto, Pablo salió de Atenas y se fue a _____."}, "FILIPOS": {"cita": "Hch 16:12", "texto": "De allí nos fuimos a _____, que es una colonia romana y la ciudad principal de esa región de Macedonia. Nos quedamos algunos días en esa ciudad."}, "TESALÓNICA": {"cita": "Hch 17:1", "texto": "Pasando por Anfípolis y Apolonia, llegaron a _____, donde había una sinagoga judía."}, "ROMA": {"cita": "2 Ti 1:17", "texto": "Al contrario, cuando llegó a _____, me buscó con mucho empeño hasta encontrarme."}, "ATENAS": {"cita": "Hch 18:1", "texto": "Después de esto, Pablo salió de _____ y se fue a Corinto."}, "NÍNIVE": {"cita": "Gn 10:12", "texto": "y Resén, la gran ciudad que está entre _____ y Cálaj."}, "BABILONIA": {"cita": "Is 13:1", "texto": "Profecía sobre _____, que Isaías hijo de Amoz recibió en visión."}, "SODOMA": {"cita": "Is 1:10", "texto": "¡Oigan la palabra de Yahvé, gobernantes de _____!"}, "GOMORRA": {"cita": "Gn 19:24", "texto": "Entonces Yahvé hizo llover desde el cielo fuego y azufre sobre Sodoma y _____."}, "GAZA": {"cita": "Jue 16:1", "texto": "Fue Sansón a _____, y vio allí a una prostituta, y entró a ella."}, "TIRO": {"cita": "Ez 27:2", "texto": "“Tú, hijo de hombre, entona un lamento por _____;"}, "SIDÓN": {"cita": "1 Cr 1:13", "texto": "Canaán fue padre de _____, su primogénito, de Het,"}, "CESAREA": {"cita": "Hch 9:30", "texto": "Cuando los hermanos se enteraron de esto, lo bajaron a _____ y lo enviaron a Tarso."}, "TARSO": {"cita": "Hch 11:25", "texto": "Después, Bernabé se fue a _____ a buscar a Saulo."}, "DERBE": {"cita": "Hch 14:6", "texto": "Al enterarse de esto, los apóstoles huyeron a Listra y _____, ciudades de la región de Licaonia, y a sus alrededores,"}, "LISTRA": {"cita": "Hch 16:2", "texto": "Los hermanos que estaban en _____ y en Iconio hablaban muy bien de él."}, "ICONIO": {"cita": "Hch 16:2", "texto": "Los hermanos que estaban en Listra y en _____ hablaban muy bien de él."}, "MILETO": {"cita": "Hch 20:17", "texto": "Desde _____ mandó llamar a los ancianos de la iglesia de Éfeso."}, "EGIPTO": {"cita": "Éx 6:28", "texto": "El día que Yahvé le habló a Moisés en _____,"}, "CANAÁN": {"cita": "1 Cr 1:8", "texto": "Los hijos de Cam: Cus, Mizraim, Fut y _____."}, "ISRAEL": {"cita": "1 R 4:1", "texto": "El rey Salomón gobernó sobre todo _____."}, "MOAB": {"cita": "Dt 2:18", "texto": "“Hoy debes pasar por Ar, la frontera de _____."}, "EDOM": {"cita": "1 Cr 1:54", "texto": "el jefe Magdiel y el jefe Iram. Estos son los jefes de _____."}, "AMÓN": {"cita": "Neh 7:59", "texto": "Sefatías, Hatil, Poqueret Haze-bayim y _____."}, "SIRIA": {"cita": "1 R 22:1", "texto": "Durante tres años no hubo guerra entre _____ e Israel."}, "ASIRIA": {"cita": "Gn 10:11", "texto": "De esa tierra pasó a _____, donde construyó Nínive, Rehobot Ir, Cálaj"}, "PERSIA": {"cita": "Ez 38:5", "texto": "_____, Cus y Fut estarán con ellos, todos con escudos y cascos;"}, "GRECIA": {"cita": "Hch 20:2", "texto": "Recorrió aquellas regiones animando a los creyentes con muchos mensajes, y luego llegó a _____."}, "GALILEA": {"cita": "Lc 4:44", "texto": "Estaba predicando en las sinagogas de _____."}, "JUDEA": {"cita": "Mt 24:16", "texto": "entonces los que estén en _____ que huyan a las montañas."}, "MACEDONIA": {"cita": "1 Co 16:5", "texto": "Iré a ustedes cuando haya pasado por _____, pues estoy pasando por Macedonia."}, "ARABIA": {"cita": "Jer 25:24", "texto": "a todos los reyes de _____ y a todos los reyes de las tribus mezcladas que habitan en el desierto;"}, "ETIOPÍA": {"cita": "Nah 3:9", "texto": "_____ y Egipto eran su fuerza infinita; Fut y Libia eran sus ayudantes."}, "MEDIA": {"cita": "Jer 25:25", "texto": "a todos los reyes de Zimri, de Elam y de _____;"}, "CALDEA": {"cita": "Ez 23:16", "texto": "Apenas los vio, se enamoró de ellos y les envió mensajeros a _____."}, "FENICIA": {"cita": "Hch 21:2", "texto": "Como encontramos un barco que iba a cruzar a _____, subimos a bordo y zarpamos."}, "FILISTEA": {"cita": "Sal 83:7", "texto": "Gebal, Amón y Amalec, _____ y los habitantes de Tiro."}, "MADIÁN": {"cita": "Gn 25:2", "texto": "la cual le dio a luz a Zimrán, Jocsán, Medán, _____, Isbac y Súa."}, "AMALEC": {"cita": "Sal 83:7", "texto": "Gebal, Amón y _____, Filistea y los habitantes de Tiro."}, "BASÁN": {"cita": "1 Cr 5:12", "texto": "Joel el líder, Safam el segundo, Janai y Safat en _____."}, "GALACIA": {"cita": "Gá 1:2", "texto": "y todos los hermanos que están conmigo, a las iglesias de _____:"}, "ACAYA": {"cita": "1 Ts 1:7", "texto": "de modo que llegaron a ser un ejemplo para todos los creyentes en Macedonia y en _____."}, "CHIPRE": {"cita": "Hch 15:39", "texto": "Se produjo un altercado tan serio que terminaron separándose. Bernabé se llevó a Marcos y navegó a _____,"}, "CRETA": {"cita": "Tit 1:5", "texto": "Te dejé en _____ por esta razón: para que pusieras en orden lo que faltaba y nombraras ancianos en cada ciudad, tal como te ordené."}, "ITALIA": {"cita": "Heb 13:24", "texto": "Saluden a todos sus guías, y a todos los santos. Los de _____ los saludan."}, "GABRIEL": {"cita": "Lc 1:26", "texto": "En el sexto mes, el ángel _____ fue enviado por Dios a una ciudad de Galilea llamada Nazaret,"}, "MIGUEL": {"cita": "1 Cr 27:18", "texto": "de Judá, Eliú, que era hermano de David; de Isacar, Omri hijo de _____;"}, "SERAFÍN": {"cita": "Is 6:6", "texto": "Entonces uno de los _____ voló hacia mí, con un carbón encendido en la mano que había tomado del altar con unas tenazas."}, "QUERUBÍN": {"cita": "1 R 6:28", "texto": "También estos _____ fueron recubiertos de oro."}, "JUECES": {"cita": "1 S 8:1", "texto": "Cuando Samuel envejeció, nombró a sus hijos como _____ de Israel."}, "CRÓNICAS": {"cita": "2 R 16:19", "texto": "Los demás hechos de Acaz están escritos en el libro de las _____ de los reyes de Judá."}, "SALMOS": {"cita": "Lc 20:42", "texto": "Pues el mismo David dice en el libro de los _____: 1 ‘Dijo el Señor a mi Señor: 2 Siéntate a mi derecha, 2"}, "PROVERBIOS": {"cita": "Pr 10:1", "texto": "_____ de Salomón. El hijo sabio es la alegría de su padre; el hijo necio es la tristeza de su madre."}, "HECHOS": {"cita": "Sal 115:4", "texto": "Los ídolos de ellos son de plata y oro, _____ por manos humanas."}, "ROMANOS": {"cita": "Hch 16:38", "texto": "Los guardias les informaron esto a los magistrados. Al oír que eran _____, se asustaron;"}, "GÁLATAS": {"cita": "Gá 3:1", "texto": "¡_____ insensatos! ¿Quién los ha embrujado para que dejen de obedecer la verdad? Ante sus propios ojos, Jesucristo fue presentado claramente como crucificado."}, "EFESIOS": {"cita": "Hch 19:28", "texto": "Al oír esto, se llenaron de furia y empezaron a gritar: “¡Grande es Artemisa de los _____!”."}, "HEBREOS": {"cita": "2 Co 11:22", "texto": "¿Son _____? Yo también. ¿Son israelitas? Yo también. ¿Son descendientes de Abraham? Yo también."}, "SINAÍ": {"cita": "Lv 25:1", "texto": "Yahvé le habló a Moisés en el monte _____ y le dijo:"}, "HOREB": {"cita": "Dt 5:2", "texto": "Yahvé, nuestro Dios, hizo un pacto con nosotros en _____."}, "CARMELO": {"cita": "Jos 12:22", "texto": "el rey de Cedes, uno; el rey de Jocneam del _____, uno;"}, "NEBO": {"cita": "Jer 48:22", "texto": "sobre Dibón, sobre _____ y sobre Bet-diblataim,"}, "ARARAT": {"cita": "Gn 8:4", "texto": "El día diecisiete del séptimo mes, el arca quedó encallada en los montes de _____."}, "SIÓN": {"cita": "Sal 76:2", "texto": "Su santuario está en Salem, y su morada en _____."}, "MORIA": {"cita": "1 S 4:20", "texto": "Mientras ella _____, las mujeres que la atendían le dijeron: “No tengas miedo, has tenido un hijo”. Pero ella no respondió ni les hizo caso."}, "OLIVOS": {"cita": "Mc 14:26", "texto": "Después de cantar un himno, salieron al Monte de los _____."}, "GETSEMANÍ": {"cita": "Mc 14:32", "texto": "Llegaron a un lugar que se llama _____. Dijo a sus discípulos: “Siéntense aquí mientras oro”."}, "GÓLGOTA": {"cita": "Mt 27:33", "texto": "Llegaron a un lugar llamado _____, que significa “Lugar de la Calavera”."}, "EDÉN": {"cita": "Gn 2:10", "texto": "Del _____ salía un río que regaba el jardín, y de allí se dividía en cuatro brazos."}, "JORDÁN": {"cita": "Sal 114:3", "texto": "El mar miró esto y salió huyendo; el río _____ retrocedió."}, "NILO": {"cita": "Jer 46:7", "texto": "¿Quién es este que sube como el _____, como ríos de aguas agitadas?"}, "ÉUFRATES": {"cita": "Jer 13:5", "texto": "Yo fui y lo escondí junto al _____, como Yahvé me había mandado."}, "TIGRIS": {"cita": "Gn 2:14", "texto": "El tercer río se llama _____, y es el que corre al oriente de Asiria. El cuarto río es el Éufrates."}, "CEDRÓN": {"cita": "1 R 2:37", "texto": "El día que salgas y cruces el arroyo _____, ten por seguro que morirás y tú mismo serás el único culpable”."}, "HERMÓN": {"cita": "Dt 3:9", "texto": "(Los sidonios llaman a _____ Sirión, y los amorreos lo llaman Senir.)"}, "TABOR": {"cita": "Jue 4:12", "texto": "Dieron aviso a Sísara de que Barac hijo de Abinoam había subido al monte _____."}, "GILBOA": {"cita": "1 S 28:4", "texto": "Los filisteos se reunieron y acamparon en Sunem. Saúl también reunió a todo Israel y acamparon en _____."}, "MEGUIDO": {"cita": "Jos 12:21", "texto": "el rey de Taanac, uno; el rey de _____, uno;"}, "PENIEL": {"cita": "Gn 32:31", "texto": "El sol estaba saliendo cuando Jacob pasó por _____, y se fue cojeando a causa de su cadera."}, "MAMRÉ": {"cita": "Gn 13:18", "texto": "Entonces Abram levantó su campamento y se fue a vivir cerca del encinar de _____, en Hebrón, donde construyó un altar a Yahvé."}, "SILOÉ": {"cita": "Is 8:6", "texto": "“Como este pueblo rechazó las aguas de _____, que fluyen suavemente, y se alegró con Rezín y el hijo de Remalías,"}}}}}</script>
+<script src="app/assets/juegos_web/_comun/phaser.min.js"></script>
+<script>// =====================================================================
+// Cruceta Ovi: controles cartoon y medio transparentes para los juegos HTML
+// (no tapan el juego): ← y → a la izquierda, B y A a la derecha. Cada botón
+// se maneja por su lado (moverse y saltar a la vez). Cada juego dice qué
+// hace cada botón:
+//   Cruceta.armar({ izq, der, arriba, abajo, a, b, aTexto, bTexto }) // fn(apretado)
+// Con ▲ ▼ las cuatro flechas van en rombo, abajo al centro.
+//   Cruceta.ver(true/false)
+// Con separados: true, ◀ queda en la esquina de abajo a la izquierda y ▶ en la
+// de abajo a la derecha, un poco más grandes: cada pulgar tiene su botón.
+// Un botón sin función no se muestra.
+// Teclado: flechas ← →, X o espacio = A, Z = B.
+// =====================================================================
+const Cruceta = (() => {
+  const css = `
+#cruceta { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 20;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#cruceta.ver { display: block; }
+#cruceta .bot { pointer-events: auto; position: absolute; touch-action: none; --b: min(78px, 18vmin); width: var(--b); height: var(--b); border-radius: 50%;
+  border: 4px solid rgba(46,42,40,0.85); display: flex; align-items: center; justify-content: center; opacity: 0.6;
+  font: 900 calc(var(--b) * 0.46) 'Fredoka', system-ui, sans-serif; color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.3); box-shadow: 0 6px 0 #2E2A28, inset 0 -7px 0 rgba(0,0,0,0.22);
+  transition: transform 0.05s; }
+#cruceta .bot::before { content: ''; position: absolute; left: 20%; top: 12%; width: 34%; height: 22%;
+  border-radius: 50%; background: rgba(255,255,255,0.55); transform: rotate(-20deg); }
+#cruceta .bot.apretado { opacity: 0.9; transform: translateY(5px); box-shadow: 0 1px 0 #2E2A28, inset 0 -3px 0 rgba(0,0,0,0.22); }
+#cruceta .bot span { position: absolute; bottom: calc(var(--b) * -0.42); font-size: calc(var(--b) * 0.2);
+  color: #fff; text-shadow: 0 2px 0 #2E2A28, 0 0 4px #2E2A28; white-space: nowrap; }
+#cruceta .bot-izq, #cruceta .bot-der { background: #4F6D8F; font-size: calc(var(--b) * 0.5);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.2); }
+#cruceta .bot-izq { left: max(16px, env(safe-area-inset-left)); }
+#cruceta .bot-der { left: calc(max(16px, env(safe-area-inset-left)) + var(--b) * 1.25); }
+/* Con ▲ ▼ (juegos de cuatro direcciones): las cuatro flechas en rombo, abajo al centro. */
+#cruceta .bot-arriba, #cruceta .bot-abajo { background: #4F6D8F; font-size: calc(var(--b) * 0.5); }
+#cruceta.rombo .bot-izq, #cruceta.rombo .bot-der, #cruceta.rombo .bot-arriba, #cruceta.rombo .bot-abajo {
+  left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.95); }
+#cruceta.rombo .bot-izq { margin-left: calc(var(--b) * -1.62); }
+#cruceta.rombo .bot-der { margin-left: calc(var(--b) * 0.62); }
+#cruceta.rombo .bot-arriba { margin-left: calc(var(--b) * -0.5); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.95); }
+#cruceta.rombo .bot-abajo { margin-left: calc(var(--b) * -0.5); bottom: max(12px, env(safe-area-inset-bottom)); }
+#cruceta .bot-a { background: #E53935; right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 1.0); }
+#cruceta .bot-b { background: #FFB300; right: calc(max(16px, env(safe-area-inset-right)) + var(--b) * 1.2);
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--b) * 0.45); }
+/* Separados: ◀ a la izquierda y ▶ a la derecha (un pulgar para cada uno). */
+#cruceta.separados .bot-izq, #cruceta.separados .bot-der { --b: min(92px, 21vmin); }
+#cruceta.separados .bot-der { left: auto; right: max(16px, env(safe-area-inset-right)); }
+#cruceta .oculto { display: none; }
+/* Con el dibujo del juego (iconos/boton-*.png) el botón es solo la imagen. */
+#cruceta .bot.dib { background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; border: 0; box-shadow: none;
+  font-size: 0; opacity: 0.78; filter: drop-shadow(0 5px 0 rgba(46,42,40,0.55)); }
+#cruceta .bot.dib::before { display: none; }
+#cruceta .bot.dib.apretado { opacity: 0.95; filter: brightness(0.85) drop-shadow(0 1px 0 rgba(46,42,40,0.55)); }
+`;
+
+  const BOTONES = ['izq', 'der', 'arriba', 'abajo', 'b', 'a'];
+  const ROTULO = { izq: '◀', der: '▶', arriba: '▲', abajo: '▼', b: 'B', a: 'A' };
+  const fn = {};
+  let raiz = null;
+  const llamar = (k, si) => { if (fn[k]) fn[k](si); };
+
+  function crear() {
+    const est = document.createElement('style');
+    est.textContent = css;
+    document.head.appendChild(est);
+    raiz = document.createElement('div');
+    raiz.id = 'cruceta';
+    // Los dibujos del juego vienen en #recursos (R.img): el mismo botón en todos los juegos.
+    let img = {};
+    try { img = JSON.parse(document.getElementById('recursos').textContent).img || {}; } catch (err) { console.warn('cruceta sin dibujos:', err.message); }
+    const dibujo = (k) => img['assets/iconos/boton-' + k + '.png'];
+    raiz.innerHTML = BOTONES.map((k) => {
+      const d = dibujo(k);
+      return `<div class="bot bot-${k}${d ? ' dib' : ''}"${d ? ` style="background-image:url('${d}')"` : ''}>${ROTULO[k]}<span></span></div>`;
+    }).join('');
+    document.body.appendChild(raiz);
+    for (const k of BOTONES) armarBoton(raiz.querySelector('.bot-' + k), k);
+    armarTeclado();
+  }
+
+  function armarBoton(el, k) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.classList.add('apretado'); llamar(k, true);
+      // Que el dedo siga «apretando» aunque se corra un poco del botón.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { console.warn('captura del dedo:', err.message); }
+    });
+    const fin = (e) => {
+      e.preventDefault();
+      if (!el.classList.contains('apretado')) return;
+      el.classList.remove('apretado'); llamar(k, false);
+    };
+    el.addEventListener('pointerup', fin);
+    el.addEventListener('pointercancel', fin);
+  }
+
+  function armarTeclado() {
+    const teclas = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', x: 'a', X: 'a', ' ': 'a', z: 'b', Z: 'b' };
+    addEventListener('keydown', (e) => { const k = teclas[e.key]; if (!k || e.repeat) return; e.preventDefault(); llamar(k, true); });
+    addEventListener('keyup', (e) => { const k = teclas[e.key]; if (k) llamar(k, false); });
+  }
+
+  function armar(o) {
+    if (!raiz) crear();
+    for (const k of BOTONES) {
+      fn[k] = typeof o[k] === 'function' ? o[k] : null;
+      raiz.querySelector('.bot-' + k).classList.toggle('oculto', !fn[k]);
+    }
+    for (const k of ['a', 'b']) raiz.querySelector('.bot-' + k + ' span').textContent = o[k + 'Texto'] || '';
+    raiz.classList.toggle('rombo', !!(fn.arriba || fn.abajo));
+    raiz.classList.toggle('separados', !!o.separados);
+  }
+  function ver(si) {
+    if (!raiz) crear();
+    raiz.classList.toggle('ver', !!si);
+    if (!si) {
+      for (const k of BOTONES) {
+        const el = raiz.querySelector('.bot-' + k);
+        if (el.classList.contains('apretado')) { el.classList.remove('apretado'); llamar(k, false); }
+      }
+    }
+  }
+  return { armar, ver };
+})();
+
+'use strict';
+// =====================================================================
+// Base Ovi para juegos HTML (con Phaser): lo que todos los juegos tienen
+// igual. Cada juego solo arma su escena y llama a Ovi.
+//   Ovi.R           recursos (img: dibujos, snd: sonidos) del juego
+//   Ovi.datos       lo que manda la app (edad, nivel, personaje, puntos…)
+//   Ovi.carga(p)    avance de la carga (0 a 1); Ovi.cargado() al terminar
+//   Ovi.intro({...})  presentación del nivel (entra siempre entera)
+//   Ovi.controles({...}) botones táctiles; Ovi.tablero(html) arriba
+//   Ovi.sumar(que, n), Ovi.sonar(k), Ovi.vibrar(f), Ovi.aviso(t)
+//   Ovi.fin({gano, estrellas, espigas, talentos}) termina la partida
+//   Ovi.modo()      'libre' (minijuego), 'desafio' o 'parada' (aventura)
+//   Ovi.azar()      número al azar; con semilla (desafío) el mismo para los
+//                   dos jugadores. Ovi.desafio / Ovi.parada: sus ajustes.
+//   Ovi.ruta(k)     dirección de un dibujo (del juego o de la app)
+//   Ovi.fin({..., marca}) en un desafío, marca = {ms, puntos, extra, completo, datos}
+// Habla con la app por OviApp (ver docs/juegos-web.md). Abierto suelto en
+// un navegador, se juega igual, con un selector de nivel para probar.
+// =====================================================================
+const Ovi = (() => {
+  const $ = (id) => document.getElementById(id);
+  const R = JSON.parse($('recursos').textContent);
+  const hayApp = () => !!window.OviApp;
+  const enviar = (m) => {
+    try { if (window.OviApp) window.OviApp.postMessage(JSON.stringify(m)); } catch (e) { console.error(e); }
+  };
+  window.addEventListener('error', (e) => enviar({ tipo: 'error', mensaje: e.message + ' (línea ' + e.lineno + ')' }));
+
+  const datos = { edad: 3, nivel: 1, personaje: 'ovejita', puntos: null, noche: false };
+  let alIniciar = null;
+  window.oviIniciar = (d) => { Object.assign(datos, d || {}); reiniciarAzar(); if (alIniciar) alIniciar(); };
+
+  // ---- Modo de la partida ----
+  // libre: el minijuego de siempre. desafio: una partida con la semilla y
+  // los ajustes del servidor (datos.desafio), la misma para los dos. parada:
+  // una prueba de la aventura (datos.parada: parejas, segundos, dibujos…).
+  const modo = () => (datos.modo === 'desafio' || datos.modo === 'parada' ? datos.modo : 'libre');
+  // Azar con semilla (mulberry32): mismo número de semilla, misma partida.
+  function azarDe(semilla) {
+    let a = (semilla | 0) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let azarActual = null;
+  // Se rehace en cada partida (y al llegar los datos de la app).
+  const reiniciarAzar = () => {
+    azarActual = typeof datos.semilla === 'number' ? azarDe(datos.semilla) : null;
+  };
+  const azar = () => (azarActual ? azarActual() : Math.random());
+  // Un dibujo del juego (embebido) o de la app (llegó con la carpeta, en app/).
+  const ruta = (k) => (R.img && R.img[k]) || ('app/' + k);
+
+  // ---- Sonidos (dentro de la app suena la app; suelto, WebAudio) ----
+  let audio = null;
+  const SND = {};
+  function prenderAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C || !R.snd) return;
+    audio = new C();
+    for (const [k, s] of Object.entries(R.snd)) {
+      const bin = atob(s.src.split(',')[1]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      audio.decodeAudioData(buf.buffer).then((d) => { SND[k] = { d, vol: s.vol, vel: s.vel }; },
+        (e) => enviar({ tipo: 'error', mensaje: 'sonido ' + k + ': ' + e }));
+    }
+  }
+  function sonar(k) {
+    enviar({ tipo: 'sonido', nombre: k });
+    if (hayApp()) return;
+    const s = SND[k];
+    if (!audio || !s) return;
+    const src = audio.createBufferSource(), g = audio.createGain();
+    src.buffer = s.d; src.playbackRate.value = s.vel || 1; g.gain.value = s.vol == null ? 1 : s.vol;
+    src.connect(g).connect(audio.destination); src.start();
+  }
+  function vibrar(fuerza) {
+    enviar({ tipo: 'vibrar', fuerza: fuerza || 'suave' });
+    if (!hayApp() && navigator.vibrate) navigator.vibrate(fuerza === 'fuerte' ? 120 : fuerza === 'golpe' ? 60 : 15);
+  }
+
+  // ---- Puntos ----
+  let puntos = 0;
+  const pesosDef = {};
+  function sumar(que, n) {
+    n = n || 1;
+    const p = datos.puntos || pesosDef;
+    puntos += (p[que] || 0) * n;
+    enviar({ tipo: 'sumar', que, n });
+    return puntos;
+  }
+
+  // ---- Carga ----
+  function carga(p) { $('ovi-carga-barra').style.width = Math.round(100 * Math.min(1, p)) + '%'; }
+  function cargado() { $('ovi-carga').classList.remove('ver'); enviar({ tipo: 'listo' }); }
+
+  // ---- Presentación ----
+  let introActual = null;
+  function intro(o) {
+    introActual = o;
+    // Dentro de la app, la entrada del juego (descripción, nivel, ¡Jugar!)
+    // la muestra la app: acá se arranca directo, sin una segunda portada.
+    if (hayApp()) { $('ovi-jugar').onclick(); return; }
+    $('ovi-titulo').textContent = o.titulo || '';
+    $('ovi-ref').textContent = o.referencia || '';
+    $('ovi-historia').textContent = o.historia || '';
+    $('ovi-consejos').innerHTML = '';
+    for (const [icono, texto] of o.consejos || []) {
+      const d = document.createElement('div');
+      const b = document.createElement('b');
+      const svg = ico(icono);
+      if (svg) b.innerHTML = svg; else b.textContent = icono;
+      const t = document.createElement('span'); t.innerHTML = conIconos(texto);
+      d.appendChild(b); d.appendChild(t);
+      $('ovi-consejos').appendChild(d);
+    }
+    $('ovi-dibujo').innerHTML = o.dibujo && R.img[o.dibujo] ? `<img src="${R.img[o.dibujo]}" alt="">` : '';
+    $('ovi-intro').style.backgroundImage = o.fondo && R.img[o.fondo] ? `url(${R.img[o.fondo]})` : '';
+    $('ovi-jugar').innerHTML = ico('jugar') + ' ¡A jugar! · Nivel ' + Number(datos.nivel);
+    $('ovi-menos').innerHTML = ico('boton_izq');
+    $('ovi-mas').innerHTML = ico('boton_der');
+    $('ovi-nivel-n').textContent = 'Nivel ' + datos.nivel;
+    $('ovi-elegir').style.display = hayApp() ? 'none' : 'flex';
+    $('ovi-intro').classList.add('ver');
+    $('ovi-final').classList.remove('ver');
+    mostrarJuego(false);
+  }
+  $('ovi-menos').onclick = () => { datos.nivel = Math.max(1, datos.nivel - 1); if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-mas').onclick = () => { datos.nivel += 1; if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+  $('ovi-jugar').onclick = () => {
+    prenderAudio();
+    if (!hayApp() && document.body.classList.contains('acostado') && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen()
+        .then(() => (screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null))
+        .catch((e) => console.warn('pantalla completa:', e));
+    }
+    $('ovi-intro').classList.remove('ver');
+    puntos = 0;
+    reiniciarAzar();
+    mostrarJuego(true);
+    if (introActual && introActual.alJugar) introActual.alJugar();
+  };
+
+  // ---- Botones, tablero, salir, aviso ----
+  // Controles: botones cartoon (cruceta.js). o: { izq, der, arriba, abajo, a, b },
+  // cada uno fn(apretado); «accion» es el botón A; aTexto/bTexto, rótulos.
+  let hayControles = false;
+  function controles(o) {
+    // Sin ninguna función (juegos de tocar la pantalla) no se muestra.
+    hayControles = ['izq', 'der', 'arriba', 'abajo', 'a', 'b', 'accion'].some((k) => typeof o[k] === 'function');
+    Cruceta.armar(Object.assign({}, o, { a: o.a || o.accion || null, aTexto: o.aTexto || '' }));
+  }
+  function mostrarJuego(si) {
+    // Se mide la velocidad solo mientras se juega (de cero en cada partida).
+    if (si && !midiendo) muestras.length = 0;
+    midiendo = si;
+    Cruceta.ver(si && hayControles);
+    // Dentro de la app, para salir está la de la app.
+    $('ovi-salir').classList.toggle('ver', si && !hayApp());
+    $('ovi-tablero').classList.toggle('ver', si);
+  }
+  let alSalir = null;
+  $('ovi-salir').onclick = () => { if (alSalir) alSalir(); if (introActual) intro(introActual); };
+  function tablero(html) { $('ovi-tablero').innerHTML = html; }
+  let avisoT = null;
+  function aviso(texto, seg) {
+    const a = $('ovi-aviso');
+    a.textContent = texto; a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+    clearTimeout(avisoT);
+    avisoT = setTimeout(() => a.classList.remove('ver'), (seg || 1.6) * 1000);
+  }
+
+  // ---- Fin de la partida ----
+  // Al terminar, si el juego manda o.consejo: las estrellas y una frase
+  // corta de cómo ganar más (con 3, «¡Perfecto!»). Con «Continuar», los
+  // premios.
+  function fin(o) {
+    // Desafío y parada: la app muestra el resultado; acá no hay resumen.
+    if (modo() !== 'libre') {
+      mostrarJuego(false);
+      terminar(o);
+      return;
+    }
+    if (o.consejo) {
+      mostrarJuego(false);
+      resumen(o, () => terminar(o));
+      return;
+    }
+    terminar(o);
+  }
+
+  function resumen(o, seguir) {
+    const e = Math.max(0, Math.min(3, o.estrellas | 0));
+    $('ovi-resumen-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-resumen-estrellas').innerHTML = estrellas(e);
+    $('ovi-resumen-consejo').textContent = e < 3 ? o.consejo : '¡Perfecto!';
+    $('ovi-resumen-seguir').onclick = () => { $('ovi-resumen').classList.remove('ver'); seguir(); };
+    $('ovi-resumen').classList.add('ver');
+    unaLinea($('ovi-resumen-titulo'));
+    unaLinea($('ovi-resumen-consejo'));
+  }
+
+  // Un texto en un solo renglón: si no entra, la letra se achica (hasta la
+  // mitad). Solo si ni así entra, pasa a dos renglones cortando entre
+  // palabras, nunca en medio de una.
+  function unaLinea(el) {
+    el.style.fontSize = '';
+    el.style.whiteSpace = 'nowrap';
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    let t = base;
+    while (el.scrollWidth > el.clientWidth + 1 && t > base * 0.5) {
+      t -= 1;
+      el.style.fontSize = t + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
+  }
+
+  function terminar(o) {
+    const m = { tipo: 'fin', gano: !!o.gano, estrellas: o.estrellas | 0, espigas: o.espigas | 0, talentos: o.talentos | 0, datos: Object.assign({}, o.datos || {}, medida()) };
+    // Juegos de varias etapas por partida: hasta qué nivel llegó. Lamparita escondida atrapada.
+    if (typeof o.nivel === 'number') m.nivel = o.nivel | 0;
+    if (o.lamparas) m.lamparas = 1;
+    // Desafío: la marca que compara el servidor.
+    if (o.marca) {
+      const mk = o.marca;
+      m.marca = { ms: Math.max(0, Math.round(mk.ms || 0)), puntos: Math.max(0, mk.puntos | 0), extra: Math.max(0, mk.extra | 0), completo: mk.completo !== false, datos: mk.datos || {} };
+    }
+    enviar(m);
+    mostrarJuego(false);
+    if (hayApp()) return;
+    $('ovi-final-titulo').textContent = o.titulo || (o.gano ? '¡Muy bien!' : '¡Casi!');
+    $('ovi-final-estrellas').innerHTML = estrellas(o.estrellas | 0);
+    $('ovi-final-puntos').textContent = puntos.toLocaleString('es') + ' puntos';
+    $('ovi-seguir').textContent = o.gano ? 'Siguiente nivel' : 'Otra vez';
+    $('ovi-seguir').onclick = () => {
+      if (o.gano) datos.nivel++;
+      if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual);
+    };
+    $('ovi-final').classList.add('ver');
+  }
+  $('ovi-menu').onclick = () => { if (introActual) intro(introActual.rehacer ? introActual.rehacer() : introActual); };
+
+  // Juego Phaser nítido, a la resolución de la pantalla (hasta 2×): con la
+  // placa de video si se puede, si no con Canvas. Las escenas trabajan en
+  // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
+  // Hasta 2 puntos por punto de pantalla: nítido y liviano (a 3 el teléfono
+  // dibuja más del doble y el juego se pone pesado).
+  // Hasta 2 puntos por punto de pantalla. Un juego quieto (sin cosas
+  // moviéndose en cada cuadro, como la sopa de letras, que solo se redibuja
+  // al tocarla) puede pedir más con Ovi.nitidez(3) ANTES de Ovi.phaser: ahí
+  // dibujar el doble no cuesta nada y las letras salen nítidas en las
+  // pantallas de 3×. Para un juego con movimiento NO se sube: el teléfono
+  // dibuja más del doble y se pone pesado.
+  let dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const nitidez = (max) => { dpr = Math.min(Math.max(1, max || 2), Math.max(1, window.devicePixelRatio || 1)); };
+  let juego = null;
+  function suavizar() {
+    const c = juego && juego.context;
+    if (c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium'; }
+  }
+  // Velocidad real en el teléfono: cuadros por segundo mientras se juega
+  // (promedio y el peor 10 %), memoria y núcleos. Va con los datos de la
+  // partida al servidor: así se ve qué juego sufre y en qué teléfonos.
+  const muestras = [];
+  let midiendo = false;
+  setInterval(() => {
+    if (!midiendo || !juego || !juego.loop) return;
+    muestras.push(juego.loop.actualFps);
+    if (muestras.length > 600) muestras.shift();
+  }, 1000);
+  function medida() {
+    const v = muestras.slice(2).sort((a, b) => a - b); // sin los primeros segundos (carga)
+    const prom = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    return {
+      fps: Math.round(prom), fps_bajo: Math.round(v.length ? v[Math.floor(v.length * 0.1)] : 0),
+      memoria_gb: Math.round(navigator.deviceMemory || 0), nucleos: navigator.hardwareConcurrency || 0,
+      resolucion: Math.round(dpr * 10), webgl: juego && juego.renderer && juego.renderer.type === Phaser.WEBGL ? 1 : 0,
+    };
+  }
+  function phaser(conf) {
+    juego = new Phaser.Game(Object.assign({
+      // Servido por la app desde el teléfono (http://127.0.0.1): placa de
+      // video (WebGL). Abierto como archivo: Canvas (con file:// el visor no
+      // deja que la placa de video use los dibujos).
+      type: location.protocol === 'file:' ? Phaser.CANVAS : Phaser.AUTO,
+      parent: 'juego',
+      scale: { mode: Phaser.Scale.NONE, width: innerWidth * dpr, height: innerHeight * dpr, zoom: 1 / dpr },
+      render: { antialias: true },
+      // Dibujos como <img>: dentro de la app vienen de archivos del teléfono.
+      loader: { imageLoadType: 'HTMLImageElement' },
+    }, conf));
+    juego.events.once('ready', suavizar);
+    addEventListener('resize', () => {
+      juego.scale.resize(innerWidth * dpr, innerHeight * dpr);
+      juego.scale.setZoom(1 / dpr);
+      suavizar();
+    });
+    return juego;
+  }
+  // Los dibujos grandes se achican una sola vez al empezar, al tamaño que se
+  // usan: dibujar una imagen enorme achicada en cada cuadro es lo que más
+  // pesa en el teléfono. Fondos y fotos de rompecabezas quedan más grandes.
+  function aligerar(escena) {
+    const tope = (k) => (/fondo|\/fondos\//.test(k) ? 2600 : (/rompecabezas/.test(k) ? 1400 : 512)) * dpr / 2;
+    for (const k of Object.keys(R.img)) {
+      if (!escena.textures.exists(k)) continue;
+      const src = escena.textures.get(k).getSourceImage();
+      const t = tope(k), m = Math.max(src.width, src.height);
+      if (!m || m <= t) continue;
+      // Por mitades, así queda suave.
+      let img = src, w = src.width, h = src.height;
+      const fw = Math.round(src.width * t / m), fh = Math.round(src.height * t / m);
+      while (w / 2 > fw) {
+        w = Math.round(w / 2); h = Math.round(h / 2);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h); img = cv;
+      }
+      const cv = document.createElement('canvas'); cv.width = fw; cv.height = fh;
+      const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, fw, fh);
+      escena.textures.remove(k);
+      escena.textures.addCanvas(k, cv);
+    }
+  }
+  // En create() de cada escena: la cámara muestra puntos de pantalla.
+  function camara(escena) {
+    aligerar(escena);
+    escena.cameras.main.setOrigin(0, 0).setZoom(dpr);
+    escena.scale.on('resize', () => escena.cameras.main.setOrigin(0, 0).setZoom(dpr));
+  }
+  const ancho = () => (juego ? juego.scale.width : innerWidth * dpr) / dpr;
+  const alto = () => (juego ? juego.scale.height : innerHeight * dpr) / dpr;
+  // Degradé vertical en franjas (en Canvas, fillGradientStyle pinta un solo color).
+  function degrade(g, x, y, w, h, arriba, abajo) {
+    const C = Phaser.Display.Color, de = C.ValueToColor(arriba), a = C.ValueToColor(abajo), n = 32;
+    for (let i = 0; i < n; i++) {
+      const c = C.Interpolate.ColorWithColor(de, a, n - 1, i);
+      g.fillStyle(C.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1);
+    }
+    return g;
+  }
+
+  // Íconos del tablero y los consejos: los dibujos de la app (espiga,
+  // talento, corazón, reloj de arena, estrella de Belén para los puntos…),
+  // los mismos en todos los juegos (base/iconos.json → R.iconos). Dibujados
+  // acá solo los de los controles (los botones A y B, flechas, toques).
+  // Un nombre de la lista o la clave de un dibujo del juego (R.img).
+  const O = '#2E2A28';
+  const SVG = (d) => `<svg viewBox="0 0 24 24" class="ovi-ico" aria-hidden="true">${d}</svg>`;
+  const MINI = 'width:.78em;height:.78em';
+  const CONTROLES = {
+    alerta: () => SVG(`<path d="M12 3l9.6 17H2.4z" fill="#FFB300" stroke="${O}" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="${O}"/>`),
+    toque: () => SVG(`<circle cx="12" cy="9" r="6.5" fill="none" stroke="#4FC3F7" stroke-width="1.6" opacity=".8"/><path d="M10.2 21.5l-3-4.3c-.5-.8.4-1.7 1.2-1.1l1.4 1.1V8.6c0-.9 1.4-.9 1.4 0v5.2l5 .9c1 .2 1.6 1 1.5 2l-.5 4.8z" fill="#FFE0C2" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`),
+    flechas: () => img('assets/iconos/boton-izq.png', MINI) + img('assets/iconos/boton-der.png', MINI),
+    cruz: () => ['arriba', 'abajo', 'izq', 'der'].map((k) => img('assets/iconos/boton-' + k + '.png', 'width:.62em;height:.62em')).join(''),
+    joystick: () => img('assets/iconos/joy-base.png'),
+    A: () => img('assets/iconos/boton-a.png'),
+    B: () => img('assets/iconos/boton-b.png'),
+  };
+  const img = (k, estilo) => R.img && R.img[k] ? `<img class="ovi-ico" src="${R.img[k]}" alt=""${estilo ? ` style="${estilo}"` : ''}>` : '';
+  function ico(nombre) {
+    if (CONTROLES[nombre]) return CONTROLES[nombre]();
+    const dib = R.iconos || {};
+    // El corazón perdido: el mismo dibujo, apagado.
+    if (nombre === 'vacio') return dib.vacio ? img(dib.vacio) : img(dib.corazon, 'opacity:.25;filter:grayscale(1)');
+    return img(dib[nombre] || nombre);
+  }
+  // Corazones del tablero: llenos los que quedan, vacíos los perdidos.
+  const corazones = (n, max = 3) => '<span class="ovi-cor">' + ico('corazon').repeat(Math.max(0, n)) + ico('vacio').repeat(Math.max(0, max - n)) + '</span>';
+  // Las 3 estrellas con el dibujo del juego: ganadas y apagadas.
+  const estrellas = (n) => {
+    const e = Math.max(0, Math.min(3, n | 0));
+    return ico('estrella_si').repeat(e) + ico('estrella_no').repeat(3 - e);
+  };
+  // Un dato del tablero: ícono y número.
+  const dato = (icono, texto) => `<span>${ico(icono)}${texto}</span>`;
+  // En un texto, {e3} son tres estrellas con el dibujo del juego ({e2} dos,
+  // {e1} una): nunca el símbolo ★.
+  const conIconos = (texto) => String(texto).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\{e([123])\}/g, (_, n) => ico('estrella_si').repeat(+n)).replace(/\{(izq|der)\}/g, (_, k) => img('assets/iconos/boton-' + k + '.png'));
+  // Ovejita (o carnerito) de costado, armada con sus partes (lado/rig.json en
+  // R.rig): corre con las patas en diagonal, el cuerpo rebota y la cola se
+  // mueve; quieta respira; al saltar encoge las patas. Los dibujos van en
+  // assets/juegos/lado/. Devuelve { c (container), poner(t, pose, derecha) }.
+  function ovejaLado(escena, alto, profundidad) {
+    const quien = datos.personaje === 'ovejito' ? 'carnerito' : 'ovejita';
+    const rig = R.rig && (R.rig[quien] || R.rig.ovejita);
+    const c = escena.add.container(0, 0).setDepth(profundidad || 5);
+    const s = alto / rig.size[1], partes = {};
+    for (const p of rig.parts) {
+      const img = p.img.replace('ovejita', quien);
+      const im = escena.add.image(0, 0, 'assets/juegos/lado/' + img + '.png').setOrigin(p.px ?? 0.5, p.py ?? 0.5);
+      im.setDisplaySize(p.w * s, p.h * s);
+      c.add(im);
+      partes[p.id] = { p, im };
+    }
+    const ancho = rig.size[0] * s;
+    // Ubica las piezas (el centro de abajo del muñeco queda en 0, 0).
+    function poner(t, pose, derecha) {
+      const corre = pose === 'corre', salta = pose === 'salta';
+      const paso = Math.sin(t * 2.4 * Math.PI * 2);
+      const rebote = corre ? -Math.abs(paso) * 22 : (salta ? 0 : Math.sin(t * 2.6) * 4);
+      for (const id in partes) {
+        const { p, im } = partes[id];
+        let rot = 0, dy = rebote;
+        if (id.startsWith('pata')) {
+          dy = id.includes('tras') ? rebote * 0.3 : rebote * 0.3;
+          const fase = (id === 'pata-del' || id === 'pata-tras-lejos') ? 1 : -1;
+          rot = corre ? paso * 0.55 * fase : (salta ? (id.includes('del') ? -0.6 : 0.6) : 0);
+        } else if (id === 'cola') rot = Math.sin(t * 9) * 0.25;
+        else if (id === 'cabeza') rot = corre ? Math.sin(t * 2.4 * Math.PI * 2 - 0.6) * 0.05 : Math.sin(t * 1.3) * 0.04;
+        im.setPosition((p.x + (p.px ?? 0.5) * p.w) * s - ancho / 2, (p.y + (p.py ?? 0.5) * p.h + dy) * s - alto);
+        im.setRotation(rot);
+      }
+      c.setScale(derecha === false ? -1 : 1, 1);
+    }
+    poner(0, 'quieta', true);
+    return { c, poner, ancho, alto };
+  }
+  // El mensaje del final sale de las estrellas (regla de todos los juegos:
+  // sin estrellas no hay felicitación). textos: [0, 1, 2, 3 estrellas].
+  const textoFin = (estrellas, textos) => textos[Math.max(0, Math.min(3, estrellas | 0))];
+  // Estilo de texto Phaser con la resolución de la pantalla.
+  // (Sin tipografía propia, Phaser usa una de máquina de escribir: por eso la
+  // de la app, Fredoka, va siempre por defecto.)
+  const letra = (estilo) => Object.assign({ resolution: dpr, fontFamily: 'Fredoka, Nunito, system-ui, sans-serif' }, estilo);
+
+  return {
+    R, datos, hayApp, modo, azar, azarDe, ruta,
+    get desafio() { return datos.desafio || {}; },
+    get parada() { return datos.parada || {}; },
+    get dpr() { return dpr; }, nitidez, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get puntos() { return puntos; },
+    pesos: (p) => Object.assign(pesosDef, p),
+    alIniciar: (f) => { alIniciar = f; },
+    alSalir: (f) => { alSalir = f; },
+    horizontal: (si) => document.body.classList.toggle('acostado', si !== false),
+  };
+})();
+</script>
+<script>'use strict';
+// =====================================================================
+// Crucigrama bíblico — un crucigrama de verdad: palabras cruzadas, con su
+// número, horizontales y verticales, y una pista por palabra («Monte donde
+// murió el rey Saúl» → GILBOA).
+//
+// Sin teclado. Abajo hay un BANCO DE LETRAS grandes para tocar: las que le
+// faltan a la palabra elegida, revueltas, más algunas de sobra para que no
+// sea ponerlas en fila. Se toca una letra y cae en la casilla; se toca una
+// casilla puesta y la letra vuelve al banco.
+//
+// Todo entra en la primera pantalla y nunca hay que deslizar: arriba la
+// grilla, debajo la pista de la palabra elegida (una sola a la vez, por eso
+// no hace falta una lista larga) y abajo el banco.
+//
+// Dos cosas que un crucigrama de papel no tiene:
+//  1. LA CASCADA. Completar una palabra DESTAPA UNA LETRA en cada palabra que
+//     la cruza (además de la del cruce, que se comparte siempre). Así una
+//     sola acertada afloja dos o tres, y si con esa letra alguna queda
+//     completa se cierra sola y reparte las suyas: la cascada encadena.
+//  2. EL VERSÍCULO. La ayuda muestra el versículo de verdad donde aparece la
+//     palabra, con ella tapada. Se aprende jugando. Las pocas palabras sin
+//     versículo (nombres de libros) revelan una letra en su lugar. Cada
+//     ayuda se cuenta y pesa en el desempate del desafío.
+//
+// Las pistas y los versículos salen del servidor (juegos.json → crucigrama),
+// así que cambiarlos no necesita compilar.
+// Al final: palabras completas → estrellas (todas = {e3} y sube de nivel).
+// Premio: 3 espigas por palabra y 1 talento si las completa todas.
+// =====================================================================
+(() => {
+  const R = Ovi.R;
+  const D = () => (R.datos && R.datos.crucigrama) || {};
+  const ajustes = () => (Ovi.datos.ajustes || {}).crucigrama || {};
+  const num = (v, si) => (Number.isFinite(Number(v)) ? Number(v) : si);
+  // En un desafío el nivel lo pone el servidor, el mismo para los dos. Si
+  // cada uno usara el suyo jugarían crucigramas distintos (uno más grande y
+  // con más palabras) y comparar las marcas no valdría nada.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
+  const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
+
+  // Los más chiquitos (edad 0) juegan aparte: siempre 4 palabras cortas
+  // (hasta 6 letras), grilla chica para que las casillas salgan grandes y
+  // ninguna letra de sobra en el banco. Los demás crecen con el nivel.
+  const chiquitos = () => edad() === 0;
+  const cuantas = () => (chiquitos()
+    ? 4
+    : Math.min(num(ajustes().tope_palabras, 10), 5 + Math.floor((nivel() - 1) / 2)));
+  const ladoMax = () => (chiquitos()
+    ? 9
+    : Math.min(13, num(ajustes().grilla, 9) + Math.floor(nivel() / 4)));
+  const largoMax = () => (chiquitos() ? 6 : 11);
+  // Letras de sobra en el banco: ninguna para los chiquitos.
+  const sobras = () => (chiquitos() ? 0 : Math.min(4, 2 + Math.floor(nivel() / 4)));
+  // Pensar una pista lleva más que buscar una palabra en una sopa: unos 35
+  // segundos por palabra, y 45 para los chiquitos.
+  const segundos = () => Math.max(90, Math.min(300,
+    num(ajustes().segundos, 60) + cuantas() * (chiquitos() ? 45 : 35) - nivel()));
+
+  const COLORES = [0xFFC93C, 0x6BCB4B, 0x4FC3F7, 0xFF8A65, 0xBA68C8, 0x4DB6AC, 0xF06292, 0x9CCC65, 0x7986CB, 0xFFB74D];
+  const CREMA = 0xFFF6D8, TINTA = 0x2E2A28, CASILLA = 0xFFFFFF;
+  const ELEGIDA = 0xFFF0B8, CRUCE = 0xD7F2C8, HECHA = 0xE8F5E0;
+  const ABC = 'AEIOUBCDFGHJLMNPRSTVZ';
+
+  // Sin tildes y en mayúsculas: así van las letras en la grilla (en la pista
+  // y en el versículo se leen con tilde, como se escriben).
+  const pelar = (p) => p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+  // Cómo termina la partida. El texto sale de las palabras completas, NO de
+  // las estrellas: con 1 de 7 no se llega a una estrella, pero decir «no
+  // completaste ninguna» cuando completaste una es mentira.
+  function resultado(h, total) {
+    const todas = total > 0 && h >= total;
+    const estrellas = todas ? 3 : (h * 3 >= total * 2 ? 2 : (h >= 1 ? 1 : 0));
+    const titulo = todas ? '¡Completaste todas!'
+      : (h === 0 ? 'No completaste ninguna' : 'Completaste ' + h + ' de ' + total);
+    return { estrellas, titulo, todas };
+  }
+
+  // Todas las palabras con pista, sin repetir. Una palabra sin pista no puede
+  // entrar en un crucigrama, por más que esté en la sopa.
+  function bolsa() {
+    const pistas = D().pistas || {}, versiculos = D().versiculos || {};
+    const vistas = new Set(), lista = [];
+    for (const [texto, pista] of Object.entries(pistas)) {
+      const letras = pelar(texto);
+      if (letras.length < 3 || !pista || vistas.has(letras)) continue;
+      vistas.add(letras);
+      lista.push({ texto, letras, pista, versiculo: versiculos[texto] || null });
+    }
+    return lista;
+  }
+
+  function revolver(lista) {
+    const v = lista.slice();
+    for (let i = v.length - 1; i > 0; i--) {
+      const j = Math.floor(Ovi.azar() * (i + 1));
+      [v[i], v[j]] = [v[j], v[i]];
+    }
+    return v;
+  }
+
+  // ---- Armado de la grilla ----
+  // Se pone la primera palabra en el medio y cada siguiente CRUZANDO a una ya
+  // puesta en una letra que compartan. Las reglas son las de cualquier
+  // crucigrama y están para que no aparezcan palabras pegadas que nadie
+  // escribió: antes del principio y después del final tiene que haber hueco,
+  // y una letra nueva no puede tener vecinas a los costados. Sin eso, dos
+  // palabras paralelas forman un revoltijo de letras ilegible.
+  function entra(g, n, letras, f, c, dir) {
+    const L = letras.length;
+    const df = dir === 'v' ? 1 : 0, dc = dir === 'h' ? 1 : 0;
+    if (f < 0 || c < 0 || f + df * (L - 1) >= n || c + dc * (L - 1) >= n) return null;
+    // Hueco antes y después, o el borde.
+    const af = f - df, ac = c - dc;
+    if (af >= 0 && ac >= 0 && g[af][ac]) return null;
+    const df2 = f + df * L, dc2 = c + dc * L;
+    if (df2 < n && dc2 < n && g[df2][dc2]) return null;
+    let cruces = 0;
+    const celdas = [];
+    for (let i = 0; i < L; i++) {
+      const rr = f + df * i, cc = c + dc * i;
+      const hay = g[rr][cc];
+      if (hay) {
+        if (hay !== letras[i]) return null;
+        cruces++;
+      } else {
+        // Letra nueva: a los costados tiene que estar vacío, o se pega a otra
+        // palabra y se lee cualquier cosa.
+        const lf = dir === 'h' ? 1 : 0, lc = dir === 'h' ? 0 : 1;
+        if (rr - lf >= 0 && cc - lc >= 0 && g[rr - lf][cc - lc]) return null;
+        if (rr + lf < n && cc + lc < n && g[rr + lf][cc + lc]) return null;
+      }
+      celdas.push([rr, cc]);
+    }
+    return { celdas, cruces };
+  }
+
+  function poner(g, letras, celdas) {
+    celdas.forEach(([f, c], i) => { g[f][c] = letras[i]; });
+  }
+
+  // Arma un crucigrama con las palabras que pueda. Devuelve null si no llegó
+  // al mínimo pedido (el que llama vuelve a probar con otras).
+  function armar(palabras, n, minimo) {
+    const g = Array.from({ length: n }, () => new Array(n).fill(''));
+    const puestas = [];
+    const primera = palabras[0];
+    const f0 = n >> 1, c0 = Math.max(0, (n - primera.letras.length) >> 1);
+    const sitio = entra(g, n, primera.letras, f0, c0, 'h');
+    if (!sitio) return null;
+    poner(g, primera.letras, sitio.celdas);
+    puestas.push({ ...primera, f: f0, c: c0, dir: 'h', celdas: sitio.celdas });
+
+    for (const p of palabras.slice(1)) {
+      if (puestas.length >= cuantasTope) break;
+      const sitios = [];
+      // Todos los cruces posibles con lo ya puesto.
+      for (const q of puestas) {
+        const dir = q.dir === 'h' ? 'v' : 'h';
+        for (let i = 0; i < q.letras.length; i++) {
+          for (let j = 0; j < p.letras.length; j++) {
+            if (q.letras[i] !== p.letras[j]) continue;
+            const [qf, qc] = q.celdas[i];
+            const f = dir === 'v' ? qf - j : qf;
+            const c = dir === 'h' ? qc - j : qc;
+            const sitio = entra(g, n, p.letras, f, c, dir);
+            if (sitio) sitios.push({ f, c, dir, celdas: sitio.celdas });
+          }
+        }
+      }
+      if (!sitios.length) continue;
+      const s = sitios[Math.floor(Ovi.azar() * sitios.length)];
+      poner(g, p.letras, s.celdas);
+      puestas.push({ ...p, f: s.f, c: s.c, dir: s.dir, celdas: s.celdas });
+    }
+    if (puestas.length < minimo) return null;
+    return recortar(g, n, puestas);
+  }
+
+  let cuantasTope = 10;
+
+  // Deja la grilla del tamaño justo de lo que se usó: sin filas ni columnas
+  // vacías alrededor, las casillas salen todo lo grandes que se pueda.
+  function recortar(g, n, puestas) {
+    let f1 = n, c1 = n, f2 = -1, c2 = -1;
+    for (let f = 0; f < n; f++) {
+      for (let c = 0; c < n; c++) {
+        if (!g[f][c]) continue;
+        if (f < f1) f1 = f;
+        if (c < c1) c1 = c;
+        if (f > f2) f2 = f;
+        if (c > c2) c2 = c;
+      }
+    }
+    if (f2 < 0) return null;
+    const filas = f2 - f1 + 1, cols = c2 - c1 + 1;
+    const nueva = Array.from({ length: filas }, (_, f) => g[f + f1].slice(c1, c2 + 1));
+    for (const p of puestas) {
+      p.f -= f1; p.c -= c1;
+      p.celdas = p.celdas.map(([f, c]) => [f - f1, c - c1]);
+    }
+    // Numeración de crucigrama: se recorre de arriba abajo y de izquierda a
+    // derecha, y cada casilla donde empieza una palabra se lleva el número
+    // siguiente (las dos palabras que empiezan en la misma casilla comparten
+    // número, como en el diario).
+    let numero = 0;
+    const numeros = new Map();
+    for (let f = 0; f < filas; f++) {
+      for (let c = 0; c < cols; c++) {
+        const aqui = puestas.filter((p) => p.f === f && p.c === c);
+        if (!aqui.length) continue;
+        numero++;
+        numeros.set(f + ',' + c, numero);
+        for (const p of aqui) p.num = numero;
+      }
+    }
+    // Primero las horizontales por número, después las verticales: el orden
+    // en que se leen las pistas.
+    puestas.sort((a, b) => (a.dir === b.dir ? a.num - b.num : (a.dir === 'h' ? -1 : 1)));
+    return { grilla: nueva, filas, cols, palabras: puestas, numeros };
+  }
+
+  // Arma uno completo, reintentando con otras palabras si no llegó.
+  function crucigrama(todas, cuantas, lado, largo) {
+    cuantasTope = cuantas;
+    const caben = todas.filter((p) => p.letras.length <= Math.min(largo, lado));
+    if (caben.length < cuantas) return null;
+    // Se apunta a «cuantas», pero no siempre entran todas cruzando: se
+    // acepta un par menos antes que rendirse y dejar al jugador sin partida.
+    const minimo = Math.max(4, Math.min(cuantas, cuantas - 2));
+    for (let vuelta = 0; vuelta < 60; vuelta++) {
+      // Más candidatas que palabras pedidas: muchas no van a encontrar cruce.
+      const sueltas = revolver(caben).slice(0, cuantas * 6);
+      // Las largas primero: son las que arman el esqueleto.
+      sueltas.sort((a, b) => b.letras.length - a.letras.length);
+      const hecho = armar(sueltas, lado, minimo);
+      if (hecho && hecho.palabras.length >= minimo) return hecho;
+    }
+    return null;
+  }
+
+  function presentacion() {
+    return {
+      titulo: 'Crucigrama',
+      referencia: 'Proverbios 2:4',
+      historia: 'Búscala como a la plata, como a un tesoro escondido. Cada pista lleva a un nombre de la Biblia. Completa una y se destapa una letra en cada palabra que la cruza.',
+      consejos: [
+        ['toque', 'Toca una casilla para elegir la palabra, y después las letras de abajo.'],
+        ['destello', 'Al completar una palabra se destapa una letra en cada vecina.'],
+        ['luz', 'La ayuda te muestra el versículo donde aparece la palabra.'],
+        ['reloj', 'Completa todas antes de que se acabe el tiempo.'],
+        ['estrella_si', 'Todas las palabras: {e3} y subes de nivel.'],
+      ],
+      dibujo: 'assets/iconos/carta.png',
+      alJugar: () => escena && escena.empezar(),
+      rehacer: presentacion,
+    };
+  }
+
+  let escena = null;
+
+  class Crucigrama extends Phaser.Scene {
+    constructor() { super('crucigrama'); }
+
+    preload() {
+      for (const [k, src] of Object.entries(R.img)) this.load.image(k, src);
+      this.load.on('progress', (p) => Ovi.carga(p));
+      this.load.on('loaderror', (f) => Ovi.enviar({ tipo: 'error', mensaje: 'no cargó ' + f.key }));
+    }
+
+    create() {
+      Ovi.camara(this);
+      escena = this;
+      Ovi.horizontal(false);
+      // Solo valen abierto suelto: adentro de la app los pone el servidor
+      // (app_config.puntaje.crucigrama), que es el que recalcula y pone el tope.
+      Ovi.pesos({ palabra: 50 });
+      this.jugando = false;
+      this.cosas = [];
+      this.input.on('pointerdown', (p) => this.tocar(p));
+      this.scale.on('resize', () => { if (this.jugando) this.dibujar(); });
+      Ovi.alSalir(() => { this.jugando = false; });
+      Ovi.alIniciar(() => Ovi.intro(presentacion()));
+      Ovi.cargado();
+      Ovi.intro(presentacion());
+    }
+
+    empezar() {
+      const hecho = crucigrama(bolsa(), cuantas(), ladoMax(), largoMax());
+      if (!hecho) { Ovi.aviso('No se pudo armar el crucigrama', 2); return; }
+      this.grilla = hecho.grilla;
+      this.filas = hecho.filas;
+      this.cols = hecho.cols;
+      this.numeros = hecho.numeros;
+      this.palabras = hecho.palabras;
+      // Las fichas de cada palabra se sortean ACÁ, una vez y en orden de
+      // palabra: sus letras revueltas más las de sobra. Si se sortearan al
+      // elegir la palabra, el azar dependería del orden en que cada uno toca
+      // la pantalla y en un desafío los dos recibirían bancos distintos.
+      this.palabras.forEach((p, i) => {
+        p.color = COLORES[i % COLORES.length];
+        p.hecha = false;
+        const extra = [];
+        for (let k = 0; k < sobras(); k++) {
+          extra.push(ABC[Math.floor(Ovi.azar() * ABC.length)]);
+        }
+        p.fichas = revolver([...p.letras].concat(extra));
+      });
+      // Lo que el jugador puso, casilla por casilla.
+      this.puesto = Array.from({ length: this.filas }, () => new Array(this.cols).fill(''));
+      this.fijo = Array.from({ length: this.filas }, () => new Array(this.cols).fill(false));
+      this.hechas = 0;
+      this.ayudas = 0;
+      this.resta = segundos();
+      this.fin = false;
+      this.inicio = Date.now();
+      this.panel = null;
+      this.temblor = 0;
+      this.elegir(0);
+      this.jugando = true;
+    }
+
+    // ---- Palabra elegida y banco ----
+    elegir(i) {
+      this.sel = Math.max(0, Math.min(this.palabras.length - 1, i));
+      this.rehacerBanco();
+      this.dibujar();
+    }
+
+    palabra() { return this.palabras[this.sel]; }
+
+    // El banco sale de las fichas fijas de la palabra, sacando una por cada
+    // letra ya puesta en sus casillas (venga de un cruce o del jugador). Así
+    // el banco solo depende de lo que hay en la grilla, no del orden en que
+    // se tocó: los dos jugadores de un desafío ven siempre lo mismo.
+    rehacerBanco() {
+      const p = this.palabra();
+      if (!p) { this.banco = []; return; }
+      const puestas = p.celdas.map(([f, c]) => this.puesto[f][c]).filter(Boolean);
+      const quedan = p.fichas.slice();
+      for (const l of puestas) {
+        const i = quedan.indexOf(l);
+        if (i >= 0) quedan.splice(i, 1);
+      }
+      this.banco = quedan.map((letra) => ({ letra }));
+    }
+
+    // ---- Dibujo ----
+    // Arriba la grilla, debajo la pista y abajo el banco, los tres enteros.
+    // La grilla se lleva lo que sobra después de reservar pista y banco, que
+    // son los que necesitan una medida fija para poder tocarlos.
+    medidas() {
+      const W = Ovi.ancho(), H = Ovi.alto(), m = 10, top = 56;
+      const libre = H - top - m * 2;
+      // Banco: dos renglones como mucho, con las fichas lo más grandes que
+      // entren a lo ancho.
+      const fichas = Math.max(1, this.banco.length);
+      const porFila = fichas <= 7 ? fichas : Math.ceil(fichas / 2);
+      const filasBanco = fichas <= 7 ? 1 : 2;
+      const ficha = Math.max(28, Math.min(64, Math.floor((W - m * 2 - (porFila - 1) * 6) / porFila)));
+      const altoBanco = filasBanco * ficha + (filasBanco - 1) * 6;
+      // Pista: dos renglones de texto más el botón de ayuda.
+      const tamPista = Math.max(13, Math.min(21, Math.round(W / 20)));
+      const altoPista = Math.round(tamPista * 2.5) + 10;
+      // La grilla, con lo que queda, cuadrada por casilla. Casi siempre la
+      // limita el ANCHO (una grilla de 9 en un teléfono de 390 da casillas de
+      // 41), así que sobra alto: ese sobrante NO se deja arriba. El banco va
+      // abajo del todo, donde llega el pulgar, la pista pegada encima de él y
+      // la grilla centrada en lo que queda, para que no haya un hueco raro
+      // entre la pista y el banco.
+      const altoGrilla = Math.max(80, libre - altoBanco - altoPista - m * 2);
+      const celda = Math.max(16, Math.min(
+        Math.floor((W - m * 2) / this.cols),
+        Math.floor(altoGrilla / this.filas)));
+      const anchoG = celda * this.cols, altoG = celda * this.filas;
+      const bancoY = H - m - altoBanco;
+      const pistaY = bancoY - m - altoPista;
+      const y0 = top + m + Math.max(0, (pistaY - m - (top + m) - altoG) / 2);
+      return { W, H, m, top, celda, x0: (W - anchoG) / 2, y0, anchoG, altoG,
+        pistaY, altoPista, tamPista, bancoY, ficha, porFila, filasBanco,
+        bancoX: (W - (porFila * ficha + (porFila - 1) * 6)) / 2 };
+    }
+
+    dibujar() {
+      for (const c of this.cosas) c.destroy();
+      this.cosas = [];
+      const add = (o) => { this.cosas.push(o); return o; };
+      const M = this.medidas();
+      this.M = M;
+      const sel = this.palabra();
+      const enSel = new Set((sel ? sel.celdas : []).map(([f, c]) => f + ',' + c));
+
+      const fondo = add(this.add.graphics().setDepth(0));
+      fondo.fillStyle(CREMA, 1);
+      fondo.fillRect(0, 0, M.W, M.H);
+
+      // Casillas: solo donde pasa alguna palabra.
+      const g = add(this.add.graphics().setDepth(1));
+      const r = Math.min(7, M.celda * 0.2);
+      const tiembla = this.temblor > 0 ? Math.round(Math.sin(this.temblor * 40) * 3) : 0;
+      for (let f = 0; f < this.filas; f++) {
+        for (let c = 0; c < this.cols; c++) {
+          if (!this.grilla[f][c]) continue;
+          const x = M.x0 + c * M.celda + 1 + (enSel.has(f + ',' + c) ? tiembla : 0);
+          const y = M.y0 + f * M.celda + 1;
+          const dentro = enSel.has(f + ',' + c);
+          g.fillStyle(this.fijo[f][c] ? (dentro ? CRUCE : HECHA) : (dentro ? ELEGIDA : CASILLA), 1);
+          g.lineStyle(dentro ? 3 : 2, TINTA, dentro ? 0.55 : 0.2);
+          g.fillRoundedRect(x, y, M.celda - 2, M.celda - 2, r);
+          g.strokeRoundedRect(x, y, M.celda - 2, M.celda - 2, r);
+        }
+      }
+
+      // Números de las palabras, chiquitos en la esquina.
+      const tamNum = Math.max(7, Math.round(M.celda * 0.26));
+      for (const [clave, n] of this.numeros) {
+        const [f, c] = clave.split(',').map(Number);
+        add(this.add.text(M.x0 + c * M.celda + 3, M.y0 + f * M.celda + 2, String(n),
+          Ovi.letra({ fontSize: tamNum + 'px', color: '#8A8580', fontStyle: 'bold' }))
+          .setOrigin(0, 0).setDepth(3));
+      }
+
+      // Letras puestas.
+      const tamLetra = Math.round(M.celda * 0.56);
+      for (let f = 0; f < this.filas; f++) {
+        for (let c = 0; c < this.cols; c++) {
+          const l = this.puesto[f][c];
+          if (!l) continue;
+          add(this.add.text(M.x0 + (c + 0.5) * M.celda + (enSel.has(f + ',' + c) ? tiembla : 0),
+            M.y0 + (f + 0.52) * M.celda, l,
+            Ovi.letra({ fontSize: tamLetra + 'px', fontStyle: 'bold',
+              color: this.fijo[f][c] ? '#3D7A2A' : '#2E2A28' }))
+            .setOrigin(0.5).setDepth(3));
+        }
+      }
+
+      this.dibujarPista(add, M, sel);
+      this.dibujarBanco(add, M);
+      if (this.panel) this.dibujarPanel(add, M);
+      this.tablero();
+    }
+
+    dibujarPista(add, M, sel) {
+      if (!sel) return;
+      const botonW = Math.round(M.altoPista * 0.82);
+      const ancho = M.W - M.m * 2 - botonW - 8;
+      const flecha = sel.dir === 'h' ? '→' : '↓';
+      const texto = sel.num + ' ' + flecha + '  ' + sel.pista;
+      const caja = add(this.add.graphics().setDepth(1));
+      caja.fillStyle(0xFFFFFF, 1);
+      caja.lineStyle(2, TINTA, 0.2);
+      caja.fillRoundedRect(M.m, M.pistaY, ancho, M.altoPista, 10);
+      caja.strokeRoundedRect(M.m, M.pistaY, ancho, M.altoPista, 10);
+      const t = add(this.add.text(M.m + 10, M.pistaY + M.altoPista / 2, texto,
+        Ovi.letra({ fontSize: M.tamPista + 'px', color: '#2E2A28',
+          wordWrap: { width: ancho - 20 } }))
+        .setOrigin(0, 0.5).setDepth(2));
+      // Si la pista no entra en dos renglones, se achica hasta que entre.
+      let tam = M.tamPista;
+      while (t.height > M.altoPista - 8 && tam > 9) {
+        tam -= 1;
+        t.setFontSize(tam + 'px');
+        t.setWordWrapWidth(ancho - 20);
+      }
+      // Botón de ayuda, al lado de la pista.
+      this.botonAyuda = { x: M.W - M.m - botonW, y: M.pistaY, w: botonW, h: M.altoPista };
+      const b = add(this.add.graphics().setDepth(1));
+      b.fillStyle(0xFFE08A, 1);
+      b.lineStyle(2, TINTA, 0.35);
+      b.fillRoundedRect(this.botonAyuda.x, this.botonAyuda.y, botonW, M.altoPista, 10);
+      b.strokeRoundedRect(this.botonAyuda.x, this.botonAyuda.y, botonW, M.altoPista, 10);
+      const im = add(this.add.image(this.botonAyuda.x + botonW / 2, M.pistaY + M.altoPista / 2,
+        'assets/juegos/objetos/lampara.png').setDepth(2));
+      const cabe = Math.min(botonW, M.altoPista) * 0.62;
+      im.setDisplaySize(cabe, cabe * im.height / im.width);
+    }
+
+    dibujarBanco(add, M) {
+      this.fichas = [];
+      this.banco.forEach((b, i) => {
+        const fila = M.filasBanco === 1 ? 0 : Math.floor(i / M.porFila);
+        const col = M.filasBanco === 1 ? i : i % M.porFila;
+        const x = M.bancoX + col * (M.ficha + 6);
+        const y = M.bancoY + fila * (M.ficha + 6);
+        this.fichas.push({ i, x, y, w: M.ficha, h: M.ficha });
+        const g = add(this.add.graphics().setDepth(1));
+        g.fillStyle(0xFFFFFF, 1);
+        g.lineStyle(2, TINTA, 0.3);
+        g.fillRoundedRect(x, y, M.ficha, M.ficha, 9);
+        g.strokeRoundedRect(x, y, M.ficha, M.ficha, 9);
+        add(this.add.text(x + M.ficha / 2, y + M.ficha / 2 + 1, b.letra,
+          Ovi.letra({ fontSize: Math.round(M.ficha * 0.5) + 'px', color: '#2E2A28', fontStyle: 'bold' }))
+          .setOrigin(0.5).setDepth(2));
+      });
+    }
+
+    // El panel del versículo: diseño del juego, no el aviso del navegador.
+    dibujarPanel(add, M) {
+      const ancho = M.W - M.m * 4;
+      const g = add(this.add.graphics().setDepth(20));
+      g.fillStyle(TINTA, 0.45);
+      g.fillRect(0, 0, M.W, M.H);
+      const t = add(this.add.text(M.W / 2, 0, this.panel.texto,
+        Ovi.letra({ fontSize: '17px', color: '#2E2A28', align: 'center',
+          wordWrap: { width: ancho - 40 } }))
+        .setOrigin(0.5, 0).setDepth(22));
+      const cita = add(this.add.text(M.W / 2, 0, this.panel.cita,
+        Ovi.letra({ fontSize: '14px', color: '#8A8580', fontStyle: 'bold' }))
+        .setOrigin(0.5, 0).setDepth(22));
+      const pie = add(this.add.text(M.W / 2, 0, 'Tocá para seguir',
+        Ovi.letra({ fontSize: '13px', color: '#8A8580' }))
+        .setOrigin(0.5, 0).setDepth(22));
+      const alto = 24 + cita.height + 10 + t.height + 14 + pie.height + 20;
+      const y = Math.max(M.top + M.m, (M.H - alto) / 2);
+      const caja = add(this.add.graphics().setDepth(21));
+      caja.fillStyle(0xFFF6D8, 1);
+      caja.lineStyle(3, TINTA, 0.5);
+      caja.fillRoundedRect(M.m * 2, y, ancho, alto, 16);
+      caja.strokeRoundedRect(M.m * 2, y, ancho, alto, 16);
+      cita.setY(y + 20).setDepth(22);
+      t.setY(y + 20 + cita.height + 10);
+      pie.setY(y + alto - pie.height - 14);
+    }
+
+    // ---- Tocar ----
+    tocar(p) {
+      if (!this.jugando || this.fin) return;
+      const M = this.M;
+      if (!M) return;
+      const x = p.worldX, y = p.worldY;
+      if (this.panel) { this.panel = null; this.dibujar(); return; }
+      const dentro = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+      if (dentro(this.botonAyuda)) { this.ayudar(); return; }
+      for (const f of this.fichas || []) {
+        if (dentro(f)) { this.ponerLetra(f.i); return; }
+      }
+      // La grilla: elige la palabra de esa casilla, o saca la letra puesta.
+      const c = Math.floor((x - M.x0) / M.celda), f = Math.floor((y - M.y0) / M.celda);
+      if (f < 0 || f >= this.filas || c < 0 || c >= this.cols) return;
+      if (!this.grilla[f][c]) return;
+      const aqui = this.palabras.filter((q) => q.celdas.some(([qf, qc]) => qf === f && qc === c));
+      if (!aqui.length) return;
+      const sel = this.palabra();
+      const esDeLaSel = sel && aqui.includes(sel);
+      // Tocar una letra que puse (y no está fija) la devuelve al banco.
+      if (esDeLaSel && this.puesto[f][c] && !this.fijo[f][c]) {
+        this.sacarLetra(f, c);
+        return;
+      }
+      // Tocando una casilla de la palabra elegida en un cruce, se pasa a la
+      // que la cruza: así se cambia de horizontal a vertical sin más botones.
+      const otra = aqui.find((q) => q !== sel && !q.hecha);
+      const ir = esDeLaSel && otra ? otra : (aqui.find((q) => !q.hecha) || aqui[0]);
+      Ovi.sonar('toque');
+      this.elegir(this.palabras.indexOf(ir));
+    }
+
+    // Dónde cae la próxima letra: la primera casilla vacía de la palabra.
+    hueco() {
+      const p = this.palabra();
+      if (!p) return null;
+      for (const [f, c] of p.celdas) if (!this.puesto[f][c]) return [f, c];
+      return null;
+    }
+
+    ponerLetra(i) {
+      const b = this.banco[i];
+      if (!b) return;
+      const h = this.hueco();
+      if (!h) return;
+      const [f, c] = h;
+      this.puesto[f][c] = b.letra;
+      Ovi.sonar('toque');
+      this.rehacerBanco();
+      this.dibujar();
+      if (!this.hueco()) this.revisar();
+    }
+
+    sacarLetra(f, c) {
+      this.puesto[f][c] = '';
+      Ovi.sonar('toque');
+      this.rehacerBanco();
+      this.dibujar();
+    }
+
+    // Palabra llena: o queda hecha, o las letras que puso el jugador vuelven
+    // al banco (las de los cruces no se tocan: no son suyas).
+    revisar() {
+      const p = this.palabra();
+      if (!p || p.hecha) return;
+      const puso = p.celdas.map(([f, c]) => this.puesto[f][c]).join('');
+      if (puso !== p.letras) {
+        Ovi.sonar('tuf');
+        Ovi.vibrar('golpe');
+        this.temblor = 0.35;
+        for (const [f, c] of p.celdas) {
+          if (!this.fijo[f][c]) this.puesto[f][c] = '';
+        }
+        this.rehacerBanco();
+        this.dibujar();
+        return;
+      }
+      this.cerrar(p);
+      Ovi.sonar('premio');
+      Ovi.vibrar('suave');
+      // Si alguna vecina quedó completa con la letra regalada, se cierra sola
+      // y reparte las suyas: así la cascada encadena.
+      let otra = true;
+      while (otra) {
+        otra = false;
+        for (const q of this.palabras) {
+          if (q.hecha) continue;
+          const puso = q.celdas.map(([f, c]) => this.puesto[f][c]).join('');
+          if (puso !== q.letras) continue;
+          this.cerrar(q);
+          otra = true;
+        }
+      }
+      if (this.hechas >= this.palabras.length) {
+        this.dibujar();
+        Ovi.aviso('¡Completaste todas!', 1.2);
+        this.time.delayedCall(900, () => this.terminar());
+        return;
+      }
+      // Salta sola a la siguiente sin terminar: no hay que ir a buscarla.
+      const sigue = this.palabras.findIndex((q) => !q.hecha);
+      this.elegir(sigue >= 0 ? sigue : this.sel);
+    }
+
+    // Una palabra terminada: suma, sus letras quedan fijas (nadie se las puede
+    // sacar sin querer) y REGALA UNA LETRA a cada palabra que la cruza.
+    //
+    // Eso último es la cascada, y es lo que un crucigrama de papel no tiene:
+    // compartir la letra del cruce lo hace cualquiera, pero acá completar una
+    // palabra además destapa una letra más en cada vecina, así que una sola
+    // acertada afloja dos o tres. Si con esa letra alguna queda completa, se
+    // cierra sola y regala las suyas: la cascada sigue.
+    cerrar(p) {
+      p.hecha = true;
+      this.hechas++;
+      for (const [f, c] of p.celdas) this.fijo[f][c] = true;
+      Ovi.sumar('palabra');
+      for (const q of this.palabras) {
+        if (q === p || q.hecha) continue;
+        if (!q.celdas.some(([f, c]) => p.celdas.some(([g, h]) => f === g && c === h))) continue;
+        const hueco = q.celdas.findIndex(([f, c]) => !this.puesto[f][c]);
+        if (hueco < 0) continue;
+        const [f, c] = q.celdas[hueco];
+        this.puesto[f][c] = q.letras[hueco];
+        this.fijo[f][c] = true;
+      }
+    }
+
+    // La ayuda: el versículo donde aparece la palabra, con ella tapada. Las
+    // que no tienen (nombres de libros) revelan una letra. Cuenta igual.
+    ayudar() {
+      const p = this.palabra();
+      if (!p || p.hecha) return;
+      this.ayudas++;
+      if (p.versiculo) {
+        this.panel = { cita: p.versiculo.cita, texto: p.versiculo.texto };
+        Ovi.sonar('toque');
+        this.dibujar();
+        return;
+      }
+      // Sin versículo: se pone una letra que falte, la primera.
+      const h = this.hueco();
+      if (!h) return;
+      const [f, c] = h;
+      const i = p.celdas.findIndex(([qf, qc]) => qf === f && qc === c);
+      this.puesto[f][c] = p.letras[i];
+      this.fijo[f][c] = true;
+      Ovi.sonar('premio');
+      this.rehacerBanco();
+      this.dibujar();
+      if (!this.hueco()) this.revisar();
+    }
+
+    update(t, dms) {
+      if (!this.jugando || this.fin) return;
+      const s = Math.min(0.05, dms / 1000);
+      this.resta -= s;
+      if (this.temblor > 0) {
+        this.temblor -= s;
+        this.dibujar();
+      }
+      this.tablero();
+      if (this.resta <= 0) this.terminar();
+    }
+
+    tablero() {
+      Ovi.tablero(
+        Ovi.dato('puntos', this.hechas + ' / ' + this.palabras.length) +
+        (this.ayudas ? Ovi.dato('luz', this.ayudas) : '<span>Nivel ' + nivel() + '</span>') +
+        Ovi.dato('reloj', Math.max(0, Math.ceil(this.resta))));
+    }
+
+    terminar() {
+      if (this.fin) return;
+      this.fin = true;
+      this.jugando = false;
+      const h = this.hechas, total = this.palabras.length;
+      const { estrellas, titulo: texto, todas } = resultado(h, total);
+      Ovi.sonar(todas ? 'perfecto' : (estrellas >= 1 ? 'ganar' : 'perder'));
+      Ovi.aviso(texto, 1.4);
+      const ms = Date.now() - this.inicio;
+      this.time.delayedCall(1400, () => {
+        Ovi.fin({
+          gano: estrellas >= 1,
+          estrellas,
+          nivel: todas ? nivel() + 1 : nivel(),
+          espigas: h * 3,
+          talentos: todas ? 1 : 0,
+          titulo: texto,
+          datos: { palabras: h, de: total, ayudas: this.ayudas },
+          // El servidor compara: palabras, después menos tiempo, después
+          // menos ayudas. Los segundos van como extra porque si extra queda
+          // en 0 dos jugadores con las mismas palabras dan el mismo número y
+          // empatan aunque uno haya tardado la mitad.
+          marca: { ms, puntos: h,
+            extra: Math.min(999, Math.round(ms / 1000)),
+            completo: todas, datos: { palabras: h, ayudas: this.ayudas } },
+          consejo: 'Completa una palabra: destapa una letra en cada vecina.',
+        });
+      });
+    }
+  }
+
+  // El crucigrama está quieto: solo se redibuja al tocarlo. Así que se dibuja
+  // a la resolución de verdad de la pantalla (hasta 3×) y las letras salen
+  // nítidas, sin costarle nada al teléfono.
+  Ovi.nitidez(3);
+  Ovi.phaser({ backgroundColor: '#FFF6D8', scene: [Crucigrama] });
+  // Para probar desde afuera (y para las pruebas del armado).
+  window.oviPrueba = { escena: () => escena, crucigrama, armar, bolsa, pelar, resultado, entra,
+    Crucigrama, cuantas, ladoMax, largoMax, sobras, segundos };
+})();
+</script>
+</body>
+</html>

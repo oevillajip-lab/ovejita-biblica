@@ -1,0 +1,11 @@
+{
+ "titulo": "Crucigrama",
+ "icono": "assets/iconos/carta.png",
+ "acostado": false,
+ "tope": 360,
+ "datos": ["crucigrama"],
+ "dibujos": [
+  "assets/iconos/carta.png"
+ ],
+ "sonidos": ["toque", "premio", "tuf", "ganar", "perder", "perfecto"]
+}

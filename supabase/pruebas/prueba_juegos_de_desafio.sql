@@ -1,7 +1,7 @@
 -- La lista de juegos de desafío vive en el servidor.
 -- 6 desde que se sacó «Junta tu rebaño» (20261223170000), 7 con la sopa de
 -- letras, 8 con el rompecabezas y 9 con ¡Salta! (20261224200000).
-select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 9,
+select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 10,
   'los 9 juegos de desafío están en la lista');
 select pg_temp.debe(not public._desafio_juego_ok('rebano'),
   'a Junta tu rebaño ya no se puede desafiar');
