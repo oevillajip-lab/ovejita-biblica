@@ -27,6 +27,14 @@
   lleva `id:` y otros botones van en `BotonServidor`; las pantallas se abren
   con `RutaServidor`. Después: `python scripts/interfaz_inventario.py`.
 - Toda lista de niveles, rangos o títulos va de menor a mayor.
+- Un juego nuevo sale LARGADO (`solo_probadores = false`). El modo pruebas no
+  sirve: la app pide la lista de juegos antes de identificarse, así que un
+  juego en pruebas no lo ve nadie, ni el probador.
+- Un juego nuevo se juega solo Y se desafía, con su ganador y sus desempates.
+  Lo controla `supabase/pruebas/prueba_todo_juego_nuevo.sql`: portada, tope de
+  puntaje, caso en `_desafio_filas` y los datos que ese desempate lee guardados
+  en `desafio_mini_terminar`. Si no se puede desafiar, va escrito por qué en
+  `config.web.sin_desafio` + `sin_desafio_por_que`.
 - Toda regla nueva del servidor lleva su prueba en `supabase/pruebas/`.
   Una migración que borra filas lo declara (`-- permite-borrar: tabla`).
 
