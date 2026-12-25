@@ -74,7 +74,10 @@
   function bolsa() {
     const grupos = D().palabras || {};
     const vistas = new Set(), lista = [];
-    for (const g of Object.values(grupos)) {
+    for (const [nombre, g] of Object.entries(grupos)) {
+      // Los nombres poco conocidos (Jedutún, Ahimaas) no van para los más
+      // chiquitos: para ellos, solo los de siempre.
+      if (chiquitos() && nombre === 'biblia_raras') continue;
       for (const p of g || []) {
         const letras = pelar(p);
         if (letras.length < 3 || vistas.has(letras)) continue;
