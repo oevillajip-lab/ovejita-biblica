@@ -24,8 +24,11 @@ select pg_temp.debe((select count(*) from t1 where c = 'antiguo')::numeric / 400
 create temp table t4 as
   select public._desafio_ruleta_elegir(array['antiguo', 'nuevo', 'personajes', 'milagros']) c
   from generate_series(1, 4000);
-select pg_temp.debe((select count(*) from t4 where c = 'libros')::numeric / 4000 > 0.55,
-  'con cuatro ganadas, la última cae más de la mitad de las veces');
+-- Con empuje 1,3: la última cae cerca del 42 %. Tiene que ayudar de verdad
+-- (más del doble que el 20 % de una rueda pareja) pero sin pasarse: probando
+-- con 1,7 daba 67 % y se sentía dirigida.
+select pg_temp.debe((select count(*) from t4 where c = 'libros')::numeric / 4000 between 0.35 and 0.50,
+  'con cuatro ganadas la última ayuda, pero no se siente dirigida');
 select pg_temp.debe((select count(*) from t4 where c <> 'libros') > 0,
   'pero no siempre: no es obvia');
 
@@ -36,4 +39,4 @@ create temp table tp as
   from generate_series(1, 4000);
 select pg_temp.debe((select count(*) from tp where c = 'libros')::numeric / 4000 between 0.15 and 0.26,
   'con empuje 1 vuelve a ser pareja, sin compilar nada');
-update public.app_config set value = jsonb_set(value, '{ruleta,empuje}', '1.7'::jsonb) where key = 'desafios';
+update public.app_config set value = jsonb_set(value, '{ruleta,empuje}', '1.3'::jsonb) where key = 'desafios';
