@@ -29,3 +29,35 @@ La APK no se toca.
    la rama; el botón Publicar dispara la tarea (falta token de GitHub con
    permiso de Actions guardado en Supabase).
 3. Dominio propio (Cloudflare) y pasar la web ahí; después Supabase Pro.
+
+## Para el próximo commit de la app (25/12/2026)
+
+Salieron en los correos de errores de la 1.0.18. Son código de la app, así que
+entran en la web app enseguida y en el APK recién al compilarlo.
+
+1. **Las preguntas guardadas se pueden corromper**
+   (`preguntas_guardadas.leer — FormatException: Filter error, bad data`,
+   `core/offline/preguntas_guardadas.dart:209`). `_guardar()` escribe encima
+   del archivo bueno de una sola pasada: si el teléfono se apaga, Android mata
+   la app o no hay espacio, queda cortado y al abrir no se puede descomprimir.
+   El `catch` lo anota y sigue, así que el jugador arranca con CERO preguntas,
+   no con pocas, y el aviso de «te quedan pocas» no salta: sin conexión se
+   queda sin nada.
+   - Escribir en un archivo aparte y recién después reemplazar el bueno, para
+     que un corte deje el guardado anterior en lugar de nada.
+   - Si igual no se puede leer, borrarlo y volver a bajarlo apenas haya
+     conexión, en vez de quedarse callado con la lista vacía.
+
+2. **El aviso «no se pudo jugar» revienta si la pantalla ya se cerró**
+   (`_TypeError: Null check operator used on a null value`,
+   `core/ui/lamp_toast.dart:49`, desde `game_dialog.dart:284`). `Navigator.of`
+   sobre un contexto ya desmontado. Comprobar `mounted` antes de usarlo.
+
+3. **La configuración del servidor se baja una sola vez, antes de
+   identificarse** (`app/lib/app.dart`). Con la cuenta guardada se entra con la
+   copia del teléfono y la bajada nueva solo se guarda para la próxima vez
+   (`_ponerAlDia` descarta el resultado). Por eso un juego con
+   `solo_probadores` no lo ve nadie, ni el probador (pasó con la sopa y con el
+   crucigrama), y cualquier cambio del servidor tarda un arranque de más.
+   Volver a pedirla una vez que la sesión está lista y USAR esa respuesta.
+   Hasta que esto esté, un juego nuevo sale largado (ya está en CLAUDE.md).
