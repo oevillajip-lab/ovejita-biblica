@@ -10,7 +10,9 @@
 (() => {
   const R = Ovi.R;
   const TITULOS = R.titulos || {};
-  const IMAGENES = Object.keys(R.img);
+  // Las escenas del juego, sin los íconos: R.img los trae para poder
+  // dibujarlos, y un candado no es un rompecabezas.
+  const IMAGENES = R.propios;
   Ovi.pesos({ pieza: 10, completo: 100 });
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));

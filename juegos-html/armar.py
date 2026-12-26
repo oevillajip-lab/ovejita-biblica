@@ -2,7 +2,7 @@
 #   python3 armar.py pesca
 # Junta la plantilla de la base, Phaser, ovi.js, el juego y sus recursos
 # (dibujos recortados en WebP y sonidos de Ovi), todo adentro del archivo.
-import base64, io, json, os, sys
+import base64, io, json, os, re, sys
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,11 @@ conf = json.load(open(os.path.join(AQUI, juego, 'recursos.json')))
 # Íconos del tablero y los consejos: dibujos de la app (base/iconos.json),
 # los mismos en todos los juegos.
 ICONOS = json.load(open(os.path.join(AQUI, 'base', 'iconos.json')))
+# Los dibujos PROPIOS del juego quedan aparte: los íconos se suman abajo para
+# que el juego pueda dibujarlos, pero un juego que ELIGE un dibujo (el
+# rompecabezas arma uno, memoria reparte cartas) tiene que elegir entre los
+# suyos. Si elige sobre R.img termina armando un candado o una espiga.
+PROPIOS = list(dict.fromkeys(conf['dibujos']))
 conf['dibujos'] = list(dict.fromkeys(conf['dibujos'] + list(ICONOS.values())))
 
 out = {'img': {}, 'snd': {}}
@@ -46,7 +51,7 @@ for e in conf['sonidos']:
                      'src': 'data:audio/ogg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()}
 
 # Datos del juego (juegos.json) y muñecos armados por partes (rig.json).
-extra = {'iconos': ICONOS}
+extra = {'iconos': ICONOS, 'propios': PROPIOS}
 if conf.get('datos'):
     jj = json.load(open(R + 'assets/juegos/juegos.json'))
     extra['datos'] = {k: jj.get(k) for k in conf['datos']}
@@ -65,6 +70,18 @@ icono = 'data:image/webp;base64,' + base64.b64encode(bi.getvalue()).decode()
 if CARPETA:
     out = {'img': {k: 'app/' + k for k in conf['dibujos']}, 'snd': {}, **extra}
     icono = 'app/' + conf['icono']
+# Un juego que elige un dibujo tiene que elegir entre los suyos (R.propios).
+# R.img trae además los íconos de la app, así que elegir ahí adentro termina
+# repartiendo candados y espigas: pasó con el rompecabezas y con memoria.
+# Contar sí vale (.length), que es lo que mira la barra de carga.
+codigo = open(os.path.join(AQUI, juego, 'juego.js')).read()
+mal = re.search(r'Object\.(keys|values)\(R\.img\)(?!\.length)', codigo)
+if mal:
+    raise SystemExit(
+        'ERROR en ' + juego + '/juego.js: elige dibujos sobre R.img '
+        '(«' + mal.group(0) + '»), que incluye los íconos de la app.\n'
+        'Para elegir entre los dibujos del juego va R.propios.')
+
 html = open(os.path.join(AQUI, 'base', 'plantilla.html')).read()
 # La letra de la app (Fredoka) para todo el juego, también el texto de Phaser.
 FUENTE = 'assets/juegos_web/_comun/fredoka.woff'
@@ -79,7 +96,7 @@ html = (html.replace('/*TITULO*/', conf['titulo'])
             .replace('/*ICONO*/', icono)
             .replace('/*PHASER*/', '' if CARPETA else open(os.path.join(AQUI, 'package', 'dist', 'phaser-arcade-physics.min.js')).read().replace('</script', '<\\/script'))
             .replace('/*BASE*/', open(os.path.join(AQUI, 'base', 'cruceta.js')).read() + '\n' + open(os.path.join(AQUI, 'base', 'ovi.js')).read())
-            .replace('/*JUEGO*/', open(os.path.join(AQUI, juego, 'juego.js')).read())
+            .replace('/*JUEGO*/', codigo)
             .replace('/*RECURSOS*/', json.dumps(out, ensure_ascii=False).replace('</', '<\\/')))
 dest = os.path.join(AQUI, juego, juego + '.html')
 if CARPETA:

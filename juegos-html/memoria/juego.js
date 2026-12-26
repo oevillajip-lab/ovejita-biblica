@@ -27,7 +27,8 @@
     if (Ovi.modo() === 'parada') return num(Ovi.parada.segundos, 90);
     return [75, 90, 90, 90][edad()] + 5 * (parejas() - [3, 6, 10, 12][edad()]);
   };
-  const PROPIOS = Object.keys(R.img);
+  // Los dibujos del juego, sin los íconos (R.img también los trae).
+  const PROPIOS = R.propios;
   // En la aventura, los dibujos de la parada (llegan con la carpeta).
   const dibujos = () => {
     const c = Ovi.modo() === 'parada' && Array.isArray(Ovi.parada.cartas) ? Ovi.parada.cartas.filter((k) => typeof k === 'string') : [];
