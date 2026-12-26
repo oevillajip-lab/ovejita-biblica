@@ -61,3 +61,25 @@ entran en la web app enseguida y en el APK recién al compilarlo.
    crucigrama), y cualquier cambio del servidor tarda un arranque de más.
    Volver a pedirla una vez que la sesión está lista y USAR esa respuesta.
    Hasta que esto esté, un juego nuevo sale largado (ya está en CLAUDE.md).
+
+## Para el próximo commit de la app (26/12/2026) — el candado
+
+4. **El selector de desafíos no muestra el candado.** La lista de juegos para
+   desafiar la arma la app con `JuegoDesafio.cargar(config.desafios)`, que es
+   una lista global igual para todos, sin mirar qué tiene desbloqueado el
+   jugador. Desde el servidor no se puede filtrar: no hay llamada por jugador
+   en esa pantalla. El agujero ya está tapado (el servidor rechaza crear el
+   desafío con «juego_bloqueado» y no crea nada), pero el jugador se entera
+   recién al tocar. Falta dibujar el candado ahí, como en minijuegos.
+
+5. **El candado de minijuegos muestra estado viejo.** Visto el 26/12: la app
+   mostraba Sopa de letras, ¡Salta!, Bloques del templo y El laberinto con
+   candado y precio 20, cuando en el servidor los cuatro estaban desbloqueados
+   desde el 2 y el 5 de diciembre, con partidas jugadas. El precio sí era el
+   correcto para 11 juegos abiertos, así que la app conocía la cuenta pero no
+   la lista. Hay que revisar cuándo se carga `juegos_estado` y si se está
+   usando una copia vieja (misma familia que el punto 3: pedir los datos antes
+   de que la sesión esté lista).
+   No es urgente por plata: `desbloquear_juego` comprueba `_juego_libre` antes
+   de cobrar y devuelve «ya» sin tocar los talentos, así que tocar ese candado
+   no cobra de nuevo.
