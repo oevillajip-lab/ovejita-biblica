@@ -3,6 +3,11 @@
 ## Calidad: nunca parches
 - Ningún error, advertencia o falla se ignora, se apaga, se silencia ni se
   esquiva. Siempre se busca la causa real, se arregla y se verifica.
+- Eso vale también para los comandos: prohibido `|| true`, `2>/dev/null` y
+  cualquier cosa que se trague un error. Pasó: un `|| true` al final de un
+  push se tragó el fallo y se dio por subido algo que no estaba. Para subir se
+  usa `scripts/subir.sh`, que corre las pruebas, se pone al día y corta a la
+  vista si algo falla.
 - Prohibido desactivar controles (lint, tests, análisis) para que algo pase.
 - Prohibido `// ignore:` u otros silenciadores salvo que la causa esté
   documentada y no exista alternativa correcta; en ese caso se consulta antes.
