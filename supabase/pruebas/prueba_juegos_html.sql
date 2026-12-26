@@ -10,12 +10,12 @@ select pg_temp.debe(
 -- siguen abriéndose únicamente desde una parada, con su HTML intacto.
 select pg_temp.debe(
   (select bool_and(not enabled) from public.games
-    where id in ('toca', 'oveja', 'escena', 'ordenar')),
+    where id in ('toca', 'escena', 'ordenar')),
   'los juegos que todavía son solo de la aventura no salen en minijuegos');
 select pg_temp.debe(
   (select bool_and(enabled and not ('adults' = any (age_groups))) from public.games
-    where id in ('atrapar', 'elegir')),
-  'Atrapar y Elegir están en minijuegos, y solo para chicos');
+    where id in ('atrapar', 'elegir', 'oveja')),
+  'Atrapar, Elegir y La oveja perdida están en minijuegos, y solo para chicos');
 select pg_temp.debe(
   (select bool_and(enabled) from public.games where id in ('honda', 'laberinto', 'memoria', 'bloques')),
   'los minijuegos con HTML siguen encendidos');

@@ -8,6 +8,12 @@
 // fila termina el juego (los más chicos no pierden: giran).
 // Estrellas: meta ★★★, 60 % ★★, 30 % ★. Todo se cambia desde el servidor
 // (games.config.web.oveja): metas, segundos y velocidad por edad.
+//
+// Se abre desde los dos lados: suelto en minijuegos y desde una parada de la
+// Aventura. Es el mismo juego; este no necesita que la parada le pase nada,
+// porque las ovejitas perdidas las pone él.
+//
+// La meta sube con el nivel, pero despacio y con techo: son chicos.
 // =====================================================================
 (() => {
   const R = Ovi.R;
@@ -19,7 +25,18 @@
     const x = Array.isArray(v) ? Number(v[edad()]) : NaN;
     return Number.isFinite(x) && x > 0 ? x : defecto[edad()];
   };
-  const meta = () => porEdad('metas', [6, 10, 14, 18]);
+  // En un desafío el nivel lo pone el servidor, igual para los dos.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
+  const numero = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
+  // Cuántas ovejitas hay que juntar: la base de su edad más lo que suma el
+  // nivel, de a una cada tantos niveles y nunca por encima del techo.
+  const meta = () => Math.min(numero(ajustes().meta_tope, edad() === 0 ? 12 : 30),
+    porEdad('metas', [6, 10, 14, 18])
+    + Math.floor((nivel() - 1) / numero(edad() === 0
+        ? ajustes().niveles_por_paso_facil : ajustes().niveles_por_paso,
+        edad() === 0 ? 5 : 3)));
   const segundos = () => porEdad('segundos', [60, 70, 80, 80]);
   const pasoBase = () => porEdad('paso', [0.42, 0.34, 0.27, 0.22]);
   const pasoMin = () => porEdad('paso_min', [0.11, 0.11, 0.11, 0.11]);
@@ -206,6 +223,9 @@
       }
       if (cab[0] === this.ovejaPos[0] && cab[1] === this.ovejaPos[1]) {
         this.encontradas++;
+        // Cada ovejita juntada se le informa al servidor, que pone cuánto
+        // vale y cuántas acepta por minuto.
+        Ovi.sumar('oveja');
         Ovi.sonar('premio'); Ovi.vibrar('suave');
         this.gesto('feliz', 0.8);
         if (this.encontradas >= meta()) { this.dibujar(); return this.terminar(); }
@@ -276,12 +296,17 @@
       this.time.delayedCall(900, () => {
         this.jugando = false;
         Ovi.fin({ gano: estrellas >= 1, estrellas, espigas: this.espigas, talentos: this.talentos, titulo: texto, datos: { ovejas: this.encontradas },
-          marca: { ms: Date.now() - this.inicio, extra: this.encontradas, completo: estrellas === 3, datos: { ovejas: this.encontradas } },
+          marca: { ms: Date.now() - this.inicio, puntos: this.encontradas,
+            extra: this.encontradas, completo: estrellas === 3,
+            datos: { ovejas: this.encontradas } },
           consejo: 'Planea tu camino: ¡no te encierres con tu propia fila!' });
       });
     }
   }
 
+  // Solo vale abierto suelto: adentro de la app los pone el servidor.
+  Ovi.pesos({ oveja: 6 });
   Ovi.phaser({ backgroundColor: '#BFE8FF', scene: [Oveja] });
-  window.oviPrueba = { escena: () => escena };
+  // Para probarlo desde afuera (navegador sin manos).
+  window.oviPrueba = { escena: () => escena, meta, segundos, nivel, paso: pasoBase };
 })();
