@@ -39,9 +39,13 @@ reset role;
 -- lista sin romper la aventura ni los desafíos empezados.
 select pg_temp.debe((select not solo_probadores from public.games where id = 'sopa'),
   'la sopa ya la ven todos los jugadores');
+select pg_temp.debe((select not enabled from public.games where id = 'rebano'),
+  'Junta tu rebaño salió de la lista: lo reemplazó la sopa');
+-- Los otros dos volvieron después, solo para chicos hasta 11 (20261225330000).
 select pg_temp.debe((select count(*) from public.games
-                      where id in ('rebano', 'encuentra', 'figura') and not enabled) = 3,
-  'los tres juegos salieron de la lista de minijuegos');
+                      where id in ('encuentra', 'figura') and enabled
+                        and not ('adults' = any (age_groups))) = 2,
+  'los otros dos volvieron, pero solo para chicos');
 select pg_temp.debe((select count(*) from public.games
                       where id in ('rebano', 'encuentra', 'figura')) = 3,
   'sus filas siguen ahí: la aventura los abre igual y nadie pierde lo ganado');

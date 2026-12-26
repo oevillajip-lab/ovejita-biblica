@@ -176,3 +176,26 @@ begin
   end loop;
 end $$;
 select pg_temp.debe(true, 'todos los juegos gratis de entrada existen de verdad');
+
+-- ---------------------------------------------------------------------
+-- 6. Un juego limitado por edad tiene que estar limitado de verdad.
+--
+-- ¿Dónde está la ovejita? y Arma la figura son solo para chicos hasta 11: de
+-- 12 en adelante no tienen que aparecer en minijuegos. Y como todo juego
+-- encendido, necesitan su portada, que es lo que les faltaba y lo que hacía
+-- que salieran tarjetas en blanco.
+-- ---------------------------------------------------------------------
+do $$
+declare g record;
+begin
+  for g in select id, age_groups, config from public.games
+            where id in ('encuentra', 'figura') and enabled loop
+    if 'teens_12_17' = any (g.age_groups) or 'adults' = any (g.age_groups) then
+      raise exception 'FALLA: «%» tendría que ser solo para chicos hasta 11 años', g.id;
+    end if;
+    if not ('kids_3_6' = any (g.age_groups) and 'kids_7_11' = any (g.age_groups)) then
+      raise exception 'FALLA: «%» tiene que estar para las dos franjas de chicos', g.id;
+    end if;
+  end loop;
+end $$;
+select pg_temp.debe(true, 'los juegos de chicos están limitados a los chicos');

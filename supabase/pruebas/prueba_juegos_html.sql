@@ -13,12 +13,18 @@ select pg_temp.debe(
 select pg_temp.debe(
   (select bool_and(enabled) from public.games where id in ('honda', 'laberinto', 'memoria', 'bloques')),
   'los minijuegos con HTML siguen encendidos');
--- rebano, figura y encuentra salieron de la lista a propósito (ver
--- 20261223170000). Su fila y su HTML quedan: la aventura los sigue abriendo.
+-- Junta tu rebaño salió de la lista a propósito: lo reemplazó la sopa de
+-- letras (20261223170000). Su fila y su HTML quedan, que la aventura lo sigue
+-- abriendo y nadie pierde lo ganado.
 select pg_temp.debe(
-  (select bool_and(not enabled and config ? 'web') from public.games
-    where id in ('rebano', 'figura', 'encuentra')),
-  'los tres que se sacaron de la lista conservan su HTML para la aventura');
+  (select not enabled and config ? 'web' from public.games where id = 'rebano'),
+  'Junta tu rebaño conserva su HTML para la aventura, aunque no esté en la lista');
+-- ¿Dónde está la ovejita? y Arma la figura volvieron, pero solo para chicos
+-- hasta 11 años (20261225330000).
+select pg_temp.debe(
+  (select bool_and(enabled and config ? 'web') from public.games
+    where id in ('figura', 'encuentra')),
+  'los dos juegos de chicos están encendidos y con su HTML');
 select pg_temp.debe(
   (select config -> 'web' ->> 'horizontal' from public.games where id = 'viajera') = 'true',
   'la aventura horizontal (viajera) sigue en HTML y sirve también para las paradas de carrera');
