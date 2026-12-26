@@ -38,14 +38,15 @@ SALTAR = {
     'contenido', 'docs', '.idea', '.vscode', 'android', 'ios', 'web_app',
 }
 
-EXTENSIONES = {'.sh', '.yml', '.yaml', '.dart', '.js', '.py', '.sql', '.md'}
+EXTENSIONES = {'.sh', '.yml', '.yaml', '.dart', '.js', '.py', '.sql', '.md',
+               '.html'}
 
 # Cada regla: nombre, en qué archivos aplica, cómo se ve el parche y si vive
 # dentro de un comentario. Esto último importa: «|| true» dentro de un
 # comentario no tapa nada y hay que ignorarlo, pero «# noqa» y «// ignore:»
 # SON comentarios, así que para esos hay que mirar la línea entera.
 REGLAS = [
-    ('se traga el error del comando', {'.sh', '.yml', '.yaml', '.py'},
+    ('se traga el error del comando', {'.sh', '.yml', '.yaml', '.py', '.html'},
      re.compile(r'\|\|\s*(true|:)(\s|$)'), False),
     ('tira el error a la basura', {'.sh', '.yml', '.yaml', '.py', '.dart'},
      re.compile(r'2>\s*/dev/null'), False),
@@ -57,7 +58,7 @@ REGLAS = [
      re.compile(r'push\s+.*--force'), False),
     ('se traga la excepción', {'.dart'},
      re.compile(r'catch\s*\(\s*_\s*\)'), False),
-    ('se traga la excepción', {'.js'},
+    ('se traga la excepción', {'.js', '.html'},
      re.compile(r'catch\s*(\([^)]*\))?\s*\{\s*\}'), False),
     ('apaga el análisis', {'.dart'},
      re.compile(r'//\s*ignore(_for_file)?:'), True),
@@ -73,7 +74,10 @@ ARCHIVOS_PROPIOS = {'scripts/sin_parches.py'}
 
 # Con qué empieza un comentario en cada tipo de archivo.
 COMENTARIO = {'.sh': '#', '.yml': '#', '.yaml': '#', '.py': '#',
-              '.dart': '//', '.js': '//', '.sql': '--', '.md': None}
+              '.dart': '//', '.js': '//', '.sql': '--', '.md': None,
+              # En HTML el comentario es <!-- -->, y además hay direcciones
+              # con «//» adentro: se mira la línea entera.
+              '.html': None}
 
 
 def revisar():
