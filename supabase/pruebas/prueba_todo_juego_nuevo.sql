@@ -155,3 +155,24 @@ begin
   end if;
 end $$;
 select pg_temp.debe(true, 'los datos que usa cada desempate se guardan de verdad');
+
+-- ---------------------------------------------------------------------
+-- 5. La lista de juegos gratis no puede nombrar juegos que no existen.
+--
+-- Tenía «oveja_perdida», que no es el id de nada (el real es «oveja»), y por
+-- eso ese regalo nunca se dio: un id mal escrito no falla, simplemente no
+-- hace nada. Se permiten girar y parada, que son modos sin fila en games y
+-- justamente por eso no tienen candado.
+-- ---------------------------------------------------------------------
+do $$
+declare j text;
+begin
+  for j in select i from public.app_config, jsonb_array_elements_text(value -> 'iniciales') i
+            where key = 'desbloqueos' loop
+    if j not in ('girar', 'parada', 'todos')
+       and not exists (select 1 from public.games g where g.id = j) then
+      raise exception 'FALLA: la lista de juegos gratis nombra «%», que no es el id de ningún juego', j;
+    end if;
+  end loop;
+end $$;
+select pg_temp.debe(true, 'todos los juegos gratis de entrada existen de verdad');
