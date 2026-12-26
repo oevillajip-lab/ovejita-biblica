@@ -13,7 +13,10 @@ select pg_temp.como(:'caro');
 select pg_temp.debe((public.desbloquear_juego('honda_doble')->>'ok')::boolean, 'el primer toque desbloquea');
 select pg_temp.debe((public.desbloquear_juego('honda_doble')->>'ya')::boolean, 'el segundo toque lo encuentra desbloqueado');
 reset role;
-select pg_temp.debe((select talentos from public.wallets where user_id = :'caro' and slot = 'adultos') = 15,
+-- El precio sale del servidor, no escrito acá: así esta prueba sigue valiendo
+-- cuando se cambie el precio de los juegos.
+select pg_temp.debe((select talentos from public.wallets where user_id = :'caro' and slot = 'adultos')
+                    = 20 - (select (value -> 'precios' ->> 0)::int from public.app_config where key = 'desbloqueos'),
   'se cobró una sola vez');
 select pg_temp.debe((select count(*) from public.juegos_desbloqueados where user_id = :'caro' and juego = 'honda_doble') = 1,
   'quedó anotado una sola vez');

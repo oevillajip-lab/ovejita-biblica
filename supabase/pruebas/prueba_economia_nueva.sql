@@ -20,10 +20,20 @@ select pg_temp.debe(public.desbloquear_juego('honda_prueba')->>'reason' = 'no_ta
 reset role;
 update public.wallets set talentos = 20 where user_id = :'caro';
 select pg_temp.como(:'caro');
-select pg_temp.debe((public.desbloquear_juego('honda_prueba')->>'precio')::int = 5, 'el primero cuesta 5');
-select pg_temp.debe((public.juegos_estado()->>'precio')::int = 8, 'el siguiente cuesta 8');
+-- Los precios salen del servidor (app_config desbloqueos.precios: el primero,
+-- el segundo… y el último se repite). La prueba los lee de ahí en vez de
+-- escribirlos, para que cambiar el precio de los juegos no la rompa.
+select pg_temp.debe((public.desbloquear_juego('honda_prueba')->>'precio')::int
+                    = (select (value -> 'precios' ->> 0)::int from public.app_config where key = 'desbloqueos'),
+  'el primero cuesta lo que dice el servidor');
+select pg_temp.debe((public.juegos_estado()->>'precio')::int
+                    = (select (value -> 'precios' ->> least(1, jsonb_array_length(value -> 'precios') - 1))::int
+                         from public.app_config where key = 'desbloqueos'),
+  'el siguiente cuesta lo que sigue en esa lista');
 reset role;
-select pg_temp.debe((select talentos from public.wallets where user_id = :'caro' and slot = 'adultos') = 15, 'se cobraron 5 talentos');
+select pg_temp.debe((select talentos from public.wallets where user_id = :'caro' and slot = 'adultos')
+                    = 20 - (select (value -> 'precios' ->> 0)::int from public.app_config where key = 'desbloqueos'),
+  'se cobró una sola vez, lo que dice el servidor');
 
 -- Regalo de bienvenida: solo para los nuevos.
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000f1', 'nuevo@x');
@@ -32,8 +42,11 @@ select pg_temp.como('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.debe((public.juegos_estado()->>'regalo')::int = 10, 'el jugador nuevo recibe 10 talentos');
 select pg_temp.debe((public.juegos_estado()->>'regalo')::int = 0, 'una sola vez');
 
--- Tienda.
+-- Tienda. La billetera se deja en un monto fijo: lo que quedó arriba depende
+-- del precio de los juegos, que se cambia desde el servidor, y esta parte no
+-- es sobre eso.
 reset role;
+update public.wallets set talentos = 15 where user_id = :'caro' and slot = 'adultos';
 insert into public.tienda (accesorio, precio) select id, 12 from public.accessory_catalog order by id limit 1;
 select pg_temp.como(:'caro');
 create temp table item as select public.tienda_lista()->0->>'id' id;
