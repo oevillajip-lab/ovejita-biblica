@@ -518,7 +518,14 @@ const Ovi = (() => {
   // puntos de pantalla: ancho()/alto() y la cámara ya ampliada.
   // Hasta 2 puntos por punto de pantalla: nítido y liviano (a 3 el teléfono
   // dibuja más del doble y el juego se pone pesado).
-  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  // Hasta 2 puntos por punto de pantalla. Un juego quieto (sin cosas
+  // moviéndose en cada cuadro, como la sopa de letras, que solo se redibuja
+  // al tocarla) puede pedir más con Ovi.nitidez(3) ANTES de Ovi.phaser: ahí
+  // dibujar el doble no cuesta nada y las letras salen nítidas en las
+  // pantallas de 3×. Para un juego con movimiento NO se sube: el teléfono
+  // dibuja más del doble y se pone pesado.
+  let dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const nitidez = (max) => { dpr = Math.min(Math.max(1, max || 2), Math.max(1, window.devicePixelRatio || 1)); };
   let juego = null;
   function suavizar() {
     const c = juego && juego.context;
@@ -693,7 +700,8 @@ const Ovi = (() => {
   return {
     R, datos, hayApp, modo, azar, azarDe, ruta,
     get desafio() { return datos.desafio || {}; },
-    get parada() { return datos.parada || {}; }, dpr, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
+    get parada() { return datos.parada || {}; },
+    get dpr() { return dpr; }, nitidez, phaser, camara, ancho, alto, letra, degrade, textoFin, ovejaLado, ico, corazones, dato, enviar, sonar, vibrar, sumar, carga, cargado, intro, controles, tablero, aviso, fin,
     get puntos() { return puntos; },
     pesos: (p) => Object.assign(pesosDef, p),
     alIniciar: (f) => { alIniciar = f; },
@@ -711,6 +719,14 @@ const Ovi = (() => {
 // flechas ◀ ▶. Estrellas: meta con hasta 3 golpes ★★★, 60 % ★★, 25 % ★.
 // Qué cae, el pedido y el fondo salen de la parada (mapa.json); la meta
 // y los segundos, de games.config.web.atrapar (ajustes) y del modo.
+//
+// Es UN SOLO juego, que se abre desde los dos lados. La parada no lo copia:
+// lo llama y le pasa su temática (qué cae, el pedido, el fondo) según el
+// mundo donde esté. Suelto en minijuegos no hay parada, así que lo que cae
+// sale del servidor (config.web.atrapar.buenos y .malos).
+//
+// El nivel sube despacio a propósito: son chicos. La meta crece de a uno cada
+// varios niveles, nunca de golpe, y todo eso se gradúa desde el servidor.
 // =====================================================================
 (() => {
   const R = Ovi.R;
@@ -718,12 +734,29 @@ const Ovi = (() => {
   const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
   const facil = () => Ovi.parada.facil === true || (Ovi.datos.edad | 0) === 0;
   const desafio = () => Ovi.modo() === 'desafio';
-  const meta = () => num(Ovi.parada.meta, desafio() ? num(ajustes().meta_desafio, 20) : num(facil() ? ajustes().meta_facil : ajustes().meta, facil() ? 12 : 15));
+  // En un desafío el nivel lo pone el servidor, igual para los dos.
+  const nivel = () => Math.max(1, (desafio()
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
+  // Cuánto crece la meta con el nivel. Para los más chicos, de a uno cada
+  // tantos niveles más; para el resto, un poco más seguido.
+  const sube = () => Math.floor((nivel() - 1) /
+    num(facil() ? ajustes().niveles_por_paso_facil : ajustes().niveles_por_paso, facil() ? 4 : 2));
+  const meta = () => num(Ovi.parada.meta, desafio()
+    ? num(ajustes().meta_desafio, 20)
+    : Math.min(num(ajustes().meta_tope, facil() ? 24 : 40),
+        num(facil() ? ajustes().meta_facil : ajustes().meta, facil() ? 12 : 15) + sube()));
   const segundos = () => num(Ovi.parada.segundos, desafio() ? num(ajustes().segundos_desafio, 40) : num(ajustes().segundos, 35));
   const golpesMax = () => num(ajustes().golpes_3_estrellas, 3);
   const VELOCIDAD = () => num(ajustes().velocidad_ovejita, 1.1); // pantallas de ancho por segundo
-  const buenos = () => (Array.isArray(Ovi.parada.buenos) && Ovi.parada.buenos.length ? Ovi.parada.buenos : ['premios/estrella']);
-  const malos = () => (Array.isArray(Ovi.parada.malos) ? Ovi.parada.malos : []);
+  const lista = (v, si) => (Array.isArray(v) && v.length ? v : si);
+  // Suelto en minijuegos, lo que cae sale del servidor; en una parada, de ella.
+  const buenos = () => lista(Ovi.parada.buenos, lista(ajustes().buenos, ['premios/estrella']));
+  // Si la parada no dice nada de lo malo, se usa lo que diga el servidor. Los
+  // más chiquitos tienen su propia lista, vacía por defecto: a los 3 años
+  // esquivar mientras juntás es demasiado.
+  const malos = () => lista(Ovi.parada.malos,
+    facil() ? lista(ajustes().malos_facil, []) : lista(ajustes().malos, []));
   const ruta = (k) => 'assets/juegos/' + k + '.png';
   const ALIAS = ((R.datos && R.datos.recolectar && R.datos.recolectar.alias) || {});
   // Dibujos que en realidad son la espiga o el talento de la economía.
@@ -734,8 +767,8 @@ const Ovi = (() => {
     const mal = malos().length > 0;
     return {
       titulo: 'Atrapar',
-      referencia: '',
       historia: String(Ovi.parada.pedido || '¡Atrapa lo que cae!') + '\nJunta ' + meta() + '.',
+      referencia: Ovi.parada.pedido ? '' : 'Rut 2:2',
       consejos: [
         ['toque', 'Toca o arrastra el dedo: tu ovejita corre hasta ahí.'],
         ['estrella', 'Atrapa lo bueno: ' + buenos().slice(0, 4).map((k) => k.split('/')[1]).join(', ') + '.'],
@@ -834,8 +867,12 @@ const Ovi = (() => {
       const m = malos(), malo = m.length > 0 && Ovi.azar() < 0.22 + 0.12 * this.ritmo();
       const lista = malo ? m : buenos();
       const k = lista[Math.floor(Ovi.azar() * lista.length)];
-      const base = facil() ? 0.28 : 0.34;
-      const vel = Math.min(1.1, base * (1 + 1.4 * this.ritmo()) + Ovi.azar() * 0.08);
+      // Caen un poquito más rápido por nivel, con tope: que se note, pero que
+      // un chico de nivel 15 no reciba una lluvia imposible.
+      const base = num(facil() ? ajustes().caida_facil : ajustes().caida, facil() ? 0.28 : 0.34)
+        + sube() * num(ajustes().caida_por_paso, 0.01);
+      const vel = Math.min(num(ajustes().caida_tope, 1.1),
+        base * (1 + 1.4 * this.ritmo()) + Ovi.azar() * 0.08);
       const lado = Math.min(this.W * 0.24, this.H * 0.15) * 0.8;
       const im = this.add.image(0, 0, ruta(k)).setDepth(3);
       const t = this.textures.get(ruta(k)).getSourceImage(), s = Math.min(lado / t.width, lado / t.height);
@@ -860,7 +897,10 @@ const Ovi = (() => {
       this.oveja.c.setPosition(this.xDe(this.jugador), this.suelo + 6);
       if (this.nace <= 0) {
         this.soltar();
-        const hueco = (facil() ? 0.85 : 0.7) * (1 - 0.55 * this.ritmo());
+        // Y salen un poco más seguido, nunca por debajo del piso.
+        const hueco = Math.max(num(ajustes().hueco_minimo, 0.25),
+          (num(facil() ? ajustes().hueco_facil : ajustes().hueco, facil() ? 0.85 : 0.7)
+            - sube() * num(ajustes().hueco_por_paso, 0.02)) * (1 - 0.55 * this.ritmo()));
         this.nace = hueco + Ovi.azar() * 0.2;
       }
       for (const it of this.items) {
@@ -886,6 +926,11 @@ const Ovi = (() => {
         this.puntos++;
         const j = juntable(it.k);
         if (j === 'espiga') { this.espigas++; Ovi.sonar('espiga'); } else if (j === 'talento') { this.talentos++; Ovi.sonar('moneda'); } else Ovi.sonar('premio');
+        // Cada cosa atrapada se le informa al servidor, que es el que pone
+        // cuánto vale y cuánto acepta por minuto. Se informa siempre, igual
+        // que memoria y el rompecabezas, que también se juegan en los dos
+        // lados: el servidor sabe si la partida es de parada o suelta.
+        Ovi.sumar('atrapado');
       } else {
         Ovi.sonar('tuf'); Ovi.vibrar('suave');
         this.puntos = Math.max(0, this.puntos - 1);
@@ -916,8 +961,11 @@ const Ovi = (() => {
     }
   }
 
+  // Solo vale abierto suelto: adentro de la app los pone el servidor.
+  Ovi.pesos({ atrapado: 4 });
   Ovi.phaser({ backgroundColor: '#BFE6F7', scene: [Atrapar] });
-  window.oviPrueba = { escena: () => escena };
+  // Para probarlo desde afuera (navegador sin manos).
+  window.oviPrueba = { escena: () => escena, meta, segundos, nivel, buenos, malos };
 })();
 </script>
 </body>

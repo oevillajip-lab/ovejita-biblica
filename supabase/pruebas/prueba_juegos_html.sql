@@ -6,10 +6,15 @@ select pg_temp.debe(
     where id in ('rebano', 'figura', 'encuentra', 'toca', 'elegir', 'oveja', 'atrapar', 'escena', 'ordenar')
       and config -> 'web' ->> 'nombre' is not null) = 9,
   'los 9 juegos tienen su HTML (config.web con nombre)');
+-- Atrapar pasó a minijuegos, solo para chicos (20261226150000). Los demás
+-- siguen abriéndose únicamente desde una parada, con su HTML intacto.
 select pg_temp.debe(
   (select bool_and(not enabled) from public.games
-    where id in ('toca', 'elegir', 'oveja', 'atrapar', 'escena', 'ordenar')),
-  'los juegos solo de la aventura no salen en la lista de minijuegos');
+    where id in ('toca', 'elegir', 'oveja', 'escena', 'ordenar')),
+  'los juegos que todavía son solo de la aventura no salen en minijuegos');
+select pg_temp.debe(
+  (select enabled and not ('adults' = any (age_groups)) from public.games where id = 'atrapar'),
+  'Atrapar está en minijuegos, y solo para chicos');
 select pg_temp.debe(
   (select bool_and(enabled) from public.games where id in ('honda', 'laberinto', 'memoria', 'bloques')),
   'los minijuegos con HTML siguen encendidos');
