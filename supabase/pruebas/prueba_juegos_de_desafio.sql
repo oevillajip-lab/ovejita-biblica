@@ -17,12 +17,15 @@ update public.app_config
 select pg_temp.debe(public._desafio_juego_ok('pesca_milagrosa') and public._desafio_es_mini('pesca_milagrosa'),
   'un juego nuevo en la lista se puede desafiar');
 
--- El rompecabezas también se desafía (20261224180000): son 8.
-select pg_temp.debe(public._desafio_juego_ok('rompecabezas'),
-  'el rompecabezas se puede desafiar');
+-- El rompecabezas está apagado hasta que tenga sus imágenes
+-- (20261226180000), así que no se desafía: lo apagado no se desafía, igual
+-- que lo bloqueado. Su configuración sigue en la lista, para que prenderlo
+-- sea un solo cambio; de eso se ocupa prueba_rompecabezas_apagado.sql.
+select pg_temp.debe(not public._desafio_juego_ok('rompecabezas'),
+  'el rompecabezas está apagado: no se puede desafiar');
 select pg_temp.debe((select value -> 'minijuegos' -> 'rompecabezas' ->> 'nivel' from public.app_config
                       where key = 'desafios') is not null,
-  'y tiene su nivel fijo, el mismo para los dos jugadores');
+  'pero conserva su nivel fijo, para cuando vuelva');
 
 -- ¡Salta! también (20261224200000).
 select pg_temp.debe(public._desafio_juego_ok('salta'),

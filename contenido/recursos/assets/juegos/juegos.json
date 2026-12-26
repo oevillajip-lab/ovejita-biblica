@@ -1665,7 +1665,6 @@
     "juegos": [
      "atrapar",
      "carrera",
-     "rompecabezas",
      "escena",
      "oveja",
      "elegir",
@@ -1678,7 +1677,6 @@
     "juegos": [
      "atrapar",
      "carrera",
-     "rompecabezas",
      "escena",
      "bloques",
      "elegir",
@@ -1699,7 +1697,6 @@
      "bloques",
      "memoria",
      "honda",
-     "rompecabezas",
      "escena"
     ],
     "paso": 1,
