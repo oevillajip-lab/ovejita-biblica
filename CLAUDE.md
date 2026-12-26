@@ -8,6 +8,12 @@
   push se tragó el fallo y se dio por subido algo que no estaba. Para subir se
   usa `scripts/subir.sh`, que corre las pruebas, se pone al día y corta a la
   vista si algo falla.
+- No depende de acordarse: `scripts/sin_parches.py` busca los silenciadores
+  en todo el repositorio (`|| true`, `2>/dev/null`, `set +e`, `--no-verify`,
+  `push --force`, `catch (_)`, `catch {}`, `// ignore:`, `# noqa`,
+  `when others then null`) y corta. Corre al subir y en la revisión de
+  GitHub. Si uno hace falta de verdad, se declara en la misma línea con
+  `parche-permitido: motivo`, para que quede a la vista y con su razón.
 - Prohibido desactivar controles (lint, tests, análisis) para que algo pase.
 - Prohibido `// ignore:` u otros silenciadores salvo que la causa esté
   documentada y no exista alternativa correcta; en ese caso se consulta antes.

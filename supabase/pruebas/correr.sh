@@ -43,7 +43,7 @@ done
 tmp="$(mktemp -d)"
 echo "delete from public.push_tokens;" > "$tmp/borra.sql"
 printf -- "-- permite-borrar: push_tokens\ndelete from public.push_tokens;\n" > "$tmp/borra_avisando.sql"
-if PGDATABASE="$BASE" "$RAIZ/aplicar_migracion.sh" "$tmp/borra.sql" 2>/dev/null; then
+if PGDATABASE="$BASE" "$RAIZ/aplicar_migracion.sh" "$tmp/borra.sql" 2>/dev/null; then  # parche-permitido: acá la migración TIENE que fallar (es lo que se prueba); su error es el resultado esperado, no un fallo tapado
   echo "FALLA guardia: dejó pasar una migración que borraba avisos"; fallas=$((fallas + 1))
 elif [ "$(P -c 'select count(*) from public.push_tokens')" = "0" ]; then
   echo "FALLA guardia: frenó pero no deshizo"; fallas=$((fallas + 1))

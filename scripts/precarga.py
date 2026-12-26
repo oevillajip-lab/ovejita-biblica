@@ -9,7 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from valores import leer_config, rellenar, tiene  # noqa: E402
+from valores import leer_config, rellenar, tiene  # noqa: E402  # parche-permitido: el import va después de tocar sys.path, no hay otra forma
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
 lista = raiz / 'contenido' / 'precarga.txt'

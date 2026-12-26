@@ -49,6 +49,8 @@ jobs:
       PGPASSWORD: prueba
     steps:
       - uses: actions/checkout@v6
+      - name: Sin parches (ningún error tapado)
+        run: python3 scripts/sin_parches.py
       - name: Instalar psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Migraciones y pruebas en una base vacía

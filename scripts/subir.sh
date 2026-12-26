@@ -22,7 +22,11 @@ if [ $# -eq 0 ]; then
   exit 2
 fi
 
-# 1. Las pruebas del servidor, antes de subir. Si no hay base local, se dice;
+# 1. Que no entre ningún parche nuevo. Es instantáneo y va primero.
+echo "— Sin parches"
+python3 scripts/sin_parches.py
+
+# 2. Las pruebas del servidor, antes de subir. Si no hay base local, se dice;
 #    no se saltean en silencio.
 if [ -n "${PGHOST:-}" ] && [ -d supabase/pruebas ]; then
   echo "— Pruebas del servidor"
@@ -33,12 +37,12 @@ else
   exit 3
 fi
 
-# 2. El commit.
+# 3. El commit.
 echo "— Commit"
 git add -A
 git commit "$@"
 
-# 3. Ponerse al día con lo que haya subido otro. Si hay conflicto, el rebase
+# 4. Ponerse al día con lo que haya subido otro. Si hay conflicto, el rebase
 #    se detiene y este script corta: se resuelve a mano, no se fuerza.
 echo "— Traer lo de origin"
 git fetch origin main
@@ -49,7 +53,7 @@ if ! git rebase origin/main; then
   exit 4
 fi
 
-# 4. Subir. Sin --force nunca.
+# 5. Subir. Sin --force nunca.
 echo "— Subir"
 git push origin main
 

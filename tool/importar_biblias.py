@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from convertir_biblia import main as convertir  # noqa: E402
+from convertir_biblia import main as convertir  # noqa: E402  # parche-permitido: el import va después de tocar sys.path, no hay otra forma
 
 RAIZ = Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / 'contenido' / 'recursos' / 'assets' / 'biblia'

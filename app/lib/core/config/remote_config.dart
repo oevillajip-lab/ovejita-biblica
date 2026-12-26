@@ -405,7 +405,12 @@ class RemoteConfigService {
         _cacheKey,
         jsonEncode({'config': configRows, 'games': gameRows}),
       );
-    } catch (_) {}
+    } catch (fallo, pila) {
+      // Si no se pudo guardar la copia, la app sigue andando con lo que ya
+      // bajó, pero el próximo arranque sin señal va a usar una copia vieja.
+      // Eso tiene que verse en los errores, no desaparecer.
+      Errores.anotar(fallo, pila, 'remote_config.guardarCache');
+    }
   }
 
   Future<RemoteConfig?> _leerCache() async {
@@ -418,7 +423,11 @@ class RemoteConfigService {
         map['config'] as List<dynamic>? ?? const [],
         map['games'] as List<dynamic>? ?? const [],
       );
-    } catch (_) {
+    } catch (fallo, pila) {
+      // Una copia que no se puede leer deja a la app con los valores por
+      // defecto: sin la lista de juegos del servidor y sin la economía. Es
+      // justo lo que no puede pasar en silencio.
+      Errores.anotar(fallo, pila, 'remote_config.leerCache');
       return null;
     }
   }
