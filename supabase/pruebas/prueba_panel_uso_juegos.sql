@@ -83,3 +83,37 @@ select pg_temp.debe((select v -> 'activos' -> 0 ->> 'partidas' from informe)::in
 select pg_temp.debe((select (public.panel_uso_juegos(-5) ->> 'dias')::int) = 1
                     and (select (public.panel_uso_juegos(99999) ->> 'dias')::int) = 365,
   'un período disparatado se acomoda en vez de fallar');
+
+-- ---------------------------------------------------------------------
+-- Trivia y la ruleta se guardan distinto: con kind y sin game. El panel las
+-- contaba en cero por cruzar solo por game, y es lo segundo más jugado.
+-- ---------------------------------------------------------------------
+reset role;
+insert into public.plays (user_id, slot, kind, game, started_at, finished_at)
+values (:'ana', 'adultos', 'trivia', null, now() - interval '2 hours', now() - interval '2 hours'),
+       (:'ana', 'adultos', 'trivia', null, now() - interval '1 hours', now() - interval '1 hours'),
+       (:'caro', 'adultos', 'girar', null, now() - interval '1 hours', now() - interval '1 hours'),
+       (:'ana', 'adultos', 'parada', null, now() - interval '1 hours', now() - interval '1 hours');
+select pg_temp.como(:'ana');
+
+select pg_temp.debe((select (j ->> 'partidas')::int
+                       from jsonb_array_elements(public.panel_uso_juegos(30) -> 'juegos') j
+                      where j ->> 'id' = 'trivia') = 2,
+  'las partidas de trivia se cuentan, aunque vayan sin el campo game');
+select pg_temp.debe((select (j ->> 'partidas')::int
+                       from jsonb_array_elements(public.panel_uso_juegos(30) -> 'juegos') j
+                      where j ->> 'id' = 'girar') = 1,
+  'y las de la ruleta también, que ni siquiera tiene fila en games');
+select pg_temp.debe((select j ->> 'nombre'
+                       from jsonb_array_elements(public.panel_uso_juegos(30) -> 'juegos') j
+                      where j ->> 'id' = 'girar') = '¡A girar!',
+  'y sale con su nombre, no con el código suelto');
+select pg_temp.debe((select (j ->> 'fuera_de_la_tabla')::boolean
+                       from jsonb_array_elements(public.panel_uso_juegos(30) -> 'juegos') j
+                      where j ->> 'id' = 'parada'),
+  'las paradas salen marcadas como algo que no es un juego de la tabla');
+select pg_temp.debe((select (j ->> 'fuera_de_la_tabla')::boolean
+                       from jsonb_array_elements(public.panel_uso_juegos(30) -> 'juegos') j
+                      where j ->> 'id' = 'sopa') is false,
+  'y un juego de la tabla no sale marcado así');
+reset role;
