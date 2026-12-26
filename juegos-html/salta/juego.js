@@ -7,11 +7,25 @@
 // Desde el nivel 2 caen piedras del monte. Si se cae por debajo de la
 // pantalla pierde un corazón y vuelve a una nube. Datiles (espigas) y
 // talentos en el camino; llegar a la cima gana.
+//
+// TODOS LOS NÚMEROS SE CAMBIAN DESDE EL SERVIDOR, sin compilar ni rearmar: van
+// en games.config.web.salta y lo que no esté puesto usa el valor de siempre
+// (el que figura como defecto acá abajo). Así se puede hacer el monte más
+// alto, dar más corazones, que las piedras caigan antes o que los resortes
+// lancen más, probando en caliente.
 // =====================================================================
 (() => {
   const R = Ovi.R;
   const M = 'assets/juegos/mundo/';
   Ovi.pesos({ meta: 200, espiga: 10, talento: 50 });
+
+  // Las perillas del juego, del servidor (games.config.web.salta). Cada una
+  // con el valor de hoy como defecto: si no se toca nada, el juego es igual.
+  const ajustes = () => (Ovi.datos.ajustes || {}).salta || {};
+  const num = (clave, si) => {
+    const v = ajustes()[clave];
+    return Number.isFinite(Number(v)) ? Number(v) : si;
+  };
 
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
   // En un desafío el nivel lo pone el servidor, el mismo para los dos: con
@@ -19,7 +33,14 @@
   const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
     ? Number(Ovi.desafio.nivel) || 1
     : Ovi.datos.nivel) | 0);
-  const dificultad = (n) => [0.7, 0.85, 1.0, 1.12][edad()] * (1 + Math.min(n - 1, 24) * 0.045);
+  // Cuánto más difícil se pone: por edad y por nivel (hasta el nivel 25).
+  const dificultad = (n) => {
+    const porEdad = ajustes().dificultad_edad;
+    const base = Array.isArray(porEdad) && Number.isFinite(Number(porEdad[edad()]))
+      ? Number(porEdad[edad()])
+      : [0.7, 0.85, 1.0, 1.12][edad()];
+    return base * (1 + Math.min(n - 1, num('dificultad_tope_nivel', 24)) * num('dificultad_por_nivel', 0.045));
+  };
 
   function presentacion() {
     return {
@@ -43,7 +64,9 @@
   let escena = null;
   const azar = (a, b) => a + Ovi.azar() * (b - a);
   // Lo que sube un salto normal (pantallas) y lo que avanza de costado (por segundo).
-  const SALTO = 0.325, VX = 0.8;
+  // Lo que sube un salto (pantallas) y lo que avanza de costado (por segundo).
+  const SALTO = () => num('salto', 0.325);
+  const VX = () => num('ancho_por_segundo', 0.8);
 
   class Salta extends Phaser.Scene {
     constructor() { super('salta'); }
@@ -88,7 +111,8 @@
     empezar() {
       const n = nivel();
       this.capa.removeAll(true);
-      this.meta = 5 + n;
+      // Alto del monte: una base más lo que suma cada nivel.
+      this.meta = num('alto_base', 5) + n * num('alto_por_nivel', 1);
       this.plats = [{ x: 0.5, y: 0, tipo: 'piedra', mueve: 0, dir: 1, rota: false, rotaT: 0, x0: 0.5 }];
       this.cosas = [];
       // Todo salto debe alcanzarse: la ovejita sube como mucho SALTO (0,325 de
@@ -97,19 +121,24 @@
       // Las grises (que se deshacen) son extras: nunca hacen falta para seguir
       // subiendo. Las que se mueven se quedan cerca de su lugar.
       const dif = dificultad(n);
-      const hueco = Math.min(0.1, 0.05 + n * 0.004);
-      const gris = Math.min(0.3, Math.max(0.06, 0.06 + n * 0.02));
+      const hueco = Math.min(num('hueco_tope', 0.1),
+        num('hueco_base', 0.05) + n * num('hueco_por_nivel', 0.004));
+      const gris = Math.min(num('grises_tope', 0.3), Math.max(num('grises_base', 0.06),
+        num('grises_base', 0.06) + n * num('grises_por_nivel', 0.02)));
       let base = this.plats[0];
       while (base.y < this.meta) {
-        const paso = 0.14 + Ovi.azar() * hueco;
+        const paso = num('paso_minimo', 0.14) + Ovi.azar() * hueco;
         const y = base.y + paso;
         const r = Ovi.azar();
-        const tipo = r < 0.08 ? 'resorte' : (r < 0.55 ? 'nube' : 'piedra');
-        const mueve = n >= 3 && tipo === 'nube' && Ovi.azar() < 0.35 ? 0.12 + Ovi.azar() * 0.1 : 0;
+        const tipo = r < num('prob_resorte', 0.08) ? 'resorte'
+          : (r < num('prob_nube', 0.55) ? 'nube' : 'piedra');
+        const mueve = n >= num('nubes_que_se_mueven_desde', 3) && tipo === 'nube'
+          && Ovi.azar() < num('prob_que_se_mueva', 0.35)
+          ? num('cuanto_se_mueve', 0.12) + Ovi.azar() * 0.1 : 0;
         const w = tipo === 'piedra' ? 0.13 : 0.16;
         // Tiempo que tiene en el aire para llegar a esa altura (bajando).
-        const t = (0.5 + Math.sqrt(Math.max(0, SALTO - paso) / 1.3)) / Math.sqrt(dif);
-        const lado = Math.max(0.08, Math.min(0.6, VX * 0.8 * t + w - (mueve ? 0.15 : 0)));
+        const t = (0.5 + Math.sqrt(Math.max(0, SALTO() - paso) / num('impulso_nube', 1.3))) / Math.sqrt(dif);
+        const lado = Math.max(0.08, Math.min(0.6, VX() * 0.8 * t + w - (mueve ? 0.15 : 0)));
         const x = Math.min(0.88, Math.max(0.12, base.x + (Ovi.azar() * 2 - 1) * lado));
         const sig = { x, x0: x, y, tipo, mueve, dir: 1, rota: false, rotaT: 0 };
         // Una gris extra entre las dos (no hace falta pisarla).
@@ -119,7 +148,10 @@
           this.plats.push({ x: xg, x0: xg, y: yg, tipo: 'gris', mueve: 0, dir: 1, rota: false, rotaT: 0 });
         }
         this.plats.push(sig);
-        if (Ovi.azar() < 0.35) this.cosas.push({ tipo: Ovi.azar() < 0.12 ? 'talento' : 'datiles', x, y: y + 0.09, ya: false });
+        if (Ovi.azar() < num('prob_premio', 0.35)) {
+          this.cosas.push({ tipo: Ovi.azar() < num('prob_talento', 0.12) ? 'talento' : 'datiles',
+            x, y: y + 0.09, ya: false });
+        }
         base = sig;
       }
       for (const p of this.plats) {
@@ -139,7 +171,7 @@
       this.oveja = Ovi.ovejaLado(this, this.W * 0.18, 3);
       this.x = 0.5; this.y = 0.05; this.vy = 0; this.cara = 1; this.cam = 0; this.herida = 0;
       this.rocaEn = 3; this.reloj = 0; this.espera = 0; this.apoyo = null;
-      this.corazones = 3; this.espigas = 0; this.talentos = 0; this.fin = false;
+      this.corazones = Math.max(1, num('corazones', 3) | 0); this.espigas = 0; this.talentos = 0; this.fin = false;
       this.inicio = Date.now();
       // Azar aparte para las piedras que caen, contado por piedra: la número
       // N cae en el mismo lugar para los dos. Si compartieran el azar del
@@ -183,7 +215,7 @@
           const w = p.tipo === 'piedra' ? 0.13 : 0.16;
           if (Math.abs(p.x - this.x) < w && antes >= p.y && this.y <= p.y) {
             this.y = p.y;
-            this.vy = (p.tipo === 'resorte' ? 2.2 : 1.3) * Math.sqrt(dif);
+            this.vy = (p.tipo === 'resorte' ? num('impulso_resorte', 2.2) : num('impulso_nube', 1.3)) * Math.sqrt(dif);
             Ovi.sonar('salto');
             if (p.tipo === 'gris') p.rota = true;
             break;
@@ -195,17 +227,18 @@
         if (p.mueve > 0) { p.x += p.dir * p.mueve * dt; if (p.x < Math.max(0.15, p.x0 - 0.15) || p.x > Math.min(0.85, p.x0 + 0.15)) p.dir = -p.dir; }
       }
       // Piedras que caen del monte (desde el nivel 2).
-      if (nivel() >= 2) {
+      if (nivel() >= num('rocas_desde_nivel', 2)) {
         this.rocaEn -= dt;
         if (this.rocaEn <= 0) {
           const im = this.add.image(0, 0, M + 'roca2.png').setDisplaySize(this.W * 0.12, this.W * 0.12);
           this.capa.add(im);
           this.rocas.push({ x: 0.1 + this.azarRoca() * 0.8, y: this.cam + 1.15, giro: 0, im });
-          this.rocaEn = Math.min(5, Math.max(1.6, 4.5 / dif));
+          this.rocaEn = Math.min(num('roca_cada_max', 5),
+            Math.max(num('roca_cada_min', 1.6), num('roca_cada', 4.5) / dif));
         }
       }
       for (const r of this.rocas) {
-        r.y -= 0.55 * dt; r.giro += dt * 4;
+        r.y -= num('roca_velocidad', 0.55) * dt; r.giro += dt * 4;
         if (this.herida <= 0 && Math.abs(r.x - this.x) < 0.07 && Math.abs(r.y - this.y - 0.06) < 0.07) {
           r.y = -99; this.golpe();
           if (this.fin) return;
@@ -288,7 +321,8 @@
       if (this.fin) return;
       this.fin = true;
       if (gano) Ovi.sumar('meta');
-      const estrellas = gano ? (this.corazones === 3 ? 3 : 2) : (this.y > this.meta / 2 ? 1 : 0);
+      const enteros = Math.max(1, num('corazones', 3) | 0);
+      const estrellas = gano ? (this.corazones >= enteros ? 3 : 2) : (this.y > this.meta / 2 ? 1 : 0);
       const texto = gano ? '¡Llegaste a la cima del monte!' : Ovi.textoFin(estrellas, ['Te caíste muy abajo. ¡Inténtalo otra vez!', '¡Casi llegas! Pasaste la mitad del monte', '', '']);
       Ovi.sonar(gano ? 'ganar' : 'perder');
       Ovi.aviso(texto, 2.6);
@@ -298,7 +332,7 @@
           // Para los desafíos: gana el que subió más alto y, si empatan, el
           // que perdió menos corazones.
           marca: { ms: Date.now() - this.inicio, puntos: Math.max(0, Math.round(Math.min(this.y, this.meta) * 100)),
-            extra: Math.max(0, 3 - this.corazones), completo: gano,
+            extra: Math.max(0, enteros - this.corazones), completo: gano,
             datos: { corazones: this.corazones } },
           consejo: '¡No pierdas corazones!' });
       });
@@ -306,5 +340,7 @@
   }
 
   Ovi.phaser({ backgroundColor: '#9CC9E8', scene: [Salta] });
+  // Para probarlo desde afuera (navegador sin manos).
+  window.oviPrueba = { escena: () => escena, ajustes, num };
   window.oviPrueba = { escena: () => escena };
 })();
