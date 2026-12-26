@@ -37,12 +37,29 @@ else
   exit 3
 fi
 
-# 3. El commit.
+# 3. Si se tocó algún juego HTML: rearmarlos (si no, lo que juega la gente
+#    sigue siendo el HTML viejo) y abrirlos en un navegador de verdad. Un
+#    juego puede arrancar, no tirar ningún error y estar roto igual: el
+#    rompecabezas repartía candados, la sopa se quedaba en la carga.
+if git status --porcelain | grep -qE 'juegos-html/|assets/juegos_web/'; then
+  echo "— Rearmar los juegos HTML"
+  python3 -I scripts/armar_juegos.py
+  echo "— Probar los juegos en el navegador"
+  if ! python3 -c "import playwright" ; then
+    echo "Falta playwright: no se pueden probar los juegos." >&2
+    echo "Instalalo (pip install playwright --break-system-packages && playwright install chromium)" >&2
+    echo "o corré la prueba a mano antes de subir." >&2
+    exit 5
+  fi
+  python3 -I scripts/probar_juegos.py
+fi
+
+# 4. El commit.
 echo "— Commit"
 git add -A
 git commit "$@"
 
-# 4. Ponerse al día con lo que haya subido otro. Si hay conflicto, el rebase
+# 5. Ponerse al día con lo que haya subido otro. Si hay conflicto, el rebase
 #    se detiene y este script corta: se resuelve a mano, no se fuerza.
 echo "— Traer lo de origin"
 git fetch origin main
@@ -53,7 +70,7 @@ if ! git rebase origin/main; then
   exit 4
 fi
 
-# 5. Subir. Sin --force nunca.
+# 6. Subir. Sin --force nunca.
 echo "— Subir"
 git push origin main
 

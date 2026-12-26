@@ -77,3 +77,19 @@ entran en la web app enseguida y en el APK recién al compilarlo.
    jugador. Comprobado contra el servidor para la cuenta correcta, los
    candados coincidían uno por uno y el precio también. No hay nada que
    arreglar acá.
+
+## La gran aventura no se puede rearmar (26/12/2026)
+
+`juegos-html/aventura/armar_carpeta.py` busca `cruceta.js` en
+`/home/claude/phaser_ovi/`, una carpeta que ya no existe, y su `recursos.json`
+(lo arma `armar_recursos.py`) no está en el repositorio.
+
+Lo publicado en `juegos_web/viajera/` anda —la prueba del navegador lo abre y
+lo juega—, pero **no se puede volver a armar**. O sea: hoy no se le puede
+cambiar nada a La gran aventura.
+
+No es urgente mientras no haya que tocarla. Cuando toque (más fácil y más
+corta para los chicos, que quedó pendiente), hay que arreglar antes ese
+armado: traer cruceta.js del lugar donde está ahora y dejar el recursos.json
+en el repositorio, como los demás juegos.
+

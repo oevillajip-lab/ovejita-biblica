@@ -51,7 +51,7 @@ for e in conf['sonidos']:
                      'src': 'data:audio/ogg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()}
 
 # Datos del juego (juegos.json) y muñecos armados por partes (rig.json).
-extra = {'iconos': ICONOS, 'propios': PROPIOS}
+extra = {'iconos': ICONOS, 'propios': PROPIOS, 'juego': juego}
 if conf.get('datos'):
     jj = json.load(open(R + 'assets/juegos/juegos.json'))
     extra['datos'] = {k: jj.get(k) for k in conf['datos']}

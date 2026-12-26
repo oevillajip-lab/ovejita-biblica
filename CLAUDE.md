@@ -46,6 +46,18 @@
   puntaje, caso en `_desafio_filas` y los datos que ese desempate lee guardados
   en `desafio_mini_terminar`. Si no se puede desafiar, va escrito por qué en
   `config.web.sin_desafio` + `sin_desafio_por_que`.
+- Arreglar el código de un juego HTML no alcanza: hasta rearmarlo, la gente
+  sigue jugando el HTML viejo. Se rearman todos con
+  `python3 -I scripts/armar_juegos.py` (las carpetas del servidor no siempre
+  se llaman igual que el juego: están en `juegos-html/publicados.json`).
+- `scripts/probar_juegos.py` abre cada juego en un navegador de verdad, lo
+  hace empezar y corta si hay errores, archivos que faltan, pantalla vacía o
+  dibujos que el juego no declara. Corre solo al subir cuando se tocó un
+  juego. Existe porque estos fallos no tiran error: el rompecabezas repartía
+  candados y espigas, la sopa se quedaba colgada en la carga.
+- Un juego que ELIGE un dibujo elige sobre `R.propios`, nunca sobre `R.img`:
+  `R.img` trae además los íconos de la app. El armado no deja construir un
+  juego que lo haga mal.
 - Toda regla nueva del servidor lleva su prueba en `supabase/pruebas/`.
   Una migración que borra filas lo declara (`-- permite-borrar: tabla`).
 

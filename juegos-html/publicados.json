@@ -1,0 +1,25 @@
+{
+  "_": "Qué carpeta del servidor arma cada juego. Casi siempre se llaman igual, pero no todos: arca se publica como arca_noe y pesca como pesca_milagrosa. Estaba solo en la cabeza de quien armaba, y un juego rearmado en la carpeta equivocada no da error: simplemente no le llega al jugador. Lo usa scripts/armar_juegos.py.",
+  "_aparte": "La gran aventura se publica en viajera y se arma por otro camino (aventura/armar_carpeta.py), así que no está en esta lista. Hoy ese armado NO corre: busca cruceta.js en /home/claude/phaser_ovi/, una carpeta que ya no existe, y su recursos.json no está en el repositorio. Lo publicado anda; lo que no se puede es volver a armarlo.",
+  "juegos": {
+    "arca": "arca_noe",
+    "atrapar": "atrapar",
+    "bloques": "bloques",
+    "crucigrama": "crucigrama",
+    "elegir": "elegir",
+    "encuentra": "encuentra",
+    "escena": "escena",
+    "figura": "figura",
+    "honda": "honda",
+    "laberinto": "laberinto",
+    "memoria": "memoria",
+    "ordenar": "ordenar",
+    "oveja": "oveja",
+    "pesca": "pesca_milagrosa",
+    "rebano": "rebano",
+    "rompecabezas": "rompecabezas",
+    "salta": "salta",
+    "sopa": "sopa",
+    "toca": "toca"
+  }
+}

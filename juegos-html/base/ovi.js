@@ -308,6 +308,8 @@ const Ovi = (() => {
   // pesa en el teléfono. Fondos y fotos de rompecabezas quedan más grandes.
   function aligerar(escena) {
     const tope = (k) => (/fondo|\/fondos\//.test(k) ? 2600 : (/rompecabezas/.test(k) ? 1400 : 512)) * dpr / 2;
+    // recorre-todo: la base ajusta la nitidez de CADA textura, íconos
+    // incluidos. Elegir un dibujo para jugar va sobre R.propios.
     for (const k of Object.keys(R.img)) {
       if (!escena.textures.exists(k)) continue;
       const src = escena.textures.get(k).getSourceImage();
