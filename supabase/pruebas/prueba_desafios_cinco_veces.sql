@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Con un límite puesto (mismo_amigo_veces), los mismos dos se desafían hasta
 -- esas veces por día, y cada desafío trae su revancha, que no cuenta. (Por
 -- defecto no hay límite: ver prueba_perlas_por_rival.)

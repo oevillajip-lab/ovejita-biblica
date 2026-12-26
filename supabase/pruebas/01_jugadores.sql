@@ -16,3 +16,4 @@ insert into public.mascots (user_id, character_id, name) values
  ('00000000-0000-0000-0000-00000000000d','ovejita','Mimi');
 insert into public.push_tokens (token, user_id) values
  ('tok-a','00000000-0000-0000-0000-00000000000a'),('tok-b','00000000-0000-0000-0000-00000000000b');
+

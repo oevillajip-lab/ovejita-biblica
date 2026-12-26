@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Revancha con quien te desafió al azar (no son amigos ni del mismo rebaño).
 select pg_temp.debe(not public.are_friends(:'ana', :'caro'), 'no son amigos');
 insert into public.desafios (juego, retador, rival, preguntas, categorias, estado, ganador, creado, terminado)

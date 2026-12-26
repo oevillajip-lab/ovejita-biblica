@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Desafiar a cualquiera del mismo grupo de edad, nunca de otro.
 select pg_temp.debe(not public.are_friends(:'ana', :'caro'), 'no son amigos');
 select pg_temp.como(:'ana');

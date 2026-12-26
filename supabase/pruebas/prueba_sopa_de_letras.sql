@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Sopa de letras: la fila del juego, que arranque solo para probadores y que
 -- el servidor le ponga tope a las palabras (nadie infla el récord).
 reset role;

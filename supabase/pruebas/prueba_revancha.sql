@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Revancha: solo el desafiado, una vez, del mismo juego, dentro de las 24 h
 -- del desafío original (que la revancha no reinicia). Acá con un solo
 -- desafío por día entre los dos, para ver cómo queda al gastar las veces.
@@ -80,6 +81,7 @@ select pg_temp.debe(not exists (select 1 from public.desafio_estados() where pid
 reset role;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000e', 'eva@x');
 insert into public.profiles (user_id, display_name, age_group) values ('00000000-0000-0000-0000-00000000000e', 'Eva', 'adults');
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 insert into public.friendships (requester, addressee, status) values (:'ana', '00000000-0000-0000-0000-00000000000e', 'accepted');
 insert into public.desafios (juego, retador, rival, preguntas, categorias, estado, terminado, creado)
   values ('honda', :'ana', '00000000-0000-0000-0000-00000000000e', '{}', '{}', 'terminado', now(), now() - interval '2 hours');

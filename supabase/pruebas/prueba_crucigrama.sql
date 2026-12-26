@@ -1,3 +1,4 @@
+select pg_temp.abrir_todos();  -- los juegos abiertos: el candado se prueba aparte
 -- Crucigrama: la fila del juego, el tope del servidor y, sobre todo, que un
 -- desafío se pueda GANAR y que los tres desempates funcionen en orden.
 reset role;
