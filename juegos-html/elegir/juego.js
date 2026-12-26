@@ -8,6 +8,14 @@
 // si se acaba el tiempo y ya estaban todos, ★★; la mitad, ★.
 // Lo que pide cada parada (pedido, correctos, otros, destino) sale del mapa
 // (mapa.json → paradas); los números, de games.config.web.elegir.
+//
+// Es UN SOLO juego, abierto desde los dos lados. La parada no lo copia: lo
+// llama y le pasa su pedido, según el mundo donde esté. Suelto en minijuegos
+// no hay parada, así que el pedido y los dibujos salen de una lista de rondas
+// del servidor (juegos.json → elegir.rondas) y se elige una por partida.
+//
+// Siempre quedan al menos dos dibujos equivocados en la pantalla: si no, con
+// cuatro correctos y cuatro lugares no habría nada que elegir.
 // =====================================================================
 (() => {
   const R = Ovi.R;
@@ -15,11 +23,38 @@
   const num = (v, si) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : si);
   const facil = () => Ovi.parada.facil === true || (Ovi.datos.edad | 0) === 0;
   const segundos = () => num(Ovi.parada.segundos, num(facil() ? ajustes().segundos_facil : ajustes().segundos, facil() ? 60 : 45));
-  const total = () => num(facil() ? ajustes().cantidad_facil : ajustes().cantidad, facil() ? 4 : 6);
+  // Cuántos dibujos hay en la pantalla. Sube de a uno cada tantos niveles,
+  // despacio y con techo: son chicos.
+  const total = () => Math.min(num(ajustes().cantidad_tope, facil() ? 6 : 9),
+    num(facil() ? ajustes().cantidad_facil : ajustes().cantidad, facil() ? 4 : 6)
+    + Math.floor((nivel() - 1) / num(facil()
+        ? ajustes().niveles_por_paso_facil : ajustes().niveles_por_paso, facil() ? 5 : 3)));
   const columnas = () => num(facil() ? ajustes().columnas_facil : ajustes().columnas, facil() ? 2 : 3);
-  const correctos = () => (Array.isArray(Ovi.parada.correctos) ? Ovi.parada.correctos : []);
-  const otros = () => (Array.isArray(Ovi.parada.otros) ? Ovi.parada.otros : []);
-  const pedido = () => String(Ovi.parada.pedido || '¡Toca los correctos!');
+  // En un desafío el nivel lo pone el servidor, igual para los dos.
+  const nivel = () => Math.max(1, (Ovi.modo() === 'desafio'
+    ? Number(Ovi.desafio.nivel) || 1
+    : Ovi.datos.nivel) | 0);
+
+  // La ronda: la de la parada si hay, y si no una del servidor. Se elige UNA
+  // VEZ por partida; si se eligiera en cada consulta, el pedido de la portada
+  // no sería el mismo que el del tablero.
+  let elegida = null;
+  const ronda = () => {
+    if (elegida) return elegida;
+    if (Array.isArray(Ovi.parada.correctos) && Ovi.parada.correctos.length) {
+      elegida = { pedido: Ovi.parada.pedido, correctos: Ovi.parada.correctos,
+                  otros: Ovi.parada.otros || [] };
+      return elegida;
+    }
+    const lista = ((R.datos && R.datos.elegir && R.datos.elegir.rondas) || [])
+      .filter((r) => r && Array.isArray(r.correctos) && r.correctos.length);
+    elegida = lista.length ? lista[Math.floor(Ovi.azar() * lista.length)]
+      : { pedido: '', correctos: [], otros: [] };
+    return elegida;
+  };
+  const correctos = () => ronda().correctos || [];
+  const otros = () => ronda().otros || [];
+  const pedido = () => String(ronda().pedido || '¡Toca los correctos!');
   const alArca = () => {
     const p = pedido().toLowerCase();
     return Ovi.parada.destino === 'arca' || p.includes('arca') || p.includes('suban');
@@ -30,7 +65,6 @@
   function presentacion() {
     return {
       titulo: 'Elegir',
-      referencia: '',
       historia: pedido(),
       consejos: [
         ['toque', 'Toca los dibujos que pide el mensaje de arriba.'],
@@ -39,6 +73,7 @@
         ['estrella', '{e3} sin errores · {e2} hasta 2 errores · {e1} con más.'],
       ],
       dibujo: R.img[ruta(correctos()[0] || '')] ? ruta(correctos()[0]) : 'assets/juegos/arca/completa.png',
+      referencia: Ovi.parada.pedido ? '' : 'Génesis 7:9',
       alJugar: () => escena && escena.empezar(),
       rehacer: presentacion,
     };
@@ -100,8 +135,13 @@
       for (const f of this.fichas) f.cont.destroy();
       if (this.arca) { this.arca.destroy(); this.arca = null; }
       this.fichas = [];
-      const buenos = correctos().filter((k) => this.textures.exists(ruta(k)));
+      const hay = correctos().filter((k) => this.textures.exists(ruta(k)));
       const sobran = this.mezclar(otros().filter((k) => this.textures.exists(ruta(k))).slice());
+      // Se dejan siempre al menos dos equivocados: con cuatro correctos en
+      // cuatro lugares no habría nada que elegir.
+      const cuantos = Math.max(1, Math.min(hay.length,
+        total() - num(ajustes().equivocados_minimos, 2)));
+      const buenos = this.mezclar(hay.slice()).slice(0, cuantos);
       const items = this.mezclar([...buenos, ...sobran.slice(0, Math.max(0, total() - buenos.length))]);
       this.buenos = new Set(buenos);
       this.encontrados = 0;
@@ -175,6 +215,8 @@
         f.hallado = true;
         this.encontrados++;
         Ovi.sonar('acierto'); Ovi.vibrar('suave');
+        // Cada acierto se le informa al servidor, que pone cuánto vale.
+        Ovi.sumar('acierto');
         this.pintarFicha(f);
         if (this.puerta) this.caminar(f);
         this.tablero();
@@ -246,6 +288,9 @@
     }
   }
 
+  // Solo vale abierto suelto: adentro de la app los pone el servidor.
+  Ovi.pesos({ acierto: 5 });
   Ovi.phaser({ backgroundColor: '#BFE8FF', scene: [Elegir] });
-  window.oviPrueba = { escena: () => escena };
+  // Para probarlo desde afuera (navegador sin manos).
+  window.oviPrueba = { escena: () => escena, ronda, total, segundos, nivel, correctos, otros };
 })();

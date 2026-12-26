@@ -2,6 +2,9 @@
  "titulo": "Elegir",
  "icono": "assets/juegos/arca/completa.png",
  "acostado": false,
+ "datos": [
+  "elegir"
+ ],
  "tope": 300,
  "dibujos": [
   "assets/juegos/animales/abeja.png",
