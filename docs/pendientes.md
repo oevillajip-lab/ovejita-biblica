@@ -72,14 +72,8 @@ entran en la web app enseguida y en el APK recién al compilarlo.
    desafío con «juego_bloqueado» y no crea nada), pero el jugador se entera
    recién al tocar. Falta dibujar el candado ahí, como en minijuegos.
 
-5. **El candado de minijuegos muestra estado viejo.** Visto el 26/12: la app
-   mostraba Sopa de letras, ¡Salta!, Bloques del templo y El laberinto con
-   candado y precio 20, cuando en el servidor los cuatro estaban desbloqueados
-   desde el 2 y el 5 de diciembre, con partidas jugadas. El precio sí era el
-   correcto para 11 juegos abiertos, así que la app conocía la cuenta pero no
-   la lista. Hay que revisar cuándo se carga `juegos_estado` y si se está
-   usando una copia vieja (misma familia que el punto 3: pedir los datos antes
-   de que la sesión esté lista).
-   No es urgente por plata: `desbloquear_juego` comprueba `_juego_libre` antes
-   de cobrar y devuelve «ya» sin tocar los talentos, así que tocar ese candado
-   no cobra de nuevo.
+5. ~~El candado de minijuegos muestra estado viejo.~~ **Falsa alarma.** Lo
+   anoté el 26/12 mirando la cuenta equivocada: la pantalla era de otro
+   jugador. Comprobado contra el servidor para la cuenta correcta, los
+   candados coincidían uno por uno y el precio también. No hay nada que
+   arreglar acá.
