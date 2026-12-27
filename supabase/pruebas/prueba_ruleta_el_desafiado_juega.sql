@@ -128,3 +128,35 @@ begin
     raise exception 'FALLA: la trivia dejó de desempatar por aciertos';
   end if;
 end $$;
+
+-- ---------- 4. Empate: premio para los dos, y NUNCA perlas ----------
+-- Si empatan en tarjetas, en tiempo y en aciertos, es empate y los dos
+-- cobran lo mismo. Las perlas son del ganador y no se reparten: un empate no
+-- puede fabricarlas de a dos.
+select pg_temp.debe(not ((select value -> 'premios' -> 'empate' from public.app_config
+                           where key = 'desafios') ? 'perla'),
+  'el premio de empate no trae perlas');
+select pg_temp.debe(((select value -> 'premios' -> 'empate' from public.app_config
+                       where key = 'desafios') -> 'espigas') is not null,
+  'pero sí trae espigas: empatar no es irse con las manos vacías');
+
+do $$
+declare
+  v_def text := pg_get_functiondef('public._desafio_resolver(bigint,uuid)'::regprocedure);
+  v_rama text;
+  v_desde integer;
+begin
+  -- La rama del empate va desde «if cmp = 0 then» hasta su return.
+  v_desde := position('if cmp = 0 then' in v_def);
+  if v_desde = 0 then
+    raise exception 'FALLA: no se encuentra la rama del empate en _desafio_resolver';
+  end if;
+  v_rama := substr(v_def, v_desde);
+  v_rama := substr(v_rama, 1, position('end if;' in v_rama));
+  if position('_desafio_perla' in v_rama) > 0 then
+    raise exception 'FALLA: el empate reparte perlas, y las perlas no se duplican';
+  end if;
+  if position('empate = true' in v_rama) = 0 then
+    raise exception 'FALLA: la rama del empate no marca el desafío como empatado';
+  end if;
+end $$;
