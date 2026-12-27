@@ -84,23 +84,31 @@
   color: #7A6E63; line-height: 1.3; }
 #mim .ayuda { font-size: clamp(14px, 4.2vw, 19px); font-weight: 700;
   color: #5E5248; letter-spacing: .2px; }
+/* El contorno va con -webkit-text-stroke y paint-order, no con sombras en
+   las esquinas: cuatro sombras dejan huecos en las curvas y el borde se ve
+   cortado (se notaba feo en la Ó de ACERTÓ y en los números de la cuenta).
+   paint-order pinta el borde DETRÁS del relleno, si no la letra se adelgaza. */
 #mim .titulo { font-size: clamp(24px, 7.6vw, 40px); font-weight: 800; color: #fff;
-  text-shadow: -3px -3px 0 #2E3A40, 3px -3px 0 #2E3A40, -3px 3px 0 #2E3A40,
-    3px 3px 0 #2E3A40, 0 4px 4px rgba(0,0,0,.25); }
+  -webkit-text-stroke: .085em #2E3A40; paint-order: stroke fill;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
 #mim .cara { width: min(26vw, 130px); height: auto; }
 #mim button { font: inherit; width: 100%; max-width: 560px; border: 5px solid #2E3A40;
   border-radius: 999px; background: #4CAF50; color: #fff; font-weight: 800;
   font-size: clamp(26px, 8vw, 40px); padding: 2.1vh 4vw; cursor: pointer;
   box-shadow: 0 7px 0 rgba(0,0,0,.22); touch-action: manipulation;
-  text-shadow: -2px -2px 0 #2E3A40, 2px -2px 0 #2E3A40, -2px 2px 0 #2E3A40, 2px 2px 0 #2E3A40; }
+  -webkit-text-stroke: .07em #2E3A40; paint-order: stroke fill; }
 #mim button:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
 #mim button.paso { background: #B0A99F; max-width: 58%;
   font-size: clamp(18px, 5.4vw, 26px); padding: 1.4vh 4vw; }
 #mim .cuenta { font-size: clamp(70px, 30vw, 170px); font-weight: 800; color: #fff;
-  text-shadow: -4px -4px 0 #2E3A40, 4px -4px 0 #2E3A40, -4px 4px 0 #2E3A40,
-    4px 4px 0 #2E3A40, 0 6px 6px rgba(0,0,0,.25); line-height: 1; }
+  -webkit-text-stroke: .07em #2E3A40; paint-order: stroke fill; line-height: 1;
+  filter: drop-shadow(0 5px 3px rgba(0,0,0,.25)); }
 #mim .reglas { font-size: clamp(15px, 4.6vw, 21px); font-weight: 600;
-  color: #3B2F2A; line-height: 1.55; }`;
+  color: #3B2F2A; line-height: 1.55; }
+#mim .reloj { font-size: clamp(34px, 11vw, 56px); font-weight: 800; color: #fff;
+  -webkit-text-stroke: .075em #2E3A40; paint-order: stroke fill; line-height: 1;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+#mim .reloj.poco { color: #FFD54F; }`;
 
   let capa = null;
   function armarCapa() {
@@ -240,16 +248,24 @@
     }
 
     marcador() {
+      // Sin reloj acá: arriba ya está el de la app y dos relojes de arena
+      // uno al lado del otro confunden. El de la ronda va en la pantalla
+      // del juego, grande, que es el que importa mientras se actúa.
       Ovi.tablero(
         Ovi.dato('estrella', this.aciertos) +
-        (this.pasos ? Ovi.dato('pasos', this.pasos) : '<span>Mímica</span>') +
-        Ovi.dato('reloj', Math.max(0, Math.ceil(this.resta))));
+        (this.pasos ? Ovi.dato('pasos', this.pasos) : '<span>Mímica</span>'));
+      const seg = Math.max(0, Math.ceil(this.resta));
+      if (this.elReloj) {
+        this.elReloj.textContent = seg + '"';
+        this.elReloj.classList.toggle('poco', seg <= 10);
+      }
     }
 
     // ---- Dibujo (HTML, no lienzo) ----
     dibujar() {
       const c = armarCapa();
       c.textContent = '';
+      this.elReloj = null;
       if (this.pantalla === 'aviso') this.verAviso(c);
       else if (this.pantalla === 'cuenta') this.verCuenta(c);
       else this.verJuego(c);
@@ -282,6 +298,7 @@
 
     verJuego(c) {
       const e = this.lista[this.i] || {};
+      this.elReloj = poner(c, 'reloj', Math.max(0, Math.ceil(this.resta)) + '"');
       const t = poner(c, 'tarjeta', '');
       poner(t, 'que', e.que || '');
       if (e.como) { poner(t, 'sep', ''); poner(t, 'como', e.como); }
