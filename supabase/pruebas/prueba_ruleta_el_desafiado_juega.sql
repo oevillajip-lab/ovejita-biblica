@@ -76,29 +76,41 @@ select pg_temp.debe((select estado from public.desafios where id = (select id fr
 select pg_temp.debe((select ganador from public.desafios where id = (select id from d2)) = :'caro',
   'gana Caro, que tardó menos');
 
--- ---------- 3. En la ruleta, el tiempo pesa más que los aciertos ----------
--- La rueda puede repetir una categoría ya ganada, así que juntar las seis le
--- puede costar más aciertos a uno que a otro por suerte. Eso no puede
--- decidir un desafío.
+-- ---------- 3. El orden del desempate: tarjetas, tiempo, aciertos ----------
+-- Gana el que junta las categorías, no el que responde más. Por eso el
+-- tiempo tiene que pesar MÁS que los aciertos: si los aciertos fueran antes,
+-- ganaría el que tuvo peor suerte de rueda (más repetidas = más aciertos),
+-- no el que jugó mejor.
+-- Los aciertos entran terceros, y ahí sí suman: con las mismas tarjetas y el
+-- mismo tiempo, responder más preguntas es haber sido más rápido por
+-- pregunta con peor suerte.
 do $$
 declare
   v_filas jsonb := public._desafio_filas((select id from d2), (select retador from public.desafios where id = (select id from d2)));
-  v_pos_t integer := null;
-  v_pos_a integer := null;
+  v_pos_tarjetas integer := null;
+  v_pos_tiempo integer := null;
+  v_pos_aciertos integer := null;
   i integer;
 begin
   for i in 0 .. jsonb_array_length(v_filas) - 1 loop
-    if v_filas -> i ->> 'id' = 'tiempo' then v_pos_t := i; end if;
-    if v_filas -> i ->> 'id' = 'aciertos' then v_pos_a := i; end if;
+    if v_filas -> i ->> 'id' = 'tarjetas' then v_pos_tarjetas := i; end if;
+    if v_filas -> i ->> 'id' = 'tiempo' then v_pos_tiempo := i; end if;
+    if v_filas -> i ->> 'id' = 'aciertos' then v_pos_aciertos := i; end if;
   end loop;
-  if v_pos_t is null then
-    raise exception 'FALLA: la ruleta no desempata por tiempo';
+  if v_pos_tarjetas is null or v_pos_tiempo is null or v_pos_aciertos is null then
+    raise exception 'FALLA: a la ruleta le falta alguno de sus tres criterios';
   end if;
-  if v_pos_a is not null and (v_filas -> v_pos_a ->> 'orden') <> 'info' then
-    raise exception 'FALLA: en la ruleta los aciertos siguen desempatando, y eso premia la suerte de la rueda';
+  if not (v_pos_tarjetas < v_pos_tiempo and v_pos_tiempo < v_pos_aciertos) then
+    raise exception 'FALLA: el orden no es tarjetas, tiempo, aciertos';
   end if;
-  if v_pos_a is not null and v_pos_a < v_pos_t then
-    raise exception 'FALLA: los aciertos aparecen antes que el tiempo';
+  if (v_filas -> v_pos_tarjetas ->> 'orden') <> 'mas' then
+    raise exception 'FALLA: las tarjetas no mandan';
+  end if;
+  if (v_filas -> v_pos_tiempo ->> 'orden') <> 'menos' then
+    raise exception 'FALLA: el tiempo no desempata por menos';
+  end if;
+  if (v_filas -> v_pos_aciertos ->> 'orden') <> 'mas' then
+    raise exception 'FALLA: los aciertos no desempatan en tercer lugar';
   end if;
 end $$;
 
