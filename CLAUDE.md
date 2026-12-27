@@ -55,6 +55,11 @@
   dibujos que el juego no declara. Corre solo al subir cuando se tocó un
   juego. Existe porque estos fallos no tiran error: el rompecabezas repartía
   candados y espigas, la sopa se quedaba colgada en la carga.
+- Un juego que ELIGE un dibujo no puede tener dos dibujos iguales entre los
+  suyos: saldrían cuatro cartas idénticas en dos parejas y dos iguales no
+  valdrían como pareja. Lo controla `scripts/probar_juegos.py` comparando los
+  dibujos en color; los parecidos a propósito (la oveja crema y la gris, el
+  arca en etapas) no cuentan.
 - Un juego que ELIGE un dibujo elige sobre `R.propios`, nunca sobre `R.img`:
   `R.img` trae además los íconos de la app. El armado no deja construir un
   juego que lo haga mal.

@@ -38,6 +38,8 @@
   const hasta3 = (n) => n + Math.floor(n / 2) + 1;
   const hasta2 = (n) => 2 * n;
   const MEZCLA_MS = 520;
+  // Lo que dura una vuelta entera: achicarse (120) y volver (140).
+  const VUELTA_MS = 260;
   // Al empezar se ven todas las cartas un momento (segundos; se cambia en el
   // servidor: games.config.web.vistazo_seg; 0 = sin vistazo).
   const ajuste = (clave, defecto, max) => {
@@ -229,10 +231,28 @@
     }
 
     // Vuelta de la carta: se achica de costado, cambia de cara y vuelve.
+    //
+    // Cada carta se acuerda de SUS dos tweens y los corta antes de empezar
+    // otro. Si no, dos vueltas encadenadas (se da vuelta y la tapan enseguida)
+    // dejan dos tweens peleando por el mismo scaleX: la carta queda a medio
+    // girar y, peor, la cara que se ve la decide el que termine último, así
+    // que puede mostrar un dibujo que no es el que el juego cree que tiene.
+    // De ahí salían las dos cartas iguales que no se aceptaban como pareja.
     voltear(c, arriba) {
-      this.tweens.add({
+      for (const t of [c.giroA, c.giroB]) if (t) t.remove();
+      c.giroA = c.giroB = null;
+      // Donde haya quedado, la cara se fija YA: el estado no espera al tween.
+      c.arriba = arriba;
+      c.giroA = this.tweens.add({
         targets: c.cont, scaleX: 0, duration: 120, ease: 'Sine.In',
-        onComplete: () => { c.arriba = arriba; this.pintarCarta(c); this.tweens.add({ targets: c.cont, scaleX: 1, duration: 140, ease: 'Sine.Out' }); },
+        onComplete: () => {
+          c.giroA = null;
+          this.pintarCarta(c);
+          c.giroB = this.tweens.add({
+            targets: c.cont, scaleX: 1, duration: 140, ease: 'Sine.Out',
+            onComplete: () => { c.giroB = null; c.cont.scaleX = 1; },
+          });
+        },
       });
     }
 
@@ -246,7 +266,11 @@
       this.tablero();
       const [a, b] = this.abiertas;
       if (a.k === b.k) {
+        // También acá: hasta que no quedan marcadas como listas, un toque
+        // sobre una de las dos la volvería a girar.
+        this.ocupado = true;
         this.time.delayedCall(300, () => {
+          this.ocupado = false;
           a.lista = b.lista = true;
           this.pintarCarta(a); this.pintarCarta(b);
           for (const x of [a, b]) this.tweens.add({ targets: x.cont, scale: 1.08, duration: 120, yoyo: true });
@@ -260,7 +284,11 @@
         this.ocupado = true;
         this.time.delayedCall(800, () => {
           this.voltear(a, false); this.voltear(b, false);
-          this.abiertas = []; this.ocupado = false;
+          this.abiertas = [];
+          // Se suelta cuando la vuelta TERMINÓ, no cuando empieza. Soltarlo
+          // antes dejaba entrar un toque sobre una carta que todavía estaba
+          // girando.
+          this.time.delayedCall(VUELTA_MS, () => { this.ocupado = false; });
         });
       }
     }

@@ -55,6 +55,60 @@ def servidor():
     return s, s.server_address[1]
 
 
+def firma(ruta):
+    """Miniatura en COLOR de 32x32, con el fondo transparente en blanco.
+
+    En color a propósito: la oveja crema y la oveja gris son el mismo dibujo
+    pintado distinto, y en gris darían iguales.
+    """
+    from PIL import Image
+    im = Image.open(ruta)
+    if im.mode in ('RGBA', 'LA', 'P'):
+        im = im.convert('RGBA')
+        fondo = Image.new('RGBA', im.size, (255, 255, 255, 255))
+        im = Image.alpha_composite(fondo, im)
+    return im.convert('RGB').resize((32, 32)).tobytes()
+
+
+# Cuánto pueden diferir dos dibujos para considerarlos el mismo. Medido sobre
+# los que hay: el duplicado de verdad (el maná, que está guardado como dibujo
+# del juego y como ícono, en dos tamaños) da 0,04. Los parecidos legítimos
+# —la oveja crema contra la gris, la ovejita con distintas caras, el arca en
+# etapas, el bloque entero contra el agrietado— van de 9,5 a 13. El corte va
+# en el medio, bien lejos de los dos.
+TOPE_IGUALES = 2.0
+
+
+def dibujos_repetidos(propios):
+    """El mismo dibujo dos veces en el mazo de un juego que ELIGE.
+
+    Pasó en memoria: el maná está guardado como dibujo del juego y como ícono
+    de la app, en dos tamaños. Mientras memoria elegía sobre R.img, que trae
+    los íconos, podían salir los dos: cuatro cartas iguales repartidas en dos
+    parejas, así que dos cartas iguales no se aceptaban como pareja.
+
+    Devuelve los pares repetidos y los dibujos declarados que no están.
+    """
+    firmas = {}
+    faltan = []
+    for k in propios:
+        ruta = os.path.join(RAIZ, k)
+        if not os.path.exists(ruta):
+            # No se saltea en silencio: un dibujo declarado que no está es un
+            # error, y además quedaría sin comparar.
+            faltan.append(k)
+            continue
+        firmas[k] = firma(ruta)
+    iguales = []
+    claves = list(firmas)
+    for i, a in enumerate(claves):
+        for b in claves[i + 1:]:
+            dif = sum(abs(x - y) for x, y in zip(firmas[a], firmas[b])) / len(firmas[a])
+            if dif < TOPE_IGUALES:
+                iguales.append((a, b))
+    return iguales, faltan
+
+
 def pantalla_viva(pagina):
     """True si lo que se ve tiene dibujo: no es un color plano ni está vacío.
 
@@ -118,6 +172,19 @@ def mirar(nav, juego, puerto):
         if propios is not None:
             if not propios:
                 fallos.append('se quedó sin dibujos propios')
+            # Solo para los que ELIGEN un dibujo sobre esa lista (memoria
+            # reparte cartas, el rompecabezas arma una escena): ahí dos
+            # dibujos iguales rompen el juego. Los demás la usan para cargar
+            # y listo, y tener el mismo dibujo en dos carpetas no les cambia
+            # nada: Atrapar, por ejemplo, saca lo bueno y lo malo del
+            # servidor, no de acá.
+            iguales, sin_archivo = dibujos_repetidos(propios) if '= R.propios' in html else ([], [])
+            for a_k, b_k in iguales:
+                fallos.append('tiene el mismo dibujo dos veces: '
+                              + a_k.split('/')[-1] + ' y ' + b_k.split('/')[-1]
+                              + ' (' + a_k + ' / ' + b_k + ')')
+            if sin_archivo:
+                fallos.append('declara dibujos que no están: ' + ', '.join(sin_archivo[:3]))
             # Exacto: lo publicado tiene que ser lo que el juego declara, ni
             # uno más. Así se ve enseguida si algo le agregó dibujos solo.
             f_conf = os.path.join(FUENTES, fuente or '', 'recursos.json')
