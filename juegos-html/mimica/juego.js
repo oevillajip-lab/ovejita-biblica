@@ -7,25 +7,33 @@
 // adivina en voz alta. Cuando acierta, el que actúa toca ACERTÓ y sale la
 // siguiente. Si no le sale, PASO.
 //
-// Por eso lo primero que aparece no es el juego: es una pantalla que avisa
-// que hace falta alguien al lado. Dentro de la app la portada la pone la
-// app, así que ese aviso tiene que vivir ACÁ adentro, antes de que arranque
-// el reloj; si viviera en la intro, dentro de la app no lo vería nadie.
+// Lo primero que aparece no es el juego: es un aviso de que hace falta
+// alguien al lado. Dentro de la app la portada la pone la app, así que ese
+// aviso tiene que vivir ACÁ adentro, antes de que arranque el reloj; si
+// viviera en la intro, dentro de la app no lo vería nadie.
 //
-// Nadie teclea nada: dos botones grandes y listo. No usa el sensor de
-// inclinación a propósito: pedir permisos en el medio de una ronda rompe la
-// gracia, y hay teléfonos donde ni siquiera se puede.
+// POR QUÉ ESTE JUEGO NO SE DIBUJA EN EL LIENZO. Los demás juegos dibujan
+// todo con Phaser, o sea que el texto y los botones terminan siendo píxeles.
+// Para una pelota o una oveja da igual; para una pantalla que es puro texto
+// se nota muchísimo al lado de la app, que usa texto de verdad: se ve
+// blando, como una foto de un texto. Acá la tarjeta y los botones son HTML,
+// así que el teléfono los dibuja con sus fuentes, nítidos a cualquier
+// tamaño. Phaser sigue corriendo (carga, sonidos, reloj y medición de
+// cuadros por segundo son los mismos que en el resto), pero no dibuja nada.
 //
-// Las escenas salen del servidor (juegos.json → mimica): los chicos ven solo
-// las «faciles» (una sola acción, fáciles de actuar) y los grandes esas más
-// el «resto». Agregar, sacar o cambiar una escena no necesita compilar ni
-// rearmar el juego.
+// Nadie teclea nada: dos botones grandes. No usa el sensor de inclinación a
+// propósito: pedir permisos en medio de una ronda rompe la gracia, y hay
+// teléfonos donde ni siquiera se puede.
+//
+// Las escenas salen del servidor (juegos.json → mimica). Cada una tiene
+// «que» (lo que el otro tiene que DECIR: corto y conocido, porque si no es
+// imposible adivinarlo) y «como» (la pista para actuarlo, que ve solo el que
+// actúa). Los chicos ven solo las «faciles»; los grandes, esas y el «resto».
+// Cambiarlas no necesita compilar ni rearmar el juego.
 //
 // En un desafío las dos parejas reciben LAS MISMAS escenas y en el mismo
-// orden (Ovi.azar() va con semilla), porque si no, comparar cuántas sacó
-// cada uno no significaría nada.
-// Gana quien más acertó; si empatan, el que pasó menos veces; si siguen
-// iguales, el que tardó menos.
+// orden (Ovi.azar() va con semilla). Gana quien más acertó; si empatan, el
+// que pasó menos veces; si siguen iguales, el que tardó menos.
 // =====================================================================
 (() => {
   const R = Ovi.R;
@@ -33,12 +41,9 @@
   const ajustes = () => (Ovi.datos.ajustes || {}).mimica || {};
   const num = (v, si) => (Number.isFinite(Number(v)) ? Number(v) : si);
   const edad = () => Math.max(0, Math.min(3, Ovi.datos.edad | 0));
-  // Chicos (3 a 11): solo las escenas de una sola acción. Un chico no va a
-  // actuar «Isaac oliendo a Jacob disfrazado de Esaú».
+  // Chicos (3 a 11): solo las escenas de una sola acción.
   const chicos = () => edad() <= 1;
   const segundos = () => num(ajustes().segundos, chicos() ? 90 : 60);
-  // Cuántas hacen falta para cada estrella. A los chicos se les pide menos
-  // porque además tienen escenas más simples y más tiempo.
   const metas = () => {
     const a = ajustes();
     return chicos()
@@ -46,8 +51,8 @@
       : [num(a.estrella1, 3), num(a.estrella2, 6), num(a.estrella3, 9)];
   };
 
-  // La bolsa de escenas, ya revuelta. Con semilla en desafío: las dos
-  // parejas tienen que recibir lo mismo.
+  // Escenas revueltas. Con semilla en desafío: las dos parejas tienen que
+  // recibir lo mismo.
   function bolsa() {
     const d = D();
     const lista = (d.faciles || []).concat(chicos() ? [] : (d.resto || []));
@@ -57,6 +62,66 @@
       [copia[i], copia[j]] = [copia[j], copia[i]];
     }
     return copia;
+  }
+
+  // ---- La pantalla, en HTML ----
+  // Los colores y el contorno grueso son los del resto del juego; la fuente
+  // la hereda de la página (Fredoka), que es la misma que usa la app.
+  const CSS = `
+#mim { position: fixed; inset: 0; z-index: 4; display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.2vh; padding: calc(8vh + env(safe-area-inset-top)) 5vw
+    calc(3vh + env(safe-area-inset-bottom)); box-sizing: border-box;
+  text-align: center; -webkit-tap-highlight-color: transparent; }
+#mim.ver { display: flex; }
+#mim .tarjeta { width: 100%; max-width: 560px; background: #fff;
+  border: 5px solid #2E3A40; border-radius: 30px;
+  box-shadow: 0 8px 0 rgba(0,0,0,.18); padding: 4vh 5vw; box-sizing: border-box; }
+#mim .que { font-size: clamp(26px, 8.6vw, 46px); font-weight: 800;
+  color: #3B2F2A; line-height: 1.12; }
+#mim .sep { height: 2px; background: #E6DED2; margin: 3vh 8%; }
+#mim .como { font-size: clamp(15px, 4.5vw, 21px); font-weight: 600;
+  color: #7A6E63; line-height: 1.3; }
+#mim .ayuda { font-size: clamp(14px, 4.2vw, 19px); font-weight: 700;
+  color: #5E5248; letter-spacing: .2px; }
+#mim .titulo { font-size: clamp(24px, 7.6vw, 40px); font-weight: 800; color: #fff;
+  text-shadow: -3px -3px 0 #2E3A40, 3px -3px 0 #2E3A40, -3px 3px 0 #2E3A40,
+    3px 3px 0 #2E3A40, 0 4px 4px rgba(0,0,0,.25); }
+#mim .cara { width: min(26vw, 130px); height: auto; }
+#mim button { font: inherit; width: 100%; max-width: 560px; border: 5px solid #2E3A40;
+  border-radius: 999px; background: #4CAF50; color: #fff; font-weight: 800;
+  font-size: clamp(26px, 8vw, 40px); padding: 2.1vh 4vw; cursor: pointer;
+  box-shadow: 0 7px 0 rgba(0,0,0,.22); touch-action: manipulation;
+  text-shadow: -2px -2px 0 #2E3A40, 2px -2px 0 #2E3A40, -2px 2px 0 #2E3A40, 2px 2px 0 #2E3A40; }
+#mim button:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
+#mim button.paso { background: #B0A99F; max-width: 58%;
+  font-size: clamp(18px, 5.4vw, 26px); padding: 1.4vh 4vw; }
+#mim .cuenta { font-size: clamp(70px, 30vw, 170px); font-weight: 800; color: #fff;
+  text-shadow: -4px -4px 0 #2E3A40, 4px -4px 0 #2E3A40, -4px 4px 0 #2E3A40,
+    4px 4px 0 #2E3A40, 0 6px 6px rgba(0,0,0,.25); line-height: 1; }
+#mim .reglas { font-size: clamp(15px, 4.6vw, 21px); font-weight: 600;
+  color: #3B2F2A; line-height: 1.55; }`;
+
+  let capa = null;
+  function armarCapa() {
+    if (capa) return capa;
+    const e = document.createElement('style');
+    e.textContent = CSS;
+    document.head.appendChild(e);
+    capa = document.createElement('div');
+    capa.id = 'mim';
+    document.body.appendChild(capa);
+    return capa;
+  }
+  const ver = (si) => { armarCapa().classList.toggle('ver', !!si); };
+  // El texto entra como texto, nunca como HTML: una escena del servidor no
+  // puede meter etiquetas en la pantalla.
+  function poner(padre, clase, texto, etiqueta) {
+    const d = document.createElement(etiqueta || 'div');
+    if (clase) d.className = clase;
+    d.textContent = texto;
+    padre.appendChild(d);
+    return d;
   }
 
   function presentacion() {
@@ -94,17 +159,15 @@
       // servidor (app_config.puntaje.mimica).
       Ovi.pesos({ acierto: 30 });
       this.jugando = false;
-      this.cosas = [];
-      this.scale.on('resize', () => this.dibujar());
-      Ovi.alSalir(() => { this.jugando = false; this.limpiar(); });
+      armarCapa();
+      Ovi.alSalir(() => {
+        this.jugando = false;
+        if (this.reloj) this.reloj.remove();
+        ver(false);
+      });
       Ovi.alIniciar(() => Ovi.intro(presentacion()));
       Ovi.cargado();
       Ovi.intro(presentacion());
-    }
-
-    limpiar() {
-      for (const c of this.cosas) c.destroy();
-      this.cosas = [];
     }
 
     // ---- Arranque: primero el aviso, el reloj recién después ----
@@ -118,11 +181,12 @@
       this.resta = segundos();
       if (!this.lista.length) { Ovi.aviso('No llegaron las escenas', 2); return; }
       this.pantalla = 'aviso';
+      ver(true);
       this.dibujar();
     }
 
-    // El reloj arranca acá, no antes: el aviso puede quedar en pantalla todo
-    // lo que haga falta mientras se acomodan los dos.
+    // El reloj arranca acá: el aviso puede quedar en pantalla todo lo que
+    // haga falta mientras se acomodan los dos.
     arrancar() {
       this.pantalla = 'cuenta';
       this.cuenta = 3;
@@ -135,11 +199,12 @@
             this.pantalla = 'juego';
             this.jugando = true;
             this.inicio = Date.now();
+            this.marcador();
             this.reloj = this.time.addEvent({
               delay: 100, loop: true, callback: () => {
                 if (!this.jugando) return;
                 this.resta -= 0.1;
-                if (this.resta <= 0) { this.resta = 0; this.terminar(); }
+                if (this.resta <= 0) { this.resta = 0; this.terminar(); return; }
                 this.marcador();
               },
             });
@@ -181,103 +246,48 @@
         Ovi.dato('reloj', Math.max(0, Math.ceil(this.resta))));
     }
 
-    // ---- Dibujo ----
+    // ---- Dibujo (HTML, no lienzo) ----
     dibujar() {
-      if (this.fin) return;
-      this.limpiar();
-      const an = Ovi.ancho(), al = Ovi.alto();
-      if (this.pantalla === 'aviso') this.verAviso(an, al);
-      else if (this.pantalla === 'cuenta') this.verCuenta(an, al);
-      else this.verJuego(an, al);
+      const c = armarCapa();
+      c.textContent = '';
+      if (this.pantalla === 'aviso') this.verAviso(c);
+      else if (this.pantalla === 'cuenta') this.verCuenta(c);
+      else this.verJuego(c);
     }
 
-    // Todo lleva contorno grueso y sombra, como el resto del juego: sin eso
-    // queda una pantalla de texto plano que no parece del mismo juego.
-    caja(x, y, an, al, color, radio, borde) {
-      const g = this.add.graphics();
-      g.fillStyle(0x000000, 0.16);
-      g.fillRoundedRect(x, y + al * 0.055, an, al, radio);
-      g.fillStyle(color, 1);
-      g.fillRoundedRect(x, y, an, al, radio);
-      g.lineStyle(borde || Math.max(4, an * 0.016), 0x2E3A40, 1);
-      g.strokeRoundedRect(x, y, an, al, radio);
-      this.cosas.push(g);
-      return g;
-    }
-
-    texto(x, y, txt, tam, color, anchoMax, borde) {
-      const t = this.add.text(x, y, txt, {
-        fontFamily: 'Fredoka, system-ui, sans-serif',
-        fontStyle: 'bold',
-        fontSize: Math.round(tam) + 'px',
-        color: color || '#3B2F2A',
-        align: 'center',
-        wordWrap: anchoMax ? { width: anchoMax } : undefined,
-      }).setOrigin(0.5);
-      if (borde) t.setStroke('#2E3A40', borde).setShadow(0, Math.max(2, tam * 0.06), 'rgba(0,0,0,.25)', 0, true, true);
-      this.cosas.push(t);
-      return t;
-    }
-
-    boton(x, y, an, al, color, rotulo, tam, alTocar) {
-      this.caja(x - an / 2, y - al / 2, an, al, color, al * 0.34);
-      this.texto(x, y, rotulo, tam, '#FFFFFF', an * 0.88, Math.max(4, tam * 0.13));
-      const z = this.add.zone(x, y, an, al).setOrigin(0.5).setInteractive();
-      z.on('pointerdown', alTocar);
-      this.cosas.push(z);
-    }
-
-    verAviso(an, al) {
-      this.texto(an / 2, al * 0.085, 'Se juega de a dos', an * 0.095, '#FFFFFF', an * 0.9, an * 0.018);
-      const cara = R.img['assets/juegos/lado/ovejita-cabeza-guino.png'];
-      if (cara && this.textures.exists('assets/juegos/lado/ovejita-cabeza-guino.png')) {
-        const im = this.add.image(an / 2, al * 0.185, 'assets/juegos/lado/ovejita-cabeza-guino.png');
-        im.setDisplaySize(an * 0.20, an * 0.20);
-        this.cosas.push(im);
+    verAviso(c) {
+      poner(c, 'titulo', 'Se juega de a dos');
+      const src = R.img['assets/juegos/lado/ovejita-cabeza-guino.png'];
+      if (src) {
+        const im = document.createElement('img');
+        im.className = 'cara';
+        im.src = src;
+        im.alt = '';
+        c.appendChild(im);
       }
-      this.caja(an * 0.07, al * 0.26, an * 0.86, al * 0.40, 0xFFFFFF, an * 0.07);
-      const cuerpo = [
-        'Hace falta alguien al lado tuyo.',
-        '',
-        'El que tiene el teléfono ACTÚA',
-        'la escena, sin hablar.',
-        'El otro adivina en voz alta.',
-        '',
-        'Adivinó → ACERTÓ',
-        'No sale → PASO',
-      ].join('\n');
-      this.texto(an / 2, al * 0.46, cuerpo, an * 0.056, '#3B2F2A', an * 0.76);
-      this.texto(an / 2, al * 0.71, 'Tienen ' + segundos() + ' segundos', an * 0.055, '#FFFFFF', an * 0.88, an * 0.012);
-      this.boton(an / 2, al * 0.84, an * 0.76, al * 0.115, 0x4CAF50, '¡Listos!', an * 0.082,
-        () => this.arrancar());
+      const t = poner(c, 'tarjeta', '');
+      poner(t, 'reglas', 'Hace falta alguien al lado tuyo.');
+      poner(t, 'sep', '');
+      poner(t, 'reglas', 'El que tiene el teléfono ACTÚA la escena, sin hablar. El otro adivina en voz alta.');
+      poner(t, 'sep', '');
+      poner(t, 'reglas', 'Adivinó → ACERTÓ\nNo sale → PASO').style.whiteSpace = 'pre-line';
+      poner(c, 'ayuda', 'Tienen ' + segundos() + ' segundos');
+      poner(c, '', '¡Listos!', 'button').onclick = () => this.arrancar();
     }
 
-    verCuenta(an, al) {
-      this.texto(an / 2, al * 0.45, this.cuenta > 0 ? String(this.cuenta) : '¡YA!',
-        an * (this.cuenta > 0 ? 0.42 : 0.26), '#FFFFFF', 0, an * 0.035);
-      this.texto(an / 2, al * 0.68, this.cuenta > 0 ? 'Preparate para actuar' : '',
-        an * 0.058, '#FFFFFF', an * 0.88, an * 0.013);
+    verCuenta(c) {
+      poner(c, 'cuenta', this.cuenta > 0 ? String(this.cuenta) : '¡YA!');
+      if (this.cuenta > 0) poner(c, 'ayuda', 'Preparate para actuar');
     }
 
-    verJuego(an, al) {
+    verJuego(c) {
       const e = this.lista[this.i] || {};
-      const que = e.que || '';
-      const como = e.como || '';
-      // Arriba, grande: lo que el otro tiene que DECIR. Abajo, más chico: la
-      // pista de cómo actuarlo. Es lo único que ve el que actúa.
-      const tam = que.length > 24 ? an * 0.082 : (que.length > 16 ? an * 0.097 : an * 0.115);
-      this.caja(an * 0.06, al * 0.10, an * 0.88, al * 0.42, 0xFFFFFF, an * 0.07);
-      this.texto(an / 2, al * 0.235, que, tam, '#3B2F2A', an * 0.78);
-      const linea = this.add.graphics();
-      linea.lineStyle(Math.max(2, an * 0.006), 0xD9D2C7, 1);
-      linea.lineBetween(an * 0.18, al * 0.345, an * 0.82, al * 0.345);
-      this.cosas.push(linea);
-      this.texto(an / 2, al * 0.43, como, an * 0.052, '#7A6E63', an * 0.74);
-      this.texto(an / 2, al * 0.575, 'Actualo sin hablar', an * 0.05, '#FFFFFF', an * 0.88, an * 0.011);
-      this.boton(an / 2, al * 0.70, an * 0.82, al * 0.135, 0x4CAF50, 'ACERTÓ', an * 0.092,
-        () => this.acerto());
-      this.boton(an / 2, al * 0.87, an * 0.50, al * 0.085, 0xB0A99F, 'PASO', an * 0.058,
-        () => this.paso());
+      const t = poner(c, 'tarjeta', '');
+      poner(t, 'que', e.que || '');
+      if (e.como) { poner(t, 'sep', ''); poner(t, 'como', e.como); }
+      poner(c, 'ayuda', 'Actualo sin hablar');
+      poner(c, '', 'ACERTÓ', 'button').onclick = () => this.acerto();
+      poner(c, 'paso', 'PASO', 'button').onclick = () => this.paso();
     }
 
     // ---- Final ----
@@ -286,12 +296,11 @@
       this.fin = true;
       this.jugando = false;
       if (this.reloj) this.reloj.remove();
-      this.limpiar();
+      ver(false);
       const a = this.aciertos;
       const [m1, m2, m3] = metas();
       const estrellas = a >= m3 ? 3 : (a >= m2 ? 2 : (a >= m1 ? 1 : 0));
-      const texto = estrellas === 3 ? '¡Perfecto!'
-        : (estrellas ? '¡Muy bien!' : '¡Casi!');
+      const texto = estrellas === 3 ? '¡Perfecto!' : (estrellas ? '¡Muy bien!' : '¡Casi!');
       Ovi.sonar(estrellas === 3 ? 'perfecto' : (estrellas ? 'ganar' : 'perder'));
       Ovi.aviso(a === 1 ? '1 escena' : a + ' escenas', 1.4);
       const ms = Date.now() - (this.inicio || Date.now());
@@ -316,9 +325,6 @@
     }
   }
 
-  // La pantalla está quieta (una frase y dos botones): se dibuja a la
-  // resolución de verdad para que la letra salga nítida y grande.
-  Ovi.nitidez(3);
   Ovi.phaser({ backgroundColor: '#E8F4FD', scene: [Mimica] });
   // Para probar desde afuera.
   window.oviPrueba = { escena: () => escena, bolsa, metas, segundos, chicos, Mimica };
