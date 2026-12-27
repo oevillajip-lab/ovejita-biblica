@@ -85,5 +85,7 @@
   "ganar",
   "perder",
   "perfecto"
- ]
+ ],
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador hay que armar el personaje correcto entre varios. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }

@@ -78,5 +78,7 @@
   "perder",
   "perfecto",
   "pasos"
- ]
+ ],
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador hay que elegir los pedidos entre otros dibujos: si uno repetido está en los dos lados, no se puede acertar. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }

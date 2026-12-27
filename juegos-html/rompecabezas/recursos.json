@@ -89,5 +89,7 @@
   "ganar",
   "perder",
   "tuf"
- ]
+ ],
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador arma una escena: dos escenas iguales confunden las piezas. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }

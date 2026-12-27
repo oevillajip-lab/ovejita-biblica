@@ -90,5 +90,7 @@
   "ganar",
   "perder",
   "perfecto"
- ]
+ ],
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador hay que encontrar la ovejita entre otros dibujos. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }

@@ -53,5 +53,7 @@
   "ganar",
   "perder"
  ],
- "tope": 240
+ "tope": 240,
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador arma parejas de animales: dos animales iguales no serían pareja. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }

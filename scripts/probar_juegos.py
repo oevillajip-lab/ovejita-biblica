@@ -91,6 +91,15 @@ def dibujos_repetidos(propios):
     """
     firmas = {}
     faltan = []
+    iguales = []
+    # La misma ruta anotada dos veces: el dibujo saldría dos veces aunque no
+    # haya dos archivos. Va aparte porque más abajo se compara por ruta y una
+    # repetida se pisaría a sí misma.
+    vistas = set()
+    for k in propios:
+        if k in vistas:
+            iguales.append((k, k))
+        vistas.add(k)
     for k in propios:
         ruta = os.path.join(RAIZ, k)
         if not os.path.exists(ruta):
@@ -99,7 +108,6 @@ def dibujos_repetidos(propios):
             faltan.append(k)
             continue
         firmas[k] = firma(ruta)
-    iguales = []
     claves = list(firmas)
     for i, a in enumerate(claves):
         for b in claves[i + 1:]:
@@ -178,7 +186,20 @@ def mirar(nav, juego, puerto):
             # y listo, y tener el mismo dibujo en dos carpetas no les cambia
             # nada: Atrapar, por ejemplo, saca lo bueno y lo malo del
             # servidor, no de acá.
-            iguales, sin_archivo = dibujos_repetidos(propios) if '= R.propios' in html else ([], [])
+            # Solo donde el jugador tiene que distinguir un dibujo de otro.
+            # Cada juego lo declara en su recursos.json con
+            # «dibujos_distintos», y además se toma por dado en los que
+            # eligen sobre R.propios. Los demás no entran: Atrapar tiene el
+            # maná en dos carpetas, pero saca lo bueno y lo malo del
+            # servidor, y eso no se mezcla.
+            declara_distintos = False
+            f_conf = os.path.join(FUENTES, fuente or '', 'recursos.json')
+            if fuente and os.path.exists(f_conf):
+                declara_distintos = bool(
+                    json.load(open(f_conf, encoding='utf-8')).get('dibujos_distintos'))
+            iguales, sin_archivo = (dibujos_repetidos(propios)
+                                    if declara_distintos or '= R.propios' in html
+                                    else ([], []))
             for a_k, b_k in iguales:
                 fallos.append('tiene el mismo dibujo dos veces: '
                               + a_k.split('/')[-1] + ' y ' + b_k.split('/')[-1]

@@ -92,5 +92,7 @@
   "ganar",
   "perder",
   "tuf"
- ]
+ ],
+ "dibujos_distintos": true,
+ "_dibujos_distintos": "El jugador reparte parejas: dos cartas iguales que no son pareja rompen el juego. scripts/probar_juegos.py corta si dos de sus dibujos son el mismo."
 }
