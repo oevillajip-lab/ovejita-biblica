@@ -191,74 +191,92 @@
       else this.verJuego(an, al);
     }
 
-    caja(x, y, an, al, color, radio) {
+    // Todo lleva contorno grueso y sombra, como el resto del juego: sin eso
+    // queda una pantalla de texto plano que no parece del mismo juego.
+    caja(x, y, an, al, color, radio, borde) {
       const g = this.add.graphics();
-      g.fillStyle(0x000000, 0.18);
-      g.fillRoundedRect(x, y + al * 0.045, an, al, radio);
+      g.fillStyle(0x000000, 0.16);
+      g.fillRoundedRect(x, y + al * 0.055, an, al, radio);
       g.fillStyle(color, 1);
       g.fillRoundedRect(x, y, an, al, radio);
+      g.lineStyle(borde || Math.max(4, an * 0.016), 0x2E3A40, 1);
+      g.strokeRoundedRect(x, y, an, al, radio);
       this.cosas.push(g);
       return g;
     }
 
-    texto(x, y, txt, tam, color, anchoMax) {
+    texto(x, y, txt, tam, color, anchoMax, borde) {
       const t = this.add.text(x, y, txt, {
         fontFamily: 'Fredoka, system-ui, sans-serif',
+        fontStyle: 'bold',
         fontSize: Math.round(tam) + 'px',
-        color: color || '#2B2B2B',
+        color: color || '#3B2F2A',
         align: 'center',
         wordWrap: anchoMax ? { width: anchoMax } : undefined,
       }).setOrigin(0.5);
+      if (borde) t.setStroke('#2E3A40', borde).setShadow(0, Math.max(2, tam * 0.06), 'rgba(0,0,0,.25)', 0, true, true);
       this.cosas.push(t);
       return t;
     }
 
     boton(x, y, an, al, color, rotulo, tam, alTocar) {
-      this.caja(x - an / 2, y - al / 2, an, al, color, al * 0.3);
-      this.texto(x, y, rotulo, tam, '#FFFFFF', an * 0.88);
+      this.caja(x - an / 2, y - al / 2, an, al, color, al * 0.34);
+      this.texto(x, y, rotulo, tam, '#FFFFFF', an * 0.88, Math.max(4, tam * 0.13));
       const z = this.add.zone(x, y, an, al).setOrigin(0.5).setInteractive();
       z.on('pointerdown', alTocar);
       this.cosas.push(z);
     }
 
     verAviso(an, al) {
-      this.texto(an / 2, al * 0.12, 'Se juega de a dos', an * 0.085, '#2B2B2B', an * 0.9);
+      this.texto(an / 2, al * 0.085, 'Se juega de a dos', an * 0.095, '#FFFFFF', an * 0.9, an * 0.018);
+      const cara = R.img['assets/juegos/lado/ovejita-cabeza-guino.png'];
+      if (cara && this.textures.exists('assets/juegos/lado/ovejita-cabeza-guino.png')) {
+        const im = this.add.image(an / 2, al * 0.185, 'assets/juegos/lado/ovejita-cabeza-guino.png');
+        im.setDisplaySize(an * 0.20, an * 0.20);
+        this.cosas.push(im);
+      }
+      this.caja(an * 0.07, al * 0.26, an * 0.86, al * 0.40, 0xFFFFFF, an * 0.07);
       const cuerpo = [
-        'Hace falta alguien al lado tuyo,',
-        'en el mismo lugar.',
+        'Hace falta alguien al lado tuyo.',
         '',
-        'El que tiene el teléfono LEE la escena',
-        'y la ACTÚA sin hablar.',
+        'El que tiene el teléfono ACTÚA',
+        'la escena, sin hablar.',
         'El otro adivina en voz alta.',
         '',
-        'Cuando adivina, tocá ACERTÓ.',
-        'Si no sale, tocá PASO.',
+        'Adivinó → ACERTÓ',
+        'No sale → PASO',
       ].join('\n');
-      this.texto(an / 2, al * 0.42, cuerpo, an * 0.052, '#3A3A3A', an * 0.88);
-      this.texto(an / 2, al * 0.66, 'Tienen ' + segundos() + ' segundos', an * 0.055, '#6B6B6B', an * 0.88);
-      this.boton(an / 2, al * 0.82, an * 0.74, al * 0.11, 0x4CAF50, '¡Listos!', an * 0.075,
+      this.texto(an / 2, al * 0.46, cuerpo, an * 0.056, '#3B2F2A', an * 0.76);
+      this.texto(an / 2, al * 0.71, 'Tienen ' + segundos() + ' segundos', an * 0.055, '#FFFFFF', an * 0.88, an * 0.012);
+      this.boton(an / 2, al * 0.84, an * 0.76, al * 0.115, 0x4CAF50, '¡Listos!', an * 0.082,
         () => this.arrancar());
     }
 
     verCuenta(an, al) {
       this.texto(an / 2, al * 0.45, this.cuenta > 0 ? String(this.cuenta) : '¡YA!',
-        an * (this.cuenta > 0 ? 0.42 : 0.26), '#2B2B2B');
+        an * (this.cuenta > 0 ? 0.42 : 0.26), '#FFFFFF', 0, an * 0.035);
       this.texto(an / 2, al * 0.68, this.cuenta > 0 ? 'Preparate para actuar' : '',
-        an * 0.055, '#6B6B6B', an * 0.88);
+        an * 0.058, '#FFFFFF', an * 0.88, an * 0.013);
     }
 
     verJuego(an, al) {
-      const frase = this.lista[this.i] || '';
-      // La escena ocupa la mitad de arriba, bien grande: se lee de una
-      // ojeada y se empieza a actuar. Las frases largas achican la letra en
-      // vez de salirse del cuadro.
-      const tam = frase.length > 46 ? an * 0.062 : (frase.length > 28 ? an * 0.075 : an * 0.09);
-      this.caja(an * 0.06, al * 0.10, an * 0.88, al * 0.40, 0xFFFFFF, an * 0.06);
-      this.texto(an / 2, al * 0.30, frase, tam, '#2B2B2B', an * 0.78);
-      this.texto(an / 2, al * 0.555, 'Actuala sin hablar', an * 0.048, '#6B6B6B', an * 0.88);
-      this.boton(an / 2, al * 0.68, an * 0.80, al * 0.13, 0x4CAF50, 'ACERTÓ', an * 0.085,
+      const e = this.lista[this.i] || {};
+      const que = e.que || '';
+      const como = e.como || '';
+      // Arriba, grande: lo que el otro tiene que DECIR. Abajo, más chico: la
+      // pista de cómo actuarlo. Es lo único que ve el que actúa.
+      const tam = que.length > 24 ? an * 0.082 : (que.length > 16 ? an * 0.097 : an * 0.115);
+      this.caja(an * 0.06, al * 0.10, an * 0.88, al * 0.42, 0xFFFFFF, an * 0.07);
+      this.texto(an / 2, al * 0.235, que, tam, '#3B2F2A', an * 0.78);
+      const linea = this.add.graphics();
+      linea.lineStyle(Math.max(2, an * 0.006), 0xD9D2C7, 1);
+      linea.lineBetween(an * 0.18, al * 0.345, an * 0.82, al * 0.345);
+      this.cosas.push(linea);
+      this.texto(an / 2, al * 0.43, como, an * 0.052, '#7A6E63', an * 0.74);
+      this.texto(an / 2, al * 0.575, 'Actualo sin hablar', an * 0.05, '#FFFFFF', an * 0.88, an * 0.011);
+      this.boton(an / 2, al * 0.70, an * 0.82, al * 0.135, 0x4CAF50, 'ACERTÓ', an * 0.092,
         () => this.acerto());
-      this.boton(an / 2, al * 0.85, an * 0.52, al * 0.085, 0x9E9E9E, 'PASO', an * 0.058,
+      this.boton(an / 2, al * 0.87, an * 0.50, al * 0.085, 0xB0A99F, 'PASO', an * 0.058,
         () => this.paso());
     }
 

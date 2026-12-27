@@ -3861,66 +3861,210 @@
   ]
  },
  "mimica": {
-  "_ayuda": "Mímica bíblica. «faciles» son las que ven los chicos (3 a 11): escenas de una sola acción, fáciles de actuar. «resto» se suma para los grandes. Se cambian, se agregan y se sacan desde acá, sin compilar ni rearmar el juego.",
+  "_ayuda": "Mímica bíblica. Cada escena tiene «que» (lo que el otro tiene que DECIR: corto y conocido, porque si no es imposible adivinarlo) y «como» (la pista para actuarlo, que ve solo el que actúa). «faciles» son las que ven los chicos de 3 a 11; «resto» se suma para los grandes. Se cambian desde acá, sin compilar ni rearmar el juego.",
   "faciles": [
-   "Noé juntando los animales de a dos",
-   "El arca flotando bajo la lluvia",
-   "La paloma que vuelve con una ramita",
-   "David tirando la piedra con la honda",
-   "Goliat cayéndose al suelo",
-   "Jonás adentro del pez",
-   "Daniel sentado entre los leones",
-   "Moisés abriendo el mar",
-   "Los muros de Jericó cayéndose",
-   "Zaqueo subido al árbol",
-   "El pastor cargando la oveja en los hombros",
-   "Pedro sacando la red llena de pescados",
-   "Jesús durmiendo en la barca con tormenta",
-   "Pedro caminando sobre el agua",
-   "Moisés bebé flotando en la canasta",
-   "Las ranas metidas por toda la casa",
-   "El maná cayendo del cielo",
-   "José estrenando su túnica de colores",
-   "Sansón levantando el portón",
-   "Las trompetas sonando en Jericó",
-   "Adán poniéndole nombre a cada animal",
-   "La zarza que arde y no se quema",
-   "Abraham contando estrellas",
-   "La oveja perdida que no aparece por ningún lado"
+   {
+    "que": "El arca de Noé",
+    "como": "Llueve y los animales entran de a dos"
+   },
+   {
+    "que": "David y Goliat",
+    "como": "Tirás una piedra con la honda a un gigante"
+   },
+   {
+    "que": "Adán y Eva",
+    "como": "La manzana y la serpiente"
+   },
+   {
+    "que": "Jonás y el pez",
+    "como": "Un pez enorme te traga"
+   },
+   {
+    "que": "Daniel y los leones",
+    "como": "Leones rugiendo y vos tranquilo"
+   },
+   {
+    "que": "Moisés abriendo el mar",
+    "como": "Abrís el agua con los brazos"
+   },
+   {
+    "que": "El nacimiento de Jesús",
+    "como": "Un bebé en un pesebre"
+   },
+   {
+    "que": "Los Diez Mandamientos",
+    "como": "Bajás del monte con dos tablas"
+   },
+   {
+    "que": "La torre de Babel",
+    "como": "Apilás ladrillos hasta el cielo"
+   },
+   {
+    "que": "Sansón",
+    "como": "Mucha fuerza, hasta que te cortan el pelo"
+   },
+   {
+    "que": "Los muros de Jericó",
+    "como": "Caminás en ronda tocando la trompeta"
+   },
+   {
+    "que": "La oveja perdida",
+    "como": "Buscás una oveja por todos lados"
+   },
+   {
+    "que": "José y su túnica de colores",
+    "como": "Estrenás un saco y tus hermanos te miran feo"
+   },
+   {
+    "que": "La paloma con la ramita",
+    "como": "Volás y traés una rama en el pico"
+   },
+   {
+    "que": "La zarza ardiente",
+    "como": "Un arbusto en llamas que no se quema"
+   },
+   {
+    "que": "Los panes y los peces",
+    "como": "Repartís comida que no se termina"
+   },
+   {
+    "que": "La estrella de Belén",
+    "como": "Seguís una estrella señalando el cielo"
+   },
+   {
+    "que": "Los reyes magos",
+    "como": "Llegás en camello con un regalo"
+   },
+   {
+    "que": "Zaqueo",
+    "como": "Te trepás a un árbol porque sos bajito"
+   },
+   {
+    "que": "Pedro caminando sobre el agua",
+    "como": "Caminás sobre el agua y te hundís"
+   },
+   {
+    "que": "El buen samaritano",
+    "como": "Levantás a un herido del camino"
+   },
+   {
+    "que": "La burra que habla",
+    "como": "Sos un burro que se para y habla"
+   },
+   {
+    "que": "El maná del cielo",
+    "como": "Juntás comida que cae del cielo"
+   },
+   {
+    "que": "La pesca milagrosa",
+    "como": "Tirás la red y sale repleta"
+   },
+   {
+    "que": "Elías y el carro de fuego",
+    "como": "Subís al cielo en un carro"
+   },
+   {
+    "que": "El gigante cayéndose",
+    "como": "Te tambaleás y caés como un árbol"
+   },
+   {
+    "que": "Moisés bebé en la canasta",
+    "como": "Un bebé flotando en el río"
+   },
+   {
+    "que": "Las plagas de Egipto",
+    "como": "Ranas por todos lados"
+   }
   ],
   "resto": [
-   "La burra que le habla a Balaam",
-   "Balaam discutiendo con su burra",
-   "Sara riéndose de la noticia",
-   "Isaac oliendo a Jacob disfrazado de Esaú",
-   "Esaú vendiendo todo por un plato de comida",
-   "Jacob trabajando siete años más",
-   "Los espías cargando un racimo gigante",
-   "Nabucodonosor comiendo pasto",
-   "Los tres amigos adentro del horno",
-   "La mano que escribe sola en la pared",
-   "Gedeón rompiendo los cántaros",
-   "Ester entrando sin que la llamen",
-   "Rut juntando espigas atrás de los segadores",
-   "Débora dando órdenes abajo de la palmera",
-   "Elías subiendo en el carro de fuego",
-   "Naamán metiéndose siete veces al río",
-   "La viuda llenando vasijas de aceite",
-   "Salomón pidiendo sabiduría",
-   "La reina de Saba llegando con regalos",
-   "El paralítico bajado por el techo",
-   "Bartimeo gritando al costado del camino",
-   "La mujer barriendo para encontrar la moneda",
-   "El hijo que vuelve y el padre que corre a abrazarlo",
-   "El buen samaritano levantando al herido",
-   "Marta cocinando apurada y María sentada",
-   "Nicodemo llegando de noche con una lámpara",
-   "Pedro sacando la moneda de la boca del pez",
-   "Los panes y los peces que no se terminan",
-   "Pablo cayéndose del caballo por la luz",
-   "Pedro saliendo de la cárcel sin entender nada",
-   "El camello que no entra por el ojo de la aguja",
-   "Jacob soñando con la escalera"
+   {
+    "que": "Sara riéndose",
+    "como": "Te reís tapándote la boca de la sorpresa"
+   },
+   {
+    "que": "Esaú vendiendo por un plato",
+    "como": "Entregás todo por un plato de comida"
+   },
+   {
+    "que": "Los espías y el racimo",
+    "como": "Dos cargando una uva gigante en un palo"
+   },
+   {
+    "que": "Nabucodonosor",
+    "como": "Un rey en cuatro patas comiendo pasto"
+   },
+   {
+    "que": "Los tres amigos en el horno",
+    "como": "Caminás adentro del fuego sin quemarte"
+   },
+   {
+    "que": "La mano que escribe en la pared",
+    "como": "Una mano sola escribe y vos temblás"
+   },
+   {
+    "que": "Gedeón",
+    "como": "Rompés un cántaro y mostrás la antorcha"
+   },
+   {
+    "que": "Ester",
+    "como": "Entrás ante el rey muerta de miedo"
+   },
+   {
+    "que": "Rut",
+    "como": "Juntás espigas agachada atrás de los otros"
+   },
+   {
+    "que": "Naamán en el río",
+    "como": "Te metés al río siete veces contando"
+   },
+   {
+    "que": "La viuda y el aceite",
+    "como": "Llenás frascos y frascos sin parar"
+   },
+   {
+    "que": "Salomón",
+    "como": "Pensás y decidís como juez sabio"
+   },
+   {
+    "que": "El paralítico por el techo",
+    "como": "Bajás a alguien en una camilla desde arriba"
+   },
+   {
+    "que": "La moneda perdida",
+    "como": "Barrés toda la casa buscando algo chiquito"
+   },
+   {
+    "que": "El hijo pródigo",
+    "como": "Volvés arrepentido y te abrazan"
+   },
+   {
+    "que": "Marta y María",
+    "como": "Una cocina apurada, la otra sentada"
+   },
+   {
+    "que": "Pablo y la luz",
+    "como": "Te caés del caballo encandilado"
+   },
+   {
+    "que": "Jacob y la escalera",
+    "como": "Dormís con una piedra y soñás una escalera"
+   },
+   {
+    "que": "El camello y la aguja",
+    "como": "Querés pasar algo enorme por un agujerito"
+   },
+   {
+    "que": "Jesús durmiendo en la tormenta",
+    "como": "Todos se asustan y vos dormís"
+   },
+   {
+    "que": "Bartimeo",
+    "como": "Un ciego que grita al costado del camino"
+   },
+   {
+    "que": "Abraham contando estrellas",
+    "como": "Señalás el cielo contando una por una"
+   }
   ]
  }
 }
