@@ -8,9 +8,14 @@ reset role;
 select pg_temp.debe((select enabled and not solo_probadores from public.games where id = 'mimica'),
   'la mímica sale largada, no en pruebas');
 
-select pg_temp.debe((select age_groups @> '{kids_3_6,kids_7_11,teens_12_17,adults}'
+-- Solo del lado de los grandes (20261226220000): es un juego de actuar y
+-- adivinar historias, y un chico de 3 a 11 no la pasa bien ahí.
+select pg_temp.debe((select age_groups @> '{teens_12_17,adults}'
                        from public.games where id = 'mimica'),
-  'está para las cuatro edades');
+  'está para los grandes');
+select pg_temp.debe((select not (age_groups && '{kids_3_6,kids_7_11}')
+                       from public.games where id = 'mimica'),
+  'y NO les aparece a los chicos, ni en minijuegos ni para desafiar');
 
 select pg_temp.debe(public._desafio_juego_ok('mimica'),
   'se puede desafiar');
