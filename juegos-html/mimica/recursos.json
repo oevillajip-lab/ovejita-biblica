@@ -1,0 +1,11 @@
+{
+ "titulo": "Mímica bíblica",
+ "icono": "assets/juegos/lado/ovejita-cabeza-guino.png",
+ "acostado": false,
+ "tope": 300,
+ "datos": ["mimica"],
+ "dibujos": [
+  "assets/juegos/lado/ovejita-cabeza-guino.png"
+ ],
+ "sonidos": ["toque", "premio", "tuf", "ganar", "perder", "perfecto"]
+}

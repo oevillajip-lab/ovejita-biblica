@@ -287,7 +287,8 @@
   "crucigrama": "assets/juegos/iconos/carta.png",
   "atrapar": "assets/juegos/premios/estrella.png",
   "elegir": "assets/juegos/arca/completa.png",
-  "oveja": "assets/juegos/animales/oveja.png"
+  "oveja": "assets/juegos/animales/oveja.png",
+  "mimica": "assets/juegos/lado/ovejita-cabeza-guino.png"
  },
  "modos": {
   "_ayuda": "Inicio: escudo y frase corta de Aventura, ¡A girar! y Trivia (se cambian sin compilar). Las tres frases deben tener un largo parecido (unas 15 letras) para verse del mismo tamaño.",
@@ -382,6 +383,10 @@
   "ayudas": {
    "nombre": "Ayudas",
    "icono": "assets/juegos/objetos/lampara.png"
+  },
+  "pasos": {
+   "nombre": "Pasadas",
+   "icono": "assets/iconos/pasos.png"
   }
  },
  "rebano": {
@@ -3853,6 +3858,69 @@
      "animales/paloma"
     ]
    }
+  ]
+ },
+ "mimica": {
+  "_ayuda": "Mímica bíblica. «faciles» son las que ven los chicos (3 a 11): escenas de una sola acción, fáciles de actuar. «resto» se suma para los grandes. Se cambian, se agregan y se sacan desde acá, sin compilar ni rearmar el juego.",
+  "faciles": [
+   "Noé juntando los animales de a dos",
+   "El arca flotando bajo la lluvia",
+   "La paloma que vuelve con una ramita",
+   "David tirando la piedra con la honda",
+   "Goliat cayéndose al suelo",
+   "Jonás adentro del pez",
+   "Daniel sentado entre los leones",
+   "Moisés abriendo el mar",
+   "Los muros de Jericó cayéndose",
+   "Zaqueo subido al árbol",
+   "El pastor cargando la oveja en los hombros",
+   "Pedro sacando la red llena de pescados",
+   "Jesús durmiendo en la barca con tormenta",
+   "Pedro caminando sobre el agua",
+   "Moisés bebé flotando en la canasta",
+   "Las ranas metidas por toda la casa",
+   "El maná cayendo del cielo",
+   "José estrenando su túnica de colores",
+   "Sansón levantando el portón",
+   "Las trompetas sonando en Jericó",
+   "Adán poniéndole nombre a cada animal",
+   "La zarza que arde y no se quema",
+   "Abraham contando estrellas",
+   "La oveja perdida que no aparece por ningún lado"
+  ],
+  "resto": [
+   "La burra que le habla a Balaam",
+   "Balaam discutiendo con su burra",
+   "Sara riéndose de la noticia",
+   "Isaac oliendo a Jacob disfrazado de Esaú",
+   "Esaú vendiendo todo por un plato de comida",
+   "Jacob trabajando siete años más",
+   "Los espías cargando un racimo gigante",
+   "Nabucodonosor comiendo pasto",
+   "Los tres amigos adentro del horno",
+   "La mano que escribe sola en la pared",
+   "Gedeón rompiendo los cántaros",
+   "Ester entrando sin que la llamen",
+   "Rut juntando espigas atrás de los segadores",
+   "Débora dando órdenes abajo de la palmera",
+   "Elías subiendo en el carro de fuego",
+   "Naamán metiéndose siete veces al río",
+   "La viuda llenando vasijas de aceite",
+   "Salomón pidiendo sabiduría",
+   "La reina de Saba llegando con regalos",
+   "El paralítico bajado por el techo",
+   "Bartimeo gritando al costado del camino",
+   "La mujer barriendo para encontrar la moneda",
+   "El hijo que vuelve y el padre que corre a abrazarlo",
+   "El buen samaritano levantando al herido",
+   "Marta cocinando apurada y María sentada",
+   "Nicodemo llegando de noche con una lámpara",
+   "Pedro sacando la moneda de la boca del pez",
+   "Los panes y los peces que no se terminan",
+   "Pablo cayéndose del caballo por la luz",
+   "Pedro saliendo de la cárcel sin entender nada",
+   "El camello que no entra por el ojo de la aguja",
+   "Jacob soñando con la escalera"
   ]
  }
 }

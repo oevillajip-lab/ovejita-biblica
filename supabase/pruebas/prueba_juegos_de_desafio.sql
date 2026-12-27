@@ -1,8 +1,11 @@
 -- La lista de juegos de desafío vive en el servidor.
 -- 6 desde que se sacó «Junta tu rebaño» (20261223170000), 7 con la sopa de
--- letras, 8 con el rompecabezas y 9 con ¡Salta! (20261224200000).
-select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 10,
-  'los 9 juegos de desafío están en la lista');
+-- letras, 8 con el rompecabezas, 9 con ¡Salta! (20261224200000), 10 con el
+-- crucigrama y 11 con la mímica (20261226200000). El rompecabezas sigue en
+-- la lista aunque esté apagado: apagarlo no lo borra de acá, lo saca
+-- _desafio_juegos() al filtrar por enabled.
+select pg_temp.debe((select jsonb_array_length(value -> 'juegos') from public.app_config where key = 'desafios') = 11,
+  'los 11 juegos de desafío están en la lista');
 select pg_temp.debe(not public._desafio_juego_ok('rebano'),
   'a Junta tu rebaño ya no se puede desafiar');
 select pg_temp.debe(public._desafio_es_mini('memoria') and not public._desafio_es_mini('trivia'),
