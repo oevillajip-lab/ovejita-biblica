@@ -3,9 +3,21 @@
 // Mímica bíblica — el único juego que se juega DE A DOS, juntos, con un
 // solo teléfono.
 //
-// El que tiene el teléfono LEE la escena y la ACTÚA sin hablar; el otro
-// adivina en voz alta. Cuando acierta, el que actúa toca ACERTÓ y sale la
-// siguiente. Si no le sale, PASO.
+// Se juega como el clásico: el que tiene el teléfono SE LO APOYA EN LA
+// FRENTE, con la pantalla hacia afuera. Él no ve nada. El otro lee la escena
+// y la actúa sin hablar, y el de la frente adivina en voz alta.
+//
+// Como el teléfono está en la frente, nadie puede tocarlo: se maneja
+// INCLINÁNDOLO. Abajo = acertó, arriba = paso, y hay que volver a la
+// vertical antes de que cuente la siguiente (si no, un solo movimiento
+// dispararía dos).
+//
+// Y como el que adivina no ve la pantalla, el aviso de que contó es por
+// SONIDO y VIBRACIÓN, no visual.
+//
+// Si el teléfono no tiene sensor, o el dueño no da permiso (en iPhone se
+// pide), el juego no se rompe ni se queda esperando: muestra los botones y
+// lo dice. Es peor jugarlo así, pero se juega.
 //
 // Lo primero que aparece no es el juego: es un aviso de que hace falta
 // alguien al lado. Dentro de la app la portada la pone la app, así que ese
@@ -44,6 +56,12 @@
   // Chicos (3 a 11): solo las escenas de una sola acción.
   const chicos = () => edad() <= 1;
   const segundos = () => num(ajustes().segundos, chicos() ? 90 : 60);
+  // Cuánto hay que inclinar. Vertical en la frente es beta ~90: para abajo
+  // baja hacia 0 y para arriba sube hacia 180. Se vuelve a armar al pasar
+  // por la franja del medio.
+  const ABAJO = () => num(ajustes().inclinar_abajo, 40);
+  const ARRIBA = () => num(ajustes().inclinar_arriba, 140);
+  const NEUTRO = () => [num(ajustes().neutro_desde, 62), num(ajustes().neutro_hasta, 118)];
   const metas = () => {
     const a = ajustes();
     return chicos()
@@ -108,7 +126,17 @@
 #mim .reloj { font-size: clamp(34px, 11vw, 56px); font-weight: 800; color: #fff;
   -webkit-text-stroke: .075em #2E3A40; paint-order: stroke fill; line-height: 1;
   filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
-#mim .reloj.poco { color: #FFD54F; }`;
+#mim .reloj.poco { color: #FFD54F; }
+#mim .incline { font-size: clamp(16px, 5vw, 23px); font-weight: 700; color: #5E5248;
+  line-height: 1.5; }
+#mim .incline b { font-size: 1.25em; }
+#mim-flash { position: fixed; inset: 0; z-index: 6; display: none;
+  align-items: center; justify-content: center; font-weight: 800;
+  font-size: clamp(44px, 16vw, 96px); color: #fff;
+  -webkit-text-stroke: .055em #2E3A40; paint-order: stroke fill; }
+#mim-flash.ver { display: flex; }
+#mim-flash.ok { background: rgba(76,175,80,.92); }
+#mim-flash.paso { background: rgba(120,114,106,.92); }`;
 
   let capa = null;
   function armarCapa() {
@@ -122,6 +150,21 @@
     return capa;
   }
   const ver = (si) => { armarCapa().classList.toggle('ver', !!si); };
+
+  // Destello a pantalla completa: el que adivina no ve nada (tiene el
+  // teléfono en la frente), pero el que actúa sí, y así sabe que contó.
+  let flash = null;
+  function destello(ok, texto) {
+    if (!flash) {
+      flash = document.createElement('div');
+      flash.id = 'mim-flash';
+      document.body.appendChild(flash);
+    }
+    flash.textContent = texto;
+    flash.className = 'ver ' + (ok ? 'ok' : 'paso');
+    clearTimeout(destello.t);
+    destello.t = setTimeout(() => { flash.className = ''; }, 450);
+  }
   // El texto entra como texto, nunca como HTML: una escena del servidor no
   // puede meter etiquetas en la pantalla.
   function poner(padre, clase, texto, etiqueta) {
@@ -132,6 +175,30 @@
     return d;
   }
 
+  // El permiso del sensor solo se puede pedir desde un toque de la persona
+  // (regla del navegador), así que se pide al tocar «¡Listos!».
+  async function permisoSensor() {
+    const DOE = window.DeviceOrientationEvent;
+    if (!DOE) return false;
+    if (typeof DOE.requestPermission === 'function') {
+      let r = 'prompt';
+      try {
+        r = await DOE.requestPermission();
+      } catch (fallo) {
+        // Preguntar falló (pasa cuando el navegador no lo permite en ese
+        // momento). No es un error tapado: se sigue y, si no llegan
+        // lecturas, el juego muestra los botones y lo dice.
+        Ovi.enviar({ tipo: 'nota', mensaje: 'mimica: no se pudo pedir el sensor: ' + fallo });
+      }
+      // Solo un «no» explícito apaga el sensor. Con cualquier otra respuesta
+      // se intenta igual: hay navegadores que contestan «prompt» y después
+      // mandan lecturas lo más bien, y si no mandan ninguna, el propio juego
+      // pasa a los botones en segundo y medio.
+      if (r === 'denied') return false;
+    }
+    return true;
+  }
+
   function presentacion() {
     return {
       titulo: 'Mímica bíblica',
@@ -139,7 +206,7 @@
       historia: 'Uno actúa, el otro adivina. Hace falta alguien al lado tuyo.',
       dibujo: 'assets/juegos/lado/ovejita-cabeza-guino.png',
       consejos: [
-        ['pareja', 'El que tiene el teléfono ACTÚA. No vale hablar.'],
+        ['pareja', 'El teléfono va en tu frente: el otro actúa y vos adivinás.'],
         ['reloj', 'Tienen ' + segundos() + ' segundos.'],
         ['estrella', 'Cuantas más adivinen, más estrellas.'],
       ],
@@ -171,6 +238,7 @@
       Ovi.alSalir(() => {
         this.jugando = false;
         if (this.reloj) this.reloj.remove();
+        this.dejarDeEscuchar();
         ver(false);
       });
       Ovi.alIniciar(() => Ovi.intro(presentacion()));
@@ -195,7 +263,11 @@
 
     // El reloj arranca acá: el aviso puede quedar en pantalla todo lo que
     // haga falta mientras se acomodan los dos.
-    arrancar() {
+    async arrancar() {
+      // Primero el permiso del sensor: si se pidiera después, la ventanita
+      // del sistema aparecería con la cuenta ya corriendo.
+      this.sensor = await permisoSensor();
+      if (this.sensor) this.escuchar();
       this.pantalla = 'cuenta';
       this.cuenta = 3;
       this.dibujar();
@@ -222,12 +294,47 @@
       });
     }
 
+    // Escucha la inclinación. Hay que volver a la vertical entre una y otra:
+    // sin eso, bajar el teléfono contaría el acierto y, al volver a subirlo,
+    // contaría también una pasada.
+    escuchar() {
+      if (this.oyendo) return;
+      this.armado = true;
+      this.llego = false;
+      this.oyendo = (e) => {
+        const b = e.beta;
+        if (typeof b !== 'number') return;
+        this.llego = true;
+        const [n1, n2] = NEUTRO();
+        if (!this.armado) { if (b > n1 && b < n2) this.armado = true; return; }
+        if (!this.jugando) return;
+        if (b < ABAJO()) { this.armado = false; this.acerto(); }
+        else if (b > ARRIBA()) { this.armado = false; this.paso(); }
+      };
+      addEventListener('deviceorientation', this.oyendo);
+      // Si en segundo y medio no llegó ni una lectura, el sensor no está
+      // aunque el permiso dijera que sí: se juega con los botones y se avisa.
+      setTimeout(() => {
+        if (this.llego) return;
+        this.sensor = false;
+        this.dejarDeEscuchar();
+        if (this.pantalla === 'juego') this.dibujar();
+      }, 1500);
+    }
+
+    dejarDeEscuchar() {
+      if (!this.oyendo) return;
+      removeEventListener('deviceorientation', this.oyendo);
+      this.oyendo = null;
+    }
+
     acerto() {
       if (!this.jugando) return;
       this.aciertos++;
       Ovi.sumar('acierto');
       Ovi.sonar('premio');
-      Ovi.vibrar(40);
+      Ovi.vibrar(60);
+      destello(true, '¡BIEN!');
       this.siguiente();
     }
 
@@ -235,6 +342,8 @@
       if (!this.jugando) return;
       this.pasos++;
       Ovi.sonar('tuf');
+      Ovi.vibrar(25);
+      destello(false, 'PASO');
       this.siguiente();
     }
 
@@ -282,18 +391,19 @@
         c.appendChild(im);
       }
       const t = poner(c, 'tarjeta', '');
-      poner(t, 'reglas', 'Hace falta alguien al lado tuyo.');
+      poner(t, 'reglas', 'Apoyate el teléfono en la frente, con la pantalla hacia afuera. Vos no vas a ver nada.');
       poner(t, 'sep', '');
-      poner(t, 'reglas', 'El que tiene el teléfono ACTÚA la escena, sin hablar. El otro adivina en voz alta.');
+      poner(t, 'reglas', 'El otro lee la escena y la actúa sin hablar. Vos adivinás en voz alta.');
       poner(t, 'sep', '');
-      poner(t, 'reglas', 'Adivinó → ACERTÓ\nNo sale → PASO').style.whiteSpace = 'pre-line';
+      poner(t, 'reglas', 'Acertaste → inclinalo para ABAJO\nNo sale → inclinalo para ARRIBA')
+        .style.whiteSpace = 'pre-line';
       poner(c, 'ayuda', 'Tienen ' + segundos() + ' segundos');
       poner(c, '', '¡Listos!', 'button').onclick = () => this.arrancar();
     }
 
     verCuenta(c) {
       poner(c, 'cuenta', this.cuenta > 0 ? String(this.cuenta) : '¡YA!');
-      if (this.cuenta > 0) poner(c, 'ayuda', 'Preparate para actuar');
+      if (this.cuenta > 0) poner(c, 'ayuda', 'A la frente');
     }
 
     verJuego(c) {
@@ -303,8 +413,16 @@
       poner(t, 'que', e.que || '');
       if (e.como) { poner(t, 'sep', ''); poner(t, 'como', e.como); }
       poner(c, 'ayuda', 'Actualo sin hablar');
-      poner(c, '', 'ACERTÓ', 'button').onclick = () => this.acerto();
-      poner(c, 'paso', 'PASO', 'button').onclick = () => this.paso();
+      if (this.sensor) {
+        // Con el teléfono en la frente nadie puede tocar un botón: sobran.
+        const i = poner(c, 'incline', '');
+        poner(i, '', '↓ abajo: acertó');
+        poner(i, '', '↑ arriba: paso');
+      } else {
+        poner(c, 'ayuda', 'Tu teléfono no tiene el sensor: usá los botones');
+        poner(c, '', 'ACERTÓ', 'button').onclick = () => this.acerto();
+        poner(c, 'paso', 'PASO', 'button').onclick = () => this.paso();
+      }
     }
 
     // ---- Final ----
@@ -313,6 +431,7 @@
       this.fin = true;
       this.jugando = false;
       if (this.reloj) this.reloj.remove();
+      this.dejarDeEscuchar();
       ver(false);
       const a = this.aciertos;
       const [m1, m2, m3] = metas();
